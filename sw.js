@@ -1,5 +1,5 @@
 // Offline-first app shell. Content lives in JS modules cached with the shell.
-const CACHE = 'len10-quest-v6';
+const CACHE = 'len10-quest-v7';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/style.css',
   './js/app.js', './js/content.js', './js/content-math.js', './js/content-physics.js', './js/content-english.js', './js/content-extra.js', './js/db.js', './js/store.js',
@@ -23,6 +23,6 @@ self.addEventListener('fetch', (event) => {
     caches.match(req).then((cached) => cached || fetch(req).then((res) => {
       if (res.ok) caches.open(CACHE).then((cache) => cache.put(req, res.clone()));
       return res;
-    }).catch(() => caches.match('./index.html')))
+    }).catch(() => req.mode === 'navigate' ? caches.match('./index.html') : Response.error()))
   );
 });

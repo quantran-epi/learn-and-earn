@@ -49,7 +49,7 @@ export const MATH_STEPS = [
       { id: 'm7-q1', q: 'Gieo xúc xắc cân đối, xác suất mặt chẵn là?', options: ['1/6', '1/3', '1/2', '2/3'], answer: 2, why: 'Có 3 mặt chẵn trên 6 mặt: 3/6 = 1/2.' },
       { id: 'm7-q2', q: 'Túi có 3 bi đỏ, 2 bi xanh. Rút ngẫu nhiên 1 bi, xác suất bi đỏ?', options: ['2/5', '3/5', '1/2', '3/2'], answer: 1, why: '3 đỏ / 5 tổng = 3/5.' },
       { id: 'm7-q3', q: 'P(E) = 0,3. Xác suất biến cố đối lập là?', options: ['0,3', '0,7', '1,3', '0'], answer: 1, why: '1 − 0,3 = 0,7.' },
-      { id: 'm7-q4', q: 'Tần số các giá trị 5; 2; 7; 10. Cỡ mẫu là?', options: ['10', '24', '5', '7'], answer: 1, why: 'Cỡ mẫu = tổng tần số = 5 + 2 + 7 + 10 = 24.' },
+      { id: 'm7-q4', q: 'Tần số ứng với các giá trị là 5; 2; 7; 10. Cỡ mẫu là?', options: ['10', '24', '5', '7'], answer: 1, why: 'Cỡ mẫu = tổng tần số = 5 + 2 + 7 + 10 = 24.' },
     ],
   },
   {

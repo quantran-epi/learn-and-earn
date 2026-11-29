@@ -68,7 +68,7 @@ async function writeConfig(env, config) {
   if (!env.CONFIG) throw new Error('Chưa gắn KV CONFIG cho Worker');
   await env.CONFIG.put('config', JSON.stringify(config));
   // Bump config version: app biết cần poll ngay thay vì chờ 5 phút.
-  await env.CONFIG.put('config:v', String(Date.now()));
+  await env.CONFIG.put('config:v', String(Number(await env.CONFIG.get('config:v') || 0) + 1));
 }
 
 async function readState(env, userId) {
@@ -159,7 +159,8 @@ async function handleTelegram(request, env) {
   const chatId = String(update.message?.chat?.id || '');
   if (!chatId) return new Response('ok');
   const text = String(update.message.text || '').trim();
-  const [cmd, ...args] = text.split(/\s+/);
+  const [rawCmd, ...args] = text.split(/\s+/);
+  const cmd = rawCmd.split('@')[0];
 
   if (cmd === '/login') {
     if (!env.CONFIG) return send(chatId, 'Server chưa gắn KV. Báo admin cấu hình lại.', env).then(() => new Response('ok'));
@@ -328,14 +329,18 @@ async function handleApp(request, env, origin) {
     if (!env.CONFIG) return json({ ok: false, error: 'Chưa gắn KV CONFIG' }, 500, origin);
     const ip = clean(request.headers.get('CF-Connecting-IP') || request.headers.get('x-forwarded-for') || 'unknown', 60);
     const triesKey = `login:try:${ip}`;
+    const fail = async () => {
+      const tries = Number(await env.CONFIG.get(triesKey) || 0) + 1;
+      await env.CONFIG.put(triesKey, String(tries), { expirationTtl: 600 });
+    };
     const tries = Number(await env.CONFIG.get(triesKey) || 0);
     if (tries >= 10) return json({ ok: false, error: 'Thử mã quá nhiều. Đợi 10 phút rồi lấy mã mới.' }, 429, origin);
-    await env.CONFIG.put(triesKey, String(tries + 1), { expirationTtl: 600 });
     const code = clean(body.code, 10);
-    if (!/^\d{6}$/.test(code)) return json({ ok: false, error: 'Mã không hợp lệ' }, 400, origin);
+    if (!/^\d{6}$/.test(code)) { await fail(); return json({ ok: false, error: 'Mã không hợp lệ' }, 400, origin); }
     const entry = await env.CONFIG.get(`login:${code}`, 'json');
-    if (!entry || Date.now() - entry.at > 600000) return json({ ok: false, error: 'Mã sai hoặc hết hạn' }, 401, origin);
+    if (!entry || Date.now() - entry.at > 600000) { await fail(); return json({ ok: false, error: 'Mã sai hoặc hết hạn' }, 401, origin); }
     await env.CONFIG.delete(`login:${code}`);
+    await env.CONFIG.delete(triesKey);
     const config = await readConfig(env);
     return json({ ok: true, userId: entry.user, rewards: config.rewards, rate: config.rate }, 200, origin);
   }
@@ -362,7 +367,7 @@ async function handleApp(request, env, origin) {
     catch (err) { return json({ ok: false, error: err.message }, 400, origin); }
     await writeState(env, userId, state);
     if (idemKey) await env.CONFIG.put(idemKey, '1', { expirationTtl: 86400 });
-    if (env.BOT_TOKEN && env.ADMIN_CHAT_ID && (body.action?.type === 'buy' || body.notify)) {
+    if (env.BOT_TOKEN && env.ADMIN_CHAT_ID && body.action?.type === 'buy') {
       const order = body.action?.type === 'buy' ? (state.redemptions || []).at(-1) : null;
       const text = order
         ? `🎁 Đổi quà mới\nUser: ${userId}\nQuà: ${order.icon || '🎁'} ${order.name || order.rewardId}\nGiá: ${order.cost}✦\nMã đơn: ${order.rid}\nCòn lại: ${state.xp}✦\n${new Date(order.at).toLocaleString('vi-VN')}\nDuyệt: /pending · /done ${userId} ${order.rid}`

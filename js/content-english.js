@@ -7,7 +7,7 @@ export const ENGLISH_STEPS = [
     facts: [
       '-ed đọc /t/ sau âm vô thanh: worked, washed, liked.',
       '-ed đọc /d/ sau âm hữu thanh: played, called; đọc /ɪd/ sau t, d: wanted.',
-      '-s đọc /s/, /z/ hoặc /ɪz/ sau âm xì, âm /tʃ/, /dʒ/.',
+      '-s đọc /s/ sau âm vô thanh, /z/ sau âm hữu thanh/nguyên âm, /ɪz/ sau /s z ʃ ʒ tʃ dʒ/',
       'Nhiều động từ 2 âm tiết nhấn âm 2: enJOY, beLIEVE.',
     ],
     formula: 'worked /t/ · played /d/ · wanted /ɪd/',
@@ -66,7 +66,7 @@ export const ENGLISH_STEPS = [
       { id: 'e7-q1', q: 'Từ nào chỉ di sản?', options: ['heritage', 'habit', 'harvest', 'horizon'], answer: 0, why: 'heritage = di sản; đừng nhầm với habit = thói quen.' },
       { id: 'e7-q2', q: 'Cụm nào nói về bảo vệ môi trường?', options: ['book a ticket', 'reduce waste', 'apply for a job', 'make a wish'], answer: 1, why: 'reduce waste = giảm rác thải, rất "xanh".' },
       { id: 'e7-q3', q: 'Từ destination nghĩa là gì?', options: ['Điểm đến', 'Khách sạn', 'Vé máy bay', 'Lịch trình'], answer: 0, why: 'destination = nơi bạn đang đi tới.' },
-      { id: 'e7-q4', q: 'Động từ phù hợp: We should ___ plastic bags.', options: ['recycle', 'pollute', 'waste', 'destroy'], answer: 0, why: 'recycle = tái chế, hợp với ngữ cảnh bảo vệ môi trường.' },
+      { id: 'e7-q4', q: 'Động từ phù hợp: We should ___ plastic bags several times.', options: ['reuse', 'pollute', 'waste', 'destroy'], answer: 0, why: 'reuse = dùng lại nhiều lần, hợp với ngữ cảnh bảo vệ môi trường.' },
     ],
   },
   {
@@ -168,9 +168,9 @@ export const ENGLISH_STEPS = [
     ],
     formula: 'will V · be going to V · be + V-ing',
     questions: [
-      { id: 'e10-q1', q: 'We ___ the museum tomorrow.', options: ['visit', 'will visit', 'visited', 'visits'], answer: 1, why: 'tomorrow → tương lai; will visit là lựa chọn đúng.' },
+      { id: 'e10-q1', q: 'I think we ___ the museum tomorrow.', options: ['visit', 'will visit', 'visited', 'visits'], answer: 1, why: 'I think + tomorrow → dự đoán tương lai: will visit.' },
       { id: 'e10-q2', q: 'Look at the clouds! It ___ rain.', options: ['will', 'is going to', 'was', 'has'], answer: 1, why: 'Có dấu hiệu nhìn thấy trước → be going to.' },
-      { id: 'e10-q3', q: 'I think she ___ the job.', options: ['gets', 'will get', 'is getting to', 'got'], answer: 1, why: 'I think → dự đoán → will get.' },
+      { id: 'e10-q3', q: 'This box is heavy. I ___ help you.', options: ['will', 'am going to', 'was', 'have'], answer: 0, why: 'Quyết định ngay lúc nói → will, không phải kế hoạch cũ.' },
       { id: 'e10-q4', q: 'Our flight ___ at 6 p.m. according to the timetable.', options: ['leaves', 'will leave', 'left', 'is left'], answer: 0, why: 'Lịch trình cố định dùng present simple: leaves.' },
     ],
   },
@@ -237,7 +237,7 @@ export const ENGLISH_STEPS = [
     formula: 'a/an + đếm được số ít · some + không đếm được',
     questions: [
       { id: 'e14-q1', q: 'I need ___ water.', options: ['a', 'an', 'some', 'many'], answer: 2, why: 'water không đếm được → some water.' },
-      { id: 'e14-q2', q: 'She is ___ honest girl.', options: ['a', 'an', 'the', 'no article'], answer: 1, why: 'honest bắt đầu bằng âm /ɒ/ dù viết h → an.' },
+      { id: 'e14-q2', q: 'She is ___ honest girl.', options: ['a', 'an', 'the', 'no article'], answer: 1, why: 'Chữ h câm; honest bắt đầu bằng nguyên âm → an.' },
       { id: 'e14-q3', q: 'There ___ some milk in the fridge.', options: ['is', 'are', 'have', 'has'], answer: 0, why: 'milk không đếm được → There is.' },
       { id: 'e14-q4', q: 'I bought ___ apples and ___ bread.', options: ['a / a', 'some / some', 'many / a', 'an / some'], answer: 1, why: 'apples số nhiều và bread không đếm được → some / some.' },
     ],
@@ -255,7 +255,7 @@ export const ENGLISH_STEPS = [
     questions: [
       { id: 'e15-q1', q: 'The work must ___ before Friday.', options: ['finish', 'be finished', 'finished', 'is finishing'], answer: 1, why: 'Modal + bị động → must be finished.' },
       { id: 'e15-q2', q: 'The problem has ___ by the team.', options: ['solve', 'solved', 'been solved', 'being solved'], answer: 2, why: 'Hiện tại hoàn thành bị động → has been solved.' },
-      { id: 'e15-q3', q: 'The bridge ___ for ten years.', options: ['has built', 'has been built', 'is building', 'built'], answer: 1, why: 'Cầu được xây → bị động: has been built.' },
+      { id: 'e15-q3', q: 'The bridge ___ ten years ago.', options: ['has built', 'was built', 'is building', 'builds'], answer: 1, why: 'Mốc quá khứ ten years ago → bị động quá khứ: was built.' },
       { id: 'e15-q4', q: 'The letter ___ by the manager now.', options: ['is being typed', 'is typing', 'was typed', 'will type'], answer: 0, why: 'now + bị động tiếp diễn → is being typed.' },
     ],
   },
@@ -287,7 +287,7 @@ export const ENGLISH_STEPS = [
     ],
     formula: 'If + V(s/es), will + V',
     questions: [
-      { id: 'e17-q1', q: 'If you heat water to 100°C, it ___.', options: ['boils', 'boiled', 'will boil', 'would boil'], answer: 0, why: 'Sự thật tự nhiên → điều kiện loại 0: boils.' },
+      { id: 'e17-q1', q: 'If you heat water to 100°C at normal pressure, it ___.', options: ['boils', 'boiled', 'will boil', 'would boil'], answer: 0, why: 'Sự thật tự nhiên → điều kiện loại 0: boils.' },
       { id: 'e17-q2', q: 'If it rains tomorrow, we ___ at home.', options: ['stay', 'will stay', 'stayed', 'would stay'], answer: 1, why: 'Loại 1: mệnh đề chính dùng will stay.' },
       { id: 'e17-q3', q: 'If she ___ the train, she will be late.', options: ['miss', 'misses', 'will miss', 'missed'], answer: 1, why: 'Sau If dùng present simple; She → misses.' },
       { id: 'e17-q4', q: 'Call me if you ___ any problems.', options: ['have', 'will have', 'had', 'having'], answer: 0, why: 'Mệnh đề if dùng have, dù câu chính là mệnh lệnh.' },
@@ -373,7 +373,7 @@ export const ENGLISH_STEPS = [
     formula: 'had + V3  |  will have + V3',
     questions: [
       { id: 'e22-q1', q: 'When I arrived, the film ___.', options: ['started', 'had started', 'has started', 'will start'], answer: 1, why: 'Phim bắt đầu trước cả khi tôi tới → had started.' },
-      { id: 'e22-q2', q: 'She had left before we ___.', options: ['come', 'came', 'had come', 'will come'], answer: 1, why: 'Mệnh đề sau before dùng past simple → came.' },
+      { id: 'e22-q2', q: 'She had left before we ___.', options: ['come', 'came', 'had come', 'will come'], answer: 1, why: 'Thường dùng past simple sau before: came. Văn phong trang trọng có thể dùng had come.' },
       { id: 'e22-q3', q: 'By the end of this term, we ___ ten units.', options: ['finish', 'will have finished', 'finished', 'have finished'], answer: 1, why: 'By the end of + tương lai → will have finished.' },
       { id: 'e22-q4', q: 'By 5 p.m. yesterday, they ___ the report.', options: ['finish', 'had finished', 'have finished', 'will finish'], answer: 1, why: 'Mốc quá khứ 5 p.m. yesterday → had finished.' },
     ],
@@ -389,7 +389,7 @@ export const ENGLISH_STEPS = [
     ],
     formula: 'must be · may be · can\'t be',
     questions: [
-      { id: 'e23-q1', q: 'The lights are on. She ___ be at home.', options: ['must', 'must not', 'need not', 'can not'], answer: 0, why: 'Đèn sáng là bằng chứng mạnh → must be.' },
+      { id: 'e23-q1', q: 'The lights are on. She ___ be at home.', options: ['must', 'must not', 'may', 'can not'], answer: 2, why: 'Đèn sáng là bằng chứng suy luận, chắc chắn vừa phải → may be.' },
       { id: 'e23-q2', q: 'He ___ be at the library; I saw him at the gym.', options: ['must', "can't", 'may', 'should'], answer: 1, why: 'Bạn vừa thấy ở phòng gym → chắc chắn không ở thư viện.' },
       { id: 'e23-q3', q: "This ___ be Tom's bag — his name is on it.", options: ["can't", 'might', 'must', 'need not'], answer: 2, why: 'Có tên trên túi → must be, gần như chắc chắn.' },
       { id: 'e23-q4', q: 'You ___ park here. Look at the no-parking sign.', options: ['must not', 'might', 'could', 'would'], answer: 0, why: 'Biển cấm đậu xe → must not = không được phép.' },
@@ -408,7 +408,7 @@ export const ENGLISH_STEPS = [
     questions: [
       { id: 'e24-q1', q: 'If I ___ more time, I would travel.', options: ['have', 'had', 'will have', 'had had'], answer: 1, why: 'Tưởng tượng hiện tại → loại 2: had.' },
       { id: 'e24-q2', q: 'If he had studied harder, he ___ the exam.', options: ['would pass', 'would have passed', 'passes', 'passed'], answer: 1, why: 'Tiếc nuối quá khứ → would have passed.' },
-      { id: 'e24-q3', q: 'If she ___ the truth, she would not be upset now.', options: ['knew', 'had known', 'knows', 'will know'], answer: 0, why: 'Kết quả ở hiện tại (now) → loại 2: knew.' },
+      { id: 'e24-q3', q: 'If she ___ the truth, she would be upset.', options: ['knew', 'had known', 'knows', 'will know'], answer: 0, why: 'Tưởng tượng hiện tại → điều kiện loại 2: knew.' },
       { id: 'e24-q4', q: "I wouldn't have missed the bus if I ___ earlier.", options: ['leave', 'left', 'had left', 'would leave'], answer: 2, why: 'Câu chính dùng wouldn\'t have missed → if dùng had left.' },
     ],
   },
