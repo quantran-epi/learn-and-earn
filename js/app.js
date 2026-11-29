@@ -37,6 +37,30 @@ function firstUnfinished(subject) {
 
 function stars(n) { return '★'.repeat(n) + '☆'.repeat(3 - n); }
 
+function questionText(item, answered) {
+  const lines = [item.q, ...item.options.map((o, i) => `${'ABCD'[i]}. ${o}`)];
+  if (answered) lines.push(`Đáp án: ${'ABCD'[item.answer]}. ${item.options[item.answer]}`, `Giải thích: ${item.why}`);
+  return lines.join('\n');
+}
+
+async function copyQuestion(item, answered) {
+  const text = questionText(item, answered);
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Đã copy câu hỏi ✓');
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    toast(ok ? 'Đã copy câu hỏi ✓' : 'Không copy được — chọn thủ công nhé');
+  }
+}
+
 function renderStats() {
   const s = getState();
   $('#stat-xp').textContent = s.xp;
@@ -129,7 +153,7 @@ function renderQuiz() {
     <div class="lesson-header"><button class="icon-btn" id="quiz-exit" type="button" aria-label="Thoát">←</button><div><small class="muted">${q.mode === 'exam' ? 'THI THỬ' : 'LUYỆN TẬP'}</small><h2>${esc(q.title || (q.mode === 'exam' ? 'Bài thi thử' : STEPS[view.subject].find((s) => s.id === q.stepId)?.title || 'Luyện tập'))}</h2></div></div>
     <div class="quiz-bar"><span class="tiny">Câu ${q.index + 1}/${q.questions.length}</span><div class="track"><div class="fill" style="width:${((q.index + (q.answered ? 1 : 0)) / q.questions.length) * 100}%"></div></div><span class="tiny">✓ ${q.correct}</span></div>
     <article class="card">
-      <p class="question-card">${esc(item.q)}</p>
+      <div class="question-head"><p class="question-card">${esc(item.q)}</p><button class="copy-btn" id="copy-question" type="button" aria-label="Copy câu hỏi">⧉ Copy</button></div>
       <div class="choices">${item.options.map((o, i) => {
         let cls = '';
         if (q.answered) {
@@ -141,6 +165,7 @@ function renderQuiz() {
       ${q.answered ? `<div class="feedback ${q.picked === item.answer ? 'good' : 'bad'}"><b>${q.picked === item.answer ? 'Đúng rồi! ✨' : 'Chưa đúng — đọc lại nhé'}</b><span>${esc(item.why)}</span></div><button class="btn btn-block" id="next-q" type="button" style="margin-top:12px" ${q.gaining ? 'disabled' : ''}>${q.gaining ? 'Đang lưu lên server...' : q.index === q.questions.length - 1 ? 'Xem kết quả →' : 'Câu tiếp →'}</button>` : `<button class="btn btn-block" id="check-answer" type="button" style="margin-top:14px" ${q.picked === null ? 'disabled' : ''}>Kiểm tra</button>`}
     </article>`;
   $('#quiz-exit').onclick = () => { view.quiz = null; show(q.mode === 'exam' ? 'exam' : 'practice'); };
+  $('#copy-question').onclick = () => copyQuestion(item, q.answered);
   document.querySelectorAll('[data-choice]').forEach((b) => { b.onclick = () => { q.picked = Number(b.dataset.choice); render(); }; });
   if ($('#check-answer')) $('#check-answer').onclick = () => {
     q.answered = true;

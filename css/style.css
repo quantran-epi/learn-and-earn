@@ -151,7 +151,9 @@ main { padding: 8px 16px 24px; outline: none; }
 .quiz-bar { display: flex; align-items: center; gap: 10px; margin: 12px 0 16px; }
 .quiz-bar .track { flex: 1; height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
 .quiz-bar .fill { height: 100%; background: var(--mint); transition: width .3s; }
-.question-card { font-size: 17px; font-weight: 600; margin-bottom: 16px; }
+.question-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; }
+.question-card { flex: 1; font-size: 17px; font-weight: 600; margin-bottom: 0; }
+.copy-btn { flex: none; min-height: 36px; padding: 4px 10px; border-radius: 10px; background: #F1EEFC; color: var(--purple-dark); font-size: 12px; font-weight: 700; }
 .choices { display: grid; gap: 10px; }
 .choice {
   display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
