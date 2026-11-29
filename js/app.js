@@ -12,7 +12,12 @@ let stateRevision = 0;
 function show(name) {
   view.name = name;
   if (location.hash !== `#${name}`) history.replaceState(null, '', `#${name}`);
-  screens.forEach((s) => { $(`#screen-${s}`).hidden = s !== name; });
+  screens.forEach((s) => {
+    const el = $(`#screen-${s}`);
+    el.hidden = s !== name;
+    // Xoá DOM màn hình ẩn: tránh trùng id với quiz/list đang hiển thị.
+    if (s !== name) el.innerHTML = '';
+  });
   document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('is-active', b.dataset.nav === name));
   window.scrollTo({ top: 0, behavior: 'instant' });
   render();
