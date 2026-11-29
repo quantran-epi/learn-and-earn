@@ -84,6 +84,9 @@ const hookReq = (text, chatId = '-100', secret = 'secret-123') => new Request('h
 });
 await worker.fetch(hookReq('/help'), env);
 assert.match(telegramCalls.at(-1).payload.text, /setrate/);
+await worker.fetch(hookReq('/start'), env);
+assert.match(telegramCalls.at(-1).payload.text, /Kết nối app/);
+assert.match(telegramCalls.at(-1).payload.text, /Worker URL/);
 await worker.fetch(hookReq('/setrate 1.7'), env);
 assert.equal((await readConfigFromApp()).rate, 1.7);
 await worker.fetch(hookReq('/addreward 80 🌙 Quà đêm'), env);

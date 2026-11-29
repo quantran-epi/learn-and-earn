@@ -66,13 +66,28 @@ async function writeConfig(env, config) {
 }
 
 const HELP = [
-  'Lên 10 Quest — quản lý đổi quà',
-  '/rate — xem tỉ lệ đổi điểm',
-  '/setrate 1.5 — đổi tỉ lệ (0.1 đến 10)',
-  '/rewards — xem danh sách quà',
-  '/addreward 150 🌿 Theme Bạc hà — thêm quà',
-  '/delreward sticker-star — xoá quà',
-  '/reset — về cấu hình mặc định',
+  '🎮 Lên 10 Quest — bảng điều khiển admin',
+  '',
+  '1️⃣ Kết nối app',
+  '• Mở app → Cá nhân.',
+  '• Worker URL: https://len10-quest-sync.dev-testmail098.workers.dev',
+  '• Mã thiết bị: tên bất kỳ,vd: dien-thoai-quan.',
+  '• Bật đồng bộ → bấm Đồng bộ ngay.',
+  '• App tự lấy cấu hình mỗi 5 phút. Backup tiến độ gửi về đúng chat admin này.',
+  '',
+  '2️⃣ Đổi tỉ lệ điểm',
+  '/rate — xem tỉ lệ hiện tại.',
+  '/setrate 1.5 — đổi tỉ lệ (0.1 đến 10).',
+  'Ví dụ: 1.5 nghĩa là 10✦ thưởng thành 15✦.',
+  '',
+  '3️⃣ Quản lý quà',
+  '/rewards — xem danh sách quà + id.',
+  '/addreward 150 🌿 Theme Bạc hà — thêm quà.',
+  '/delreward bot-1234567890 — xoá quà theo id.',
+  '/reset — về cấu hình mặc định.',
+  '',
+  'Thay đổi lưu vào KV; app nhận ở lần poll tiếp theo (tối đa 5 phút).',
+  'Mọi lệnh chỉ phản hồi trong chat admin này.',
 ].join('\n');
 
 async function handleTelegram(request, env) {
