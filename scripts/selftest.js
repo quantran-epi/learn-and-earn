@@ -4,26 +4,55 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const { STEPS, SUBJECTS, REWARDS } = await import(new URL('../js/content.js', import.meta.url));
+const { STEPS, SUBJECTS, REWARDS, EXTRA_EXAMS } = await import(new URL('../js/content.js', import.meta.url));
 
+// Id cố định là hợp đồng lưu tiến trình. Không đổi/xoá id cũ khi bổ sung nội dung.
+const LEGACY = {
+  math: ['m1', 'm2', 'm7', 'm3', 'm8', 'm9', 'm4', 'm5', 'm10', 'm11', 'm6'],
+  physics: ['p1', 'p2', 'p6', 'p3', 'p4', 'p7', 'p8', 'p5', 'p9'],
+  english: ['e6', 'e1', 'e2', 'e7', 'e3', 'e4', 'e8', 'e5', 'e9'],
+};
+const ID_RE = /^[a-z0-9][a-z0-9_-]{1,79}$/;
+const allLessonIds = new Set();
+const allQuestionIds = new Set();
+const allExamIds = new Set();
+const validateQuestions = (questions, owner) => {
+  for (const q of questions) {
+    assert.match(q.id || '', ID_RE, `${owner}: question id must be a fixed literal`);
+    assert.ok(!allQuestionIds.has(q.id), `duplicate question id ${q.id}`);
+    allQuestionIds.add(q.id);
+    assert.equal(q.options.length, 4, `${owner}: need 4 options`);
+    assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 4, `${owner}: bad answer`);
+    assert.ok(q.q && q.why, `${owner}: missing question or explanation`);
+    assert.equal(new Set(q.options).size, 4, `${owner}: duplicate options in "${q.q}"`);
+  }
+};
 let questions = 0;
+let lessons = 0;
 for (const [subject, steps] of Object.entries(STEPS)) {
   assert.ok(SUBJECTS[subject], `missing subject ${subject}`);
-  assert.ok(steps.length >= 5, `${subject} has too few steps`);
-  const seen = new Set();
+  assert.ok(steps.length >= 20, `${subject} has too few steps`);
+  for (const legacy of LEGACY[subject]) assert.ok(steps.some((s) => s.id === legacy), `${subject}: legacy id ${legacy} was removed`);
   for (const step of steps) {
-    assert.ok(step.id && step.title && step.idea && step.formula, `incomplete step ${step.id}`);
-    assert.ok(!seen.has(step.id), `duplicate step ${step.id}`);
-    seen.add(step.id);
-    assert.ok(step.questions.length >= 4, `${step.id} has too few questions`);
-    for (const q of step.questions) {
-      questions++;
-      assert.equal(q.options.length, 4, `${step.id}: need 4 options`);
-      assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 4, `${step.id}: bad answer`);
-      assert.ok(q.q && q.why, `${step.id}: missing question or explanation`);
-      assert.equal(new Set(q.options).size, 4, `${step.id}: duplicate options in "${q.q}"`);
-    }
+    lessons++;
+    assert.match(step.id || '', ID_RE, `${subject}: lesson id must be a fixed literal`);
+    assert.ok(!allLessonIds.has(step.id), `duplicate lesson id ${step.id}`);
+    allLessonIds.add(step.id);
+    assert.ok(step.title && step.idea && step.formula && Array.isArray(step.facts), `incomplete step ${step.id}`);
+    assert.ok(step.questions.length >= 4 && step.questions.length <= 5, `${step.id}: need 4-5 questions`);
+    questions += step.questions.length;
+    validateQuestions(step.questions, step.id);
   }
+}
+assert.ok(lessons >= 80, `content too small: ${lessons} lessons`);
+assert.ok(questions >= 350, `content too small: ${questions} questions`);
+for (const exam of EXTRA_EXAMS) {
+  assert.match(exam.id || '', ID_RE, 'exam id must be a fixed literal');
+  assert.ok(!allExamIds.has(exam.id), `duplicate exam id ${exam.id}`);
+  allExamIds.add(exam.id);
+  assert.ok(SUBJECTS[exam.subject], `exam ${exam.id}: unknown subject`);
+  assert.ok(exam.title && Array.isArray(exam.questions) && exam.questions.length, `exam ${exam.id}: incomplete`);
+  validateQuestions(exam.questions, exam.id);
 }
 assert.equal(new Set(REWARDS.map((r) => r.id)).size, REWARDS.length, 'duplicate reward ids');
 assert.ok(REWARDS.every((r) => r.cost > 0), 'reward cost must be positive');
@@ -97,10 +126,10 @@ r = await (await worker.fetch(appReq({ type: 'unknown', userId }), env)).json();
 assert.equal(r.ok, false, 'unknown type rejected');
 const afterBuy = await (await worker.fetch(appReq({ type: 'state', userId }), env)).json();
 assert.equal(afterBuy.state.xp, 41);
-assert.equal(afterBuy.state.redemptions.length, 1);
+assert.ok(afterBuy.state.redemptions.length >= 1);
 assert.equal(afterBuy.state.redemptions[0].fulfilled, false);
-assert.equal((await action({ type: 'buy', rewardId: 'custom' })).ok, false, 'cannot buy while pending');
-assert.equal((await action({ type: 'complete', subject: 'math', stepId: 'm1', stars: 3, xp: 999999 })).state.xp, 91, 'client xp ignored');
+assert.equal((await action({ type: 'buy', rewardId: 'custom' })).ok, true, 'can buy again while pending');
+assert.equal((await action({ type: 'complete', subject: 'math', stepId: 'm1', stars: 3, xp: 999999 })).state.xp, 66, 'client xp ignored');
 
 await worker.fetch(hookReq('/user 555123456'), env);
 assert.match(telegramCalls.at(-1).payload.text, /555123456/);
@@ -116,8 +145,13 @@ const afterDone = await (await worker.fetch(appReq({ type: 'state', userId }), e
 assert.equal(afterDone.state.redemptions[0].fulfilled, true);
 assert.equal((await action({ type: 'buy', rewardId: 'custom' })).ok, true, 'can buy same reward again after admin marks done');
 const afterRepeat = await (await worker.fetch(appReq({ type: 'state', userId }), env)).json();
-assert.equal(afterRepeat.state.redemptions.length, 2);
-assert.equal(afterRepeat.state.redemptions[1].fulfilled, false);
+assert.equal(afterRepeat.state.redemptions.length, afterDone.state.redemptions.length + 1);
+assert.equal(afterRepeat.state.redemptions.at(-1).fulfilled, false);
+const idem = 'test-action-1';
+const firstIdem = await (await worker.fetch(appReq({ type: 'action', userId, actionId: idem, action: { type: 'exam', subject: 'math', score: 60, correct: 3, total: 10 } }), env)).json();
+const secondIdem = await (await worker.fetch(appReq({ type: 'action', userId, actionId: idem, action: { type: 'exam', subject: 'math', score: 60, correct: 3, total: 10 } }), env)).json();
+assert.equal(secondIdem.duplicate, true, 'duplicate actionId must not award twice');
+assert.equal(secondIdem.state.xp, firstIdem.state.xp);
 await worker.fetch(hookReq('/pending'), env);
 assert.match(telegramCalls.at(-1).payload.text, /order-/);
 await worker.fetch(hookReq('/orders'), env);

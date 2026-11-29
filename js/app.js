@@ -1,14 +1,16 @@
-import { SUBJECTS, STEPS, REWARDS } from './content.js';
+import { SUBJECTS, STEPS, REWARDS, EXTRA_EXAMS } from './content.js';
 import { getState, loadState, saveState, subscribe, applyServer } from './store.js';
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const screens = ['home', 'lesson', 'practice', 'exam', 'rewards', 'profile'];
+const actionId = () => globalThis.crypto?.randomUUID?.() || `a-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 let view = { name: 'home', subject: 'math', stepId: null, quiz: null };
 let busy = false;
 
 function show(name) {
   view.name = name;
+  if (location.hash !== `#${name}`) history.replaceState(null, '', `#${name}`);
   screens.forEach((s) => { $(`#screen-${s}`).hidden = s !== name; });
   document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('is-active', b.dataset.nav === name));
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -103,8 +105,13 @@ function renderLesson() {
   $('#start-quiz').onclick = () => startQuiz(step.questions, 'practice', step.id);
 }
 
-function startQuiz(questions, mode, stepId = null) {
-  view.quiz = { questions, mode, stepId, index: 0, picked: null, correct: 0, answered: false, done: false, gaining: false };
+function startQuiz(questions, mode, stepId = null, title = '') {
+  if (!getState().userId) {
+    toast('Nhấn /login trong bot để lấy mã, rồi đăng nhập trong Cá nhân');
+    show('profile');
+    return;
+  }
+  view.quiz = { questions, mode, stepId, title, index: 0, picked: null, correct: 0, answered: false, done: false, gaining: false };
   show(mode === 'exam' ? 'exam' : 'practice');
 }
 
@@ -118,7 +125,7 @@ function renderQuiz() {
   const item = q.questions[q.index];
   const letters = ['A', 'B', 'C', 'D'];
   $(target).innerHTML = `
-    <div class="lesson-header"><button class="icon-btn" id="quiz-exit" type="button" aria-label="Thoát">←</button><div><small class="muted">${q.mode === 'exam' ? 'THI THỬ' : 'LUYỆN TẬP'}</small><h2>${q.mode === 'exam' ? 'Bài thi thử' : esc(STEPS[view.subject].find((s) => s.id === q.stepId)?.title || 'Luyện tập')}</h2></div></div>
+    <div class="lesson-header"><button class="icon-btn" id="quiz-exit" type="button" aria-label="Thoát">←</button><div><small class="muted">${q.mode === 'exam' ? 'THI THỬ' : 'LUYỆN TẬP'}</small><h2>${esc(q.title || (q.mode === 'exam' ? 'Bài thi thử' : STEPS[view.subject].find((s) => s.id === q.stepId)?.title || 'Luyện tập'))}</h2></div></div>
     <div class="quiz-bar"><span class="tiny">Câu ${q.index + 1}/${q.questions.length}</span><div class="track"><div class="fill" style="width:${((q.index + (q.answered ? 1 : 0)) / q.questions.length) * 100}%"></div></div><span class="tiny">✓ ${q.correct}</span></div>
     <article class="card">
       <p class="question-card">${esc(item.q)}</p>
@@ -132,7 +139,7 @@ function renderQuiz() {
       }).join('')}</div>
       ${q.answered ? `<div class="feedback ${q.picked === item.answer ? 'good' : 'bad'}"><b>${q.picked === item.answer ? 'Đúng rồi! ✨' : 'Chưa đúng — đọc lại nhé'}</b><span>${esc(item.why)}</span></div><button class="btn btn-block" id="next-q" type="button" style="margin-top:12px" ${q.gaining ? 'disabled' : ''}>${q.gaining ? 'Đang lưu lên server...' : q.index === q.questions.length - 1 ? 'Xem kết quả →' : 'Câu tiếp →'}</button>` : `<button class="btn btn-block" id="check-answer" type="button" style="margin-top:14px" ${q.picked === null ? 'disabled' : ''}>Kiểm tra</button>`}
     </article>`;
-  $('#quiz-exit').onclick = () => show(q.mode === 'exam' ? 'exam' : 'home');
+  $('#quiz-exit').onclick = () => { view.quiz = null; show(q.mode === 'exam' ? 'exam' : 'home'); };
   document.querySelectorAll('[data-choice]').forEach((b) => { b.onclick = () => { q.picked = Number(b.dataset.choice); render(); }; });
   if ($('#check-answer')) $('#check-answer').onclick = () => {
     q.answered = true;
@@ -149,8 +156,11 @@ function renderQuiz() {
       q.gaining = true;
       render();
       try {
-        const res = await api('action', { action });
+        const res = await api('action', { action, actionId: actionId() });
         q.gained = res.gained;
+        applyServer(res);
+        await saveState();
+        renderStats();
         toast(`+${res.gained} điểm ✦ · đã lưu server`);
       } catch (err) {
         q.gained = 0;
@@ -172,8 +182,8 @@ function renderResult(target) {
       <button class="btn btn-block" id="redo" type="button">Làm lại bài này</button>
       <button class="btn btn-ghost btn-block" id="back" type="button">${q.mode === 'exam' ? 'Về thi thử' : 'Về lộ trình'}</button>
     </div>`;
-  $('#redo').onclick = () => startQuiz(q.questions, q.mode, q.stepId);
-  $('#back').onclick = () => show(q.mode === 'exam' ? 'exam' : 'home');
+  $('#redo').onclick = () => startQuiz(q.questions, q.mode, q.stepId, q.title);
+  $('#back').onclick = () => { view.quiz = null; show(q.mode === 'exam' ? 'exam' : 'home'); };
 }
 
 function renderPractice() {
@@ -189,50 +199,61 @@ function renderPractice() {
 }
 
 function buildExam(subject) {
-  const pool = STEPS[subject].flatMap((step) => step.questions.map((q) => ({ ...q, topic: step.title })));
-  const picked = [];
-  const used = new Set();
-  for (const q of pool) {
-    if (!used.has(q.topic) && picked.length < 10) { picked.push(q); used.add(q.topic); }
+  const byTopic = new Map();
+  for (const step of STEPS[subject]) {
+    for (const q of step.questions) {
+      if (!byTopic.has(step.title)) byTopic.set(step.title, []);
+      byTopic.get(step.title).push(q);
+    }
   }
-  for (const q of pool) {
-    if (picked.length >= 10) break;
-    if (!picked.includes(q)) picked.push(q);
+  const topics = [...byTopic.keys()];
+  for (let i = topics.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [topics[i], topics[j]] = [topics[j], topics[i]];
   }
-  return picked;
+  return topics.slice(0, 10).map((topic) => {
+    const list = byTopic.get(topic);
+    return list[Math.floor(Math.random() * list.length)];
+  });
 }
 
 function renderExam() {
   if (view.quiz?.mode === 'exam') return renderQuiz();
   const s = getState();
+  const extraExams = EXTRA_EXAMS.filter((e) => e.subject === view.subject && Array.isArray(e.questions) && e.questions.length);
   $('#screen-exam').innerHTML = `
     <div class="section-head"><div><h2>Thi thử vào 10</h2><p>10 câu trắc nghiệm · mỗi câu đúng = 2 điểm ✦. Luyện phản xạ, không phải đề chính thức.</p></div></div>
     <div class="subject-tabs" role="tablist" aria-label="Chọn môn thi">
       ${Object.entries(SUBJECTS).map(([key, val]) => `<button class="subject-tab" type="button" data-exam-subject="${key}" aria-selected="${key === view.subject}"><span class="emoji">${val.emoji}</span>${val.name}</button>`).join('')}
     </div>
     <div class="card"><h3>${SUBJECTS[view.subject].emoji} ${SUBJECTS[view.subject].name} · 10 câu</h3><p class="muted" style="margin:8px 0 14px">Câu hỏi trải đều các chuyên đề lớp 9. Mỗi lần thi là một đề khác nhau.</p><button class="btn btn-block" id="start-exam" type="button">Bắt đầu thi →</button><p class="tiny muted" style="margin-top:12px">Lưu ý 2026: cấu trúc đề do từng Sở GDĐT quy định. Ví dụ Toán Hà Nội 5 câu tự luận / 120 phút; TP.HCM 7 câu; tiếng Anh 40 câu / 60–90 phút. Bài thi ở app là bản luyện tập ngắn, không thay thế đề chính thức.</p></div>
+    ${extraExams.length ? `<div class="section-head" style="margin-top:22px"><div><h3>Đề thi bổ sung</h3><p>Thêm trong js/content-extra.js</p></div></div><div class="card">${extraExams.map((e) => `<button class="btn btn-ghost btn-block" type="button" data-extra-exam="${esc(e.id)}" style="margin-top:8px">${esc(e.emoji || '📝')} ${esc(e.title)} · ${e.questions.length} câu</button>`).join('')}</div>` : ''}
     <div class="section-head" style="margin-top:22px"><div><h3>Lần thi gần đây</h3></div></div>
     <div class="history-list">${s.history.length ? s.history.slice(0, 8).map((h) => `<div class="history-row"><span>${SUBJECTS[h.subject]?.name || h.subject} · ${new Date(h.at).toLocaleDateString('vi-VN')}</span><b>${h.score}%</b></div>`).join('') : '<div class="card muted">Chưa có lần thi nào. Bấm “Bắt đầu thi” để thử sức.</div>'}</div>`;
   document.querySelectorAll('[data-exam-subject]').forEach((b) => { b.onclick = () => { view.subject = b.dataset.examSubject; render(); }; });
-  $('#start-exam').onclick = () => startQuiz(buildExam(view.subject), 'exam');
+  $('#start-exam').onclick = () => startQuiz(buildExam(view.subject), 'exam', null, 'Thi thử ngẫu nhiên');
+  document.querySelectorAll('[data-extra-exam]').forEach((b) => { b.onclick = () => {
+    const e = extraExams.find((x) => x.id === b.dataset.extraExam);
+    if (e) startQuiz(e.questions, 'exam', null, e.title);
+  }; });
 }
 
 function renderRewards() {
   const s = getState();
-  const list = s.rewards.length ? s.rewards : REWARDS;
-  const pendingIds = new Set((s.redemptions || []).filter((r) => !r.fulfilled).map((r) => r.rewardId));
+  const list = s.rewards;
+  const pendingCount = (s.redemptions || []).filter((r) => !r.fulfilled).reduce((m, r) => { m[r.rewardId] = (m[r.rewardId] || 0) + 1; return m; }, {});
   $('#screen-rewards').innerHTML = `
     <div class="hero-quest" style="padding:18px"><div class="eyebrow">KHO ĐIỂM CỦA BẠN</div><h1>${s.xp} ✦</h1><p>Đủ điểm là đổi. Admin nhận đơn và chuyển quà cho bạn qua Telegram.</p></div>
     <div class="section-head"><div><h2>Quà</h2><p>Admin cập nhật qua Telegram bot</p></div></div>
-    <div class="reward-grid">${list.map((r) => {
-      const pending = pendingIds.has(r.id);
+    ${list.length ? `<div class="reward-grid">${list.map((r) => {
+      const pending = pendingCount[r.id] || 0;
       const cost = Number(r.cost) || 0;
-      return `<div class="reward-card ${pending ? 'is-owned' : ''}"><span class="reward-icon">${esc(r.icon || '🎁')}</span><b>${esc(r.name || 'Quà')}</b><span class="cost">${cost} ✦</span><button class="btn ${pending ? 'btn-ghost' : ''}" type="button" data-reward="${esc(r.id)}" ${pending || cost <= 0 || s.xp < cost ? 'disabled' : ''}>${pending ? '⏳ Đã gửi đơn' : 'Đổi quà'}</button></div>`;
-    }).join('')}</div>`;
+      return `<div class="reward-card ${pending ? 'is-owned' : ''}"><span class="reward-icon">${esc(r.icon || '🎁')}</span><b>${esc(r.name || 'Quà')}</b><span class="cost">${cost} ✦</span>${pending ? `<span class="tiny muted">⏳ ${pending} đơn chờ</span>` : ''}<button class="btn" type="button" data-reward="${esc(r.id)}" ${cost <= 0 || s.xp < cost ? 'disabled' : ''}>Đổi quà</button></div>`;
+    }).join('')}</div>` : '<div class="card muted">Admin chưa thêm quà. Nhắn /rewards cho bot để xem danh sách.</div>'}`;
   document.querySelectorAll('[data-reward]').forEach((b) => { b.onclick = async () => {
     b.disabled = true;
     try {
-      const res = await api('action', { action: { type: 'buy', rewardId: b.dataset.reward } });
+      const res = await api('action', { action: { type: 'buy', rewardId: b.dataset.reward }, actionId: actionId() });
       applyServer(res);
       render();
       toast(`Đã gửi đơn cho admin · còn ${res.state.xp} ✦`);
@@ -302,6 +323,11 @@ async function hydrate() {
   busy = true;
   try {
     if (!getState().endpoint || !getState().userId) return;
+    const ping = await api('ping');
+    if (ping.configV && ping.configV !== getState().configV) {
+      applyServer(ping);
+      await saveState();
+    }
     const data = await api('state');
     applyServer(data);
     getState().lastSync = Date.now();
@@ -317,9 +343,13 @@ function render() {
 
 document.querySelectorAll('.nav-item').forEach((b) => {
   b.addEventListener('click', () => {
-    if (view.quiz && b.dataset.nav !== (view.quiz.mode === 'exam' ? 'exam' : 'practice')) view.quiz = null;
+    view.quiz = null;
     show(b.dataset.nav);
   });
+});
+window.addEventListener('hashchange', () => {
+  const name = location.hash.slice(1);
+  if (screens.includes(name) && name !== view.name) { view.quiz = null; show(name); }
 });
 
 subscribe(() => { if (view.name === 'rewards' || view.name === 'profile') renderStats(); });

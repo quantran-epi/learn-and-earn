@@ -13,7 +13,7 @@ Cần serve qua HTTP (ES modules + service worker), không mở trực tiếp `f
 
 ## Tính năng
 
-- 29 bài học xếp từ dễ → khó, 134 câu trắc nghiệm tự biên soạn: Toán (11), Vật lý (9), Tiếng Anh (9). Mỗi bài: đọc kiến thức → quiz giải thích đáp án → ăn điểm.
+- 85 bài học xếp từ dễ → khó, 356 câu trắc nghiệm tự biên soạn: Toán (29/127), Vật lý (28/112), Tiếng Anh (28/117). Mỗi bài 4–5 câu: đọc kiến thức → quiz giải thích đáp án → ăn điểm.
 - Thi thử 10 câu trải đều chuyên đề, lịch sử kết quả, streak, điểm ✦, đổi quà ảo (huy hiệu/theme/bạn đồng hành).
 - Bài học nằm trong app, đọc offline sau lần tải đầu (service worker `sw.js`). Điểm, streak, tiến trình và quà đã đổi nằm trên Worker/KV — server là nguồn thật.
 - Đăng nhập bằng mã từ bot Telegram (`/login`); mỗi user có `userId` riêng. App chỉ lưu locally Worker URL + userId. Làm bài cần mạng để ghi điểm lên server.
@@ -70,7 +70,7 @@ Token bot **không bao giờ** nằm trong app/GitHub Pages; chỉ nằm trong s
 
 ## Cập nhật nội dung học
 
-Sửa `js/content.js` (kiến thức + câu hỏi) và `sw.js` (tăng `CACHE` version) để người dùng nhận bản mới khi offline cache còn cũ. `scripts/make-icons.py` tạo lại icon PWA bằng stdlib Python.
+Bổ sung bài học/đề thi trong `js/content-extra.js`; giữ nguyên mọi id cũ — id là khoá lưu tiến trình, không đổi hay xoá. Có thể sửa nội dung trong `js/content-math.js`, `js/content-physics.js`, `js/content-english.js` nhưng cũng phải giữ id. Sau đó tăng `CACHE` trong `sw.js` và chạy `node scripts/selftest.js` — test chặn trùng id và mất id cũ. `scripts/make-icons.py` tạo lại icon PWA bằng stdlib Python.
 
 ## Nguồn nội dung & giới hạn
 

@@ -19,7 +19,8 @@ const DEFAULT_REWARDS = [
 ];
 const EMPTY_STATE = () => ({ xp: 0, streak: 0, lastActiveDay: '', daily: { date: '', done: 0, goal: 3 }, progress: {}, rewards: [], redemptions: [], history: [] });
 const SUBJECT_NAMES = { math: 'Toán', physics: 'Vật lý', english: 'Tiếng Anh' };
-const day = (ts) => ts ? new Date(ts).toLocaleDateString('vi-VN') : '—';
+const day = (ts) => ts ? new Date(ts).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : '—';
+const vnToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
 const num = (v, max = 1e7) => Number.isFinite(v) && v >= 0 ? Math.min(v, max) : 0;
 const clean = (s, n = 80) => String(s ?? '').slice(0, n);
 
@@ -35,7 +36,7 @@ function isAllowedOrigin(origin, allowed) {
 function json(body, status = 200, origin = '') {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...CORS, 'Access-Control-Allow-Origin': origin || '*', 'Content-Type': 'application/json' },
+    headers: { ...CORS, 'Access-Control-Allow-Origin': origin || '*', 'Content-Type': 'application/json', 'Vary': 'Origin', 'Cache-Control': 'no-store' },
   });
 }
 
@@ -141,7 +142,7 @@ const HELP = [
   '/users — bảng xếp hạng điểm (10 người cao nhất).',
   '/user <id> — chi tiết: điểm, streak, bài xong, lịch sử thi và đổi quà.',
   '/pending — quà cần chuyển cho user (danh sách chờ).',
-  '/done <userId> <rewardId> — đánh dấu đã chuyển quà.',
+  '/done <userId> <orderId> — đánh dấu đã chuyển quà (id lấy từ /pending).',
   '/orders — 20 lượt đổi quà gần nhất của mọi user.',
   '',
   'Thay đổi lưu vào KV; app nhận ở lần poll tiếp theo.',
@@ -219,7 +220,7 @@ async function handleTelegram(request, env) {
       await send(chatId, 'Đã về cấu hình mặc định.', env);
     } else if (cmd === '/users') {
       const ids = await listUserIds(env);
-      const users = await Promise.all(ids.slice(0, 200).map(async (id) => ({ id, ...(await readState(env, id)) })));
+      const users = await Promise.all(ids.map(async (id) => ({ id, ...(await readState(env, id)) })));
       users.sort((a, b) => b.xp - a.xp);
       const lines = users.slice(0, 10).map((u, i) => `${i + 1}. ${u.id} — ${u.xp}✦ · ${u.streak} ngày · ${Object.keys(u.progress || {}).length} bài`);
       await send(chatId, `👥 ${ids.length} user đã đồng bộ\n${lines.join('\n') || 'Chưa có user nào.'}\nXem chi tiết: /user <id>`, env);
@@ -233,7 +234,7 @@ async function handleTelegram(request, env) {
       }
     } else if (cmd === '/pending' || cmd === '/orders') {
       const ids = await listUserIds(env);
-      const all = (await Promise.all(ids.slice(0, 200).map(async (id) => {
+      const all = (await Promise.all(ids.map(async (id) => {
         const s = await readState(env, id);
         return (s.redemptions || []).map((r) => ({ ...r, userId: id }));
       }))).flat().sort((a, b) => b.at - a.at);
@@ -246,9 +247,9 @@ async function handleTelegram(request, env) {
       const id = clean(idRaw, 20);
       const rewardId = clean(rewardRaw, 80);
       const state = await readState(env, id);
-      const order = (state.redemptions || []).find((r) => r.rid === rewardId || r.rid.startsWith(rewardId));
+      const order = (state.redemptions || []).find((r) => r.rid === rewardId);
       if (!/^\d{5,20}$/.test(id) || !rewardId || !order) {
-        await send(chatId, 'Dùng: /done <userId> <rewardId>. Xem id qua /pending.', env);
+        await send(chatId, 'Dùng: /done <userId> <orderId>. Xem orderId qua /pending.', env);
       } else {
         order.fulfilled = true;
         order.fulfilledAt = Date.now();
@@ -263,9 +264,9 @@ async function handleTelegram(request, env) {
 }
 
 function touchDay(state) {
-  const d = new Date().toISOString().slice(0, 10);
+  const d = vnToday();
   if (state.lastActiveDay === d) return;
-  const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  const yesterday = new Date(Date.now() - 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
   state.streak = state.lastActiveDay === yesterday ? state.streak + 1 : 1;
   state.lastActiveDay = d;
   if (state.daily.date !== d) state.daily = { date: d, done: 0, goal: 3 };
@@ -274,8 +275,8 @@ function touchDay(state) {
 function applyAction(state, action, config) {
   const rate = typeof config.rate === 'number' ? config.rate : 1;
   const a = action || {};
-  touchDay(state);
   if (a.type === 'complete') {
+    touchDay(state);
     const key = `${clean(a.subject, 20)}:${clean(a.stepId, 60)}`;
     const stars = Math.min(3, Math.max(1, Math.round(num(a.stars, 3))));
     const prev = state.progress[key] || { stars: 0, best: 0 };
@@ -287,6 +288,7 @@ function applyAction(state, action, config) {
     return gained;
   }
   if (a.type === 'exam') {
+    touchDay(state);
     const entry = {
       subject: clean(a.subject, 20),
       score: Math.min(100, Math.round(num(a.score, 100))),
@@ -304,7 +306,6 @@ function applyAction(state, action, config) {
     const id = clean(a.rewardId, 80);
     const item = (config.rewards || []).find((r) => r.id === id);
     if (!item) throw new Error('Quà không tồn tại');
-    if ((state.redemptions || []).some((r) => r.rewardId === id && !r.fulfilled)) throw new Error('Quà này đang chờ gửi');
     const cost = num(item.cost);
     if (state.xp < cost) throw new Error('Chưa đủ điểm');
     state.xp -= cost;
@@ -349,12 +350,18 @@ async function handleApp(request, env, origin) {
   }
 
   if (body.type === 'action') {
+    const actionId = clean(body.actionId, 80);
+    const idemKey = actionId ? `action:${userId}:${actionId}` : '';
+    if (idemKey && await env.CONFIG.get(idemKey)) {
+      return json({ ok: true, duplicate: true, gained: 0, state: await readState(env, userId), rewards: config.rewards, rate: config.rate }, 200, origin);
+    }
     const state = await readState(env, userId);
     // Server là nguồn thật: mọi số liệu điểm/tiến trình do Worker tính lại.
     let gained;
     try { gained = applyAction(state, body.action, config); }
     catch (err) { return json({ ok: false, error: err.message }, 400, origin); }
     await writeState(env, userId, state);
+    if (idemKey) await env.CONFIG.put(idemKey, '1', { expirationTtl: 86400 });
     if (env.BOT_TOKEN && env.ADMIN_CHAT_ID && (body.action?.type === 'buy' || body.notify)) {
       const order = body.action?.type === 'buy' ? (state.redemptions || []).at(-1) : null;
       const text = order
@@ -380,7 +387,7 @@ export default {
     const origin = request.headers.get('Origin') || '';
     const allowed = isAllowedOrigin(origin, env.ALLOWED_ORIGIN);
     if (request.method === 'OPTIONS') {
-      return new Response(null, { headers: { ...CORS, 'Access-Control-Allow-Origin': allowed ? origin || '*' : 'null' } });
+      return new Response(null, { headers: { ...CORS, 'Access-Control-Allow-Origin': allowed ? origin || '*' : 'null', 'Vary': 'Origin' } });
     }
     if (!allowed) return json({ ok: false, error: 'origin not allowed' }, 403, 'null');
     if (request.method !== 'POST') return json({ ok: false, error: 'method not allowed' }, 405, origin);
