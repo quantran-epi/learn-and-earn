@@ -1,7 +1,6 @@
 import { SUBJECTS, REWARDS, EXTRA_EXAMS } from './content.js';
 import { loadContentCache, syncContent, getSteps, getGrades } from './content-source.js';
 import { getState, loadState, saveState, subscribe, applyServer } from './store.js';
-import { buildExam } from './exam.js';
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -9,9 +8,23 @@ const screens = ['home', 'lesson', 'practice', 'exam', 'rewards', 'profile'];
 const GRADE_NAMES = { grade9: 'Lớp 9', grade8: 'Lớp 8', grade7: 'Lớp 7', grade6: 'Lớp 6', grade10: 'Lớp 10' };
 let aiSeq = 0;
 const actionId = () => globalThis.crypto?.randomUUID?.() || `a-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-let view = { name: 'home', grade: 'grade9', subject: 'math', stepId: null, quiz: null, lastExamIds: {} };
+let view = { name: 'home', grade: 'grade9', subject: 'math', stepId: null, quiz: null };
 let busy = false;
 let stateRevision = 0;
+let deferredPrompt = null;
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+function showInstallBanner() {
+  if (isStandalone()) return;
+  const el = $('#install-banner');
+  if (!el) return;
+  const btn = $('#install-btn');
+  if (btn) btn.textContent = deferredPrompt ? 'Cài app' : 'Xem cách cài';
+  el.hidden = false;
+}
+
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; showInstallBanner(); });
+window.addEventListener('appinstalled', () => { deferredPrompt = null; const el = $('#install-banner'); if (el) el.hidden = true; });
 
 function show(name) {
   view.name = name;
@@ -148,7 +161,7 @@ function renderLesson() {
 }
 
 function startQuiz(questions, mode, stepId = null, title = '') {
-  if (!getState().userId) {
+  if (!getState().token) {
     toast('Vào Cá nhân để lấy mã và đăng nhập');
     show('profile');
     return;
@@ -208,7 +221,7 @@ async function submitQuiz(q) {
   try {
     const res = await api('action', { action, actionId: q.actionId });
     q.gained = res.gained;
-    q.correct = res.correct ?? q.correct;
+    q.correct = res.correct ?? 0;
     q.total = res.total ?? q.questions.length;
     q.limited = !!res.limited;
     applyServer(res);
@@ -262,11 +275,13 @@ function renderExam() {
     <div class="section-head" style="margin-top:22px"><div><h3>Lần thi gần đây</h3></div></div>
     <div class="history-list">${s.history.length ? s.history.slice(0, 8).map((h) => `<div class="history-row"><span>${SUBJECTS[h.subject]?.name || h.subject} · ${new Date(h.at).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}</span><b>${h.score}%</b></div>`).join('') : '<div class="card muted">Chưa có lần thi nào. Bấm “Bắt đầu thi” để thử sức.</div>'}</div>`;
   document.querySelectorAll('[data-exam-subject]').forEach((b) => { b.onclick = () => { view.subject = b.dataset.examSubject; render(); }; });
-  $('#start-exam').onclick = () => {
+  $('#start-exam').onclick = async () => {
     const subject = view.subject;
-    const exam = buildExam(getSteps(subject, view.grade), view.lastExamIds[subject] || []);
-    view.lastExamIds[subject] = exam.map((q) => q.id);
-    startQuiz(exam, 'exam', null, 'Thi thử ngẫu nhiên');
+    const button = $('#start-exam');
+    button.disabled = true;
+    try { startQuiz(await fetchExam(subject), 'exam', null, 'Thi thử ngẫu nhiên'); }
+    catch (err) { toast(err.message); }
+    finally { if (button.isConnected) button.disabled = false; }
   };
   document.querySelectorAll('[data-extra-exam]').forEach((b) => { b.onclick = () => {
     const e = extraExams.find((x) => x.id === b.dataset.extraExam);
@@ -304,7 +319,7 @@ function renderProfile() {
   $('#screen-profile').innerHTML = `
     <div class="section-head"><div><h2>Cá nhân</h2><p>Điểm, tiến trình và quà của bạn</p></div></div>
     <div class="card">
-      <div class="settings-row"><span>Tài khoản</span><b>${s.userId ? '✓ Telegram ' + esc(s.userId) : 'Chưa đăng nhập'}</b></div>
+      <div class="settings-row"><span>Tài khoản</span><b>${s.token ? '✓ Telegram ' + esc(s.userId) : 'Chưa đăng nhập'}</b></div>
       <div class="settings-row"><span>🔥 Chuỗi ngày học</span><b>${s.streak} ngày</b></div>
       <div class="settings-row"><span>🎯 Lượt tính điểm hôm nay</span><b>${['math', 'physics', 'english'].map((k) => `${SUBJECTS[k].name} ${Math.min(2, Number(s.daily?.scored?.[k] || 0))}/2`).join(' · ')}</b></div>
       <div class="settings-row"><span>✦ Điểm hiện có</span><b>${s.xp}</b></div>
@@ -331,6 +346,7 @@ function renderProfile() {
     try {
       const res = await api('login', { code }, s.endpoint);
       s.userId = res.userId;
+      s.token = res.token;
       await saveState();
       await hydrate();
       toast('Đăng nhập thành công ✓');
@@ -391,6 +407,18 @@ async function askAI(item) {
   }
 }
 
+async function fetchExam(subject) {
+  const endpoint = getState().endpoint;
+  if (!endpoint) throw new Error('Chưa có địa chỉ kết nối');
+  const res = await fetch(`${endpoint}/exam`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token: getState().token, subject }),
+  }).then((r) => r.json().catch(() => ({ ok: false, error: `HTTP ${r.status}` })));
+  if (!res.ok || !Array.isArray(res.questions) || !res.questions.length) throw new Error(res.error || 'Không tạo được đề');
+  return res.questions;
+}
+
 async function api(type, payload = {}, endpoint = getState().endpoint) {
   if (!endpoint) throw new Error('Chưa có địa chỉ kết nối');
   let res;
@@ -398,7 +426,7 @@ async function api(type, payload = {}, endpoint = getState().endpoint) {
     res = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type, userId: getState().userId, ...payload }),
+      body: JSON.stringify({ type, token: getState().token, ...payload }),
     });
   } catch { throw new Error('Không kết nối được. Kiểm tra lại mạng nhé'); }
   const data = await res.json().catch(() => ({}));
@@ -415,7 +443,7 @@ async function hydrate() {
       renderStats();
       if (['home', 'lesson', 'practice', 'exam'].includes(view.name)) render();
     }
-    if (!getState().endpoint || !getState().userId) return;
+    if (!getState().endpoint || !getState().token) return;
     const ping = await api('ping');
     if (ping.configV && ping.configV !== getState().configV) {
       applyServer(ping);
@@ -448,6 +476,17 @@ window.addEventListener('hashchange', () => {
 });
 
 subscribe(() => { if (view.name === 'rewards' || view.name === 'profile') renderStats(); });
+
+if ($('#install-btn')) $('#install-btn').onclick = async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const choice = await deferredPrompt.userChoice.catch(() => ({ outcome: 'dismissed' }));
+    deferredPrompt = null;
+    if (choice.outcome === 'accepted') $('#install-banner').hidden = true;
+  } else toast('Mở menu trình duyệt → Thêm vào màn hình chính hoặc Cài ứng dụng');
+};
+if ($('#install-close')) $('#install-close').onclick = () => { $('#install-banner').hidden = true; };
+showInstallBanner();
 
 const initialScreen = location.hash.slice(1);
 if (screens.includes(initialScreen)) view.name = initialScreen;

@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "math",
-  "version": "2026.11.29-3",
+  "version": "2026.11.29-5",
   "steps": [
     {
       "id": "m1",
@@ -514,6 +514,195 @@
           ],
           "answer": 2,
           "why": "Đầu trái lấy mũ tròn vì không chứa −1, đầu phải lấy vuông vì chứa 2."
+        }
+      ]
+    },
+    {
+      "id": "m50",
+      "title": "Phương trình bậc hai: nhận dạng nhanh hệ số",
+      "emoji": "🧮",
+      "level": "Dễ",
+      "idea": "Đưa phương trình về dạng ax² + bx + c = 0 rồi mới tính Δ. Nhầm dấu hệ số là lỗi phổ biến nhất.",
+      "facts": [
+        "Δ = b² − 4ac; với a ≠ 0.",
+        "Δ > 0 cho hai nghiệm phân biệt; Δ = 0 cho nghiệm kép; Δ < 0 vô nghiệm.",
+        "Nếu thiếu số hạng thì hệ số đó bằng 0, ví dụ x² − 5 = 0 có b = 0."
+      ],
+      "formula": "Δ = b² − 4ac",
+      "questions": [
+        {
+          "id": "m50-q1",
+          "q": "Phương trình x² − 9x + 20 = 0 có các hệ số a, b, c là?",
+          "options": [
+            "1; 9; 20",
+            "1; −9; 20",
+            "1; −9; −20",
+            "0; −9; 20"
+          ],
+          "answer": 1,
+          "why": "Dạng ax² + bx + c = 0 nên a = 1, b = −9, c = 20."
+        },
+        {
+          "id": "m50-q2",
+          "q": "Tính Δ của x² − 4x + 4 = 0.",
+          "options": [
+            "0",
+            "4",
+            "16",
+            "32"
+          ],
+          "answer": 0,
+          "why": "Δ = (−4)² − 4·1·4 = 16 − 16 = 0."
+        },
+        {
+          "id": "m50-q3",
+          "q": "Phương trình 2x² + 3x = 0 có c bằng bao nhiêu?",
+          "options": [
+            "3",
+            "2",
+            "0",
+            "−3"
+          ],
+          "answer": 2,
+          "why": "Viết 2x² + 3x + 0 = 0 nên c = 0."
+        },
+        {
+          "id": "m50-q4",
+          "q": "Phương trình 2x² + 3x + 4 = 0 có mấy nghiệm thực?",
+          "options": [
+            "2",
+            "1",
+            "0",
+            "Không xác định"
+          ],
+          "answer": 2,
+          "why": "Δ = 9 − 4·2·4 = −23 < 0 nên vô nghiệm thực."
+        }
+      ]
+    },
+    {
+      "id": "m52",
+      "title": "Hàm số bậc nhất: hệ số góc",
+      "emoji": "📈",
+      "level": "Dễ",
+      "idea": "Hệ số góc a cho biết đường thẳng tăng hay giảm; điểm cắt trục tung là (0; b).",
+      "facts": [
+        "y = ax + b cắt trục tung tại (0; b).",
+        "a > 0 thì hàm đồng biến; a < 0 thì hàm nghịch biến.",
+        "Đường thẳng đi qua (x₀; y₀) khi y₀ = ax₀ + b."
+      ],
+      "formula": "y = ax + b",
+      "questions": [
+        {
+          "id": "m52-q1",
+          "q": "Đường thẳng y = 5x − 4 cắt trục tung tại điểm nào?",
+          "options": [
+            "(0; 5)",
+            "(0; −4)",
+            "(5; 0)",
+            "(4; 0)"
+          ],
+          "answer": 1,
+          "why": "Đặt x = 0 thì y = −4."
+        },
+        {
+          "id": "m52-q2",
+          "q": "Hàm số y = −5x + 2 đồng biến hay nghịch biến?",
+          "options": [
+            "Đồng biến",
+            "Nghịch biến",
+            "Không đổi",
+            "Không xác định"
+          ],
+          "answer": 1,
+          "why": "Hệ số góc a = −5 < 0 nên hàm nghịch biến."
+        },
+        {
+          "id": "m52-q3",
+          "q": "Đường thẳng y = ax + 3 đi qua (2; 9). Tìm a.",
+          "options": [
+            "2",
+            "3",
+            "5",
+            "7"
+          ],
+          "answer": 1,
+          "why": "9 = 2a + 3 nên a = 3."
+        },
+        {
+          "id": "m52-q4",
+          "q": "Hai đường thẳng y = 2x + 1 và y = 2x − 4 có vị trí nào?",
+          "options": [
+            "Cắt nhau",
+            "Song song",
+            "Trùng nhau",
+            "Vuông góc"
+          ],
+          "answer": 1,
+          "why": "Cùng hệ số góc 2, khác hệ số tự do nên song song."
+        }
+      ]
+    },
+    {
+      "id": "m53",
+      "title": "Thống kê: đọc biểu đồ cột",
+      "emoji": "📊",
+      "level": "Dễ",
+      "idea": "Đọc biểu đồ cột: nhìn chiều cao cột, cộng đúng số liệu rồi mới tính trung bình hoặc tỉ lệ.",
+      "facts": [
+        "Tần số là số lần xuất hiện của một giá trị.",
+        "Trung bình = tổng các giá trị có trọng số chia cho tổng tần số.",
+        "Tỉ lệ = tần số của nhóm chia cho tổng số quan sát."
+      ],
+      "formula": "x̄ = (Σ xᵢnᵢ)/(Σ nᵢ)",
+      "questions": [
+        {
+          "id": "m53-q1",
+          "q": "Biểu đồ ghi điểm 7: 2 học sinh, 8: 3 học sinh, 9: 1 học sinh. Tổng số học sinh là?",
+          "options": [
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "answer": 1,
+          "why": "2 + 3 + 1 = 6 học sinh."
+        },
+        {
+          "id": "m53-q2",
+          "q": "Dữ liệu trên, điểm trung bình làm tròn đến một chữ số thập phân là?",
+          "options": [
+            "7,5",
+            "7,8",
+            "8,0",
+            "8,2"
+          ],
+          "answer": 1,
+          "why": "(7·2 + 8·3 + 9·1)/6 = 47/6 ≈ 7,83, làm tròn 7,8."
+        },
+        {
+          "id": "m53-q3",
+          "q": "Dữ liệu trên, mốt là?",
+          "options": [
+            "7",
+            "8",
+            "9",
+            "Không có"
+          ],
+          "answer": 1,
+          "why": "Điểm 8 có tần số 3, cao nhất."
+        },
+        {
+          "id": "m53-q4",
+          "q": "Tỉ lệ học sinh đạt 9 điểm là?",
+          "options": [
+            "1/6",
+            "1/3",
+            "1/2",
+            "2/3"
+          ],
+          "answer": 0,
+          "why": "Có 1 học sinh đạt 9 trong tổng 6 em nên tỉ lệ 1/6."
         }
       ]
     },
@@ -1481,6 +1670,195 @@
           ],
           "answer": 1,
           "why": "Áp dụng đồng nhất lượng giác sin²A + cos²A = 1."
+        }
+      ]
+    },
+    {
+      "id": "m51",
+      "title": "Biểu thức đối xứng theo Viète",
+      "emoji": "🔁",
+      "level": "Trung bình",
+      "idea": "Không cần giải từng nghiệm: dùng tổng S và tích P của hai nghiệm để tính biểu thức đối xứng.",
+      "facts": [
+        "Với x² + bx + c = 0: S = x₁ + x₂ = −b, P = x₁x₂ = c (nếu hệ số a = 1).",
+        "x₁² + x₂² = S² − 2P.",
+        "1/x₁ + 1/x₂ = S/P khi P ≠ 0."
+      ],
+      "formula": "S = −b; P = c; x₁² + x₂² = S² − 2P",
+      "questions": [
+        {
+          "id": "m51-q1",
+          "q": "Hai nghiệm của x² − 7x + 10 = 0 có tổng và tích là?",
+          "options": [
+            "7; 10",
+            "−7; 10",
+            "7; −10",
+            "10; 7"
+          ],
+          "answer": 0,
+          "why": "S = −b = 7, P = c = 10."
+        },
+        {
+          "id": "m51-q2",
+          "q": "Với S = 7, P = 10, tính x₁² + x₂².",
+          "options": [
+            "19",
+            "29",
+            "39",
+            "49"
+          ],
+          "answer": 1,
+          "why": "x₁² + x₂² = S² − 2P = 49 − 20 = 29."
+        },
+        {
+          "id": "m51-q3",
+          "q": "Cho phương trình x² − 3x − 4 = 0. Tính 1/x₁ + 1/x₂.",
+          "options": [
+            "−3/4",
+            "3/4",
+            "4/3",
+            "−4/3"
+          ],
+          "answer": 0,
+          "why": "S = 3, P = −4 nên S/P = −3/4."
+        },
+        {
+          "id": "m51-q4",
+          "q": "Biểu thức nào dùng Viète được ngay?",
+          "options": [
+            "x₁ + 2x₂",
+            "x₁² + x₂²",
+            "3x₁ − x₂",
+            "x₁/x₂"
+          ],
+          "answer": 1,
+          "why": "x₁² + x₂² đối xứng qua hai nghiệm nên biểu được theo S, P."
+        }
+      ]
+    },
+    {
+      "id": "m54",
+      "title": "Bài toán thực tế: hàm và chi phí",
+      "emoji": "🛒",
+      "level": "Trung bình",
+      "idea": "Chuyển lời văn thành hàm: chi phí cố định + đơn giá · số lượng, rồi giải phương trình/bất phương trình.",
+      "facts": [
+        "Gọi x là số lượng, x thường là số nguyên không âm.",
+        "Chi phí = cố định + đơn giá · x.",
+        "Điểm hòa vốn là nơi doanh thu bằng chi phí."
+      ],
+      "formula": "C(x) = a + bx",
+      "questions": [
+        {
+          "id": "m54-q1",
+          "q": "Thuê xe 100k rồi 20k mỗi km. Hàm chi phí theo x km là?",
+          "options": [
+            "100 + 20x",
+            "20 + 100x",
+            "120x",
+            "100x + 20"
+          ],
+          "answer": 0,
+          "why": "Cố định 100k, mỗi km thêm 20k."
+        },
+        {
+          "id": "m54-q2",
+          "q": "Với hàm trên, đi 5 km hết bao nhiêu?",
+          "options": [
+            "100k",
+            "120k",
+            "200k",
+            "220k"
+          ],
+          "answer": 2,
+          "why": "100 + 20·5 = 200k."
+        },
+        {
+          "id": "m54-q3",
+          "q": "Có 220k thì đi được tối đa bao nhiêu km?",
+          "options": [
+            "5",
+            "6",
+            "7",
+            "11"
+          ],
+          "answer": 1,
+          "why": "100 + 20x ≤ 220 → x ≤ 6."
+        },
+        {
+          "id": "m54-q4",
+          "q": "Chi phí 100k cố định cộng 20k mỗi km, thu 50k cho mỗi km đi được (kể cả km đầu). Cần ít nhất bao nhiêu km để có lãi?",
+          "options": [
+            "3 km",
+            "4 km",
+            "5 km",
+            "6 km"
+          ],
+          "answer": 1,
+          "why": "Doanh thu 50x lớn hơn chi phí 100 + 20x khi x > 10/3, nên số km nguyên nhỏ nhất là 4."
+        }
+      ]
+    },
+    {
+      "id": "m57",
+      "title": "Xác suất: trực quan cây và bảng",
+      "emoji": "🌳",
+      "level": "Trung bình",
+      "idea": "Với hai bước thí nghiệm độc lập, nhân xác suất trên cùng nhánh; cộng các nhánh thỏa mãn.",
+      "facts": [
+        "Xác suất mỗi kết quả nằm trong [0; 1].",
+        "Tổng xác suất của mọi kết quả bằng 1.",
+        "Hai biến cố độc lập: P(A và B) = P(A)·P(B)."
+      ],
+      "formula": "P(A và B) = P(A)·P(B)",
+      "questions": [
+        {
+          "id": "m57-q1",
+          "q": "Gieo xúc xắc công bằng, xác suất mặt 6 là?",
+          "options": [
+            "1/2",
+            "1/3",
+            "1/6",
+            "6"
+          ],
+          "answer": 2,
+          "why": "Có 6 mặt đồng khả năng nên P = 1/6."
+        },
+        {
+          "id": "m57-q2",
+          "q": "Gieo đồng xu 2 lần. Xác suất cả hai lần đều mặt sấp là?",
+          "options": [
+            "1/2",
+            "1/3",
+            "1/4",
+            "1/8"
+          ],
+          "answer": 2,
+          "why": "1/2 · 1/2 = 1/4."
+        },
+        {
+          "id": "m57-q3",
+          "q": "Túi có 1 bi đỏ, 4 bi xanh. Rút ngẫu nhiên 1 bi, xác suất bi xanh là?",
+          "options": [
+            "1/5",
+            "2/5",
+            "3/5",
+            "4/5"
+          ],
+          "answer": 3,
+          "why": "Có 4 bi xanh trên tổng 5 bi."
+        },
+        {
+          "id": "m57-q4",
+          "q": "Rút 1 bi rồi hoàn lại, rút thêm 1 bi. Xác suất cả hai lần đỏ là?",
+          "options": [
+            "1/25",
+            "6/25",
+            "3/5",
+            "1/5"
+          ],
+          "answer": 0,
+          "why": "(1/5)·(1/5) = 1/25 do có hoàn lại."
         }
       ]
     },
@@ -3491,6 +3869,195 @@
           ],
           "answer": 1,
           "why": "Giải các câu chắc trước giúp lấy điểm tối đa và giữ thời gian cho câu khó."
+        }
+      ]
+    },
+    {
+      "id": "m55",
+      "title": "Đường tròn: tiếp tuyến và khoảng cách",
+      "emoji": "⭕",
+      "level": "Khó",
+      "idea": "Tiếp tuyến vuông góc với bán kính tại điểm tiếp xúc; tính chất này mở đường cho định lý Pythagoras.",
+      "facts": [
+        "Nếu MA là tiếp tuyến tại A thì MA ⊥ OA.",
+        "Hai tiếp tuyến từ một điểm ngoài đường tròn có độ dài bằng nhau.",
+        "Khoảng cách từ tâm đến tiếp tuyến bằng bán kính."
+      ],
+      "formula": "OM² = OA² + MA²",
+      "questions": [
+        {
+          "id": "m55-q1",
+          "q": "MA tiếp xúc đường tròn (O) tại A. Góc OAM bằng bao nhiêu?",
+          "options": [
+            "30°",
+            "60°",
+            "90°",
+            "180°"
+          ],
+          "answer": 2,
+          "why": "Bán kính OA vuông góc tiếp tuyến AM."
+        },
+        {
+          "id": "m55-q2",
+          "q": "Đường tròn bán kính 5, điểm M cách O là 13. Độ dài tiếp tuyến MA là?",
+          "options": [
+            "8",
+            "12",
+            "13",
+            "18"
+          ],
+          "answer": 1,
+          "why": "MA = √(13² − 5²) = √144 = 12."
+        },
+        {
+          "id": "m55-q3",
+          "q": "Hai tiếp tuyến từ M chạm tại A, B. MA = 9 thì MB bằng?",
+          "options": [
+            "9",
+            "18",
+            "81",
+            "Không xác định"
+          ],
+          "answer": 0,
+          "why": "Hai tiếp tuyến từ cùng một điểm ngoài bằng nhau nên MB = MA = 9."
+        },
+        {
+          "id": "m55-q4",
+          "q": "Khoảng cách từ O đến một tiếp tuyến của (O; 4) là?",
+          "options": [
+            "2",
+            "4",
+            "8",
+            "16"
+          ],
+          "answer": 1,
+          "why": "Tiếp tuyến cách tâm đúng một bán kính."
+        }
+      ]
+    },
+    {
+      "id": "m56",
+      "title": "Góc với đường tròn: tổng hợp",
+      "emoji": "🧭",
+      "level": "Khó",
+      "idea": "Góc nội tiếp bằng nửa cung chắn; góc tạo bởi tiếp tuyến và dây cung cũng bằng nửa cung chắn.",
+      "facts": [
+        "Góc nội tiếp = 1/2 số đo cung chắn.",
+        "Góc ở tâm = số đo cung chắn.",
+        "Tứ giác nội tiếp có hai góc đối bổ sung."
+      ],
+      "formula": "góc nội tiếp = cung/2",
+      "questions": [
+        {
+          "id": "m56-q1",
+          "q": "Góc nội tiếp chắn cung 150°. Số đo góc là?",
+          "options": [
+            "75°",
+            "150°",
+            "300°",
+            "37,5°"
+          ],
+          "answer": 0,
+          "why": "150/2 = 75°."
+        },
+        {
+          "id": "m56-q2",
+          "q": "Góc ở tâm chắn cung 80°. Số đo góc nội tiếp chắn cùng cung là?",
+          "options": [
+            "20°",
+            "40°",
+            "80°",
+            "160°"
+          ],
+          "answer": 1,
+          "why": "Góc nội tiếp bằng nửa góc ở tâm cùng cung: 80/2 = 40°."
+        },
+        {
+          "id": "m56-q3",
+          "q": "Tứ giác ABCD nội tiếp, góc B = 110°. Góc D bằng?",
+          "options": [
+            "70°",
+            "110°",
+            "140°",
+            "20°"
+          ],
+          "answer": 0,
+          "why": "Hai góc đối bổ sung: 180° − 110° = 70°."
+        },
+        {
+          "id": "m56-q4",
+          "q": "Góc tạo bởi tiếp tuyến và dây cung chắn cung 100°. Góc đó bằng?",
+          "options": [
+            "50°",
+            "100°",
+            "200°",
+            "25°"
+          ],
+          "answer": 0,
+          "why": "Góc tiếp tuyến–dây cung bằng nửa số đo cung chắn."
+        }
+      ]
+    },
+    {
+      "id": "m58",
+      "title": "Chiến lược bài tập cuối đề",
+      "emoji": "🧠",
+      "level": "Khó",
+      "idea": "Bài cuối thường ghép nhiều ý: tách từng yêu cầu, ghi điều kiện, kiểm tra nghiệm trước khi kết luận.",
+      "facts": [
+        "Đọc kỹ \"tìm giá trị\" hay \"chứng minh\" để trả lời đúng yêu cầu.",
+        "Với phương trình chứa căn, kiểm tra nghiệm sau khi bình phương.",
+        "Với bài hình, vẽ lại hình và ghi rõ giả thiết lên hình."
+      ],
+      "formula": "Điều kiện → biến đổi → kiểm tra → kết luận",
+      "questions": [
+        {
+          "id": "m58-q1",
+          "q": "Bài có nhiều ý nhỏ, cách trình bày để lấy điểm tối đa là gì?",
+          "options": [
+            "Chỉ ghi đáp án cuối",
+            "Ghi rõ điều kiện và lập luận cho từng ý",
+            "Bỏ các ý trung gian",
+            "Viết thật dài không cần đúng"
+          ],
+          "answer": 1,
+          "why": "Điểm nằm ở lập luận từng ý, không chỉ kết quả cuối."
+        },
+        {
+          "id": "m58-q2",
+          "q": "Bài toán có tham số m, bước đầu nên làm gì?",
+          "options": [
+            "Thay ngay m = 0",
+            "Xác định điều kiện với m",
+            "Bỏ qua tham số",
+            "Chọn m tùy ý"
+          ],
+          "answer": 1,
+          "why": "Điều kiện với m giới hạn nghiệm hợp lệ."
+        },
+        {
+          "id": "m58-q3",
+          "q": "Hỏi \"chứng minh ba điểm thẳng hàng\", cần làm gì?",
+          "options": [
+            "Chỉ cần nhìn hình",
+            "Chứng minh góc bằng 180° hoặc cùng nằm trên một đường thẳng",
+            "Đo bằng thước",
+            "Chọn ngẫu nhiên"
+          ],
+          "answer": 1,
+          "why": "Phải có lập luận, không dựa vào hình vẽ."
+        },
+        {
+          "id": "m58-q4",
+          "q": "Khi còn 5 phút cho bài cuối mà chưa xong, nên làm gì?",
+          "options": [
+            "Bỏ trắng bài cuối",
+            "Ghi các ý đã làm được và kiểm tra lại điều kiện",
+            "Đoán một đáp án rồi nộp",
+            "Xóa các ý đã viết"
+          ],
+          "answer": 1,
+          "why": "Ghi được ý nào chắc giúp lấy điểm từng phần, đừng bỏ trắng."
         }
       ]
     }

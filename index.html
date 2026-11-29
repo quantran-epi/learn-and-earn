@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#F7F6FB">
-  <meta name="description" content="Lên 10 Quest — ôn thi vào lớp 10 bằng lộ trình chơi mà học: Toán, Vật lý, Tiếng Anh.">
-  <title>Lên 10 Quest — học chơi, lên ten</title>
+  <meta name="description" content="Learn and Earn — ôn thi vào lớp 10 bằng lộ trình chơi mà học: Toán, Vật lý, Tiếng Anh.">
+  <title>Learn and Earn — học chơi, lên ten</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -17,11 +17,11 @@
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="#home" aria-label="Lên 10 Quest, về màn hình chính">
+      <a class="brand" href="#home" aria-label="Learn and Earn, về màn hình chính">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 40 40" width="34" height="34"><circle cx="20" cy="20" r="18" fill="#6C5CE7"/><path d="M20 8l3.2 7.2 7.8.7-5.9 5.1 1.8 7.6L20 24.6l-6.9 4 1.8-7.6L9 15.9l7.8-.7z" fill="#FFD166"/></svg>
         </span>
-        <span class="brand-copy"><strong>Lên 10</strong><small>Quest</small></span>
+        <span class="brand-copy"><strong>Learn</strong><small>and Earn</small></span>
       </a>
       <div class="topbar-stats">
         <span class="pill pill-fire" title="Chuỗi ngày học" aria-label="Chuỗi ngày học"><span aria-hidden="true">🔥</span><b id="stat-streak">0</b></span>
@@ -47,6 +47,11 @@
     </nav>
   </div>
 
+  <div id="install-banner" class="install-banner" role="dialog" aria-label="Cài ứng dụng" hidden>
+    <div><b>Mang Learn and Earn về điện thoại</b><small class="muted">Cài để học nhanh, mở offline và nhận thông báo.</small></div>
+    <button class="btn" id="install-btn" type="button">Cài app</button>
+    <button class="icon-btn" id="install-close" type="button" aria-label="Đóng">✕</button>
+  </div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <div id="ai-modal" class="ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-title" hidden>
     <div class="ai-sheet">

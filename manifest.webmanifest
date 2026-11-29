@@ -1,6 +1,6 @@
 {
-  "name": "Lên 10 Quest — ôn thi lớp 10",
-  "short_name": "Lên 10 Quest",
+  "name": "Learn and Earn — ôn thi lớp 10",
+  "short_name": "Learn and Earn",
   "description": "Lộ trình ôn thi vào lớp 10: Toán, Vật lý, Tiếng Anh. Chơi mà học, tích điểm đổi quà.",
   "lang": "vi",
   "start_url": "./index.html",

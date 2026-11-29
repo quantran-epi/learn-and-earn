@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "physics",
-  "version": "2026.11.29-3",
+  "version": "2026.11.29-5",
   "steps": [
     {
       "id": "p1",
@@ -1044,6 +1044,321 @@
           ],
           "answer": 0,
           "why": "Đấu nhầm cực làm kim lệch ngược, cần đổi đầu dây."
+        }
+      ]
+    },
+    {
+      "id": "p49",
+      "title": "Đo và ước lượng trong phòng thí nghiệm",
+      "emoji": "📏",
+      "level": "Dễ",
+      "idea": "Đọc kết quả đo phải kèm đơn vị và ghi đúng đến vạch nhỏ nhất của dụng cụ.",
+      "facts": [
+        "Thước có độ chia nhỏ nhất 1 mm thì kết quả được ghi đến 1 mm.",
+        "Sai số có thể giảm bằng cách lặp phép đo và lấy trung bình.",
+        "Đơn vị hợp lệ phải đi kèm số đo, ví dụ 12,5 cm."
+      ],
+      "formula": "giá trị trung bình = tổng các lần đo / số lần đo",
+      "questions": [
+        {
+          "id": "p49-q1",
+          "q": "Thước có vạch nhỏ nhất 1 mm. Kết quả đọc nào hợp lệ?",
+          "options": [
+            "12 cm",
+            "12,5 cm",
+            "12,53 cm",
+            "125 m"
+          ],
+          "answer": 1,
+          "why": "Đọc được đến vạch nhỏ nhất 1 mm = 0,1 cm; 12,53 cm vượt quá độ chia của thước."
+        },
+        {
+          "id": "p49-q2",
+          "q": "Ba lần đo 10,2 cm; 10,4 cm; 10,1 cm. Giá trị trung bình là?",
+          "options": [
+            "10,1 cm",
+            "10,2 cm",
+            "10,23 cm",
+            "10,4 cm"
+          ],
+          "answer": 1,
+          "why": "(10,2 + 10,4 + 10,1)/3 ≈ 10,23 cm; làm tròn đến 0,1 cm là 10,2 cm."
+        },
+        {
+          "id": "p49-q3",
+          "q": "Một trong năm lần đo cho 15,2 cm, bốn lần còn lại quanh 10,2 cm. Nên xử lý thế nào?",
+          "options": [
+            "Giữ nguyên và lấy trung bình cả năm",
+            "Bỏ lần đo lệch rồi lấy trung bình bốn lần còn lại",
+            "Chọn lần lớn nhất",
+            "Chọn lần nhỏ nhất"
+          ],
+          "answer": 1,
+          "why": "Lần đo lệch hẳn là sai số thô, cần loại trước khi lấy trung bình."
+        },
+        {
+          "id": "p49-q4",
+          "q": "Độ dài 0,025 m bằng bao nhiêu cm?",
+          "options": [
+            "0,25 cm",
+            "2,5 cm",
+            "25 cm",
+            "250 cm"
+          ],
+          "answer": 1,
+          "why": "1 m = 100 cm nên 0,025 m = 2,5 cm."
+        }
+      ]
+    },
+    {
+      "id": "p52",
+      "title": "Cân bằng lực và ma sát",
+      "emoji": "⚖️",
+      "level": "Dễ",
+      "idea": "Vật đứng yên hoặc chuyển động thẳng đều khi tổng các lực bằng không; ma sát chống lại xu hướng trượt.",
+      "facts": [
+        "Cân bằng lực: tổng hợp lực bằng 0.",
+        "Ma sát nghỉ tự điều chỉnh đến giá trị cực đại.",
+        "Ma sát trượt tăng khi vật ép chặt hơn vào bề mặt tiếp xúc."
+      ],
+      "formula": "ΣF = 0",
+      "questions": [
+        {
+          "id": "p52-q1",
+          "q": "Xe chuyển động thẳng đều. Nhận xét nào đúng về hợp lực?",
+          "options": [
+            "Hợp lực khác 0",
+            "Hợp lực bằng 0",
+            "Chỉ có trọng lực",
+            "Chỉ có ma sát"
+          ],
+          "answer": 1,
+          "why": "Chuyển động thẳng đều là trạng thái cân bằng nên hợp lực bằng 0."
+        },
+        {
+          "id": "p52-q2",
+          "q": "Đẩy nhẹ hộp nhưng hộp vẫn đứng yên. Ma sát tác dụng?",
+          "options": [
+            "Bằng 0",
+            "Bằng lực đẩy, ngược chiều",
+            "Lớn hơn lực đẩy",
+            "Cùng chiều lực đẩy"
+          ],
+          "answer": 1,
+          "why": "Ma sát nghỉ cân bằng lực đẩy."
+        },
+        {
+          "id": "p52-q3",
+          "q": "Ma sát trượt tăng khi nào?",
+          "options": [
+            "Giảm lực ép",
+            "Tăng lực ép",
+            "Giảm diện tích tiếp xúc",
+            "Tăng vận tốc của vật"
+          ],
+          "answer": 1,
+          "why": "Ép vật chặt hơn vào mặt bàn thì lực ma sát trượt lớn hơn."
+        },
+        {
+          "id": "p52-q4",
+          "q": "Lực nào giữ vật không trượt xuống khi đặt nghiêng?",
+          "options": [
+            "Trọng lực",
+            "Ma sát",
+            "Lực đẩy Ác-si-mét",
+            "Lực điện"
+          ],
+          "answer": 1,
+          "why": "Ma sát ngược xu hướng trượt xuống mặt nghiêng."
+        }
+      ]
+    },
+    {
+      "id": "p55",
+      "title": "Âm thanh: cường độ và sức khỏe",
+      "emoji": "🔊",
+      "level": "Dễ",
+      "idea": "Độ to liên quan đến biên độ và cường độ; tiếng quá lớn có hại cho thính giác.",
+      "facts": [
+        "Cao độ phụ thuộc tần số; độ to phụ thuộc biên độ.",
+        "Âm thanh không truyền trong chân không.",
+        "Tiếng ồn lớn kéo dài có thể gây hại tai."
+      ],
+      "formula": "f = 1/T",
+      "questions": [
+        {
+          "id": "p55-q1",
+          "q": "Âm 256 Hz và âm 512 Hz. So sánh chu kỳ của hai âm?",
+          "options": [
+            "Âm 512 Hz có chu kỳ lớn gấp đôi",
+            "Âm 512 Hz có chu kỳ nhỏ hơn một nửa",
+            "Hai chu kỳ bằng nhau",
+            "Âm 512 Hz có chu kỳ bằng một phần tư"
+          ],
+          "answer": 1,
+          "why": "T = 1/f nên tần số gấp đôi thì chu kỳ giảm một nửa."
+        },
+        {
+          "id": "p55-q2",
+          "q": "Chất nào sau đây truyền được âm thanh?",
+          "options": [
+            "Thép",
+            "Chân không",
+            "Ánh sáng",
+            "Từ trường"
+          ],
+          "answer": 0,
+          "why": "Âm là sóng cơ cần môi trường vật chất; thép truyền âm được, chân không thì không."
+        },
+        {
+          "id": "p55-q3",
+          "q": "Độ to của âm tăng khi?",
+          "options": [
+            "Tần số tăng",
+            "Biên độ tăng",
+            "Chu kỳ tăng",
+            "Nhiệt độ tăng"
+          ],
+          "answer": 1,
+          "why": "Biên độ càng lớn thì cường độ âm càng lớn."
+        },
+        {
+          "id": "p55-q4",
+          "q": "Cách bảo vệ thính giác khi nghe nhạc to?",
+          "options": [
+            "Tăng volume",
+            "Giảm volume và nghỉ ngơi",
+            "Nghe liên tục",
+            "Đặt tai gần loa"
+          ],
+          "answer": 1,
+          "why": "Giảm cường độ và thời gian tiếp xúc giúp bảo vệ tai."
+        }
+      ]
+    },
+    {
+      "id": "p56",
+      "title": "Mạch điện: nhận biết nối tiếp và song song",
+      "emoji": "🔌",
+      "level": "Dễ",
+      "idea": "Nối tiếp có cùng dòng điện; song song có cùng hiệu điện thế giữa hai đầu mỗi nhánh.",
+      "facts": [
+        "Nối tiếp: I như nhau, U chia theo điện trở.",
+        "Song song: U như nhau, I chia theo điện trở.",
+        "Một thiết bị hỏng trong mạch nối tiếp làm cả mạch đứt."
+      ],
+      "formula": "nối tiếp: I₁ = I₂; song song: U₁ = U₂",
+      "questions": [
+        {
+          "id": "p56-q1",
+          "q": "Hai điện trở 3 Ω và 6 Ω nối tiếp vào nguồn 18 V. Dòng qua mỗi điện trở là?",
+          "options": [
+            "1 A",
+            "2 A",
+            "3 A",
+            "6 A"
+          ],
+          "answer": 1,
+          "why": "Tổng điện trở 9 Ω, I = 18/9 = 2 A; mạch nối tiếp có cùng dòng."
+        },
+        {
+          "id": "p56-q2",
+          "q": "Hai nhánh song song 3 Ω và 6 Ω đặt dưới 18 V. Dòng qua nhánh 6 Ω là?",
+          "options": [
+            "1 A",
+            "2 A",
+            "3 A",
+            "6 A"
+          ],
+          "answer": 2,
+          "why": "Nhánh song song chịu 18 V nên I = 18/6 = 3 A."
+        },
+        {
+          "id": "p56-q3",
+          "q": "Một dây dẫn trong mạch nối tiếp bị đứt. Dòng điện trong mạch?",
+          "options": [
+            "Tăng",
+            "Giảm",
+            "Bằng 0",
+            "Không đổi"
+          ],
+          "answer": 2,
+          "why": "Mạch nối tiếp chỉ có một đường dẫn, đứt dây thì mạch hở."
+        },
+        {
+          "id": "p56-q4",
+          "q": "Thêm điện trở song song vào mạch thì tổng điện trở?",
+          "options": [
+            "Tăng",
+            "Giảm",
+            "Không đổi",
+            "Bằng 0"
+          ],
+          "answer": 1,
+          "why": "Song song tạo thêm đường dẫn nên tổng điện trở giảm."
+        }
+      ]
+    },
+    {
+      "id": "p57",
+      "title": "An toàn điện và sử dụng thiết bị",
+      "emoji": "🛡️",
+      "level": "Dễ",
+      "idea": "Không chạm vào dây trần, dùng thiết bị đúng điện áp và ngắt điện khi sửa chữa.",
+      "facts": [
+        "Chạm dây dẫn hở có thể gây điện giật.",
+        "Cầu chì ngắt mạch khi dòng quá lớn.",
+        "Không dùng tay ướt khi cắm/rút thiết bị điện."
+      ],
+      "formula": "ngắt điện → kiểm tra → sửa chữa",
+      "questions": [
+        {
+          "id": "p57-q1",
+          "q": "Khi cắm thiết bị vào ổ cắm, thao tác nào đúng?",
+          "options": [
+            "Cắm khi tay ướt",
+            "Cắm đúng điện áp định mức",
+            "Chạm vào dây trần",
+            "Cắm quá tải"
+          ],
+          "answer": 1,
+          "why": "Dùng đúng điện áp định mức giúp thiết bị an toàn."
+        },
+        {
+          "id": "p57-q2",
+          "q": "Dây chảy trong cầu chì báo hiệu điều gì?",
+          "options": [
+            "Dòng quá lớn",
+            "Điện áp nhỏ",
+            "Đèn sáng yếu",
+            "Pin hết"
+          ],
+          "answer": 0,
+          "why": "Cầu chì chảy khi dòng quá lớn, bảo vệ mạch."
+        },
+        {
+          "id": "p57-q3",
+          "q": "Khi đang cắm thiết bị mà tay bị ướt, thao tác an toàn là?",
+          "options": [
+            "Cắm nhanh rồi lau tay",
+            "Lau khô tay trước khi cắm",
+            "Dùng hai tay để cắm chắc",
+            "Cắm qua lớp vải ướt"
+          ],
+          "answer": 1,
+          "why": "Phải lau khô tay trước khi chạm vào phích cắm để tránh điện giật."
+        },
+        {
+          "id": "p57-q4",
+          "q": "Thiết bị ghi 220 V nên dùng với nguồn nào?",
+          "options": [
+            "220 V",
+            "12 V",
+            "380 V",
+            "Bất kỳ"
+          ],
+          "answer": 0,
+          "why": "Dùng đúng điện áp định mức để thiết bị hoạt động an toàn."
         }
       ]
     },
@@ -2576,6 +2891,195 @@
       ]
     },
     {
+      "id": "p50",
+      "title": "Nhiệt lượng và cân bằng nhiệt",
+      "emoji": "🌡️",
+      "level": "Trung bình",
+      "idea": "Vật nóng nhường nhiệt cho vật lạnh cho đến khi cùng nhiệt độ; nhiệt lượng thu bằng nhiệt lượng nhường (bỏ qua hao phí).",
+      "facts": [
+        "Q = mcΔT với c là nhiệt dung riêng.",
+        "Nếu không hao phí: Q_thu = Q_nhường.",
+        "Nhiệt độ không đổi trong lúc chuyển pha."
+      ],
+      "formula": "Q = mcΔT",
+      "questions": [
+        {
+          "id": "p50-q1",
+          "q": "Cùng khối lượng, cùng tăng 10 °C, nước hay sắt cần nhiệt lượng lớn hơn? (c_nước > c_sắt)",
+          "options": [
+            "Sắt",
+            "Nước",
+            "Bằng nhau",
+            "Không so sánh được"
+          ],
+          "answer": 1,
+          "why": "Q = mcΔT; cùng m và ΔT thì chất có nhiệt dung riêng lớn cần nhiệt lượng lớn hơn."
+        },
+        {
+          "id": "p50-q2",
+          "q": "2 kg nước (c = 4200 J/(kg·K)) nóng thêm 5 °C cần nhiệt lượng là?",
+          "options": [
+            "8400 J",
+            "21000 J",
+            "42000 J",
+            "84000 J"
+          ],
+          "answer": 2,
+          "why": "Q = 2·4200·5 = 42000 J."
+        },
+        {
+          "id": "p50-q3",
+          "q": "Đặt cục nước đá vào cốc nước ấm. Chiều truyền nhiệt ban đầu là?",
+          "options": [
+            "Từ nước đá sang nước ấm",
+            "Từ nước ấm sang nước đá",
+            "Không có truyền nhiệt",
+            "Từ cả hai sang không khí"
+          ],
+          "answer": 1,
+          "why": "Nhiệt truyền từ vật nóng sang vật lạnh cho đến khi cân bằng nhiệt."
+        },
+        {
+          "id": "p50-q4",
+          "q": "Trong lúc nước sôi ở 100 °C, nhiệt độ của nước?",
+          "options": [
+            "Tăng tiếp",
+            "Giảm",
+            "Không đổi",
+            "Bằng 0°C"
+          ],
+          "answer": 2,
+          "why": "Nhiệt lượng dùng để hóa hơi, nhiệt độ giữ không đổi."
+        }
+      ]
+    },
+    {
+      "id": "p51",
+      "title": "Áp suất chất lỏng theo độ sâu",
+      "emoji": "💧",
+      "level": "Trung bình",
+      "idea": "Áp suất do trọng lực chất lỏng tăng theo độ sâu và trọng lượng riêng, không phụ thuộc hình dạng bình.",
+      "facts": [
+        "p = d·h (d là trọng lượng riêng, h là độ sâu).",
+        "Cùng độ sâu, áp suất như nhau dù bình rộng hay hẹp.",
+        "Đơn vị áp suất là niu-tơn trên mét vuông (Pa)."
+      ],
+      "formula": "p = d·h",
+      "questions": [
+        {
+          "id": "p51-q1",
+          "q": "Công thức áp suất chất lỏng theo độ sâu là?",
+          "options": [
+            "p = d·h",
+            "p = F/S",
+            "p = m·g",
+            "p = V/h"
+          ],
+          "answer": 0,
+          "why": "Áp suất tăng theo trọng lượng riêng và độ sâu."
+        },
+        {
+          "id": "p51-q2",
+          "q": "Chất lỏng có d = 8000 N/m³ ở độ sâu 1,5 m gây áp suất bằng?",
+          "options": [
+            "8000 Pa",
+            "12000 Pa",
+            "16000 Pa",
+            "120000 Pa"
+          ],
+          "answer": 1,
+          "why": "p = d·h = 8000·1,5 = 12000 Pa."
+        },
+        {
+          "id": "p51-q3",
+          "q": "Hai điểm cùng độ sâu trong cùng một chất lỏng có áp suất?",
+          "options": [
+            "Bằng nhau",
+            "Bình rộng lớn hơn",
+            "Bình hẹp lớn hơn",
+            "Không so sánh được"
+          ],
+          "answer": 0,
+          "why": "Áp suất không phụ thuộc hình dạng bình."
+        },
+        {
+          "id": "p51-q4",
+          "q": "Độ sâu tăng gấp đôi thì áp suất chất lỏng?",
+          "options": [
+            "Giảm một nửa",
+            "Tăng gấp đôi",
+            "Không đổi",
+            "Tăng gấp bốn"
+          ],
+          "answer": 1,
+          "why": "p tỉ lệ thuận với h."
+        }
+      ]
+    },
+    {
+      "id": "p54",
+      "title": "Khúc xạ và chiết suất trong đời sống",
+      "emoji": "🔍",
+      "level": "Trung bình",
+      "idea": "Ánh sáng đổi hướng khi sang môi trường khác; hiện tượng này giải thích cây gãy trong nước và đáy bể nông hơn.",
+      "facts": [
+        "Chiết suất n = c/v, lớn hơn 1 với môi trường vật chất.",
+        "Từ không khí vào nước, tia lệch về pháp tuyến.",
+        "Đáy bể nhìn nông hơn độ sâu thật do khúc xạ."
+      ],
+      "formula": "n = c/v",
+      "questions": [
+        {
+          "id": "p54-q1",
+          "q": "Chiết suất của chân không bằng?",
+          "options": [
+            "0",
+            "1",
+            "1,33",
+            "Vô cực"
+          ],
+          "answer": 1,
+          "why": "Chiết suất chân không quy ước bằng 1."
+        },
+        {
+          "id": "p54-q2",
+          "q": "Ánh sáng từ không khí vào thủy tinh có chiết suất lớn hơn thì lệch về đâu?",
+          "options": [
+            "Pháp tuyến",
+            "Xa pháp tuyến",
+            "Không đổi",
+            "Ngược lại hoàn toàn"
+          ],
+          "answer": 0,
+          "why": "Thủy tinh chiết suất lớn hơn không khí nên tia lệch về pháp tuyến."
+        },
+        {
+          "id": "p54-q3",
+          "q": "Đáy hồ bơi nhìn nông hơn là do?",
+          "options": [
+            "Phản xạ",
+            "Khúc xạ",
+            "Nhiệt độ",
+            "Áp suất"
+          ],
+          "answer": 1,
+          "why": "Tia sáng từ đáy ra không khí bị khúc xạ."
+        },
+        {
+          "id": "p54-q4",
+          "q": "Chiết suất môi trường bằng 1,5. Tốc độ ánh sáng trong môi trường đó bằng bao nhiêu lần tốc độ trong chân không?",
+          "options": [
+            "1,5 lần",
+            "Bằng nhau",
+            "2/3 lần",
+            "1/2 lần"
+          ],
+          "answer": 2,
+          "why": "n = c/v = 1,5 nên v = c/1,5 = 2c/3."
+        }
+      ]
+    },
+    {
       "id": "p7",
       "title": "Khúc xạ & tán sắc ánh sáng",
       "emoji": "🌈",
@@ -3312,6 +3816,69 @@
           ],
           "answer": 1,
           "why": "Cần từ thông biến thiên nên máy biến áp dùng dòng xoay chiều."
+        }
+      ]
+    },
+    {
+      "id": "p53",
+      "title": "Công suất và hiệu suất máy",
+      "emoji": "⚙️",
+      "level": "Khó",
+      "idea": "Công suất là công sinh ra trong một đơn vị thời gian; hiệu suất so sánh công ích với công đầu vào.",
+      "facts": [
+        "P = A/t, đơn vị là oát (W).",
+        "Hiệu suất H = A_ích/A_vào · 100%.",
+        "Không máy nào có hiệu suất vượt 100% trong thực tế."
+      ],
+      "formula": "P = A/t; H = (A_ích/A_vào)·100%",
+      "questions": [
+        {
+          "id": "p53-q1",
+          "q": "Công 1200 J sinh ra trong 30 s. Công suất là?",
+          "options": [
+            "30 W",
+            "40 W",
+            "1200 W",
+            "36 000 W"
+          ],
+          "answer": 1,
+          "why": "P = 1200/30 = 40 W."
+        },
+        {
+          "id": "p53-q2",
+          "q": "Máy tiêu thụ 2500 J, sinh ích 2000 J. Hiệu suất là?",
+          "options": [
+            "20%",
+            "70%",
+            "80%",
+            "125%"
+          ],
+          "answer": 2,
+          "why": "H = (2000/2500)·100% = 80%."
+        },
+        {
+          "id": "p53-q3",
+          "q": "Công suất 1 W có nghĩa là gì?",
+          "options": [
+            "Sinh công 1 J trong 1 s",
+            "Sinh công 1 J trong 1 phút",
+            "Tiêu thụ 1 J trong 1 giờ",
+            "Sinh công 1000 J trong 1 s"
+          ],
+          "answer": 0,
+          "why": "1 W = 1 J/s: sinh công 1 joule trong 1 giây."
+        },
+        {
+          "id": "p53-q4",
+          "q": "Cùng một công, thời gian ngắn hơn thì công suất?",
+          "options": [
+            "Nhỏ hơn",
+            "Lớn hơn",
+            "Không đổi",
+            "Bằng 0"
+          ],
+          "answer": 1,
+          "why": "P tỉ lệ nghịch với thời gian khi công không đổi."
         }
       ]
     }

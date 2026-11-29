@@ -1,6 +1,7 @@
 // Logic thuần cho server local. Không dùng để hiển thị; dễ test bằng Node.
 import { DEFAULT_REWARDS } from '../js/rewards.js';
 import { EXTRA_EXAMS, STEPS } from '../js/content.js';
+import { buildExam } from '../js/exam.js';
 const CORS = {};
 export { DEFAULT_REWARDS };
 
@@ -14,26 +15,31 @@ for (const exam of EXTRA_EXAMS) {
 }
 const SUBJECTS = ['math', 'physics', 'english'];
 
-function gradeAnswers(subject, answers) {
+function gradeAnswers(subject, answers, expectedIds = null) {
   const picked = answers && typeof answers === 'object' && !Array.isArray(answers) ? answers : {};
-  const entries = Object.entries(picked).slice(0, 30);
-  if (!entries.length) throw new Error('Thiếu đáp án');
+  const entries = Object.entries(picked);
+  if (expectedIds) {
+    const expected = [...expectedIds].sort();
+    const given = entries.map(([id]) => id).sort();
+    if (expected.length !== given.length || expected.some((id, i) => id !== given[i])) throw new Error('Đáp án không khớp bài');
+  }
+  if (!entries.length || entries.length > 30) throw new Error('Số lượng đáp án không hợp lệ');
   let correct = 0;
   let total = 0;
   let fixedExam = false;
   for (const [id, value] of entries) {
     const found = QUESTION_INDEX.get(String(id));
-    const choice = Number(value);
-    if (!found || found.subject !== subject || !Number.isInteger(choice) || choice < 0 || choice >= found.q.options.length) {
+    if (!found || found.subject !== subject || typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value >= found.q.options.length) {
       throw new Error('Đáp án không hợp lệ');
     }
     total++;
     if (found.fixedExam) fixedExam = true;
-    if (choice === found.q.answer) correct++;
+    if (value === found.q.answer) correct++;
   }
   return { correct, total, fixedExam };
 }
-export const EMPTY_STATE = () => ({ xp: 0, streak: 0, lastActiveDay: '', daily: { date: '', done: 0, goal: 3, scored: {} }, progress: {}, rewards: [], redemptions: [], history: [] });
+const setKey = (ids) => [...ids].sort().join(',');
+export const EMPTY_STATE = () => ({ xp: 0, streak: 0, lastActiveDay: '', daily: { date: '', done: 0, goal: 3, scored: {} }, progress: {}, lastExamIds: {}, issuedExams: [], usedExamSets: [], rewards: [], redemptions: [], history: [] });
 const SUBJECT_NAMES = { math: 'Toán', physics: 'Vật lý', english: 'Tiếng Anh' };
 const clean = (s, n = 80) => String(s ?? '').slice(0, n);
 const num = (v, max = 1e7) => Number.isFinite(v) && v >= 0 ? Math.min(v, max) : 0;
@@ -41,7 +47,7 @@ export const day = (ts) => ts ? new Date(ts).toLocaleDateString('vi-VN', { timeZ
 export const vnToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
 
 export function newData() {
-  return { config: { rewards: DEFAULT_REWARDS, rate: 1, promo: null, configV: 1 }, users: {}, logins: {}, idem: {} };
+  return { config: { rewards: DEFAULT_REWARDS, rate: 1, promo: null, configV: 1 }, users: {}, logins: {}, sessions: {}, idem: {} };
 }
 
 // Khuyến mãi tự hết hạn theo thời gian; không cần cron. Giá gốc không bị ghi đè.
@@ -56,9 +62,38 @@ export function effectiveRewards(config, now = Date.now()) {
   return config.rewards.map((r) => ({ ...r, cost: Math.max(1, Math.round(r.cost * (100 - promo.percent) / 100)), originalCost: r.cost }));
 }
 
+// Server trộn đề: tối đa 20% câu trùng với đề trước (2/10), lưu lại để lần sau tránh tiếp.
+export function makeExam(data, userId, subject) {
+  const steps = STEPS[subject];
+  if (!steps) throw new Error('Môn không hợp lệ');
+  const state = readState(data, userId);
+  state.lastExamIds ||= {};
+  const prevRaw = state.lastExamIds?.[subject];
+  const previous = new Set(Array.isArray(prevRaw) ? prevRaw : []);
+  let questions = buildExam(steps, [...previous]);
+  for (let i = 0; i < 20 && questions.filter((q) => previous.has(q.id)).length > 2; i++) {
+    questions = buildExam(steps, [...previous]);
+  }
+  const ids = questions.map((q) => q.id);
+  state.lastExamIds[subject] = ids;
+  state.issuedExams = [...state.issuedExams.filter((e) => isObj(e) && Array.isArray(e.ids) && e.subject !== subject), { subject, ids, key: setKey(ids), at: Date.now() }].slice(-20);
+  writeState(data, userId, state);
+  return questions;
+}
+
+const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 export function readState(data, userId) {
-  const saved = data.users?.[userId];
-  return saved && typeof saved === 'object' ? { ...EMPTY_STATE(), ...saved } : EMPTY_STATE();
+  const saved = isObj(data.users?.[userId]) ? data.users[userId] : {};
+  const base = EMPTY_STATE();
+  const state = { ...base, ...saved };
+  state.daily = isObj(saved.daily) ? { ...base.daily, ...saved.daily } : base.daily;
+  state.daily.scored = isObj(state.daily.scored) ? state.daily.scored : {};
+  state.progress = isObj(state.progress) ? state.progress : {};
+  state.lastExamIds = isObj(state.lastExamIds) ? state.lastExamIds : {};
+  state.issuedExams = Array.isArray(state.issuedExams) ? state.issuedExams : [];
+  state.usedExamSets = Array.isArray(state.usedExamSets) ? state.usedExamSets : [];
+  for (const key of ['rewards', 'redemptions', 'history']) if (!Array.isArray(state[key])) state[key] = [];
+  return state;
 }
 
 export function writeState(data, userId, state) {
@@ -89,15 +124,32 @@ export function applyAction(data, userId, action, actionId) {
   if (a.type === 'complete' || a.type === 'exam') {
     const subject = clean(a.subject, 20);
     if (!SUBJECTS.includes(subject)) throw new Error('Môn không hợp lệ');
-    ({ correct, total, fixedExam } = gradeAnswers(subject, a.answers));
+    let expectedIds = null;
+    let issuedKey = null;
+    if (a.type === 'complete') {
+      const step = STEPS[subject].find((s) => s.id === clean(a.stepId, 60));
+      if (!step) throw new Error('Bài học không hợp lệ');
+      expectedIds = step.questions.map((q) => q.id);
+    } else {
+      const ids = a.answers && typeof a.answers === 'object' && !Array.isArray(a.answers) ? Object.keys(a.answers) : [];
+      const fixed = EXTRA_EXAMS.find((e) => e.subject === subject && setKey(e.questions.map((q) => q.id)) === setKey(ids));
+      const issued = !fixed && state.issuedExams.find((e) => isObj(e) && e.subject === subject && e.key === setKey(ids) && Array.isArray(e.ids) && !state.usedExamSets.includes(e.key));
+      if (!fixed && !issued) throw new Error('Đề thi không hợp lệ hoặc đã dùng');
+      expectedIds = fixed ? fixed.questions.map((q) => q.id) : issued.ids;
+      issuedKey = issued ? issued.key : null;
+    }
+    ({ correct, total, fixedExam } = gradeAnswers(subject, a.answers, expectedIds));
+    if (issuedKey && !state.usedExamSets.includes(issuedKey)) state.usedExamSets = [...state.usedExamSets, issuedKey].slice(-200);
     const pct = Math.round((correct / total) * 100);
-    const stars = pct >= 90 ? 3 : pct >= 60 ? 2 : 1;
+    const stars = pct >= 90 ? 3 : pct >= 60 ? 2 : pct > 0 ? 1 : 0;
     touchDay(state);
     state.daily.date = state.lastActiveDay;
     state.daily.done = num(state.daily.done) + 1;
+    let firstCompletion = false;
     if (a.type === 'complete') {
       const key = `${subject}:${clean(a.stepId, 60)}`;
       const prev = state.progress[key] || { stars: 0, best: 0 };
+      firstCompletion = prev.stars === 0 && stars > 0;
       state.progress[key] = { stars: Math.max(prev.stars, stars), best: Math.max(prev.best, stars) };
     } else {
       state.history.unshift({ subject, score: pct, correct, total, at: Date.now() });
@@ -105,12 +157,14 @@ export function applyAction(data, userId, action, actionId) {
     }
     state.daily.scored ||= {};
     const used = num(state.daily.scored[subject]);
-    if (used < 2) {
+    const candidate = a.type === 'complete'
+      ? (firstCompletion ? Math.round((10 + stars * 5) * rate) : 0)
+      : Math.round(correct * (fixedExam ? 1 : 2) * rate);
+    if (candidate > 0 && used < 2) {
       state.daily.scored[subject] = used + 1;
-      // Luyện bài: 15/20/25đ. Thi ngẫu nhiên 2đ/câu; luyện đề cố định có đáp án nên 1đ/câu.
-      gained = a.type === 'complete' ? Math.round((10 + stars * 5) * rate) : Math.round(correct * (fixedExam ? 1 : 2) * rate);
+      gained = candidate;
       state.xp = num(state.xp) + gained;
-    } else limited = true;
+    } else if (candidate > 0) limited = true;
   } else if (a.type === 'buy') {
     const id = clean(a.rewardId, 80);
     const item = effectiveRewards(config).find((r) => r.id === id);

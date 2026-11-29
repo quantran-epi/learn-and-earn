@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "2026.11.29-3",
+  "version": "2026.11.29-5",
   "steps": [
     {
       "id": "e6",
@@ -635,6 +635,321 @@
           ],
           "answer": 0,
           "why": "Không cần lo vì đã chuẩn bị kỹ → needn’t worry."
+        }
+      ]
+    },
+    {
+      "id": "e49",
+      "title": "Present simple: thói quen và sự thật",
+      "emoji": "🔁",
+      "level": "Dễ",
+      "idea": "Present simple dùng cho thói quen, lịch trình và sự thật; ngôi thứ ba số ít thêm -s/-es.",
+      "facts": [
+        "She/He/It + động từ thêm -s: works, goes, watches.",
+        "Phủ định và câu hỏi dùng does + động từ nguyên mẫu.",
+        "Dấu hiệu: always, usually, every day, on Mondays."
+      ],
+      "formula": "S + V(s/es) · Does + S + V?",
+      "questions": [
+        {
+          "id": "e49-q1",
+          "q": "My brother ___ football every weekend.",
+          "options": [
+            "play",
+            "plays",
+            "playing",
+            "is play"
+          ],
+          "answer": 1,
+          "why": "Ngôi thứ ba số ít hiện tại đơn thêm -s: plays."
+        },
+        {
+          "id": "e49-q2",
+          "q": "___ your sister work at the weekend?",
+          "options": [
+            "Do",
+            "Does",
+            "Is",
+            "Are"
+          ],
+          "answer": 1,
+          "why": "Câu hỏi ngôi thứ ba số ít dùng Does."
+        },
+        {
+          "id": "e49-q3",
+          "q": "We don't ___ TV on school nights.",
+          "options": [
+            "watches",
+            "watch",
+            "watching",
+            "watched"
+          ],
+          "answer": 1,
+          "why": "Sau don't dùng động từ nguyên mẫu."
+        },
+        {
+          "id": "e49-q4",
+          "q": "Which word signals a habit?",
+          "options": [
+            "yesterday",
+            "every day",
+            "tomorrow",
+            "now"
+          ],
+          "answer": 1,
+          "why": "every day chỉ thói quen lặp lại."
+        }
+      ]
+    },
+    {
+      "id": "e50",
+      "title": "Past simple: hành động quá khứ",
+      "emoji": "⏮️",
+      "level": "Dễ",
+      "idea": "Past simple kể hành động đã xảy ra và kết thúc tại một thời điểm trong quá khứ.",
+      "facts": [
+        "Động từ thường thêm -ed; động từ bất quy tắc cần học riêng.",
+        "Phủ định/hỏi dùng did + động từ nguyên mẫu.",
+        "Dấu hiệu: yesterday, last week, in 2020, two days ago."
+      ],
+      "formula": "S + V-ed · Did + S + V?",
+      "questions": [
+        {
+          "id": "e50-q1",
+          "q": "The team ___ the report last Friday.",
+          "options": [
+            "finish",
+            "finished",
+            "finishes",
+            "are finishing"
+          ],
+          "answer": 1,
+          "why": "last Friday là dấu hiệu quá khứ đơn."
+        },
+        {
+          "id": "e50-q2",
+          "q": "He didn't ___ his homework yesterday.",
+          "options": [
+            "do",
+            "did",
+            "does",
+            "doing"
+          ],
+          "answer": 0,
+          "why": "Sau didn't dùng động từ nguyên mẫu."
+        },
+        {
+          "id": "e50-q3",
+          "q": "___ you visit Hue last summer?",
+          "options": [
+            "Do",
+            "Did",
+            "Are",
+            "Have"
+          ],
+          "answer": 1,
+          "why": "Câu hỏi về thời điểm quá khứ dùng Did."
+        },
+        {
+          "id": "e50-q4",
+          "q": "Quá khứ của \"eat\" là?",
+          "options": [
+            "eated",
+            "ate",
+            "eaten",
+            "eats"
+          ],
+          "answer": 1,
+          "why": "Eat là động từ bất quy tắc: eat – ate – eaten."
+        }
+      ]
+    },
+    {
+      "id": "e53",
+      "title": "So sánh hơn và nhất",
+      "emoji": "⚖️",
+      "level": "Dễ",
+      "idea": "So sánh More + tính từ + than; so sánh nhất The most + tính từ. Tính từ ngắn thêm -er/-est.",
+      "facts": [
+        "tall → taller → the tallest.",
+        "interesting → more interesting → the most interesting.",
+        "Bất quy tắc: good → better → the best."
+      ],
+      "formula": "more ... than · the most ...",
+      "questions": [
+        {
+          "id": "e53-q1",
+          "q": "My new phone is ___ than my old one.",
+          "options": [
+            "expensive",
+            "more expensive",
+            "most expensive",
+            "the most expensive"
+          ],
+          "answer": 1,
+          "why": "So sánh hơn tính từ dài dùng more ... than."
+        },
+        {
+          "id": "e53-q2",
+          "q": "This is ___ book I have ever read.",
+          "options": [
+            "interesting",
+            "the most interesting",
+            "more interesting",
+            "most interesting"
+          ],
+          "answer": 1,
+          "why": "So sánh nhất tính từ dài dùng the most."
+        },
+        {
+          "id": "e53-q3",
+          "q": "So sánh hơn của \"bad\" là?",
+          "options": [
+            "badder",
+            "worse",
+            "more bad",
+            "worst"
+          ],
+          "answer": 1,
+          "why": "Bad là bất quy tắc: worse."
+        },
+        {
+          "id": "e53-q4",
+          "q": "My bag is ___ than yours.",
+          "options": [
+            "heavy",
+            "heavier",
+            "heaviest",
+            "more heavier"
+          ],
+          "answer": 1,
+          "why": "Heavy là tính từ ngắn, so sánh hơn là heavier."
+        }
+      ]
+    },
+    {
+      "id": "e55",
+      "title": "Đại từ và từ sở hữu",
+      "emoji": "🙋",
+      "level": "Dễ",
+      "idea": "Phân biệt đại từ chủ ngữ, tân ngữ, tính từ sở hữu và đại từ sở hữu.",
+      "facts": [
+        "Tính từ sở hữu đứng trước danh từ: my book.",
+        "Đại từ sở hữu thay danh từ: mine.",
+        "Sau giới từ dùng đại từ tân ngữ: with me, for him."
+      ],
+      "formula": "my + noun · mine",
+      "questions": [
+        {
+          "id": "e55-q1",
+          "q": "This bicycle is my sister's. It's ___.",
+          "options": [
+            "her",
+            "hers",
+            "she",
+            "herself"
+          ],
+          "answer": 1,
+          "why": "Đại từ sở hữu hers thay cho her bicycle."
+        },
+        {
+          "id": "e55-q2",
+          "q": "This gift is from ___.",
+          "options": [
+            "I",
+            "me",
+            "my",
+            "mine"
+          ],
+          "answer": 1,
+          "why": "Sau giới từ from dùng đại từ tân ngữ me."
+        },
+        {
+          "id": "e55-q3",
+          "q": "___ name is Lan.",
+          "options": [
+            "She",
+            "Her",
+            "Hers",
+            "Him"
+          ],
+          "answer": 1,
+          "why": "Trước danh từ name dùng tính từ sở hữu Her."
+        },
+        {
+          "id": "e55-q4",
+          "q": "The pen is ___. Give it to ___.",
+          "options": [
+            "my; me",
+            "mine; me",
+            "mine; I",
+            "me; mine"
+          ],
+          "answer": 1,
+          "why": "mine thay cho cây bút; sau to dùng me."
+        }
+      ]
+    },
+    {
+      "id": "e58",
+      "title": "Viết email ngắn cho bạn bè",
+      "emoji": "✉️",
+      "level": "Dễ",
+      "idea": "Email thân mật có phần chào, nội dung rõ ràng và câu kết đơn giản; đúng thì hiện tại quá khứ.",
+      "facts": [
+        "Mở đầu: Hi/Hi Lan,",
+        "Kết: Best wishes,/See you,",
+        "Giữ câu ngắn, rõ lý do và thời gian."
+      ],
+      "formula": "Greeting → body → closing",
+      "questions": [
+        {
+          "id": "e58-q1",
+          "q": "Cách chào phù hợp cho email gửi bạn thân là?",
+          "options": [
+            "Dear Sir",
+            "Hi Nam,",
+            "To whom it may concern",
+            "Respectfully"
+          ],
+          "answer": 1,
+          "why": "Hi + tên dùng cho bạn bè."
+        },
+        {
+          "id": "e58-q2",
+          "q": "Câu kết thân mật phù hợp là?",
+          "options": [
+            "Take care,",
+            "Sincerely yours",
+            "Dear you",
+            "Hello"
+          ],
+          "answer": 0,
+          "why": "Take care phù hợp email thân mật."
+        },
+        {
+          "id": "e58-q3",
+          "q": "Email nói về chuyến đi tuần trước nên dùng thì nào?",
+          "options": [
+            "Present simple",
+            "Past simple",
+            "Future simple",
+            "Present continuous"
+          ],
+          "answer": 1,
+          "why": "Tuần trước là mốc quá khứ."
+        },
+        {
+          "id": "e58-q4",
+          "q": "Câu nào rõ ràng nhất?",
+          "options": [
+            "Tomorrow I go park",
+            "I will go to the park tomorrow",
+            "Park tomorrow I",
+            "Go park tomorrow"
+          ],
+          "answer": 1,
+          "why": "Câu đúng ngữ pháp và có đủ chủ ngữ, động từ, địa điểm."
         }
       ]
     },
@@ -2186,6 +2501,321 @@
           ],
           "answer": 0,
           "why": "Ra mắt sản phẩm → launch a product."
+        }
+      ]
+    },
+    {
+      "id": "e51",
+      "title": "Present perfect: kinh nghiệm và kết quả",
+      "emoji": "✅",
+      "level": "Trung bình",
+      "idea": "Present perfect nối quá khứ với hiện tại: have/has + V3, nhấn kết quả hoặc kinh nghiệm.",
+      "facts": [
+        "Dấu hiệu: already, yet, ever, never, since, for.",
+        "She has lived here for 5 years = bắt đầu 5 năm trước và vẫn ở đây.",
+        "Không dùng present perfect với mốc quá khứ cụ thể như yesterday."
+      ],
+      "formula": "have/has + V3",
+      "questions": [
+        {
+          "id": "e51-q1",
+          "q": "I ___ that museum three times.",
+          "options": [
+            "visit",
+            "visited",
+            "have visited",
+            "am visiting"
+          ],
+          "answer": 2,
+          "why": "Nói về trải nghiệm đến nay dùng have visited."
+        },
+        {
+          "id": "e51-q2",
+          "q": "Our school has been here ___ 2005.",
+          "options": [
+            "for",
+            "since",
+            "in",
+            "at"
+          ],
+          "answer": 1,
+          "why": "Since đi với mốc thời gian bắt đầu."
+        },
+        {
+          "id": "e51-q3",
+          "q": "Have you cleaned your room ___?",
+          "options": [
+            "already",
+            "yet",
+            "still",
+            "ago"
+          ],
+          "answer": 1,
+          "why": "Yet đứng cuối câu hỏi/phủ định."
+        },
+        {
+          "id": "e51-q4",
+          "q": "Câu nào đúng?",
+          "options": [
+            "I have met him last week.",
+            "I met him last week.",
+            "I meet him last week.",
+            "I am meet him last week."
+          ],
+          "answer": 1,
+          "why": "Có mốc quá khứ cụ thể last week phải dùng past simple."
+        }
+      ]
+    },
+    {
+      "id": "e52",
+      "title": "Tương lai: will và going to",
+      "emoji": "⏭️",
+      "level": "Trung bình",
+      "idea": "Will dùng cho quyết định ngay lúc nói hoặc dự đoán; going to dùng cho kế hoạch đã định và dấu hiệu hiện tại.",
+      "facts": [
+        "will + V nguyên mẫu.",
+        "be going to + V nguyên mẫu cho kế hoạch.",
+        "Look at the clouds! It is going to rain — có dấu hiệu rõ ràng."
+      ],
+      "formula": "will V · be going to V",
+      "questions": [
+        {
+          "id": "e52-q1",
+          "q": "The phone is ringing. I ___ answer it.",
+          "options": [
+            "will",
+            "am going to",
+            "answered",
+            "was answering"
+          ],
+          "answer": 0,
+          "why": "Quyết định ngay lúc nói dùng will."
+        },
+        {
+          "id": "e52-q2",
+          "q": "We ___ visit the museum tomorrow. We already bought the tickets.",
+          "options": [
+            "will",
+            "are going to",
+            "did",
+            "have"
+          ],
+          "answer": 1,
+          "why": "Kế hoạch đã chuẩn bị từ trước dùng going to."
+        },
+        {
+          "id": "e52-q3",
+          "q": "The sky is dark and windy. It ___ storm soon.",
+          "options": [
+            "will storm",
+            "is going to storm",
+            "stormed",
+            "storms"
+          ],
+          "answer": 1,
+          "why": "Có dấu hiệu hiện tại rõ ràng dùng going to storm."
+        },
+        {
+          "id": "e52-q4",
+          "q": "Sau will dùng dạng nào?",
+          "options": [
+            "V-ing",
+            "V-ed",
+            "V nguyên mẫu",
+            "to V"
+          ],
+          "answer": 2,
+          "why": "will + động từ nguyên mẫu không có to."
+        }
+      ]
+    },
+    {
+      "id": "e54",
+      "title": "Bị động ở thì hiện tại và quá khứ",
+      "emoji": "🔄",
+      "level": "Trung bình",
+      "idea": "Câu bị động đưa tân ngữ lên làm chủ ngữ: be đúng thì + V3.",
+      "facts": [
+        "Hiện tại: am/is/are + V3.",
+        "Quá khứ: was/were + V3.",
+        "Tân ngữ của câu chủ động trở thành chủ ngữ câu bị động."
+      ],
+      "formula": "be + V3",
+      "questions": [
+        {
+          "id": "e54-q1",
+          "q": "People grow rice in the fields. → Rice ___ in the fields.",
+          "options": [
+            "is grown",
+            "grows",
+            "is growing",
+            "grew"
+          ],
+          "answer": 0,
+          "why": "Hiện tại bị động: is + V3 (grown)."
+        },
+        {
+          "id": "e54-q2",
+          "q": "Someone built this school in 1990. → This school ___ in 1990.",
+          "options": [
+            "is built",
+            "was built",
+            "builds",
+            "has built"
+          ],
+          "answer": 1,
+          "why": "Mốc 1990 → quá khứ bị động: was built."
+        },
+        {
+          "id": "e54-q3",
+          "q": "The windows ___ every morning.",
+          "options": [
+            "cleans",
+            "are cleaned",
+            "cleaned",
+            "are cleaning"
+          ],
+          "answer": 1,
+          "why": "Cửa số được lau → hiện tại bị động: are cleaned."
+        },
+        {
+          "id": "e54-q4",
+          "q": "V3 của \"write\" là?",
+          "options": [
+            "wrote",
+            "written",
+            "writing",
+            "writes"
+          ],
+          "answer": 1,
+          "why": "write – wrote – written."
+        }
+      ]
+    },
+    {
+      "id": "e56",
+      "title": "Liên từ because, although, however",
+      "emoji": "🔗",
+      "level": "Trung bình",
+      "idea": "Because nêu lý do; although nêu nhượng bộ; however nêu đối lập và thường đứng đầu câu hoặc giữa câu bằng dấu chấm phẩy.",
+      "facts": [
+        "Because + mệnh đề; because of + danh từ/cụm danh từ.",
+        "Although + mệnh đề, đứng trước hoặc sau mệnh đề chính.",
+        "However không nối trực tiếp hai mệnh đề bằng và."
+      ],
+      "formula": "because + clause · although + clause",
+      "questions": [
+        {
+          "id": "e56-q1",
+          "q": "The match was cancelled ___ the field was flooded.",
+          "options": [
+            "because",
+            "because of",
+            "although",
+            "however"
+          ],
+          "answer": 0,
+          "why": "Sau because là một mệnh đề có chủ ngữ và động từ."
+        },
+        {
+          "id": "e56-q2",
+          "q": "___ he is tired, he keeps working.",
+          "options": [
+            "Because",
+            "Although",
+            "However",
+            "Because of"
+          ],
+          "answer": 1,
+          "why": "Câu mang nghĩa nhượng bộ: dù mệt nhưng vẫn làm việc."
+        },
+        {
+          "id": "e56-q3",
+          "q": "The road was closed. ___, we arrived on time.",
+          "options": [
+            "Because",
+            "Although",
+            "However",
+            "So"
+          ],
+          "answer": 2,
+          "why": "However nêu sự đối lập giữa hai câu."
+        },
+        {
+          "id": "e56-q4",
+          "q": "The flight was cancelled ___ the storm.",
+          "options": [
+            "because",
+            "because of",
+            "although",
+            "however"
+          ],
+          "answer": 1,
+          "why": "Sau because of là cụm danh từ the storm."
+        }
+      ]
+    },
+    {
+      "id": "e57",
+      "title": "Đọc hiểu: tìm thông tin chi tiết",
+      "emoji": "📖",
+      "level": "Trung bình",
+      "idea": "Đọc câu hỏi trước, tìm từ khóa trong bài, đối chiếu thông tin quanh từ khóa để chọn đáp án.",
+      "facts": [
+        "Scanning là đọc nhanh để tìm chi tiết cụ thể.",
+        "Không chọn đáp án chỉ vì có cùng từ với bài đọc.",
+        "Chú ý từ phủ định: not, never, except."
+      ],
+      "formula": "question → keyword → scan → check",
+      "questions": [
+        {
+          "id": "e57-q1",
+          "q": "Cách đọc để tìm nhanh một tên riêng trong bài là?",
+          "options": [
+            "Skimming",
+            "Scanning",
+            "Predicting",
+            "Summarising"
+          ],
+          "answer": 1,
+          "why": "Scanning tìm chi tiết cụ thể như tên, ngày, số."
+        },
+        {
+          "id": "e57-q2",
+          "q": "Bài đọc: \"Lan goes to school at 6.30.\" Câu hỏi: What time does Lan go to school? Đáp án là?",
+          "options": [
+            "At 6.00",
+            "At 6.30",
+            "At 7.00",
+            "At 8.00"
+          ],
+          "answer": 1,
+          "why": "Thông tin trực tiếp trong bài là 6.30."
+        },
+        {
+          "id": "e57-q3",
+          "q": "Nếu câu hỏi có \"NOT\", bạn nên?",
+          "options": [
+            "Chọn câu đúng bài",
+            "Chọn câu không đúng bài",
+            "Bỏ qua câu hỏi",
+            "Chọn câu dài nhất"
+          ],
+          "answer": 1,
+          "why": "NOT yêu cầu tìm thông tin trái với bài."
+        },
+        {
+          "id": "e57-q4",
+          "q": "Đáp án có cùng từ với bài đọc luôn đúng không?",
+          "options": [
+            "Luôn đúng",
+            "Chưa chắc, cần đối chiếu ngữ cảnh",
+            "Luôn sai",
+            "Không cần đọc bài"
+          ],
+          "answer": 1,
+          "why": "Bài đọc thường dùng bẫy lặp từ nhưng sai ngữ cảnh."
         }
       ]
     },

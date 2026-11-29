@@ -215,6 +215,18 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 .nav-item.is-active span { filter: none; transform: translateY(-1px); }
 .toast { position: fixed; z-index: 50; left: 50%; bottom: calc(96px + var(--safe-bottom)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 13px; box-shadow: var(--shadow); max-width: 90vw; text-align: center; }
 
+.install-banner {
+  position: fixed; z-index: 45; left: 50%; transform: translateX(-50%); bottom: calc(82px + var(--safe-bottom));
+  width: calc(100% - 24px); max-width: 616px; display: flex; align-items: center; gap: 10px;
+  background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px;
+  box-shadow: 0 10px 30px rgba(62,48,120,.16);
+}
+.install-banner > div { flex: 1; min-width: 0; }
+.install-banner b { display: block; font-size: 14px; }
+.install-banner small { display: block; margin-top: 2px; font-size: 11px; }
+.install-banner .btn { padding: 8px 12px; white-space: nowrap; }
+.install-banner .icon-btn { width: 32px; height: 32px; flex: 0 0 auto; }
+
 @media (min-width: 640px) {
   .topbar { padding-inline: 24px; }
   main { padding-inline: 24px; }

@@ -2,10 +2,11 @@
 // Chạy: node scripts/local-server.mjs
 // .env: BOT_TOKEN, ADMIN_CHAT_ID, LOCAL_AI_URL, LOCAL_AI_MODEL, LOCAL_AI_KEY, PORT=8787
 import { createServer } from 'node:http';
+import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { activePromo, applyAction, day, effectiveRewards, formatUserReport, newData, readState, writeState } from './local-state.mjs';
+import { activePromo, applyAction, day, effectiveRewards, formatUserReport, makeExam, newData, readState, writeState } from './local-state.mjs';
 import { REWARD_PRESETS } from '../js/rewards.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -35,6 +36,7 @@ let data = existsSync(cfg.file) ? JSON.parse(readFileSync(cfg.file, 'utf8')) : n
 data.config ||= newData().config;
 data.users ||= {};
 data.logins ||= {};
+data.sessions ||= {};
 data.idem ||= {};
 const save = () => {
   const tmp = `${cfg.file}.tmp`;
@@ -76,7 +78,7 @@ const orderButtons = (orders) => {
 };
 
 const HELP = [
-  '🎮 Lên 10 Quest — admin chạy trên máy bạn.',
+  '🎮 Learn and Earn — admin chạy trên máy bạn.',
   '',
   'Mọi thao tác có nút bấm. User nhắn /login để lấy mã đăng nhập app.',
   '⏳ Quà chờ: bấm ✅ trên từng đơn. 👥 Users: xem điểm/tiến trình. 🎁 Quà: thêm/xoá. ⚙️ Tỉ lệ: đổi nhanh.',
@@ -312,17 +314,36 @@ createServer(async (req, res) => {
 
   if (url.pathname === '/ask') { try { return sendJson(res, { ok: true, answer: await askAi(body.prompt) }, 200, origin); } catch (err) { return sendJson(res, { ok: false, error: err.message }, 400, origin); } }
 
+  const sessionUser = () => {
+    const token = clean(body?.token, 64);
+    const entry = data.sessions[token];
+    return entry && Date.now() - entry.at < 30 * 864e5 ? entry.user : '';
+  };
+
+  if (url.pathname === '/exam') {
+    const examUser = sessionUser();
+    if (!examUser) return sendJson(res, { ok: false, error: 'Chưa đăng nhập' }, 401, origin);
+    try {
+      const questions = makeExam(data, examUser, clean(body.subject, 20));
+      save();
+      return sendJson(res, { ok: true, questions }, 200, origin);
+    } catch (err) { return sendJson(res, { ok: false, error: err.message }, 400, origin); }
+  }
+
   if (url.pathname !== '/') return res.writeHead(404, corsFor(origin)).end('not found');
   const type = body?.type;
   if (type === 'login') {
     const code = clean(body.code, 10);
     const entry = data.logins[code];
     if (!/^\d{6}$/.test(code) || !entry || Date.now() - entry.at > 600000) return sendJson(res, { ok: false, error: 'Mã sai hoặc hết hạn' }, 401, origin);
-    delete data.logins[code]; save();
-    return sendJson(res, { ok: true, userId: entry.user, rewards: effectiveRewards(data.config), rate: data.config.rate, promo: activePromo(data.config) }, 200, origin);
+    delete data.logins[code];
+    const token = randomBytes(24).toString('hex');
+    data.sessions[token] = { user: entry.user, at: Date.now() };
+    save();
+    return sendJson(res, { ok: true, userId: entry.user, token, rewards: effectiveRewards(data.config), rate: data.config.rate, promo: activePromo(data.config) }, 200, origin);
   }
-  const userId = clean(body?.userId, 60);
-  if (!/^\d{5,20}$/.test(userId)) return sendJson(res, { ok: false, error: 'Chưa đăng nhập' }, 401, origin);
+  const userId = sessionUser();
+  if (!userId) return sendJson(res, { ok: false, error: 'Chưa đăng nhập' }, 401, origin);
   const config = data.config;
   if (type === 'state') return sendJson(res, { ok: true, state: readState(data, userId), rewards: effectiveRewards(config), rate: config.rate, promo: activePromo(config), configV: String(config.configV) }, 200, origin);
   if (type === 'ping') return sendJson(res, { ok: true, rewards: effectiveRewards(config), rate: config.rate, promo: activePromo(config), configV: String(config.configV) }, 200, origin);

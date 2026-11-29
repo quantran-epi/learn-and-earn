@@ -298,7 +298,7 @@ assert.deepEqual(await get('auth:v1'), { userId: '555123456' }, 'IndexedDB get m
 assert.equal(await get('missing'), undefined);
 
 // Server local: tự chấm từ nội dung thật, giới hạn 2 lượt/môn/ngày, không tin điểm client.
-const { activePromo, applyAction: localApply, effectiveRewards, newData: localNewData, readState: localRead } = await import(new URL('../scripts/local-state.mjs', import.meta.url));
+const { activePromo, applyAction: localApply, effectiveRewards, makeExam, newData: localNewData, readState: localRead } = await import(new URL('../scripts/local-state.mjs', import.meta.url));
 const allCorrect = (list) => Object.fromEntries(list.map((q) => [q.id, q.answer]));
 const mathLesson = STEPS.math.find((s) => s.id === 'm1');
 const mathLesson2 = STEPS.math.find((s) => s.id === 'm2');
@@ -310,6 +310,11 @@ assert.equal(localFirst.gained, 25, 'server grades lesson from content');
 const localDup = localApply(localData, localUserId, { type: 'complete', subject: 'math', stepId: 'm1', answers: allCorrect(mathLesson.questions) }, 'local-1');
 assert.equal(localDup.duplicate, true);
 assert.equal(localDup.gained, 0);
+const localRetry = localApply(localData, localUserId, { type: 'complete', subject: 'math', stepId: 'm1', answers: allCorrect(mathLesson.questions) }, 'local-retry');
+assert.equal(localRetry.gained, 0, 'same lesson cannot farm points twice');
+const allWrong = Object.fromEntries(mathLesson2.questions.map((q) => [q.id, (q.answer + 1) % 4]));
+const wrongTry = localApply(localData, '555111222', { type: 'complete', subject: 'math', stepId: 'm2', answers: allWrong }, 'local-wrong');
+assert.equal(wrongTry.gained, 0, 'all-wrong lesson earns no points');
 const localSecond = localApply(localData, localUserId, { type: 'complete', subject: 'math', stepId: 'm2', answers: allCorrect(mathLesson2.questions) }, 'local-2');
 assert.equal(localSecond.gained, 25, 'second scored practice slot');
 const localThird = localApply(localData, localUserId, { type: 'complete', subject: 'math', stepId: 'm3', answers: allCorrect(mathLesson3.questions) }, 'local-3');
@@ -319,18 +324,34 @@ assert.ok(localThird.state.progress['math:m3'], 'progress still saved when point
 const physicsLesson = STEPS.physics[0];
 const otherSubject = localApply(localData, localUserId, { type: 'complete', subject: 'physics', stepId: physicsLesson.id, answers: allCorrect(physicsLesson.questions) }, 'local-4');
 assert.equal(otherSubject.gained, 25, 'limit is per subject');
-const randomExam = buildExam(STEPS.english);
+const randomExam = makeExam(localData, localUserId, 'english');
 const randomPoints = localApply(localData, localUserId, { type: 'exam', subject: 'english', answers: allCorrect(randomExam) }, 'local-5');
 assert.equal(randomPoints.gained, randomExam.length * 2, 'random exam pays 2 points per correct answer');
+assert.throws(() => localApply(localData, localUserId, { type: 'exam', subject: 'english', answers: allCorrect(randomExam) }, 'local-replay'), /Đề thi không hợp lệ hoặc đã dùng/, 'issued exam cannot be replayed');
 const fixedExam = EXTRA_EXAMS.find((e) => e.subject === 'math');
-const fixedPoints = localApply(localData, '555777999', { type: 'exam', subject: 'math', answers: allCorrect(fixedExam.questions.slice(0, 4)) }, 'local-6');
-assert.equal(fixedPoints.gained, 4, 'fixed exam pays 1 point per correct answer');
-assert.throws(() => localApply(localData, '555777999', { type: 'exam', subject: 'math', answers: { [fixedExam.questions[0].id]: 99 } }, 'local-7'), /Đáp án không hợp lệ/, 'client cannot forge score');
-localData.config.rewards = [{ id: 'test', icon: '🎁', name: 'Quà test', cost: 4 }];
+const fixedPoints = localApply(localData, '555777999', { type: 'exam', subject: 'math', answers: allCorrect(fixedExam.questions) }, 'local-6');
+assert.equal(fixedPoints.gained, fixedExam.questions.length, 'fixed exam pays 1 point per correct answer');
+assert.throws(() => localApply(localData, '555777999', { type: 'exam', subject: 'math', answers: { [fixedExam.questions[0].id]: 99 } }, 'local-7'), /Đề thi không hợp lệ/, 'partial forged exam rejected');
+assert.throws(() => localApply(localData, '555777999', { type: 'complete', subject: 'math', stepId: 'fake-step', answers: { [mathLesson.questions[0].id]: 1 } }, 'local-fake'), /Bài học không hợp lệ/, 'fake step rejected');
+localData.config.rewards = [{ id: 'test', icon: '🎁', name: 'Quà test', cost: fixedExam.questions.length }];
 const localBuy = localApply(localData, '555777999', { type: 'buy', rewardId: 'test' }, 'local-8');
 assert.equal(localBuy.state.xp, 0);
 assert.equal(localBuy.state.redemptions[0].fulfilled, false);
 assert.equal(localRead(localData, '999999999').xp, 0);
+
+// Server trộn đề: mỗi đề 10 câu, không trùng quá 20% với đề ngay trước.
+const examData = localNewData();
+const examUser = '555888999';
+let previousExam = [];
+for (let i = 0; i < 50; i++) {
+  const exam = makeExam(examData, examUser, 'math');
+  assert.equal(exam.length, 10, 'server exam has 10 questions');
+  assert.equal(new Set(exam.map((q) => q.id)).size, 10, 'server exam has no duplicate ids');
+  const overlap = exam.filter((q) => previousExam.includes(q.id)).length;
+  assert.ok(overlap <= 2, `consecutive exam overlap must be <= 20%, got ${overlap}`);
+  previousExam = exam.map((q) => q.id);
+}
+assert.deepEqual(localRead(examData, examUser).lastExamIds.math, previousExam, 'server remembers last exam');
 
 // Khuyến mãi: giảm giá hiệu lực, tự hết hạn, giá gốc không bị ghi đè.
 const promoData = localNewData();

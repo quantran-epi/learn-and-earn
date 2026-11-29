@@ -3,6 +3,7 @@ import { get, set } from './db.js';
 const KEY = 'auth:v1';
 const defaultState = () => ({
   userId: '',
+  token: '',
   endpoint: '',
   lastSync: 0,
   rewards: [],      // mirror cấu hình từ server
@@ -32,7 +33,7 @@ export function getState() { return state; }
 
 export async function saveState() {
   // Chỉ giữ kết nối locally. Điểm/tiến trình/quà là dữ liệu server, nạp lại khi mở app.
-  const persistent = { userId: state.userId, endpoint: state.endpoint, configV: state.configV };
+  const persistent = { userId: state.userId, token: state.token, endpoint: state.endpoint, configV: state.configV };
   try { await set(KEY, persistent); } catch { /* storage blocked */ }
   listeners.forEach((fn) => fn(state));
 }
@@ -43,6 +44,7 @@ export function applyServer(data) {
   if (!data || typeof data !== 'object') return;
   const server = data.state || data; // state endpoint bọc trong data.state; action trả thẳng state.
   if (data.userId) state.userId = String(data.userId);
+  if (data.token) state.token = String(data.token).slice(0, 64);
   if (typeof server.xp === 'number') state.xp = server.xp;
   if (typeof server.streak === 'number') state.streak = server.streak;
   if (server.daily) state.daily = { ...state.daily, ...server.daily };

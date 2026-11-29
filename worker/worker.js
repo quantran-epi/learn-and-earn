@@ -1,4 +1,4 @@
-// Cloudflare Worker — server-side cho Lên 10 Quest.
+// Cloudflare Worker — server-side cho Learn and Earn.
 // Token bot nằm trong secret BOT_TOKEN — không gửi về GitHub Pages.
 //
 // POST /telegram  → webhook: admin quản lý quà/tỉ lệ; anyone /login lấy mã.
@@ -189,7 +189,7 @@ function formatUserReport(userId, state, config) {
 }
 
 const HELP = [
-  '🎮 Lên 10 Quest — bảng điều khiển admin',
+  '🎮 Learn and Earn — bảng điều khiển admin',
   '',
   'Tất cả thao tác đều có nút bấm bên dưới tin nhắn. Chỉ cần bấm — không phải gõ lệnh.',
   '',

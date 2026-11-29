@@ -1,6 +1,6 @@
-# Lên 10 Quest
+# Learn and Earn
 
-PWA ôn thi vào lớp 10 (Toán, Vật lý, Tiếng Anh), mobile-first, chơi mà học. Chạy hoàn toàn trên GitHub Pages, không cần server ứng dụng.
+PWA ôn thi vào lớp 10 (Toán, Vật lý, Tiếng Anh), mobile-first, chơi mà học. Giao diện chạy trên GitHub Pages; điểm/tiến trình/quà và AI cần server local qua Cloudflare Tunnel.
 
 ## Chạy local
 
@@ -13,10 +13,10 @@ Cần serve qua HTTP (ES modules + service worker), không mở trực tiếp `f
 
 ## Tính năng
 
-- 145 bài học xếp từ dễ → khó, 656 câu trắc nghiệm trong bài học: Toán (49/227), Vật lý (48/212), Tiếng Anh (48/217). Thêm 9 đề cố định / 135 câu (mỗi môn 3 đề × 15 câu), bám chuyên đề và dạng thức thi vào 10. Mỗi bài 4–5 câu: đọc kiến thức → quiz giải thích đáp án → ăn điểm.
-- Thi thử 10 câu ngẫu nhiên + 9 đề cố định 15 câu; mỗi câu có nút Copy và 🤖 AI. Lịch sử kết quả, streak, điểm ✦, đổi quà ảo (huy hiệu/theme/bạn đồng hành). AI chạy trên máy bạn qua bot cầu nối, không lộ localhost.
-- Bài học nằm trong app, đọc offline sau lần tải đầu (service worker `sw.js`). Điểm, streak, tiến trình và quà đã đổi nằm trên Worker/KV — server là nguồn thật.
-- Đăng nhập bằng mã từ bot Telegram (`/login`); mỗi user có `userId` riêng. App chỉ lưu locally Worker URL + userId. Làm bài cần mạng để ghi điểm lên server.
+- 173 bài học xếp từ dễ → khó, 768 câu trắc nghiệm trong bài học: Toán (58/263), Vật lý (57/248), Tiếng Anh (58/257). Thêm 12 đề cố định / 180 câu (mỗi môn 4 đề × 15 câu), bám chuyên đề và dạng thức thi vào 10. Mỗi bài 4–5 câu: đọc kiến thức → quiz giải thích đáp án → ăn điểm.
+- Thi thử: đề do server trộn ngẫu nhiên (tối đa 20% trùng đề trước) hoặc 12 đề cố định 15 câu; mỗi câu có nút Copy và 🤖 AI (chỉ hiện sau khi đã kiểm tra đáp án). Lịch sử kết quả, streak, điểm ✦, đổi quà tiền mặt/truyện/sticker/quần áo/giày dép. AI chạy trên máy bạn, không lộ localhost.
+- Bài học đọc offline sau lần tải đầu (service worker `sw.js`) và cache nội dung theo `version` trong IndexedDB. Điểm, streak, tiến trình và quà đã đổi nằm trên server local — server là nguồn thật, tự chấm từ nội dung.
+- Đăng nhập bằng mã từ bot Telegram (`/login`); server cấp token riêng cho mỗi user. App chỉ lưu locally Server URL + token. Làm bài cần mạng để ghi điểm lên server. Mỗi môn tối đa 2 lượt tính điểm/ngày (luyện + thi).
 
 ## Deploy GitHub Pages
 
@@ -70,7 +70,7 @@ Dữ liệu lưu tại `scripts/data.json` trên máy admin. Backup file này đ
 
 ## Cập nhật nội dung học
 
-Nội dung hiện có trong `content/<cap>/<mon>.json`, ví dụ `content/grade9/math.json`. Server local phục vụ `/content/manifest` và `/content/<cap>:<mon>`; app tải về, cache trong IndexedDB, dùng offline và tự cập nhật khi `version` đổi. Bundle `js/content*.js` là fallback lần đầu khi chưa có cache.
+Nội dung hiện có trong `content/<cap>/<mon>.json`, ví dụ `content/grade9/math.json` (173 bài / 768 câu / 12 đề bổ sung ở đợt 2026.11). Server local phục vụ `/content/manifest` và `/content/<cap>:<mon>`; app tải về, cache trong IndexedDB, dùng offline và tự cập nhật khi `version` đổi. Bundle `js/content*.js` là fallback lần đầu khi chưa có cache. Đề thi thử ngẫu nhiên do server trộn qua `POST /exam`, tối đa 20% câu trùng với đề trước; app không tự tạo đề và không tự báo điểm.
 
 Muốn thêm cấp học: tạo `content/grade8/math.json` (cùng cấu trúc `grade, subject, version, steps`), tăng `version`, restart server. App sẽ hiện tab cấp học mới ở màn Lộ trình. Giữ nguyên id bài/câu cũ; với cấp khác, id nên có tiền tố riêng để không trùng progress. Chạy `node scripts/selftest.js` trước khi deploy. `scripts/export-content.mjs` xuất nội dung bundle hiện tại sang JSON nếu cần khởi tạo lại.
 
