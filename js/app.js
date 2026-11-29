@@ -328,6 +328,28 @@ function renderProfile() {
   };
 }
 
+function renderAi(text) {
+  const inline = (line) => esc(line)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  const lines = String(text || '').replace(/\r/g, '').split('\n');
+  const out = [];
+  let list = [];
+  const flush = () => {
+    if (list.length) { out.push(`<ul>${list.map((x) => `<li>${inline(x)}</li>`).join('')}</ul>`); list = []; }
+  };
+  for (const line of lines) {
+    const m = line.match(/^\s*[-•*]\s+(.*)$/);
+    if (m) { list.push(m[1]); continue; }
+    flush();
+    if (!line.trim()) continue;
+    if (line.startsWith('### ')) out.push(`<h3>${inline(line.slice(4))}</h3>`);
+    else out.push(`<p>${inline(line)}</p>`);
+  }
+  flush();
+  return out.join('') || '<p class="muted">AI không trả về nội dung.</p>';
+}
+
 async function askAI(item) {
   const modal = $('#ai-modal');
   const body = $('#ai-body');
@@ -336,7 +358,8 @@ async function askAI(item) {
   const prompt = [
     `Môn ${SUBJECTS[view.subject]?.name || view.subject}, lớp 9 Việt Nam, ôn thi vào lớp 10.`,
     questionText(item, true),
-    'Hãy giải thích ngắn gọn vì sao đáp án đúng, vì sao các đáp án còn lại sai. Bám chương trình lớp 9, không dùng kiến thức vượt chương trình.',
+    'Hãy giải thích cặn kẽ nhưng dễ hiểu cho học sinh lớp 9: nêu kiến thức cần dùng, giải từng bước, nói rõ vì sao đáp án đúng và vì sao mỗi đáp án còn lại sai.',
+    'Dùng tiếng Việt tự nhiên, câu đơn, từ ngữ quen thuộc. Không dùng kiến thức ngoài chương trình lớp 9. Không viết HTML; dùng text thuần, có thể gạch đầu dòng bằng "- ". Tối đa 400 từ.',
   ].join('\n');
   modal.hidden = false;
   body.innerHTML = '<p class="muted">Đang gửi câu hỏi tới AI...</p>';
@@ -349,7 +372,7 @@ async function askAI(item) {
       const res = await api('aiStatus', { rid });
       if (res.status === 'done') {
         const text = res.error || res.answer || 'AI không trả về nội dung.';
-        body.innerHTML = `<div class="ai-answer">${esc(text)}</div>`;
+        body.innerHTML = `<div class="ai-answer">${renderAi(text)}</div>`;
         return;
       }
       if (i % 3 === 2) body.innerHTML = `<p class="muted">AI đang trả lời... (${(i + 1) * 2}s)</p>`;

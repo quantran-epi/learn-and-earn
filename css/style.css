@@ -156,7 +156,12 @@ main { padding: 8px 16px 24px; outline: none; }
 .copy-btn { flex: none; min-height: 36px; padding: 4px 10px; border-radius: 10px; background: #F1EEFC; color: var(--purple-dark); font-size: 12px; font-weight: 700; }
 .question-actions { display: flex; gap: 6px; flex: none; }
 .ai-body { font-size: 14px; line-height: 1.6; }
-.ai-answer { white-space: pre-wrap; max-height: 44vh; overflow: auto; background: #F4F2FA; border-radius: 14px; padding: 12px 14px; }
+.ai-answer { max-height: 44vh; overflow: auto; background: #F4F2FA; border-radius: 14px; padding: 12px 14px; }
+.ai-answer p { margin: 0 0 8px; }
+.ai-answer ul { margin: 0 0 8px; padding-left: 20px; }
+.ai-answer li { margin: 4px 0; }
+.ai-answer h3 { font-size: 16px; margin: 10px 0 6px; }
+.ai-answer code { background: #E7E2F6; border-radius: 6px; padding: 1px 5px; font-size: 13px; }
 .ai-modal { position: fixed; z-index: 60; inset: 0; background: rgba(40,35,65,.45); display: grid; place-items: end center; }
 .ai-modal[hidden] { display: none; }
 .ai-sheet { width: 100%; max-width: 640px; max-height: 86vh; overflow: auto; background: var(--card); border-radius: 24px 24px 0 0; padding: 18px 16px calc(20px + var(--safe-bottom)); box-shadow: var(--shadow); }

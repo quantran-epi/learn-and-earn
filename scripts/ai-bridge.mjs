@@ -44,7 +44,7 @@ async function askLocal(prompt) {
     body: JSON.stringify({
       model: cfg.model,
       messages: [
-        { role: 'system', content: 'Bạn là gia sư lớp 9 Việt Nam. Giải thích ngắn gọn, đúng chương trình lớp 9, tự nhiên, tối đa 200 từ. Chỉ trả lời bằng tiếng Việt.' },
+        { role: 'system', content: 'Bạn là gia sư lớp 9 Việt Nam đang ôn thi vào lớp 10. Giải thích cặn kẽ, từng bước, dễ hiểu, dùng tiếng Việt tự nhiên và từ ngữ lớp 9. Nêu kiến thức cần dùng, lý do đáp án đúng và lý do các đáp án sai. Không viết HTML, không dùng kiến thức ngoài chương trình, tối đa 400 từ. Dùng text thuần; có thể gạch đầu dòng bằng "- ".' },
         { role: 'user', content: prompt },
       ],
       temperature: 0.3,
