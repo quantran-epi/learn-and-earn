@@ -16,12 +16,17 @@ const LEGACY = {
 const ID_RE = /^[a-z0-9][a-z0-9_-]{1,79}$/;
 const allLessonIds = new Set();
 const allQuestionIds = new Set();
+const allQuestionTexts = new Set();
 const allExamIds = new Set();
+const normText = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
 const validateQuestions = (questions, owner) => {
   for (const q of questions) {
     assert.match(q.id || '', ID_RE, `${owner}: question id must be a fixed literal`);
     assert.ok(!allQuestionIds.has(q.id), `duplicate question id ${q.id}`);
     allQuestionIds.add(q.id);
+    const text = normText(q.q);
+    assert.ok(!allQuestionTexts.has(text), `duplicate question text: "${q.q}"`);
+    allQuestionTexts.add(text);
     assert.equal(q.options.length, 4, `${owner}: need 4 options`);
     assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 4, `${owner}: bad answer`);
     assert.ok(q.q && q.why, `${owner}: missing question or explanation`);
@@ -33,6 +38,8 @@ let lessons = 0;
 for (const [subject, steps] of Object.entries(STEPS)) {
   assert.ok(SUBJECTS[subject], `missing subject ${subject}`);
   assert.ok(steps.length >= 20, `${subject} has too few steps`);
+  const rank = { 'Dễ': 0, 'Trung bình': 1, 'Khó': 2 };
+  for (let i = 1; i < steps.length; i++) assert.ok((rank[steps[i - 1].level] ?? 3) <= (rank[steps[i].level] ?? 3), `${subject}: lessons must run easy to hard (${steps[i - 1].id} → ${steps[i].id})`);
   for (const legacy of LEGACY[subject]) assert.ok(steps.some((s) => s.id === legacy), `${subject}: legacy id ${legacy} was removed`);
   for (const step of steps) {
     lessons++;
@@ -45,8 +52,8 @@ for (const [subject, steps] of Object.entries(STEPS)) {
     validateQuestions(step.questions, step.id);
   }
 }
-assert.ok(lessons >= 80, `content too small: ${lessons} lessons`);
-assert.ok(questions >= 350, `content too small: ${questions} questions`);
+assert.ok(lessons >= 145, `content too small: ${lessons} lessons`);
+assert.ok(questions >= 650, `content too small: ${questions} questions`);
 for (const exam of EXTRA_EXAMS) {
   assert.match(exam.id || '', ID_RE, 'exam id must be a fixed literal');
   assert.ok(!allExamIds.has(exam.id), `duplicate exam id ${exam.id}`);
@@ -55,6 +62,9 @@ for (const exam of EXTRA_EXAMS) {
   assert.ok(exam.title && Array.isArray(exam.questions) && exam.questions.length, `exam ${exam.id}: incomplete`);
   validateQuestions(exam.questions, exam.id);
 }
+const examQuestions = EXTRA_EXAMS.reduce((n, e) => n + e.questions.length, 0);
+assert.ok(EXTRA_EXAMS.length >= 9, `too few fixed exams: ${EXTRA_EXAMS.length}`);
+assert.ok(examQuestions >= 135, `too few fixed exam questions: ${examQuestions}`);
 assert.equal(new Set(REWARDS.map((r) => r.id)).size, REWARDS.length, 'duplicate reward ids');
 assert.ok(REWARDS.every((r) => r.cost > 0), 'reward cost must be positive');
 
@@ -110,7 +120,7 @@ const hookReq = (text, chatId = '-100', secret = 'secret-123') => new Request('h
   body: JSON.stringify({ message: { chat: { id: chatId }, text } }),
 });
 await worker.fetch(hookReq('/start'), env);
-assert.match(telegramCalls.at(-1).payload.text, /Đăng nhập app/);
+assert.match(telegramCalls.at(-1).payload.text, /nhắn \/login trong bot/);
 
 // /login phát mã 1 lần, gắn đúng user Telegram.
 await worker.fetch(hookReq('/login', '555123456'), env);
@@ -134,6 +144,7 @@ assert.equal(r.state.progress['math:m1'].stars, 3);
 assert.equal(r.state.history.length, 1);
 assert.equal((await worker.fetch(appReq({ type: 'action', userId, action: { type: 'buy', rewardId: 'custom' } }), env)).ok, true);
 assert.match(telegramCalls.at(-1).payload.text, /Đổi quà mới/);
+assert.ok(telegramCalls.at(-1).payload.reply_markup?.inline_keyboard?.flat().some((b) => b.callback_data.startsWith('done:')), 'reward alert must have one-tap approve button');
 assert.match(telegramCalls.at(-1).payload.text, /Quà bot/);
 r = await (await worker.fetch(appReq({ type: 'unknown', userId }), env)).json();
 assert.equal(r.ok, false, 'unknown type rejected');
@@ -172,6 +183,43 @@ assert.match(telegramCalls.at(-1).payload.text, /✅ đã gửi/);
 await worker.fetch(hookReq('/users'), env);
 assert.match(telegramCalls.at(-1).payload.text, /555123456/);
 
+// Inline button admin: mọi tác vụ chính có nút bấm, không cần gõ lệnh.
+const cbReq = (data, chatId = '-100') => new Request('https://example.workers.dev/telegram', {
+  method: 'POST',
+  headers: { 'X-Telegram-Bot-Api-Secret-Token': 'secret-123' },
+  body: JSON.stringify({ callback_query: { id: 'cb-1', from: { id: Number(chatId) || 0 }, message: { chat: { id: chatId } }, data } }),
+});
+await worker.fetch(cbReq('menu:users'), env);
+const userButtons = telegramCalls.at(-1).payload.reply_markup.inline_keyboard.flat();
+assert.ok(userButtons.some((b) => b.callback_data === `user:${userId}`), 'users list must have inline buttons');
+await worker.fetch(cbReq(`user:${userId}`), env);
+assert.match(telegramCalls.at(-1).payload.text, /Lịch sử đổi quà/);
+assert.match(telegramCalls.at(-1).payload.reply_markup.inline_keyboard.flat().find((b) => b.callback_data.startsWith('orders:')).callback_data, /^orders:\d+$/);
+await worker.fetch(cbReq('menu:pending'), env);
+assert.match(telegramCalls.at(-1).payload.text, /Quà chờ chuyển/);
+const doneButton = telegramCalls.at(-1).payload.reply_markup.inline_keyboard.flat().find((b) => b.callback_data.startsWith('done:'));
+assert.ok(doneButton, 'pending list must have one-tap done buttons');
+await worker.fetch(cbReq(doneButton.callback_data), env);
+assert.match(telegramCalls.at(-1).payload.text, /Đã đánh dấu/);
+const afterCbDone = await (await worker.fetch(appReq({ type: 'state', userId }), env)).json();
+assert.ok(afterCbDone.state.redemptions.some((r) => r.fulfilled), 'inline done must update server state');
+const doneRid = doneButton.callback_data.split(':').slice(2).join(':');
+const doneAt = afterCbDone.state.redemptions.find((r) => r.rid === doneRid)?.fulfilledAt;
+await worker.fetch(cbReq(doneButton.callback_data), env);
+assert.match(telegramCalls.at(-1).payload.text, /đã được đánh dấu đã gửi/, 'stale done button must be a no-op');
+const afterRepeatDone = await (await worker.fetch(appReq({ type: 'state', userId }), env)).json();
+assert.equal(afterRepeatDone.state.redemptions.find((r) => r.rid === doneRid)?.fulfilledAt, doneAt, 'stale done button must not rewrite timestamp');
+await worker.fetch(cbReq('menu:rewards'), env);
+assert.ok(telegramCalls.at(-1).payload.reply_markup.inline_keyboard.flat().some((b) => b.callback_data === 'menu:add'));
+await worker.fetch(cbReq('menu:add'), env);
+assert.ok(telegramCalls.at(-1).payload.reply_markup.inline_keyboard.flat().some((b) => b.callback_data === 'add:p1'));
+await worker.fetch(cbReq('rate:2'), env);
+assert.equal((await (await worker.fetch(appReq({ type: 'ping', userId }), env)).json()).rate, 2, 'inline rate button must update config');
+const beforeForeignCb = telegramCalls.length;
+await worker.fetch(cbReq('menu:pending', '777777'), env);
+assert.equal(telegramCalls.length, beforeForeignCb + 1, 'only answerCallbackQuery for non-admin');
+assert.doesNotMatch(telegramCalls.at(-1).payload.text || '', /Quà chờ chuyển/, 'non-admin cannot use admin buttons');
+
 const bad = await worker.fetch(appReq({ type: 'state', userId }, 'https://evil.example'), env);
 assert.equal(bad.status, 403);
 const beforeIgnore = telegramCalls.length;
@@ -209,4 +257,4 @@ await set('auth:v1', { userId: '555123456' });
 assert.deepEqual(await get('auth:v1'), { userId: '555123456' }, 'IndexedDB get must resolve the stored value');
 assert.equal(await get('missing'), undefined);
 
-console.log(`OK — ${Object.keys(STEPS).length} môn, ${questions} câu, worker login/server-state/admin checks passed`);
+console.log(`OK — ${Object.keys(STEPS).length} môn, ${lessons} bài, ${questions} câu, ${EXTRA_EXAMS.length} đề/${examQuestions} câu, worker login/server-state/admin/inline-button checks passed`);

@@ -49,9 +49,58 @@ async function telegram(method, payload, token) {
   return res.json();
 }
 
-async function send(chatId, text, env) {
+async function send(chatId, text, env, replyMarkup) {
   if (!env.BOT_TOKEN || !chatId) return;
-  await telegram('sendMessage', { chat_id: chatId, text }, env.BOT_TOKEN);
+  const payload = { chat_id: chatId, text };
+  if (replyMarkup) payload.reply_markup = replyMarkup;
+  await telegram('sendMessage', payload, env.BOT_TOKEN);
+}
+
+const btn = (text, callback_data) => ({ text: String(text).slice(0, 36), callback_data: String(callback_data).slice(0, 64) });
+const kb = (rows) => ({ inline_keyboard: rows });
+const MAIN_MENU = () => kb([
+  [btn('⏳ Quà chờ', 'menu:pending'), btn('📦 Lịch sử', 'menu:orders')],
+  [btn('👥 Users', 'menu:users'), btn('🎁 Quà', 'menu:rewards')],
+  [btn('⚙️ Tỉ lệ', 'menu:rate'), btn('❔ Trợ giúp', 'menu:help')],
+]);
+const RATE_MENU = () => kb([
+  [btn('1✦', 'rate:1'), btn('1.5✦', 'rate:1.5'), btn('2✦', 'rate:2')],
+  [btn('3✦', 'rate:3'), btn('5✦', 'rate:5'), btn('🔄 Xem lại', 'menu:rate')],
+]);
+const REWARD_PRESETS = {
+  p1: [60, '⭐', 'Huy hiệu Ngôi sao'],
+  p2: [100, '🚀', 'Huy hiệu Tên lửa'],
+  p3: [150, '🌿', 'Theme Bạc hà'],
+  p4: [250, '👑', 'Vương miện Thủ khoa'],
+  p5: [400, '🐲', 'Bạn đồng hành Rồng con'],
+};
+const ADD_MENU = () => kb([
+  [btn('⭐ 60', 'add:p1'), btn('🚀 100', 'add:p2'), btn('🌿 150', 'add:p3')],
+  [btn('👑 250', 'add:p4'), btn('🐲 400', 'add:p5')],
+]);
+const orderButtons = (orders, back = 'menu:pending') => {
+  const rows = [];
+  for (let i = 0; i < orders.length; i += 2) {
+    rows.push(orders.slice(i, i + 2).map((r) => btn(`✅ ${r.name || 'Quà'} · ${r.userId}`, `done:${r.userId}:${r.rid}`)));
+  }
+  rows.push([btn('🔄 Làm mới', `menu:${back}`), btn('📦 Lịch sử', 'menu:orders')]);
+  return kb(rows);
+};
+
+function callbackText(data) {
+  const [kind, ...parts] = String(data || '').split(':');
+  const arg = clean(parts[0], 80);
+  if (kind === 'menu') return { pending: '/pending', orders: '/orders', users: '/users', add: '/menuadd', rewards: '/rewards', rate: '/rate', help: '/help' }[arg] || '';
+  if (kind === 'rate') return `/setrate ${clean(arg, 5)}`;
+  if (kind === 'add') return REWARD_PRESETS[arg] ? `/addreward ${REWARD_PRESETS[arg][0]} ${REWARD_PRESETS[arg][1]} ${REWARD_PRESETS[arg][2]}` : '';
+  if (kind === 'del') return `/delreward ${clean(arg, 80)}`;
+  if (kind === 'user' || kind === 'orders') return /^\d{5,20}$/.test(arg) ? `/${kind === 'user' ? 'user' : 'userorders'} ${arg}` : '';
+  if (kind === 'done') {
+    const userId = clean(parts[0], 20);
+    const rid = clean(parts.slice(1).join(':'), 80);
+    return /^\d{5,20}$/.test(userId) && rid ? `/done ${userId} ${rid}` : '';
+  }
+  return '';
 }
 
 async function readConfig(env) {
@@ -121,29 +170,15 @@ function formatUserReport(userId, state, config) {
 const HELP = [
   '🎮 Lên 10 Quest — bảng điều khiển admin',
   '',
-  '1️⃣ Đăng nhập app',
-  '• Nhắn /login → bot gửi mã. Nhập mã trong app (Cá nhân).',
-  '• Mã dùng 1 lần, hết hạn sau 10 phút.',
-  '• Điểm, tiến trình, quà lưu trên Worker theo user id Telegram.',
-  '• Bài học vẫn học offline; mỗi lần học/x đổi quà app ghi lên server.',
+  'Tất cả thao tác đều có nút bấm bên dưới tin nhắn. Chỉ cần bấm — không phải gõ lệnh.',
   '',
-  '2️⃣ Đổi tỉ lệ điểm',
-  '/rate — xem tỉ lệ hiện tại.',
-  '/setrate 1.5 — đổi tỉ lệ (0.1 đến 10).',
-  'Ví dụ: 1.5 nghĩa là 10✦ thưởng thành 15✦.',
+  '⏳ Quà chờ: bấm ✅ Đã gửi ngay trên từng đơn. User đổi quà là bot báo kèm nút duyệt.',
+  '👥 Users: bấm một user để xem điểm, tiến trình, lịch sử thi/đổi quà.',
+  '🎁 Quà: bấm ➕ để thêm quà mẫu, ❌ để xoá quà.',
+  '⚙️ Tỉ lệ: bấm chọn 1 / 1.5 / 2 / 3 / 5✦.',
   '',
-  '3️⃣ Quản lý quà',
-  '/rewards — xem danh sách quà + id.',
-  '/addreward 150 🌿 Theme Bạc hà — thêm quà.',
-  '/delreward bot-1234567890 — xoá quà theo id.',
-  '/reset — về cấu hình mặc định.',
-  '',
-  '4️⃣ Xem tiến trình user',
-  '/users — bảng xếp hạng điểm (10 người cao nhất).',
-  '/user <id> — chi tiết: điểm, streak, bài xong, lịch sử thi và đổi quà.',
-  '/pending — quà cần chuyển cho user (danh sách chờ).',
-  '/done <userId> <orderId> — đánh dấu đã chuyển quà (id lấy từ /pending).',
-  '/orders — 20 lượt đổi quà gần nhất của mọi user.',
+  'Lệnh vẫn dùng được nếu cần: /rate, /setrate 1.5, /rewards, /addreward 150 🌿 Tên quà, /delreward <id>, /reset, /users, /user <id>, /pending, /done <userId> <orderId>, /orders.',
+  'Người dùng nhắn /login trong bot để lấy mã đăng nhập app; mã dùng 1 lần trong 10 phút.',
   '',
   'Thay đổi lưu vào KV; app nhận ở lần poll tiếp theo.',
   'Mọi lệnh quản trị chỉ phản hồi trong chat admin này.',
@@ -155,6 +190,24 @@ async function handleTelegram(request, env) {
   }
   let update;
   try { update = await request.json(); } catch { return new Response('bad json', { status: 400 }); }
+
+  if (update.callback_query) {
+    const cb = update.callback_query;
+    const answerCb = (text) => telegram('answerCallbackQuery', { callback_query_id: cb.id, text }, env.BOT_TOKEN).catch(() => {});
+    const cbChat = String(cb.message?.chat?.id || '');
+    // Inline button chỉ có tác dụng trong chat admin; user thường không điều khiển được bot.
+    if (cbChat !== String(env.ADMIN_CHAT_ID)) {
+      await answerCb('Chỉ admin dùng được nút này');
+      return new Response('ok');
+    }
+    const cbText = callbackText(cb.data);
+    if (!cbText) {
+      await answerCb('Nút cũ hoặc không hợp lệ');
+      return new Response('ok');
+    }
+    await answerCb('Đang xử lý...');
+    update = { message: { chat: { id: cbChat }, text: cbText } };
+  }
 
   const chatId = String(update.message?.chat?.id || '');
   if (!chatId) return new Response('ok');
@@ -175,10 +228,12 @@ async function handleTelegram(request, env) {
 
   try {
     if (cmd === '/start' || cmd === '/help') {
-      await send(chatId, HELP, env);
+      await send(chatId, HELP, env, MAIN_MENU());
     } else if (cmd === '/rate') {
       const { rate } = await readConfig(env);
-      await send(chatId, `Tỉ lệ đổi điểm hiện tại: ${rate}✦`, env);
+      await send(chatId, `Tỉ lệ đổi điểm hiện tại: ${rate}✦
+Chọn tỉ lệ nhanh:
+(đổi ở lần poll tiếp theo của app)`, env, RATE_MENU());
     } else if (cmd === '/setrate') {
       const rate = Number(args[0]);
       if (!Number.isFinite(rate) || rate < 0.1 || rate > 10) {
@@ -187,12 +242,14 @@ async function handleTelegram(request, env) {
         const config = await readConfig(env);
         config.rate = rate;
         await writeConfig(env, config);
-        await send(chatId, `Đã đổi tỉ lệ thành ${rate}✦. App sẽ nhận trong lần poll tiếp theo.`, env);
+        await send(chatId, `Đã đổi tỉ lệ thành ${rate}✦. App sẽ nhận trong lần poll tiếp theo.`, env, RATE_MENU());
       }
     } else if (cmd === '/rewards') {
       const { rewards } = await readConfig(env);
       const list = rewards.map((r) => `${r.id} — ${r.icon} ${r.name}: ${r.cost}✦`).join('\n') || 'Chưa có quà.';
-      await send(chatId, list, env);
+      const rows = rewards.map((r) => [btn(`❌ ${r.name}`, `del:${clean(r.id, 59)}`)]);
+      rows.push([btn('➕ Quà mẫu', 'menu:add')]);
+      await send(chatId, `🎁 Danh sách quà\n${list}\n\nBấm ❌ để xoá, hoặc ➕ để thêm quà mẫu.`, env, kb(rows));
     } else if (cmd === '/addreward') {
       const [costRaw, icon, ...rest] = args;
       const cost = Number(costRaw);
@@ -203,7 +260,7 @@ async function handleTelegram(request, env) {
         const config = await readConfig(env);
         config.rewards = [...config.rewards, { id: `bot-${Date.now()}`, icon, name, cost: Math.round(cost) }];
         await writeConfig(env, config);
-        await send(chatId, `Đã thêm ${icon} ${name} (${Math.round(cost)}✦).`, env);
+        await send(chatId, `Đã thêm ${icon} ${name} (${Math.round(cost)}✦).`, env, kb([[btn('🎁 Xem quà', 'menu:rewards')]]));
       }
     } else if (cmd === '/delreward') {
       const id = args[0];
@@ -214,35 +271,48 @@ async function handleTelegram(request, env) {
       } else {
         config.rewards = next;
         await writeConfig(env, config);
-        await send(chatId, `Đã xoá quà ${id}.`, env);
+        await send(chatId, `Đã xoá quà ${id}.`, env, kb([[btn('🎁 Xem quà', 'menu:rewards')]]));
       }
     } else if (cmd === '/reset') {
       await writeConfig(env, { rewards: DEFAULT_REWARDS, rate: 1 });
-      await send(chatId, 'Đã về cấu hình mặc định.', env);
+      await send(chatId, 'Đã về cấu hình mặc định.', env, MAIN_MENU());
     } else if (cmd === '/users') {
       const ids = await listUserIds(env);
       const users = await Promise.all(ids.map(async (id) => ({ id, ...(await readState(env, id)) })));
       users.sort((a, b) => b.xp - a.xp);
       const lines = users.slice(0, 10).map((u, i) => `${i + 1}. ${u.id} — ${u.xp}✦ · ${u.streak} ngày · ${Object.keys(u.progress || {}).length} bài`);
-      await send(chatId, `👥 ${ids.length} user đã đồng bộ\n${lines.join('\n') || 'Chưa có user nào.'}\nXem chi tiết: /user <id>`, env);
+      const rows = users.slice(0, 10).map((u) => [btn(`👤 ${u.id} · ${u.xp}✦`, `user:${u.id}`)]);
+      rows.push([btn('⏳ Quà chờ', 'menu:pending')]);
+      await send(chatId, `👥 ${ids.length} user đã đồng bộ\n${lines.join('\n') || 'Chưa có user nào.'}\n\nBấm một user để xem chi tiết.`, env, kb(rows));
     } else if (cmd === '/user') {
       const id = clean(args[0], 20);
       if (!/^\d{5,20}$/.test(id)) {
         await send(chatId, 'Dùng: /user <id> (vd: /user 555123456). Xem id qua /users.', env);
       } else {
         const config = await readConfig(env);
-        await send(chatId, formatUserReport(id, await readState(env, id), config), env);
+        await send(chatId, formatUserReport(id, await readState(env, id), config), env, kb([
+          [btn('📦 Đơn của user', `orders:${id}`)],
+          [btn('🔄 Làm mới', `user:${id}`), btn('👥 Users', 'menu:users')],
+        ]));
       }
-    } else if (cmd === '/pending' || cmd === '/orders') {
-      const ids = await listUserIds(env);
+    } else if (cmd === '/pending' || cmd === '/orders' || cmd === '/userorders') {
+      const singleUserId = cmd === '/userorders' ? clean(args[0], 20) : '';
+      if (cmd === '/userorders' && !/^\d{5,20}$/.test(singleUserId)) {
+        await send(chatId, 'Dùng nút 👤 User trong /users để xem đơn.', env, kb([[btn('👥 Users', 'menu:users')]]));
+      } else {
+      const ids = singleUserId ? [singleUserId] : await listUserIds(env);
       const all = (await Promise.all(ids.map(async (id) => {
         const s = await readState(env, id);
         return (s.redemptions || []).map((r) => ({ ...r, userId: id }));
       }))).flat().sort((a, b) => b.at - a.at);
       const orders = cmd === '/pending' ? all.filter((r) => !r.fulfilled).slice(0, 20) : all.slice(0, 20);
       const lines = orders.map((r) => `${day(r.at)} · ${r.userId} · ${r.icon || '🎁'} ${r.name || 'Quà'} · ${r.cost}✦ · ${r.rid} · ${r.fulfilled ? '✅ đã gửi' : '⏳ chờ gửi'}`);
-      const heading = cmd === '/pending' ? `⏳ Quà chờ chuyển (${orders.length} gần nhất)` : `🎁 Lịch sử đổi quà (${orders.length} gần nhất)`;
-      await send(chatId, `${heading}\n${lines.join('\n') || (cmd === '/pending' ? 'Không có quà chờ.' : 'Chưa có lượt đổi nào.')}`, env);
+      const heading = cmd === '/userorders' ? `🎁 Đơn của ${singleUserId}` : cmd === '/pending' ? `⏳ Quà chờ chuyển (${orders.length} gần nhất)` : `🎁 Lịch sử đổi quà (${orders.length} gần nhất)`;
+      const empty = cmd === '/pending' ? 'Không có quà chờ.' : cmd === '/userorders' ? 'User chưa đổi quà.' : 'Chưa có lượt đổi nào.';
+      await send(chatId, `${heading}\n${lines.join('\n') || empty}\n\nBấm ✅ để đánh dấu đã gửi quà.`, env, orderButtons(orders, cmd === '/pending' ? 'pending' : 'orders'));
+      }
+    } else if (cmd === '/menuadd') {
+      await send(chatId, 'Chọn quà mẫu để thêm (hoặc dùng /addreward cho quà tuỳ ý):', env, ADD_MENU());
     } else if (cmd === '/done') {
       const [idRaw, rewardRaw] = args;
       const id = clean(idRaw, 20);
@@ -251,11 +321,16 @@ async function handleTelegram(request, env) {
       const order = (state.redemptions || []).find((r) => r.rid === rewardId);
       if (!/^\d{5,20}$/.test(id) || !rewardId || !order) {
         await send(chatId, 'Dùng: /done <userId> <orderId>. Xem orderId qua /pending.', env);
+      } else if (order.fulfilled) {
+        await send(chatId, `Đơn ${order.rid} đã được đánh dấu đã gửi từ ${day(order.fulfilledAt)} — không đổi lại thời gian.`, env, kb([btn('⏳ Quà chờ', 'menu:pending')]));
       } else {
         order.fulfilled = true;
         order.fulfilledAt = Date.now();
         await writeState(env, id, state);
-        await send(chatId, `✅ Đã đánh dấu ${order.icon || '🎁'} ${order.name || order.rewardId} cho ${id} là đã chuyển. User có thể đổi tiếp quà này.`, env);
+        await send(chatId, `✅ Đã đánh dấu ${order.icon || '🎁'} ${order.name || order.rewardId} cho ${id} là đã chuyển. User có thể đổi tiếp quà này.`, env, kb([
+          [btn('⏳ Quà chờ', 'menu:pending')],
+          [btn(`👤 ${id}`, `user:${id}`), btn('📦 Lịch sử', 'menu:orders')],
+        ]));
       }
     }
   } catch (err) {
@@ -372,7 +447,7 @@ async function handleApp(request, env, origin) {
       const text = order
         ? `🎁 Đổi quà mới\nUser: ${userId}\nQuà: ${order.icon || '🎁'} ${order.name || order.rewardId}\nGiá: ${order.cost}✦\nMã đơn: ${order.rid}\nCòn lại: ${state.xp}✦\n${new Date(order.at).toLocaleString('vi-VN')}\nDuyệt: /pending · /done ${userId} ${order.rid}`
         : `📚 ${userId} · ${body.action?.type}: ${clean(body.action?.rewardId || body.action?.stepId || body.action?.subject, 60)} · +${gained}✦ · tổng ${state.xp}✦`;
-      await send(env.ADMIN_CHAT_ID, text, env).catch(() => {});
+      await send(env.ADMIN_CHAT_ID, text, env, orderButtons([order], 'pending')).catch(() => {});
     }
     return json({ ok: true, gained, state, rewards: config.rewards, rate: config.rate }, 200, origin);
   }

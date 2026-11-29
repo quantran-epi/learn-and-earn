@@ -13,7 +13,7 @@ Cần serve qua HTTP (ES modules + service worker), không mở trực tiếp `f
 
 ## Tính năng
 
-- 85 bài học xếp từ dễ → khó, 356 câu trắc nghiệm tự biên soạn: Toán (29/127), Vật lý (28/112), Tiếng Anh (28/117). Mỗi bài 4–5 câu: đọc kiến thức → quiz giải thích đáp án → ăn điểm.
+- 145 bài học xếp từ dễ → khó, 656 câu trắc nghiệm trong bài học: Toán (49/227), Vật lý (48/212), Tiếng Anh (48/217). Thêm 9 đề cố định / 135 câu (mỗi môn 3 đề × 15 câu), bám chuyên đề và dạng thức thi vào 10. Mỗi bài 4–5 câu: đọc kiến thức → quiz giải thích đáp án → ăn điểm.
 - Thi thử 10 câu trải đều chuyên đề, lịch sử kết quả, streak, điểm ✦, đổi quà ảo (huy hiệu/theme/bạn đồng hành).
 - Bài học nằm trong app, đọc offline sau lần tải đầu (service worker `sw.js`). Điểm, streak, tiến trình và quà đã đổi nằm trên Worker/KV — server là nguồn thật.
 - Đăng nhập bằng mã từ bot Telegram (`/login`); mỗi user có `userId` riêng. App chỉ lưu locally Worker URL + userId. Làm bài cần mạng để ghi điểm lên server.
@@ -70,11 +70,11 @@ Token bot **không bao giờ** nằm trong app/GitHub Pages; chỉ nằm trong s
 
 ## Cập nhật nội dung học
 
-Bổ sung bài học/đề thi trong `js/content-extra.js`; giữ nguyên mọi id cũ — id là khoá lưu tiến trình, không đổi hay xoá. Có thể sửa nội dung trong `js/content-math.js`, `js/content-physics.js`, `js/content-english.js` nhưng cũng phải giữ id. Sau đó tăng `CACHE` trong `sw.js` và chạy `node scripts/selftest.js` — test chặn trùng id và mất id cũ. `scripts/make-icons.py` tạo lại icon PWA bằng stdlib Python.
+Bổ sung bài học/đề thi trong `js/content-math-extra.js`, `js/content-physics-extra.js`, `js/content-english-extra.js` hoặc `js/content-extra.js`; giữ nguyên mọi id cũ — id là khoá lưu tiến trình, không đổi hay xoá. Có thể sửa nội dung trong `js/content-*-.js` nhưng cũng phải giữ id. Sau đó tăng `CACHE` trong `sw.js` và chạy `node scripts/selftest.js` — test chặn trùng id/text và mất id cũ. `scripts/make-icons.py` tạo lại icon PWA bằng stdlib Python.
 
 ## Nguồn nội dung & giới hạn
 
-Nội dung biên soạn mới từ Chương trình GDPT 2018 (Thông tư 32/2018/TT-BGDĐT, cập nhật đến 11/2026), đối chiếu 3 bộ sách. **Không phải chép nguyên đề thi**; là hệ thống ôn luyện ngắn gọn, có giải thích. Cấu trúc đề năm 2026 do từng Sở GDĐT quy định — app dùng dạng trắc nghiệm ngắn để luyện phản xạ, không phải đề chính thức.
+Nội dung biên soạn mới từ Chương trình GDPT 2018 (Thông tư 32/2018/TT-BGDĐT, cập nhật đến 11/2026), đối chiếu 3 bộ sách. **Không phải chép nguyên đề thi**; là hệ thống ôn luyện ngắn gọn, có giải thích. Cấu trúc đề năm 2026 do từng Sở GDĐT quy định; Hà Nội và TP.HCM đều thi Toán, Văn, Ngoại ngữ nhưng thời lượng/khối lượng khác nhau. Vật lý không phải môn thi chung, chỉ là môn chuyên hoặc nằm trong đề KHTN tích hợp của một số địa phương. App dùng trắc nghiệm ngắn để luyện kiến thức, không phải đề chính thức.
 
 - [Chương trình GDPT 2018 môn Toán 9 (PDF)](https://navi.edu.vn/thu-vien/wp-content/uploads/2024/08/chuong-trinh-moi-gdpt-2018-mon-toan-lop-9.pdf)
 - [Chương trình GDPT 2018 KHTN 9, phần Vật lý (PDF)](https://storage-edu.vnpt.vn/edu-vtu/4803/2023/Thongtu32/0.-thong-tu-32-2018-tt-bgddt-ban-hanh-chuong-trinh-giao-duc-pt-moi.pdf)
@@ -82,7 +82,9 @@ Nội dung biên soạn mới từ Chương trình GDPT 2018 (Thông tư 32/2018
 - [Thông tư 17/2025/TT-BGDĐT (sửa đổi GDPT 2018)](https://xaydungchinhsach.chinhphu.vn/thong-tu-so-17-2025-tt-bgddt-sua-doi-bo-sung-mot-so-noi-dung-trong-chuong-trinh-giao-duc-pho-thong-119250916145653739.htm)
 - [Thông tư 30/2024/TT-BGDĐT — quy chế tuyển sinh hiện hành](https://xaydungchinhsach.chinhphu.vn/ly-do-bo-gddt-quy-dinh-tuyen-sinh-thcs-bang-xet-tuyen-tai-thong-tu-30-tt-bgddt-119250110132457957.htm)
 - [Dự thảo bỏ môn thi thứ ba (chưa có hiệu lực)](https://baochinhphu.vn/lay-y-kien-ve-phuong-an-thi-vao-lop-10-gom-2-mon-toan-va-van-102260814105621213.htm)
-- [Cấu trúc đề 3 môn TP.HCM 2026](https://thanhnien.vn/cau-truc-de-3-mon-thi-lop-10-tphcm-nam-2026-xem-tai-day-185251021091720345.htm) · [Toán Hà Nội 2026 (5 câu, 120 phút)](https://vietnamnet.vn/nhung-goi-mo-ve-de-thi-lop-10-ha-noi-nam-2026do-dai-45-80-2520728.html)
+- [Thông tư 30/2024/TT-BGDĐT ( bản PDF, hiệu lực 14/02/2025)](https://hanoi.edu.vn/tai/XcSveQUM988VWgxbhVHa_YkwdCqT2oRh4k1O90ArHTO_hkx24Y-hZuML2nFFiNGm79kGEI2l4AJGM3wlpC3QGFkE4m3liyloY-t0gXbMwV91ayC-5F05497Sbq3bzOn_Iw-YLZdWBCqxWgs8czGAWAllFeuYv9UM9-yqubhQuKqfRFxancDiJeNTrEd8XGwhu6D8hYfa/7BbqWycQcM_c2FfW/302024ttbgddtsigned.pdf) — 3 phần thi bắt buộc, do địa phương chọn môn thứ ba; không có đề chung toàn quốc.
+- [Kế hoạch tuyển sinh Hà Nội 2026-2027](https://hanoi.edu.vn/phong-quan-ly-thi-va-kdcl/ha-noi-ban-hanh-ke-hoach-tuyen-sinh-vao-lop-10-trung-hoc-pho-thong-nam-hoc-2026/ctmb/552/16821) — Toán/Văn tự luận 120 phút, ngoại ngữ 60 phút trắc nghiệm; [thông báo môn thứ ba](https://hanoi.edu.vn/phong-quan-ly-thi-va-kdcl/ha-noi-thong-bao-mon-thi-thu-ba-ky-thi-tuyen-sinh-vao-lop-10-thpt-cong-lap-khon/ctmb/552/16762).
+- [Cấu trúc đề 3 môn TP.HCM 2026](https://thanhnien.vn/cau-truc-de-3-mon-thi-lop-10-tphcm-nam-2026-xem-tai-day-185251021091720345.htm) — Toán 7 câu tự luận/120 phút, tiếng Anh 40 câu/90 phút.
 - [Cấu trúc KHTN/Vật lý 2026 — Tây Ninh](https://thi.tuyensinh247.com/cau-truc-de-thi-vao-lop-10-tay-ninh-2026-c24a88463.html) · [Bắc Ninh](https://thptphuongson.edu.vn/so-gddt-bac-ninh-cong-bo-cau-truc-de-thi-vao-lop-10-trung-hoc-pho-thong-nam-hoc-2026-2027)
 - [Tổng hợp đề tiếng Anh vào 10 năm 2026](https://vus.edu.vn/blog-vus/de-thi-tuyen-sinh-lop-10-mon-anh-2026)
 - [Telegram Bot API](https://core.telegram.org/bots/api) · [Cloudflare Workers secrets](https://developers.cloudflare.com/workers/platform/environment-variables/)
