@@ -219,20 +219,26 @@ function renderExam() {
 
 function renderRewards() {
   const s = getState();
-  const botRewards = s.bot.rewards || [];
+  const botRewards = (s.bot.rewards || []).filter((r) => r && r.id && !REWARDS.some((x) => x.id === r.id));
+  const card = (r) => {
+    const owned = s.rewards.includes(r.id);
+    const cost = Number(r.cost) || 0;
+    return `<div class="reward-card ${owned ? 'is-owned' : ''}"><span class="reward-icon">${esc(r.icon || '🎁')}</span><b>${esc(r.name || 'Quà')}</b><span class="cost">${cost} ✦</span><button class="btn ${owned ? 'btn-ghost' : ''}" type="button" data-reward="${esc(r.id)}" ${owned || cost <= 0 || s.xp < cost ? 'disabled' : ''}>${owned ? '✓ Đã có' : 'Đổi quà'}</button></div>`;
+  };
   $('#screen-rewards').innerHTML = `
     <div class="hero-quest" style="padding:18px"><div class="eyebrow">KHO ĐIỂM CỦA BẠN</div><h1>${s.xp} ✦</h1><p>Học và thi để ăn điểm. Đổi lấy huy hiệu, theme, bạn đồng hành...</p></div>
     <div class="section-head"><div><h2>Quà trong app</h2><p>Mở khóa bằng điểm tích lũy</p></div></div>
-    <div class="reward-grid">${REWARDS.map((r) => {
-      const owned = s.rewards.includes(r.id);
-      return `<div class="reward-card ${owned ? 'is-owned' : ''}"><span class="reward-icon">${r.icon}</span><b>${esc(r.name)}</b><span class="cost">${r.cost} ✦</span><button class="btn ${owned ? 'btn-ghost' : ''}" type="button" data-reward="${r.id}" ${owned || s.xp < r.cost ? 'disabled' : ''}>${owned ? '✓ Đã có' : 'Đổi quà'}</button></div>`;
-    }).join('')}</div>
-    ${botRewards.length ? `<div class="section-head" style="margin-top:22px"><div><h3>Quà từ bot</h3><p>Cập nhật qua Telegram</p></div></div><div class="reward-grid">${botRewards.map((r) => `<div class="reward-card"><span class="reward-icon">${esc(r.icon || '🎁')}</span><b>${esc(r.name || 'Quà')}</b><span class="cost">${r.cost ?? '?'} ✦</span></div>`).join('')}</div>` : ''}`;
+    <div class="reward-grid">${REWARDS.map(card).join('')}</div>
+    ${botRewards.length ? `<div class="section-head" style="margin-top:22px"><div><h3>Quà từ bot</h3><p>Cập nhật qua Telegram</p></div></div><div class="reward-grid">${botRewards.map(card).join('')}</div>` : ''}`;
   document.querySelectorAll('[data-reward]').forEach((b) => { b.onclick = async () => {
-    const r = REWARDS.find((x) => x.id === b.dataset.reward);
-    await addXp(-r.cost);
+    const r = [...REWARDS, ...botRewards].find((x) => x.id === b.dataset.reward);
+    if (!r || s.rewards.includes(r.id)) return;
+    const cost = Number(r.cost) || 0;
+    if (s.xp < cost) return toast('Chưa đủ điểm để đổi quà này');
+    await addXp(-cost);
     getState().rewards.push(r.id);
     await saveState();
+    render();
     toast(`Đã mở khóa ${r.name}!`);
     syncBot(false, true);
   }; });
@@ -290,6 +296,7 @@ async function syncBot(manual = false, backup = false) {
     if (typeof data.rate === 'number') s.bot.rate = data.rate;
     s.bot.lastSync = Date.now();
     await saveState();
+    if (view.name === 'rewards') render();
     if (manual) toast(backup ? 'Đã gửi backup và lấy cấu hình ✓' : 'Đã lấy cấu hình ✓');
   } catch (err) {
     if (manual) toast(`Lỗi đồng bộ: ${err.message}`);
