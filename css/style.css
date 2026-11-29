@@ -154,7 +154,7 @@ main { padding: 8px 16px 24px; outline: none; }
 .question-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; }
 .question-card { flex: 1; font-size: 17px; font-weight: 600; margin-bottom: 0; }
 .copy-btn { flex: none; min-height: 36px; padding: 4px 10px; border-radius: 10px; background: #F1EEFC; color: var(--purple-dark); font-size: 12px; font-weight: 700; }
-.question-actions { display: flex; gap: 6px; flex: none; }
+.question-actions { display: flex; gap: 8px; margin: 10px 0 16px; }
 .ai-body { font-size: 14px; line-height: 1.6; }
 .ai-answer { max-height: 44vh; overflow: auto; background: #F4F2FA; border-radius: 14px; padding: 12px 14px; }
 .ai-answer p { margin: 0 0 8px; }

@@ -160,7 +160,7 @@ function renderQuiz() {
     <div class="lesson-header"><button class="icon-btn" id="quiz-exit" type="button" aria-label="Thoát">←</button><div><small class="muted">${q.mode === 'exam' ? 'THI THỬ' : 'LUYỆN TẬP'}</small><h2>${esc(q.title || (q.mode === 'exam' ? 'Bài thi thử' : STEPS[view.subject].find((s) => s.id === q.stepId)?.title || 'Luyện tập'))}</h2></div></div>
     <div class="quiz-bar"><span class="tiny">Câu ${q.index + 1}/${q.questions.length}</span><div class="track"><div class="fill" style="width:${((q.index + (q.answered ? 1 : 0)) / q.questions.length) * 100}%"></div></div><span class="tiny">✓ ${q.correct}</span></div>
     <article class="card">
-      <div class="question-head"><p class="question-card">${esc(item.q)}</p><div class="question-actions"><button class="copy-btn" id="copy-question" type="button" aria-label="Copy câu hỏi">⧉ Copy</button><button class="copy-btn" id="ask-ai" type="button" aria-label="Hỏi AI giải thích câu này">🤖 AI</button></div></div>
+      <p class="question-card">${esc(item.q)}</p><div class="question-actions"><button class="copy-btn" id="copy-question" type="button" aria-label="Copy câu hỏi">⧉ Copy câu</button><button class="copy-btn" id="ask-ai" type="button" aria-label="Hỏi AI giải thích câu này">🤖 Hỏi AI</button></div>
       <div class="choices">${item.options.map((o, i) => {
         let cls = '';
         if (q.answered) {
@@ -328,26 +328,25 @@ function renderProfile() {
   };
 }
 
-function renderAi(text) {
-  const inline = (line) => esc(line)
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-  const lines = String(text || '').replace(/\r/g, '').split('\n');
-  const out = [];
-  let list = [];
-  const flush = () => {
-    if (list.length) { out.push(`<ul>${list.map((x) => `<li>${inline(x)}</li>`).join('')}</ul>`); list = []; }
-  };
-  for (const line of lines) {
-    const m = line.match(/^\s*[-•*]\s+(.*)$/);
-    if (m) { list.push(m[1]); continue; }
-    flush();
-    if (!line.trim()) continue;
-    if (line.startsWith('### ')) out.push(`<h3>${inline(line.slice(4))}</h3>`);
-    else out.push(`<p>${inline(line)}</p>`);
+function sanitizeAiHtml(html) {
+  const allowed = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'UL', 'OL', 'LI', 'CODE', 'H3']);
+  let raw = String(html || '').replace(/<\s*\/?\s*(script|style|iframe|object|img|a)\b[^>]*>[\s\S]*?(<\s*\/\s*\1\s*>)?/gi, '');
+  const tokens = raw.match(/<\/?[^>]+>|[^<]+/g) || [];
+  let out = '';
+  let hasTag = false;
+  for (const token of tokens) {
+    if (token.startsWith('<')) {
+      const m = token.match(/^<\s*(\/?)\s*([a-zA-Z0-9]+)/);
+      if (!m) continue;
+      const name = m[2].toUpperCase();
+      if (!allowed.has(name)) continue;
+      hasTag = true;
+      out += name === 'BR' ? '<br>' : `<${m[1]}${name.toLowerCase()}>`;
+    } else out += esc(token);
   }
-  flush();
-  return out.join('') || '<p class="muted">AI không trả về nội dung.</p>';
+  if (hasTag) return out;
+  const lines = raw.replace(/\r/g, '').split('\n').filter((x) => x.trim());
+  return lines.map((x) => `<p>${esc(x)}</p>`).join('') || '<p class="muted">AI không trả về nội dung.</p>';
 }
 
 async function askAI(item) {
@@ -359,7 +358,7 @@ async function askAI(item) {
     `Môn ${SUBJECTS[view.subject]?.name || view.subject}, lớp 9 Việt Nam, ôn thi vào lớp 10.`,
     questionText(item, true),
     'Hãy giải thích cặn kẽ nhưng dễ hiểu cho học sinh lớp 9: nêu kiến thức cần dùng, giải từng bước, nói rõ vì sao đáp án đúng và vì sao mỗi đáp án còn lại sai.',
-    'Dùng tiếng Việt tự nhiên, câu đơn, từ ngữ quen thuộc. Không dùng kiến thức ngoài chương trình lớp 9. Không viết HTML; dùng text thuần, có thể gạch đầu dòng bằng "- ". Tối đa 400 từ.',
+    'Dùng tiếng Việt tự nhiên, câu đơn, từ ngữ quen thuộc. Không dùng kiến thức ngoài chương trình lớp 9. Trả lời bằng HTML ngắn gọn, chỉ dùng <p>, <strong>, <ul>, <li>, <code>; không dùng thuộc tính, class, id, script, style, ảnh hoặc link. Tối đa 400 từ.',
   ].join('\n');
   modal.hidden = false;
   body.innerHTML = '<p class="muted">Đang gửi câu hỏi tới AI...</p>';
@@ -372,7 +371,7 @@ async function askAI(item) {
       const res = await api('aiStatus', { rid });
       if (res.status === 'done') {
         const text = res.error || res.answer || 'AI không trả về nội dung.';
-        body.innerHTML = `<div class="ai-answer">${renderAi(text)}</div>`;
+        body.innerHTML = `<div class="ai-answer">${sanitizeAiHtml(text)}</div>`;
         return;
       }
       if (i % 3 === 2) body.innerHTML = `<p class="muted">AI đang trả lời... (${(i + 1) * 2}s)</p>`;
