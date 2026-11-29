@@ -1,4 +1,4 @@
-// Tiny promise wrapper over IndexedDB. All app state lives here; no server needed to play.
+// Tiny promise wrapper over IndexedDB. Chỉ lưu kết nối server; dữ liệu học nằm trên Worker.
 const DB_NAME = 'len10-quest';
 const DB_VERSION = 1;
 const STORE = 'kv';
@@ -28,10 +28,8 @@ async function tx(mode, fn) {
   const db = await openDB();
   return new Promise((resolve, reject) => {
     const t = db.transaction(STORE, mode);
-    let result;
-    t.objectStore(STORE).onsuccess = (e) => { result = e.target.result; };
-    fn(t.objectStore(STORE));
-    t.oncomplete = () => resolve(result);
+    const req = fn(t.objectStore(STORE));
+    req.onsuccess = () => resolve(req.result);
     t.onerror = () => reject(t.error);
     t.onabort = () => reject(t.error);
   });

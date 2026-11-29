@@ -112,4 +112,25 @@ assert.equal(added.name, 'Quà đêm');
 await worker.fetch(hookReq(`/delreward ${added.id}`), env);
 assert.equal((await (await worker.fetch(appReq({ type: 'ping', userId }), env)).json()).rewards.some((x) => x.id === added.id), false);
 
+// IndexedDB wrapper: get() phải đọc được giá trị đã put (onsuccess nằm trên request).
+const kv = new Map();
+const store = {
+  get(key) { const req = {}; queueMicrotask(() => { req.result = kv.get(key); req.onsuccess?.({ target: req }); }); return req; },
+  put(value, key) { const req = {}; queueMicrotask(() => { kv.set(key, value); req.result = key; req.onsuccess?.({ target: req }); }); return req; },
+};
+globalThis.indexedDB = {
+  open() {
+    const req = {};
+    queueMicrotask(() => {
+      req.result = { objectStoreNames: new Set(['kv']), close() {}, transaction: () => ({ objectStore: () => store }) };
+      req.onsuccess?.();
+    });
+    return req;
+  },
+};
+const { get, set } = await import(new URL('../js/db.js?selftest=1', import.meta.url));
+await set('auth:v1', { userId: '555123456' });
+assert.deepEqual(await get('auth:v1'), { userId: '555123456' }, 'IndexedDB get must resolve the stored value');
+assert.equal(await get('missing'), undefined);
+
 console.log(`OK — ${Object.keys(STEPS).length} môn, ${questions} câu, worker login/server-state/admin checks passed`);
