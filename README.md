@@ -92,3 +92,4 @@ Nội dung biên soạn mới từ Chương trình GDPT 2018 (Thông tư 32/2018
 - [Cấu trúc KHTN/Vật lý 2026 — Tây Ninh](https://thi.tuyensinh247.com/cau-truc-de-thi-vao-lop-10-tay-ninh-2026-c24a88463.html) · [Bắc Ninh](https://thptphuongson.edu.vn/so-gddt-bac-ninh-cong-bo-cau-truc-de-thi-vao-lop-10-trung-hoc-pho-thong-nam-hoc-2026-2027)
 - [Tổng hợp đề tiếng Anh vào 10 năm 2026](https://vus.edu.vn/blog-vus/de-thi-tuyen-sinh-lop-10-mon-anh-2026)
 - [Telegram Bot API](https://core.telegram.org/bots/api) · [Cloudflare Workers secrets](https://developers.cloudflare.com/workers/platform/environment-variables/)
+
