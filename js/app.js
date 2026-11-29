@@ -278,7 +278,7 @@ function renderRewards() {
   $('#screen-rewards').innerHTML = `
     <div class="hero-quest" style="padding:18px"><div class="eyebrow">KHO ĐIỂM CỦA BẠN</div><h1>${s.xp} ✦</h1><p>Đủ điểm là đổi. Đơn của bạn sẽ được gửi đi để nhận quà.</p></div>
     <div class="section-head"><div><h2>Quà</h2><p>Học càng đều, quà càng sớm về tay</p></div></div>
-    <div class="card" style="margin-bottom:12px"><small class="muted">Mỗi bài xong được khoảng 15–25 điểm, mỗi lần thi thử thêm 20 điểm. Sticker từ 60đ, tiền mặt 10.000đ ở 100đ đến 200.000đ ở 900đ. Quà càng giá trị thì càng cần học đều. Admin gửi quà sau khi duyệt đơn.</small></div>
+    <div class="card" style="margin-bottom:12px"><small class="muted">Mỗi bài xong được khoảng 15–25 điểm (~10k). Mốc nhỏ nhất là 50đ: làm 2–3 bài là đổi được sticker hoặc tiền mặt 20.000đ. Điện thoại Samsung ở 600đ, tầm 24–30 bài hoàn thành tốt. Admin gửi quà sau khi duyệt đơn.</small></div>
     ${s.promo ? `<div class="card promo-banner" style="margin-bottom:12px"><b>🏷️ Đang khuyến mãi: giảm ${s.promo.percent}% toàn bộ quà</b><small class="muted">Hết hạn lúc ${new Date(s.promo.endsAt).toLocaleString('vi-VN')}</small></div>` : ''}
     ${list.length ? `<div class="reward-grid">${list.map((r) => {
       const pending = pendingCount[r.id] || 0;
