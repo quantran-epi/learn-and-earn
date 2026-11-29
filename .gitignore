@@ -4,3 +4,5 @@ worker/.dev.vars
 worker/.dev.vars.*
 !worker/.dev.vars.example
 worker/.wrangler/
+worker/.secrets.local
+worker/.deploy-secrets.local
