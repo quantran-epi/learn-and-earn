@@ -80,14 +80,18 @@ const RATE_MENU = () => kb([
 ]);
 const REWARD_PRESETS = {
   p1: [60, '⭐', 'Huy hiệu Ngôi sao'],
-  p2: [100, '🚀', 'Huy hiệu Tên lửa'],
-  p3: [150, '🌿', 'Theme Bạc hà'],
-  p4: [250, '👑', 'Vương miện Thủ khoa'],
-  p5: [400, '🐲', 'Bạn đồng hành Rồng con'],
+  p2: [120, '🚀', 'Huy hiệu Tên lửa'],
+  p3: [320, '📚', 'Bộ truyện tranh tuỳ chọn'],
+  p4: [320, '📖', 'Truyện manga tuỳ chọn'],
+  p5: [150, '💰', 'Quà tiền mặt 10.000đ'],
+  p6: [250, '💵', 'Quà tiền mặt 20.000đ'],
+  p7: [500, '💎', 'Quà tiền mặt 50.000đ'],
 };
 const ADD_MENU = () => kb([
-  [btn('⭐ 60', 'add:p1'), btn('🚀 100', 'add:p2'), btn('🌿 150', 'add:p3')],
-  [btn('👑 250', 'add:p4'), btn('🐲 400', 'add:p5')],
+  [btn('⭐ 60', 'add:p1'), btn('🚀 120', 'add:p2')],
+  [btn('📚 320', 'add:p3'), btn('📖 320', 'add:p4')],
+  [btn('💰 150', 'add:p5'), btn('💵 250', 'add:p6')],
+  [btn('💎 500', 'add:p7'), btn('🔄 Xem lại', 'menu:rewards')],
 ]);
 const orderButtons = (orders, back = 'menu:pending') => {
   const rows = [];

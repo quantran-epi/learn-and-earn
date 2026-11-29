@@ -1,9 +1,7 @@
 // Logic thuần cho server local. Không dùng để hiển thị; dễ test bằng Node.
+import { DEFAULT_REWARDS } from '../js/rewards.js';
 const CORS = {};
-export const DEFAULT_REWARDS = [
-  { id: 'sticker-star', icon: '⭐', name: 'Huy hiệu Ngôi sao', cost: 60 },
-  { id: 'sticker-rocket', icon: '🚀', name: 'Huy hiệu Tên lửa', cost: 100 },
-];
+export { DEFAULT_REWARDS };
 export const EMPTY_STATE = () => ({ xp: 0, streak: 0, lastActiveDay: '', daily: { date: '', done: 0, goal: 3 }, progress: {}, rewards: [], redemptions: [], history: [] });
 const SUBJECT_NAMES = { math: 'Toán', physics: 'Vật lý', english: 'Tiếng Anh' };
 const clean = (s, n = 80) => String(s ?? '').slice(0, n);

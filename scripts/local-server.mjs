@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync } from
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { applyAction, day, formatUserReport, newData, readState, writeState } from './local-state.mjs';
+import { REWARD_PRESETS } from '../js/rewards.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const contentDir = join(here, '..', 'content');
@@ -51,8 +52,12 @@ const mainMenu = () => kb([
   [btn('⚙️ Tỉ lệ', 'menu:rate'), btn('❔ Trợ giúp', 'menu:help')],
 ]);
 const rateMenu = () => kb([[btn('1✦', 'rate:1'), btn('1.5✦', 'rate:1.5'), btn('2✦', 'rate:2')], [btn('3✦', 'rate:3'), btn('5✦', 'rate:5'), btn('🔄 Xem', 'menu:rate')]]);
-const presets = { p1: [60, '⭐', 'Huy hiệu Ngôi sao'], p2: [100, '🚀', 'Huy hiệu Tên lửa'], p3: [150, '🌿', 'Theme Bạc hà'], p4: [250, '👑', 'Vương miện Thủ khoa'], p5: [400, '🐲', 'Bạn đồng hành Rồng con'] };
-const addMenu = () => kb([[btn('⭐ 60', 'add:p1'), btn('🚀 100', 'add:p2'), btn('🌿 150', 'add:p3')], [btn('👑 250', 'add:p4'), btn('🐲 400', 'add:p5')]]);
+const presets = Object.fromEntries(REWARD_PRESETS.map(([label, cost, icon, name, key]) => [key, [cost, icon, name]]));
+const addMenu = () => kb(REWARD_PRESETS.reduce((rows, [label, , , , key], i) => {
+  if (i % 2 === 0) rows.push([]);
+  rows.at(-1).push(btn(label, `add:${key}`));
+  return rows;
+}, []));
 const orderButtons = (orders) => {
   const rows = [];
   for (let i = 0; i < orders.length; i += 2) rows.push(orders.slice(i, i + 2).map((r) => btn(`✅ ${r.name || 'Quà'} · ${r.userId}`, `done:${r.userId}:${r.rid}`)));

@@ -24,11 +24,4 @@ export const STEPS = {
   english: path(ENGLISH_STEPS, ENGLISH_EXTRA_LESSONS, EXTRA_STEPS.english),
 };
 
-export const REWARDS = [
-  { id: 'sticker-star', icon: '⭐', name: 'Huy hiệu Ngôi sao', cost: 60 },
-  { id: 'sticker-rocket', icon: '🚀', name: 'Huy hiệu Tên lửa', cost: 100 },
-  { id: 'theme-sunset', icon: '🌅', name: 'Theme Hoàng hôn', cost: 150 },
-  { id: 'theme-mint', icon: '🌿', name: 'Theme Bạc hà', cost: 150 },
-  { id: 'crown', icon: '👑', name: 'Vương miện Thủ khoa', cost: 250 },
-  { id: 'pet-dragon', icon: '🐲', name: 'Bạn đồng hành Rồng con', cost: 400 },
-];
+export { DEFAULT_REWARDS as REWARDS } from './rewards.js';

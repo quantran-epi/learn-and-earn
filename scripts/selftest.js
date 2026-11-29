@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const { STEPS, SUBJECTS, REWARDS, EXTRA_EXAMS } = await import(new URL('../js/content.js', import.meta.url));
+const { REWARD_PRESETS } = await import(new URL('../js/rewards.js', import.meta.url));
 const { buildExam } = await import(new URL('../js/exam.js', import.meta.url));
 
 // Id cố định là hợp đồng lưu tiến trình. Không đổi/xoá id cũ khi bổ sung nội dung.
@@ -67,6 +68,13 @@ assert.ok(EXTRA_EXAMS.length >= 9, `too few fixed exams: ${EXTRA_EXAMS.length}`)
 assert.ok(examQuestions >= 135, `too few fixed exam questions: ${examQuestions}`);
 assert.equal(new Set(REWARDS.map((r) => r.id)).size, REWARDS.length, 'duplicate reward ids');
 assert.ok(REWARDS.every((r) => r.cost > 0), 'reward cost must be positive');
+// Hệ thống quà: có Huy hiệu/Theme, truyện tuỳ chọn, quà tiền mặt; mức điểm tăng dần, không quá dễ/khó.
+assert.ok(REWARDS.some((r) => r.id.startsWith('sticker') || r.id.startsWith('theme')), 'missing badge/theme rewards');
+assert.ok(REWARDS.some((r) => r.name.includes('truyện')), 'missing comic rewards');
+assert.ok(REWARDS.some((r) => r.name.includes('tiền mặt')), 'missing cash rewards');
+assert.ok(REWARDS.every((r) => r.cost >= 60 && r.cost <= 500), 'reward cost outside 60-500 range');
+assert.equal(new Set(REWARD_PRESETS.map((p) => p[4])).size, REWARD_PRESETS.length, 'duplicate reward preset callback keys');
+assert.ok(REWARD_PRESETS.every((p) => REWARDS.some((r) => r.cost === p[1] && r.name === p[3])), 'reward preset must match catalog');
 
 // Mỗi đề thi ngẫu nhiên phải có 10 câu, không trùng id và không trùng nội dung.
 for (const [subject, steps] of Object.entries(STEPS)) {
