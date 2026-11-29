@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "math",
-  "version": "2026.11.29-1",
+  "version": "2026.11.29-2",
   "steps": [
     {
       "id": "m1",
@@ -594,7 +594,7 @@
     },
     {
       "id": "m8",
-      "title": "Phương trình quy về bậc nhất",
+      "title": "Phương trình tích và phương trình chứa căn",
       "emoji": "🧩",
       "level": "Trung bình",
       "idea": "Đưa phương trình về dạng ax + b = 0. Nhớ điều kiện xác định với ẩn ở mẫu, kiểm tra nghiệm sau khi bình phương.",
@@ -732,7 +732,7 @@
     },
     {
       "id": "m4",
-      "title": "Hệ thức lượng trong tam giác vuông",
+      "title": "Lượng giác trong tam giác vuông",
       "emoji": "📏",
       "level": "Trung bình",
       "idea": "Trong tam giác vuông, tỉ số lượng giác liên hệ góc nhọn với độ dài các cạnh.",
@@ -1982,7 +1982,7 @@
     },
     {
       "id": "m15",
-      "title": "Dấu tam thức & bất phương trình bậc hai",
+      "title": "Dấu tam thức & bất phương trình bậc hai (bonus mở rộng)",
       "emoji": "📊",
       "level": "Khó",
       "idea": "Dấu của ax² + bx + c phụ thuộc vào hệ số a và hai nghiệm của tam thức.",
@@ -2205,7 +2205,7 @@
             "1/36",
             "1/18",
             "1/6",
-            "2/36"
+            "1/12"
           ],
           "answer": 0,
           "why": "Chỉ có kết quả (1; 1) trong 36 kết quả."
@@ -2378,7 +2378,7 @@
     },
     {
       "id": "m21",
-      "title": "Vectơ cơ bản",
+      "title": "Vectơ cơ bản (bonus mở rộng)",
       "emoji": "➡️",
       "level": "Khó",
       "idea": "Vectơ mô tả sự dịch chuyển; trong mặt phẳng tọa độ, cộng vectơ chính là cộng tọa độ.",
@@ -2442,7 +2442,7 @@
     },
     {
       "id": "m22",
-      "title": "Phép biến hình trong mặt phẳng",
+      "title": "Phép biến hình trong mặt phẳng (bonus mở rộng)",
       "emoji": "🔄",
       "level": "Khó",
       "idea": "Tịnh tiến, quay và đối xứng là những phép biến hình bảo toàn độ dài.",
@@ -2698,13 +2698,13 @@
     },
     {
       "id": "m26",
-      "title": "Tam giác đồng dạng & định lý cos",
+      "title": "Tam giác đồng dạng & định lý cos (bonus mở rộng)",
       "emoji": "🔺",
       "level": "Khó",
       "idea": "Tam giác đồng dạng có cạnh tỉ lệ; định lý cos tính cạnh khi biết hai cạnh và góc xen giữa.",
       "facts": [
         "Hai tam giác đồng dạng khi các góc tương ứng bằng nhau và cạnh tỉ lệ.",
-        "Các dấu hiệu: góc–góc, cạnh–góc–cạnh, cạnh–cạnh–cạnh.",
+        "Các dấu hiệu: góc–góc, cạnh–góc–cạnh, cạnh–cạnh–cạnh. Phần định lý cos ở bài này là nâng cao.",
         "Tỉ số chu vi bằng tỉ số đồng dạng; tỉ số diện tích bằng bình phương tỉ số đó.",
         "Định lý cos: a² = b² + c² − 2bc·cos A."
       ],
@@ -3041,7 +3041,7 @@
     },
     {
       "id": "m41",
-      "title": "Dấu của tam thức bậc hai & bất phương trình bậc hai",
+      "title": "Dấu của tam thức bậc hai & bất phương trình bậc hai (bonus mở rộng)",
       "emoji": "📊",
       "level": "Khó",
       "idea": "Với a > 0 và Δ > 0, tam thức dương ngoài hai nghiệm và âm giữa hai nghiệm; với a < 0 thì ngược lại.",

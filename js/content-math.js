@@ -70,7 +70,7 @@ export const MATH_STEPS = [
     ],
   },
   {
-    id: 'm8', title: 'Phương trình quy về bậc nhất', emoji: '🧩', level: 'Trung bình',
+    id: 'm8', title: 'Phương trình tích và phương trình chứa căn', emoji: '🧩', level: 'Trung bình',
     idea: 'Đưa phương trình về dạng ax + b = 0. Nhớ điều kiện xác định với ẩn ở mẫu, kiểm tra nghiệm sau khi bình phương.',
     facts: [
       'Ẩn ở mẫu: tìm điều kiện xác định (mẫu khác 0) trước khi giải.',
@@ -103,7 +103,7 @@ export const MATH_STEPS = [
     ],
   },
   {
-    id: 'm4', title: 'Hệ thức lượng trong tam giác vuông', emoji: '📏', level: 'Trung bình',
+    id: 'm4', title: 'Lượng giác trong tam giác vuông', emoji: '📏', level: 'Trung bình',
     idea: 'Trong tam giác vuông, tỉ số lượng giác liên hệ góc nhọn với độ dài các cạnh.',
     facts: [
       'sin A = cạnh đối / cạnh huyền; cos A = cạnh kề / cạnh huyền.',
@@ -244,7 +244,7 @@ export const MATH_STEPS = [
     ],
   },
   {
-    id: 'm15', title: 'Dấu tam thức & bất phương trình bậc hai', emoji: '📊', level: 'Khó',
+    id: 'm15', title: 'Dấu tam thức & bất phương trình bậc hai (bonus mở rộng)', emoji: '📊', level: 'Khó',
     idea: 'Dấu của ax² + bx + c phụ thuộc vào hệ số a và hai nghiệm của tam thức.',
     facts: [
       'Với a > 0 và Δ > 0: f(x) > 0 khi x ngoài hai nghiệm, f(x) < 0 khi x giữa hai nghiệm.',
@@ -306,7 +306,7 @@ export const MATH_STEPS = [
     ],
     formula: 'P(A ∪ B) = P(A) + P(B) − P(A ∩ B)',
     questions: [
-      { id: 'm18-q1', q: 'Gieo hai xúc xắc, xác suất tổng bằng 2 là?', options: ['1/36', '1/18', '1/6', '2/36'], answer: 0, why: 'Chỉ có kết quả (1; 1) trong 36 kết quả.' },
+      { id: 'm18-q1', q: 'Gieo hai xúc xắc, xác suất tổng bằng 2 là?', options: ['1/36', '1/18', '1/6', '1/12'], answer: 0, why: 'Chỉ có kết quả (1; 1) trong 36 kết quả.' },
       { id: 'm18-q2', q: 'Gieo hai xúc xắc, xác suất có ít nhất một mặt 6 là?', options: ['1/36', '5/36', '11/36', '1/6'], answer: 2, why: '1 − P(cả hai không ra 6) = 1 − (5/6)² = 11/36.' },
       { id: 'm18-q3', q: 'Túi có 4 bi đỏ, 6 bi xanh. Rút có hoàn lại hai lần, xác suất cả hai đều đỏ là?', options: ['2/5', '4/25', '1/5', '8/25'], answer: 1, why: '(4/10) · (4/10) = 4/25.' },
       { id: 'm18-q4', q: 'P(A) = 0,4; P(B) = 0,3; A và B độc lập. P(A và B) bằng?', options: ['0,1', '0,12', '0,7', '0,42'], answer: 1, why: '0,4 · 0,3 = 0,12.' },
@@ -347,7 +347,7 @@ export const MATH_STEPS = [
     ],
   },
   {
-    id: 'm21', title: 'Vectơ cơ bản', emoji: '➡️', level: 'Khó',
+    id: 'm21', title: 'Vectơ cơ bản (bonus mở rộng)', emoji: '➡️', level: 'Khó',
     idea: 'Vectơ mô tả sự dịch chuyển; trong mặt phẳng tọa độ, cộng vectơ chính là cộng tọa độ.',
     facts: [
       'Vectơ có độ dài, hướng, điểm đầu và điểm cuối.',
@@ -364,7 +364,7 @@ export const MATH_STEPS = [
     ],
   },
   {
-    id: 'm22', title: 'Phép biến hình trong mặt phẳng', emoji: '🔄', level: 'Khó',
+    id: 'm22', title: 'Phép biến hình trong mặt phẳng (bonus mở rộng)', emoji: '🔄', level: 'Khó',
     idea: 'Tịnh tiến, quay và đối xứng là những phép biến hình bảo toàn độ dài.',
     facts: [
       'Tịnh tiến theo vectơ v biến M thành M′ sao cho MM′ = v.',
@@ -432,11 +432,11 @@ export const MATH_STEPS = [
     ],
   },
   {
-    id: 'm26', title: 'Tam giác đồng dạng & định lý cos', emoji: '🔺', level: 'Khó',
+    id: 'm26', title: 'Tam giác đồng dạng & định lý cos (bonus mở rộng)', emoji: '🔺', level: 'Khó',
     idea: 'Tam giác đồng dạng có cạnh tỉ lệ; định lý cos tính cạnh khi biết hai cạnh và góc xen giữa.',
     facts: [
       'Hai tam giác đồng dạng khi các góc tương ứng bằng nhau và cạnh tỉ lệ.',
-      'Các dấu hiệu: góc–góc, cạnh–góc–cạnh, cạnh–cạnh–cạnh.',
+      'Các dấu hiệu: góc–góc, cạnh–góc–cạnh, cạnh–cạnh–cạnh. Phần định lý cos ở bài này là nâng cao.',
       'Tỉ số chu vi bằng tỉ số đồng dạng; tỉ số diện tích bằng bình phương tỉ số đó.',
       'Định lý cos: a² = b² + c² − 2bc·cos A.',
     ],

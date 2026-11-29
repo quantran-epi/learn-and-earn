@@ -99,8 +99,8 @@ export const ENGLISH_STEPS = [
     formula: 'If + V(present), will + V  |  If + V2, would + V',
     questions: [
       { id: 'e4-q1', q: 'If it ___ tomorrow, we will stay home.', options: ['rain', 'rains', 'will rain', 'rained'], answer: 1, why: 'Loại 1: mệnh đề if dùng present simple → rains.' },
-      { id: 'e4-q2', q: 'If I ___ rich, I would travel a lot.', options: ['am', 'was', 'were', 'will be'], answer: 2, why: 'Loại 2 dùng were cho mọi ngôi: If I were you...' },
-      { id: 'e4-q3', q: 'He said that he ___ busy.', options: ['is', 'was', 'will be', 'are'], answer: 1, why: 'Câu tường thuật lùi thì: is → was.' },
+      { id: 'e4-q2', q: 'If I ___ rich, I would travel a lot.', options: ['am', 'is', 'were', 'will be'], answer: 2, why: 'Loại 2 dùng were cho mọi ngôi: If I were you.' },
+      { id: 'e4-q3', q: 'Yesterday he said that he ___ busy.', options: ['is', 'was', 'will be', 'are'], answer: 1, why: 'Có mốc quá khứ Yesterday và tường thuật lùi thì: is → was.' },
       { id: 'e4-q4', q: 'Do you know where ___?', options: ['is he', 'he is', 'he was is', 'was he'], answer: 1, why: 'Câu hỏi gián tiếp: chủ ngữ trước, động từ sau → he is.' },
       { id: 'e4-q5', q: 'If you study hard, you ___ the exam.', options: ['pass', 'will pass', 'passed', 'would pass'], answer: 1, why: 'Mệnh đề chính của loại 1 dùng will → will pass.' },
     ],
@@ -118,13 +118,13 @@ export const ENGLISH_STEPS = [
     questions: [
       { id: 'e8-q1', q: 'The man ___ is talking to Mary is my teacher.', options: ['which', 'who', 'whose', 'where'], answer: 1, why: 'Chỉ người làm chủ ngữ → who.' },
       { id: 'e8-q2', q: 'The book ___ I bought yesterday is interesting.', options: ['who', 'whose', 'which', 'where'], answer: 2, why: 'Chỉ vật → which (hoặc that).' },
-      { id: 'e8-q3', q: 'She said that she ___ tired.', options: ['is', 'was', 'has been', 'will be'], answer: 1, why: 'Tường thuật lùi thì: am/is → was.' },
+      { id: 'e8-q3', q: 'At that time she said that she ___ tired.', options: ['is', 'was', 'has been', 'will be'], answer: 1, why: 'At that time là mốc quá khứ; tường thuật lùi thì am/is → was.' },
       { id: 'e8-q4', q: 'Câu nào có mệnh đề quan hệ KHÔNG định nghĩa?', options: ['The girl who sits next to me is Ann.', 'My sister, who lives in Hanoi, is a nurse.', 'The book which you gave me is great.', 'I know a man who can help.'], answer: 1, why: 'Có dấu phẩy hai bên → mệnh đề không định nghĩa.' },
     ],
   },
   {
     id: 'e5', title: 'Đọc hiểu & giao tiếp', emoji: '📖', level: 'Khó',
-    idea: 'Đọc hiểu là tìm ý chính, tìm chi tiết rồi đoán nghĩa. Giao tiếp là chọn câu tự nhiên, nghe tự nhiên với người Việt.',
+    idea: 'Đọc hiểu là tìm ý chính, tìm chi tiết rồi đoán nghĩa. Giao tiếp là chọn câu tự nhiên, tự nhiên với người bản ngữ.',
     facts: [
       'Skimming = đọc lướt tìm ý chính; scanning = đọc tìm chi tiết.',
       'however/although báo hiệu đối lập; because báo hiệu nguyên nhân.',
@@ -221,7 +221,7 @@ export const ENGLISH_STEPS = [
     questions: [
       { id: 'e13-q1', q: 'This book is ___ than that one.', options: ['interesting', 'more interesting', 'most interesting', 'interestinger'], answer: 1, why: 'interesting dài → more interesting than.' },
       { id: 'e13-q2', q: 'Mount Everest is ___ mountain in the world.', options: ['high', 'higher', 'the highest', 'highest'], answer: 2, why: 'So sánh nhất có the: the highest.' },
-      { id: 'e13-q3', q: 'The more you practice, ___ you become.', options: ['the better', 'better', 'the best', 'more better'], answer: 0, why: 'Cấu trúc song song: The more..., the better...' },
+      { id: 'e13-q3', q: 'The sooner you start, ___ you finish.', options: ['the sooner', 'sooner', 'the soonest', 'more sooner'], answer: 0, why: 'Cấu trúc song song: The sooner..., the sooner...' },
       { id: 'e13-q4', q: 'My house is twice ___ yours.', options: ['as big as', 'bigger', 'as big', 'more big'], answer: 0, why: 'Gấp đôi → twice as big as.' },
     ],
   },
@@ -288,7 +288,7 @@ export const ENGLISH_STEPS = [
     formula: 'If + V(s/es), will + V',
     questions: [
       { id: 'e17-q1', q: 'If you heat water to 100°C at normal pressure, it ___.', options: ['boils', 'boiled', 'will boil', 'would boil'], answer: 0, why: 'Sự thật tự nhiên → điều kiện loại 0: boils.' },
-      { id: 'e17-q2', q: 'If it rains tomorrow, we ___ at home.', options: ['stay', 'will stay', 'stayed', 'would stay'], answer: 1, why: 'Loại 1: mệnh đề chính dùng will stay.' },
+      { id: 'e17-q2', q: 'If it rains tomorrow, we ___ the picnic.', options: ['cancel', 'will cancel', 'cancelled', 'would cancel'], answer: 1, why: 'Loại 1: mệnh đề chính dùng will cancel.' },
       { id: 'e17-q3', q: 'If she ___ the train, she will be late.', options: ['miss', 'misses', 'will miss', 'missed'], answer: 1, why: 'Sau If dùng present simple; She → misses.' },
       { id: 'e17-q4', q: 'Call me if you ___ any problems.', options: ['have', 'will have', 'had', 'having'], answer: 0, why: 'Mệnh đề if dùng have, dù câu chính là mệnh lệnh.' },
     ],
@@ -362,8 +362,8 @@ export const ENGLISH_STEPS = [
     ],
   },
   {
-    id: 'e22', title: 'Past perfect & future perfect', emoji: '⏳', level: 'Khó',
-    idea: 'Past perfect là "đã xong trước một mốc quá khứ"; future perfect là "sẽ xong trước một mốc tương lai".',
+    id: 'e22', title: 'Past perfect & future perfect (bonus mở rộng)', emoji: '⏳', level: 'Khó',
+    idea: 'Nâng cao: past perfect là "đã xong trước một mốc quá khứ"; future perfect là "sẽ xong trước một mốc tương lai". Không bắt buộc ở lớp 9.',
     facts: [
       'Past perfect: had + V3; dấu hiệu: before, when, by the time.',
       'Future perfect: will have + V3; dấu hiệu: by the end of, by 5 p.m.',
@@ -373,7 +373,7 @@ export const ENGLISH_STEPS = [
     formula: 'had + V3  |  will have + V3',
     questions: [
       { id: 'e22-q1', q: 'By the time I arrived, the film ___.', options: ['started', 'had started', 'has started', 'will start'], answer: 1, why: 'Phim bắt đầu trước cả khi tôi tới → had started.' },
-      { id: 'e22-q2', q: 'She had left before we ___.', options: ['come', 'came', 'had come', 'will come'], answer: 1, why: 'Thường dùng past simple sau before: came. Văn phong trang trọng có thể dùng had come.' },
+      { id: 'e22-q2', q: 'She had left before we ___.', options: ['come', 'came', 'will come', 'are coming'], answer: 1, why: 'Sau before dùng quá khứ đơn came; không dùng had come.' },
       { id: 'e22-q3', q: 'By the end of this term, we ___ ten units.', options: ['finish', 'will have finished', 'finished', 'have finished'], answer: 1, why: 'By the end of + tương lai → will have finished.' },
       { id: 'e22-q4', q: 'By 5 p.m. yesterday, they ___ the report.', options: ['finish', 'had finished', 'have finished', 'will finish'], answer: 1, why: 'Mốc quá khứ 5 p.m. yesterday → had finished.' },
     ],
@@ -426,7 +426,7 @@ export const ENGLISH_STEPS = [
       { id: 'e25-q1', q: 'He told me ___ the door.', options: ['close', 'to close', 'closing', 'closed'], answer: 1, why: 'told + tân ngữ + to V → to close.' },
       { id: 'e25-q2', q: 'She asked me ___ I could help.', options: ['that', 'if', 'what', 'which'], answer: 1, why: 'Câu hỏi có/không → asked if.' },
       { id: 'e25-q3', q: "The teacher said, 'Don't talk.' → She told us ___.", options: ['not to talk', 'don\'t talk', 'not talk', 'to not talking'], answer: 0, why: 'Mệnh lệnh phủ định → told us not to talk.' },
-      { id: 'e25-q4', q: "He said, 'I am busy.' → He said he ___ busy.", options: ['is', 'was', 'has been', 'will be'], answer: 1, why: 'Lùi thì: am → was.' },
+      { id: 'e25-q4', q: "He said yesterday, 'I am busy.' → He said he ___ busy.", options: ['is', 'was', 'has been', 'will be'], answer: 1, why: 'Có mốc quá khứ yesterday; lùi thì am → was.' },
     ],
   },
   {

@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "2026.11.29-1",
+  "version": "2026.11.29-2",
   "steps": [
     {
       "id": "e6",
@@ -893,15 +893,15 @@
         },
         {
           "id": "e13-q3",
-          "q": "The more you practice, ___ you become.",
+          "q": "The sooner you start, ___ you finish.",
           "options": [
-            "the better",
-            "better",
-            "the best",
-            "more better"
+            "the sooner",
+            "sooner",
+            "the soonest",
+            "more sooner"
           ],
           "answer": 0,
-          "why": "Cấu trúc song song: The more..., the better..."
+          "why": "Cấu trúc song song: The sooner..., the sooner..."
         },
         {
           "id": "e13-q4",
@@ -1137,15 +1137,15 @@
         },
         {
           "id": "e17-q2",
-          "q": "If it rains tomorrow, we ___ at home.",
+          "q": "If it rains tomorrow, we ___ the picnic.",
           "options": [
-            "stay",
-            "will stay",
-            "stayed",
-            "would stay"
+            "cancel",
+            "will cancel",
+            "cancelled",
+            "would cancel"
           ],
           "answer": 1,
-          "why": "Loại 1: mệnh đề chính dùng will stay."
+          "why": "Loại 1: mệnh đề chính dùng will cancel."
         },
         {
           "id": "e17-q3",
@@ -1717,7 +1717,7 @@
             "one"
           ],
           "answer": 1,
-          "why": "hour bắt đầu bằng âm nguyên âm /aʊ/ dù viết bằng chữ h → an hour’s walk."
+          "why": "hour bắt đầu bằng âm /aʊə/ dù viết bằng chữ h → an hour’s walk."
         },
         {
           "id": "e36-q5",
@@ -1985,7 +1985,7 @@
             "Despite"
           ],
           "answer": 0,
-          "why": "the heavy rain là cụm danh từ, và hoãn trận đấu là kết quả của mưa lớn → Because of. Không viết despite of."
+          "why": "the heavy rain là cụm danh từ và mưa là nguyên nhân hoãn trận đấu → Because of. Không viết Although of."
         },
         {
           "id": "e40-q2",
@@ -2220,16 +2220,16 @@
           "q": "If I ___ rich, I would travel a lot.",
           "options": [
             "am",
-            "was",
+            "is",
             "were",
             "will be"
           ],
           "answer": 2,
-          "why": "Loại 2 dùng were cho mọi ngôi: If I were you..."
+          "why": "Loại 2 dùng were cho mọi ngôi: If I were you."
         },
         {
           "id": "e4-q3",
-          "q": "He said that he ___ busy.",
+          "q": "Yesterday he said that he ___ busy.",
           "options": [
             "is",
             "was",
@@ -2237,7 +2237,7 @@
             "are"
           ],
           "answer": 1,
-          "why": "Câu tường thuật lùi thì: is → was."
+          "why": "Có mốc quá khứ Yesterday và tường thuật lùi thì: is → was."
         },
         {
           "id": "e4-q4",
@@ -2305,7 +2305,7 @@
         },
         {
           "id": "e8-q3",
-          "q": "She said that she ___ tired.",
+          "q": "At that time she said that she ___ tired.",
           "options": [
             "is",
             "was",
@@ -2313,7 +2313,7 @@
             "will be"
           ],
           "answer": 1,
-          "why": "Tường thuật lùi thì: am/is → was."
+          "why": "At that time là mốc quá khứ; tường thuật lùi thì am/is → was."
         },
         {
           "id": "e8-q4",
@@ -2334,7 +2334,7 @@
       "title": "Đọc hiểu & giao tiếp",
       "emoji": "📖",
       "level": "Khó",
-      "idea": "Đọc hiểu là tìm ý chính, tìm chi tiết rồi đoán nghĩa. Giao tiếp là chọn câu tự nhiên, nghe tự nhiên với người Việt.",
+      "idea": "Đọc hiểu là tìm ý chính, tìm chi tiết rồi đoán nghĩa. Giao tiếp là chọn câu tự nhiên, tự nhiên với người bản ngữ.",
       "facts": [
         "Skimming = đọc lướt tìm ý chính; scanning = đọc tìm chi tiết.",
         "however/although báo hiệu đối lập; because báo hiệu nguyên nhân.",
@@ -2471,10 +2471,10 @@
     },
     {
       "id": "e22",
-      "title": "Past perfect & future perfect",
+      "title": "Past perfect & future perfect (bonus mở rộng)",
       "emoji": "⏳",
       "level": "Khó",
-      "idea": "Past perfect là \"đã xong trước một mốc quá khứ\"; future perfect là \"sẽ xong trước một mốc tương lai\".",
+      "idea": "Nâng cao: past perfect là \"đã xong trước một mốc quá khứ\"; future perfect là \"sẽ xong trước một mốc tương lai\". Không bắt buộc ở lớp 9.",
       "facts": [
         "Past perfect: had + V3; dấu hiệu: before, when, by the time.",
         "Future perfect: will have + V3; dấu hiệu: by the end of, by 5 p.m.",
@@ -2501,11 +2501,11 @@
           "options": [
             "come",
             "came",
-            "had come",
-            "will come"
+            "will come",
+            "are coming"
           ],
           "answer": 1,
-          "why": "Thường dùng past simple sau before: came. Văn phong trang trọng có thể dùng had come."
+          "why": "Sau before dùng quá khứ đơn came; không dùng had come."
         },
         {
           "id": "e22-q3",
@@ -2713,7 +2713,7 @@
         },
         {
           "id": "e25-q4",
-          "q": "He said, 'I am busy.' → He said he ___ busy.",
+          "q": "He said yesterday, 'I am busy.' → He said he ___ busy.",
           "options": [
             "is",
             "was",
@@ -2721,7 +2721,7 @@
             "will be"
           ],
           "answer": 1,
-          "why": "Lùi thì: am → was."
+          "why": "Có mốc quá khứ yesterday; lùi thì am → was."
         }
       ]
     },
@@ -3172,15 +3172,15 @@
         },
         {
           "id": "e46-q2",
-          "q": "If she ___ the bus, she wouldn’t be late now.",
+          "q": "If she took the bus, she ___ late.",
           "options": [
-            "takes",
-            "took",
-            "will take",
-            "has taken"
+            "isn’t",
+            "wouldn’t be",
+            "won’t be",
+            "wasn’t"
           ],
           "answer": 1,
-          "why": "Điều kiện loại 2, kết quả ở hiện tại: If she took the bus, she wouldn’t be late now."
+          "why": "Điều kiện loại 2: If + V2, would + V → wouldn’t be."
         },
         {
           "id": "e46-q3",
@@ -3236,39 +3236,39 @@
       "questions": [
         {
           "id": "e47-q1",
-          "q": "A paragraph begins with “For example, ...”. What does that signal?",
+          "q": "Passage: Lan walks to school every day. It takes 15 minutes. She likes it because it is good exercise. What is the main idea?",
           "options": [
-            "An example",
-            "A contrast",
-            "A conclusion",
-            "A question"
+            "Lan's walk to school",
+            "Lan's favourite subject",
+            "A busy market",
+            "A football match"
           ],
           "answer": 0,
-          "why": "For example mở đầu một ví dụ cụ thể cho ý vừa nêu."
+          "why": "Cả đoạn nói về việc Lan đi bộ đến trường."
         },
         {
           "id": "e47-q2",
-          "q": "The word “consequently” is closest in meaning to...",
+          "q": "In the passage, \"it\" in \"It takes 15 minutes\" refers to...",
           "options": [
-            "therefore",
-            "however",
-            "besides",
-            "otherwise"
+            "the walk",
+            "the school",
+            "the exercise",
+            "the day"
           ],
           "answer": 0,
-          "why": "Consequently = as a result = therefore."
+          "why": "It thay thế việc đi bộ đến trường ở câu trước."
         },
         {
           "id": "e47-q3",
-          "q": "In a text, “in contrast” tells the reader to expect...",
+          "q": "Which detail from the passage is correct?",
           "options": [
-            "a similar idea",
-            "an opposite idea",
-            "a reason",
-            "a definition"
+            "15 minutes",
+            "50 minutes",
+            "by bus",
+            "She hates it"
           ],
-          "answer": 1,
-          "why": "in contrast đối lập với ý trước đó."
+          "answer": 0,
+          "why": "Chi tiết đúng: It takes 15 minutes."
         },
         {
           "id": "e47-q4",
@@ -3364,11 +3364,11 @@
           "options": [
             "take",
             "took",
-            "are taking",
+            "were taking",
             "has taken"
           ],
-          "answer": 1,
-          "why": "Mốc quá khứ when the teacher arrived → quá khứ đơn took."
+          "answer": 2,
+          "why": "Hành động đang xảy ra bị ngắt bởi một mốc quá khứ → quá khứ tiếp diễn were taking."
         }
       ]
     }

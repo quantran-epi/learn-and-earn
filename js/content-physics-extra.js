@@ -102,8 +102,8 @@ export const PHYSICS_EXTRA_LESSONS = [
     ],
     formula: 'I = q / t',
     questions: [
-      { id: 'p34-q1', q: 'Điều kiện để có dòng điện chạy trong dây dẫn là gì?', options: ['Có hiệu điện thế giữa hai đầu dây', 'Dây được nung nóng', 'Dây đặt gần nam châm', 'Dây có màu đồng'], answer: 0, why: 'Hiệu điện thế tạo ra dòng điện; mạch còn phải kín.' },
-      { id: 'p34-q2', q: 'Chiều dòng điện quy ước ngoài nguồn đi từ đâu đến đâu?', options: ['Từ cực âm sang cực dương', 'Từ cực dương sang cực âm', 'Từ dưới lên trên', 'Không có chiều xác định'], answer: 1, why: 'Quy ước chiều dòng điện ngược chiều chuyển động của ê-lê-trôn.' },
+      { id: 'p34-q1', q: 'Điều kiện để có dòng điện chạy trong dây dẫn là gì?', options: ['Có nguồn điện và mạch dẫn kín', 'Dây được nung nóng', 'Dây đặt gần nam châm', 'Dây có màu đồng'], answer: 0, why: 'Cần có nguồn điện tạo hiệu điện thế và mạch dẫn phải kín.' },
+      { id: 'p34-q2', q: 'Trong dây kim loại, ê-lê-trôn tự do chuyển động theo chiều nào?', options: ['Từ cực dương sang cực âm ngoài nguồn', 'Từ cực âm sang cực dương ngoài nguồn', 'Không có hướng xác định', 'Theo chiều kim đồng hồ'], answer: 1, why: 'Ê-lê-trôn mang điện âm nên chuyển động ngược chiều dòng điện quy ước.' },
       { id: 'p34-q3', q: 'Hạt mang điện chuyển dời trong dây kim loại là gì?', options: ['Ê-lê-trôn tự do', 'Prô-tôn', 'Nơ-trôn', 'Phân tử nước'], answer: 0, why: 'Kim loại có ê-lê-trôn tự do di chuyển khi có điện trường.' },
       { id: 'p34-q4', q: 'Dòng điện một chiều có đặc điểm gì?', options: ['Luôn đổi chiều theo chu kỳ', 'Chiều không thay đổi theo thời gian', 'Chỉ chạy trong chất rắn', 'Không đo được cường độ'], answer: 1, why: 'Pin và acquy cho dòng một chiều, cực dương âm cố định.' },
       { id: 'p34-q5', q: 'Ampe kế dùng để đo đại lượng nào?', options: ['Cường độ dòng điện', 'Hiệu điện thế', 'Điện trở', 'Nhiệt độ'], answer: 0, why: 'Trên mặt ampe kế ghi đơn vị ampe (A).' },
@@ -254,7 +254,7 @@ export const PHYSICS_EXTRA_LESSONS = [
     ],
   },
   {
-    id: 'p43', title: 'Lực, gia tốc & định luật Ni-ton (nâng cao)', emoji: '🚀', level: 'Trung bình',
+    id: 'p43', title: 'Lực, gia tốc & định luật Ni-ton', emoji: '🚀', level: 'Trung bình',
     idea: 'Hợp lực quyết định gia tốc, còn mỗi lực tác dụng luôn có lực phản tác dụng tương ứng.',
     facts: [
       'Định luật II Ni-ton: F_hợp = m·a, gia tốc cùng hướng hợp lực.',
@@ -321,7 +321,7 @@ export const PHYSICS_EXTRA_LESSONS = [
       { id: 'p46-q1', q: 'Góc tới được đo so với đường nào?', options: ['Mặt gương', 'Pháp tuyến tại điểm tới', 'Tia phản xạ', 'Đường nằm ngang'], answer: 1, why: 'Theo quy ước, góc tới là góc giữa tia tới và pháp tuyến.' },
       { id: 'p46-q2', q: 'Tia tới hợp với mặt gương góc 20°. Góc phản xạ bằng?', options: ['20°', '70°', '140°', '110°'], answer: 1, why: 'Góc tới tính với pháp tuyến là 90° − 20° = 70°.' },
       { id: 'p46-q3', q: 'Vật cách gương phẳng 0,5 m. Khoảng cách giữa vật và ảnh là?', options: ['0,25 m', '0,5 m', '1 m', '1,5 m'], answer: 2, why: 'Ảnh cũng cách gương 0,5 m phía sau nên vật và ảnh cách nhau 1 m.' },
-      { id: 'p46-q4', q: 'Ảnh tạo bởi gương phẳng có đặc điểm nào?', options: ['Thật và ngược chiều', 'Ảo, cùng cỡ, đối xứng qua gương', 'Thật và phóng đại', 'Ảo và nhỏ hơn vật'], answer: 1, why: 'Các tia phản xạ không hội tụ thật nên ảnh là ảnh ảo.' },
+      { id: 'p46-q4', q: 'Vật tiến lại gần gương phẳng 10 cm. Ảnh của vật thay đổi thế nào?', options: ['Cũng tiến lại gần gương 10 cm', 'Lùi xa gương 10 cm', 'Không dịch chuyển', 'Phóng đại gấp đôi'], answer: 0, why: 'Ảnh luôn đối xứng với vật qua gương nên dịch cùng một đoạn.' },
       { id: 'p46-q5', q: 'Gương lồi thường dùng làm gương chiếu hậu vì?', options: ['Cho trường nhìn rộng hơn', 'Cho ảnh thật lớn hơn', 'Không phản xạ ánh sáng', 'Luôn tạo ảnh ngược chiều'], answer: 0, why: 'Ảnh nhỏ hơn giúp gương lồi thu được trường nhìn rộng.' },
     ],
   },
@@ -408,7 +408,7 @@ export const PHYSICS_EXTRA_EXAMS = [
     id: 'physics-extra-03', subject: 'physics', title: 'Đề luyện vào 10 — Vật lý 3', emoji: '📝',
     questions: [
       { id: 'physics-extra-03-q1', q: 'Chiết suất của nước là 1,33. Tốc độ ánh sáng trong nước xấp xỉ là? (c = 3·10⁸ m/s)', options: ['2,26·10⁸ m/s', '3·10⁸ m/s', '4·10⁸ m/s', '2,26·10⁶ m/s'], answer: 0, why: 'v = c/n = 3·10⁸/1,33 ≈ 2,26·10⁸ m/s.' },
-      { id: 'physics-extra-03-q2', q: 'Tia sáng đi từ không khí vào thủy tinh có n = 1,5 với góc tới 30°. Góc khúc xạ xấp xỉ là? (lấy sin 30° = 0,5)', options: ['19,5°', '30°', '45°', '48,6°'], answer: 0, why: 'sin r = sin i/n = 0,5/1,5 ≈ 0,333 nên r ≈ 19,5°.' },
+      { id: 'physics-extra-03-q2', q: '(Nâng cao) Tia sáng đi từ không khí vào thủy tinh có n = 1,5 với góc tới 30°. Góc khúc xạ xấp xỉ là? (lấy sin 30° = 0,5)', options: ['19,5°', '30°', '45°', '48,6°'], answer: 0, why: 'sin r = sin i/n = 0,5/1,5 ≈ 0,333 nên r ≈ 19,5°.' },
       { id: 'physics-extra-03-q3', q: 'Vật cách gương phẳng 30 cm rồi tiến lại gần gương 10 cm. Ảnh tiến lại gần gương bao nhiêu?', options: ['5 cm', '10 cm', '20 cm', '40 cm'], answer: 1, why: 'Ảnh luôn đối xứng với vật qua gương nên dịch cùng một đoạn.' },
       { id: 'physics-extra-03-q4', q: 'Vật đặt ngoài 2f của thấu kính hội tụ. Ảnh thu được có tính chất gì?', options: ['Ảo, cùng chiều, phóng đại', 'Thật, ngược chiều, nhỏ hơn', 'Thật, cùng chiều, bằng vật', 'Không tạo ảnh'], answer: 1, why: 'Vật ngoài 2f cho ảnh thật, ngược chiều và nhỏ hơn, nằm giữa f và 2f.' },
       { id: 'physics-extra-03-q5', q: 'Để kính lúp cho ảnh ảo, cùng chiều và phóng đại, vật phải đặt ở đâu?', options: ['Ngoài 2f', 'Giữa f và 2f', 'Trong tiêu cự', 'Đúng tại tiêu cự'], answer: 2, why: 'Vật đặt trong tiêu cự của thấu kính hội tụ cho ảnh ảo, cùng chiều và phóng đại.' },

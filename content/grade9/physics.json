@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "physics",
-  "version": "2026.11.29-1",
+  "version": "2026.11.29-2",
   "steps": [
     {
       "id": "p1",
@@ -10,7 +10,7 @@
       "level": "Dễ",
       "idea": "Nhiệt độ cho biết mức nóng lạnh. Nhiệt lượng là năng lượng truyền từ vật nóng sang vật lạnh.",
       "facts": [
-        "Độ không tuyệt đối: T(K) = t(°C) + 273.",
+        "Nhiệt độ tuyệt đối: T(K) = t(°C) + 273.",
         "Nhiệt lượng làm nóng: Q = m·c·Δt.",
         "Nóng chảy: Q = m·λ; hóa hơi: Q = m·L.",
         "Truyền nhiệt có dẫn nhiệt, đối lưu và bức xạ."
@@ -43,15 +43,15 @@
         },
         {
           "id": "p1-q3",
-          "q": "Đơn vị của nhiệt dung riêng là?",
+          "q": "Nước có c = 4200 J/(kg·K). Con số 4200 cho biết gì?",
           "options": [
-            "J",
-            "J/kg",
-            "J/(kg·K)",
-            "W"
+            "1 kg nước nóng lên 1 K cần 4200 J",
+            "1 kg nước nóng lên 1 K cần 4200 W",
+            "1 lít nước luôn có 4200 J",
+            "Nước sôi ở 4200 °C"
           ],
-          "answer": 2,
-          "why": "c có đơn vị J/(kg·K), còn J là đơn vị của nhiệt lượng."
+          "answer": 0,
+          "why": "Nhiệt dung riêng là nhiệt lượng cần để 1 kg chất nóng lên 1 K."
         },
         {
           "id": "p1-q4",
@@ -447,7 +447,7 @@
             "20–30 °C"
           ],
           "answer": 1,
-          "why": "Nhiệt kế y tế đo nhiệt độ cơ người, khoảng 35–42 °C."
+          "why": "Nhiệt kế y tế đo nhiệt độ cơ thể người, khoảng 35–42 °C."
         }
       ]
     },
@@ -913,25 +913,25 @@
           "id": "p34-q1",
           "q": "Điều kiện để có dòng điện chạy trong dây dẫn là gì?",
           "options": [
-            "Có hiệu điện thế giữa hai đầu dây",
+            "Có nguồn điện và mạch dẫn kín",
             "Dây được nung nóng",
             "Dây đặt gần nam châm",
             "Dây có màu đồng"
           ],
           "answer": 0,
-          "why": "Hiệu điện thế tạo ra dòng điện; mạch còn phải kín."
+          "why": "Cần có nguồn điện tạo hiệu điện thế và mạch dẫn phải kín."
         },
         {
           "id": "p34-q2",
-          "q": "Chiều dòng điện quy ước ngoài nguồn đi từ đâu đến đâu?",
+          "q": "Trong dây kim loại, ê-lê-trôn tự do chuyển động theo chiều nào?",
           "options": [
-            "Từ cực âm sang cực dương",
-            "Từ cực dương sang cực âm",
-            "Từ dưới lên trên",
-            "Không có chiều xác định"
+            "Từ cực dương sang cực âm ngoài nguồn",
+            "Từ cực âm sang cực dương ngoài nguồn",
+            "Không có hướng xác định",
+            "Theo chiều kim đồng hồ"
           ],
           "answer": 1,
-          "why": "Quy ước chiều dòng điện ngược chiều chuyển động của ê-lê-trôn."
+          "why": "Ê-lê-trôn mang điện âm nên chuyển động ngược chiều dòng điện quy ước."
         },
         {
           "id": "p34-q3",
@@ -1791,12 +1791,12 @@
         },
         {
           "id": "p25-q3",
-          "q": "Âm có tần số thấp thì nghe?",
+          "q": "Âm có tần số thấp thì cao độ của nó?",
           "options": [
-            "Ghê hơn",
-            "Trầm hơn",
+            "Cao hơn",
+            "Thấp hơn",
             "To hơn",
-            "Không nghe được"
+            "Không đổi"
           ],
           "answer": 1,
           "why": "Tần số thấp cho cao độ thấp, âm trầm."
@@ -2413,7 +2413,7 @@
     },
     {
       "id": "p43",
-      "title": "Lực, gia tốc & định luật Ni-ton (nâng cao)",
+      "title": "Lực, gia tốc & định luật Ni-ton",
       "emoji": "🚀",
       "level": "Trung bình",
       "idea": "Hợp lực quyết định gia tốc, còn mỗi lực tác dụng luôn có lực phản tác dụng tương ứng.",
@@ -2646,12 +2646,12 @@
       "level": "Khó",
       "idea": "Ánh sáng đổi hướng khi đi sang môi trường có chiết suất khác nhau. Ánh sáng trắng gồm nhiều màu.",
       "facts": [
-        "Định luật khúc xạ: sin i / sin r = n₂/n₁.",
+        "Nâng cao: định luật khúc xạ sin i / sin r = n₂/n₁ (lớp 9 chỉ cần chiều lệch).",
         "Chiết suất n = c/v; nước có n khoảng 1,33.",
-        "Từ môi trường n nhỏ sang n lớn, tia lệch về pháp tuyến.",
+        "Nâng cao: từ môi trường n nhỏ sang n lớn, tia lệch về pháp tuyến.",
         "Lăng kính tách ánh sáng trắng thành dải màu: tán sắc."
       ],
-      "formula": "sin i / sin r = n₂ / n₁",
+      "formula": "Nâng cao: sin i / sin r = n₂ / n₁ · lớp 9: tia lệch về/phía pháp tuyến",
       "questions": [
         {
           "id": "p7-q1",
@@ -2691,7 +2691,7 @@
         },
         {
           "id": "p7-q4",
-          "q": "Điều kiện để có phản xạ toàn phần là ánh sáng đi từ?",
+          "q": "(Nâng cao) Điều kiện để có phản xạ toàn phần là ánh sáng đi từ?",
           "options": [
             "n nhỏ sang n lớn",
             "n lớn sang n nhỏ",
@@ -2715,7 +2715,7 @@
         "Kính lúp cho ảnh ảo, cùng chiều và lớn hơn vật.",
         "Độ phóng đại kính lúp xấp xỉ 25/f với f tính bằng cm."
       ],
-      "formula": "1/f = 1/d + 1/d′",
+      "formula": "Nâng cao: 1/f = 1/d + 1/d′ (lớp 9 chỉ cần tính chất ảnh)",
       "questions": [
         {
           "id": "p8-q1",
@@ -2807,15 +2807,15 @@
         },
         {
           "id": "p5-q3",
-          "q": "Âm có tần số thấp nghe trầm hơn hay ghê hơn?",
+          "q": "Âm có tần số 500 Hz so với âm 250 Hz thì nghe như thế nào?",
           "options": [
+            "Cao hơn",
             "Trầm hơn",
-            "Ghê hơn",
             "To hơn",
             "Nhỏ hơn"
           ],
           "answer": 0,
-          "why": "Tần số thấp cho âm trầm; tần số cao cho âm ghê."
+          "why": "Tần số càng lớn thì cao độ càng cao; 500 Hz nghe cao/bổng hơn 250 Hz."
         },
         {
           "id": "p5-q4",
@@ -3139,15 +3139,15 @@
         },
         {
           "id": "p46-q4",
-          "q": "Ảnh tạo bởi gương phẳng có đặc điểm nào?",
+          "q": "Vật tiến lại gần gương phẳng 10 cm. Ảnh của vật thay đổi thế nào?",
           "options": [
-            "Thật và ngược chiều",
-            "Ảo, cùng cỡ, đối xứng qua gương",
-            "Thật và phóng đại",
-            "Ảo và nhỏ hơn vật"
+            "Cũng tiến lại gần gương 10 cm",
+            "Lùi xa gương 10 cm",
+            "Không dịch chuyển",
+            "Phóng đại gấp đôi"
           ],
-          "answer": 1,
-          "why": "Các tia phản xạ không hội tụ thật nên ảnh là ảnh ảo."
+          "answer": 0,
+          "why": "Ảnh luôn đối xứng với vật qua gương nên dịch cùng một đoạn."
         },
         {
           "id": "p46-q5",

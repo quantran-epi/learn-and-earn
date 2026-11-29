@@ -5,7 +5,7 @@ export const PHYSICS_STEPS = [
     id: 'p1', title: 'Nhiệt độ & nhiệt lượng', emoji: '🌡️', level: 'Dễ',
     idea: 'Nhiệt độ cho biết mức nóng lạnh. Nhiệt lượng là năng lượng truyền từ vật nóng sang vật lạnh.',
     facts: [
-      'Độ không tuyệt đối: T(K) = t(°C) + 273.',
+      'Nhiệt độ tuyệt đối: T(K) = t(°C) + 273.',
       'Nhiệt lượng làm nóng: Q = m·c·Δt.',
       'Nóng chảy: Q = m·λ; hóa hơi: Q = m·L.',
       'Truyền nhiệt có dẫn nhiệt, đối lưu và bức xạ.',
@@ -14,7 +14,7 @@ export const PHYSICS_STEPS = [
     questions: [
       { id: 'p1-q1', q: '20 °C bằng bao nhiêu Kelvin?', options: ['253 K', '293 K', '273 K', '320 K'], answer: 1, why: 'T = t + 273 = 20 + 273 = 293 K.' },
       { id: 'p1-q2', q: 'Công thức tính nhiệt lượng làm nóng vật là?', options: ['Q = m·c·Δt', 'Q = m/t', 'Q = c/m', 'Q = m·v'], answer: 0, why: 'Nhiệt lượng tỉ lệ với khối lượng, nhiệt dung riêng và độ tăng nhiệt độ.' },
-      { id: 'p1-q3', q: 'Đơn vị của nhiệt dung riêng là?', options: ['J', 'J/kg', 'J/(kg·K)', 'W'], answer: 2, why: 'c có đơn vị J/(kg·K), còn J là đơn vị của nhiệt lượng.' },
+      { id: 'p1-q3', q: 'Nước có c = 4200 J/(kg·K). Con số 4200 cho biết gì?', options: ['1 kg nước nóng lên 1 K cần 4200 J', '1 kg nước nóng lên 1 K cần 4200 W', '1 lít nước luôn có 4200 J', 'Nước sôi ở 4200 °C'], answer: 0, why: 'Nhiệt dung riêng là nhiệt lượng cần để 1 kg chất nóng lên 1 K.' },
       { id: 'p1-q4', q: 'Đun 1 kg nước từ 20 °C lên 100 °C cần bao nhiêu nhiệt lượng? (c = 4200 J/(kg·K))', options: ['84 000 J', '336 000 J', '42 000 J', '4 200 J'], answer: 1, why: 'Q = 1·4200·(100 − 20) = 336 000 J.' },
     ],
   },
@@ -90,17 +90,17 @@ export const PHYSICS_STEPS = [
     id: 'p7', title: 'Khúc xạ & tán sắc ánh sáng', emoji: '🌈', level: 'Khó',
     idea: 'Ánh sáng đổi hướng khi đi sang môi trường có chiết suất khác nhau. Ánh sáng trắng gồm nhiều màu.',
     facts: [
-      'Định luật khúc xạ: sin i / sin r = n₂/n₁.',
+      'Nâng cao: định luật khúc xạ sin i / sin r = n₂/n₁ (lớp 9 chỉ cần chiều lệch).',
       'Chiết suất n = c/v; nước có n khoảng 1,33.',
-      'Từ môi trường n nhỏ sang n lớn, tia lệch về pháp tuyến.',
+      'Nâng cao: từ môi trường n nhỏ sang n lớn, tia lệch về pháp tuyến.',
       'Lăng kính tách ánh sáng trắng thành dải màu: tán sắc.',
     ],
-    formula: 'sin i / sin r = n₂ / n₁',
+    formula: 'Nâng cao: sin i / sin r = n₂ / n₁ · lớp 9: tia lệch về/phía pháp tuyến',
     questions: [
       { id: 'p7-q1', q: 'Ánh sáng đi từ không khí vào nước thì tia khúc xạ?', options: ['Lệch xa pháp tuyến', 'Lệch về pháp tuyến', 'Không đổi hướng', 'Dừng hẳn'], answer: 1, why: 'Nước có chiết suất lớn hơn không khí nên tia lệch về pháp tuyến.' },
       { id: 'p7-q2', q: 'Công thức chiết suất n = c/v cho biết gì?', options: ['Nhiệt độ môi trường', 'Tỉ số tốc độ ánh sáng trong chân không và môi trường', 'Độ to của âm', 'Khối lượng vật'], answer: 1, why: 'n là tỉ số giữa tốc độ ánh sáng trong chân không và trong môi trường.' },
       { id: 'p7-q3', q: 'Hiện tượng ánh sáng trắng tách thành nhiều màu gọi là?', options: ['Phản xạ', 'Tán xạ', 'Tán sắc', 'Dẫn nhiệt'], answer: 2, why: 'Tán sắc làm các màu khúc xạ khác nhau và tách ra.' },
-      { id: 'p7-q4', q: 'Điều kiện để có phản xạ toàn phần là ánh sáng đi từ?', options: ['n nhỏ sang n lớn', 'n lớn sang n nhỏ', 'Chân không sang nước', 'Khí sang chất rắn'], answer: 1, why: 'Cần đi từ môi trường chiết suất lớn sang nhỏ và góc tới đủ lớn.' },
+      { id: 'p7-q4', q: '(Nâng cao) Điều kiện để có phản xạ toàn phần là ánh sáng đi từ?', options: ['n nhỏ sang n lớn', 'n lớn sang n nhỏ', 'Chân không sang nước', 'Khí sang chất rắn'], answer: 1, why: 'Cần đi từ môi trường chiết suất lớn sang nhỏ và góc tới đủ lớn.' },
     ],
   },
   {
@@ -112,7 +112,7 @@ export const PHYSICS_STEPS = [
       'Kính lúp cho ảnh ảo, cùng chiều và lớn hơn vật.',
       'Độ phóng đại kính lúp xấp xỉ 25/f với f tính bằng cm.',
     ],
-    formula: '1/f = 1/d + 1/d′',
+    formula: 'Nâng cao: 1/f = 1/d + 1/d′ (lớp 9 chỉ cần tính chất ảnh)',
     questions: [
       { id: 'p8-q1', q: 'Vật đặt ngoài tiêu cự thấu kính hội tụ cho ảnh nào?', options: ['Ảo', 'Thật', 'Không có ảnh', 'Luôn nhỏ hơn vật'], answer: 1, why: 'Ngoài tiêu cự thì các tia hội tụ thật phía sau thấu kính.' },
       { id: 'p8-q2', q: 'Kính lúp dùng loại thấu kính nào?', options: ['Phân kỳ', 'Hội tụ', 'Gương phẳng', 'Lăng kính'], answer: 1, why: 'Kính lúp là thấu kính hội tụ đặt vật trong tiêu cự.' },
@@ -133,7 +133,7 @@ export const PHYSICS_STEPS = [
     questions: [
       { id: 'p5-q1', q: 'Dao động có chu kỳ 0,2 s. Tần số là?', options: ['2 Hz', '5 Hz', '0,2 Hz', '20 Hz'], answer: 1, why: 'f = 1/T = 1/0,2 = 5 Hz.' },
       { id: 'p5-q2', q: 'Âm thanh truyền được qua môi trường nào?', options: ['Chân không', 'Không khí', 'Không gian vô trạng', 'Ánh sáng'], answer: 1, why: 'Âm thanh cần môi trường vật chất, có thể truyền qua không khí.' },
-      { id: 'p5-q3', q: 'Âm có tần số thấp nghe trầm hơn hay ghê hơn?', options: ['Trầm hơn', 'Ghê hơn', 'To hơn', 'Nhỏ hơn'], answer: 0, why: 'Tần số thấp cho âm trầm; tần số cao cho âm ghê.' },
+      { id: 'p5-q3', q: 'Âm có tần số 500 Hz so với âm 250 Hz thì nghe như thế nào?', options: ['Cao hơn', 'Trầm hơn', 'To hơn', 'Nhỏ hơn'], answer: 0, why: 'Tần số càng lớn thì cao độ càng cao; 500 Hz nghe cao/bổng hơn 250 Hz.' },
       { id: 'p5-q4', q: 'Tiếng động phát ra cách người nghe 340 m. Nghe thấy sau bao lâu?', options: ['0,1 s', '1 s', '3,4 s', '34 s'], answer: 1, why: 't = s/v = 340/340 = 1 s.' },
     ],
   },
@@ -287,7 +287,7 @@ export const PHYSICS_STEPS = [
       { id: 'p17-q1', q: 'Đọc nhiệt kế nên đặt mắt như thế nào?', options: ['Trên mức chất lỏng', 'Ngang mức chất lỏng', 'Dưới mức chất lỏng', 'Nghiêng 45°'], answer: 1, why: 'Mắt ngang mức chất lỏng để tránh sai số thị sai.' },
       { id: 'p17-q2', q: 'Khi đo nhiệt độ nước, bầu nhiệt kế không nên?', options: ['Chạm vào nước', 'Chạm thành cốc', 'Nằm trong nước', 'Đứng yên'], answer: 1, why: 'Chạm thành cốc sẽ đo nhiệt độ của cốc thay vì của nước.' },
       { id: 'p17-q3', q: 'Nước từ 25 °C lên 70 °C thì Δt là?', options: ['25 °C', '45 °C', '70 °C', '95 °C'], answer: 1, why: 'Δt = 70 − 25 = 45 °C.' },
-      { id: 'p17-q4', q: 'Thang đo của nhiệt kế y tế nằm trong khoảng nào?', options: ['0–100 °C', '35–42 °C', '−10–10 °C', '20–30 °C'], answer: 1, why: 'Nhiệt kế y tế đo nhiệt độ cơ người, khoảng 35–42 °C.' },
+      { id: 'p17-q4', q: 'Thang đo của nhiệt kế y tế nằm trong khoảng nào?', options: ['0–100 °C', '35–42 °C', '−10–10 °C', '20–30 °C'], answer: 1, why: 'Nhiệt kế y tế đo nhiệt độ cơ thể người, khoảng 35–42 °C.' },
     ],
   },
   {
@@ -422,7 +422,7 @@ export const PHYSICS_STEPS = [
     questions: [
       { id: 'p25-q1', q: 'Âm thanh là loại sóng gì?', options: ['Sóng điện từ', 'Sóng cơ', 'Sóng ánh sáng', 'Sóng từ trường'], answer: 1, why: 'Âm thanh cần môi trường vật chất nên là sóng cơ.' },
       { id: 'p25-q2', q: 'Muốn âm to hơn cần tăng đại lượng nào?', options: ['Tần số', 'Chu kỳ', 'Biên độ', 'Vận tốc truyền'], answer: 2, why: 'Biên độ dao động càng lớn thì cường độ âm càng lớn.' },
-      { id: 'p25-q3', q: 'Âm có tần số thấp thì nghe?', options: ['Ghê hơn', 'Trầm hơn', 'To hơn', 'Không nghe được'], answer: 1, why: 'Tần số thấp cho cao độ thấp, âm trầm.' },
+      { id: 'p25-q3', q: 'Âm có tần số thấp thì cao độ của nó?', options: ['Cao hơn', 'Thấp hơn', 'To hơn', 'Không đổi'], answer: 1, why: 'Tần số thấp cho cao độ thấp, âm trầm.' },
       { id: 'p25-q4', q: 'Âm thanh truyền nhanh nhất trong môi trường nào?', options: ['Chân không', 'Không khí', 'Nước', 'Thép'], answer: 3, why: 'Chất rắn như thép truyền âm nhanh hơn chất lỏng và chất khí.' },
     ],
   },
