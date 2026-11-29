@@ -62,7 +62,7 @@ node scripts/local-server.mjs
 npx cloudflared tunnel --url http://localhost:8787
 ```
 
-4. Trong app: **Cá nhân → Server URL**, dán URL tunnel và nhấn **Đăng nhập** sau khi nhắn `/login` cho bot. AI dùng chung URL này; ô AI relay chỉ cần nhập nếu AI chạy ở URL khác.
+4. Trong app: **Cá nhân → Server URL**, dán URL tunnel và nhấn **Đăng nhập** sau khi nhắn `/login` cho bot. AI dùng chung Server URL này.
 
 5. Bot admin: nhắn `/start` để lấy menu nút bấm. Mọi thao tác (duyệt quà, quản lý quà, tỉ lệ, xem user) đều có inline button. Mỗi lần user đổi quà, bot báo kèm nút ✅ Duyệt.
 

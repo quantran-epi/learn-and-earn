@@ -305,13 +305,6 @@ function renderProfile() {
       <button class="btn btn-ghost btn-block" id="sync-now" type="button" style="margin-top:8px">Lấy lại dữ liệu từ server</button>
       <p class="tiny muted" style="margin-top:8px">Lần đồng bộ cuối: ${s.lastSync ? new Date(s.lastSync).toLocaleString('vi-VN') : 'chưa có'}</p>
     </div>
-    <div class="card" style="margin-top:12px">
-      <h3>🤖 AI giải thích câu hỏi</h3>
-      <p class="muted tiny" style="margin:6px 0 10px">Nếu trống, app dùng Server URL ở trên. Chỉ cần nhập riêng nếu AI chạy ở URL khác.</p>
-      <label class="tiny muted" for="ai-relay-url">AI relay URL</label>
-      <input class="field" id="ai-relay-url" type="url" placeholder="https://your-tunnel.trycloudflare.com" value="${esc(localStorage.getItem('len10-ai-relay') || '')}">
-      <button class="btn btn-block" id="save-ai-relay" type="button" style="margin-top:10px">Lưu AI relay</button>
-    </div>
     <div class="card" style="margin-top:12px"><small class="muted">Chỉ lưu locally: URL server và mã đăng nhập đã dùng. Bài học có sẵn để đọc offline; làm bài cần mạng để ghi điểm.</small></div>`;
   $('#bot-endpoint').onchange = (e) => { s.endpoint = e.target.value.trim().replace(/\/$/, ''); saveState(); };
   $('#login-btn').onclick = async (e) => {
@@ -332,11 +325,6 @@ function renderProfile() {
   $('#sync-now').onclick = async () => {
     try { await hydrate(); toast('Đã lấy dữ liệu mới nhất ✓'); render(); }
     catch (err) { toast(`Lỗi: ${err.message}`); }
-  };
-  $('#save-ai-relay').onclick = () => {
-    const url = $('#ai-relay-url').value.trim().replace(/\/$/, '');
-    try { localStorage.setItem('len10-ai-relay', url); toast('Đã lưu AI relay ✓'); }
-    catch { toast('Không lưu được AI relay'); }
   };
 }
 
@@ -374,7 +362,7 @@ async function askAI(item) {
   body.innerHTML = '<p class="muted">Đang gửi câu hỏi tới AI...</p>';
   $('#ai-close').onclick = () => { aiSeq++; modal.hidden = true; };
   try {
-    const res = await fetch(`${localStorage.getItem('len10-ai-relay') || getState().endpoint || ''}/ask`, {
+    const res = await fetch(`${getState().endpoint || ''}/ask`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ prompt }),
@@ -383,7 +371,7 @@ async function askAI(item) {
     if (!res.ok) throw new Error(res.error || 'Relay AI lỗi');
     body.innerHTML = `<div class="ai-answer">${sanitizeAiHtml(res.answer || '')}</div>`;
   } catch (err) {
-    if (seq === aiSeq) body.innerHTML = `<p>${esc(err.message)}</p><p class="muted">Kiểm tra AI relay và máy chạy 9router.</p>`;
+    if (seq === aiSeq) body.innerHTML = `<p>${esc(err.message)}</p><p class="muted">Kiểm tra Server URL và máy chạy server local.</p>`;
   }
 }
 
