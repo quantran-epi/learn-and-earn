@@ -83,15 +83,20 @@ wrangler secret put AI_BRIDGE_SECRET   # chuỗi ngẫu nhiên, dùng lại ở 
 wrangler deploy
 ```
 
-3. Trên máy chạy 9router, đặt biến môi trường rồi chạy bridge (Node 18+, không cần cài dependency):
+3. Trên máy chạy 9router, tạo file `.env` ở thư mục repo:
+
+```env
+AI_BRIDGE_BOT_TOKEN=...
+AI_BRIDGE_CHAT_ID=...
+AI_BRIDGE_SECRET=...
+AI_WORKER_URL=https://<WORKER_URL>/
+LOCAL_AI_URL=http://localhost:3000/v1
+LOCAL_AI_MODEL=<tên model trong 9router>
+```
+
+Rồi chạy một lệnh (Node 18+, không cần cài dependency; script tự đọc `.env`):
 
 ```sh
-export AI_BRIDGE_BOT_TOKEN='...'
-export AI_BRIDGE_CHAT_ID='...'
-export AI_BRIDGE_SECRET='...'
-export AI_WORKER_URL='https://<WORKER_URL>/'
-export LOCAL_AI_URL='http://localhost:3000/v1'
-export LOCAL_AI_MODEL='<tên model trong 9router>'
 node scripts/ai-bridge.mjs
 ```
 

@@ -8,3 +8,7 @@ worker/.secrets.local
 worker/.deploy-secrets.local
 
 .ai-bridge-offset
+
+.env
+.env.*
+!.env.example

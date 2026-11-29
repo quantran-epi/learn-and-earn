@@ -13,6 +13,17 @@
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
+// Tự nạp .env cạnh file hoặc .env ở thư mục hiện tại. Không cần export biến.
+for (const file of [new URL('../.env', import.meta.url), new URL('./.env', import.meta.url)]) {
+  if (!existsSync(file)) continue;
+  for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
+    if (!m || process.env[m[1]] !== undefined) continue;
+    process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
+  }
+  break;
+}
+
 const cfg = {
   token: process.env.AI_BRIDGE_BOT_TOKEN,
   chatId: process.env.AI_BRIDGE_CHAT_ID,
