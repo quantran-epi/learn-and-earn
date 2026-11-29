@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const { STEPS, SUBJECTS, REWARDS, EXTRA_EXAMS } = await import(new URL('../js/content.js', import.meta.url));
+const { buildExam } = await import(new URL('../js/exam.js', import.meta.url));
 
 // Id cố định là hợp đồng lưu tiến trình. Không đổi/xoá id cũ khi bổ sung nội dung.
 const LEGACY = {
@@ -56,6 +57,18 @@ for (const exam of EXTRA_EXAMS) {
 }
 assert.equal(new Set(REWARDS.map((r) => r.id)).size, REWARDS.length, 'duplicate reward ids');
 assert.ok(REWARDS.every((r) => r.cost > 0), 'reward cost must be positive');
+
+// Mỗi đề thi ngẫu nhiên phải có 10 câu, không trùng id và không trùng nội dung.
+for (const [subject, steps] of Object.entries(STEPS)) {
+  for (let i = 0; i < 500; i++) {
+    const exam = buildExam(steps);
+    assert.equal(exam.length, 10, `${subject}: exam must have 10 questions`);
+    assert.equal(new Set(exam.map((q) => q.id)).size, 10, `${subject}: duplicate question id in exam`);
+    assert.equal(new Set(exam.map((q) => String(q.q).trim().replace(/\s+/g, ' '))).size, 10, `${subject}: duplicate question text in exam`);
+    const next = buildExam(steps, exam.map((q) => q.id));
+    assert.equal(next.filter((q) => exam.some((p) => p.id === q.id)).length, 0, `${subject}: consecutive exams must not repeat`);
+  }
+}
 
 // Worker: tách export để chạy trong Node, mock Telegram API.
 const workerSrc = readFileSync(root + 'worker/worker.js', 'utf8').replace('export default', 'globalThis.__worker =');

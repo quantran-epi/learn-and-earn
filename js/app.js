@@ -1,11 +1,12 @@
 import { SUBJECTS, STEPS, REWARDS, EXTRA_EXAMS } from './content.js';
 import { getState, loadState, saveState, subscribe, applyServer } from './store.js';
+import { buildExam } from './exam.js';
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const screens = ['home', 'lesson', 'practice', 'exam', 'rewards', 'profile'];
 const actionId = () => globalThis.crypto?.randomUUID?.() || `a-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-let view = { name: 'home', subject: 'math', stepId: null, quiz: null };
+let view = { name: 'home', subject: 'math', stepId: null, quiz: null, lastExamIds: {} };
 let busy = false;
 let stateRevision = 0;
 
@@ -232,25 +233,6 @@ function renderPractice() {
   }; });
 }
 
-function buildExam(subject) {
-  const byTopic = new Map();
-  for (const step of STEPS[subject]) {
-    for (const q of step.questions) {
-      if (!byTopic.has(step.title)) byTopic.set(step.title, []);
-      byTopic.get(step.title).push(q);
-    }
-  }
-  const topics = [...byTopic.keys()];
-  for (let i = topics.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [topics[i], topics[j]] = [topics[j], topics[i]];
-  }
-  return topics.slice(0, 10).map((topic) => {
-    const list = byTopic.get(topic);
-    return list[Math.floor(Math.random() * list.length)];
-  });
-}
-
 function renderExam() {
   if (view.quiz?.mode === 'exam') return renderQuiz();
   const s = getState();
@@ -265,7 +247,12 @@ function renderExam() {
     <div class="section-head" style="margin-top:22px"><div><h3>Lần thi gần đây</h3></div></div>
     <div class="history-list">${s.history.length ? s.history.slice(0, 8).map((h) => `<div class="history-row"><span>${SUBJECTS[h.subject]?.name || h.subject} · ${new Date(h.at).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}</span><b>${h.score}%</b></div>`).join('') : '<div class="card muted">Chưa có lần thi nào. Bấm “Bắt đầu thi” để thử sức.</div>'}</div>`;
   document.querySelectorAll('[data-exam-subject]').forEach((b) => { b.onclick = () => { view.subject = b.dataset.examSubject; render(); }; });
-  $('#start-exam').onclick = () => startQuiz(buildExam(view.subject), 'exam', null, 'Thi thử ngẫu nhiên');
+  $('#start-exam').onclick = () => {
+    const subject = view.subject;
+    const exam = buildExam(STEPS[subject], view.lastExamIds[subject] || []);
+    view.lastExamIds[subject] = exam.map((q) => q.id);
+    startQuiz(exam, 'exam', null, 'Thi thử ngẫu nhiên');
+  };
   document.querySelectorAll('[data-extra-exam]').forEach((b) => { b.onclick = () => {
     const e = extraExams.find((x) => x.id === b.dataset.extraExam);
     if (e) startQuiz(e.questions, 'exam', null, e.title);
