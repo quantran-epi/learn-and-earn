@@ -114,7 +114,7 @@ function renderHome() {
         </button>`;
       }).join('')}
     </div>
-    <div class="card" style="margin-top:16px"><small class="muted">Lộ trình bám Chương trình GDPT 2018, đối chiếu 3 bộ sách: Kết nối tri thức · Chân trời sáng tạo · Cánh diều. Nội dung cập nhật 2026. Bài học đọc offline; điểm và tiến trình lưu trên server.</small></div>`;
+    <div class="card" style="margin-top:16px"><small class="muted">Lộ trình bám Chương trình GDPT 2018, đối chiếu 3 bộ sách: Kết nối tri thức · Chân trời sáng tạo · Cánh diều. Nội dung cập nhật 2026. Bài học đọc offline; điểm và tiến trình lưu trên server. Nội dung v${esc(getContentVersion())}.</small></div>`;
   $('#hero-cta').onclick = () => openStep(subject, next.id);
   document.querySelectorAll('[data-grade]').forEach((b) => { b.onclick = () => { view.grade = b.dataset.grade; view.quiz = null; render(); }; });
   document.querySelectorAll('[data-subject]').forEach((b) => { b.onclick = () => { view.subject = b.dataset.subject; render(); }; });
