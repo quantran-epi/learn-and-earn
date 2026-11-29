@@ -283,4 +283,22 @@ await set('auth:v1', { userId: '555123456' });
 assert.deepEqual(await get('auth:v1'), { userId: '555123456' }, 'IndexedDB get must resolve the stored value');
 assert.equal(await get('missing'), undefined);
 
+// Server local: state/action/idempotency chạy bằng file JSON, không dùng Worker.
+const { applyAction: localApply, newData: localNewData, readState: localRead } = await import(new URL('../scripts/local-state.mjs', import.meta.url));
+const localData = localNewData();
+const localUserId = '555123456';
+const localFirst = localApply(localData, localUserId, { type: 'complete', subject: 'math', stepId: 'm1', stars: 3 }, 'local-1');
+assert.equal(localFirst.gained, 25);
+const localDup = localApply(localData, localUserId, { type: 'complete', subject: 'math', stepId: 'm1', stars: 3 }, 'local-1');
+assert.equal(localDup.duplicate, true);
+assert.equal(localDup.gained, 0);
+const localExam = localApply(localData, localUserId, { type: 'exam', subject: 'math', score: 80, correct: 4, total: 10 }, 'local-2');
+assert.equal(localExam.gained, 8);
+assert.equal(localExam.state.xp, 33);
+localData.config.rewards = [{ id: 'test', icon: '🎁', name: 'Quà test', cost: 30 }];
+const localBuy = localApply(localData, localUserId, { type: 'buy', rewardId: 'test' }, 'local-3');
+assert.equal(localBuy.state.xp, 3);
+assert.equal(localBuy.state.redemptions[0].fulfilled, false);
+assert.equal(localRead(localData, '999999999').xp, 0);
+
 console.log(`OK — ${Object.keys(STEPS).length} môn, ${lessons} bài, ${questions} câu, ${EXTRA_EXAMS.length} đề/${examQuestions} câu, worker login/server-state/admin/inline-button/AI-bridge checks passed`);

@@ -12,3 +12,6 @@ worker/.deploy-secrets.local
 .env
 .env.*
 !.env.example
+
+scripts/data.json
+scripts/data.json.tmp

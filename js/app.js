@@ -298,8 +298,8 @@ function renderProfile() {
     </div>
     <div class="card" style="margin-top:12px">
       <h3>Kết nối server</h3>
-      <p class="muted tiny" style="margin:6px 0 12px">Nhắn <b>/login</b> cho bot Telegram để lấy mã, rồi nhập ở đây. Mã dùng 1 lần, hết hạn 10 phút.</p>
-      <label class="tiny muted" for="bot-endpoint">Worker URL</label><input class="field" id="bot-endpoint" type="url" placeholder="https://your-worker.workers.dev" value="${esc(s.endpoint || '')}">
+      <p class="muted tiny" style="margin:6px 0 12px">Nhấn /login cho bot Telegram trên máy admin để lấy mã. Điền Server URL tunnel, rồi nhập mã. Mã dùng 1 lần, hết hạn 10 phút.</p>
+      <label class="tiny muted" for="bot-endpoint">Server URL</label><input class="field" id="bot-endpoint" type="url" placeholder="https://your-tunnel.trycloudflare.com" value="${esc(s.endpoint || '')}">
       <label class="tiny muted" for="login-code" style="display:block;margin-top:10px">Mã từ bot</label><input class="field" id="login-code" type="text" inputmode="numeric" maxlength="6" placeholder="6 chữ số">
       <button class="btn btn-block" id="login-btn" type="button" style="margin-top:12px">Đăng nhập</button>
       <button class="btn btn-ghost btn-block" id="sync-now" type="button" style="margin-top:8px">Lấy lại dữ liệu từ server</button>
@@ -307,7 +307,7 @@ function renderProfile() {
     </div>
     <div class="card" style="margin-top:12px">
       <h3>🤖 AI giải thích câu hỏi</h3>
-      <p class="muted tiny" style="margin:6px 0 10px">Nhập URL AI relay chạy trên máy bạn (Cloudflare Tunnel). Chỉ cần nhập một lần trên thiết bị này.</p>
+      <p class="muted tiny" style="margin:6px 0 10px">Nếu trống, app dùng Server URL ở trên. Chỉ cần nhập riêng nếu AI chạy ở URL khác.</p>
       <label class="tiny muted" for="ai-relay-url">AI relay URL</label>
       <input class="field" id="ai-relay-url" type="url" placeholder="https://your-tunnel.trycloudflare.com" value="${esc(localStorage.getItem('len10-ai-relay') || '')}">
       <button class="btn btn-block" id="save-ai-relay" type="button" style="margin-top:10px">Lưu AI relay</button>
@@ -316,7 +316,7 @@ function renderProfile() {
   $('#bot-endpoint').onchange = (e) => { s.endpoint = e.target.value.trim().replace(/\/$/, ''); saveState(); };
   $('#login-btn').onclick = async (e) => {
     const code = $('#login-code').value.trim();
-    if (!s.endpoint) return toast('Nhập Worker URL trước');
+    if (!s.endpoint) return toast('Nhập Server URL trước');
     if (!/^\d{6}$/.test(code)) return toast('Mã phải có 6 chữ số');
     e.currentTarget.disabled = true;
     try {
@@ -374,7 +374,7 @@ async function askAI(item) {
   body.innerHTML = '<p class="muted">Đang gửi câu hỏi tới AI...</p>';
   $('#ai-close').onclick = () => { aiSeq++; modal.hidden = true; };
   try {
-    const res = await fetch(`${localStorage.getItem('len10-ai-relay') || ''}/ask`, {
+    const res = await fetch(`${localStorage.getItem('len10-ai-relay') || getState().endpoint || ''}/ask`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ prompt }),

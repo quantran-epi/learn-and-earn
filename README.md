@@ -26,76 +26,47 @@ Cần serve qua HTTP (ES modules + service worker), không mở trực tiếp `f
 
 App dùng đường dẫn tương đối nên chạy cả ở subpath. Kiểm tra trước khi push: `node scripts/selftest.js`.
 
-## Telegram + Cloudflare Worker
+## Server local + Telegram bot
 
-1. Tạo bot với [@BotFather](https://t.me/BotFather), lấy token. Lấy admin chat ID qua `https://api.telegram.org/bot<TOKEN>/getUpdates`.
-2. Tạo KV namespace và sửa `wrangler.toml`:
+Không dùng Cloudflare Worker/KV. Mọi thứ chạy trên máy admin: API cho app, bot Telegram quản trị, AI relay và file dữ liệu.
 
-```sh
-cd worker
-npm i -g wrangler
-wrangler kv namespace create CONFIG
-# thay REPLACE_WITH_KV_ID bằng id vừa tạo, rồi bỏ comment 2 dòng [[kv_namespaces]]
-# đổi ALLOWED_ORIGIN thành hostname GitHub Pages của bạn
+Luồng:
+
+```text
+app điện thoại → Cloudflare Tunnel → server local
+                                      ├─ Telegram bot: /login, quản lý quà, duyệt đơn
+                                      ├─ data.json: điểm/tiến trình/quà
+                                      └─ 9router: giải thích câu hỏi
 ```
 
-3. Đặt secrets rồi deploy:
-
-```sh
-wrangler secret put BOT_TOKEN
-wrangler secret put ADMIN_CHAT_ID
-wrangler secret put TELEGRAM_WEBHOOK_SECRET   # tự đặt chuỗi ngẫu nhiên
-wrangler deploy
-```
-
-4. Đăng ký webhook (thay `<WORKER_URL>` và `<SECRET>`):
-
-```sh
-curl -X POST "https://api.telegram.org/bot<TOKEN>/setWebhook" \
-  -H "Content-Type: application/json" \
-  -d '{"url":"https://<WORKER_URL>/telegram","secret_token":"<SECRET>"}'
-```
-
-5. User nhắn `/login` cho bot, nhận mã 6 chữ số. Trong app: **Cá nhân** → nhập Worker URL + mã → **Đăng nhập**. App gọi `POST /` với `type:'login'` để lấy `userId`; mã dùng 1 lần, hết hạn 10 phút, tối đa 10 lần thử/IP/10 phút.
-6. Mỗi lần xong bài/thi hoặc đổi quà, app gọi `type:'action'`. Worker tự tính điểm theo `RATE`, lưu `user:<id>` trong KV và trả state mới — client không gửi điểm/tiến trình để ghi đè. App mở lại gọi `type:'state'`; poll mỗi 5 phút để lấy quà/tỉ lệ mới.
-
-**Lệnh bot**:
-- Ai cũng dùng được: `/login`.
-- Chỉ admin: `/help`, `/rate`, `/setrate 1.5`, `/rewards`, `/addreward 150 🌿 Theme Bạc hà`, `/delreward <id>`, `/reset`, `/users`, `/user <id>`, `/pending`, `/done <userId> <orderId>`, `/orders`.
-- User đủ điểm có thể đổi bất kỳ quà nào; đổi xong vẫn đổi tiếp nếu còn đủ điểm. Mỗi lần đổi tạo một đơn chờ, bot báo ngay cho admin kèm mã đơn.
-- `/pending` liệt kê quà chờ chuyển; `/done <userId> <orderId>` chỉ đổi trạng thái đơn thành đã gửi, không khoá quà. `/orders` xem toàn bộ lịch sử; `/user <id>` xem điểm, streak, bài xong, lịch sử thi và đổi quà.
-- Admin đổi quà/tỉ lệ lưu vào KV; app nhận ở lần poll tiếp theo.
-
-Token bot **không bao giờ** nằm trong app/GitHub Pages; chỉ nằm trong secret của Worker. Webhook kiểm tra `X-Telegram-Bot-Api-Secret-Token`. Backup biên lai chỉ gửi tới `ADMIN_CHAT_ID` lấy từ secret, không tin client.
-
-### Giải thích bằng AI chạy trên máy local (9router)
-
-Không dùng Cloudflare Worker/KV. App gọi trực tiếp một relay chạy trên máy bạn, relay gọi 9router và trả lời ngay trong app. Mỗi câu hỏi đúng 1 request HTTP.
-
-1. Trên máy chạy 9router, tạo file `scripts/.env`:
+1. Tạo bot Telegram bằng @BotFather. Lấy bot token và admin chat ID (`getUpdates`). Tạo file `scripts/.env`:
 
 ```env
+BOT_TOKEN=<token bot admin>
+ADMIN_CHAT_ID=<chat id admin>
 LOCAL_AI_URL=http://localhost:3000/v1
 LOCAL_AI_MODEL=<tên model trong 9router>
-LOCAL_AI_KEY=<api key nếu 9router yêu cầu>
+LOCAL_AI_KEY=<api key nếu có>
 PORT=8787
 ```
 
-2. Chạy relay:
+2. Chạy server local (tự đọc `.env`, tự tạo `scripts/data.json`):
 
 ```sh
-node scripts/ai-bridge.mjs
+node scripts/local-server.mjs
 ```
 
-3. Mở tunnel public cho relay:
+3. Mở tunnel:
 
 ```sh
-cloudflared tunnel --url http://localhost:8787
+npx cloudflared tunnel --url http://localhost:8787
 ```
 
-4. Trong app: **Cá nhân → AI relay URL**, dán URL `https://...trycloudflare.com` và bấm **Lưu AI relay**. Sau đó bấm 🤖 AI trên câu hỏi bất kỳ; câu trả lời hiện ngay trong app.
+4. Trong app: **Cá nhân → Server URL**, dán URL tunnel và nhấn **Đăng nhập** sau khi nhắn `/login` cho bot. AI dùng chung URL này; ô AI relay chỉ cần nhập nếu AI chạy ở URL khác.
 
-Giữ cả relay và tunnel chạy khi muốn dùng AI. URL tunnel có thể đổi nếu restart; chỉ cần cập nhật lại trong app.
+5. Bot admin: nhắn `/start` để lấy menu nút bấm. Mọi thao tác (duyệt quà, quản lý quà, tỉ lệ, xem user) đều có inline button. Mỗi lần user đổi quà, bot báo kèm nút ✅ Duyệt.
+
+Dữ liệu lưu tại `scripts/data.json` trên máy admin. Backup file này định kỳ. Token bot không nằm trong app/code; chỉ nằm trong `.env` local. Thư mục `worker/` giữ lại để tham khảo nhưng không còn được dùng.
 
 ## Cập nhật nội dung học
 
