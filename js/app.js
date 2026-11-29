@@ -416,7 +416,7 @@ subscribe(() => { if (view.name === 'rewards' || view.name === 'profile') render
 
 const initialScreen = location.hash.slice(1);
 if (screens.includes(initialScreen)) view.name = initialScreen;
-loadState().then(() => { render(); hydrate(); });
+loadState().then(() => { show(view.name); hydrate(); });
 setInterval(hydrate, 5 * 60 * 1000);
 window.addEventListener('online', hydrate);
 
