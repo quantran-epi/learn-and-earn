@@ -1,0 +1,84 @@
+# Lên 10 Quest
+
+PWA ôn thi vào lớp 10 (Toán, Vật lý, Tiếng Anh), mobile-first, chơi mà học. Chạy hoàn toàn trên GitHub Pages, không cần server ứng dụng.
+
+## Chạy local
+
+```sh
+python3 -m http.server 8000
+# mở http://localhost:8000
+```
+
+Cần serve qua HTTP (ES modules + service worker), không mở trực tiếp `file://`.
+
+## Tính năng
+
+- 29 bài học xếp từ dễ → khó, 134 câu trắc nghiệm tự biên soạn: Toán (11), Vật lý (9), Tiếng Anh (9). Mỗi bài: đọc kiến thức → quiz giải thích đáp án → ăn điểm.
+- Thi thử 10 câu trải đều chuyên đề, lịch sử kết quả, streak, điểm ✦, đổi quà ảo (huy hiệu/theme/bạn đồng hành).
+- Dữ liệu lưu IndexedDB (`len10-quest`, store `kv`), chạy offline sau lần tải đầu (service worker `sw.js`).
+- Kết nối Telegram tùy chọn qua Cloudflare Worker: backup tiến độ + nhận cấu hình quà/tỉ lệ đổi điểm. Poll cấu hình mỗi 5 phút; chỉ gửi Telegram khi có thay đổi hoặc bấm "Đồng bộ ngay" (tránh spam).
+
+## Deploy GitHub Pages
+
+1. Tạo repo GitHub rồi push nhánh `main`.
+2. Settings → Pages → Build and deployment → Source: **GitHub Actions**. Workflow `.github/workflows/deploy.yml` đã có sẵn, tự deploy mỗi lần push `main`.
+3. Truy cập `https://<user>.github.io/<repo>/`.
+
+App dùng đường dẫn tương đối nên chạy cả ở subpath. Kiểm tra trước khi push: `node scripts/selftest.js`.
+
+## Telegram + Cloudflare Worker
+
+1. Tạo bot với [@BotFather](https://t.me/BotFather), lấy token. Nhắn bot, rồi lấy chat ID qua `https://api.telegram.org/bot<TOKEN>/getUpdates`.
+2. Tạo KV namespace và sửa `wrangler.toml`:
+
+```sh
+cd worker
+npm i -g wrangler
+wrangler kv namespace create CONFIG
+# thay REPLACE_WITH_KV_ID bằng id vừa tạo, rồi bỏ comment 2 dòng [[kv_namespaces]]
+# đổi ALLOWED_ORIGIN thành hostname GitHub Pages của bạn
+```
+
+3. Đặt secrets rồi deploy:
+
+```sh
+wrangler secret put BOT_TOKEN
+wrangler secret put ADMIN_CHAT_ID
+wrangler secret put TELEGRAM_WEBHOOK_SECRET   # tự đặt chuỗi ngẫu nhiên
+wrangler deploy
+```
+
+4. Đăng ký webhook (thay `<WORKER_URL>` và `<SECRET>`):
+
+```sh
+curl -X POST "https://api.telegram.org/bot<TOKEN>/setWebhook" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://<WORKER_URL>/telegram","secret_token":"<SECRET>"}'
+```
+
+5. Trong app: **Cá nhân** → nhập Worker URL + mã thiết bị → bật đồng bộ. App poll `POST /` mỗi 5 phút (`type:'config'`), gửi backup (`type:'sync'`) lúc mở app, sau khi học/x đổi quà và khi bấm "Đồng bộ ngay". Backup chỉ gửi tới `ADMIN_CHAT_ID` trong secret.
+
+**Lệnh bot** (chỉ admin mới được phản hồi):
+`/help`, `/rate`, `/setrate 1.5`, `/rewards`, `/addreward 150 🌿 Theme Bạc hà`, `/delreward <id>`, `/reset`.
+Thay đổi lưu vào KV; app nhận ở lần poll tiếp theo.
+
+Token bot **không bao giờ** nằm trong app/GitHub Pages; chỉ nằm trong secret của Worker. Webhook kiểm tra `X-Telegram-Bot-Api-Secret-Token`.
+
+## Cập nhật nội dung học
+
+Sửa `js/content.js` (kiến thức + câu hỏi) và `sw.js` (tăng `CACHE` version) để người dùng nhận bản mới khi offline cache còn cũ. `scripts/make-icons.py` tạo lại icon PWA bằng stdlib Python.
+
+## Nguồn nội dung & giới hạn
+
+Nội dung biên soạn mới từ Chương trình GDPT 2018 (Thông tư 32/2018/TT-BGDĐT, cập nhật đến 11/2026), đối chiếu 3 bộ sách. **Không phải chép nguyên đề thi**; là hệ thống ôn luyện ngắn gọn, có giải thích. Cấu trúc đề năm 2026 do từng Sở GDĐT quy định — app dùng dạng trắc nghiệm ngắn để luyện phản xạ, không phải đề chính thức.
+
+- [Chương trình GDPT 2018 môn Toán 9 (PDF)](https://navi.edu.vn/thu-vien/wp-content/uploads/2024/08/chuong-trinh-moi-gdpt-2018-mon-toan-lop-9.pdf)
+- [Chương trình GDPT 2018 KHTN 9, phần Vật lý (PDF)](https://storage-edu.vnpt.vn/edu-vtu/4803/2023/Thongtu32/0.-thong-tu-32-2018-tt-bgddt-ban-hanh-chuong-trinh-giao-duc-pt-moi.pdf)
+- [Chương trình GDPT 2018 môn Tiếng Anh](https://thcslamsonq6.hcm.edu.vn/hoat-dong-chuyen-mon/chuong-trinh-giao-duc-pho-thong-chuong-trinh-mon-tieng-anh-ban-hanh-kem-theo-th/ctmb/30978/387368)
+- [Thông tư 17/2025/TT-BGDĐT (sửa đổi GDPT 2018)](https://xaydungchinhsach.chinhphu.vn/thong-tu-so-17-2025-tt-bgddt-sua-doi-bo-sung-mot-so-noi-dung-trong-chuong-trinh-giao-duc-pho-thong-119250916145653739.htm)
+- [Thông tư 30/2024/TT-BGDĐT — quy chế tuyển sinh hiện hành](https://xaydungchinhsach.chinhphu.vn/ly-do-bo-gddt-quy-dinh-tuyen-sinh-thcs-bang-xet-tuyen-tai-thong-tu-30-tt-bgddt-119250110132457957.htm)
+- [Dự thảo bỏ môn thi thứ ba (chưa có hiệu lực)](https://baochinhphu.vn/lay-y-kien-ve-phuong-an-thi-vao-lop-10-gom-2-mon-toan-va-van-102260814105621213.htm)
+- [Cấu trúc đề 3 môn TP.HCM 2026](https://thanhnien.vn/cau-truc-de-3-mon-thi-lop-10-tphcm-nam-2026-xem-tai-day-185251021091720345.htm) · [Toán Hà Nội 2026 (5 câu, 120 phút)](https://vietnamnet.vn/nhung-goi-mo-ve-de-thi-lop-10-ha-noi-nam-2026do-dai-45-80-2520728.html)
+- [Cấu trúc KHTN/Vật lý 2026 — Tây Ninh](https://thi.tuyensinh247.com/cau-truc-de-thi-vao-lop-10-tay-ninh-2026-c24a88463.html) · [Bắc Ninh](https://thptphuongson.edu.vn/so-gddt-bac-ninh-cong-bo-cau-truc-de-thi-vao-lop-10-trung-hoc-pho-thong-nam-hoc-2026-2027)
+- [Tổng hợp đề tiếng Anh vào 10 năm 2026](https://vus.edu.vn/blog-vus/de-thi-tuyen-sinh-lop-10-mon-anh-2026)
+- [Telegram Bot API](https://core.telegram.org/bots/api) · [Cloudflare Workers secrets](https://developers.cloudflare.com/workers/platform/environment-variables/)

@@ -1,0 +1,21 @@
+name = "len10-quest-sync"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# Đổi thành domain GitHub Pages thật của bạn (chỉ hostname, không https://).
+[vars]
+ALLOWED_ORIGIN = "your-name.github.io"
+RATE = "1"
+REWARDS_JSON = "[{\"id\":\"sticker-star\",\"icon\":\"⭐\",\"name\":\"Huy hiệu Ngôi sao\",\"cost\":60},{\"id\":\"sticker-rocket\",\"icon\":\"🚀\",\"name\":\"Huy hiệu Tên lửa\",\"cost\":100},{\"id\":\"theme-sunset\",\"icon\":\"🌅\",\"name\":\"Theme Hoàng hôn\",\"cost\":150}]"
+
+# Tạo KV namespace:
+#   wrangler kv namespace create CONFIG
+# Rồi thay REPLACE_WITH_KV_ID bằng id trong kết quả, bỏ comment 2 dòng dưới.
+# [[kv_namespaces]]
+# binding = "CONFIG"
+# id = "REPLACE_WITH_KV_ID"
+
+# Secrets:
+#   wrangler secret put BOT_TOKEN
+#   wrangler secret put ADMIN_CHAT_ID
+#   wrangler secret put TELEGRAM_WEBHOOK_SECRET
