@@ -281,7 +281,7 @@ function renderRewards() {
   $('#screen-rewards').innerHTML = `
     <div class="hero-quest" style="padding:18px"><div class="eyebrow">KHO ĐIỂM CỦA BẠN</div><h1>${s.xp} ✦</h1><p>Đủ điểm là đổi. Đơn của bạn sẽ được gửi đi để nhận quà.</p></div>
     <div class="section-head"><div><h2>Quà</h2><p>Học càng đều, quà càng sớm về tay</p></div></div>
-    <div class="card" style="margin-bottom:12px"><small class="muted">Mỗi bài xong được khoảng 15–25 điểm (~10k), mỗi môn tính tối đa 2 lượt/ngày. Mốc nhỏ nhất 50đ; tiền mặt 500.000đ và điện thoại Samsung là thử thách lớn cho bạn chăm chỉ. Admin gửi quà sau khi duyệt đơn.</small></div>
+    <div class="card" style="margin-bottom:12px"><small class="muted">Mỗi bài xong được khoảng 15–25 điểm (~10k), mỗi môn tính tối đa 2 lượt/ngày. Mốc nhỏ nhất 50đ. Ba thử thách lớn: 500k (~2 tuần), 1,5 triệu (~1 tháng), Samsung (~2 tháng chăm chỉ). Admin gửi quà sau khi duyệt đơn.</small></div>
     ${s.promo ? `<div class="card promo-banner" style="margin-bottom:12px"><b>🏷️ Đang khuyến mãi: giảm ${s.promo.percent}% toàn bộ quà</b><small class="muted">Hết hạn lúc ${new Date(s.promo.endsAt).toLocaleString('vi-VN')}</small></div>` : ''}
     ${list.length ? `<div class="reward-grid">${list.map((r) => {
       const pending = pendingCount[r.id] || 0;

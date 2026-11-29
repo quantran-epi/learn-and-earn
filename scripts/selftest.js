@@ -76,7 +76,7 @@ assert.ok(REWARDS.some((r) => r.name.includes('áo') || r.name.includes('Mũ')),
 assert.ok(REWARDS.some((r) => r.name.includes('Giày') || r.name.includes('Dép')), 'missing shoes rewards');
 assert.ok(!REWARDS.some((r) => /huy hiệu|theme|vương miện/i.test(r.name)), 'badge/theme rewards must be removed');
 assert.equal(Math.min(...REWARDS.map((r) => r.cost)), 50, 'lowest reward cost must be 50');
-assert.ok(REWARDS.every((r) => r.cost >= 50 && r.cost <= 1200), 'reward cost outside 50-1200 range');
+assert.ok(REWARDS.every((r) => r.cost >= 50 && r.cost <= 9000), 'reward cost outside 50-9000 range');
 const cashTiers = REWARDS.filter((r) => r.name.includes('Tiền mặt'));
 assert.deepEqual(cashTiers.map((r) => r.cost), [...cashTiers.map((r) => r.cost)].sort((a, b) => a - b), 'cash costs must increase with denomination');
 assert.equal(new Set(REWARD_PRESETS.map((p) => p[4])).size, REWARD_PRESETS.length, 'duplicate reward preset callback keys');
