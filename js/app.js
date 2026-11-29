@@ -166,7 +166,7 @@ function startQuiz(questions, mode, stepId = null, title = '') {
     show('profile');
     return;
   }
-  view.quiz = { questions, mode, stepId, title, actionId: actionId(), index: 0, picked: null, answers: {}, correct: 0, total: questions.length, answered: false, done: false, gaining: false, saveError: false };
+  view.quiz = { questions, mode, stepId, title, randomExam: mode === 'exam' && title === 'Thi thử ngẫu nhiên', actionId: actionId(), index: 0, picked: null, answers: {}, correct: 0, total: questions.length, answered: false, done: false, gaining: false, saveError: false };
   show(mode === 'exam' ? 'exam' : 'practice');
 }
 
@@ -241,11 +241,11 @@ function renderResult(target) {
   $(target).innerHTML = `
     <div class="card result-hero"><div class="star">${pct >= 80 ? '🏆' : pct >= 50 ? '💪' : '🌱'}</div><div class="big-score">${pct}%</div><p class="muted">${q.correct}/${q.total} câu đúng · +${q.gained || 0} điểm ✦${q.limited ? ' · hết lượt tính điểm' : ''}</p></div>
     <div style="display:grid;gap:10px;margin-top:12px">
-      ${q.saveError ? '<button class="btn btn-block" id="retry-save" type="button">Lưu lại điểm</button>' : '<button class="btn btn-block" id="redo" type="button">Làm lại bài này</button>'}
+      ${q.saveError ? '<button class="btn btn-block" id="retry-save" type="button">Lưu lại điểm</button>' : q.randomExam ? '' : '<button class="btn btn-block" id="redo" type="button">Làm lại bài này</button>'}
       <button class="btn btn-ghost btn-block" id="back" type="button">${q.mode === 'exam' ? 'Về thi thử' : 'Về luyện tập'}</button>
     </div>`;
   if ($('#retry-save')) $('#retry-save').onclick = () => submitQuiz(q);
-  if ($('#redo')) $('#redo').onclick = () => startQuiz(q.questions, q.mode, q.stepId, q.title);
+  if ($('#redo') && !q.randomExam) $('#redo').onclick = () => startQuiz(q.questions, q.mode, q.stepId, q.title);
   $('#back').onclick = () => { view.quiz = null; show(q.mode === 'exam' ? 'exam' : 'practice'); };
 }
 
@@ -490,9 +490,9 @@ showInstallBanner();
 
 const initialScreen = location.hash.slice(1);
 if (screens.includes(initialScreen)) view.name = initialScreen;
-loadState().then(async () => { await loadContentCache(); show(view.name); hydrate(); });
-setInterval(hydrate, 5 * 60 * 1000);
-window.addEventListener('online', hydrate);
+loadState().then(async () => { await loadContentCache(); show(view.name); hydrate().catch(() => {}); });
+setInterval(() => hydrate().catch(() => {}), 5 * 60 * 1000);
+window.addEventListener('online', () => hydrate().catch(() => {}));
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
