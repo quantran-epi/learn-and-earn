@@ -70,33 +70,32 @@ Token bot **không bao giờ** nằm trong app/GitHub Pages; chỉ nằm trong s
 
 ### Giải thích bằng AI chạy trên máy local (9router)
 
-App gửi câu hỏi vào hàng đợi trên Worker → script local trên máy bạn lấy câu hỏi → gọi 9router `http://localhost:3000/v1` → gửi đáp án về Worker → app hiển thị. Điện thoại người khác không cần truy cập localhost. Không cần bot Telegram riêng.
+Không dùng Cloudflare Worker/KV. App gọi trực tiếp một relay chạy trên máy bạn, relay gọi 9router và trả lời ngay trong app. Mỗi câu hỏi đúng 1 request HTTP.
 
-1. Đặt secret xác thực trên Worker rồi deploy lại:
-
-```sh
-cd worker
-wrangler secret put AI_BRIDGE_SECRET   # chuỗi ngẫu nhiên, dùng lại trong .env
-wrangler deploy
-```
-
-2. Trên máy chạy 9router, tạo file `scripts/.env`:
+1. Trên máy chạy 9router, tạo file `scripts/.env`:
 
 ```env
-AI_BRIDGE_SECRET=<chuỗi ngẫu nhiên ở bước 1>
-AI_WORKER_URL=https://<WORKER_URL>/
 LOCAL_AI_URL=http://localhost:3000/v1
 LOCAL_AI_MODEL=<tên model trong 9router>
 LOCAL_AI_KEY=<api key nếu 9router yêu cầu>
+PORT=8787
 ```
 
-3. Chạy một lệnh; script tự đọc `.env`:
+2. Chạy relay:
 
 ```sh
 node scripts/ai-bridge.mjs
 ```
 
-Giữ tiến trình này chạy khi muốn dùng nút 🤖 AI. Mỗi user tối đa 20 câu hỏi/giờ; kết quả hết hạn sau 1 giờ.
+3. Mở tunnel public cho relay:
+
+```sh
+cloudflared tunnel --url http://localhost:8787
+```
+
+4. Trong app: **Cá nhân → AI relay URL**, dán URL `https://...trycloudflare.com` và bấm **Lưu AI relay**. Sau đó bấm 🤖 AI trên câu hỏi bất kỳ; câu trả lời hiện ngay trong app.
+
+Giữ cả relay và tunnel chạy khi muốn dùng AI. URL tunnel có thể đổi nếu restart; chỉ cần cập nhật lại trong app.
 
 ## Cập nhật nội dung học
 

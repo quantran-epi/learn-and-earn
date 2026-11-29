@@ -5,11 +5,11 @@ import { buildExam } from './exam.js';
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const screens = ['home', 'lesson', 'practice', 'exam', 'rewards', 'profile'];
+let aiSeq = 0;
 const actionId = () => globalThis.crypto?.randomUUID?.() || `a-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 let view = { name: 'home', subject: 'math', stepId: null, quiz: null, lastExamIds: {} };
 let busy = false;
 let stateRevision = 0;
-let aiSeq = 0;
 
 function show(name) {
   view.name = name;
@@ -305,6 +305,13 @@ function renderProfile() {
       <button class="btn btn-ghost btn-block" id="sync-now" type="button" style="margin-top:8px">Lấy lại dữ liệu từ server</button>
       <p class="tiny muted" style="margin-top:8px">Lần đồng bộ cuối: ${s.lastSync ? new Date(s.lastSync).toLocaleString('vi-VN') : 'chưa có'}</p>
     </div>
+    <div class="card" style="margin-top:12px">
+      <h3>🤖 AI giải thích câu hỏi</h3>
+      <p class="muted tiny" style="margin:6px 0 10px">Nhập URL AI relay chạy trên máy bạn (Cloudflare Tunnel). Chỉ cần nhập một lần trên thiết bị này.</p>
+      <label class="tiny muted" for="ai-relay-url">AI relay URL</label>
+      <input class="field" id="ai-relay-url" type="url" placeholder="https://your-tunnel.trycloudflare.com" value="${esc(localStorage.getItem('len10-ai-relay') || '')}">
+      <button class="btn btn-block" id="save-ai-relay" type="button" style="margin-top:10px">Lưu AI relay</button>
+    </div>
     <div class="card" style="margin-top:12px"><small class="muted">Chỉ lưu locally: URL server và mã đăng nhập đã dùng. Bài học có sẵn để đọc offline; làm bài cần mạng để ghi điểm.</small></div>`;
   $('#bot-endpoint').onchange = (e) => { s.endpoint = e.target.value.trim().replace(/\/$/, ''); saveState(); };
   $('#login-btn').onclick = async (e) => {
@@ -326,6 +333,11 @@ function renderProfile() {
     try { await hydrate(); toast('Đã lấy dữ liệu mới nhất ✓'); render(); }
     catch (err) { toast(`Lỗi: ${err.message}`); }
   };
+  $('#save-ai-relay').onclick = () => {
+    const url = $('#ai-relay-url').value.trim().replace(/\/$/, '');
+    try { localStorage.setItem('len10-ai-relay', url); toast('Đã lưu AI relay ✓'); }
+    catch { toast('Không lưu được AI relay'); }
+  };
 }
 
 function sanitizeAiHtml(html) {
@@ -345,40 +357,33 @@ function sanitizeAiHtml(html) {
     } else out += esc(token);
   }
   if (hasTag) return out;
-  const lines = raw.replace(/\r/g, '').split('\n').filter((x) => x.trim());
-  return lines.map((x) => `<p>${esc(x)}</p>`).join('') || '<p class="muted">AI không trả về nội dung.</p>';
+  return String(html || '').replace(/\r/g, '').split('\n').filter((x) => x.trim()).map((x) => `<p>${esc(x)}</p>`).join('') || '<p class="muted">AI không trả về nội dung.</p>';
 }
 
 async function askAI(item) {
   const modal = $('#ai-modal');
   const body = $('#ai-body');
-  const rid = globalThis.crypto?.randomUUID?.() || `ai-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const seq = ++aiSeq;
   const prompt = [
     `Môn ${SUBJECTS[view.subject]?.name || view.subject}, lớp 9 Việt Nam, ôn thi vào lớp 10.`,
     questionText(item, true),
-    'Hãy giải thích cặn kẽ nhưng dễ hiểu cho học sinh lớp 9: nêu kiến thức cần dùng, giải từng bước, nói rõ vì sao đáp án đúng và vì sao mỗi đáp án còn lại sai.',
-    'Dùng tiếng Việt tự nhiên, câu đơn, từ ngữ quen thuộc. Không dùng kiến thức ngoài chương trình lớp 9. Trả lời bằng HTML ngắn gọn, chỉ dùng <p>, <strong>, <ul>, <li>, <code>; không dùng thuộc tính, class, id, script, style, ảnh hoặc link. Tối đa 400 từ.',
+    'Hãy giải thích cặn kẽ nhưng dễ hiểu: nêu kiến thức cần dùng, giải từng bước, nói rõ vì sao đáp án đúng và vì sao mỗi đáp án còn lại sai. Dùng tiếng Việt tự nhiên, câu đơn, từ ngữ lớp 9, không vượt chương trình.',
+    'Trả lời bằng HTML ngắn gọn, chỉ dùng <p>, <strong>, <ul>, <li>, <code>. Không dùng thuộc tính, class, id, script, style, ảnh hoặc link. Tối đa 400 từ.',
   ].join('\n');
   modal.hidden = false;
   body.innerHTML = '<p class="muted">Đang gửi câu hỏi tới AI...</p>';
   $('#ai-close').onclick = () => { aiSeq++; modal.hidden = true; };
   try {
-    await api('aiAsk', { rid, prompt });
-    for (let i = 0; i < 45; i++) {
-      await new Promise((r) => setTimeout(r, 2000));
-      if (seq !== aiSeq) return;
-      const res = await api('aiStatus', { rid });
-      if (res.status === 'done') {
-        const text = res.error || res.answer || 'AI không trả về nội dung.';
-        body.innerHTML = `<div class="ai-answer">${sanitizeAiHtml(text)}</div>`;
-        return;
-      }
-      if (i % 3 === 2) body.innerHTML = `<p class="muted">AI đang trả lời... (${(i + 1) * 2}s)</p>`;
-    }
-    body.innerHTML = '<p class="muted">AI trả lời quá lâu. Bấm 🤖 AI để thử lại.</p>';
+    const res = await fetch(`${getState().aiRelay || localStorage.getItem('len10-ai-relay') || ''}/ask`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt }),
+    }).then((r) => r.json().catch(() => ({ ok: false, error: `HTTP ${r.status}` })));
+    if (seq !== aiSeq) return;
+    if (!res.ok) throw new Error(res.error || 'Relay AI lỗi');
+    body.innerHTML = `<div class="ai-answer">${sanitizeAiHtml(res.answer || '')}</div>`;
   } catch (err) {
-    if (seq === aiSeq) body.innerHTML = `<p>${esc(err.message)}</p><p class="muted">Kiểm tra bot cầu nối và máy chạy 9router.</p>`;
+    if (seq === aiSeq) body.innerHTML = `<p>${esc(err.message)}</p><p class="muted">Kiểm tra AI relay và máy chạy 9router.</p>`;
   }
 }
 
