@@ -47,63 +47,69 @@ const env = {
   TELEGRAM_WEBHOOK_SECRET: 'secret-123',
   CONFIG: {
     data: new Map(),
-    async get(key) { return this.data.has(key) ? JSON.parse(this.data.get(key)) : null; },
+    async get(key) { const v = this.data.get(key); return v === undefined ? null : JSON.parse(v); },
     async put(key, value) { this.data.set(key, value); },
+    async delete(key) { this.data.delete(key); },
   },
 };
-const req = (type, extra = {}) => new Request('https://example.workers.dev/', {
+const appReq = (payload, origin = 'https://user.github.io') => new Request('https://example.workers.dev/', {
   method: 'POST',
-  headers: { Origin: 'https://user.github.io', 'Content-Type': 'application/json' },
-  body: JSON.stringify({ type, client: { xp: 10, ...extra.client }, deviceId: 'phone-1' }),
+  headers: { Origin: origin, 'Content-Type': 'application/json' },
+  body: JSON.stringify(payload),
 });
 
 const worker = globalThis.__worker;
-const config = await worker.fetch(req('config'), env);
-const configData = await config.json();
-assert.equal(configData.rate, 2);
-assert.equal(configData.rewards[0].id, 'custom');
-assert.equal(telegramCalls.length, 0, 'config poll must not send Telegram');
-
-const sync = await worker.fetch(req('sync', { client: { streak: 3, progress: { 'math:m1': { stars: 2 } } } }), env);
-assert.equal((await sync.json()).ok, true);
-assert.equal(telegramCalls.length, 1, 'sync must send one Telegram backup');
-assert.equal(telegramCalls[0].payload.chat_id, '-100', 'must use admin chat, never client chat');
-assert.match(telegramCalls[0].payload.text, /phone-1/);
-
-const bad = await worker.fetch(new Request('https://example.workers.dev/', {
-  method: 'POST',
-  headers: { Origin: 'https://evil.example', 'Content-Type': 'application/json' },
-  body: JSON.stringify({ type: 'config', client: { xp: 0 } }),
-}), env);
-assert.equal(bad.status, 403);
-
 const hookReq = (text, chatId = '-100', secret = 'secret-123') => new Request('https://example.workers.dev/telegram', {
   method: 'POST',
   headers: { 'X-Telegram-Bot-Api-Secret-Token': secret },
   body: JSON.stringify({ message: { chat: { id: chatId }, text } }),
 });
-await worker.fetch(hookReq('/help'), env);
-assert.match(telegramCalls.at(-1).payload.text, /setrate/);
 await worker.fetch(hookReq('/start'), env);
-assert.match(telegramCalls.at(-1).payload.text, /Kết nối app/);
-assert.match(telegramCalls.at(-1).payload.text, /Worker URL/);
-await worker.fetch(hookReq('/setrate 1.7'), env);
-assert.equal((await readConfigFromApp()).rate, 1.7);
-await worker.fetch(hookReq('/addreward 80 🌙 Quà đêm'), env);
-const afterAdd = await readConfigFromApp();
-assert.equal(afterAdd.rewards.at(-1).name, 'Quà đêm');
-const addedId = afterAdd.rewards.at(-1).id;
-await worker.fetch(hookReq(`/delreward ${addedId}`), env);
-assert.equal((await readConfigFromApp()).rewards.some((r) => r.id === addedId), false);
+assert.match(telegramCalls.at(-1).payload.text, /Đăng nhập app/);
+
+// /login phát mã 1 lần, gắn đúng user Telegram.
+await worker.fetch(hookReq('/login', '555123456'), env);
+const code = telegramCalls.at(-1).payload.text.match(/(\d{6})/)[1];
+const login = await (await worker.fetch(appReq({ type: 'login', code }), env)).json();
+assert.equal(login.userId, '555123456');
+assert.equal((await worker.fetch(appReq({ type: 'login', code }), env)).status, 401, 'code must be single use');
+
+const userId = login.userId;
+assert.equal((await worker.fetch(appReq({ type: 'state', userId: 'khong-hop-le' }), env)).status, 401);
+const initial = await (await worker.fetch(appReq({ type: 'state', userId }), env)).json();
+assert.equal(initial.state.xp, 0);
+
+const action = async (a, id = userId) => (await worker.fetch(appReq({ type: 'action', userId: id, action: a }), env)).json();
+let r = await action({ type: 'complete', subject: 'math', stepId: 'm1', stars: 3 });
+assert.equal(r.gained, 50, 'server awards rate * stars, ignores client xp');
+r = await action({ type: 'exam', subject: 'math', score: 80, correct: 4, total: 10 });
+assert.equal(r.gained, 16);
+assert.equal(r.state.xp, 66);
+assert.equal(r.state.progress['math:m1'].stars, 3);
+assert.equal(r.state.history.length, 1);
+assert.equal((await worker.fetch(appReq({ type: 'action', userId, action: { type: 'buy', rewardId: 'custom' } }), env)).ok, true);
+r = await (await worker.fetch(appReq({ type: 'unknown', userId }), env)).json();
+assert.equal(r.ok, false, 'unknown type rejected');
+const afterBuy = await (await worker.fetch(appReq({ type: 'state', userId }), env)).json();
+assert.equal(afterBuy.state.xp, 41);
+assert.deepEqual(afterBuy.state.rewards, ['custom']);
+assert.equal((await action({ type: 'buy', rewardId: 'custom' })).ok, false, 'cannot buy twice');
+assert.equal((await action({ type: 'complete', subject: 'math', stepId: 'm1', stars: 3, xp: 999999 })).state.xp, 91, 'client xp ignored');
+
+const bad = await worker.fetch(appReq({ type: 'state', userId }, 'https://evil.example'), env);
+assert.equal(bad.status, 403);
 const beforeIgnore = telegramCalls.length;
-await worker.fetch(hookReq('/setrate 9', '-999'), env);
-assert.equal(telegramCalls.length, beforeIgnore, 'ignores non-admin chat');
+await worker.fetch(hookReq('/setrate 9', '555123456'), env);
+assert.equal(telegramCalls.length, beforeIgnore, 'non-admin cannot change rate');
 const forbiddenHook = await worker.fetch(hookReq('/setrate 9', '-100', 'wrong'), env);
 assert.equal(forbiddenHook.status, 403);
 
-async function readConfigFromApp() {
-  const res = await worker.fetch(req('config'), env);
-  return res.json();
-}
+await worker.fetch(hookReq('/setrate 1.7'), env);
+assert.equal((await (await worker.fetch(appReq({ type: 'ping', userId }), env)).json()).rate, 1.7);
+await worker.fetch(hookReq('/addreward 80 🌙 Quà đêm'), env);
+const added = (await (await worker.fetch(appReq({ type: 'ping', userId }), env)).json()).rewards.at(-1);
+assert.equal(added.name, 'Quà đêm');
+await worker.fetch(hookReq(`/delreward ${added.id}`), env);
+assert.equal((await (await worker.fetch(appReq({ type: 'ping', userId }), env)).json()).rewards.some((x) => x.id === added.id), false);
 
-console.log(`OK — ${Object.keys(STEPS).length} môn, ${questions} câu, worker config/sync/origin/bot checks passed`);
+console.log(`OK — ${Object.keys(STEPS).length} môn, ${questions} câu, worker login/server-state/admin checks passed`);

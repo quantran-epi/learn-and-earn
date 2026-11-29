@@ -1,10 +1,11 @@
 import { SUBJECTS, STEPS, REWARDS } from './content.js';
-import { getState, loadState, saveState, subscribe, addXp, completeStep, recordResult } from './store.js';
+import { getState, loadState, saveState, subscribe, applyServer } from './store.js';
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const screens = ['home', 'lesson', 'practice', 'exam', 'rewards', 'profile'];
 let view = { name: 'home', subject: 'math', stepId: null, quiz: null };
+let busy = false;
 
 function show(name) {
   view.name = name;
@@ -19,7 +20,7 @@ function toast(msg) {
   el.textContent = msg;
   el.hidden = false;
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => { el.hidden = true; }, 2600);
+  toast.timer = setTimeout(() => { el.hidden = true; }, 3200);
 }
 
 function stepList(subject) {
@@ -47,7 +48,6 @@ function renderHome() {
   const goal = s.daily.goal;
   const next = firstUnfinished(subject);
   const doneCount = stepList(subject).filter((x) => s.progress[x.key]).length;
-
   $('#screen-home').innerHTML = `
     <div class="hero-quest">
       <div class="eyebrow">NHIỆM VỤ HÔM NAY</div>
@@ -71,8 +71,7 @@ function renderHome() {
         </button>`;
       }).join('')}
     </div>
-    <div class="card" style="margin-top:16px"><small class="muted">Lộ trình bám Chương trình GDPT 2018, đối chiếu 3 bộ sách: Kết nối tri thức · Chân trời sáng tạo · Cánh diều. Nội dung cập nhật 2026.</small></div>`;
-
+    <div class="card" style="margin-top:16px"><small class="muted">Lộ trình bám Chương trình GDPT 2018, đối chiếu 3 bộ sách: Kết nối tri thức · Chân trời sáng tạo · Cánh diều. Nội dung cập nhật 2026. Bài học đọc offline; điểm và tiến trình lưu trên server.</small></div>`;
   $('#hero-cta').onclick = () => openStep(subject, next.id);
   document.querySelectorAll('[data-subject]').forEach((b) => { b.onclick = () => { view.subject = b.dataset.subject; render(); }; });
   document.querySelectorAll('[data-step]').forEach((b) => { b.onclick = () => openStep(subject, b.dataset.step); });
@@ -105,7 +104,7 @@ function renderLesson() {
 }
 
 function startQuiz(questions, mode, stepId = null) {
-  view.quiz = { questions, mode, stepId, index: 0, picked: null, correct: 0, answered: false, done: false };
+  view.quiz = { questions, mode, stepId, index: 0, picked: null, correct: 0, answered: false, done: false, gaining: false };
   show(mode === 'exam' ? 'exam' : 'practice');
 }
 
@@ -131,7 +130,7 @@ function renderQuiz() {
         } else if (q.picked === i) cls = 'is-selected';
         return `<button class="choice ${cls}" type="button" data-choice="${i}" ${q.answered ? 'disabled' : ''}><span class="letter">${letters[i]}</span><span>${esc(o)}</span></button>`;
       }).join('')}</div>
-      ${q.answered ? `<div class="feedback ${q.picked === item.answer ? 'good' : 'bad'}"><b>${q.picked === item.answer ? 'Đúng rồi! ✨' : 'Chưa đúng — đọc lại nhé'}</b><span>${esc(item.why)}</span></div><button class="btn btn-block" id="next-q" type="button" style="margin-top:12px">${q.index === q.questions.length - 1 ? 'Xem kết quả →' : 'Câu tiếp →'}</button>` : `<button class="btn btn-block" id="check-answer" type="button" style="margin-top:14px" ${q.picked === null ? 'disabled' : ''}>Kiểm tra</button>`}
+      ${q.answered ? `<div class="feedback ${q.picked === item.answer ? 'good' : 'bad'}"><b>${q.picked === item.answer ? 'Đúng rồi! ✨' : 'Chưa đúng — đọc lại nhé'}</b><span>${esc(item.why)}</span></div><button class="btn btn-block" id="next-q" type="button" style="margin-top:12px" ${q.gaining ? 'disabled' : ''}>${q.gaining ? 'Đang lưu lên server...' : q.index === q.questions.length - 1 ? 'Xem kết quả →' : 'Câu tiếp →'}</button>` : `<button class="btn btn-block" id="check-answer" type="button" style="margin-top:14px" ${q.picked === null ? 'disabled' : ''}>Kiểm tra</button>`}
     </article>`;
   $('#quiz-exit').onclick = () => show(q.mode === 'exam' ? 'exam' : 'home');
   document.querySelectorAll('[data-choice]').forEach((b) => { b.onclick = () => { q.picked = Number(b.dataset.choice); render(); }; });
@@ -144,21 +143,23 @@ function renderQuiz() {
     if (q.index === q.questions.length - 1) {
       q.done = true;
       const pct = Math.round((q.correct / q.questions.length) * 100);
-      if (q.mode === 'exam') {
-        await recordResult({ subject: view.subject, score: pct, correct: q.correct, total: q.questions.length });
-        const gained = q.correct * 2;
-        await addXp(gained);
-        q.gained = gained;
-      } else {
-        const starsEarned = pct >= 90 ? 3 : pct >= 60 ? 2 : 1;
-        q.gained = await completeStep(view.subject, q.stepId, starsEarned);
-      }
-      toast(`+${q.gained} điểm ✦`);
-      syncBot(false, true);
+      const action = q.mode === 'exam'
+        ? { type: 'exam', subject: view.subject, score: pct, correct: q.correct, total: q.questions.length }
+        : { type: 'complete', subject: view.subject, stepId: q.stepId, stars: pct >= 90 ? 3 : pct >= 60 ? 2 : 1 };
+      q.gaining = true;
+      render();
+      try {
+        const res = await api('action', { action });
+        q.gained = res.gained;
+        toast(`+${res.gained} điểm ✦ · đã lưu server`);
+      } catch (err) {
+        q.gained = 0;
+        toast(`Không lưu được điểm: ${err.message}. Kiểm tra đăng nhập và mạng.`);
+      } finally { q.gaining = false; render(); }
     } else {
       q.index++; q.picked = null; q.answered = false;
+      render();
     }
-    render();
   };
 }
 
@@ -179,7 +180,7 @@ function renderPractice() {
   if (view.quiz?.mode === 'practice') return renderQuiz();
   const list = stepList(view.subject);
   $('#screen-practice').innerHTML = `
-    <div class="section-head"><div><h2>Luyện theo chuyên đề</h2><p>Chọn bài để làm lại, điểm vẫn được cộng</p></div></div>
+    <div class="section-head"><div><h2>Luyện theo chuyên đề</h2><p>Chọn bài để làm lại, điểm do server cộng</p></div></div>
     ${list.map((step) => `<button class="step" type="button" data-practice="${step.id}"><span class="step-dot">${step.emoji}</span><span class="step-card"><span class="row"><span class="title">${esc(step.title)}</span><span class="badge-level">${step.questions.length} câu</span></span><span class="desc">${getState().progress[step.key] ? stars(getState().progress[step.key].stars) + ' · làm lại' : 'Bắt đầu luyện'}</span></span></button>`).join('')}`;
   document.querySelectorAll('[data-practice]').forEach((b) => { b.onclick = () => {
     const step = list.find((s) => s.id === b.dataset.practice);
@@ -191,7 +192,6 @@ function buildExam(subject) {
   const pool = STEPS[subject].flatMap((step) => step.questions.map((q) => ({ ...q, topic: step.title })));
   const picked = [];
   const used = new Set();
-  // Cover every topic first, then fill up to 10 questions with unused ones.
   for (const q of pool) {
     if (!used.has(q.topic) && picked.length < 10) { picked.push(q); used.add(q.topic); }
   }
@@ -219,90 +219,91 @@ function renderExam() {
 
 function renderRewards() {
   const s = getState();
-  const botRewards = (s.bot.rewards || []).filter((r) => r && r.id && !REWARDS.some((x) => x.id === r.id));
-  const card = (r) => {
-    const owned = s.rewards.includes(r.id);
-    const cost = Number(r.cost) || 0;
-    return `<div class="reward-card ${owned ? 'is-owned' : ''}"><span class="reward-icon">${esc(r.icon || '🎁')}</span><b>${esc(r.name || 'Quà')}</b><span class="cost">${cost} ✦</span><button class="btn ${owned ? 'btn-ghost' : ''}" type="button" data-reward="${esc(r.id)}" ${owned || cost <= 0 || s.xp < cost ? 'disabled' : ''}>${owned ? '✓ Đã có' : 'Đổi quà'}</button></div>`;
-  };
+  const list = s.rewards.length ? s.rewards : REWARDS;
   $('#screen-rewards').innerHTML = `
-    <div class="hero-quest" style="padding:18px"><div class="eyebrow">KHO ĐIỂM CỦA BẠN</div><h1>${s.xp} ✦</h1><p>Học và thi để ăn điểm. Đổi lấy huy hiệu, theme, bạn đồng hành...</p></div>
-    <div class="section-head"><div><h2>Quà trong app</h2><p>Mở khóa bằng điểm tích lũy</p></div></div>
-    <div class="reward-grid">${REWARDS.map(card).join('')}</div>
-    ${botRewards.length ? `<div class="section-head" style="margin-top:22px"><div><h3>Quà từ bot</h3><p>Cập nhật qua Telegram</p></div></div><div class="reward-grid">${botRewards.map(card).join('')}</div>` : ''}`;
+    <div class="hero-quest" style="padding:18px"><div class="eyebrow">KHO ĐIỂM CỦA BẠN</div><h1>${s.xp} ✦</h1><p>Điểm được lưu trên server. Đổi lấy huy hiệu, theme, bạn đồng hành...</p></div>
+    <div class="section-head"><div><h2>Quà</h2><p>Admin cập nhật qua Telegram bot</p></div></div>
+    <div class="reward-grid">${list.map((r) => {
+      const owned = s.owned.includes(r.id);
+      const cost = Number(r.cost) || 0;
+      return `<div class="reward-card ${owned ? 'is-owned' : ''}"><span class="reward-icon">${esc(r.icon || '🎁')}</span><b>${esc(r.name || 'Quà')}</b><span class="cost">${cost} ✦</span><button class="btn ${owned ? 'btn-ghost' : ''}" type="button" data-reward="${esc(r.id)}" ${owned || cost <= 0 || s.xp < cost ? 'disabled' : ''}>${owned ? '✓ Đã có' : 'Đổi quà'}</button></div>`;
+    }).join('')}</div>`;
   document.querySelectorAll('[data-reward]').forEach((b) => { b.onclick = async () => {
-    const r = [...REWARDS, ...botRewards].find((x) => x.id === b.dataset.reward);
-    if (!r || s.rewards.includes(r.id)) return;
-    const cost = Number(r.cost) || 0;
-    if (s.xp < cost) return toast('Chưa đủ điểm để đổi quà này');
-    await addXp(-cost);
-    getState().rewards.push(r.id);
-    await saveState();
-    render();
-    toast(`Đã mở khóa ${r.name}!`);
-    syncBot(false, true);
+    b.disabled = true;
+    try {
+      const res = await api('action', { action: { type: 'buy', rewardId: b.dataset.reward } });
+      toast(`Đã mở khóa · còn ${res.state.xp} ✦`);
+    } catch (err) { toast(`Đổi quà lỗi: ${err.message}`); render(); }
   }; });
 }
 
 function renderProfile() {
   const s = getState();
   $('#screen-profile').innerHTML = `
-    <div class="section-head"><div><h2>Cá nhân & đồng bộ</h2><p>Dữ liệu lưu trên thiết bị này (IndexedDB)</p></div></div>
+    <div class="section-head"><div><h2>Cá nhân & đồng bộ</h2><p>Điểm, tiến trình và quà lưu trên server · bài học vẫn đọc offline</p></div></div>
     <div class="card">
+      <div class="settings-row"><span>Tài khoản</span><b>${s.userId ? '✓ Telegram ' + esc(s.userId) : 'Chưa đăng nhập'}</b></div>
       <div class="settings-row"><span>🔥 Chuỗi ngày học</span><b>${s.streak} ngày</b></div>
       <div class="settings-row"><span>✦ Điểm hiện có</span><b>${s.xp}</b></div>
       <div class="settings-row"><span>📚 Bài đã xong</span><b>${Object.values(s.progress).length}</b></div>
-      <div class="settings-row"><span>🎁 Quà đã đổi</span><b>${s.rewards.length}</b></div>
+      <div class="settings-row"><span>🎁 Quà đã đổi</span><b>${s.owned.length}</b></div>
     </div>
     <div class="card" style="margin-top:12px">
-      <h3>Kết nối Telegram bot</h3>
-      <p class="muted tiny" style="margin:6px 0 12px">Điền URL Cloudflare Worker (proxy ẩn token). App sẽ gửi backup và lấy cấu hình quà/tỉ lệ đổi điểm định kỳ.</p>
-      <label class="tiny muted" for="bot-endpoint">Worker URL</label><input class="field" id="bot-endpoint" type="url" placeholder="https://your-worker.workers.dev" value="${esc(s.bot.endpoint || '')}">
-      <label class="tiny muted" for="bot-chat" style="display:block;margin-top:10px">Mã thiết bị (tùy chọn, để đối chiếu backup)</label><input class="field" id="bot-chat" type="text" placeholder="VD: dien-thoai-cua-toi" value="${esc(s.bot.chatId || '')}">
-      <div class="settings-row"><span>Bật đồng bộ</span><button class="switch ${s.bot.enabled ? 'on' : ''}" id="bot-toggle" role="switch" aria-checked="${s.bot.enabled}" aria-label="Bật đồng bộ Telegram"></button></div>
-      <button class="btn btn-block" id="bot-sync-now" type="button">Đồng bộ ngay</button>
-      <p class="tiny muted" style="margin-top:8px">Lần đồng bộ cuối: ${s.bot.lastSync ? new Date(s.bot.lastSync).toLocaleString('vi-VN') : 'chưa có'}</p>
+      <h3>Kết nối server</h3>
+      <p class="muted tiny" style="margin:6px 0 12px">Nhắn <b>/login</b> cho bot Telegram để lấy mã, rồi nhập ở đây. Mã dùng 1 lần, hết hạn 10 phút.</p>
+      <label class="tiny muted" for="bot-endpoint">Worker URL</label><input class="field" id="bot-endpoint" type="url" placeholder="https://your-worker.workers.dev" value="${esc(s.endpoint || '')}">
+      <label class="tiny muted" for="login-code" style="display:block;margin-top:10px">Mã từ bot</label><input class="field" id="login-code" type="text" inputmode="numeric" maxlength="6" placeholder="6 chữ số">
+      <button class="btn btn-block" id="login-btn" type="button" style="margin-top:12px">Đăng nhập</button>
+      <button class="btn btn-ghost btn-block" id="sync-now" type="button" style="margin-top:8px">Lấy lại dữ liệu từ server</button>
+      <p class="tiny muted" style="margin-top:8px">Lần đồng bộ cuối: ${s.lastSync ? new Date(s.lastSync).toLocaleString('vi-VN') : 'chưa có'}</p>
     </div>
-    <div class="card" style="margin-top:12px"><small class="muted">Sẵn sàng PWA offline: cài vào màn hình chính để học khi không có mạng. Dữ liệu chỉ rời thiết bị khi bạn bật đồng bộ.</small></div>`;
-  $('#bot-endpoint').onchange = (e) => { s.bot.endpoint = e.target.value.trim().replace(/\/$/, ''); saveState(); };
-  $('#bot-chat').onchange = (e) => { s.bot.chatId = e.target.value.trim(); saveState(); };
-  $('#bot-toggle').onclick = async () => { s.bot.enabled = !s.bot.enabled; await saveState(); render(); toast(s.bot.enabled ? 'Đã bật đồng bộ' : 'Đã tắt đồng bộ'); };
-  $('#bot-sync-now').onclick = () => syncBot(true, true);
+    <div class="card" style="margin-top:12px"><small class="muted">Chỉ lưu locally: URL server và mã đăng nhập đã dùng. Bài học có sẵn để đọc offline; làm bài cần mạng để ghi điểm.</small></div>`;
+  $('#bot-endpoint').onchange = (e) => { s.endpoint = e.target.value.trim().replace(/\/$/, ''); saveState(); };
+  $('#login-btn').onclick = async () => {
+    const code = $('#login-code').value.trim();
+    if (!s.endpoint) return toast('Nhập Worker URL trước');
+    if (!/^\d{6}$/.test(code)) return toast('Mã phải có 6 chữ số');
+    try {
+      const res = await api('login', { code }, s.endpoint);
+      s.userId = res.userId;
+      await saveState();
+      await hydrate();
+      toast('Đăng nhập thành công ✓');
+      render();
+    } catch (err) { toast(`Đăng nhập lỗi: ${err.message}`); }
+  };
+  $('#sync-now').onclick = async () => {
+    try { await hydrate(); toast('Đã lấy dữ liệu mới nhất ✓'); render(); }
+    catch (err) { toast(`Lỗi: ${err.message}`); }
+  };
 }
 
-let syncing = false;
-async function syncBot(manual = false, backup = false) {
-  const s = getState();
-  if (!s.bot.enabled || !s.bot.endpoint || syncing) {
-    if (manual && !s.bot.endpoint) toast('Nhập Worker URL và bật đồng bộ trước');
-    return;
-  }
-  syncing = true;
+async function api(type, payload = {}, endpoint = getState().endpoint) {
+  if (!endpoint) throw new Error('Chưa nhập Worker URL');
+  let res;
   try {
-    const res = await fetch(s.bot.endpoint, {
+    res = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        type: backup ? 'sync' : 'config',
-        deviceId: s.bot.chatId,
-        client: backup
-          ? { xp: s.xp, streak: s.streak, progress: s.progress, rewards: s.rewards, history: s.history.slice(0, 5) }
-          : { xp: s.xp },
-      }),
+      body: JSON.stringify({ type, userId: getState().userId, ...payload }),
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    if (Array.isArray(data.rewards)) s.bot.rewards = data.rewards;
-    if (typeof data.rate === 'number') s.bot.rate = data.rate;
-    s.bot.lastSync = Date.now();
+  } catch { throw new Error('Không kết nối được server'); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+async function hydrate() {
+  if (busy) return;
+  busy = true;
+  try {
+    if (!getState().endpoint || !getState().userId) return;
+    const data = await api('state');
+    applyServer(data);
+    getState().lastSync = Date.now();
     await saveState();
-    if (view.name === 'rewards') render();
-    if (manual) toast(backup ? 'Đã gửi backup và lấy cấu hình ✓' : 'Đã lấy cấu hình ✓');
-  } catch (err) {
-    if (manual) toast(`Lỗi đồng bộ: ${err.message}`);
-  } finally {
-    syncing = false;
-  }
+    if (view.name === 'rewards' || view.name === 'profile' || view.name === 'home') render();
+  } finally { busy = false; }
 }
 
 function render() {
@@ -319,8 +320,9 @@ document.querySelectorAll('.nav-item').forEach((b) => {
 
 subscribe(() => { if (view.name === 'rewards' || view.name === 'profile') renderStats(); });
 
-loadState().then(() => { render(); syncBot(false, true); });
-setInterval(() => syncBot(false, false), 5 * 60 * 1000);
+loadState().then(() => { render(); hydrate(); });
+setInterval(hydrate, 5 * 60 * 1000);
+window.addEventListener('online', hydrate);
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));

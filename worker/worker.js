@@ -1,22 +1,25 @@
-// Cloudflare Worker cho app Lên 10 Quest.
+// Cloudflare Worker — server-side cho Lên 10 Quest.
 // Token bot nằm trong secret BOT_TOKEN — không gửi về GitHub Pages.
 //
-// POST /          → app gọi. type 'config' lấy cấu hình; type 'sync' lấy cấu hình + backup Telegram.
-// POST /telegram  → Telegram webhook. Admin dùng bot để đổi RATE / danh sách quà.
+// POST /telegram  → webhook: admin quản lý quà/tỉ lệ; anyone /login lấy mã.
+// POST /          → app: login, state (đọc), action (ghi điểm/tiến trình/quà), ping.
 //
-// Secrets:  BOT_TOKEN, ADMIN_CHAT_ID, TELEGRAM_WEBHOOK_SECRET
-// Vars:     ALLOWED_ORIGIN, REWARDS_JSON, RATE
-// KV:       CONFIG (bắt buộc để lệnh bot lưu được cấu hình)
+// Secrets: BOT_TOKEN, ADMIN_CHAT_ID, TELEGRAM_WEBHOOK_SECRET
+// Vars:    ALLOWED_ORIGIN, REWARDS_JSON, RATE
+// KV:      CONFIG (cấu hình + mã login + state user + license key)
 
 const CORS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
 };
-
+const REWARD_LIMIT = 200;
 const DEFAULT_REWARDS = [
   { id: 'sticker-star', icon: '⭐', name: 'Huy hiệu Ngôi sao', cost: 60 },
   { id: 'sticker-rocket', icon: '🚀', name: 'Huy hiệu Tên lửa', cost: 100 },
 ];
+const EMPTY_STATE = () => ({ xp: 0, streak: 0, lastActiveDay: '', daily: { date: '', done: 0, goal: 3 }, progress: {}, rewards: [], history: [] });
+const num = (v, max = 1e7) => Number.isFinite(v) && v >= 0 ? Math.min(v, max) : 0;
+const clean = (s, n = 80) => String(s ?? '').slice(0, n);
 
 function isAllowedOrigin(origin, allowed) {
   if (!allowed) return true;
@@ -24,9 +27,7 @@ function isAllowedOrigin(origin, allowed) {
   try {
     const host = new URL(origin).hostname;
     return host === allowed || host.endsWith(`.${allowed}`);
-  } catch {
-    return false;
-  }
+  } catch { return false; }
 }
 
 function json(body, status = 200, origin = '') {
@@ -63,17 +64,29 @@ async function readConfig(env) {
 async function writeConfig(env, config) {
   if (!env.CONFIG) throw new Error('Chưa gắn KV CONFIG cho Worker');
   await env.CONFIG.put('config', JSON.stringify(config));
+  // Bump config version: app biết cần poll ngay thay vì chờ 5 phút.
+  await env.CONFIG.put('config:v', String(Date.now()));
+}
+
+async function readState(env, userId) {
+  if (!env.CONFIG) throw new Error('Chưa gắn KV CONFIG cho Worker');
+  const saved = await env.CONFIG.get(`user:${userId}`, 'json');
+  return saved && typeof saved === 'object' ? { ...EMPTY_STATE(), ...saved } : EMPTY_STATE();
+}
+
+async function writeState(env, userId, state) {
+  await env.CONFIG.put(`user:${userId}`, JSON.stringify(state));
+  await env.CONFIG.put(`user:${userId}:v`, String(Date.now()));
 }
 
 const HELP = [
   '🎮 Lên 10 Quest — bảng điều khiển admin',
   '',
-  '1️⃣ Kết nối app',
-  '• Mở app → Cá nhân.',
-  '• Worker URL: https://len10-quest-sync.dev-testmail098.workers.dev',
-  '• Mã thiết bị: tên bất kỳ,vd: dien-thoai-quan.',
-  '• Bật đồng bộ → bấm Đồng bộ ngay.',
-  '• App tự lấy cấu hình mỗi 5 phút. Backup tiến độ gửi về đúng chat admin này.',
+  '1️⃣ Đăng nhập app',
+  '• Nhắn /login → bot gửi mã. Nhập mã trong app (Cá nhân).',
+  '• Mã dùng 1 lần, hết hạn sau 10 phút.',
+  '• Điểm, tiến trình, quà lưu trên Worker theo user id Telegram.',
+  '• Bài học vẫn học offline; mỗi lần học/x đổi quà app ghi lên server.',
   '',
   '2️⃣ Đổi tỉ lệ điểm',
   '/rate — xem tỉ lệ hiện tại.',
@@ -85,9 +98,10 @@ const HELP = [
   '/addreward 150 🌿 Theme Bạc hà — thêm quà.',
   '/delreward bot-1234567890 — xoá quà theo id.',
   '/reset — về cấu hình mặc định.',
+  '/users — số người đã đồng bộ.',
   '',
-  'Thay đổi lưu vào KV; app nhận ở lần poll tiếp theo (tối đa 5 phút).',
-  'Mọi lệnh chỉ phản hồi trong chat admin này.',
+  'Thay đổi lưu vào KV; app nhận ở lần poll tiếp theo.',
+  'Mọi lệnh quản trị chỉ phản hồi trong chat admin này.',
 ].join('\n');
 
 async function handleTelegram(request, env) {
@@ -98,10 +112,21 @@ async function handleTelegram(request, env) {
   try { update = await request.json(); } catch { return new Response('bad json', { status: 400 }); }
 
   const chatId = String(update.message?.chat?.id || '');
-  if (!chatId || chatId !== String(env.ADMIN_CHAT_ID)) return new Response('ok');
-
+  if (!chatId) return new Response('ok');
   const text = String(update.message.text || '').trim();
   const [cmd, ...args] = text.split(/\s+/);
+
+  if (cmd === '/login') {
+    if (!env.CONFIG) return send(chatId, 'Server chưa gắn KV. Báo admin cấu hình lại.', env).then(() => new Response('ok'));
+    const user = String(chatId);
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    await env.CONFIG.put(`login:${code}`, JSON.stringify({ user, at: Date.now() }), { expirationTtl: 600 });
+    await send(chatId, `🔑 Mã đăng nhập app: ${code}\nHết hạn sau 10 phút. Không chia sẻ mã này.`, env);
+    return new Response('ok');
+  }
+
+  if (chatId !== String(env.ADMIN_CHAT_ID)) return new Response('ok');
+
   try {
     if (cmd === '/start' || cmd === '/help') {
       await send(chatId, HELP, env);
@@ -148,11 +173,127 @@ async function handleTelegram(request, env) {
     } else if (cmd === '/reset') {
       await writeConfig(env, { rewards: DEFAULT_REWARDS, rate: 1 });
       await send(chatId, 'Đã về cấu hình mặc định.', env);
+    } else if (cmd === '/users') {
+      // KV free tier không liệt kê key; đếm quaKV list nếu có, nếu không báo rõ.
+      let count = 'không rõ';
+      try {
+        let cursor = undefined, n = 0;
+        do {
+          const page = await env.CONFIG.list({ prefix: 'user:', cursor });
+          n += page.keys.filter((k) => !k.name.endsWith(':v')).length;
+          cursor = page.list_complete ? undefined : page.cursor;
+        } while (cursor);
+        count = String(n);
+      } catch { /* quyền list có thể không có */ }
+      await send(chatId, `Người dùng đã đồng bộ: ${count}`, env);
     }
   } catch (err) {
     await send(chatId, `Lỗi: ${err.message}`, env);
   }
   return new Response('ok');
+}
+
+function touchDay(state) {
+  const d = new Date().toISOString().slice(0, 10);
+  if (state.lastActiveDay === d) return;
+  const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  state.streak = state.lastActiveDay === yesterday ? state.streak + 1 : 1;
+  state.lastActiveDay = d;
+  if (state.daily.date !== d) state.daily = { date: d, done: 0, goal: 3 };
+}
+
+function applyAction(state, action, config) {
+  const rate = typeof config.rate === 'number' ? config.rate : 1;
+  const a = action || {};
+  touchDay(state);
+  if (a.type === 'complete') {
+    const key = `${clean(a.subject, 20)}:${clean(a.stepId, 60)}`;
+    const stars = Math.min(3, Math.max(1, Math.round(num(a.stars, 3))));
+    const prev = state.progress[key] || { stars: 0, best: 0 };
+    state.progress[key] = { stars: Math.max(prev.stars, stars), best: Math.max(prev.best, stars) };
+    state.daily.date = state.lastActiveDay;
+    state.daily.done = num(state.daily.done) + 1;
+    const gained = Math.round((10 + stars * 5) * rate);
+    state.xp = num(state.xp) + gained;
+    return gained;
+  }
+  if (a.type === 'exam') {
+    const entry = {
+      subject: clean(a.subject, 20),
+      score: Math.min(100, Math.round(num(a.score, 100))),
+      correct: num(a.correct, 100), total: num(a.total, 100), at: Date.now(),
+    };
+    state.history.unshift(entry);
+    state.history = state.history.slice(0, 30);
+    state.daily.date = state.lastActiveDay;
+    state.daily.done = num(state.daily.done) + 1;
+    const gained = Math.round(num(a.correct, 100) * 2 * rate);
+    state.xp = num(state.xp) + gained;
+    return gained;
+  }
+  if (a.type === 'buy') {
+    const id = clean(a.rewardId, 80);
+    const item = (config.rewards || []).find((r) => r.id === id);
+    if (!item) throw new Error('Quà không tồn tại');
+    if (state.rewards.includes(id)) throw new Error('Đã có quà này');
+    const cost = num(item.cost);
+    if (state.xp < cost) throw new Error('Chưa đủ điểm');
+    state.xp -= cost;
+    state.rewards = [...state.rewards, id].slice(-REWARD_LIMIT);
+    return 0;
+  }
+  throw new Error('Hành động không hợp lệ');
+}
+
+async function handleApp(request, env, origin) {
+  let body;
+  try { body = await request.json(); } catch { return json({ ok: false, error: 'invalid json' }, 400, origin); }
+
+  if (body?.type === 'login') {
+    if (!env.CONFIG) return json({ ok: false, error: 'Chưa gắn KV CONFIG' }, 500, origin);
+    const ip = clean(request.headers.get('CF-Connecting-IP') || request.headers.get('x-forwarded-for') || 'unknown', 60);
+    const triesKey = `login:try:${ip}`;
+    const tries = Number(await env.CONFIG.get(triesKey) || 0);
+    if (tries >= 10) return json({ ok: false, error: 'Thử mã quá nhiều. Đợi 10 phút rồi lấy mã mới.' }, 429, origin);
+    await env.CONFIG.put(triesKey, String(tries + 1), { expirationTtl: 600 });
+    const code = clean(body.code, 10);
+    if (!/^\d{6}$/.test(code)) return json({ ok: false, error: 'Mã không hợp lệ' }, 400, origin);
+    const entry = await env.CONFIG.get(`login:${code}`, 'json');
+    if (!entry || Date.now() - entry.at > 600000) return json({ ok: false, error: 'Mã sai hoặc hết hạn' }, 401, origin);
+    await env.CONFIG.delete(`login:${code}`);
+    const config = await readConfig(env);
+    return json({ ok: true, userId: entry.user, rewards: config.rewards, rate: config.rate }, 200, origin);
+  }
+
+  const userId = clean(body?.userId, 60);
+  if (!/^\d{5,20}$/.test(userId)) return json({ ok: false, error: 'Chưa đăng nhập' }, 401, origin);
+  const config = await readConfig(env);
+
+  if (body.type === 'state') {
+    const state = await readState(env, userId);
+    return json({ ok: true, state, rewards: config.rewards, rate: config.rate, configV: await env.CONFIG?.get('config:v') || '' }, 200, origin);
+  }
+
+  if (body.type === 'action') {
+    const state = await readState(env, userId);
+    // Server là nguồn thật: mọi số liệu điểm/tiến trình do Worker tính lại.
+    let gained;
+    try { gained = applyAction(state, body.action, config); }
+    catch (err) { return json({ ok: false, error: err.message }, 400, origin); }
+    await writeState(env, userId, state);
+    if (env.BOT_TOKEN && env.ADMIN_CHAT_ID && (body.action?.type === 'buy' || body.notify)) {
+      await send(env.ADMIN_CHAT_ID,
+        `📚 ${userId} · ${body.action?.type}: ${clean(body.action?.rewardId || body.action?.stepId || body.action?.subject, 60)} · +${gained}✦ · tổng ${state.xp}✦`,
+        env).catch(() => {});
+    }
+    return json({ ok: true, gained, state, rewards: config.rewards, rate: config.rate }, 200, origin);
+  }
+
+  if (body.type === 'ping') {
+    return json({ ok: true, rewards: config.rewards, rate: config.rate, configV: await env.CONFIG?.get('config:v') || '' }, 200, origin);
+  }
+
+  return json({ ok: false, error: 'invalid payload' }, 400, origin);
 }
 
 export default {
@@ -166,23 +307,7 @@ export default {
       return new Response(null, { headers: { ...CORS, 'Access-Control-Allow-Origin': allowed ? origin || '*' : 'null' } });
     }
     if (!allowed) return json({ ok: false, error: 'origin not allowed' }, 403, 'null');
-
-    let body;
-    try { body = await request.json(); } catch { return json({ ok: false, error: 'invalid json' }, 400, origin); }
-    if (!['sync', 'config'].includes(body?.type) || !body.client || typeof body.client.xp !== 'number') {
-      return json({ ok: false, error: 'invalid payload' }, 400, origin);
-    }
-
-    const config = await readConfig(env);
-
-    // Chỉ gửi backup tới ADMIN_CHAT_ID. Không tin chatId từ client.
-    if (body.type === 'sync' && env.BOT_TOKEN && env.ADMIN_CHAT_ID) {
-      const c = body.client;
-      const device = typeof body.deviceId === 'string' ? body.deviceId.slice(0, 60) : 'không tên';
-      const text = `📚 Lên 10 Quest backup\nThiết bị: ${device}\nXP: ${c.xp} ✦ | Streak: ${c.streak || 0} ngày\nBài xong: ${Object.keys(c.progress || {}).length} | Quà: ${(c.rewards || []).length}\n5 lần thi gần nhất: ${JSON.stringify(c.history || []).slice(0, 400)}\n${new Date().toISOString()}`;
-      await send(env.ADMIN_CHAT_ID, text, env).catch(() => {});
-    }
-
-    return json({ ok: true, rewards: config.rewards, rate: config.rate }, 200, origin);
+    if (request.method !== 'POST') return json({ ok: false, error: 'method not allowed' }, 405, origin);
+    return handleApp(request, env, origin);
   },
 };

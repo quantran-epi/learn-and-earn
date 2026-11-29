@@ -15,8 +15,8 @@ Cần serve qua HTTP (ES modules + service worker), không mở trực tiếp `f
 
 - 29 bài học xếp từ dễ → khó, 134 câu trắc nghiệm tự biên soạn: Toán (11), Vật lý (9), Tiếng Anh (9). Mỗi bài: đọc kiến thức → quiz giải thích đáp án → ăn điểm.
 - Thi thử 10 câu trải đều chuyên đề, lịch sử kết quả, streak, điểm ✦, đổi quà ảo (huy hiệu/theme/bạn đồng hành).
-- Dữ liệu lưu IndexedDB (`len10-quest`, store `kv`), chạy offline sau lần tải đầu (service worker `sw.js`).
-- Kết nối Telegram tùy chọn qua Cloudflare Worker: backup tiến độ + nhận cấu hình quà/tỉ lệ đổi điểm. Poll cấu hình mỗi 5 phút; chỉ gửi Telegram khi có thay đổi hoặc bấm "Đồng bộ ngay" (tránh spam).
+- Bài học nằm trong app, đọc offline sau lần tải đầu (service worker `sw.js`). Điểm, streak, tiến trình và quà đã đổi nằm trên Worker/KV — server là nguồn thật.
+- Đăng nhập bằng mã từ bot Telegram (`/login`); mỗi user có `userId` riêng. App chỉ lưu locally Worker URL + userId. Làm bài cần mạng để ghi điểm lên server.
 
 ## Deploy GitHub Pages
 
@@ -28,7 +28,7 @@ App dùng đường dẫn tương đối nên chạy cả ở subpath. Kiểm tr
 
 ## Telegram + Cloudflare Worker
 
-1. Tạo bot với [@BotFather](https://t.me/BotFather), lấy token. Nhắn bot, rồi lấy chat ID qua `https://api.telegram.org/bot<TOKEN>/getUpdates`.
+1. Tạo bot với [@BotFather](https://t.me/BotFather), lấy token. Lấy admin chat ID qua `https://api.telegram.org/bot<TOKEN>/getUpdates`.
 2. Tạo KV namespace và sửa `wrangler.toml`:
 
 ```sh
@@ -56,13 +56,15 @@ curl -X POST "https://api.telegram.org/bot<TOKEN>/setWebhook" \
   -d '{"url":"https://<WORKER_URL>/telegram","secret_token":"<SECRET>"}'
 ```
 
-5. Trong app: **Cá nhân** → nhập Worker URL + mã thiết bị → bật đồng bộ. App poll `POST /` mỗi 5 phút (`type:'config'`), gửi backup (`type:'sync'`) lúc mở app, sau khi học/x đổi quà và khi bấm "Đồng bộ ngay". Backup chỉ gửi tới `ADMIN_CHAT_ID` trong secret.
+5. User nhắn `/login` cho bot, nhận mã 6 chữ số. Trong app: **Cá nhân** → nhập Worker URL + mã → **Đăng nhập**. App gọi `POST /` với `type:'login'` để lấy `userId`; mã dùng 1 lần, hết hạn 10 phút, tối đa 10 lần thử/IP/10 phút.
+6. Mỗi lần xong bài/thi hoặc đổi quà, app gọi `type:'action'`. Worker tự tính điểm theo `RATE`, lưu `user:<id>` trong KV và trả state mới — client không gửi điểm/tiến trình để ghi đè. App mở lại gọi `type:'state'`; poll mỗi 5 phút để lấy quà/tỉ lệ mới.
 
-**Lệnh bot** (chỉ admin mới được phản hồi):
-`/help`, `/rate`, `/setrate 1.5`, `/rewards`, `/addreward 150 🌿 Theme Bạc hà`, `/delreward <id>`, `/reset`.
-Thay đổi lưu vào KV; app nhận ở lần poll tiếp theo.
+**Lệnh bot**:
+- Ai cũng dùng được: `/login`.
+- Chỉ admin: `/help`, `/rate`, `/setrate 1.5`, `/rewards`, `/addreward 150 🌿 Theme Bạc hà`, `/delreward <id>`, `/reset`, `/users`.
+- Admin đổi quà/tỉ lệ lưu vào KV; app nhận ở lần poll tiếp theo. Mỗi lần đổi quà có biên lai gửi tới `ADMIN_CHAT_ID`.
 
-Token bot **không bao giờ** nằm trong app/GitHub Pages; chỉ nằm trong secret của Worker. Webhook kiểm tra `X-Telegram-Bot-Api-Secret-Token`.
+Token bot **không bao giờ** nằm trong app/GitHub Pages; chỉ nằm trong secret của Worker. Webhook kiểm tra `X-Telegram-Bot-Api-Secret-Token`. Backup biên lai chỉ gửi tới `ADMIN_CHAT_ID` lấy từ secret, không tin client.
 
 ## Cập nhật nội dung học
 
