@@ -374,7 +374,7 @@ async function askAI(item) {
   body.innerHTML = '<p class="muted">Đang gửi câu hỏi tới AI...</p>';
   $('#ai-close').onclick = () => { aiSeq++; modal.hidden = true; };
   try {
-    const res = await fetch(`${getState().aiRelay || localStorage.getItem('len10-ai-relay') || ''}/ask`, {
+    const res = await fetch(`${localStorage.getItem('len10-ai-relay') || ''}/ask`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ prompt }),
