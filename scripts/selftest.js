@@ -69,14 +69,14 @@ assert.ok(examQuestions >= 135, `too few fixed exam questions: ${examQuestions}`
 assert.equal(new Set(REWARDS.map((r) => r.id)).size, REWARDS.length, 'duplicate reward ids');
 assert.ok(REWARDS.every((r) => r.cost > 0), 'reward cost must be positive');
 // Hệ thống quà: tiền mặt nhiều mệnh giá, truyện, sticker, quần áo, giày dép.
-assert.ok(REWARDS.filter((r) => r.name.includes('Tiền mặt')).length >= 5, 'too few cash tiers');
+assert.ok(REWARDS.filter((r) => r.name.includes('Tiền mặt')).length >= 6, 'too few cash tiers');
 assert.ok(REWARDS.some((r) => r.name.includes('truyện')), 'missing comic rewards');
 assert.ok(REWARDS.some((r) => r.name.includes('Sticker')), 'missing sticker rewards');
 assert.ok(REWARDS.some((r) => r.name.includes('áo') || r.name.includes('Mũ')), 'missing clothing rewards');
 assert.ok(REWARDS.some((r) => r.name.includes('Giày') || r.name.includes('Dép')), 'missing shoes rewards');
 assert.ok(!REWARDS.some((r) => /huy hiệu|theme|vương miện/i.test(r.name)), 'badge/theme rewards must be removed');
 assert.equal(Math.min(...REWARDS.map((r) => r.cost)), 50, 'lowest reward cost must be 50');
-assert.ok(REWARDS.every((r) => r.cost >= 50 && r.cost <= 600), 'reward cost outside 50-600 range');
+assert.ok(REWARDS.every((r) => r.cost >= 50 && r.cost <= 1200), 'reward cost outside 50-1200 range');
 const cashTiers = REWARDS.filter((r) => r.name.includes('Tiền mặt'));
 assert.deepEqual(cashTiers.map((r) => r.cost), [...cashTiers.map((r) => r.cost)].sort((a, b) => a - b), 'cash costs must increase with denomination');
 assert.equal(new Set(REWARD_PRESETS.map((p) => p[4])).size, REWARD_PRESETS.length, 'duplicate reward preset callback keys');
@@ -297,21 +297,38 @@ await set('auth:v1', { userId: '555123456' });
 assert.deepEqual(await get('auth:v1'), { userId: '555123456' }, 'IndexedDB get must resolve the stored value');
 assert.equal(await get('missing'), undefined);
 
-// Server local: state/action/idempotency chạy bằng file JSON, không dùng Worker.
+// Server local: tự chấm từ nội dung thật, giới hạn 2 lượt/môn/ngày, không tin điểm client.
 const { activePromo, applyAction: localApply, effectiveRewards, newData: localNewData, readState: localRead } = await import(new URL('../scripts/local-state.mjs', import.meta.url));
+const allCorrect = (list) => Object.fromEntries(list.map((q) => [q.id, q.answer]));
+const mathLesson = STEPS.math.find((s) => s.id === 'm1');
+const mathLesson2 = STEPS.math.find((s) => s.id === 'm2');
+const mathLesson3 = STEPS.math.find((s) => s.id === 'm3');
 const localData = localNewData();
 const localUserId = '555123456';
-const localFirst = localApply(localData, localUserId, { type: 'complete', subject: 'math', stepId: 'm1', stars: 3 }, 'local-1');
-assert.equal(localFirst.gained, 25);
-const localDup = localApply(localData, localUserId, { type: 'complete', subject: 'math', stepId: 'm1', stars: 3 }, 'local-1');
+const localFirst = localApply(localData, localUserId, { type: 'complete', subject: 'math', stepId: 'm1', answers: allCorrect(mathLesson.questions) }, 'local-1');
+assert.equal(localFirst.gained, 25, 'server grades lesson from content');
+const localDup = localApply(localData, localUserId, { type: 'complete', subject: 'math', stepId: 'm1', answers: allCorrect(mathLesson.questions) }, 'local-1');
 assert.equal(localDup.duplicate, true);
 assert.equal(localDup.gained, 0);
-const localExam = localApply(localData, localUserId, { type: 'exam', subject: 'math', score: 80, correct: 4, total: 10 }, 'local-2');
-assert.equal(localExam.gained, 8);
-assert.equal(localExam.state.xp, 33);
-localData.config.rewards = [{ id: 'test', icon: '🎁', name: 'Quà test', cost: 30 }];
-const localBuy = localApply(localData, localUserId, { type: 'buy', rewardId: 'test' }, 'local-3');
-assert.equal(localBuy.state.xp, 3);
+const localSecond = localApply(localData, localUserId, { type: 'complete', subject: 'math', stepId: 'm2', answers: allCorrect(mathLesson2.questions) }, 'local-2');
+assert.equal(localSecond.gained, 25, 'second scored practice slot');
+const localThird = localApply(localData, localUserId, { type: 'complete', subject: 'math', stepId: 'm3', answers: allCorrect(mathLesson3.questions) }, 'local-3');
+assert.equal(localThird.gained, 0, 'third practice slot earns nothing');
+assert.equal(localThird.limited, true);
+assert.ok(localThird.state.progress['math:m3'], 'progress still saved when point limit reached');
+const physicsLesson = STEPS.physics[0];
+const otherSubject = localApply(localData, localUserId, { type: 'complete', subject: 'physics', stepId: physicsLesson.id, answers: allCorrect(physicsLesson.questions) }, 'local-4');
+assert.equal(otherSubject.gained, 25, 'limit is per subject');
+const randomExam = buildExam(STEPS.english);
+const randomPoints = localApply(localData, localUserId, { type: 'exam', subject: 'english', answers: allCorrect(randomExam) }, 'local-5');
+assert.equal(randomPoints.gained, randomExam.length * 2, 'random exam pays 2 points per correct answer');
+const fixedExam = EXTRA_EXAMS.find((e) => e.subject === 'math');
+const fixedPoints = localApply(localData, '555777999', { type: 'exam', subject: 'math', answers: allCorrect(fixedExam.questions.slice(0, 4)) }, 'local-6');
+assert.equal(fixedPoints.gained, 4, 'fixed exam pays 1 point per correct answer');
+assert.throws(() => localApply(localData, '555777999', { type: 'exam', subject: 'math', answers: { [fixedExam.questions[0].id]: 99 } }, 'local-7'), /Đáp án không hợp lệ/, 'client cannot forge score');
+localData.config.rewards = [{ id: 'test', icon: '🎁', name: 'Quà test', cost: 4 }];
+const localBuy = localApply(localData, '555777999', { type: 'buy', rewardId: 'test' }, 'local-8');
+assert.equal(localBuy.state.xp, 0);
 assert.equal(localBuy.state.redemptions[0].fulfilled, false);
 assert.equal(localRead(localData, '999999999').xp, 0);
 

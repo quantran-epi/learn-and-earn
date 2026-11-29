@@ -87,14 +87,16 @@ const REWARD_PRESETS = {
   p6: [50, '✨', 'Sticker dễ thương'],
   p7: [180, '👕', 'Áo thun tuỳ chọn'],
   p8: [260, '👟', 'Giày tuỳ chọn'],
-  p9: [600, '📱', 'Điện thoại Samsung'],
+  p9: [1200, '📱', 'Điện thoại Samsung'],
+  p10: [900, '👑', 'Tiền mặt 500.000đ'],
 };
 const ADD_MENU = () => kb([
   [btn('💰 50', 'add:p1'), btn('💰 70', 'add:p2')],
   [btn('💵 100', 'add:p3'), btn('💎 160', 'add:p4')],
   [btn('📚 130', 'add:p5'), btn('✨ 50', 'add:p6')],
   [btn('👕 180', 'add:p7'), btn('👟 260', 'add:p8')],
-  [btn('📱 600', 'add:p9'), btn('🔄 Xem lại', 'menu:rewards')],
+  [btn('📱 1200', 'add:p9'), btn('👑 900', 'add:p10')],
+  [btn('🔄 Xem lại', 'menu:rewards')],
 ]);
 const orderButtons = (orders, back = 'menu:pending') => {
   const rows = [];

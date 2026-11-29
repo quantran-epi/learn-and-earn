@@ -8,6 +8,7 @@ export const DEFAULT_REWARDS = [
   { id: 'cash-20k', icon: '💵', name: 'Tiền mặt 50.000đ', cost: 100 },
   { id: 'cash-50k', icon: '💎', name: 'Tiền mặt 100.000đ', cost: 160 },
   { id: 'cash-100k', icon: '💎', name: 'Tiền mặt 200.000đ', cost: 300 },
+  { id: 'cash-500k', icon: '👑', name: 'Tiền mặt 500.000đ', cost: 900 },
   // Truyện tranh tuỳ chọn.
   { id: 'comic-vietnamese', icon: '📕', name: 'Truyện Việt tuỳ chọn', cost: 80 },
   { id: 'comic-choose', icon: '📚', name: 'Bộ truyện tranh tuỳ chọn', cost: 130 },
@@ -23,7 +24,7 @@ export const DEFAULT_REWARDS = [
   { id: 'socks', icon: '🧦', name: 'Vớ tuỳ chọn', cost: 60 },
   { id: 'sandals', icon: '🩴', name: 'Dép tuỳ chọn', cost: 120 },
   { id: 'shoes-basic', icon: '👟', name: 'Giày tuỳ chọn', cost: 260 },
-  { id: 'shoes-premium', icon: '📱', name: 'Điện thoại Samsung', cost: 600 },
+  { id: 'shoes-premium', icon: '📱', name: 'Điện thoại Samsung', cost: 1200 },
 ];
 
 // Nút thêm quà nhanh trong Telegram: [text, cost, icon, name, callback key].
@@ -36,5 +37,6 @@ export const REWARD_PRESETS = [
   ['✨ 50', 50, '✨', 'Sticker dễ thương', 'p6'],
   ['👕 180', 180, '👕', 'Áo thun tuỳ chọn', 'p7'],
   ['👟 260', 260, '👟', 'Giày tuỳ chọn', 'p8'],
-  ['📱 600', 600, '📱', 'Điện thoại Samsung', 'p9'],
+  ['📱 1200', 1200, '📱', 'Điện thoại Samsung', 'p9'],
+  ['👑 900', 900, '👑', 'Tiền mặt 500.000đ', 'p10'],
 ];

@@ -114,7 +114,7 @@ function renderHome() {
         </button>`;
       }).join('')}
     </div>
-    <div class="card" style="margin-top:16px"><small class="muted">Lộ trình bám chương trình lớp 9, cập nhật năm 2026. Bài học đọc được ngay cả khi không có mạng.</small></div>`;
+    <div class="card" style="margin-top:16px"><small class="muted">Lộ trình bám chương trình lớp 9, cập nhật năm 2026. Bài học đọc được ngay cả khi không có mạng. Mỗi môn được tính điểm tối đa 2 lượt/ngày.</small></div>`;
   $('#hero-cta').onclick = () => openStep(subject, next.id);
   document.querySelectorAll('[data-grade]').forEach((b) => { b.onclick = () => { view.grade = b.dataset.grade; view.quiz = null; render(); }; });
   document.querySelectorAll('[data-subject]').forEach((b) => { b.onclick = () => { view.subject = b.dataset.subject; render(); }; });
@@ -153,7 +153,7 @@ function startQuiz(questions, mode, stepId = null, title = '') {
     show('profile');
     return;
   }
-  view.quiz = { questions, mode, stepId, title, actionId: actionId(), index: 0, picked: null, correct: 0, answered: false, done: false, gaining: false, saveError: false };
+  view.quiz = { questions, mode, stepId, title, actionId: actionId(), index: 0, picked: null, answers: {}, correct: 0, total: questions.length, answered: false, done: false, gaining: false, saveError: false };
   show(mode === 'exam' ? 'exam' : 'practice');
 }
 
@@ -187,6 +187,7 @@ function renderQuiz() {
   document.querySelectorAll('[data-choice]').forEach((b) => { b.onclick = () => { q.picked = Number(b.dataset.choice); render(); }; });
   if ($('#check-answer')) $('#check-answer').onclick = () => {
     q.answered = true;
+    q.answers[item.id] = q.picked;
     if (q.picked === item.answer) q.correct++;
     render();
   };
@@ -198,21 +199,23 @@ function renderQuiz() {
 
 async function submitQuiz(q) {
   if (q.gaining) return;
-  const pct = Math.round((q.correct / q.questions.length) * 100);
   const action = q.mode === 'exam'
-    ? { type: 'exam', subject: view.subject, score: pct, correct: q.correct, total: q.questions.length }
-    : { type: 'complete', subject: view.subject, stepId: q.stepId, stars: pct >= 90 ? 3 : pct >= 60 ? 2 : 1 };
+    ? { type: 'exam', subject: view.subject, answers: q.answers }
+    : { type: 'complete', subject: view.subject, stepId: q.stepId, answers: q.answers };
   q.gaining = true;
   q.saveError = false;
   render();
   try {
     const res = await api('action', { action, actionId: q.actionId });
     q.gained = res.gained;
+    q.correct = res.correct ?? q.correct;
+    q.total = res.total ?? q.questions.length;
+    q.limited = !!res.limited;
     applyServer(res);
     stateRevision++;
     await saveState();
     renderStats();
-    toast(res.duplicate ? 'Điểm đã được lưu trước đó ✓' : `+${res.gained} điểm ✦`);
+    toast(res.duplicate ? 'Điểm đã được lưu trước đó ✓' : res.limited ? `Môn này đã đủ 2 lượt tính điểm hôm nay. Vẫn lưu tiến trình nhé` : `+${res.gained} điểm ✦`);
   } catch (err) {
     q.saveError = true;
     toast(`Chưa lưu được: ${err.message}. Bấm “Lưu lại điểm” khi có mạng.`);
@@ -221,9 +224,9 @@ async function submitQuiz(q) {
 
 function renderResult(target) {
   const q = view.quiz;
-  const pct = Math.round((q.correct / q.questions.length) * 100);
+  const pct = Math.round((q.correct / q.total) * 100);
   $(target).innerHTML = `
-    <div class="card result-hero"><div class="star">${pct >= 80 ? '🏆' : pct >= 50 ? '💪' : '🌱'}</div><div class="big-score">${pct}%</div><p class="muted">${q.correct}/${q.questions.length} câu đúng · +${q.gained || 0} điểm ✦</p></div>
+    <div class="card result-hero"><div class="star">${pct >= 80 ? '🏆' : pct >= 50 ? '💪' : '🌱'}</div><div class="big-score">${pct}%</div><p class="muted">${q.correct}/${q.total} câu đúng · +${q.gained || 0} điểm ✦${q.limited ? ' · hết lượt tính điểm' : ''}</p></div>
     <div style="display:grid;gap:10px;margin-top:12px">
       ${q.saveError ? '<button class="btn btn-block" id="retry-save" type="button">Lưu lại điểm</button>' : '<button class="btn btn-block" id="redo" type="button">Làm lại bài này</button>'}
       <button class="btn btn-ghost btn-block" id="back" type="button">${q.mode === 'exam' ? 'Về thi thử' : 'Về luyện tập'}</button>
@@ -278,7 +281,7 @@ function renderRewards() {
   $('#screen-rewards').innerHTML = `
     <div class="hero-quest" style="padding:18px"><div class="eyebrow">KHO ĐIỂM CỦA BẠN</div><h1>${s.xp} ✦</h1><p>Đủ điểm là đổi. Đơn của bạn sẽ được gửi đi để nhận quà.</p></div>
     <div class="section-head"><div><h2>Quà</h2><p>Học càng đều, quà càng sớm về tay</p></div></div>
-    <div class="card" style="margin-bottom:12px"><small class="muted">Mỗi bài xong được khoảng 15–25 điểm (~10k). Mốc nhỏ nhất là 50đ: làm 2–3 bài là đổi được sticker hoặc tiền mặt 20.000đ. Điện thoại Samsung ở 600đ, tầm 24–30 bài hoàn thành tốt. Admin gửi quà sau khi duyệt đơn.</small></div>
+    <div class="card" style="margin-bottom:12px"><small class="muted">Mỗi bài xong được khoảng 15–25 điểm (~10k), mỗi môn tính tối đa 2 lượt/ngày. Mốc nhỏ nhất 50đ; tiền mặt 500.000đ và điện thoại Samsung là thử thách lớn cho bạn chăm chỉ. Admin gửi quà sau khi duyệt đơn.</small></div>
     ${s.promo ? `<div class="card promo-banner" style="margin-bottom:12px"><b>🏷️ Đang khuyến mãi: giảm ${s.promo.percent}% toàn bộ quà</b><small class="muted">Hết hạn lúc ${new Date(s.promo.endsAt).toLocaleString('vi-VN')}</small></div>` : ''}
     ${list.length ? `<div class="reward-grid">${list.map((r) => {
       const pending = pendingCount[r.id] || 0;
@@ -303,6 +306,7 @@ function renderProfile() {
     <div class="card">
       <div class="settings-row"><span>Tài khoản</span><b>${s.userId ? '✓ Telegram ' + esc(s.userId) : 'Chưa đăng nhập'}</b></div>
       <div class="settings-row"><span>🔥 Chuỗi ngày học</span><b>${s.streak} ngày</b></div>
+      <div class="settings-row"><span>🎯 Lượt tính điểm hôm nay</span><b>${['math', 'physics', 'english'].map((k) => `${SUBJECTS[k].name} ${Math.min(2, Number(s.daily?.scored?.[k] || 0))}/2`).join(' · ')}</b></div>
       <div class="settings-row"><span>✦ Điểm hiện có</span><b>${s.xp}</b></div>
       <div class="settings-row"><span>📚 Bài đã xong</span><b>${Object.values(s.progress).length}</b></div>
       <div class="settings-row"><span>🎁 Lượt đổi quà</span><b>${(s.redemptions || []).length}</b></div>

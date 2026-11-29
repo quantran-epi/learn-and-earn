@@ -1,8 +1,39 @@
 // Logic thuần cho server local. Không dùng để hiển thị; dễ test bằng Node.
 import { DEFAULT_REWARDS } from '../js/rewards.js';
+import { EXTRA_EXAMS, STEPS } from '../js/content.js';
 const CORS = {};
 export { DEFAULT_REWARDS };
-export const EMPTY_STATE = () => ({ xp: 0, streak: 0, lastActiveDay: '', daily: { date: '', done: 0, goal: 3 }, progress: {}, rewards: [], redemptions: [], history: [] });
+
+// Server tự tra đáp án từ nội dung thật; không tin điểm do app gửi lên.
+const QUESTION_INDEX = new Map();
+for (const [subject, steps] of Object.entries(STEPS)) {
+  for (const step of steps) for (const q of step.questions) QUESTION_INDEX.set(q.id, { q, subject });
+}
+for (const exam of EXTRA_EXAMS) {
+  for (const q of exam.questions) QUESTION_INDEX.set(q.id, { q, subject: exam.subject, fixedExam: true });
+}
+const SUBJECTS = ['math', 'physics', 'english'];
+
+function gradeAnswers(subject, answers) {
+  const picked = answers && typeof answers === 'object' && !Array.isArray(answers) ? answers : {};
+  const entries = Object.entries(picked).slice(0, 30);
+  if (!entries.length) throw new Error('Thiếu đáp án');
+  let correct = 0;
+  let total = 0;
+  let fixedExam = false;
+  for (const [id, value] of entries) {
+    const found = QUESTION_INDEX.get(String(id));
+    const choice = Number(value);
+    if (!found || found.subject !== subject || !Number.isInteger(choice) || choice < 0 || choice >= found.q.options.length) {
+      throw new Error('Đáp án không hợp lệ');
+    }
+    total++;
+    if (found.fixedExam) fixedExam = true;
+    if (choice === found.q.answer) correct++;
+  }
+  return { correct, total, fixedExam };
+}
+export const EMPTY_STATE = () => ({ xp: 0, streak: 0, lastActiveDay: '', daily: { date: '', done: 0, goal: 3, scored: {} }, progress: {}, rewards: [], redemptions: [], history: [] });
 const SUBJECT_NAMES = { math: 'Toán', physics: 'Vật lý', english: 'Tiếng Anh' };
 const clean = (s, n = 80) => String(s ?? '').slice(0, n);
 const num = (v, max = 1e7) => Number.isFinite(v) && v >= 0 ? Math.min(v, max) : 0;
@@ -36,42 +67,50 @@ export function writeState(data, userId, state) {
 
 export function touchDay(state) {
   const d = vnToday();
-  if (state.lastActiveDay === d) return;
-  const yesterday = new Date(Date.now() - 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
-  state.streak = state.lastActiveDay === yesterday ? state.streak + 1 : 1;
-  state.lastActiveDay = d;
-  if (state.daily.date !== d) state.daily = { date: d, done: 0, goal: 3 };
+  if (state.lastActiveDay !== d) {
+    const yesterday = new Date(Date.now() - 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+    state.streak = state.lastActiveDay === yesterday ? state.streak + 1 : 1;
+    state.lastActiveDay = d;
+  }
+  if (state.daily.date !== d) state.daily = { date: d, done: 0, goal: 3, scored: {} };
 }
 
 export function applyAction(data, userId, action, actionId) {
   const config = data.config;
   const rate = typeof config.rate === 'number' ? config.rate : 1;
-  if (actionId && data.idem[`${userId}:${actionId}`]) return { duplicate: true, gained: 0, state: readState(data, userId) };
+  if (actionId && data.idem[`${userId}:${actionId}`]) return { duplicate: true, gained: 0, limited: false, state: readState(data, userId) };
   const state = readState(data, userId);
   const a = action || {};
   let gained = 0;
-  if (a.type === 'complete') {
+  let limited = false;
+  let correct = 0;
+  let total = 0;
+  let fixedExam = false;
+  if (a.type === 'complete' || a.type === 'exam') {
+    const subject = clean(a.subject, 20);
+    if (!SUBJECTS.includes(subject)) throw new Error('Môn không hợp lệ');
+    ({ correct, total, fixedExam } = gradeAnswers(subject, a.answers));
+    const pct = Math.round((correct / total) * 100);
+    const stars = pct >= 90 ? 3 : pct >= 60 ? 2 : 1;
     touchDay(state);
-    const key = `${clean(a.subject, 20)}:${clean(a.stepId, 60)}`;
-    const stars = Math.min(3, Math.max(1, Math.round(num(a.stars, 3))));
-    const prev = state.progress[key] || { stars: 0, best: 0 };
-    state.progress[key] = { stars: Math.max(prev.stars, stars), best: Math.max(prev.best, stars) };
     state.daily.date = state.lastActiveDay;
     state.daily.done = num(state.daily.done) + 1;
-    gained = Math.round((10 + stars * 5) * rate);
-    state.xp = num(state.xp) + gained;
-  } else if (a.type === 'exam') {
-    touchDay(state);
-    state.history.unshift({
-      subject: clean(a.subject, 20),
-      score: Math.min(100, Math.round(num(a.score, 100))),
-      correct: num(a.correct, 100), total: num(a.total, 100), at: Date.now(),
-    });
-    state.history = state.history.slice(0, 30);
-    state.daily.date = state.lastActiveDay;
-    state.daily.done = num(state.daily.done) + 1;
-    gained = Math.round(num(a.correct, 100) * 2 * rate);
-    state.xp = num(state.xp) + gained;
+    if (a.type === 'complete') {
+      const key = `${subject}:${clean(a.stepId, 60)}`;
+      const prev = state.progress[key] || { stars: 0, best: 0 };
+      state.progress[key] = { stars: Math.max(prev.stars, stars), best: Math.max(prev.best, stars) };
+    } else {
+      state.history.unshift({ subject, score: pct, correct, total, at: Date.now() });
+      state.history = state.history.slice(0, 30);
+    }
+    state.daily.scored ||= {};
+    const used = num(state.daily.scored[subject]);
+    if (used < 2) {
+      state.daily.scored[subject] = used + 1;
+      // Luyện bài: 15/20/25đ. Thi ngẫu nhiên 2đ/câu; luyện đề cố định có đáp án nên 1đ/câu.
+      gained = a.type === 'complete' ? Math.round((10 + stars * 5) * rate) : Math.round(correct * (fixedExam ? 1 : 2) * rate);
+      state.xp = num(state.xp) + gained;
+    } else limited = true;
   } else if (a.type === 'buy') {
     const id = clean(a.rewardId, 80);
     const item = effectiveRewards(config).find((r) => r.id === id);
@@ -88,7 +127,7 @@ export function applyAction(data, userId, action, actionId) {
   } else throw new Error('Hành động không hợp lệ');
   writeState(data, userId, state);
   if (actionId) data.idem[`${userId}:${actionId}`] = Date.now();
-  return { duplicate: false, gained, state };
+  return { duplicate: false, gained, limited, correct, total, state };
 }
 
 export function formatUserReport(userId, state) {
