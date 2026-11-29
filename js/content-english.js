@@ -3,16 +3,16 @@
 export const ENGLISH_STEPS = [
   {
     id: 'e6', title: 'Ngữ âm & trọng âm', emoji: '🔊', level: 'Dễ',
-    idea: 'Ngữ âm là phần dễ ăn điểm nếu bạn nhận ra mẫu: -ed có ba cách đọc, -s có ba cách đọc, trọng âm có chỗ đứng riêng.',
+    idea: 'Ngữ âm là phần dễ ăn điểm nếu bạn nhận ra mẫu: -ed có ba cách đọc, -s có ba cách đọc, trọng âm có quy luật riêng.',
     facts: [
       '-ed đọc /t/ sau âm vô thanh: worked, washed, liked.',
-      '-ed đọc /d/ sau âm hữu thanh: played, called; đọc /ɪd/ sau t, d: wanted.',
+      '-ed đọc /d/ sau âm hữu thanh: played, called; đọc /ɪd/ sau âm /t/, /d/: wanted.',
       '-s đọc /s/ sau âm vô thanh, /z/ sau âm hữu thanh/nguyên âm, /ɪz/ sau /s z ʃ ʒ tʃ dʒ/',
       'Nhiều động từ 2 âm tiết nhấn âm 2: enJOY, beLIEVE.',
     ],
     formula: 'worked /t/ · played /d/ · wanted /ɪd/',
     questions: [
-      { id: 'e6-q1', q: 'Từ nào có cách phát âm -ed khác với các từ còn lại?', options: ['worked', 'washed', 'wanted', 'liked'], answer: 2, why: 'wanted đọc /ɪd/; ba từ kia đọc /t/. Mẹo: sau t và d thì -ed dài hơn.' },
+      { id: 'e6-q1', q: 'Từ nào có cách phát âm -ed khác với các từ còn lại?', options: ['worked', 'washed', 'wanted', 'liked'], answer: 2, why: 'wanted đọc /ɪd/; ba từ kia đọc /t/. Mẹo: sau âm /t/, /d/ thì -ed đọc /ɪd/.' },
       { id: 'e6-q2', q: 'Trọng âm của từ enjoy rơi vào âm tiết nào?', options: ['1', '2', '3', 'Không có'], answer: 1, why: 'enJOY — nhấn âm tiết thứ 2. Đọc thử: en-JOY!' },
       { id: 'e6-q3', q: 'Câu hỏi ngữ âm thường kiểm tra điều gì?', options: ['Ngữ pháp', 'Phát âm & trọng âm', 'Từ vựng chuyên ngành', 'Viết đoạn'], answer: 1, why: 'Ngữ âm hỏi cách đọc và chỗ nhấn âm, không hỏi thì động từ.' },
       { id: 'e6-q4', q: 'Từ boxes có âm -s đọc là?', options: ['/s/', '/z/', '/ɪz/', '/d/'], answer: 2, why: 'Sau /s/, /z/, /tʃ/, /dʒ/ thì -s đọc /ɪz/: boxES.' },
@@ -54,7 +54,7 @@ export const ENGLISH_STEPS = [
   },
   {
     id: 'e7', title: 'Chủ đề: môi trường & du lịch', emoji: '🌍', level: 'Trung bình',
-    idea: 'Học từ theo cụm: môi trường, du lịch, di sản, nghề nghiệp. Ghép 3–4 từ thành một nhóm nhớ rất lâu.',
+    idea: 'Học từ theo cụm: môi trường, du lịch, di sản, nghề nghiệp. Ghép 3–4 từ thành một nhóm giúp bạn nhớ lâu hơn.',
     facts: [
       'Môi trường: protect, reduce, recycle, pollution, waste, climate change.',
       'Du lịch: destination, landmark, itinerary, souvenir, book a ticket.',
@@ -65,17 +65,17 @@ export const ENGLISH_STEPS = [
     questions: [
       { id: 'e7-q1', q: 'Từ nào chỉ di sản?', options: ['heritage', 'habit', 'harvest', 'horizon'], answer: 0, why: 'heritage = di sản; đừng nhầm với habit = thói quen.' },
       { id: 'e7-q2', q: 'Cụm nào nói về bảo vệ môi trường?', options: ['book a ticket', 'reduce waste', 'apply for a job', 'make a wish'], answer: 1, why: 'reduce waste = giảm rác thải, rất "xanh".' },
-      { id: 'e7-q3', q: 'Từ destination nghĩa là gì?', options: ['Điểm đến', 'Khách sạn', 'Vé máy bay', 'Lịch trình'], answer: 0, why: 'destination = nơi bạn đang đi tới.' },
+      { id: 'e7-q3', q: 'Từ destination nghĩa là gì?', options: ['Điểm đến', 'Khách sạn', 'Vé máy bay', 'Lịch trình'], answer: 0, why: 'destination = điểm đến / nơi bạn định đến.' },
       { id: 'e7-q4', q: 'Động từ phù hợp: We should ___ plastic bags several times.', options: ['reuse', 'pollute', 'waste', 'destroy'], answer: 0, why: 'reuse = dùng lại nhiều lần, hợp với ngữ cảnh bảo vệ môi trường.' },
     ],
   },
   {
     id: 'e3', title: 'Từ loại & câu bị động', emoji: '🧩', level: 'Trung bình',
-    idea: 'Câu bị động đưa tân ngữ lên làm chủ ngữ. Thì vẫn giữ nguyên, chỉ đổi động từ be.',
+    idea: 'Câu bị động đưa tân ngữ lên làm chủ ngữ. Thì giữ nguyên; đổi be theo thì và chuyển động từ chính sang V3.',
     facts: [
       'Present passive: am/is/are + V3.',
       'Past passive: was/were + V3; future passive: will be + V3.',
-      'Danh từ làm chủ ngữ, động từ làm hành động, tính từ bổ nghĩa danh từ, trạng từ bổ nghĩa động từ.',
+      'Danh từ làm chủ ngữ, động từ chỉ hành động, tính từ bổ nghĩa danh từ, trạng từ bổ nghĩa động từ.',
       'Dùng by + người/thực thể gây ra hành động khi cần thiết.',
     ],
     formula: 'S + be + V3 (by + O)',
@@ -83,17 +83,17 @@ export const ENGLISH_STEPS = [
       { id: 'e3-q1', q: 'The letter ___ by Mary yesterday.', options: ['writes', 'was written', 'is written', 'wrote'], answer: 1, why: 'yesterday → quá khứ; bị động → was written.' },
       { id: 'e3-q2', q: 'English ___ in many countries.', options: ['speaks', 'is spoken', 'spoke', 'is speaking'], answer: 1, why: 'Hiện tại, bị động → is spoken.' },
       { id: 'e3-q3', q: 'The bridge ___ next year.', options: ['will build', 'will be built', 'is built', 'built'], answer: 1, why: 'next year + bị động → will be built.' },
-      { id: 'e3-q4', q: 'She sings very ___.', options: ['beautiful', 'beauty', 'beautifully', 'beautifull'], answer: 2, why: 'Cần trạng từ sửa động từ sings → beautifully.' },
+      { id: 'e3-q4', q: 'She sings very ___.', options: ['beautiful', 'beauty', 'beautifully', 'beautifull'], answer: 2, why: 'Cần trạng từ bổ nghĩa cho động từ sings → beautifully.' },
       { id: 'e3-q5', q: 'His ___ is very kind. (danh từ chỉ người)', options: ['friend', 'friendly', 'friendship', 'friendlily'], answer: 0, why: 'Cần danh từ chỉ người → friend.' },
     ],
   },
   {
     id: 'e4', title: 'Câu điều kiện & câu gián tiếp', emoji: '🔀', level: 'Khó',
-    idea: 'Điều kiện loại 1 nói điều có thể xảy ra; loại 2 nói điều trái thực tế hiện tại. Câu gián tiếp thì lùi thì một cấp.',
+    idea: 'Điều kiện loại 1 nói điều có thể xảy ra; loại 2 nói điều trái thực tế hiện tại. Câu gián tiếp thường lùi thì một cấp.',
     facts: [
       'Loại 1: If + present simple, will + V.',
       'Loại 2: If + past simple, would + V; dùng were cho mọi ngôi.',
-      'Câu gián tiếp: is → was, will → would, today → that day.',
+      'Câu gián tiếp thường lùi thì: is → was, will → would, today → that day.',
       'Câu hỏi gián tiếp dùng trật tự khẳng định: Do you know where he is?',
     ],
     formula: 'If + V(present), will + V  |  If + V2, would + V',
@@ -124,7 +124,7 @@ export const ENGLISH_STEPS = [
   },
   {
     id: 'e5', title: 'Đọc hiểu & giao tiếp', emoji: '📖', level: 'Khó',
-    idea: 'Đọc hiểu là tìm ý chính, tìm chi tiết rồi đoán nghĩa. Giao tiếp là chọn câu tự nhiên, nghe "đúng người Việt hay nói".',
+    idea: 'Đọc hiểu là tìm ý chính, tìm chi tiết rồi đoán nghĩa. Giao tiếp là chọn câu tự nhiên, nghe tự nhiên với người Việt.',
     facts: [
       'Skimming = đọc lướt tìm ý chính; scanning = đọc tìm chi tiết.',
       'however/although báo hiệu đối lập; because báo hiệu nguyên nhân.',
@@ -135,7 +135,7 @@ export const ENGLISH_STEPS = [
     questions: [
       { id: 'e5-q1', q: 'Trong câu Although it rained, we went out, từ although nghĩa là gì?', options: ['Vì', 'Mặc dù', 'Sau khi', 'Nếu'], answer: 1, why: 'Although chỉ nhượng bộ: mặc dù. Trời mưa nhưng vẫn đi.' },
       { id: 'e5-q2', q: 'Câu trả lời tự nhiên cho câu hỏi How are you?', options: ['I am 15.', "I'm fine, thanks.", 'It is Monday.', 'My name is Ann.'], answer: 1, why: 'Hỏi thăm sức khỏe → "I\'m fine, thanks." là câu mẫu.' },
-      { id: 'e5-q3', q: 'Khi làm rớt bút của bạn, bạn nói gì?', options: ['Thank you', 'Sorry', 'Goodbye', 'Please'], answer: 1, why: 'Xin lỗi bằng Sorry — ngắn gọn mà đủ lịch sự.' },
+      { id: 'e5-q3', q: 'Khi làm rớt bút của một người bạn, bạn nói gì?', options: ['Thank you', 'Sorry', 'Goodbye', 'Please'], answer: 1, why: 'Xin lỗi bằng Sorry — ngắn gọn mà đủ lịch sự.' },
       { id: 'e5-q4', q: 'Cách đọc lướt để nắm ý chính gọi là gì?', options: ['Scanning', 'Skimming', 'Writing', 'Listening'], answer: 1, why: 'Skimming lướt nhanh tiêu đề và câu đầu để bắt ý chính.' },
       { id: 'e5-q5', q: 'Từ however trong bài đọc báo hiệu điều gì?', options: ['Nguyên nhân', 'Đối lập', 'Thời gian', 'Ví dụ'], answer: 1, why: 'However giống but: chuyển hướng ý đang nói.' },
     ],
@@ -179,7 +179,7 @@ export const ENGLISH_STEPS = [
     idea: 'Past continuous là "đang làm thì chuyện khác xảy ra"; used to là thói quen cũ, giờ không còn nữa.',
     facts: [
       'Past continuous: was/were + V-ing.',
-      'Dùng with when/while: I was reading when she called.',
+      'Dùng với when/while: I was reading when she called.',
       'used to + V: thói quen quá khứ, nay không còn.',
       'Phủ định: didn\'t use to + V; đừng viết "didn\'t used to".',
     ],
@@ -196,7 +196,7 @@ export const ENGLISH_STEPS = [
     idea: 'Giới từ là mảnh ghép nhỏ nhưng hay trừ điểm. Nhớ công thức at – in – on rồi thêm into/onto.',
     facts: [
       'Thời gian: at + giờ, on + ngày, in + tháng/năm/mùa.',
-      'Nơi chốn: at + điểm cụ thể, in + không gian kín, on + mặt phẳng.',
+      'Nơi chốn: at + điểm cụ thể, in + nơi chốn/khu vực (in Hanoi, in the park), on + mặt phẳng.',
       'since + mốc; for + khoảng thời gian.',
       'into = đi vào trong; onto = lên trên bề mặt.',
     ],
@@ -229,7 +229,7 @@ export const ENGLISH_STEPS = [
     id: 'e14', title: 'Mạo từ & danh từ đếm được', emoji: '🅰️', level: 'Trung bình',
     idea: 'a/an cho danh từ đếm được số ít, some cho số nhiều và không đếm được. Nghe âm, không nhìn chữ.',
     facts: [
-      'a trước phụ âm, an trước nguyên âm: an hour, an honest girl.',
+      'a trước âm phụ âm, an trước âm nguyên âm: an hour, an honest girl.',
       'Danh từ không đếm được: water, milk, bread, information — không dùng a/an.',
       'some + số nhiều / không đếm được trong câu khẳng định.',
       'There is + danh từ số ít / không đếm được; There are + số nhiều.',
@@ -237,7 +237,7 @@ export const ENGLISH_STEPS = [
     formula: 'a/an + đếm được số ít · some + không đếm được',
     questions: [
       { id: 'e14-q1', q: 'I need ___ water.', options: ['a', 'an', 'some', 'many'], answer: 2, why: 'water không đếm được → some water.' },
-      { id: 'e14-q2', q: 'She is ___ honest girl.', options: ['a', 'an', 'the', 'no article'], answer: 1, why: 'Chữ h câm; honest bắt đầu bằng nguyên âm → an.' },
+      { id: 'e14-q2', q: 'She is ___ honest girl.', options: ['a', 'an', 'the', 'no article'], answer: 1, why: 'Chữ h câm; honest bắt đầu bằng âm /ɒ/ → an.' },
       { id: 'e14-q3', q: 'There ___ some milk in the fridge.', options: ['is', 'are', 'have', 'has'], answer: 0, why: 'milk không đếm được → There is.' },
       { id: 'e14-q4', q: 'I bought ___ apples and ___ bread.', options: ['a / a', 'some / some', 'many / a', 'an / some'], answer: 1, why: 'apples số nhiều và bread không đếm được → some / some.' },
     ],
@@ -271,7 +271,7 @@ export const ENGLISH_STEPS = [
     formula: 'modal + V(nguyên mẫu, không thêm to)',
     questions: [
       { id: 'e16-q1', q: 'You ___ wear a helmet when riding a motorbike.', options: ['must', 'might', 'can', 'would'], answer: 0, why: 'Đội mũ bảo hiểm là bắt buộc → must.' },
-      { id: 'e16-q2', q: '___ I open the window?', options: ['Must', 'May', 'Will', 'Should'], answer: 1, why: 'Xin phép lịch sự → May I...?' },
+      { id: 'e16-q2', q: '___ I come in?', options: ['Must', 'May', 'Will', 'Should'], answer: 1, why: 'Xin phép lịch sự → May I come in?' },
       { id: 'e16-q3', q: 'He ___ swim when he was five.', options: ['can', 'could', 'may', 'must'], answer: 1, why: 'Năng lực quá khứ → could.' },
       { id: 'e16-q4', q: 'You ___ see a doctor if the pain continues.', options: ['should', 'must not', 'need not', 'could not'], answer: 0, why: 'Đây là lời khuyên → should.' },
     ],
@@ -282,7 +282,7 @@ export const ENGLISH_STEPS = [
     facts: [
       'Loại 0: If + present simple, present simple. Dùng cho chân lý.',
       'Loại 1: If + present simple, will + V.',
-      'Mệnh đề if không dùng will: không viết "If it will rain".',
+      'Trong câu điều kiện, mệnh đề if thường không dùng will: không viết "If it will rain".',
       'Có thể đảo mệnh đề: Will you come if I call?',
     ],
     formula: 'If + V(s/es), will + V',
@@ -316,7 +316,7 @@ export const ENGLISH_STEPS = [
     facts: [
       'and nối ý cùng chiều; but nối ý đối lập.',
       'so + kết quả; because + lý do.',
-      'although/though + mệnh đề nhượng bộ, không đứng một mình như however.',
+      'although/though + mệnh đề nhượng bộ; however đứng đầu câu: However, ...',
       'however thường đứng đầu câu, có dấu phẩy sau.',
     ],
     formula: 'but = đối lập · so = kết quả · because = lý do',
@@ -329,7 +329,7 @@ export const ENGLISH_STEPS = [
   },
   {
     id: 'e20', title: 'Từ vựng: trường học & nghề nghiệp', emoji: '🎓', level: 'Trung bình',
-    idea: 'Chủ đề school và careers hay ra ở phần từ vựng. Học cụm động từ đi với danh từ sẽ nhớ lâu hơn học từ lẻ.',
+    idea: 'Chủ đề school và careers hay ra ở phần từ vựng. Học cụm động từ đi với danh từ giúp bạn nhớ lâu hơn học từ lẻ.',
     facts: [
       'School: assignment, homework, attend class, take notes, pass an exam.',
       'hand in = nộp bài; hand out = phát bài.',
@@ -346,7 +346,7 @@ export const ENGLISH_STEPS = [
   },
   {
     id: 'e21', title: 'Từ vựng: công nghệ & sức khỏe', emoji: '💻', level: 'Trung bình',
-    idea: 'Technology và health là hai chủ đề gần gũi. Nhớ cụm "thiết bị – hành động – kết quả" là làm bài nhanh hơn.',
+    idea: 'Technology và health là hai chủ đề gần gũi. Nhớ cụm "thiết bị – hành động – kết quả" giúp làm bài nhanh hơn.',
     facts: [
       'Technology: device, charger, screen, upload, download, switch off.',
       'switch off = tắt; switch on = bật.',
@@ -372,7 +372,7 @@ export const ENGLISH_STEPS = [
     ],
     formula: 'had + V3  |  will have + V3',
     questions: [
-      { id: 'e22-q1', q: 'When I arrived, the film ___.', options: ['started', 'had started', 'has started', 'will start'], answer: 1, why: 'Phim bắt đầu trước cả khi tôi tới → had started.' },
+      { id: 'e22-q1', q: 'By the time I arrived, the film ___.', options: ['started', 'had started', 'has started', 'will start'], answer: 1, why: 'Phim bắt đầu trước cả khi tôi tới → had started.' },
       { id: 'e22-q2', q: 'She had left before we ___.', options: ['come', 'came', 'had come', 'will come'], answer: 1, why: 'Thường dùng past simple sau before: came. Văn phong trang trọng có thể dùng had come.' },
       { id: 'e22-q3', q: 'By the end of this term, we ___ ten units.', options: ['finish', 'will have finished', 'finished', 'have finished'], answer: 1, why: 'By the end of + tương lai → will have finished.' },
       { id: 'e22-q4', q: 'By 5 p.m. yesterday, they ___ the report.', options: ['finish', 'had finished', 'have finished', 'will finish'], answer: 1, why: 'Mốc quá khứ 5 p.m. yesterday → had finished.' },
@@ -389,7 +389,7 @@ export const ENGLISH_STEPS = [
     ],
     formula: 'must be · may be · can\'t be',
     questions: [
-      { id: 'e23-q1', q: 'The lights are on. She ___ be at home.', options: ['must', 'must not', 'may', 'can not'], answer: 2, why: 'Đèn sáng là bằng chứng suy luận, chắc chắn vừa phải → may be.' },
+      { id: 'e23-q1', q: 'The lights are on. She ___ be at home.', options: ['must', 'must not', 'may', 'can not'], answer: 0, why: 'Đèn sáng là bằng chứng mạnh → must be.' },
       { id: 'e23-q2', q: 'He ___ be at the library; I saw him at the gym.', options: ['must', "can't", 'may', 'should'], answer: 1, why: 'Bạn vừa thấy ở phòng gym → chắc chắn không ở thư viện.' },
       { id: 'e23-q3', q: "This ___ be Tom's bag — his name is on it.", options: ["can't", 'might', 'must', 'need not'], answer: 2, why: 'Có tên trên túi → must be, gần như chắc chắn.' },
       { id: 'e23-q4', q: 'You ___ park here. Look at the no-parking sign.', options: ['must not', 'might', 'could', 'would'], answer: 0, why: 'Biển cấm đậu xe → must not = không được phép.' },
@@ -416,7 +416,7 @@ export const ENGLISH_STEPS = [
     id: 'e25', title: 'Câu tường thuật nâng cao', emoji: '💬', level: 'Khó',
     idea: 'Không chỉ lùi thì: told + tân ngữ, asked + if/whether, và mệnh lệnh chuyển thành to V hoặc not to V.',
     facts: [
-      'He said to me → He told me; said không đi với tân ngữ trực tiếp.',
+      'Không nói said me; dùng said to me hoặc told me.',
       'Câu hỏi yes/no: asked if/whether + S + V.',
       'Mệnh lệnh: "Open the door" → told me to open the door.',
       'Phủ định mệnh lệnh: "Don\'t talk" → told us not to talk.',
@@ -448,7 +448,7 @@ export const ENGLISH_STEPS = [
   },
   {
     id: 'e27', title: 'Collocations & phrasal verbs', emoji: '🧩', level: 'Khó',
-    idea: 'Collocation là từ đi tự nhiên với từ; phrasal verb là động từ + giới từ, nghĩa không phải cộng dồn từng chữ.',
+    idea: 'Collocation là các từ đi cùng nhau tự nhiên; phrasal verb là động từ + tiểu từ (giới từ/phó từ), nghĩa không phải cộng dồn từng chữ.',
     facts: [
       'turn off = tắt; turn on = bật; put off = hoãn.',
       'give up = bỏ cuộc/bỏ thói quen; set off = bắt đầu chuyến đi.',

@@ -24,7 +24,7 @@ export const PHYSICS_STEPS = [
     facts: [
       'Cường độ dòng điện I đo bằng ampe kế, đơn vị ampe (A).',
       'Hiệu điện thế U đo bằng vôn kế, đơn vị vôn (V).',
-      'Chiều dòng điện quy ước là chiều từ cực dương sang cực âm.',
+      'Ngoài nguồn, chiều dòng điện quy ước từ cực dương sang cực âm (bên trong nguồn ngược lại).',
       'Ampe kế mắc nối tiếp; vôn kế mắc song song.',
     ],
     formula: 'I = Qđiện / t',
@@ -46,7 +46,7 @@ export const PHYSICS_STEPS = [
     ],
     formula: 'A = F·s·cosα, P = A/t',
     questions: [
-      { id: 'p6-q1', q: 'Lực 20 N kéo vật đi 5 m cùng hướng. Công sinh ra là?', options: ['4 J', '25 J', '100 J', '400 J'], answer: 2, why: 'A = F·s = 20·5 = 100 J vì lực cùng hướng chuyển động.' },
+      { id: 'p6-q1', q: 'Lực 20 N kéo vật đi 5 m cùng hướng. Công của lực là?', options: ['4 J', '25 J', '100 J', '400 J'], answer: 2, why: 'A = F·s = 20·5 = 100 J vì lực cùng hướng chuyển động.' },
       { id: 'p6-q2', q: 'Động năng của vật 2 kg chuyển động với v = 3 m/s là?', options: ['3 J', '6 J', '9 J', '18 J'], answer: 2, why: 'Wđ = ½·2·3² = 9 J.' },
       { id: 'p6-q3', q: 'Thế năng của vật 1 kg ở cao 10 m là? (lấy g = 10 m/s²)', options: ['10 J', '50 J', '100 J', '1000 J'], answer: 2, why: 'Wt = mgh = 1·10·10 = 100 J.' },
       { id: 'p6-q4', q: 'Máy sinh công 600 J trong 30 s. Công suất là?', options: ['20 W', '30 W', '570 W', '18 000 W'], answer: 0, why: 'P = A/t = 600/30 = 20 W.' },
@@ -74,7 +74,7 @@ export const PHYSICS_STEPS = [
     idea: 'Chuyển động được mô tả bằng quãng đường và vận tốc. Lực làm thay đổi vận tốc của vật.',
     facts: [
       'Vận tốc trung bình v = s/t.',
-      'Định luật I Ni-ton: vật giữ trạng thái nếu tổng lực bằng không.',
+      'Định luật I Ni-ton: vật đứng yên hoặc chuyển động thẳng đều nếu tổng lực bằng không.',
       'Định luật II Ni-ton: F = m·a.',
       'Khối lượng càng lớn thì quán tính càng lớn.',
     ],
@@ -133,7 +133,7 @@ export const PHYSICS_STEPS = [
     questions: [
       { id: 'p5-q1', q: 'Dao động có chu kỳ 0,2 s. Tần số là?', options: ['2 Hz', '5 Hz', '0,2 Hz', '20 Hz'], answer: 1, why: 'f = 1/T = 1/0,2 = 5 Hz.' },
       { id: 'p5-q2', q: 'Âm thanh truyền được qua môi trường nào?', options: ['Chân không', 'Không khí', 'Không gian vô trạng', 'Ánh sáng'], answer: 1, why: 'Âm thanh cần môi trường vật chất, có thể truyền qua không khí.' },
-      { id: 'p5-q3', q: 'Cao độ của âm phụ thuộc vào đại lượng nào?', options: ['Biên độ', 'Tần số', 'Khối lượng', 'Nhiệt độ'], answer: 1, why: 'Tần số càng cao thì âm càng cao; biên độ quyết định độ to.' },
+      { id: 'p5-q3', q: 'Âm có tần số thấp nghe trầm hơn hay ghê hơn?', options: ['Trầm hơn', 'Ghê hơn', 'To hơn', 'Nhỏ hơn'], answer: 0, why: 'Tần số thấp cho âm trầm; tần số cao cho âm ghê.' },
       { id: 'p5-q4', q: 'Tiếng động phát ra cách người nghe 340 m. Nghe thấy sau bao lâu?', options: ['0,1 s', '1 s', '3,4 s', '34 s'], answer: 1, why: 't = s/v = 340/340 = 1 s.' },
     ],
   },
@@ -185,7 +185,7 @@ export const PHYSICS_STEPS = [
       { id: 'p11-q1', q: 'Công thức nhiệt lượng nóng chảy là?', options: ['Q = m·c·Δt', 'Q = m·λ', 'Q = m·L', 'Q = P·t'], answer: 1, why: 'λ là nhiệt nóng chảy riêng; Q = m·λ.' },
       { id: 'p11-q2', q: 'Khi nước đang sôi, tiếp tục đun thì nhiệt độ của nước?', options: ['Tăng nhanh', 'Giữ nguyên', 'Giảm dần', 'Về 0 °C'], answer: 1, why: 'Nhiệt lượng lúc đó dùng để hóa hơi, không làm tăng nhiệt độ.' },
       { id: 'p11-q3', q: 'Quá trình nào nhả nhiệt cho môi trường?', options: ['Nóng chảy', 'Hóa hơi', 'Ngưng tụ', 'Đun nóng'], answer: 2, why: 'Hơi nước ngưng tụ thành nước lỏng thì nhả nhiệt.' },
-      { id: 'p11-q4', q: 'Đốt cháy 0,5 kg củi (nhiệt trị xấp xỉ 10⁷ J/kg) tỏa nhiệt lượng bao nhiêu?', options: ['5 000 J', '50 000 J', '5·10⁶ J', '5·10⁷ J'], answer: 2, why: 'Q = m·q = 0,5·10⁷ = 5·10⁶ J.' },
+      { id: 'p11-q4', q: 'Đốt cháy 0,5 kg củi (nhiệt trị xấp xỉ 1,5·10⁷ J/kg) tỏa nhiệt lượng xấp xỉ bao nhiêu?', options: ['7,5·10⁶ J', '5·10⁶ J', '1,5·10⁷ J', '7,5·10⁷ J'], answer: 0, why: 'Q = m·q ≈ 0,5·1,5·10⁷ = 7,5·10⁶ J.' },
     ],
   },
   {
@@ -224,11 +224,11 @@ export const PHYSICS_STEPS = [
   },
   {
     id: 'p14', title: 'Đoạn mạch có nguồn & mạch thực tế', emoji: '🔋', level: 'Trung bình',
-    idea: 'Nguồn điện có điện trở trong. Điện trở ngoài càng nhỏ thì dòng sinh ra càng lớn, nhưng tổng công suất không tăng vô hạn.',
+    idea: 'Nguồn điện có điện trở trong. Điện trở ngoài càng nhỏ thì dòng sinh ra càng lớn, nhưng công suất có ích không tăng vô hạn.',
     facts: [
       'Công thức đoạn mạch có nguồn: I = E/(R + r).',
       'r là điện trở trong của nguồn; E là suất điện động.',
-      'Hiệu điện thế ngoài U = E − I·r khi nguồn cấp điện.',
+      'Hiệu điện thế ngoài U = E − I·r khi nguồn cấp điện; công suất có ích P = U·I.',
       'Pin, acquy là nguồn một chiều; ổ cắm là nguồn xoay chiều.',
     ],
     formula: 'I = E / (R + r)',

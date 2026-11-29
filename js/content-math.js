@@ -5,7 +5,7 @@ export const MATH_STEPS = [
     id: 'm1', title: 'Phương trình & hệ phương trình bậc nhất', emoji: '✖️', level: 'Dễ',
     idea: 'Phương trình bậc nhất hai ẩn có dạng ax + by = c. Nghiệm của hệ là cặp số (x; y) làm thỏa mãn cả hai phương trình.',
     facts: [
-      'Phương trình ax + by = c có vô số nghiệm; mỗi cặp (x; y) thỏa mãn là một nghiệm.',
+      'Với (a; b) ≠ (0; 0), phương trình ax + by = c có vô số nghiệm; mỗi cặp (x; y) thỏa mãn là một nghiệm.',
       'Giải hệ bằng phương pháp thế hoặc cộng đại số.',
       'Hai đường thẳng cắt nhau → một nghiệm; song song → vô nghiệm; trùng nhau → vô số nghiệm.',
       'Bài toán thực tiễn thường cần lập hệ rồi giải.',
@@ -21,7 +21,7 @@ export const MATH_STEPS = [
   },
   {
     id: 'm2', title: 'Căn bậc hai & căn bậc ba', emoji: '√', level: 'Dễ',
-    idea: 'Căn bậc hai của a là số x ≥ 0 sao cho x² = a. Với a ≥ 0 thì √a ≥ 0 và (√a)² = a.',
+    idea: 'Với a ≥ 0, ký hiệu √a chỉ căn bậc hai không âm của a: √a ≥ 0 và (√a)² = a.',
     facts: [
       '√(a²) = |a|, nên √9 = 3 còn √((−3)²) = 3.',
       '√a chỉ có nghĩa khi a ≥ 0; căn bậc ba ∛a có nghĩa với mọi a.',
@@ -29,7 +29,7 @@ export const MATH_STEPS = [
     ],
     formula: '√(a²) = |a|',
     questions: [
-      { id: 'm2-q1', q: 'Giá trị của √25 là bao nhiêu?', options: ['4', '5', '±5', '6,25'], answer: 1, why: '√25 = 5 vì 5² = 25 và căn bậc hai luôn không âm.' },
+      { id: 'm2-q1', q: 'Giá trị của √25 là bao nhiêu?', options: ['4', '5', '±5', '6,25'], answer: 1, why: 'Ký hiệu √ chỉ căn không âm, nên √25 = 5 (−5 cũng là căn bậc hai của 25).' },
       { id: 'm2-q2', q: '√((−7)²) bằng bao nhiêu?', options: ['−7', '7', '49', 'Không xác định'], answer: 1, why: '√(a²) = |a| = |−7| = 7.' },
       { id: 'm2-q3', q: 'Rút gọn √12.', options: ['2√3', '3√2', '4√3', '6'], answer: 0, why: '√12 = √(4·3) = 2√3.' },
       { id: 'm2-q4', q: 'Tính √18 − √8.', options: ['√10', '√2', '2√2', '10'], answer: 1, why: '√18 = 3√2, √8 = 2√2, hiệu bằng √2.' },
@@ -96,7 +96,7 @@ export const MATH_STEPS = [
     ],
     formula: '(√a + √b)(√a − √b) = a − b',
     questions: [
-      { id: 'm9-q1', q: 'Rút gọn √(9x²) với x ≥ 0.', options: ['3x', '−3x', '9x', '3|x|'], answer: 0, why: '√9 · √x² = 3|x| = 3x vì x ≥ 0.' },
+      { id: 'm9-q1', q: 'Rút gọn √(9x²) với x ≥ 0.', options: ['3x', '−3x', '9x', '−3x + 6'], answer: 0, why: '√9 · √x² = 3|x| = 3x vì x ≥ 0.' },
       { id: 'm9-q2', q: 'Trục căn thức ở mẫu của 1/√3 được?', options: ['√3/3', '3/√3', '√3', '1/3'], answer: 0, why: 'Nhân cả tử mẫu với √3: √3/3.' },
       { id: 'm9-q3', q: 'Tính (√5 + √2)(√5 − √2).', options: ['3', '7', '√3', '25 − 4'], answer: 0, why: 'A² − B² = 5 − 2 = 3.' },
       { id: 'm9-q4', q: '√x có nghĩa khi?', options: ['x ≥ 0', 'x > 0', 'mọi x', 'x ≤ 0'], answer: 0, why: 'Căn bậc hai cần biểu thức dưới căn không âm.' },
@@ -111,7 +111,7 @@ export const MATH_STEPS = [
       'sin²A + cos²A = 1 và tan A · cot A = 1.',
       'Định lí Py-ta-go: a² + b² = c².',
     ],
-    formula: 'sin A = BC/AC, cos A = AB/AC, tan A = BC/AB',
+    formula: 'ABC vuông tại B: sin A = BC/AC, cos A = AB/AC, tan A = BC/AB',
     questions: [
       { id: 'm4-q1', q: 'Tam giác vuông ABC tại B. sin A bằng?', options: ['AB/AC', 'BC/AC', 'AB/BC', 'AC/BC'], answer: 1, why: 'Đối góc A là BC, cạnh huyền là AC.' },
       { id: 'm4-q2', q: 'Biết sin A = 0,6 và cạnh huyền 10. Cạnh đối góc A dài?', options: ['4', '6', '8', '16'], answer: 1, why: 'Cạnh đối = 10 · 0,6 = 6.' },
@@ -131,7 +131,7 @@ export const MATH_STEPS = [
     ],
     formula: 'Góc nội tiếp = ½ · góc ở tâm',
     questions: [
-      { id: 'm5-q1', q: 'Tiếp tuyến tại A của đường tròn (O) vuông góc với?', options: ['OA', 'AB bất kỳ', 'đường kính', 'cung AB'], answer: 0, why: 'Tiếp tuyến vuông góc với bán kính tại điểm tiếp xúc.' },
+      { id: 'm5-q1', q: 'Tiếp tuyến tại A của đường tròn (O) vuông góc với?', options: ['OA', 'AB bất kỳ', 'đường kính không đi qua A', 'cung AB'], answer: 0, why: 'Tiếp tuyến vuông góc với bán kính OA tại điểm tiếp xúc A.' },
       { id: 'm5-q2', q: 'Góc ở tâm chắn cung 100°. Góc nội tiếp chắn cung đó bằng?', options: ['50°', '100°', '200°', '80°'], answer: 0, why: 'Góc nội tiếp = nửa góc ở tâm = 50°.' },
       { id: 'm5-q3', q: 'Tứ giác nội tiếp có một góc 70°. Góc đối diện bằng?', options: ['70°', '110°', '20°', '140°'], answer: 1, why: 'Hai góc đối bổ sung: 180° − 70° = 110°.' },
       { id: 'm5-q4', q: 'Chu vi đường tròn bán kính 3 là?', options: ['3π', '6π', '9π', '12π'], answer: 1, why: 'C = 2πr = 6π.' },
@@ -265,12 +265,12 @@ export const MATH_STEPS = [
     id: 'm16', title: 'Hàm số bậc hai & parabol', emoji: '📈', level: 'Khó',
     idea: 'Đồ thị y = ax² + bx + c là parabol; đỉnh và trục đối xứng giúp vẽ và đọc đồ thị nhanh.',
     facts: [
-      'Đỉnh I(−b/2a ; −Δ/4a); trục đối xứng là đường thẳng x = −b/2a.',
+      'Đỉnh I(−b/(2a) ; −Δ/(4a)); trục đối xứng là đường thẳng x = −b/(2a).',
       'a > 0: parabol lõm lên, đỉnh là điểm thấp nhất.',
       'a < 0: parabol lõm xuống, đỉnh là điểm cao nhất.',
       'Giao điểm với trục Ox là nghiệm của ax² + bx + c = 0.',
     ],
-    formula: 'I(−b/2a ; −Δ/4a)',
+    formula: 'I(−b/(2a) ; −Δ/(4a))',
     questions: [
       { id: 'm16-q1', q: 'Đỉnh của parabol y = x² − 2x + 3 là?', options: ['(1; 2)', '(−1; 2)', '(1; 3)', '(2; 1)'], answer: 0, why: 'x = −b/2a = 1, y = 1 − 2 + 3 = 2.' },
       { id: 'm16-q2', q: 'Parabol y = −x² + 4x có bề lõm?', options: ['Lên', 'Xuống', 'Ngang', 'Không xác định'], answer: 1, why: 'a = −1 < 0 nên parabol lõm xuống.' },
@@ -302,7 +302,7 @@ export const MATH_STEPS = [
       'Nếu A và B không giao nhau: P(A hoặc B) = P(A) + P(B).',
       'Nếu A và B độc lập: P(A và B) = P(A) · P(B).',
       'Gieo hai xúc xắc có 6 · 6 = 36 kết quả đồng khả năng.',
-      'Biến cố đối lập: P(A đối lập) = 1 − P(A).',
+      'Biến cố đối lập: P(Ā) = 1 − P(A).',
     ],
     formula: 'P(A ∪ B) = P(A) + P(B) − P(A ∩ B)',
     questions: [
@@ -334,7 +334,7 @@ export const MATH_STEPS = [
     idea: 'Đường thẳng y = ax + b được xác định bởi hệ số góc a và tung độ gốc b.',
     facts: [
       'Đường thẳng y = ax + b cắt trục Oy tại điểm (0; b).',
-      'Hệ số góc a càng lớn thì đường thẳng càng dốc; a > 0 thì đi lên.',
+      '|a| càng lớn thì đường thẳng càng dốc; a > 0 thì đi lên, a < 0 thì đi xuống.',
       'Hai đường thẳng song song có cùng hệ số góc.',
       'Hai đường thẳng vuông góc có tích hệ số góc bằng −1.',
     ],
@@ -372,7 +372,7 @@ export const MATH_STEPS = [
       'Đối xứng trục có trục là đường trung trực của đoạn nối điểm và ảnh.',
       'Biến hình bảo toàn mọi khoảng cách được gọi là đẳng cự.',
     ],
-    formula: 'M′ = M + v (tịnh tiến)',
+    formula: 'MM′ = v (tịnh tiến)',
     questions: [
       { id: 'm22-q1', q: 'Tịnh tiến theo vectơ (2; −1), điểm A(3; 5) thành?', options: ['(5; 4)', '(1; 6)', '(5; 6)', '(1; 4)'], answer: 0, why: 'Cộng tọa độ: (3 + 2 ; 5 − 1) = (5; 4).' },
       { id: 'm22-q2', q: 'Quay điểm A(1; 0) quanh O một góc 90° theo chiều dương thành?', options: ['(0; −1)', '(−1; 0)', '(1; 0)', '(0; 1)'], answer: 3, why: 'Quay 90° chiều dương biến (1; 0) thành (0; 1).' },
@@ -381,8 +381,8 @@ export const MATH_STEPS = [
     ],
   },
   {
-    id: 'm23', title: 'Cấp số cộng', emoji: '➕', level: 'Khó',
-    idea: 'Cấp số cộng là dãy số mà hiệu của hai số hạng liên tiếp luôn không đổi.',
+    id: 'm23', title: 'Cấp số cộng (bonus mở rộng)', emoji: '➕', level: 'Khó',
+    idea: 'Nội dung mở rộng ngoài chuẩn lớp 9: cấp số cộng là dãy số mà hiệu của hai số hạng liên tiếp luôn không đổi.',
     facts: [
       'Công sai d = u(n+1) − uₙ không đổi.',
       'Số hạng tổng quát uₙ = u₁ + (n − 1)d.',
@@ -398,8 +398,8 @@ export const MATH_STEPS = [
     ],
   },
   {
-    id: 'm24', title: 'Cấp số nhân', emoji: '✖️', level: 'Khó',
-    idea: 'Cấp số nhân là dãy số mà tỉ của hai số hạng liên tiếp luôn không đổi.',
+    id: 'm24', title: 'Cấp số nhân (bonus mở rộng)', emoji: '✖️', level: 'Khó',
+    idea: 'Nội dung mở rộng ngoài chuẩn lớp 9: cấp số nhân là dãy số mà tỉ của hai số hạng liên tiếp luôn không đổi.',
     facts: [
       'Công bội q = u(n+1)/uₙ, với q ≠ 0.',
       'Số hạng tổng quát uₙ = u₁ · q^(n−1).',
@@ -442,7 +442,7 @@ export const MATH_STEPS = [
     ],
     formula: 'a² = b² + c² − 2bc · cos A',
     questions: [
-      { id: 'm26-q1', q: 'Hai tam giác đồng dạng có tỉ số 2. Chu vi tam giác nhỏ là 12 thì chu vi tam giác lớn là?', options: ['14', '18', '24', '48'], answer: 2, why: 'Chu vi tỉ lệ theo tỉ số đồng dạng: 12·2 = 24.' },
+      { id: 'm26-q1', q: 'Hai tam giác đồng dạng có tỉ số từ tam giác nhỏ sang lớn bằng 2. Chu vi tam giác nhỏ là 12 thì chu vi tam giác lớn là?', options: ['14', '18', '24', '48'], answer: 2, why: 'Chu vi tỉ lệ theo tỉ số đồng dạng: 12·2 = 24.' },
       { id: 'm26-q2', q: 'Tỉ số đồng dạng là 3, diện tích tam giác nhỏ là 5. Diện tích tam giác lớn là?', options: ['8', '45', '15', '135'], answer: 1, why: 'Diện tích tỉ lệ theo bình phương: 5·3² = 45.' },
       { id: 'm26-q3', q: 'Tam giác ABC có b = c = 5 và góc A = 60°. Cạnh a bằng?', options: ['5', '6', '8', '10'], answer: 0, why: 'a² = 25 + 25 − 2·5·5·0,5 = 25 → a = 5.' },
       { id: 'm26-q4', q: 'Dấu hiệu nào đủ để kết luận hai tam giác đồng dạng?', options: ['Một góc bằng nhau', 'Chu vi bằng nhau', 'Ba cạnh tỉ lệ', 'Hai cạnh bằng nhau'], answer: 2, why: 'Ba cạnh tỉ lệ là dấu hiệu đồng dạng cạnh–cạnh–cạnh.' },
@@ -454,7 +454,7 @@ export const MATH_STEPS = [
     facts: [
       'Góc nội tiếp chắn một cung bằng nửa số đo cung đó.',
       'Góc giữa hai tiếp tuyến từ một điểm bằng 180° trừ số đo cung nhỏ chắn bởi hai điểm tiếp xúc.',
-      'Từ điểm M ngoài đường tròn, nếu MA là tiếp tuyến và cát tuyến qua B, C thì MA² = MB·MC.',
+      'Từ điểm M ngoài đường tròn, nếu MA là tiếp tuyến và cát tuyến qua B, C với B nằm giữa M và C thì MA² = MB·MC.',
       'Góc nội tiếp chắn đường kính là góc vuông.',
     ],
     formula: 'MA² = MB · MC',
@@ -484,8 +484,8 @@ export const MATH_STEPS = [
     ],
   },
   {
-    id: 'm29', title: 'Đếm cơ bản & xác suất', emoji: '🔢', level: 'Khó',
-    idea: 'Quy tắc nhân, quy tắc cộng và tổ hợp giúp đếm số cách trước khi tính xác suất.',
+    id: 'm29', title: 'Đếm cơ bản & xác suất (bonus mở rộng)', emoji: '🔢', level: 'Khó',
+    idea: 'Nội dung mở rộng ngoài chuẩn lớp 9: quy tắc nhân, quy tắc cộng và tổ hợp giúp đếm số cách trước khi tính xác suất.',
     facts: [
       'Quy tắc nhân: có m cách làm việc thứ nhất và n cách làm việc thứ hai thì có mn cách làm cả hai.',
       'Quy tắc cộng: các cách không đồng thời thì cộng số cách lại.',
