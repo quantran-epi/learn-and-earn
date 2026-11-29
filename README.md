@@ -70,7 +70,9 @@ Dữ liệu lưu tại `scripts/data.json` trên máy admin. Backup file này đ
 
 ## Cập nhật nội dung học
 
-Bổ sung bài học/đề thi trong `js/content-math-extra.js`, `js/content-physics-extra.js`, `js/content-english-extra.js` hoặc `js/content-extra.js`; giữ nguyên mọi id cũ — id là khoá lưu tiến trình, không đổi hay xoá. Có thể sửa nội dung trong `js/content-*-.js` nhưng cũng phải giữ id. Sau đó tăng `CACHE` trong `sw.js` và chạy `node scripts/selftest.js` — test chặn trùng id/text và mất id cũ. `scripts/make-icons.py` tạo lại icon PWA bằng stdlib Python.
+Nội dung hiện có trong `content/<cap>/<mon>.json`, ví dụ `content/grade9/math.json`. Server local phục vụ `/content/manifest` và `/content/<cap>:<mon>`; app tải về, cache trong IndexedDB, dùng offline và tự cập nhật khi `version` đổi. Bundle `js/content*.js` là fallback lần đầu khi chưa có cache.
+
+Muốn thêm cấp học: tạo `content/grade8/math.json` (cùng cấu trúc `grade, subject, version, steps`), tăng `version`, restart server. App sẽ hiện tab cấp học mới ở màn Lộ trình. Giữ nguyên id bài/câu cũ; với cấp khác, id nên có tiền tố riêng để không trùng progress. Chạy `node scripts/selftest.js` trước khi deploy. `scripts/export-content.mjs` xuất nội dung bundle hiện tại sang JSON nếu cần khởi tạo lại.
 
 ## Nguồn nội dung & giới hạn
 

@@ -1,13 +1,15 @@
-import { SUBJECTS, STEPS, REWARDS, EXTRA_EXAMS } from './content.js';
+import { SUBJECTS, REWARDS, EXTRA_EXAMS } from './content.js';
+import { loadContentCache, syncContent, getSteps, getGrades, getContentVersion } from './content-source.js';
 import { getState, loadState, saveState, subscribe, applyServer } from './store.js';
 import { buildExam } from './exam.js';
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const screens = ['home', 'lesson', 'practice', 'exam', 'rewards', 'profile'];
+const GRADE_NAMES = { grade9: 'Lớp 9', grade8: 'Lớp 8', grade7: 'Lớp 7', grade6: 'Lớp 6', grade10: 'Lớp 10' };
 let aiSeq = 0;
 const actionId = () => globalThis.crypto?.randomUUID?.() || `a-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-let view = { name: 'home', subject: 'math', stepId: null, quiz: null, lastExamIds: {} };
+let view = { name: 'home', grade: 'grade9', subject: 'math', stepId: null, quiz: null, lastExamIds: {} };
 let busy = false;
 let stateRevision = 0;
 
@@ -33,8 +35,12 @@ function toast(msg) {
   toast.timer = setTimeout(() => { el.hidden = true; }, 3200);
 }
 
-function stepList(subject) {
-  return STEPS[subject].map((step, i) => ({ ...step, index: i, key: `${subject}:${step.id}` }));
+function stepList(subject, grade = view.grade) {
+  return getSteps(subject, grade).map((step, i) => ({
+    ...step, index: i,
+    key: grade === 'grade9' ? `${subject}:${step.id}` : `${grade}:${subject}:${step.id}`,
+    serverId: grade === 'grade9' ? step.id : `${grade}-${step.id}`,
+  }));
 }
 
 function firstUnfinished(subject) {
@@ -80,8 +86,8 @@ function renderHome() {
   const config = SUBJECTS[subject];
   const done = s.daily.done;
   const goal = s.daily.goal;
-  const next = firstUnfinished(subject);
-  const doneCount = stepList(subject).filter((x) => s.progress[x.key]).length;
+  const next = firstUnfinished(subject, view.grade);
+  const doneCount = stepList(subject, view.grade).filter((x) => s.progress[x.key]).length;
   $('#screen-home').innerHTML = `
     <div class="hero-quest">
       <div class="eyebrow">NHIỆM VỤ HÔM NAY</div>
@@ -90,12 +96,15 @@ function renderHome() {
       <div class="hero-progress"><div class="track"><div class="fill" style="width:${Math.min(100, (done / goal) * 100)}%"></div></div><b>${Math.min(done, goal)}/${goal}</b></div>
       <button class="btn btn-light" id="hero-cta" type="button">${done >= goal ? '⚡ Luyện thêm' : `▶ Tiếp: ${esc(next.title)}`}</button>
     </div>
-    <div class="section-head"><div><h2>Lộ trình của bạn</h2><p>Đi từ dễ đến khó · ${doneCount}/${STEPS[subject].length} bài xong</p></div></div>
+    <div class="section-head"><div><h2>Lộ trình của bạn</h2><p>Đi từ dễ đến khó · ${doneCount}/${stepList(subject, view.grade).length} bài xong</p></div></div>
+    <div class="subject-tabs" aria-label="Chọn cấp học">
+      ${getGrades().map((g) => `<button class="subject-tab" type="button" data-grade="${g}" aria-pressed="${g === view.grade}">${esc(GRADE_NAMES[g] || g)}</button>`).join('')}
+    </div>
     <div class="subject-tabs" aria-label="Chọn môn">
       ${Object.entries(SUBJECTS).map(([key, val]) => `<button class="subject-tab" type="button" data-subject="${key}" aria-pressed="${key === subject}"><span class="emoji">${val.emoji}</span>${val.name}</button>`).join('')}
     </div>
     <div class="path" id="path">
-      ${stepList(subject).map((step, i) => {
+      ${stepList(subject, view.grade).map((step, i) => {
         const p = s.progress[step.key];
         const isCurrent = step.id === next.id;
         const badge = step.level === 'Dễ' ? '' : step.level === 'Khó' ? 'hard' : '';
@@ -107,6 +116,7 @@ function renderHome() {
     </div>
     <div class="card" style="margin-top:16px"><small class="muted">Lộ trình bám Chương trình GDPT 2018, đối chiếu 3 bộ sách: Kết nối tri thức · Chân trời sáng tạo · Cánh diều. Nội dung cập nhật 2026. Bài học đọc offline; điểm và tiến trình lưu trên server.</small></div>`;
   $('#hero-cta').onclick = () => openStep(subject, next.id);
+  document.querySelectorAll('[data-grade]').forEach((b) => { b.onclick = () => { view.grade = b.dataset.grade; view.quiz = null; render(); }; });
   document.querySelectorAll('[data-subject]').forEach((b) => { b.onclick = () => { view.subject = b.dataset.subject; render(); }; });
   document.querySelectorAll('[data-step]').forEach((b) => { b.onclick = () => openStep(subject, b.dataset.step); });
 }
@@ -119,7 +129,7 @@ function openStep(subject, stepId) {
 }
 
 function renderLesson() {
-  const step = STEPS[view.subject].find((s) => s.id === view.stepId);
+  const step = stepList(view.subject, view.grade).find((s) => s.id === view.stepId);
   if (!step) return show('home');
   $('#screen-lesson').innerHTML = `
     <div class="lesson-header"><button class="icon-btn" id="back-home" type="button" aria-label="Về lộ trình">←</button><div><small class="muted">${SUBJECTS[view.subject].name} · Bài ${stepList(view.subject).findIndex((s) => s.id === step.id) + 1}</small><h2>${esc(step.title)}</h2></div></div>
@@ -157,7 +167,7 @@ function renderQuiz() {
   const item = q.questions[q.index];
   const letters = ['A', 'B', 'C', 'D'];
   $(target).innerHTML = `
-    <div class="lesson-header"><button class="icon-btn" id="quiz-exit" type="button" aria-label="Thoát">←</button><div><small class="muted">${q.mode === 'exam' ? 'THI THỬ' : 'LUYỆN TẬP'}</small><h2>${esc(q.title || (q.mode === 'exam' ? 'Bài thi thử' : STEPS[view.subject].find((s) => s.id === q.stepId)?.title || 'Luyện tập'))}</h2></div></div>
+    <div class="lesson-header"><button class="icon-btn" id="quiz-exit" type="button" aria-label="Thoát">←</button><div><small class="muted">${q.mode === 'exam' ? 'THI THỬ' : 'LUYỆN TẬP'}</small><h2>${esc(q.title || (q.mode === 'exam' ? 'Bài thi thử' : stepList(view.subject, view.grade).find((s) => s.id === q.stepId)?.title || 'Luyện tập'))}</h2></div></div>
     <div class="quiz-bar"><span class="tiny">Câu ${q.index + 1}/${q.questions.length}</span><div class="track"><div class="fill" style="width:${((q.index + (q.answered ? 1 : 0)) / q.questions.length) * 100}%"></div></div><span class="tiny">✓ ${q.correct}</span></div>
     <article class="card">
       <p class="question-card">${esc(item.q)}</p><div class="question-actions"><button class="copy-btn" id="copy-question" type="button" aria-label="Copy câu hỏi">⧉ Copy câu</button><button class="copy-btn" id="ask-ai" type="button" aria-label="Hỏi AI giải thích câu này">🤖 Hỏi AI</button></div>
@@ -225,13 +235,13 @@ function renderResult(target) {
 
 function renderPractice() {
   if (view.quiz?.mode === 'practice') return renderQuiz();
-  const list = stepList(view.subject);
+  const list = stepList(view.subject, view.grade);
   $('#screen-practice').innerHTML = `
     <div class="section-head"><div><h2>Luyện theo chuyên đề</h2><p>Chọn bài để làm lại, điểm do server cộng</p></div></div>
     ${list.map((step) => `<button class="step" type="button" data-practice="${step.id}"><span class="step-dot">${step.emoji}</span><span class="step-card"><span class="row"><span class="title">${esc(step.title)}</span><span class="badge-level">${step.questions.length} câu</span></span><span class="desc">${getState().progress[step.key] ? stars(getState().progress[step.key].stars) + ' · làm lại' : 'Bắt đầu luyện'}</span></span></button>`).join('')}`;
   document.querySelectorAll('[data-practice]').forEach((b) => { b.onclick = () => {
     const step = list.find((s) => s.id === b.dataset.practice);
-    startQuiz(step.questions, 'practice', step.id);
+    startQuiz(step.questions, 'practice', step.serverId);
   }; });
 }
 
@@ -251,7 +261,7 @@ function renderExam() {
   document.querySelectorAll('[data-exam-subject]').forEach((b) => { b.onclick = () => { view.subject = b.dataset.examSubject; render(); }; });
   $('#start-exam').onclick = () => {
     const subject = view.subject;
-    const exam = buildExam(STEPS[subject], view.lastExamIds[subject] || []);
+    const exam = buildExam(getSteps(subject, view.grade), view.lastExamIds[subject] || []);
     view.lastExamIds[subject] = exam.map((q) => q.id);
     startQuiz(exam, 'exam', null, 'Thi thử ngẫu nhiên');
   };
@@ -395,6 +405,10 @@ async function hydrate() {
   busy = true;
   const rev = stateRevision;
   try {
+    if (getState().endpoint && await syncContent(getState().endpoint)) {
+      renderStats();
+      if (['home', 'lesson', 'practice', 'exam'].includes(view.name)) render();
+    }
     if (!getState().endpoint || !getState().userId) return;
     const ping = await api('ping');
     if (ping.configV && ping.configV !== getState().configV) {
@@ -431,7 +445,7 @@ subscribe(() => { if (view.name === 'rewards' || view.name === 'profile') render
 
 const initialScreen = location.hash.slice(1);
 if (screens.includes(initialScreen)) view.name = initialScreen;
-loadState().then(() => { show(view.name); hydrate(); });
+loadState().then(async () => { await loadContentCache(); show(view.name); hydrate(); });
 setInterval(hydrate, 5 * 60 * 1000);
 window.addEventListener('online', hydrate);
 
@@ -441,7 +455,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 
 // Self-check: every question has a valid answer index and four options.
 (function selfCheck() {
-  for (const [subject, steps] of Object.entries(STEPS)) {
+  for (const [subject, steps] of Object.entries({ math: getSteps('math'), physics: getSteps('physics'), english: getSteps('english') })) {
     for (const step of steps) {
       for (const q of step.questions) {
         if (q.options.length !== 4 || !Number.isInteger(q.answer) || q.answer < 0 || q.answer >= 4) {

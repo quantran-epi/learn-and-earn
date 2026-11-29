@@ -2,12 +2,13 @@
 // Chạy: node scripts/local-server.mjs
 // .env: BOT_TOKEN, ADMIN_CHAT_ID, LOCAL_AI_URL, LOCAL_AI_MODEL, LOCAL_AI_KEY, PORT=8787
 import { createServer } from 'node:http';
-import { readFileSync, writeFileSync, existsSync, renameSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { applyAction, day, formatUserReport, newData, readState, writeState } from './local-state.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
+const contentDir = join(here, '..', 'content');
 for (const file of [join(here, '.env'), join(here, '..', '.env')]) {
   if (!existsSync(file)) continue;
   for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
@@ -235,6 +236,27 @@ createServer(async (req, res) => {
   const origin = req.headers.origin || '';
   const url = new URL(req.url, 'http://localhost');
   if (req.method === 'OPTIONS') return res.writeHead(204, corsFor(origin)).end();
+  if (req.method === 'GET') {
+    if (url.pathname === '/content/manifest') {
+      const items = [];
+      for (const grade of readdirSync(contentDir, { withFileTypes: true }).filter((d) => d.isDirectory())) {
+        for (const file of readdirSync(join(contentDir, grade.name)).filter((f) => f.endsWith('.json'))) {
+          const key = `${grade.name}:${file.replace(/\.json$/, '')}`;
+          const doc = JSON.parse(readFileSync(join(contentDir, grade.name, file), 'utf8'));
+          items.push({ key, grade: grade.name, subject: doc.subject, version: doc.version || '0' });
+        }
+      }
+      items.sort((a, b) => a.key.localeCompare(b.key));
+      return sendJson(res, { ok: true, version: items.map((i) => `${i.key}:${i.version}`).join('|') || '0', items }, 200, origin);
+    }
+    const m = url.pathname.match(/^\/content\/([a-z0-9-]+):([a-z0-9-]+)$/);
+    if (m) {
+      const file = join(contentDir, m[1], `${m[2]}.json`);
+      if (!existsSync(file)) return sendJson(res, { ok: false, error: 'content not found' }, 404, origin);
+      return sendJson(res, JSON.parse(readFileSync(file, 'utf8')), 200, origin);
+    }
+    return res.writeHead(404, corsFor(origin)).end('not found');
+  }
   if (req.method !== 'POST') return res.writeHead(405, corsFor(origin)).end('method not allowed');
   let body;
   try { body = JSON.parse(await new Promise((resolve, reject) => { let s = ''; req.on('data', (c) => s += c); req.on('end', () => resolve(s)); req.on('error', reject); })); }
