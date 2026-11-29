@@ -278,7 +278,7 @@ function renderRewards() {
   $('#screen-rewards').innerHTML = `
     <div class="hero-quest" style="padding:18px"><div class="eyebrow">KHO ĐIỂM CỦA BẠN</div><h1>${s.xp} ✦</h1><p>Đủ điểm là đổi. Đơn của bạn sẽ được gửi đi để nhận quà.</p></div>
     <div class="section-head"><div><h2>Quà</h2><p>Học càng đều, quà càng sớm về tay</p></div></div>
-    <div class="card" style="margin-bottom:12px"><small class="muted">Mỗi bài xong được khoảng 15–25 điểm, mỗi lần thi thử thêm 20 điểm. Đổi quà bằng điểm bạn tích được. Truyện tranh và quà tiền mặt do bạn chọn, admin sẽ gửi sau khi duyệt đơn.</small></div>
+    <div class="card" style="margin-bottom:12px"><small class="muted">Mỗi bài xong được khoảng 15–25 điểm, mỗi lần thi thử thêm 20 điểm. Đổi quà bằng điểm bạn tích được: sticker từ 80đ, tiền mặt, truyện, quần áo và giày dép. Admin gửi quà sau khi duyệt đơn.</small></div>
     ${list.length ? `<div class="reward-grid">${list.map((r) => {
       const pending = pendingCount[r.id] || 0;
       const cost = Number(r.cost) || 0;

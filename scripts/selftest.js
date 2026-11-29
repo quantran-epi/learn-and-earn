@@ -68,11 +68,14 @@ assert.ok(EXTRA_EXAMS.length >= 9, `too few fixed exams: ${EXTRA_EXAMS.length}`)
 assert.ok(examQuestions >= 135, `too few fixed exam questions: ${examQuestions}`);
 assert.equal(new Set(REWARDS.map((r) => r.id)).size, REWARDS.length, 'duplicate reward ids');
 assert.ok(REWARDS.every((r) => r.cost > 0), 'reward cost must be positive');
-// Hệ thống quà: có Huy hiệu/Theme, truyện tuỳ chọn, quà tiền mặt; mức điểm tăng dần, không quá dễ/khó.
-assert.ok(REWARDS.some((r) => r.id.startsWith('sticker') || r.id.startsWith('theme')), 'missing badge/theme rewards');
+// Hệ thống quà: tiền mặt nhiều mệnh giá, truyện, sticker, quần áo, giày dép.
+assert.ok(REWARDS.filter((r) => r.name.includes('Tiền mặt')).length >= 5, 'too few cash tiers');
 assert.ok(REWARDS.some((r) => r.name.includes('truyện')), 'missing comic rewards');
-assert.ok(REWARDS.some((r) => r.name.includes('tiền mặt')), 'missing cash rewards');
-assert.ok(REWARDS.every((r) => r.cost >= 60 && r.cost <= 500), 'reward cost outside 60-500 range');
+assert.ok(REWARDS.some((r) => r.name.includes('Sticker')), 'missing sticker rewards');
+assert.ok(REWARDS.some((r) => r.name.includes('áo') || r.name.includes('Mũ')), 'missing clothing rewards');
+assert.ok(REWARDS.some((r) => r.name.includes('Giày') || r.name.includes('Dép')), 'missing shoes rewards');
+assert.ok(!REWARDS.some((r) => /huy hiệu|theme|vương miện/i.test(r.name)), 'badge/theme rewards must be removed');
+assert.ok(REWARDS.every((r) => r.cost >= 80 && r.cost <= 900), 'reward cost outside 80-900 range');
 assert.equal(new Set(REWARD_PRESETS.map((p) => p[4])).size, REWARD_PRESETS.length, 'duplicate reward preset callback keys');
 assert.ok(REWARD_PRESETS.every((p) => REWARDS.some((r) => r.cost === p[1] && r.name === p[3])), 'reward preset must match catalog');
 
