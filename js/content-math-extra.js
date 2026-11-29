@@ -376,7 +376,7 @@ export const MATH_EXTRA_EXAMS = [
   {
     id: 'math-extra-02', subject: 'math', title: 'Đề luyện vào 10 — Toán 2', emoji: '📝',
     questions: [
-      { id: 'math-extra-02-q1', q: 'Với x < 0, √x² bằng bao nhiêu?', options: ['x', '−x', '|x|²', 'x²'], answer: 1, why: '√x² = |x|; vì x < 0 nên |x| = −x.' },
+      { id: 'math-extra-02-q1', q: 'Với x < 0, √x² bằng bao nhiêu?', options: ['x', '−x', '−x²', 'x²'], answer: 1, why: '√x² = |x|; vì x < 0 nên |x| = −x.' },
       { id: 'math-extra-02-q2', q: 'Tính 3√2 · 2√8.', options: ['24', '6√10', '12', '6√8'], answer: 0, why: '3√2 · 2√8 = 6√16 = 6·4 = 24.' },
       { id: 'math-extra-02-q3', q: 'Phương trình 4x − 7 = 2x + 5 có nghiệm là?', options: ['x = 6', 'x = 4', 'x = 8', 'x = 12'], answer: 0, why: '2x = 12 nên x = 6.' },
       { id: 'math-extra-02-q4', q: 'Bất phương trình 5 − 3x > −4 có tập nghiệm là?', options: ['x > 3', 'x > −3', 'x < 3', 'x < −3'], answer: 2, why: '−3x > −9, chia cho −3 đổi chiều nên x < 3.' },

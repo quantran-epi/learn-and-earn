@@ -466,8 +466,8 @@ export const MATH_STEPS = [
     ],
   },
   {
-    id: 'm28', title: 'Lăng trụ, chóp, khối hộp', emoji: '📦', level: 'Khó',
-    idea: 'Thể tích khối đa diện thường bằng diện tích đáy nhân chiều cao, có thêm hệ số 1/3 với khối chóp.',
+    id: 'm28', title: 'Lăng trụ, chóp, khối hộp (bonus mở rộng)', emoji: '📦', level: 'Khó',
+    idea: 'Nội dung mở rộng ngoài chuẩn lớp 9: thể tích khối đa diện thường bằng diện tích đáy nhân chiều cao, có thêm hệ số 1/3 với khối chóp.',
     facts: [
       'Khối lăng trụ có thể tích V = Sđáy · h.',
       'Khối chóp có thể tích V = (1/3)·Sđáy·h.',

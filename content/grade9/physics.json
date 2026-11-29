@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "physics",
-  "version": "2026.11.29-2",
+  "version": "2026.11.29-3",
   "steps": [
     {
       "id": "p1",
@@ -1183,8 +1183,8 @@
       "idea": "Chuyển động được mô tả bằng quãng đường và vận tốc. Lực làm thay đổi vận tốc của vật.",
       "facts": [
         "Vận tốc trung bình v = s/t.",
-        "Định luật I Ni-ton: vật đứng yên hoặc chuyển động thẳng đều nếu tổng lực bằng không.",
-        "Định luật II Ni-ton: F = m·a.",
+        "Định luật I Niu-tơn: vật đứng yên hoặc chuyển động thẳng đều nếu tổng lực bằng không.",
+        "Định luật II Niu-tơn: F = m·a.",
         "Khối lượng càng lớn thì quán tính càng lớn."
       ],
       "formula": "v = s/t, F = m·a",
@@ -1211,7 +1211,7 @@
             "Pa"
           ],
           "answer": 2,
-          "why": "Lực đo bằng ni-tơ (N)."
+          "why": "Lực đo bằng niu-tơn (N)."
         },
         {
           "id": "p4-q3",
@@ -1227,7 +1227,7 @@
         },
         {
           "id": "p4-q4",
-          "q": "Định luật I Ni-ton còn gọi là định luật nào?",
+          "q": "Định luật I Niu-tơn còn gọi là định luật nào?",
           "options": [
             "Quán tính",
             "Tác dụng – phản tác dụng",
@@ -1300,70 +1300,6 @@
           ],
           "answer": 1,
           "why": "Hai nhánh mắc giữa cùng hai điểm nên có cùng hiệu điện thế."
-        }
-      ]
-    },
-    {
-      "id": "p14",
-      "title": "Đoạn mạch có nguồn & mạch thực tế",
-      "emoji": "🔋",
-      "level": "Trung bình",
-      "idea": "Nguồn điện có điện trở trong. Điện trở ngoài càng nhỏ thì dòng sinh ra càng lớn, nhưng công suất có ích không tăng vô hạn.",
-      "facts": [
-        "Công thức đoạn mạch có nguồn: I = E/(R + r).",
-        "r là điện trở trong của nguồn; E là suất điện động.",
-        "Hiệu điện thế ngoài U = E − I·r khi nguồn cấp điện; công suất có ích P = U·I.",
-        "Pin, acquy là nguồn một chiều; ổ cắm là nguồn xoay chiều."
-      ],
-      "formula": "I = E / (R + r)",
-      "questions": [
-        {
-          "id": "p14-q1",
-          "q": "Nguồn có E = 12 V, r = 1 Ω mắc với R = 5 Ω. Dòng điện là?",
-          "options": [
-            "1 A",
-            "2 A",
-            "2,4 A",
-            "3 A"
-          ],
-          "answer": 1,
-          "why": "I = E/(R + r) = 12/(5 + 1) = 2 A."
-        },
-        {
-          "id": "p14-q2",
-          "q": "Khi nguồn cấp điện, hiệu điện thế ở hai đầu nguồn U bằng?",
-          "options": [
-            "E + I·r",
-            "E − I·r",
-            "I·r",
-            "E/R"
-          ],
-          "answer": 1,
-          "why": "Một phần điện thế mất trên điện trở trong: U = E − I·r."
-        },
-        {
-          "id": "p14-q3",
-          "q": "Acquy ô tô cung cấp dòng điện gì?",
-          "options": [
-            "Xoay chiều",
-            "Một chiều",
-            "Không có chiều",
-            "Tần số 50 Hz"
-          ],
-          "answer": 1,
-          "why": "Acquy là nguồn một chiều, có cực dương và cực âm cố định."
-        },
-        {
-          "id": "p14-q4",
-          "q": "Điện trở trong r càng lớn thì với cùng E và R, dòng điện?",
-          "options": [
-            "Càng lớn",
-            "Càng nhỏ",
-            "Không đổi",
-            "Bằng không"
-          ],
-          "answer": 1,
-          "why": "Tổng điện trở R + r tăng nên I giảm."
         }
       ]
     },
@@ -1502,7 +1438,7 @@
       "level": "Trung bình",
       "idea": "Lực luôn xuất hiện từ tương tác giữa hai vật. Lực có độ lớn, hướng và điểm tác dụng.",
       "facts": [
-        "Định luật III Ni-ton: lực tác dụng và phản tác dụng bằng nhau, ngược hướng.",
+        "Định luật III Niu-tơn: lực tác dụng và phản tác dụng bằng nhau, ngược hướng.",
         "Hai lực này tác dụng lên hai vật khác nhau nên không triệt tiêu.",
         "Trọng lực là lực hút của Trái Đất, hướng thẳng đứng xuống.",
         "Lực đàn hồi xuất hiện khi vật bị biến dạng."
@@ -1511,7 +1447,7 @@
       "questions": [
         {
           "id": "p19-q1",
-          "q": "Theo định luật III Ni-ton, lực tác dụng và phản tác dụng?",
+          "q": "Theo định luật III Niu-tơn, lực tác dụng và phản tác dụng?",
           "options": [
             "Cùng hướng, bằng nhau",
             "Ngược hướng, bằng nhau",
@@ -1760,7 +1696,7 @@
       "facts": [
         "Sóng âm là sóng cơ, truyền được qua chất rắn, lỏng, khí.",
         "Biên độ dao động càng lớn thì âm càng to.",
-        "Tần số càng cao thì âm càng cao (ghê hơn).",
+        "Tần số càng cao thì âm càng cao (cao hơn).",
         "Cường độ âm giảm dần khi đi xa nguồn."
       ],
       "formula": "f = 1/T; v = s/t",
@@ -2413,12 +2349,12 @@
     },
     {
       "id": "p43",
-      "title": "Lực, gia tốc & định luật Ni-ton",
+      "title": "Lực, gia tốc & định luật Niu-tơn",
       "emoji": "🚀",
       "level": "Trung bình",
       "idea": "Hợp lực quyết định gia tốc, còn mỗi lực tác dụng luôn có lực phản tác dụng tương ứng.",
       "facts": [
-        "Định luật II Ni-ton: F_hợp = m·a, gia tốc cùng hướng hợp lực.",
+        "Định luật II Niu-tơn: F_hợp = m·a, gia tốc cùng hướng hợp lực.",
         "Cùng hợp lực, khối lượng càng lớn thì gia tốc càng nhỏ.",
         "Định luật III: lực tác dụng và phản tác dụng bằng nhau, ngược hướng, tác dụng lên hai vật khác nhau.",
         "Vật nằm ngang, chỉ chịu trọng lực và phản lực pháp tuyến thì hai lực này cân bằng nhau."
@@ -2459,7 +2395,7 @@
             "Bằng 0"
           ],
           "answer": 1,
-          "why": "Đó là cặp lực tác dụng – phản tác dụng theo định luật III Ni-ton."
+          "why": "Đó là cặp lực tác dụng – phản tác dụng theo định luật III Niu-tơn."
         },
         {
           "id": "p43-q4",
@@ -2713,7 +2649,7 @@
         "Thấu kính hội tụ có tiêu cự dương; thấu kính phân kỳ có tiêu cự âm.",
         "Vật ngoài tiêu cự cho ảnh thật; vật trong tiêu cự cho ảnh ảo, cùng chiều.",
         "Kính lúp cho ảnh ảo, cùng chiều và lớn hơn vật.",
-        "Độ phóng đại kính lúp xấp xỉ 25/f với f tính bằng cm."
+        "Nâng cao: độ phóng đại kính lúp xấp xỉ 25/f với f tính bằng cm."
       ],
       "formula": "Nâng cao: 1/f = 1/d + 1/d′ (lớp 9 chỉ cần tính chất ảnh)",
       "questions": [
@@ -2755,7 +2691,7 @@
         },
         {
           "id": "p8-q4",
-          "q": "Kính lúp có f = 5 cm. Độ phóng đại xấp xỉ là?",
+          "q": "(Nâng cao) Kính lúp có f = 5 cm. Độ phóng đại xấp xỉ là?",
           "options": [
             "2 lần",
             "5 lần",
@@ -2815,7 +2751,7 @@
             "Nhỏ hơn"
           ],
           "answer": 0,
-          "why": "Tần số càng lớn thì cao độ càng cao; 500 Hz nghe cao/bổng hơn 250 Hz."
+          "why": "Tần số càng lớn thì cao độ càng cao; 500 Hz nghe cao hơn 250 Hz."
         },
         {
           "id": "p5-q4",
@@ -2892,6 +2828,70 @@
           ],
           "answer": 2,
           "why": "Gió được tự nhiên bổ sung liên tục nên là năng lượng tái tạo."
+        }
+      ]
+    },
+    {
+      "id": "p14",
+      "title": "Nguồn điện & mạch thực tế (nâng cao)",
+      "emoji": "🔋",
+      "level": "Khó",
+      "idea": "Nâng cao: nguồn có điện trở trong; công thức I = E/(R + r) và U = E − I·r nằm ngoài chuẩn lớp 9. Phần lớp 9 là nhận biết nguồn một chiều/xoay chiều.",
+      "facts": [
+        "Nâng cao: công thức đoạn mạch có nguồn I = E/(R + r).",
+        "Nâng cao: r là điện trở trong; E là suất điện động.",
+        "Nâng cao: hiệu điện thế ngoài U = E − I·r; công suất có ích P = U·I.",
+        "Pin, acquy là nguồn một chiều; ổ cắm là nguồn xoay chiều."
+      ],
+      "formula": "Nâng cao: I = E / (R + r)",
+      "questions": [
+        {
+          "id": "p14-q1",
+          "q": "(Nâng cao) Nguồn có E = 12 V, r = 1 Ω mắc với R = 5 Ω. Dòng điện là?",
+          "options": [
+            "1 A",
+            "2 A",
+            "2,4 A",
+            "3 A"
+          ],
+          "answer": 1,
+          "why": "I = E/(R + r) = 12/(5 + 1) = 2 A."
+        },
+        {
+          "id": "p14-q2",
+          "q": "(Nâng cao) Khi nguồn cấp điện, hiệu điện thế ở hai đầu nguồn U bằng?",
+          "options": [
+            "E + I·r",
+            "E − I·r",
+            "I·r",
+            "E/R"
+          ],
+          "answer": 1,
+          "why": "Một phần điện thế mất trên điện trở trong: U = E − I·r."
+        },
+        {
+          "id": "p14-q3",
+          "q": "Acquy ô tô cung cấp dòng điện gì?",
+          "options": [
+            "Xoay chiều",
+            "Một chiều",
+            "Không có chiều",
+            "Tần số 50 Hz"
+          ],
+          "answer": 1,
+          "why": "Acquy là nguồn một chiều, có cực dương và cực âm cố định."
+        },
+        {
+          "id": "p14-q4",
+          "q": "(Nâng cao) Điện trở trong r càng lớn thì với cùng E và R, dòng điện?",
+          "options": [
+            "Càng lớn",
+            "Càng nhỏ",
+            "Không đổi",
+            "Bằng không"
+          ],
+          "answer": 1,
+          "why": "Tổng điện trở R + r tăng nên I giảm."
         }
       ]
     },

@@ -124,7 +124,7 @@ export const ENGLISH_STEPS = [
   },
   {
     id: 'e5', title: 'Đọc hiểu & giao tiếp', emoji: '📖', level: 'Khó',
-    idea: 'Đọc hiểu là tìm ý chính, tìm chi tiết rồi đoán nghĩa. Giao tiếp là chọn câu tự nhiên, tự nhiên với người bản ngữ.',
+    idea: 'Đọc hiểu là tìm ý chính, tìm chi tiết rồi đoán nghĩa. Giao tiếp là chọn câu tự nhiên với người bản ngữ.',
     facts: [
       'Skimming = đọc lướt tìm ý chính; scanning = đọc tìm chi tiết.',
       'however/although báo hiệu đối lập; because báo hiệu nguyên nhân.',
@@ -247,7 +247,7 @@ export const ENGLISH_STEPS = [
     idea: 'Bị động vẫn là be + V3, chỉ đổi chữ be theo thì hoặc theo modal đứng trước.',
     facts: [
       'Hiện tại hoàn thành bị động: has/have been + V3.',
-      'Quá khứ hoàn thành bị động: had been + V3.',
+      'Quá khứ hoàn thành bị động: had been + V3 (bonus mở rộng, không bắt buộc ở lớp 9).',
       'Hiện tại tiếp diễn bị động: am/is/are being + V3.',
       'Modal bị động: must/should/can + be + V3.',
     ],
@@ -396,15 +396,15 @@ export const ENGLISH_STEPS = [
     ],
   },
   {
-    id: 'e24', title: 'Câu điều kiện loại 2 & loại 3', emoji: '🌀', level: 'Khó',
-    idea: 'Loại 2 tưởng tượng hiện tại, loại 3 tiếc nuối quá khứ. Đừng quên would have ở mệnh đề chính của loại 3.',
+    id: 'e24', title: 'Câu điều kiện loại 2 & loại 3 (bonus mở rộng)', emoji: '🌀', level: 'Khó',
+    idea: 'Loại 2 tưởng tượng hiện tại; loại 3 tiếc nuối quá khứ (bonus, không bắt buộc ở lớp 9). Đừng quên would have ở mệnh đề chính của loại 3.',
     facts: [
       'Loại 2: If + V2, would + V. Dùng were cho mọi ngôi.',
-      'Loại 3: If + had + V3, would have + V3.',
+      'Loại 3 (bonus): If + had + V3, would have + V3.',
       'Điều kiện loại 3 nói điều đã không xảy ra: If I had known...',
       'Có thể đảo: Would you go if you were free?',
     ],
-    formula: 'If + V2, would V  |  If + had V3, would have V3',
+    formula: 'If + V2, would V  |  If + had V3, would have V3 (bonus)',
     questions: [
       { id: 'e24-q1', q: 'If I ___ more time, I would travel.', options: ['have', 'had', 'will have', 'had had'], answer: 1, why: 'Tưởng tượng hiện tại → loại 2: had.' },
       { id: 'e24-q2', q: 'If he had studied harder, he ___ the exam.', options: ['would pass', 'would have passed', 'passes', 'passed'], answer: 1, why: 'Tiếc nuối quá khứ → would have passed.' },
