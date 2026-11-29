@@ -354,7 +354,7 @@ function sanitizeAiHtml(html) {
       if (!allowed.has(name)) continue;
       hasTag = true;
       out += name === 'BR' ? '<br>' : `<${m[1]}${name.toLowerCase()}>`;
-    } else out += esc(token);
+    } else out += esc(token).replace(/&amp;(gt|lt|amp|quot|#39);/g, '&$1;');
   }
   if (hasTag) return out;
   return String(html || '').replace(/\r/g, '').split('\n').filter((x) => x.trim()).map((x) => `<p>${esc(x)}</p>`).join('') || '<p class="muted">AI không trả về nội dung.</p>';
