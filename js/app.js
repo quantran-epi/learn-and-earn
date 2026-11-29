@@ -370,6 +370,7 @@ async function hydrate() {
     applyServer(data);
     getState().lastSync = Date.now();
     await saveState();
+    renderStats();
     if (view.name === 'rewards' || view.name === 'profile' || view.name === 'home') render();
   } finally { busy = false; }
 }
