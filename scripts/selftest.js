@@ -75,7 +75,9 @@ assert.ok(REWARDS.some((r) => r.name.includes('Sticker')), 'missing sticker rewa
 assert.ok(REWARDS.some((r) => r.name.includes('áo') || r.name.includes('Mũ')), 'missing clothing rewards');
 assert.ok(REWARDS.some((r) => r.name.includes('Giày') || r.name.includes('Dép')), 'missing shoes rewards');
 assert.ok(!REWARDS.some((r) => /huy hiệu|theme|vương miện/i.test(r.name)), 'badge/theme rewards must be removed');
-assert.ok(REWARDS.every((r) => r.cost >= 80 && r.cost <= 900), 'reward cost outside 80-900 range');
+assert.ok(REWARDS.every((r) => r.cost >= 60 && r.cost <= 1000), 'reward cost outside 60-1000 range');
+const cashTiers = REWARDS.filter((r) => r.name.includes('Tiền mặt'));
+assert.deepEqual(cashTiers.map((r) => r.cost), [...cashTiers.map((r) => r.cost)].sort((a, b) => a - b), 'cash costs must increase with denomination');
 assert.equal(new Set(REWARD_PRESETS.map((p) => p[4])).size, REWARD_PRESETS.length, 'duplicate reward preset callback keys');
 assert.ok(REWARD_PRESETS.every((p) => REWARDS.some((r) => r.cost === p[1] && r.name === p[3])), 'reward preset must match catalog');
 
@@ -295,7 +297,7 @@ assert.deepEqual(await get('auth:v1'), { userId: '555123456' }, 'IndexedDB get m
 assert.equal(await get('missing'), undefined);
 
 // Server local: state/action/idempotency chạy bằng file JSON, không dùng Worker.
-const { applyAction: localApply, newData: localNewData, readState: localRead } = await import(new URL('../scripts/local-state.mjs', import.meta.url));
+const { activePromo, applyAction: localApply, effectiveRewards, newData: localNewData, readState: localRead } = await import(new URL('../scripts/local-state.mjs', import.meta.url));
 const localData = localNewData();
 const localUserId = '555123456';
 const localFirst = localApply(localData, localUserId, { type: 'complete', subject: 'math', stepId: 'm1', stars: 3 }, 'local-1');
@@ -311,5 +313,22 @@ const localBuy = localApply(localData, localUserId, { type: 'buy', rewardId: 'te
 assert.equal(localBuy.state.xp, 3);
 assert.equal(localBuy.state.redemptions[0].fulfilled, false);
 assert.equal(localRead(localData, '999999999').xp, 0);
+
+// Khuyến mãi: giảm giá hiệu lực, tự hết hạn, giá gốc không bị ghi đè.
+const promoData = localNewData();
+promoData.config.rewards = [{ id: 'promo-test', icon: '🎁', name: 'Quà test', cost: 100 }];
+assert.equal(effectiveRewards(promoData.config).at(0).cost, 100, 'no promo keeps original cost');
+promoData.config.promo = { percent: 20, endsAt: Date.now() + 60000 };
+assert.equal(effectiveRewards(promoData.config).at(0).cost, 80, '20% promo applies');
+assert.equal(effectiveRewards(promoData.config).at(0).originalCost, 100, 'original cost preserved');
+assert.equal(promoData.config.rewards[0].cost, 100, 'base catalog unchanged');
+const promoUserId = '555777888';
+promoData.users[promoUserId] = { ...localRead(promoData, promoUserId), xp: 100 };
+const promoBuy = localApply(promoData, promoUserId, { type: 'buy', rewardId: 'promo-test' }, 'promo-1');
+assert.equal(promoBuy.state.xp, 20, 'buy uses promo price');
+assert.equal(promoBuy.state.redemptions[0].cost, 80, 'order records promo price');
+promoData.config.promo = { percent: 20, endsAt: Date.now() - 1 };
+assert.equal(activePromo(promoData.config), null, 'expired promo inactive');
+assert.equal(effectiveRewards(promoData.config).at(0).cost, 100, 'expired promo restores cost');
 
 console.log(`OK — ${Object.keys(STEPS).length} môn, ${lessons} bài, ${questions} câu, ${EXTRA_EXAMS.length} đề/${examQuestions} câu, worker login/server-state/admin/inline-button/AI-bridge checks passed`);

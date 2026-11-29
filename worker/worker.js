@@ -79,20 +79,20 @@ const RATE_MENU = () => kb([
   [btn('3✦', 'rate:3'), btn('5✦', 'rate:5'), btn('🔄 Xem lại', 'menu:rate')],
 ]);
 const REWARD_PRESETS = {
-  p1: [80, '💰', 'Tiền mặt 5.000đ'],
-  p2: [150, '💰', 'Tiền mặt 10.000đ'],
-  p3: [250, '💵', 'Tiền mặt 20.000đ'],
-  p4: [500, '💎', 'Tiền mặt 50.000đ'],
-  p5: [320, '📚', 'Bộ truyện tranh tuỳ chọn'],
-  p6: [80, '✨', 'Sticker dễ thương'],
-  p7: [350, '👕', 'Áo thun tuỳ chọn'],
-  p8: [600, '👟', 'Giày tuỳ chọn'],
+  p1: [100, '💰', 'Tiền mặt 10.000đ'],
+  p2: [180, '💰', 'Tiền mặt 20.000đ'],
+  p3: [300, '💵', 'Tiền mặt 50.000đ'],
+  p4: [500, '💎', 'Tiền mặt 100.000đ'],
+  p5: [350, '📚', 'Bộ truyện tranh tuỳ chọn'],
+  p6: [60, '✨', 'Sticker dễ thương'],
+  p7: [400, '👕', 'Áo thun tuỳ chọn'],
+  p8: [650, '👟', 'Giày tuỳ chọn'],
 };
 const ADD_MENU = () => kb([
-  [btn('💰 80', 'add:p1'), btn('💰 150', 'add:p2')],
-  [btn('💵 250', 'add:p3'), btn('💎 500', 'add:p4')],
-  [btn('📚 320', 'add:p5'), btn('✨ 80', 'add:p6')],
-  [btn('👕 350', 'add:p7'), btn('👟 600', 'add:p8')],
+  [btn('💰 100', 'add:p1'), btn('💰 180', 'add:p2')],
+  [btn('💵 300', 'add:p3'), btn('💎 500', 'add:p4')],
+  [btn('📚 350', 'add:p5'), btn('✨ 60', 'add:p6')],
+  [btn('👕 400', 'add:p7'), btn('👟 650', 'add:p8')],
   [btn('🔄 Xem lại', 'menu:rewards')],
 ]);
 const orderButtons = (orders, back = 'menu:pending') => {

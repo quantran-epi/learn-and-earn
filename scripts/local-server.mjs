@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { applyAction, day, formatUserReport, newData, readState, writeState } from './local-state.mjs';
+import { activePromo, applyAction, day, effectiveRewards, formatUserReport, newData, readState, writeState } from './local-state.mjs';
 import { REWARD_PRESETS } from '../js/rewards.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -49,9 +49,19 @@ const kb = (rows) => ({ inline_keyboard: rows });
 const mainMenu = () => kb([
   [btn('⏳ Quà chờ', 'menu:pending'), btn('📦 Lịch sử', 'menu:orders')],
   [btn('👥 Users', 'menu:users'), btn('🎁 Quà', 'menu:rewards')],
-  [btn('⚙️ Tỉ lệ', 'menu:rate'), btn('❔ Trợ giúp', 'menu:help')],
+  [btn('⚙️ Tỉ lệ', 'menu:rate'), btn('🏷️ Khuyến mãi', 'menu:promo')],
+  [btn('❔ Trợ giúp', 'menu:help')],
 ]);
 const rateMenu = () => kb([[btn('1✦', 'rate:1'), btn('1.5✦', 'rate:1.5'), btn('2✦', 'rate:2')], [btn('3✦', 'rate:3'), btn('5✦', 'rate:5'), btn('🔄 Xem', 'menu:rate')]]);
+const promoMenu = () => kb([
+  [btn('10%', 'promo:10'), btn('20%', 'promo:20'), btn('30%', 'promo:30')],
+  [btn('50%', 'promo:50'), btn('70%', 'promo:70'), btn('🔄 Xem', 'menu:promo')],
+  [btn('🛑 Tắt khuyến mãi', 'promo:stop')],
+]);
+const promoHoursMenu = () => kb([
+  [btn('1 giờ', 'promoh:1'), btn('6 giờ', 'promoh:6'), btn('12 giờ', 'promoh:12')],
+  [btn('24 giờ', 'promoh:24'), btn('3 ngày', 'promoh:72'), btn('↩️ Quay lại', 'menu:promo')],
+]);
 const presets = Object.fromEntries(REWARD_PRESETS.map(([label, cost, icon, name, key]) => [key, [cost, icon, name]]));
 const addMenu = () => kb(REWARD_PRESETS.reduce((rows, [label, , , , key], i) => {
   if (i % 2 === 0) rows.push([]);
@@ -70,8 +80,9 @@ const HELP = [
   '',
   'Mọi thao tác có nút bấm. User nhắn /login để lấy mã đăng nhập app.',
   '⏳ Quà chờ: bấm ✅ trên từng đơn. 👥 Users: xem điểm/tiến trình. 🎁 Quà: thêm/xoá. ⚙️ Tỉ lệ: đổi nhanh.',
+  '🏷️ Khuyến mãi: chọn % giảm rồi chọn thời gian (1/6/12/24 giờ hoặc 3 ngày). Hết hạn tự về giá cũ; bấm 🛑 để tắt sớm.',
   '',
-  'Lệnh vẫn dùng: /rate, /setrate 1.5, /rewards, /addreward 150 🌿 Tên quà, /delreward <id>, /reset, /users, /user <id>, /pending, /done <userId> <orderId>, /orders.',
+  'Lệnh vẫn dùng: /rate, /setrate 1.5, /promo, /setpromo 20, /promohours 24, /stoppromo, /rewards, /addreward 150 🌿 Tên quà, /delreward <id>, /reset, /users, /user <id>, /pending, /done <userId> <orderId>, /orders.',
 ].join('\n');
 
 const tg = async (method, payload) => {
@@ -88,10 +99,19 @@ const send = async (text, markup) => {
   await tg('sendMessage', payload);
 };
 
+const promoStatus = () => {
+  const p = activePromo(data.config);
+  if (!p) return 'Không có khuyến mãi nào đang chạy.';
+  const mins = Math.ceil((p.endsAt - Date.now()) / 60000);
+  return `🏷️ Đang giảm ${p.percent}% toàn bộ quà · còn khoảng ${mins} phút (hết hạn ${new Date(p.endsAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}).`;
+};
+
 function callbackText(data) {
   const [kind, ...parts] = String(data || '').split(':');
   const arg = clean(parts[0], 80);
-  if (kind === 'menu') return { pending: '/pending', orders: '/orders', users: '/users', rewards: '/rewards', rate: '/rate', help: '/help', add: '/menuadd' }[arg] || '';
+  if (kind === 'menu') return { pending: '/pending', orders: '/orders', users: '/users', rewards: '/rewards', rate: '/rate', promo: '/promo', help: '/help', add: '/menuadd' }[arg] || '';
+  if (kind === 'promo') return arg === 'stop' ? '/stoppromo' : (/^\d{1,2}$/.test(arg) && Number(arg) <= 90 ? `/setpromo ${arg}` : '');
+  if (kind === 'promoh') return ['1', '6', '12', '24', '72'].includes(arg) ? `/promohours ${arg}` : '';
   if (kind === 'rate') return `/setrate ${clean(arg, 5)}`;
   if (kind === 'add') return presets[arg] ? `/addreward ${presets[arg][0]} ${presets[arg][1]} ${presets[arg][2]}` : '';
   if (kind === 'del') return `/delreward ${clean(arg, 80)}`;
@@ -103,11 +123,34 @@ function callbackText(data) {
   return '';
 }
 
+let pendingPromoPercent = 0;
+
 async function adminCommand(text) {
   const [rawCmd, ...args] = String(text || '').trim().split(/\s+/);
   const cmd = String(rawCmd || '').split('@')[0];
   if (cmd === '/start' || cmd === '/help') return send(HELP, mainMenu());
   if (cmd === '/rate') return send(`Tỉ lệ hiện tại: ${data.config.rate}✦`, rateMenu());
+  if (cmd === '/promo') return send(`${promoStatus()}\n\nChọn mức giảm rồi chọn thời gian.`, promoMenu());
+  if (cmd === '/setpromo') {
+    const percent = Number(args[0]);
+    if (!Number.isFinite(percent) || percent < 1 || percent > 90) return send('Chọn mức giảm từ 1 đến 90%.', promoMenu());
+    pendingPromoPercent = Math.round(percent);
+    return send(`Đã chọn giảm ${pendingPromoPercent}%. Chọn thời gian áp dụng:`, promoHoursMenu());
+  }
+  if (cmd === '/promohours') {
+    const hours = Number(args[0]);
+    if (!pendingPromoPercent || ![1, 6, 12, 24, 72].includes(hours)) return send('Chọn lại mức giảm.', promoMenu());
+    data.config.promo = { percent: pendingPromoPercent, endsAt: Date.now() + hours * 3600000 };
+    data.config.configV++; save();
+    const msg = `✅ Đã mở khuyến mãi: giảm ${pendingPromoPercent}% toàn bộ quà trong ${hours} giờ.\n${promoStatus()}\nApp sẽ tự cập nhật qua ping.`;
+    pendingPromoPercent = 0;
+    return send(msg, kb([[btn('🏷️ Xem khuyến mãi', 'menu:promo'), btn('🎁 Xem quà', 'menu:rewards')]]));
+  }
+  if (cmd === '/stoppromo') {
+    if (!activePromo(data.config)) return send(`${promoStatus()}`, promoMenu());
+    data.config.promo = null; data.config.configV++; save();
+    return send(`✅ Đã tắt khuyến mãi. Quà về mức điểm cũ.`, promoMenu());
+  }
   if (cmd === '/setrate') {
     const rate = Number(args[0]);
     if (!Number.isFinite(rate) || rate < 0.1 || rate > 10) return send('Dùng: /setrate 1.5 (0.1 đến 10)', rateMenu());
@@ -115,10 +158,10 @@ async function adminCommand(text) {
     return send(`Đã đổi tỉ lệ thành ${rate}✦`, rateMenu());
   }
   if (cmd === '/rewards') {
-    const list = data.config.rewards.map((r) => `${r.id} — ${r.icon} ${r.name}: ${r.cost}✦`).join('\n') || 'Chưa có quà.';
+    const list = effectiveRewards(data.config).map((r) => `${r.id} — ${r.icon} ${r.name}: ${r.cost}✦${r.originalCost ? ` (gốc ${r.originalCost}✦)` : ''}`).join('\n') || 'Chưa có quà.';
     const rows = data.config.rewards.map((r) => [btn(`❌ ${r.name}`, `del:${r.id}`)]);
     rows.push([btn('➕ Quà mẫu', 'menu:add')]);
-    return send(`🎁 Danh sách quà\n${list}`, kb(rows));
+    return send(`🎁 Danh sách quà\n${list}\n\n${promoStatus()}`, kb(rows));
   }
   if (cmd === '/menuadd') return send('Chọn quà mẫu để thêm:', addMenu());
   if (cmd === '/addreward') {
@@ -276,13 +319,13 @@ createServer(async (req, res) => {
     const entry = data.logins[code];
     if (!/^\d{6}$/.test(code) || !entry || Date.now() - entry.at > 600000) return sendJson(res, { ok: false, error: 'Mã sai hoặc hết hạn' }, 401, origin);
     delete data.logins[code]; save();
-    return sendJson(res, { ok: true, userId: entry.user, rewards: data.config.rewards, rate: data.config.rate }, 200, origin);
+    return sendJson(res, { ok: true, userId: entry.user, rewards: effectiveRewards(data.config), rate: data.config.rate, promo: activePromo(data.config) }, 200, origin);
   }
   const userId = clean(body?.userId, 60);
   if (!/^\d{5,20}$/.test(userId)) return sendJson(res, { ok: false, error: 'Chưa đăng nhập' }, 401, origin);
   const config = data.config;
-  if (type === 'state') return sendJson(res, { ok: true, state: readState(data, userId), rewards: config.rewards, rate: config.rate, configV: String(config.configV) }, 200, origin);
-  if (type === 'ping') return sendJson(res, { ok: true, rewards: config.rewards, rate: config.rate, configV: String(config.configV) }, 200, origin);
+  if (type === 'state') return sendJson(res, { ok: true, state: readState(data, userId), rewards: effectiveRewards(config), rate: config.rate, promo: activePromo(config), configV: String(config.configV) }, 200, origin);
+  if (type === 'ping') return sendJson(res, { ok: true, rewards: effectiveRewards(config), rate: config.rate, promo: activePromo(config), configV: String(config.configV) }, 200, origin);
   if (type === 'action') {
     try {
       const out = applyAction(data, userId, body.action, clean(body.actionId, 80));
@@ -291,7 +334,7 @@ createServer(async (req, res) => {
         const order = out.state.redemptions.at(-1);
         if (order) await send(`🎁 Đổi quà mới\nUser: ${userId}\nQuà: ${order.icon || '🎁'} ${order.name}\nGiá: ${order.cost}✦\nMã đơn: ${order.rid}\nCòn lại: ${out.state.xp}✦`, orderButtons([{ ...order, userId }])).catch(() => {});
       }
-      return sendJson(res, { ok: true, ...out, rewards: config.rewards, rate: config.rate }, 200, origin);
+      return sendJson(res, { ok: true, ...out, rewards: effectiveRewards(config), rate: config.rate, promo: activePromo(config) }, 200, origin);
     } catch (err) { return sendJson(res, { ok: false, error: err.message }, 400, origin); }
   }
   return sendJson(res, { ok: false, error: 'invalid payload' }, 400, origin);

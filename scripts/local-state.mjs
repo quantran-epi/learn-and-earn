@@ -10,7 +10,19 @@ export const day = (ts) => ts ? new Date(ts).toLocaleDateString('vi-VN', { timeZ
 export const vnToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
 
 export function newData() {
-  return { config: { rewards: DEFAULT_REWARDS, rate: 1, configV: 1 }, users: {}, logins: {}, idem: {} };
+  return { config: { rewards: DEFAULT_REWARDS, rate: 1, promo: null, configV: 1 }, users: {}, logins: {}, idem: {} };
+}
+
+// Khuyến mãi tự hết hạn theo thời gian; không cần cron. Giá gốc không bị ghi đè.
+export function activePromo(config, now = Date.now()) {
+  const p = config?.promo;
+  return p && p.percent > 0 && p.endsAt > now ? p : null;
+}
+
+export function effectiveRewards(config, now = Date.now()) {
+  const promo = activePromo(config, now);
+  if (!promo) return config.rewards;
+  return config.rewards.map((r) => ({ ...r, cost: Math.max(1, Math.round(r.cost * (100 - promo.percent) / 100)), originalCost: r.cost }));
 }
 
 export function readState(data, userId) {
@@ -62,7 +74,7 @@ export function applyAction(data, userId, action, actionId) {
     state.xp = num(state.xp) + gained;
   } else if (a.type === 'buy') {
     const id = clean(a.rewardId, 80);
-    const item = config.rewards.find((r) => r.id === id);
+    const item = effectiveRewards(config).find((r) => r.id === id);
     if (!item) throw new Error('Quà không tồn tại');
     const cost = num(item.cost);
     if (state.xp < cost) throw new Error('Chưa đủ điểm');

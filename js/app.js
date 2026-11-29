@@ -278,11 +278,12 @@ function renderRewards() {
   $('#screen-rewards').innerHTML = `
     <div class="hero-quest" style="padding:18px"><div class="eyebrow">KHO ĐIỂM CỦA BẠN</div><h1>${s.xp} ✦</h1><p>Đủ điểm là đổi. Đơn của bạn sẽ được gửi đi để nhận quà.</p></div>
     <div class="section-head"><div><h2>Quà</h2><p>Học càng đều, quà càng sớm về tay</p></div></div>
-    <div class="card" style="margin-bottom:12px"><small class="muted">Mỗi bài xong được khoảng 15–25 điểm, mỗi lần thi thử thêm 20 điểm. Đổi quà bằng điểm bạn tích được: sticker từ 80đ, tiền mặt, truyện, quần áo và giày dép. Admin gửi quà sau khi duyệt đơn.</small></div>
+    <div class="card" style="margin-bottom:12px"><small class="muted">Mỗi bài xong được khoảng 15–25 điểm, mỗi lần thi thử thêm 20 điểm. Sticker từ 60đ, tiền mặt 10.000đ ở 100đ đến 200.000đ ở 900đ. Quà càng giá trị thì càng cần học đều. Admin gửi quà sau khi duyệt đơn.</small></div>
+    ${s.promo ? `<div class="card promo-banner" style="margin-bottom:12px"><b>🏷️ Đang khuyến mãi: giảm ${s.promo.percent}% toàn bộ quà</b><small class="muted">Hết hạn lúc ${new Date(s.promo.endsAt).toLocaleString('vi-VN')}</small></div>` : ''}
     ${list.length ? `<div class="reward-grid">${list.map((r) => {
       const pending = pendingCount[r.id] || 0;
       const cost = Number(r.cost) || 0;
-      return `<div class="reward-card ${pending ? 'is-owned' : ''}"><span class="reward-icon">${esc(r.icon || '🎁')}</span><b>${esc(r.name || 'Quà')}</b><span class="cost">${cost} ✦</span>${pending ? `<span class="tiny muted">⏳ ${pending} đơn chờ</span>` : ''}<button class="btn" type="button" data-reward="${esc(r.id)}" ${cost <= 0 || s.xp < cost ? 'disabled' : ''}>Đổi quà</button></div>`;
+      return `<div class="reward-card ${pending ? 'is-owned' : ''}"><span class="reward-icon">${esc(r.icon || '🎁')}</span><b>${esc(r.name || 'Quà')}</b><span class="cost">${cost} ✦</span>${r.originalCost ? `<span class="tiny muted"><s>${r.originalCost} ✦</s> · giảm ${s.promo?.percent || ''}%</span>` : ''}${pending ? `<span class="tiny muted">⏳ ${pending} đơn chờ</span>` : ''}<button class="btn" type="button" data-reward="${esc(r.id)}" ${cost <= 0 || s.xp < cost ? 'disabled' : ''}>Đổi quà</button></div>`;
     }).join('')}</div>` : '<div class="card muted">Chưa có quà để đổi. Quay lại sau nhé.</div>'}`;
   document.querySelectorAll('[data-reward]').forEach((b) => { b.onclick = async () => {
     b.disabled = true;
