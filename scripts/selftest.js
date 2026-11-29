@@ -50,6 +50,9 @@ const env = {
     async get(key) { const v = this.data.get(key); return v === undefined ? null : JSON.parse(v); },
     async put(key, value) { this.data.set(key, value); },
     async delete(key) { this.data.delete(key); },
+    async list({ prefix }) {
+      return { keys: [...this.data.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true };
+    },
   },
 };
 const appReq = (payload, origin = 'https://user.github.io') => new Request('https://example.workers.dev/', {
@@ -88,13 +91,39 @@ assert.equal(r.state.xp, 66);
 assert.equal(r.state.progress['math:m1'].stars, 3);
 assert.equal(r.state.history.length, 1);
 assert.equal((await worker.fetch(appReq({ type: 'action', userId, action: { type: 'buy', rewardId: 'custom' } }), env)).ok, true);
+assert.match(telegramCalls.at(-1).payload.text, /Đổi quà mới/);
+assert.match(telegramCalls.at(-1).payload.text, /Quà bot/);
 r = await (await worker.fetch(appReq({ type: 'unknown', userId }), env)).json();
 assert.equal(r.ok, false, 'unknown type rejected');
 const afterBuy = await (await worker.fetch(appReq({ type: 'state', userId }), env)).json();
 assert.equal(afterBuy.state.xp, 41);
-assert.deepEqual(afterBuy.state.rewards, ['custom']);
-assert.equal((await action({ type: 'buy', rewardId: 'custom' })).ok, false, 'cannot buy twice');
+assert.equal(afterBuy.state.redemptions.length, 1);
+assert.equal(afterBuy.state.redemptions[0].fulfilled, false);
+assert.equal((await action({ type: 'buy', rewardId: 'custom' })).ok, false, 'cannot buy while pending');
 assert.equal((await action({ type: 'complete', subject: 'math', stepId: 'm1', stars: 3, xp: 999999 })).state.xp, 91, 'client xp ignored');
+
+await worker.fetch(hookReq('/user 555123456'), env);
+assert.match(telegramCalls.at(-1).payload.text, /555123456/);
+assert.match(telegramCalls.at(-1).payload.text, /Quà bot/);
+assert.match(telegramCalls.at(-1).payload.text, /⏳ chờ gửi/);
+await worker.fetch(hookReq('/pending'), env);
+assert.match(telegramCalls.at(-1).payload.text, /order-/);
+assert.match(telegramCalls.at(-1).payload.text, /⏳ chờ gửi/);
+const rid = afterBuy.state.redemptions[0].rid;
+await worker.fetch(hookReq(`/done 555123456 ${rid}`), env);
+assert.match(telegramCalls.at(-1).payload.text, /đã chuyển/);
+const afterDone = await (await worker.fetch(appReq({ type: 'state', userId }), env)).json();
+assert.equal(afterDone.state.redemptions[0].fulfilled, true);
+assert.equal((await action({ type: 'buy', rewardId: 'custom' })).ok, true, 'can buy same reward again after admin marks done');
+const afterRepeat = await (await worker.fetch(appReq({ type: 'state', userId }), env)).json();
+assert.equal(afterRepeat.state.redemptions.length, 2);
+assert.equal(afterRepeat.state.redemptions[1].fulfilled, false);
+await worker.fetch(hookReq('/pending'), env);
+assert.match(telegramCalls.at(-1).payload.text, /order-/);
+await worker.fetch(hookReq('/orders'), env);
+assert.match(telegramCalls.at(-1).payload.text, /✅ đã gửi/);
+await worker.fetch(hookReq('/users'), env);
+assert.match(telegramCalls.at(-1).payload.text, /555123456/);
 
 const bad = await worker.fetch(appReq({ type: 'state', userId }, 'https://evil.example'), env);
 assert.equal(bad.status, 403);

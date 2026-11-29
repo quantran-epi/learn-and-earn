@@ -17,7 +17,9 @@ const DEFAULT_REWARDS = [
   { id: 'sticker-star', icon: '⭐', name: 'Huy hiệu Ngôi sao', cost: 60 },
   { id: 'sticker-rocket', icon: '🚀', name: 'Huy hiệu Tên lửa', cost: 100 },
 ];
-const EMPTY_STATE = () => ({ xp: 0, streak: 0, lastActiveDay: '', daily: { date: '', done: 0, goal: 3 }, progress: {}, rewards: [], history: [] });
+const EMPTY_STATE = () => ({ xp: 0, streak: 0, lastActiveDay: '', daily: { date: '', done: 0, goal: 3 }, progress: {}, rewards: [], redemptions: [], history: [] });
+const SUBJECT_NAMES = { math: 'Toán', physics: 'Vật lý', english: 'Tiếng Anh' };
+const day = (ts) => ts ? new Date(ts).toLocaleDateString('vi-VN') : '—';
 const num = (v, max = 1e7) => Number.isFinite(v) && v >= 0 ? Math.min(v, max) : 0;
 const clean = (s, n = 80) => String(s ?? '').slice(0, n);
 
@@ -79,6 +81,42 @@ async function writeState(env, userId, state) {
   await env.CONFIG.put(`user:${userId}:v`, String(Date.now()));
 }
 
+async function listUserIds(env) {
+  const ids = [];
+  let cursor;
+  do {
+    const page = await env.CONFIG.list({ prefix: 'user:', cursor });
+    for (const k of page.keys) {
+      if (k.name.endsWith(':v')) continue;
+      const id = k.name.slice(5);
+      if (/^\d{5,20}$/.test(id)) ids.push(id);
+    }
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return ids;
+}
+
+function formatUserReport(userId, state, config) {
+  const progress = Object.entries(state.progress || {});
+  const bySubject = {};
+  const starsCount = { 1: 0, 2: 0, 3: 0 };
+  for (const [key, v] of progress) {
+    const [subject] = key.split(':');
+    bySubject[subject] = (bySubject[subject] || 0) + 1;
+    starsCount[v.stars] = (starsCount[v.stars] || 0) + 1;
+  }
+  const subjects = Object.entries(bySubject).map(([k, n]) => `${SUBJECT_NAMES[k] || k}: ${n}`).join(', ') || 'chưa có';
+  const exams = (state.history || []).slice(0, 5).map((h) => `${SUBJECT_NAMES[h.subject] || h.subject} ${h.score}% (${day(h.at)})`).join(', ') || 'chưa có';
+  const rewards = (state.redemptions || []).slice(0, 8).map((r) => `${r.icon || '🎁'} ${r.name || r.id} · ${r.cost}✦ · ${day(r.at)} · ${r.fulfilled ? '✅ đã gửi' : '⏳ chờ gửi'}`).join('\n  ') || 'chưa đổi';
+  return [
+    `👤 User ${userId}`,
+    `✦ ${state.xp} điểm | 🔥 streak ${state.streak} ngày | hôm nay ${state.daily?.done || 0}/${state.daily?.goal || 3}`,
+    `📚 ${progress.length} bài xong (${subjects}) · ★: ${starsCount[1] || 0} / ★★: ${starsCount[2] || 0} / ★★★: ${starsCount[3] || 0}`,
+    `📝 Thi gần đây: ${exams}`,
+    `🎁 Lịch sử đổi quà:\n  ${rewards}`,
+  ].join('\n');
+}
+
 const HELP = [
   '🎮 Lên 10 Quest — bảng điều khiển admin',
   '',
@@ -98,7 +136,13 @@ const HELP = [
   '/addreward 150 🌿 Theme Bạc hà — thêm quà.',
   '/delreward bot-1234567890 — xoá quà theo id.',
   '/reset — về cấu hình mặc định.',
-  '/users — số người đã đồng bộ.',
+  '',
+  '4️⃣ Xem tiến trình user',
+  '/users — bảng xếp hạng điểm (10 người cao nhất).',
+  '/user <id> — chi tiết: điểm, streak, bài xong, lịch sử thi và đổi quà.',
+  '/pending — quà cần chuyển cho user (danh sách chờ).',
+  '/done <userId> <rewardId> — đánh dấu đã chuyển quà.',
+  '/orders — 20 lượt đổi quà gần nhất của mọi user.',
   '',
   'Thay đổi lưu vào KV; app nhận ở lần poll tiếp theo.',
   'Mọi lệnh quản trị chỉ phản hồi trong chat admin này.',
@@ -174,18 +218,43 @@ async function handleTelegram(request, env) {
       await writeConfig(env, { rewards: DEFAULT_REWARDS, rate: 1 });
       await send(chatId, 'Đã về cấu hình mặc định.', env);
     } else if (cmd === '/users') {
-      // KV free tier không liệt kê key; đếm quaKV list nếu có, nếu không báo rõ.
-      let count = 'không rõ';
-      try {
-        let cursor = undefined, n = 0;
-        do {
-          const page = await env.CONFIG.list({ prefix: 'user:', cursor });
-          n += page.keys.filter((k) => !k.name.endsWith(':v')).length;
-          cursor = page.list_complete ? undefined : page.cursor;
-        } while (cursor);
-        count = String(n);
-      } catch { /* quyền list có thể không có */ }
-      await send(chatId, `Người dùng đã đồng bộ: ${count}`, env);
+      const ids = await listUserIds(env);
+      const users = await Promise.all(ids.slice(0, 200).map(async (id) => ({ id, ...(await readState(env, id)) })));
+      users.sort((a, b) => b.xp - a.xp);
+      const lines = users.slice(0, 10).map((u, i) => `${i + 1}. ${u.id} — ${u.xp}✦ · ${u.streak} ngày · ${Object.keys(u.progress || {}).length} bài`);
+      await send(chatId, `👥 ${ids.length} user đã đồng bộ\n${lines.join('\n') || 'Chưa có user nào.'}\nXem chi tiết: /user <id>`, env);
+    } else if (cmd === '/user') {
+      const id = clean(args[0], 20);
+      if (!/^\d{5,20}$/.test(id)) {
+        await send(chatId, 'Dùng: /user <id> (vd: /user 555123456). Xem id qua /users.', env);
+      } else {
+        const config = await readConfig(env);
+        await send(chatId, formatUserReport(id, await readState(env, id), config), env);
+      }
+    } else if (cmd === '/pending' || cmd === '/orders') {
+      const ids = await listUserIds(env);
+      const all = (await Promise.all(ids.slice(0, 200).map(async (id) => {
+        const s = await readState(env, id);
+        return (s.redemptions || []).map((r) => ({ ...r, userId: id }));
+      }))).flat().sort((a, b) => b.at - a.at);
+      const orders = cmd === '/pending' ? all.filter((r) => !r.fulfilled).slice(0, 20) : all.slice(0, 20);
+      const lines = orders.map((r) => `${day(r.at)} · ${r.userId} · ${r.icon || '🎁'} ${r.name || 'Quà'} · ${r.cost}✦ · ${r.rid} · ${r.fulfilled ? '✅ đã gửi' : '⏳ chờ gửi'}`);
+      const heading = cmd === '/pending' ? `⏳ Quà chờ chuyển (${orders.length} gần nhất)` : `🎁 Lịch sử đổi quà (${orders.length} gần nhất)`;
+      await send(chatId, `${heading}\n${lines.join('\n') || (cmd === '/pending' ? 'Không có quà chờ.' : 'Chưa có lượt đổi nào.')}`, env);
+    } else if (cmd === '/done') {
+      const [idRaw, rewardRaw] = args;
+      const id = clean(idRaw, 20);
+      const rewardId = clean(rewardRaw, 80);
+      const state = await readState(env, id);
+      const order = (state.redemptions || []).find((r) => r.rid === rewardId || r.rid.startsWith(rewardId));
+      if (!/^\d{5,20}$/.test(id) || !rewardId || !order) {
+        await send(chatId, 'Dùng: /done <userId> <rewardId>. Xem id qua /pending.', env);
+      } else {
+        order.fulfilled = true;
+        order.fulfilledAt = Date.now();
+        await writeState(env, id, state);
+        await send(chatId, `✅ Đã đánh dấu ${order.icon || '🎁'} ${order.name || order.rewardId} cho ${id} là đã chuyển. User có thể đổi tiếp quà này.`, env);
+      }
     }
   } catch (err) {
     await send(chatId, `Lỗi: ${err.message}`, env);
@@ -235,11 +304,16 @@ function applyAction(state, action, config) {
     const id = clean(a.rewardId, 80);
     const item = (config.rewards || []).find((r) => r.id === id);
     if (!item) throw new Error('Quà không tồn tại');
-    if (state.rewards.includes(id)) throw new Error('Đã có quà này');
+    if ((state.redemptions || []).some((r) => r.rewardId === id && !r.fulfilled)) throw new Error('Quà này đang chờ gửi');
     const cost = num(item.cost);
     if (state.xp < cost) throw new Error('Chưa đủ điểm');
     state.xp -= cost;
-    state.rewards = [...state.rewards, id].slice(-REWARD_LIMIT);
+    if (!state.rewards.includes(id)) state.rewards = [...state.rewards, id].slice(-REWARD_LIMIT);
+    state.redemptions = [...(state.redemptions || []), {
+      rid: `order-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      rewardId: id, name: item.name || 'Quà', icon: item.icon || '🎁', cost,
+      at: Date.now(), fulfilled: false, fulfilledAt: 0,
+    }].slice(-REWARD_LIMIT);
     return 0;
   }
   throw new Error('Hành động không hợp lệ');
@@ -282,9 +356,11 @@ async function handleApp(request, env, origin) {
     catch (err) { return json({ ok: false, error: err.message }, 400, origin); }
     await writeState(env, userId, state);
     if (env.BOT_TOKEN && env.ADMIN_CHAT_ID && (body.action?.type === 'buy' || body.notify)) {
-      await send(env.ADMIN_CHAT_ID,
-        `📚 ${userId} · ${body.action?.type}: ${clean(body.action?.rewardId || body.action?.stepId || body.action?.subject, 60)} · +${gained}✦ · tổng ${state.xp}✦`,
-        env).catch(() => {});
+      const order = body.action?.type === 'buy' ? (state.redemptions || []).at(-1) : null;
+      const text = order
+        ? `🎁 Đổi quà mới\nUser: ${userId}\nQuà: ${order.icon || '🎁'} ${order.name || order.rewardId}\nGiá: ${order.cost}✦\nMã đơn: ${order.rid}\nCòn lại: ${state.xp}✦\n${new Date(order.at).toLocaleString('vi-VN')}\nDuyệt: /pending · /done ${userId} ${order.rid}`
+        : `📚 ${userId} · ${body.action?.type}: ${clean(body.action?.rewardId || body.action?.stepId || body.action?.subject, 60)} · +${gained}✦ · tổng ${state.xp}✦`;
+      await send(env.ADMIN_CHAT_ID, text, env).catch(() => {});
     }
     return json({ ok: true, gained, state, rewards: config.rewards, rate: config.rate }, 200, origin);
   }

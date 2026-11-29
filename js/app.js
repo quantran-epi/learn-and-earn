@@ -220,19 +220,22 @@ function renderExam() {
 function renderRewards() {
   const s = getState();
   const list = s.rewards.length ? s.rewards : REWARDS;
+  const pendingIds = new Set((s.redemptions || []).filter((r) => !r.fulfilled).map((r) => r.rewardId));
   $('#screen-rewards').innerHTML = `
-    <div class="hero-quest" style="padding:18px"><div class="eyebrow">KHO ĐIỂM CỦA BẠN</div><h1>${s.xp} ✦</h1><p>Điểm được lưu trên server. Đổi lấy huy hiệu, theme, bạn đồng hành...</p></div>
+    <div class="hero-quest" style="padding:18px"><div class="eyebrow">KHO ĐIỂM CỦA BẠN</div><h1>${s.xp} ✦</h1><p>Đủ điểm là đổi. Admin nhận đơn và chuyển quà cho bạn qua Telegram.</p></div>
     <div class="section-head"><div><h2>Quà</h2><p>Admin cập nhật qua Telegram bot</p></div></div>
     <div class="reward-grid">${list.map((r) => {
-      const owned = s.owned.includes(r.id);
+      const pending = pendingIds.has(r.id);
       const cost = Number(r.cost) || 0;
-      return `<div class="reward-card ${owned ? 'is-owned' : ''}"><span class="reward-icon">${esc(r.icon || '🎁')}</span><b>${esc(r.name || 'Quà')}</b><span class="cost">${cost} ✦</span><button class="btn ${owned ? 'btn-ghost' : ''}" type="button" data-reward="${esc(r.id)}" ${owned || cost <= 0 || s.xp < cost ? 'disabled' : ''}>${owned ? '✓ Đã có' : 'Đổi quà'}</button></div>`;
+      return `<div class="reward-card ${pending ? 'is-owned' : ''}"><span class="reward-icon">${esc(r.icon || '🎁')}</span><b>${esc(r.name || 'Quà')}</b><span class="cost">${cost} ✦</span><button class="btn ${pending ? 'btn-ghost' : ''}" type="button" data-reward="${esc(r.id)}" ${pending || cost <= 0 || s.xp < cost ? 'disabled' : ''}>${pending ? '⏳ Đã gửi đơn' : 'Đổi quà'}</button></div>`;
     }).join('')}</div>`;
   document.querySelectorAll('[data-reward]').forEach((b) => { b.onclick = async () => {
     b.disabled = true;
     try {
       const res = await api('action', { action: { type: 'buy', rewardId: b.dataset.reward } });
-      toast(`Đã mở khóa · còn ${res.state.xp} ✦`);
+      applyServer(res);
+      render();
+      toast(`Đã gửi đơn cho admin · còn ${res.state.xp} ✦`);
     } catch (err) { toast(`Đổi quà lỗi: ${err.message}`); render(); }
   }; });
 }
@@ -246,7 +249,8 @@ function renderProfile() {
       <div class="settings-row"><span>🔥 Chuỗi ngày học</span><b>${s.streak} ngày</b></div>
       <div class="settings-row"><span>✦ Điểm hiện có</span><b>${s.xp}</b></div>
       <div class="settings-row"><span>📚 Bài đã xong</span><b>${Object.values(s.progress).length}</b></div>
-      <div class="settings-row"><span>🎁 Quà đã đổi</span><b>${s.owned.length}</b></div>
+      <div class="settings-row"><span>🎁 Lượt đổi quà</span><b>${(s.redemptions || []).length}</b></div>
+      <div class="settings-row"><span>⏳ Đơn chờ admin</span><b>${(s.redemptions || []).filter((r) => !r.fulfilled).length}</b></div>
     </div>
     <div class="card" style="margin-top:12px">
       <h3>Kết nối server</h3>

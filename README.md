@@ -61,8 +61,10 @@ curl -X POST "https://api.telegram.org/bot<TOKEN>/setWebhook" \
 
 **Lệnh bot**:
 - Ai cũng dùng được: `/login`.
-- Chỉ admin: `/help`, `/rate`, `/setrate 1.5`, `/rewards`, `/addreward 150 🌿 Theme Bạc hà`, `/delreward <id>`, `/reset`, `/users`.
-- Admin đổi quà/tỉ lệ lưu vào KV; app nhận ở lần poll tiếp theo. Mỗi lần đổi quà có biên lai gửi tới `ADMIN_CHAT_ID`.
+- Chỉ admin: `/help`, `/rate`, `/setrate 1.5`, `/rewards`, `/addreward 150 🌿 Theme Bạc hà`, `/delreward <id>`, `/reset`, `/users`, `/user <id>`, `/pending`, `/done <userId> <orderId>`, `/orders`.
+- User đủ điểm có thể đổi bất kỳ quà nào; đổi xong vẫn đổi tiếp nếu còn đủ điểm. Mỗi lần đổi tạo một đơn chờ, bot báo ngay cho admin kèm mã đơn.
+- `/pending` liệt kê quà chờ chuyển; `/done <userId> <orderId>` chỉ đổi trạng thái đơn thành đã gửi, không khoá quà. `/orders` xem toàn bộ lịch sử; `/user <id>` xem điểm, streak, bài xong, lịch sử thi và đổi quà.
+- Admin đổi quà/tỉ lệ lưu vào KV; app nhận ở lần poll tiếp theo.
 
 Token bot **không bao giờ** nằm trong app/GitHub Pages; chỉ nằm trong secret của Worker. Webhook kiểm tra `X-Telegram-Bot-Api-Secret-Token`. Backup biên lai chỉ gửi tới `ADMIN_CHAT_ID` lấy từ secret, không tin client.
 

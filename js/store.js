@@ -12,6 +12,7 @@ const defaultState = () => ({
   daily: { date: '', done: 0, goal: 3 },
   progress: {},
   owned: [],
+  redemptions: [],
   history: [],
 });
 
@@ -46,6 +47,7 @@ export function applyServer(data) {
   if (server.daily) state.daily = { ...state.daily, ...server.daily };
   if (server.progress && typeof server.progress === 'object') state.progress = server.progress;
   if (Array.isArray(server.rewards)) state.owned = server.rewards;
+  if (Array.isArray(server.redemptions)) state.redemptions = server.redemptions;
   if (Array.isArray(server.history)) state.history = server.history;
   if (Array.isArray(data.rewards)) state.rewards = data.rewards; // danh mục quà
   if (typeof data.rate === 'number') state.rate = data.rate;
