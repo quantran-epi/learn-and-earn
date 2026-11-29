@@ -70,37 +70,33 @@ Token bot **không bao giờ** nằm trong app/GitHub Pages; chỉ nằm trong s
 
 ### Giải thích bằng AI chạy trên máy local (9router)
 
-App gửi câu hỏi tới Worker → Worker nhắn cho **bot cầu nối** → máy bạn poll bot, gọi 9router `http://localhost:3000/v1` → gửi đáp án về Worker → app lấy kết quả. Điện thoại người khác không cần truy cập localhost; chỉ cần Worker công khai.
+App gửi câu hỏi vào hàng đợi trên Worker → script local trên máy bạn lấy câu hỏi → gọi 9router `http://localhost:3000/v1` → gửi đáp án về Worker → app hiển thị. Điện thoại người khác không cần truy cập localhost. Không cần bot Telegram riêng.
 
-1. Tạo bot thứ hai bằng @BotFather. Nhắn một tin nhắn bất kỳ cho bot để có chat, lấy `AI_BRIDGE_CHAT_ID` qua `getUpdates`. Không dán token vào chat/code.
-2. Đặt secret Worker rồi deploy lại:
+1. Đặt secret xác thực trên Worker rồi deploy lại:
 
 ```sh
 cd worker
-wrangler secret put AI_BRIDGE_BOT_TOKEN
-wrangler secret put AI_BRIDGE_CHAT_ID
-wrangler secret put AI_BRIDGE_SECRET   # chuỗi ngẫu nhiên, dùng lại ở máy local
+wrangler secret put AI_BRIDGE_SECRET   # chuỗi ngẫu nhiên, dùng lại trong .env
 wrangler deploy
 ```
 
-3. Trên máy chạy 9router, tạo file `.env` ở thư mục repo:
+2. Trên máy chạy 9router, tạo file `scripts/.env`:
 
 ```env
-AI_BRIDGE_BOT_TOKEN=...
-AI_BRIDGE_CHAT_ID=...
-AI_BRIDGE_SECRET=...
+AI_BRIDGE_SECRET=<chuỗi ngẫu nhiên ở bước 1>
 AI_WORKER_URL=https://<WORKER_URL>/
 LOCAL_AI_URL=http://localhost:3000/v1
 LOCAL_AI_MODEL=<tên model trong 9router>
+LOCAL_AI_KEY=<api key nếu 9router yêu cầu>
 ```
 
-Rồi chạy một lệnh (Node 18+, không cần cài dependency; script tự đọc `.env`):
+3. Chạy một lệnh; script tự đọc `.env`:
 
 ```sh
 node scripts/ai-bridge.mjs
 ```
 
-Giữ tiến trình này chạy khi muốn dùng nút 🤖 AI trong app. Mỗi user tối đa 20 câu hỏi/giờ; kết quả hết hạn sau 1 giờ. Worker không lưu câu hỏi lâu dài.
+Giữ tiến trình này chạy khi muốn dùng nút 🤖 AI. Mỗi user tối đa 20 câu hỏi/giờ; kết quả hết hạn sau 1 giờ.
 
 ## Cập nhật nội dung học
 

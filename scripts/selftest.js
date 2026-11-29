@@ -235,7 +235,10 @@ assert.equal(forbiddenHook.status, 403);
 const aiRid = 'ai-selftest-0001';
 const aiAsk = await (await worker.fetch(appReq({ type: 'aiAsk', userId, rid: aiRid, prompt: 'Giải thích căn bậc hai' }), env)).json();
 assert.equal(aiAsk.ok, true, 'aiAsk must be accepted');
-assert.match(telegramCalls.at(-1).payload.text, new RegExp(`^AI ${aiRid}\n`));
+const pendingReq = (secret) => new Request('https://example.workers.dev/ai/pending', { headers: { 'X-AI-Bridge-Secret': secret } });
+assert.equal((await worker.fetch(pendingReq('wrong'), env)).status, 403);
+const pending = await (await worker.fetch(pendingReq('bridge-secret'), env)).json();
+assert.ok(pending.items.some((x) => x.rid === aiRid), 'AI queue must contain the request');
 assert.equal((await (await worker.fetch(appReq({ type: 'aiStatus', userId, rid: aiRid }), env)).json()).status, 'pending');
 const resultReq = (secret) => new Request('https://example.workers.dev/ai/result', {
   method: 'POST',
@@ -247,6 +250,7 @@ assert.equal((await worker.fetch(resultReq('bridge-secret'), env)).status, 200);
 const aiDone = await (await worker.fetch(appReq({ type: 'aiStatus', userId, rid: aiRid }), env)).json();
 assert.equal(aiDone.status, 'done');
 assert.match(aiDone.answer, /a = ±3/);
+assert.equal((await (await worker.fetch(pendingReq('bridge-secret'), env)).json()).items.some((x) => x.rid === aiRid), false, 'completed AI request must leave the queue');
 const leakBody = await (await worker.fetch(appReq({ type: 'aiStatus', userId: '999999999', rid: aiRid }), env)).json();
 assert.equal(leakBody.ok, false, 'AI result must not leak across users');
 

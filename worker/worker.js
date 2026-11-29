@@ -25,13 +25,6 @@ const num = (v, max = 1e7) => Number.isFinite(v) && v >= 0 ? Math.min(v, max) : 
 const clean = (s, n = 80) => String(s ?? '').slice(0, n);
 const AI_RID_RE = /^[a-zA-Z0-9_-]{8,80}$/;
 const aiPrompt = (s) => clean(s, 4000);
-async function sendBridge(rid, prompt, env) {
-  if (!env.AI_BRIDGE_BOT_TOKEN || !env.AI_BRIDGE_CHAT_ID) throw new Error('Chưa cấu hình bot cầu nối AI');
-  await telegram('sendMessage', {
-    chat_id: env.AI_BRIDGE_CHAT_ID,
-    text: `AI ${rid}\n${prompt}`,
-  }, env.AI_BRIDGE_BOT_TOKEN);
-}
 async function readAi(userId, rid, env) {
   const [req, done] = await Promise.all([
     env.CONFIG.get(`ai:${userId}:${rid}`, 'json'),
@@ -471,7 +464,7 @@ async function handleApp(request, env, origin) {
   }
 
   if (body.type === 'aiAsk') {
-    if (!env.CONFIG || !env.AI_BRIDGE_BOT_TOKEN || !env.AI_BRIDGE_CHAT_ID) return json({ ok: false, error: 'AI chưa được cấu hình' }, 503, origin);
+    if (!env.CONFIG || !env.AI_BRIDGE_SECRET) return json({ ok: false, error: 'AI chưa được cấu hình' }, 503, origin);
     const rid = clean(body.rid, 80);
     if (!AI_RID_RE.test(rid)) return json({ ok: false, error: 'Mã yêu cầu không hợp lệ' }, 400, origin);
     const prompt = aiPrompt(body.prompt);
@@ -481,8 +474,7 @@ async function handleApp(request, env, origin) {
     if (used >= 20) return json({ ok: false, error: 'Đã hỏi AI quá nhiều trong giờ này. Thử lại sau.' }, 429, origin);
     await env.CONFIG.put(hourKey, String(used + 1), { expirationTtl: 3600 });
     await env.CONFIG.put(`ai:${userId}:${rid}`, JSON.stringify({ at: Date.now(), prompt: prompt.slice(0, 200) }), { expirationTtl: 3600 });
-    try { await sendBridge(rid, prompt, env); }
-    catch (err) { return json({ ok: false, error: `Không gửi được tới AI: ${err.message}` }, 502, origin); }
+    await env.CONFIG.put(`ai:queue:${rid}`, JSON.stringify({ prompt, at: Date.now() }), { expirationTtl: 3600 });
     return json({ ok: true, rid }, 200, origin);
   }
 
@@ -516,7 +508,25 @@ export default {
         error: aiPrompt(body.error || ''),
         at: Date.now(),
       }), { expirationTtl: 3600 });
+      await env.CONFIG.delete(`ai:queue:${rid}`);
+      await env.CONFIG.delete(`ai:claim:${rid}`);
       return json({ ok: true }, 200);
+    }
+    if (pathname === '/ai/pending') {
+      if (request.headers.get('X-AI-Bridge-Secret') !== env.AI_BRIDGE_SECRET) return new Response('forbidden', { status: 403 });
+      if (!env.CONFIG) return json({ ok: false, error: 'Chưa gắn KV' }, 500);
+      const page = await env.CONFIG.list({ prefix: 'ai:queue:' });
+      const items = [];
+      for (const key of page.keys) {
+        const rid = key.name.slice(9);
+        if (!AI_RID_RE.test(rid)) continue;
+        if (await env.CONFIG.get(`ai:done:${rid}`)) { await env.CONFIG.delete(key.name); continue; }
+        if (await env.CONFIG.get(`ai:claim:${rid}`)) continue;
+        await env.CONFIG.put(`ai:claim:${rid}`, '1', { expirationTtl: 120 });
+        const req = await env.CONFIG.get(`ai:queue:${rid}`, 'json');
+        if (req?.prompt) items.push({ rid, prompt: req.prompt });
+      }
+      return json({ ok: true, items }, 200);
     }
 
     const origin = request.headers.get('Origin') || '';

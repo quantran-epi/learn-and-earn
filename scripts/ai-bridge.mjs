@@ -1,20 +1,11 @@
-// Cầu nối AI local: poll bot Telegram, gọi 9router trên máy này, gửi kết quả về Worker.
-// Không cần dependency. Chạy: node scripts/ai-bridge.mjs
-// Env bắt buộc:
-//   AI_BRIDGE_BOT_TOKEN   token bot cầu nối (không phải bot admin)
-//   AI_BRIDGE_CHAT_ID     chat nhận lệnh (chat riêng với bot cầu nối)
-//   AI_BRIDGE_SECRET      cùngsecret với Worker
-//   AI_WORKER_URL         https://<worker>/  (có dấu / cuối)
-// Env tuỳ chọn:
-//   LOCAL_AI_URL          mặc định http://localhost:3000/v1
-//   LOCAL_AI_MODEL        tên model trong 9router
-//   LOCAL_AI_KEY          nếu 9router yêu cầuAuthorization
-//   AI_OFFSET_FILE        mặc định .ai-bridge-offset
+// Cầu nối AI local: poll hàng đợi trên Worker, gọi 9router trên máy này, gửi kết quả về Worker.
+// Chạy: node scripts/ai-bridge.mjs  (tự đọc .env cạnh script hoặc ở thư mục repo)
+import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
 
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-
-// Tự nạp .env cạnh file hoặc .env ở thư mục hiện tại. Không cần export biến.
-for (const file of [new URL('../.env', import.meta.url), new URL('./.env', import.meta.url)]) {
+const here = dirname(fileURLToPath(import.meta.url));
+for (const file of [join(here, '.env'), join(here, '..', '.env')]) {
   if (!existsSync(file)) continue;
   for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
     const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
@@ -25,34 +16,26 @@ for (const file of [new URL('../.env', import.meta.url), new URL('./.env', impor
 }
 
 const cfg = {
-  token: process.env.AI_BRIDGE_BOT_TOKEN,
-  chatId: process.env.AI_BRIDGE_CHAT_ID,
   secret: process.env.AI_BRIDGE_SECRET,
   worker: process.env.AI_WORKER_URL,
   base: (process.env.LOCAL_AI_URL || 'http://localhost:3000/v1').replace(/\/$/, ''),
   model: process.env.LOCAL_AI_MODEL || 'local-model',
   key: process.env.LOCAL_AI_KEY || '',
-  offsetFile: process.env.AI_OFFSET_FILE || '.ai-bridge-offset',
 };
-for (const [name, value] of Object.entries(cfg)) {
-  if (['token', 'chatId', 'secret', 'worker'].includes(name) && !value) {
-    console.error(`Thiếu biến môi trường ${name}`);
-    process.exit(1);
-  }
+for (const [name, value] of Object.entries({ AI_BRIDGE_SECRET: cfg.secret, AI_WORKER_URL: cfg.worker })) {
+  if (!value) { console.error(`Thiếu ${name} trong .env`); process.exit(1); }
 }
 
-let offset = 0;
-try { if (existsSync(cfg.offsetFile)) offset = Number(readFileSync(cfg.offsetFile, 'utf8')) || 0; } catch {}
-const saveOffset = (value) => { offset = value; try { writeFileSync(cfg.offsetFile, String(value)); } catch {} };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const tg = async (method, payload) => {
-  const res = await fetch(`https://api.telegram.org/bot${cfg.token}/${method}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!data.ok) throw new Error(data.description || `Telegram ${method} failed`);
-  return data.result;
-};
+const workerUrl = cfg.worker.replace(/\/$/, '');
+
+async function pending() {
+  const res = await fetch(`${workerUrl}/ai/pending`, { headers: { 'X-AI-Bridge-Secret': cfg.secret } });
+  if (!res.ok) throw new Error(`Worker trả ${res.status}`);
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || 'Worker lỗi');
+  return data.items || [];
+}
 
 async function askLocal(prompt) {
   const res = await fetch(`${cfg.base}/chat/completions`, {
@@ -67,15 +50,29 @@ async function askLocal(prompt) {
       temperature: 0.3,
     }),
   });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data?.error?.message || `9router HTTP ${res.status}`);
+  const raw = await res.text();
+  if (!res.ok) {
+    let msg = `9router HTTP ${res.status}`;
+    try { msg = JSON.parse(raw)?.error?.message || msg; } catch {}
+    throw new Error(msg);
+  }
+  // 9router có thể trả JSON thường hoặc SSE: data: {...}\n\ndata: [DONE]
+  let data;
+  const jsonPart = raw.split('data:')[0].trim();
+  try { data = JSON.parse(jsonPart); }
+  catch {
+    const chunks = raw.split(/\r?\n/).filter((l) => l.startsWith('data:') && !l.includes('[DONE]')).map((l) => l.slice(5).trim());
+    for (const chunk of chunks.reverse()) {
+      try { const parsed = JSON.parse(chunk); if (parsed?.choices?.length) { data = parsed; break; } } catch {}
+    }
+  }
   const answer = data?.choices?.[0]?.message?.content;
   if (!answer) throw new Error('9router không trả nội dung');
   return String(answer).slice(0, 4000);
 }
 
 async function postResult(rid, answer, error = '') {
-  const res = await fetch(`${cfg.worker.replace(/\/$/, '')}/ai/result`, {
+  const res = await fetch(`${workerUrl}/ai/result`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-AI-Bridge-Secret': cfg.secret },
     body: JSON.stringify({ rid, answer, error }),
@@ -83,29 +80,23 @@ async function postResult(rid, answer, error = '') {
   if (!res.ok) throw new Error(`Worker trả ${res.status}`);
 }
 
-async function loop() {
-  const updates = await tg('getUpdates', { offset, timeout: 20, allowed_updates: ['message'] });
-  for (const update of updates) {
-    saveOffset(update.update_id + 1);
-    const text = String(update.message?.text || '');
-    if (cfg.chatId && String(update.message?.chat?.id) !== String(cfg.chatId)) continue;
-    const match = text.match(/^AI ([a-zA-Z0-9_-]{8,80})\n([\s\S]+)$/);
-    if (!match) continue;
-    const [, rid, prompt] = match;
-    console.log(`AI ${rid}: đang hỏi 9router`);
-    try {
-      const answer = await askLocal(prompt);
-      await postResult(rid, answer);
-      console.log(`AI ${rid}: đã trả kết quả`);
-    } catch (err) {
-      console.error(`AI ${rid}: ${err.message}`);
-      await postResult(rid, '', err.message).catch((e) => console.error(`Không báo lỗi được: ${e.message}`));
-    }
-  }
-}
-
-console.log('AI bridge sẵn sàng. Đang poll bot...');
+console.log('AI bridge sẵn sàng. Đang poll Worker...');
 for (;;) {
-  try { await loop(); }
-  catch (err) { console.error(`Poll lỗi: ${err.message}`); await sleep(3000); }
+  try {
+    const items = await pending();
+    for (const { rid, prompt } of items) {
+      console.log(`AI ${rid}: đang hỏi 9router`);
+      try {
+        await postResult(rid, await askLocal(prompt));
+        console.log(`AI ${rid}: đã trả kết quả`);
+      } catch (err) {
+        console.error(`AI ${rid}: ${err.message}`);
+        await postResult(rid, '', err.message).catch((e) => console.error(`Không báo lỗi được: ${e.message}`));
+      }
+    }
+    if (!items.length) await sleep(1000);
+  } catch (err) {
+    console.error(`Poll lỗi: ${err.message}`);
+    await sleep(3000);
+  }
 }
