@@ -6,3 +6,5 @@ worker/.dev.vars.*
 worker/.wrangler/
 worker/.secrets.local
 worker/.deploy-secrets.local
+
+.ai-bridge-offset

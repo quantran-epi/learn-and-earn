@@ -9,6 +9,7 @@ const actionId = () => globalThis.crypto?.randomUUID?.() || `a-${Date.now()}-${M
 let view = { name: 'home', subject: 'math', stepId: null, quiz: null, lastExamIds: {} };
 let busy = false;
 let stateRevision = 0;
+let aiSeq = 0;
 
 function show(name) {
   view.name = name;
@@ -159,7 +160,7 @@ function renderQuiz() {
     <div class="lesson-header"><button class="icon-btn" id="quiz-exit" type="button" aria-label="Thoát">←</button><div><small class="muted">${q.mode === 'exam' ? 'THI THỬ' : 'LUYỆN TẬP'}</small><h2>${esc(q.title || (q.mode === 'exam' ? 'Bài thi thử' : STEPS[view.subject].find((s) => s.id === q.stepId)?.title || 'Luyện tập'))}</h2></div></div>
     <div class="quiz-bar"><span class="tiny">Câu ${q.index + 1}/${q.questions.length}</span><div class="track"><div class="fill" style="width:${((q.index + (q.answered ? 1 : 0)) / q.questions.length) * 100}%"></div></div><span class="tiny">✓ ${q.correct}</span></div>
     <article class="card">
-      <div class="question-head"><p class="question-card">${esc(item.q)}</p><button class="copy-btn" id="copy-question" type="button" aria-label="Copy câu hỏi">⧉ Copy</button></div>
+      <div class="question-head"><p class="question-card">${esc(item.q)}</p><div class="question-actions"><button class="copy-btn" id="copy-question" type="button" aria-label="Copy câu hỏi">⧉ Copy</button><button class="copy-btn" id="ask-ai" type="button" aria-label="Hỏi AI giải thích câu này">🤖 AI</button></div></div>
       <div class="choices">${item.options.map((o, i) => {
         let cls = '';
         if (q.answered) {
@@ -172,6 +173,7 @@ function renderQuiz() {
     </article>`;
   $('#quiz-exit').onclick = () => { view.quiz = null; show(q.mode === 'exam' ? 'exam' : 'practice'); };
   $('#copy-question').onclick = () => copyQuestion(item, q.answered);
+  $('#ask-ai').onclick = () => askAI(item);
   document.querySelectorAll('[data-choice]').forEach((b) => { b.onclick = () => { q.picked = Number(b.dataset.choice); render(); }; });
   if ($('#check-answer')) $('#check-answer').onclick = () => {
     q.answered = true;
@@ -324,6 +326,38 @@ function renderProfile() {
     try { await hydrate(); toast('Đã lấy dữ liệu mới nhất ✓'); render(); }
     catch (err) { toast(`Lỗi: ${err.message}`); }
   };
+}
+
+async function askAI(item) {
+  const modal = $('#ai-modal');
+  const body = $('#ai-body');
+  const rid = globalThis.crypto?.randomUUID?.() || `ai-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const seq = ++aiSeq;
+  const prompt = [
+    `Môn ${SUBJECTS[view.subject]?.name || view.subject}, lớp 9 Việt Nam, ôn thi vào lớp 10.`,
+    questionText(item, true),
+    'Hãy giải thích ngắn gọn vì sao đáp án đúng, vì sao các đáp án còn lại sai. Bám chương trình lớp 9, không dùng kiến thức vượt chương trình.',
+  ].join('\n');
+  modal.hidden = false;
+  body.innerHTML = '<p class="muted">Đang gửi câu hỏi tới AI...</p>';
+  $('#ai-close').onclick = () => { aiSeq++; modal.hidden = true; };
+  try {
+    await api('aiAsk', { rid, prompt });
+    for (let i = 0; i < 45; i++) {
+      await new Promise((r) => setTimeout(r, 2000));
+      if (seq !== aiSeq) return;
+      const res = await api('aiStatus', { rid });
+      if (res.status === 'done') {
+        const text = res.error || res.answer || 'AI không trả về nội dung.';
+        body.innerHTML = `<div class="ai-answer">${esc(text)}</div>`;
+        return;
+      }
+      if (i % 3 === 2) body.innerHTML = `<p class="muted">AI đang trả lời... (${(i + 1) * 2}s)</p>`;
+    }
+    body.innerHTML = '<p class="muted">AI trả lời quá lâu. Bấm 🤖 AI để thử lại.</p>';
+  } catch (err) {
+    if (seq === aiSeq) body.innerHTML = `<p>${esc(err.message)}</p><p class="muted">Kiểm tra bot cầu nối và máy chạy 9router.</p>`;
+  }
 }
 
 async function api(type, payload = {}, endpoint = getState().endpoint) {

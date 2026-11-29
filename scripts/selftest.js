@@ -97,6 +97,9 @@ const env = {
   REWARDS_JSON: JSON.stringify([{ id: 'custom', icon: '🎁', name: 'Quà bot', cost: 25 }]),
   RATE: '2',
   TELEGRAM_WEBHOOK_SECRET: 'secret-123',
+  AI_BRIDGE_BOT_TOKEN: 'bridge-token',
+  AI_BRIDGE_CHAT_ID: '-200',
+  AI_BRIDGE_SECRET: 'bridge-secret',
   CONFIG: {
     data: new Map(),
     async get(key) { const v = this.data.get(key); return v === undefined ? null : JSON.parse(v); },
@@ -228,6 +231,25 @@ assert.equal(telegramCalls.length, beforeIgnore, 'non-admin cannot change rate')
 const forbiddenHook = await worker.fetch(hookReq('/setrate 9', '-100', 'wrong'), env);
 assert.equal(forbiddenHook.status, 403);
 
+// AI bridge: app gửi câu hỏi → bot cầu nối → local trả kết quả → app đọc lại.
+const aiRid = 'ai-selftest-0001';
+const aiAsk = await (await worker.fetch(appReq({ type: 'aiAsk', userId, rid: aiRid, prompt: 'Giải thích căn bậc hai' }), env)).json();
+assert.equal(aiAsk.ok, true, 'aiAsk must be accepted');
+assert.match(telegramCalls.at(-1).payload.text, new RegExp(`^AI ${aiRid}\n`));
+assert.equal((await (await worker.fetch(appReq({ type: 'aiStatus', userId, rid: aiRid }), env)).json()).status, 'pending');
+const resultReq = (secret) => new Request('https://example.workers.dev/ai/result', {
+  method: 'POST',
+  headers: { 'X-AI-Bridge-Secret': secret, 'Content-Type': 'application/json' },
+  body: JSON.stringify({ rid: aiRid, answer: 'Vì a² = 9 nên a = ±3.' }),
+});
+assert.equal((await worker.fetch(resultReq('wrong'), env)).status, 403);
+assert.equal((await worker.fetch(resultReq('bridge-secret'), env)).status, 200);
+const aiDone = await (await worker.fetch(appReq({ type: 'aiStatus', userId, rid: aiRid }), env)).json();
+assert.equal(aiDone.status, 'done');
+assert.match(aiDone.answer, /a = ±3/);
+const leakBody = await (await worker.fetch(appReq({ type: 'aiStatus', userId: '999999999', rid: aiRid }), env)).json();
+assert.equal(leakBody.ok, false, 'AI result must not leak across users');
+
 await worker.fetch(hookReq('/setrate 1.7'), env);
 assert.equal((await (await worker.fetch(appReq({ type: 'ping', userId }), env)).json()).rate, 1.7);
 await worker.fetch(hookReq('/addreward 80 🌙 Quà đêm'), env);
@@ -257,4 +279,4 @@ await set('auth:v1', { userId: '555123456' });
 assert.deepEqual(await get('auth:v1'), { userId: '555123456' }, 'IndexedDB get must resolve the stored value');
 assert.equal(await get('missing'), undefined);
 
-console.log(`OK — ${Object.keys(STEPS).length} môn, ${lessons} bài, ${questions} câu, ${EXTRA_EXAMS.length} đề/${examQuestions} câu, worker login/server-state/admin/inline-button checks passed`);
+console.log(`OK — ${Object.keys(STEPS).length} môn, ${lessons} bài, ${questions} câu, ${EXTRA_EXAMS.length} đề/${examQuestions} câu, worker login/server-state/admin/inline-button/AI-bridge checks passed`);

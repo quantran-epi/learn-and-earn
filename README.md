@@ -14,7 +14,7 @@ Cần serve qua HTTP (ES modules + service worker), không mở trực tiếp `f
 ## Tính năng
 
 - 145 bài học xếp từ dễ → khó, 656 câu trắc nghiệm trong bài học: Toán (49/227), Vật lý (48/212), Tiếng Anh (48/217). Thêm 9 đề cố định / 135 câu (mỗi môn 3 đề × 15 câu), bám chuyên đề và dạng thức thi vào 10. Mỗi bài 4–5 câu: đọc kiến thức → quiz giải thích đáp án → ăn điểm.
-- Thi thử 10 câu trải đều chuyên đề, lịch sử kết quả, streak, điểm ✦, đổi quà ảo (huy hiệu/theme/bạn đồng hành).
+- Thi thử 10 câu ngẫu nhiên + 9 đề cố định 15 câu; mỗi câu có nút Copy và 🤖 AI. Lịch sử kết quả, streak, điểm ✦, đổi quà ảo (huy hiệu/theme/bạn đồng hành). AI chạy trên máy bạn qua bot cầu nối, không lộ localhost.
 - Bài học nằm trong app, đọc offline sau lần tải đầu (service worker `sw.js`). Điểm, streak, tiến trình và quà đã đổi nằm trên Worker/KV — server là nguồn thật.
 - Đăng nhập bằng mã từ bot Telegram (`/login`); mỗi user có `userId` riêng. App chỉ lưu locally Worker URL + userId. Làm bài cần mạng để ghi điểm lên server.
 
@@ -67,6 +67,35 @@ curl -X POST "https://api.telegram.org/bot<TOKEN>/setWebhook" \
 - Admin đổi quà/tỉ lệ lưu vào KV; app nhận ở lần poll tiếp theo.
 
 Token bot **không bao giờ** nằm trong app/GitHub Pages; chỉ nằm trong secret của Worker. Webhook kiểm tra `X-Telegram-Bot-Api-Secret-Token`. Backup biên lai chỉ gửi tới `ADMIN_CHAT_ID` lấy từ secret, không tin client.
+
+### Giải thích bằng AI chạy trên máy local (9router)
+
+App gửi câu hỏi tới Worker → Worker nhắn cho **bot cầu nối** → máy bạn poll bot, gọi 9router `http://localhost:3000/v1` → gửi đáp án về Worker → app lấy kết quả. Điện thoại người khác không cần truy cập localhost; chỉ cần Worker công khai.
+
+1. Tạo bot thứ hai bằng @BotFather. Nhắn một tin nhắn bất kỳ cho bot để có chat, lấy `AI_BRIDGE_CHAT_ID` qua `getUpdates`. Không dán token vào chat/code.
+2. Đặt secret Worker rồi deploy lại:
+
+```sh
+cd worker
+wrangler secret put AI_BRIDGE_BOT_TOKEN
+wrangler secret put AI_BRIDGE_CHAT_ID
+wrangler secret put AI_BRIDGE_SECRET   # chuỗi ngẫu nhiên, dùng lại ở máy local
+wrangler deploy
+```
+
+3. Trên máy chạy 9router, đặt biến môi trường rồi chạy bridge (Node 18+, không cần cài dependency):
+
+```sh
+export AI_BRIDGE_BOT_TOKEN='...'
+export AI_BRIDGE_CHAT_ID='...'
+export AI_BRIDGE_SECRET='...'
+export AI_WORKER_URL='https://<WORKER_URL>/'
+export LOCAL_AI_URL='http://localhost:3000/v1'
+export LOCAL_AI_MODEL='<tên model trong 9router>'
+node scripts/ai-bridge.mjs
+```
+
+Giữ tiến trình này chạy khi muốn dùng nút 🤖 AI trong app. Mỗi user tối đa 20 câu hỏi/giờ; kết quả hết hạn sau 1 giờ. Worker không lưu câu hỏi lâu dài.
 
 ## Cập nhật nội dung học
 

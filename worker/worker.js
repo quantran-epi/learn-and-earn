@@ -23,6 +23,24 @@ const day = (ts) => ts ? new Date(ts).toLocaleDateString('vi-VN', { timeZone: 'A
 const vnToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
 const num = (v, max = 1e7) => Number.isFinite(v) && v >= 0 ? Math.min(v, max) : 0;
 const clean = (s, n = 80) => String(s ?? '').slice(0, n);
+const AI_RID_RE = /^[a-zA-Z0-9_-]{8,80}$/;
+const aiPrompt = (s) => clean(s, 4000);
+async function sendBridge(rid, prompt, env) {
+  if (!env.AI_BRIDGE_BOT_TOKEN || !env.AI_BRIDGE_CHAT_ID) throw new Error('Chưa cấu hình bot cầu nối AI');
+  await telegram('sendMessage', {
+    chat_id: env.AI_BRIDGE_CHAT_ID,
+    text: `AI ${rid}\n${prompt}`,
+  }, env.AI_BRIDGE_BOT_TOKEN);
+}
+async function readAi(userId, rid, env) {
+  const [req, done] = await Promise.all([
+    env.CONFIG.get(`ai:${userId}:${rid}`, 'json'),
+    env.CONFIG.get(`ai:done:${rid}`, 'json'),
+  ]);
+  if (!req) return { ok: false, error: 'Không tìm thấy yêu cầu AI' };
+  if (done) return { ok: true, status: 'done', answer: done.answer || '', error: done.error || '' };
+  return { ok: true, status: 'pending' };
+}
 
 function isAllowedOrigin(origin, allowed) {
   if (!allowed) return true;
@@ -452,6 +470,29 @@ async function handleApp(request, env, origin) {
     return json({ ok: true, gained, state, rewards: config.rewards, rate: config.rate }, 200, origin);
   }
 
+  if (body.type === 'aiAsk') {
+    if (!env.CONFIG || !env.AI_BRIDGE_BOT_TOKEN || !env.AI_BRIDGE_CHAT_ID) return json({ ok: false, error: 'AI chưa được cấu hình' }, 503, origin);
+    const rid = clean(body.rid, 80);
+    if (!AI_RID_RE.test(rid)) return json({ ok: false, error: 'Mã yêu cầu không hợp lệ' }, 400, origin);
+    const prompt = aiPrompt(body.prompt);
+    if (!prompt) return json({ ok: false, error: 'Thiếu nội dung câu hỏi' }, 400, origin);
+    const hourKey = `ai:rate:${userId}:${new Date().toISOString().slice(0, 13)}`;
+    const used = Number(await env.CONFIG.get(hourKey) || 0);
+    if (used >= 20) return json({ ok: false, error: 'Đã hỏi AI quá nhiều trong giờ này. Thử lại sau.' }, 429, origin);
+    await env.CONFIG.put(hourKey, String(used + 1), { expirationTtl: 3600 });
+    await env.CONFIG.put(`ai:${userId}:${rid}`, JSON.stringify({ at: Date.now(), prompt: prompt.slice(0, 200) }), { expirationTtl: 3600 });
+    try { await sendBridge(rid, prompt, env); }
+    catch (err) { return json({ ok: false, error: `Không gửi được tới AI: ${err.message}` }, 502, origin); }
+    return json({ ok: true, rid }, 200, origin);
+  }
+
+  if (body.type === 'aiStatus') {
+    if (!env.CONFIG) return json({ ok: false, error: 'Chưa gắn KV' }, 500, origin);
+    const rid = clean(body.rid, 80);
+    if (!AI_RID_RE.test(rid)) return json({ ok: false, error: 'Mã yêu cầu không hợp lệ' }, 400, origin);
+    return json(await readAi(userId, rid, env), 200, origin);
+  }
+
   if (body.type === 'ping') {
     return json({ ok: true, rewards: config.rewards, rate: config.rate, configV: await env.CONFIG?.get('config:v') || '' }, 200, origin);
   }
@@ -463,6 +504,20 @@ export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
     if (pathname === '/telegram') return handleTelegram(request, env);
+    if (pathname === '/ai/result') {
+      if (request.method !== 'POST') return new Response('method not allowed', { status: 405 });
+      if (request.headers.get('X-AI-Bridge-Secret') !== env.AI_BRIDGE_SECRET) return new Response('forbidden', { status: 403 });
+      let body;
+      try { body = await request.json(); } catch { return new Response('bad json', { status: 400 }); }
+      const rid = clean(body?.rid, 80);
+      if (!AI_RID_RE.test(rid)) return json({ ok: false, error: 'bad rid' }, 400);
+      await env.CONFIG.put(`ai:done:${rid}`, JSON.stringify({
+        answer: aiPrompt(body.answer || ''),
+        error: aiPrompt(body.error || ''),
+        at: Date.now(),
+      }), { expirationTtl: 3600 });
+      return json({ ok: true }, 200);
+    }
 
     const origin = request.headers.get('Origin') || '';
     const allowed = isAllowedOrigin(origin, env.ALLOWED_ORIGIN);

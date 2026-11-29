@@ -48,6 +48,12 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="ai-modal" class="ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-title" hidden>
+    <div class="ai-sheet">
+      <div class="lesson-header"><h2 id="ai-title">🤖 Giải thích bằng AI</h2><button class="icon-btn" id="ai-close" type="button" aria-label="Đóng">✕</button></div>
+      <div id="ai-body" class="ai-body"><p class="muted">Đang gửi câu hỏi tới máy chủ AI...</p></div>
+    </div>
+  </div>
   <script type="module" src="./js/app.js"></script>
 </body>
 </html>
