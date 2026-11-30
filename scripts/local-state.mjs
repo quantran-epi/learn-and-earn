@@ -1,5 +1,5 @@
 // Logic thuần cho server local. Không dùng để hiển thị; dễ test bằng Node.
-import { DEFAULT_REWARDS } from '../js/rewards.js';
+import { DEFAULT_REWARDS, rollMysteryBox } from '../js/rewards.js';
 import { EXTRA_EXAMS, STEPS } from '../js/content.js';
 import { buildExam } from '../js/exam.js';
 const CORS = {};
@@ -39,7 +39,7 @@ function gradeAnswers(subject, answers, expectedIds = null) {
   return { correct, total, fixedExam };
 }
 const setKey = (ids) => [...ids].sort().join(',');
-export const EMPTY_STATE = () => ({ xp: 0, streak: 0, lastActiveDay: '', daily: { date: '', done: 0, goal: 3, scored: {} }, progress: {}, lastExamIds: {}, issuedExams: [], usedExamSets: [], rewards: [], redemptions: [], history: [] });
+export const EMPTY_STATE = () => ({ xp: 0, streak: 0, activeDays: 0, lastActiveDay: '', daily: { date: '', done: 0, goal: 3, scored: {} }, progress: {}, lastExamIds: {}, issuedExams: [], usedExamSets: [], rewards: [], redemptions: [], history: [] });
 const SUBJECT_NAMES = { math: 'Toán', physics: 'Vật lý', english: 'Tiếng Anh' };
 const clean = (s, n = 80) => String(s ?? '').slice(0, n);
 const num = (v, max = 1e7) => Number.isFinite(v) && v >= 0 ? Math.min(v, max) : 0;
@@ -58,8 +58,10 @@ export function activePromo(config, now = Date.now()) {
 
 export function effectiveRewards(config, now = Date.now()) {
   const promo = activePromo(config, now);
-  if (!promo) return config.rewards;
-  return config.rewards.map((r) => ({ ...r, cost: Math.max(1, Math.round(r.cost * (100 - promo.percent) / 100)), originalCost: r.cost }));
+  const list = promo
+    ? config.rewards.map((r) => ({ ...r, cost: Math.max(1, Math.round(r.cost * (100 - promo.percent) / 100)), originalCost: r.cost }))
+    : config.rewards;
+  return [...list].sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
 }
 
 // Server trộn đề: tối đa 20% câu trùng với đề trước (2/10), lưu lại để lần sau tránh tiếp.
@@ -106,6 +108,7 @@ export function touchDay(state) {
     const yesterday = new Date(Date.now() - 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
     state.streak = state.lastActiveDay === yesterday ? state.streak + 1 : 1;
     state.lastActiveDay = d;
+    state.activeDays = num(state.activeDays) + 1; // tổng số ngày có học, dùng cho mốc chăm chỉ
   }
   if (state.daily.date !== d) state.daily = { date: d, done: 0, goal: 3, scored: {} };
 }
@@ -121,6 +124,7 @@ export function applyAction(data, userId, action, actionId) {
   let correct = 0;
   let total = 0;
   let fixedExam = false;
+  let opened = null; // kết quả hộp bí ẩn, trả về cho app hiển thị
   if (a.type === 'complete' || a.type === 'exam') {
     const subject = clean(a.subject, 20);
     if (!SUBJECTS.includes(subject)) throw new Error('Môn không hợp lệ');
@@ -172,16 +176,49 @@ export function applyAction(data, userId, action, actionId) {
     const cost = num(item.cost);
     if (state.xp < cost) throw new Error('Chưa đủ điểm');
     state.xp -= cost;
-    if (!state.rewards.includes(id)) state.rewards = [...state.rewards, id].slice(-200);
-    state.redemptions = [...state.redemptions, {
-      rid: `order-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-      rewardId: id, name: item.name || 'Quà', icon: item.icon || '🎁', cost,
-      at: Date.now(), fulfilled: false, fulfilledAt: 0,
-    }].slice(-200);
+    if (item.mystery) {
+      // Hộp bí ẩn: quay ngay ở server, không tin kết quả từ app.
+      opened = rollMysteryBox(cost, effectiveRewards(config), { boxId: item.id, activeDays: state.activeDays || 0, streak: state.streak || 0 });
+      if (!state.rewards.includes(opened.id)) state.rewards = [...state.rewards, opened.id].slice(-200);
+      state.redemptions = [...state.redemptions, {
+        rid: `order-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        rewardId: opened.id, name: opened.name, icon: opened.icon, cost: num(opened.cost),
+        boxCost: cost, boxId: item.id, at: Date.now(), fulfilled: false, fulfilledAt: 0,
+      }].slice(-200);
+    } else {
+      if (!state.rewards.includes(id)) state.rewards = [...state.rewards, id].slice(-200);
+      state.redemptions = [...state.redemptions, {
+        rid: `order-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        rewardId: id, name: item.name || 'Quà', icon: item.icon || '🎁', cost,
+        at: Date.now(), fulfilled: false, fulfilledAt: 0,
+      }].slice(-200);
+    }
   } else throw new Error('Hành động không hợp lệ');
   writeState(data, userId, state);
   if (actionId) data.idem[`${userId}:${actionId}`] = Date.now();
-  return { duplicate: false, gained, limited, correct, total, state };
+  return { duplicate: false, gained, limited, correct, total, opened, state };
+}
+
+// Admin sửa quà qua bot: chỉ đổi tên/giá/icon, giữ nguyên id và lịch sử đơn.
+export function applyRewardEdit(config, id, field, rawValue) {
+  const r = (config.rewards || []).find((x) => x.id === id);
+  if (!r) throw new Error('Quà không tồn tại');
+  const value = String(rawValue ?? '').trim();
+  if (field === 'name') {
+    const name = value.slice(0, 40);
+    if (!name) throw new Error('Tên không được để trống');
+    if (config.rewards.some((x) => x.id !== id && x.name.toLowerCase() === name.toLowerCase())) throw new Error(`Đã có quà tên "${name}" rồi`);
+    r.name = name;
+  } else if (field === 'cost') {
+    const cost = Math.round(Number(value.replace(/[^\d]/g, '')));
+    if (!Number.isFinite(cost) || cost < 1 || cost > 50000) throw new Error('Giá phải từ 1 đến 50000 ✦');
+    r.cost = cost;
+  } else if (field === 'icon') {
+    const icon = Array.from(value)[0];
+    if (!icon) throw new Error('Cần một emoji');
+    r.icon = icon;
+  } else throw new Error('Chỉ sửa được name, cost hoặc icon');
+  return r;
 }
 
 export function formatUserReport(userId, state) {

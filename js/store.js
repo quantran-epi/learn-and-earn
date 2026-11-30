@@ -47,6 +47,7 @@ export function applyServer(data) {
   if (data.token) state.token = String(data.token).slice(0, 64);
   if (typeof server.xp === 'number') state.xp = server.xp;
   if (typeof server.streak === 'number') state.streak = server.streak;
+  if (typeof server.activeDays === 'number') state.activeDays = server.activeDays;
   if (server.daily) state.daily = { ...state.daily, ...server.daily };
   if (server.progress && typeof server.progress === 'object') state.progress = server.progress;
   if (Array.isArray(server.rewards)) state.owned = server.rewards;

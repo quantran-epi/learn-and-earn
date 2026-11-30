@@ -67,13 +67,20 @@ const examQuestions = EXTRA_EXAMS.reduce((n, e) => n + e.questions.length, 0);
 assert.ok(EXTRA_EXAMS.length >= 9, `too few fixed exams: ${EXTRA_EXAMS.length}`);
 assert.ok(examQuestions >= 135, `too few fixed exam questions: ${examQuestions}`);
 assert.equal(new Set(REWARDS.map((r) => r.id)).size, REWARDS.length, 'duplicate reward ids');
+assert.equal(new Set(REWARDS.map((r) => r.name.toLowerCase())).size, REWARDS.length, 'duplicate reward names');
 assert.ok(REWARDS.every((r) => r.cost > 0), 'reward cost must be positive');
-// Hệ thống quà: tiền mặt nhiều mệnh giá, truyện, sticker, quần áo, giày dép.
+assert.deepEqual(REWARDS.map((r) => r.cost), [...REWARDS.map((r) => r.cost)].sort((a, b) => a - b), 'catalog must be sorted by cost');
+// Hệ thống quà: tiền mặt nhiều mệnh giá, truyện, sticker, quần áo, giày dép, đồ ăn, đồ công nghệ.
 assert.ok(REWARDS.filter((r) => r.name.includes('Tiền mặt')).length >= 6, 'too few cash tiers');
-assert.ok(REWARDS.some((r) => r.name.includes('truyện')), 'missing comic rewards');
-assert.ok(REWARDS.some((r) => r.name.includes('Sticker')), 'missing sticker rewards');
-assert.ok(REWARDS.some((r) => r.name.includes('áo') || r.name.includes('Mũ')), 'missing clothing rewards');
-assert.ok(REWARDS.some((r) => r.name.includes('Giày') || r.name.includes('Dép')), 'missing shoes rewards');
+assert.ok(REWARDS.some((r) => /truyện/i.test(r.name)), 'missing comic rewards');
+assert.ok(REWARDS.some((r) => /sticker/i.test(r.name)), 'missing sticker rewards');
+assert.ok(REWARDS.some((r) => /áo|mũ/i.test(r.name)), 'missing clothing rewards');
+assert.ok(REWARDS.some((r) => /giày|dép/i.test(r.name)), 'missing shoes rewards');
+assert.ok(REWARDS.some((r) => /gà rán|bánh tráng|trà sữa/i.test(r.name)), 'missing food rewards');
+assert.ok(REWARDS.some((r) => r.mystery), 'missing mystery box reward');
+assert.ok(!REWARDS.some((r) => /buổi|khoá kỹ năng|vé xem/i.test(r.name)), 'only physical rewards allowed');
+assert.ok(REWARDS.some((r) => /tai nghe|máy tính bảng/i.test(r.name)), 'missing tech rewards');
+assert.ok(REWARDS.length >= 25, `too few rewards: ${REWARDS.length}`);
 assert.ok(!REWARDS.some((r) => /huy hiệu|theme|vương miện/i.test(r.name)), 'badge/theme rewards must be removed');
 assert.equal(Math.min(...REWARDS.map((r) => r.cost)), 50, 'lowest reward cost must be 50');
 assert.ok(REWARDS.every((r) => r.cost >= 50 && r.cost <= 9000), 'reward cost outside 50-9000 range');

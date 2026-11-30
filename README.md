@@ -50,19 +50,22 @@ LOCAL_AI_KEY=<api key nếu có>
 PORT=8787
 ```
 
-2. Chạy server local (tự đọc `.env`, tự tạo `scripts/data.json`):
+2. Chạy server local (tự đọc `.env`, tự tạo `scripts/data.json`). Script tự bật Tailscale Funnel nếu chưa có:
 
 ```sh
-node scripts/local-server.mjs
+./scripts/start.sh
 ```
 
-3. Mở tunnel:
+3. Tunnel công khai dùng **Tailscale Funnel** — miễn phí, URL cố định, không đổi mỗi lần chạy:
 
 ```sh
-npx cloudflared tunnel --url http://localhost:8787
+tailscale funnel --bg --yes 8787
+# https://<machine>.<tailnet>.ts.net/
 ```
 
-4. Trong app: **Cá nhân → Server URL**, dán URL tunnel và nhấn **Đăng nhập** sau khi nhắn `/login` cho bot. AI dùng chung Server URL này.
+Cần bật Funnel và HTTPS certs cho tailnet một lần: chạy `tailscale funnel 8787` ở foreground, mở link nó in ra, rồi chuyển sang `--bg` như trên.
+
+4. Trong app: **Cá nhân → Địa chỉ kết nối**, dán URL `https://<machine>.<tailnet>.ts.net` và nhấn **Đăng nhập** sau khi nhắn `/login` cho bot. AI dùng chung địa chỉ này. App báo `⚠ Mất kết nối` ở topbar và cảnh báo trên quiz khi không gọi được server — điểm lúc đó không được lưu.
 
 5. Bot admin: nhắn `/start` để lấy menu nút bấm. Mọi thao tác (duyệt quà, quản lý quà, tỉ lệ, xem user) đều có inline button. Mỗi lần user đổi quà, bot báo kèm nút ✅ Duyệt.
 

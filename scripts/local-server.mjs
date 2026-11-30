@@ -6,7 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { activePromo, applyAction, day, effectiveRewards, formatUserReport, makeExam, newData, readState, writeState } from './local-state.mjs';
+import { activePromo, applyAction, applyRewardEdit, day, effectiveRewards, formatUserReport, makeExam, newData, readState, writeState } from './local-state.mjs';
 import { REWARD_PRESETS } from '../js/rewards.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -38,6 +38,8 @@ data.users ||= {};
 data.logins ||= {};
 data.sessions ||= {};
 data.idem ||= {};
+data.loginFails ||= {};
+data.askHits ||= {};
 const save = () => {
   const tmp = `${cfg.file}.tmp`;
   writeFileSync(tmp, JSON.stringify(data, null, 2));
@@ -77,14 +79,53 @@ const orderButtons = (orders) => {
   return kb(rows);
 };
 
+// Danh sách quà có phân trang: 66 món không vừa 1 tin nhắn Telegram.
+const REWARD_PAGE = 10;
+const rewardPage = (page = 0) => {
+  const list = effectiveRewards(data.config);
+  const pages = Math.max(1, Math.ceil(list.length / REWARD_PAGE));
+  const p = Math.min(Math.max(0, Number(page) || 0), pages - 1);
+  const slice = list.slice(p * REWARD_PAGE, p * REWARD_PAGE + REWARD_PAGE);
+  const rows = slice.map((r) => [btn(`✏️ ${r.name} · ${r.cost}✦`, `edit:${r.id}`)]);
+  const nav = [];
+  if (p > 0) nav.push(btn('◀️ Trang trước', `rewards:${p - 1}`));
+  nav.push(btn(`Trang ${p + 1}/${pages}`, `rewards:${p}`));
+  if (p < pages - 1) nav.push(btn('Trang sau ▶️', `rewards:${p + 1}`));
+  rows.push(nav, [btn('➕ Thêm quà', 'menu:add')]);
+  const promo = activePromo(data.config);
+  return {
+    text: `🎁 Quà (${list.length} món)${promo ? ` · đang giảm ${promo.percent}%` : ''}\n${slice.map((r) => `${r.icon} ${r.name} — ${r.cost}✦`).join('\n')}\n\nBấm ✏️ để sửa một món.`,
+    markup: kb(rows),
+  };
+};
+
+const editMenu = (id) => {
+  const r = data.config.rewards.find((x) => x.id === clean(id, 80));
+  if (!r) return null;
+  return {
+    text: `✏️ Sửa quà\n${r.icon} ${r.name} — ${r.cost}✦\nMã: ${r.id}`,
+    markup: kb([
+      [btn('📝 Đổi tên', `editf:name:${r.id}`), btn('💰 Đổi giá', `editf:cost:${r.id}`)],
+      [btn('🎨 Đổi icon', `editf:icon:${r.id}`), btn('🗑 Xoá quà', `del:${r.id}`)],
+      [btn('↩️ Danh sách quà', 'menu:rewards')],
+    ]),
+  };
+};
+
+async function applyEdit({ id, field }, raw) {
+  const r = applyRewardEdit(data.config, id, field, raw);
+  data.config.configV++; save();
+  await send(`✅ Đã sửa: ${r.icon} ${r.name} — ${r.cost}✦\nApp tự cập nhật khi mở lại.`, kb([[btn('✏️ Sửa tiếp', `edit:${r.id}`)], [btn('🎁 Danh sách quà', 'menu:rewards')]]));
+}
+
 const HELP = [
   '🎮 Learn and Earn — admin chạy trên máy bạn.',
   '',
   'Mọi thao tác có nút bấm. User nhắn /login để lấy mã đăng nhập app.',
-  '⏳ Quà chờ: bấm ✅ trên từng đơn. 👥 Users: xem điểm/tiến trình. 🎁 Quà: thêm/xoá. ⚙️ Tỉ lệ: đổi nhanh.',
+  '⏳ Quà chờ: bấm ✅ trên từng đơn. 👥 Users: xem điểm/tiến trình. 🎁 Quà: xem/sửa/thêm/xoá (bấm ✏️ để sửa tên, giá, icon). ⚙️ Tỉ lệ: đổi nhanh.',
   '🏷️ Khuyến mãi: chọn % giảm rồi chọn thời gian (1/6/12/24 giờ hoặc 3 ngày). Hết hạn tự về giá cũ; bấm 🛑 để tắt sớm.',
   '',
-  'Lệnh vẫn dùng: /rate, /setrate 1.5, /promo, /setpromo 20, /promohours 24, /stoppromo, /rewards, /addreward 150 🌿 Tên quà, /delreward <id>, /reset, /users, /user <id>, /pending, /done <userId> <orderId>, /orders.',
+  'Lệnh vẫn dùng: /rate, /setrate 1.5, /promo, /setpromo 20, /promohours 24, /stoppromo, /rewards [trang], /edit <mã quà>, /addreward 150 🌿 Tên quà, /delreward <id>, /give <userId> <điểm> (bơm điểm để test), /reset, /users, /user <id>, /pending, /done <userId> <orderId>, /orders.',
 ].join('\n');
 
 const tg = async (method, payload) => {
@@ -112,11 +153,18 @@ function callbackText(data) {
   const [kind, ...parts] = String(data || '').split(':');
   const arg = clean(parts[0], 80);
   if (kind === 'menu') return { pending: '/pending', orders: '/orders', users: '/users', rewards: '/rewards', rate: '/rate', promo: '/promo', help: '/help', add: '/menuadd' }[arg] || '';
+  if (kind === 'rewards') return `/rewards ${/^\d{1,4}$/.test(arg) ? arg : '0'}`;
+  if (kind === 'edit') return `/edit ${clean(parts.join(':'), 80)}`;
+  if (kind === 'editf') {
+    const id = clean(parts.slice(1).join(':'), 80);
+    return ['name', 'cost', 'icon'].includes(arg) && id ? `/editf ${arg} ${id}` : '';
+  }
   if (kind === 'promo') return arg === 'stop' ? '/stoppromo' : (/^\d{1,2}$/.test(arg) && Number(arg) <= 90 ? `/setpromo ${arg}` : '');
   if (kind === 'promoh') return ['1', '6', '12', '24', '72'].includes(arg) ? `/promohours ${arg}` : '';
   if (kind === 'rate') return `/setrate ${clean(arg, 5)}`;
   if (kind === 'add') return presets[arg] ? `/addreward ${presets[arg][0]} ${presets[arg][1]} ${presets[arg][2]}` : '';
   if (kind === 'del') return `/delreward ${clean(arg, 80)}`;
+  if (kind === 'delyes') return `/delreward ${clean(arg, 80)} !`;
   if (kind === 'user' || kind === 'orders') return /^\d{5,20}$/.test(arg) ? `/${kind === 'user' ? 'user' : 'userorders'} ${arg}` : '';
   if (kind === 'done') {
     const id = clean(parts[0], 20), rid = clean(parts.slice(1).join(':'), 80);
@@ -126,6 +174,7 @@ function callbackText(data) {
 }
 
 let pendingPromoPercent = 0;
+let pendingEdit = null; // { id, field } — chờ admin gửi giá trị mới cho quà
 
 async function adminCommand(text) {
   const [rawCmd, ...args] = String(text || '').trim().split(/\s+/);
@@ -160,28 +209,67 @@ async function adminCommand(text) {
     return send(`Đã đổi tỉ lệ thành ${rate}✦`, rateMenu());
   }
   if (cmd === '/rewards') {
-    const list = effectiveRewards(data.config).map((r) => `${r.id} — ${r.icon} ${r.name}: ${r.cost}✦${r.originalCost ? ` (gốc ${r.originalCost}✦)` : ''}`).join('\n') || 'Chưa có quà.';
-    const rows = data.config.rewards.map((r) => [btn(`❌ ${r.name}`, `del:${r.id}`)]);
-    rows.push([btn('➕ Quà mẫu', 'menu:add')]);
-    return send(`🎁 Danh sách quà\n${list}\n\n${promoStatus()}`, kb(rows));
+    const page = rewardPage(args[0]);
+    return send(page.text, page.markup);
+  }
+  if (cmd === '/edit') {
+    const menu = editMenu(args.join(':'));
+    return menu ? send(menu.text, menu.markup) : send('Không tìm thấy quà. Bấm 🎁 Quà để xem danh sách.', kb([[btn('🎁 Quà', 'menu:rewards')]]));
+  }
+  if (cmd === '/editf') {
+    const field = clean(args[0], 10), id = clean(args[1], 80);
+    const r = data.config.rewards.find((x) => x.id === id);
+    if (!r) return send('Không tìm thấy quà.', kb([[btn('🎁 Quà', 'menu:rewards')]]));
+    if (!['name', 'cost', 'icon'].includes(field)) return send('Dùng: /editf name|cost|icon <mã quà>', kb([[btn('🎁 Quà', 'menu:rewards')]]));
+    pendingEdit = { id, field };
+    const hint = {
+      name: `Gửi tên mới cho quà ${r.icon} ${r.name}:\n\nVí dụ: Máy tính bảng Samsung`,
+      cost: `Gửi giá mới (số ✦) cho quà ${r.icon} ${r.name} (đang ${r.cost}✦):\n\nVí dụ: 12000`,
+      icon: `Gửi emoji mới cho quà ${r.icon} ${r.name}:\n\nVí dụ: 💻`,
+    }[field];
+    return send(hint, kb([[btn('↩️ Huỷ', `edit:${id}`)]]));
   }
   if (cmd === '/menuadd') return send('Chọn quà mẫu để thêm:', addMenu());
   if (cmd === '/addreward') {
     const [costRaw, icon, ...rest] = args;
     const cost = Number(costRaw), name = rest.join(' ').trim();
     if (!Number.isFinite(cost) || cost <= 0 || !icon || !name) return send('Dùng: /addreward 150 🌿 Theme Bạc hà');
+    if (data.config.rewards.some((r) => r.name.toLowerCase() === name.toLowerCase())) return send(`Đã có quà tên "${name}" rồi — đổi tên khác nhé.`);
     data.config.rewards.push({ id: `bot-${Date.now()}`, icon, name, cost: Math.round(cost) });
     data.config.configV++; save();
     return send(`Đã thêm ${icon} ${name} (${Math.round(cost)}✦)`, kb([[btn('🎁 Xem quà', 'menu:rewards')]]));
   }
   if (cmd === '/delreward') {
-    const before = data.config.rewards.length;
-    data.config.rewards = data.config.rewards.filter((r) => r.id !== args[0]);
-    if (data.config.rewards.length === before) return send(`Không tìm thấy quà "${args[0] || ''}"`, kb([[btn('🎁 Xem quà', 'menu:rewards')]]));
+    const confirm = args.includes('!');
+    const id = clean(args[0], 80);
+    const r = data.config.rewards.find((x) => x.id === id);
+    if (!r) return send(`Không tìm thấy quà "${id}"`, kb([[btn('🎁 Xem quà', 'menu:rewards')]]));
+    if (!confirm) {
+      return send(`Xoá quà ${r.icon} ${r.name} (${r.cost}✦)?\nĐơn cũ đã đổi vẫn giữ nguyên, chỉ món này không còn trong danh sách.`, kb([
+        [btn('🗑 Xoá luôn', `delyes:${r.id}`)],
+        [btn('↩️ Giữ lại', `edit:${r.id}`)],
+      ]));
+    }
+    data.config.rewards = data.config.rewards.filter((x) => x.id !== r.id);
     data.config.configV++; save();
-    return send(`Đã xoá quà ${args[0]}`, kb([[btn('🎁 Xem quà', 'menu:rewards')]]));
+    return send(`Đã xoá quà ${r.icon} ${r.name}.`, kb([[btn('🎁 Xem quà', 'menu:rewards')]]));
   }
   if (cmd === '/reset') { data.config = newData().config; save(); return send('Đã về cấu hình mặc định.', mainMenu()); }
+  if (cmd === '/give' || cmd === '/addxp') {
+    // /give <userId> <điểm> [lý do] — cộng điểm để test hiệu ứng quà.
+    const id = clean(args[0], 20);
+    const amount = Math.round(Number(args[1]));
+    if (!/^\d{5,20}$/.test(id) || !Number.isFinite(amount) || amount === 0) {
+      return send('Dùng: /give <userId> <số điểm>\nVí dụ: /give 123456789 5000\nSố âm để trừ điểm.', kb([[btn('👥 Users', 'menu:users')]]));
+    }
+    if (Math.abs(amount) > 1e6) return send('Tối đa 1.000.000 điểm mỗi lần.');
+    const state = readState(data, id);
+    const next = Math.max(0, Number(state.xp || 0) + amount);
+    state.xp = next;
+    writeState(data, id, state);
+    save();
+    return send(`${amount > 0 ? '➕' : '➖'} Đã ${amount > 0 ? 'cộng' : 'trừ'} ${Math.abs(amount)}✦ cho ${id}.\nSố dư mới: ${next}✦`, kb([[btn(`👤 ${id}`, `user:${id}`)], [btn('👥 Users', 'menu:users')]]));
+  }
   if (cmd === '/users') {
     const users = Object.entries(data.users).map(([id, s]) => ({ id, ...readState(data, id) })).sort((a, b) => b.xp - a.xp);
     const lines = users.slice(0, 10).map((u, i) => `${i + 1}. ${u.id} — ${u.xp}✦ · ${u.streak} ngày · ${Object.keys(u.progress || {}).length} bài`);
@@ -233,12 +321,18 @@ async function pollTelegram() {
     const text = String(u.message?.text || '').trim();
     if (!text) continue;
     if (text.startsWith('/login')) {
-      const code = String(Math.floor(100000 + Math.random() * 900000));
+      const code = String(randomBytes(4).readUInt32BE(0) % 1e6).padStart(6, '0');
       data.logins[code] = { user: chatId, at: Date.now() }; save();
       await tg('sendMessage', { chat_id: chatId, text: `🔑 Mã đăng nhập app: ${code}\nHết hạn sau 10 phút.` });
       continue;
     }
     if (chatId !== String(cfg.admin)) continue;
+    if (pendingEdit && !text.startsWith('/')) {
+      const edit = pendingEdit;
+      pendingEdit = null;
+      try { await applyEdit(edit, text); } catch (err) { await send(`Chưa sửa được: ${err.message}`); }
+      continue;
+    }
     try { await adminCommand(text); } catch (err) { await send(`Lỗi: ${err.message}`); }
   }
 }
@@ -282,6 +376,20 @@ const sendJson = (res, body, status, origin) => {
   res.end(JSON.stringify(body));
 };
 
+// Server chỉ nghe 127.0.0.1 nên request vào chỉ có thể từ Funnel; Funnel gắn IP thật vào x-forwarded-for.
+const clientIp = (req) => {
+  const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return (fwd || String(req.socket.remoteAddress || '')).replace(/^::ffff:/, '');
+};
+const loginBlocked = (ip) => {
+  const rec = data.loginFails[ip];
+  return !!(rec && Date.now() - rec.at < 15 * 60_000 && rec.n >= 10);
+};
+const noteLoginFail = (ip) => {
+  const rec = data.loginFails[ip];
+  data.loginFails[ip] = !rec || Date.now() - rec.at > 15 * 60_000 ? { n: 1, at: Date.now() } : { n: rec.n + 1, at: Date.now() };
+};
+
 createServer(async (req, res) => {
   const origin = req.headers.origin || '';
   const url = new URL(req.url, 'http://localhost');
@@ -312,13 +420,21 @@ createServer(async (req, res) => {
   try { body = JSON.parse(await new Promise((resolve, reject) => { let s = ''; req.on('data', (c) => s += c); req.on('end', () => resolve(s)); req.on('error', reject); })); }
   catch { return res.writeHead(400, corsFor(origin)).end('bad json'); }
 
-  if (url.pathname === '/ask') { try { return sendJson(res, { ok: true, answer: await askAi(body.prompt) }, 200, origin); } catch (err) { return sendJson(res, { ok: false, error: err.message }, 400, origin); } }
-
   const sessionUser = () => {
     const token = clean(body?.token, 64);
     const entry = data.sessions[token];
     return entry && Date.now() - entry.at < 30 * 864e5 ? entry.user : '';
   };
+
+  if (url.pathname === '/ask') {
+    const askUser = sessionUser();
+    if (!askUser) return sendJson(res, { ok: false, error: 'Chưa đăng nhập' }, 401, origin);
+    const now = Date.now();
+    const hits = (data.askHits[askUser] || []).filter((t) => now - t < 60_000);
+    if (hits.length >= 5) return sendJson(res, { ok: false, error: 'Hỏi AI quá nhanh, chờ chút nhé' }, 429, origin);
+    data.askHits[askUser] = [...hits, now];
+    try { return sendJson(res, { ok: true, answer: await askAi(body.prompt) }, 200, origin); } catch (err) { return sendJson(res, { ok: false, error: err.message }, 400, origin); }
+  }
 
   if (url.pathname === '/exam') {
     const examUser = sessionUser();
@@ -333,10 +449,16 @@ createServer(async (req, res) => {
   if (url.pathname !== '/') return res.writeHead(404, corsFor(origin)).end('not found');
   const type = body?.type;
   if (type === 'login') {
+    const ip = clientIp(req);
+    if (loginBlocked(ip)) return sendJson(res, { ok: false, error: 'Nhập sai quá nhiều lần. Thử lại sau 15 phút.' }, 429, origin);
     const code = clean(body.code, 10);
     const entry = data.logins[code];
-    if (!/^\d{6}$/.test(code) || !entry || Date.now() - entry.at > 600000) return sendJson(res, { ok: false, error: 'Mã sai hoặc hết hạn' }, 401, origin);
+    if (!/^\d{6}$/.test(code) || !entry || Date.now() - entry.at > 600000) {
+      noteLoginFail(ip); save();
+      return sendJson(res, { ok: false, error: 'Mã sai hoặc hết hạn' }, 401, origin);
+    }
     delete data.logins[code];
+    delete data.loginFails[ip];
     const token = randomBytes(24).toString('hex');
     data.sessions[token] = { user: entry.user, at: Date.now() };
     save();
@@ -353,13 +475,14 @@ createServer(async (req, res) => {
       save();
       if (body.action?.type === 'buy' && !out.duplicate) {
         const order = out.state.redemptions.at(-1);
-        if (order) await send(`🎁 Đổi quà mới\nUser: ${userId}\nQuà: ${order.icon || '🎁'} ${order.name}\nGiá: ${order.cost}✦\nMã đơn: ${order.rid}\nCòn lại: ${out.state.xp}✦`, orderButtons([{ ...order, userId }])).catch(() => {});
+        const boxNote = out.opened ? `\n🎁 Hộp bí ẩn (${order.boxCost}✦) mở ra: ${out.opened.icon} ${out.opened.name} (${out.opened.cost}✦)` : '';
+        if (order) await send(`🎁 Đổi quà mới\nUser: ${userId}\nQuà: ${order.icon || '🎁'} ${order.name}\nGiá: ${order.cost}✦${boxNote}\nMã đơn: ${order.rid}\nCòn lại: ${out.state.xp}✦`, orderButtons([{ ...order, userId }])).catch(() => {});
       }
       return sendJson(res, { ok: true, ...out, rewards: effectiveRewards(config), rate: config.rate, promo: activePromo(config) }, 200, origin);
     } catch (err) { return sendJson(res, { ok: false, error: err.message }, 400, origin); }
   }
   return sendJson(res, { ok: false, error: 'invalid payload' }, 400, origin);
-}).listen(cfg.port, '0.0.0.0', () => console.log(`Local server sẵn sàng: http://localhost:${cfg.port}`));
+}).listen(cfg.port, '127.0.0.1', () => console.log(`Local server sẵn sàng: http://localhost:${cfg.port}`));
 
 console.log('Bot admin đang chạy bằng long polling...');
 for (;;) {

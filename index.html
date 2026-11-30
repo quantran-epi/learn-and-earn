@@ -24,6 +24,7 @@
         <span class="brand-copy"><strong>Learn</strong><small>and Earn</small></span>
       </a>
       <div class="topbar-stats">
+        <span class="pill pill-warn" id="conn-badge" role="status" aria-live="polite" title="Không kết nối được server — điểm chưa được lưu" hidden>⚠ Mất kết nối</span>
         <span class="pill pill-fire" title="Chuỗi ngày học" aria-label="Chuỗi ngày học"><span aria-hidden="true">🔥</span><b id="stat-streak">0</b></span>
         <span class="pill pill-coin" title="Điểm tích lũy" aria-label="Điểm tích lũy"><span aria-hidden="true">✦</span><b id="stat-xp">0</b></span>
       </div>
@@ -53,12 +54,42 @@
     <button class="icon-btn" id="install-close" type="button" aria-label="Đóng">✕</button>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="reward-modal" class="reward-modal" role="dialog" aria-modal="true" aria-labelledby="reward-modal-title" hidden>
+    <div class="rm-aurora" aria-hidden="true"></div>
+    <canvas class="rm-canvas" aria-hidden="true"></canvas>
+    <div class="reward-stage">
+      <div class="rm-sparks" aria-hidden="true"></div>
+      <div class="reward-burst" id="reward-burst" aria-hidden="true">
+        <span class="burst-floor"></span>
+        <span class="burst-rays"></span>
+        <div class="gift3d" id="gift3d">
+          <div class="gift-lid">
+            <span class="fl to"></span><span class="fl fr"></span><span class="fl ba"></span>
+            <span class="fl le"></span><span class="fl ri"></span>
+          </div>
+          <div class="gift-body">
+            <span class="fl fr"></span><span class="fl ba"></span><span class="fl le"></span>
+            <span class="fl ri"></span><span class="fl bo"></span>
+          </div>
+          <span class="gift-shine"></span>
+        </div>
+        <div class="burst-icon">🎁</div>
+      </div>
+      <div class="reward-copy">
+        <p class="reward-modal-eyebrow" id="reward-modal-eyebrow">MỞ QUÀ</p>
+        <h2 id="reward-modal-title">Đang mở...</h2>
+        <p class="reward-modal-sub" id="reward-modal-sub"></p>
+      </div>
+    </div>
+    <button class="btn rm-close" id="reward-modal-close" type="button">Tuyệt vời!</button>
+  </div>
   <div id="ai-modal" class="ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-title" hidden>
     <div class="ai-sheet">
       <div class="lesson-header"><h2 id="ai-title">🤖 Giải thích bằng AI</h2><button class="icon-btn" id="ai-close" type="button" aria-label="Đóng">✕</button></div>
       <div id="ai-body" class="ai-body"><p class="muted">Đang gửi câu hỏi tới máy chủ AI...</p></div>
     </div>
   </div>
+  <script src="./js/vendor/canvas-confetti.js"></script>
   <script type="module" src="./js/app.js"></script>
 </body>
 </html>
