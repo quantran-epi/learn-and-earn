@@ -221,6 +221,7 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
   background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px;
   box-shadow: 0 10px 30px rgba(62,48,120,.16);
 }
+.install-banner[hidden] { display: none; }
 .install-banner > div { flex: 1; min-width: 0; }
 .install-banner b { display: block; font-size: 14px; }
 .install-banner small { display: block; margin-top: 2px; font-size: 11px; }

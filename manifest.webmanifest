@@ -6,6 +6,9 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "related_applications": [
+    { "platform": "webapp", "id": "https://quantran-epi.github.io/learn-and-earn/manifest.webmanifest" }
+  ],
   "orientation": "portrait-primary",
   "background_color": "#F7F6FB",
   "theme_color": "#6C5CE7",

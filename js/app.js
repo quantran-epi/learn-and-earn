@@ -12,10 +12,19 @@ let view = { name: 'home', grade: 'grade9', subject: 'math', stepId: null, quiz:
 let busy = false;
 let stateRevision = 0;
 let deferredPrompt = null;
-const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let installedPWA = false;
+const INSTALL_DISMISSED_KEY = 'install-banner-dismissed:v1';
+const isStandalone = () => window.matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches || navigator.standalone === true;
+const installDismissed = () => { try { return localStorage.getItem(INSTALL_DISMISSED_KEY) === '1'; } catch { return false; } };
+
+function hideInstallBanner(remember = false) {
+  const el = $('#install-banner');
+  if (el) el.hidden = true;
+  if (remember) { try { localStorage.setItem(INSTALL_DISMISSED_KEY, '1'); } catch { /* storage blocked */ } }
+}
 
 function showInstallBanner() {
-  if (isStandalone()) return;
+  if (installedPWA || isStandalone() || installDismissed()) return;
   const el = $('#install-banner');
   if (!el) return;
   const btn = $('#install-btn');
@@ -23,8 +32,19 @@ function showInstallBanner() {
   el.hidden = false;
 }
 
+async function initInstallBanner() {
+  if (isStandalone()) { installedPWA = true; hideInstallBanner(true); return; }
+  if (typeof navigator.getInstalledRelatedApps === 'function') {
+    try {
+      const apps = await navigator.getInstalledRelatedApps();
+      if (apps.length) { installedPWA = true; hideInstallBanner(true); return; }
+    } catch { /* API không sẵn trên trình duyệt này */ }
+  }
+  showInstallBanner();
+}
+
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; showInstallBanner(); });
-window.addEventListener('appinstalled', () => { deferredPrompt = null; const el = $('#install-banner'); if (el) el.hidden = true; });
+window.addEventListener('appinstalled', () => { installedPWA = true; deferredPrompt = null; hideInstallBanner(true); });
 
 function show(name) {
   view.name = name;
@@ -482,11 +502,11 @@ if ($('#install-btn')) $('#install-btn').onclick = async () => {
     deferredPrompt.prompt();
     const choice = await deferredPrompt.userChoice.catch(() => ({ outcome: 'dismissed' }));
     deferredPrompt = null;
-    if (choice.outcome === 'accepted') $('#install-banner').hidden = true;
+    if (choice.outcome === 'accepted') hideInstallBanner(true);
   } else toast('Mở menu trình duyệt → Thêm vào màn hình chính hoặc Cài ứng dụng');
 };
-if ($('#install-close')) $('#install-close').onclick = () => { $('#install-banner').hidden = true; };
-showInstallBanner();
+if ($('#install-close')) $('#install-close').onclick = () => hideInstallBanner(true);
+initInstallBanner();
 
 const initialScreen = location.hash.slice(1);
 if (screens.includes(initialScreen)) view.name = initialScreen;
