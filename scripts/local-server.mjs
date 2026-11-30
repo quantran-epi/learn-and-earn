@@ -3,10 +3,10 @@
 // .env: BOT_TOKEN, ADMIN_CHAT_ID, LOCAL_AI_URL, LOCAL_AI_MODEL, LOCAL_AI_KEY, PORT=8787
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
-import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync, openSync, fsyncSync, closeSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { activePromo, applyAction, applyRewardEdit, day, effectiveRewards, formatUserReport, makeExam, newData, readState, writeState } from './local-state.mjs';
+import { activePromo, applyAction, applyRewardEdit, claimDailyVisit, day, effectiveRewards, formatUserReport, giftPoints, makeExam, newData, readState, writeState } from './local-state.mjs';
 import { REWARD_PRESETS } from '../js/rewards.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -32,7 +32,14 @@ const cfg = {
 };
 if (!cfg.token || !cfg.admin) { console.error('Thiếu BOT_TOKEN hoặc ADMIN_CHAT_ID trong .env'); process.exit(1); }
 
-let data = existsSync(cfg.file) ? JSON.parse(readFileSync(cfg.file, 'utf8')) : newData();
+let data;
+try { data = existsSync(cfg.file) ? JSON.parse(readFileSync(cfg.file, 'utf8')) : newData(); }
+catch (err) {
+  const bad = `${cfg.file}.corrupt-${Date.now()}`;
+  try { renameSync(cfg.file, bad); } catch {}
+  console.error(`data.json hỏng (${err.message}), đã đổi tên thành ${bad}, tạo mới.`);
+  data = newData();
+}
 data.config ||= newData().config;
 data.users ||= {};
 data.logins ||= {};
@@ -43,6 +50,7 @@ data.askHits ||= {};
 const save = () => {
   const tmp = `${cfg.file}.tmp`;
   writeFileSync(tmp, JSON.stringify(data, null, 2));
+  try { const fd = openSync(tmp, 'r+'); fsyncSync(fd); closeSync(fd); } catch {}
   renameSync(tmp, cfg.file);
 };
 save();
@@ -213,6 +221,7 @@ async function adminCommand(text) {
     return send(page.text, page.markup);
   }
   if (cmd === '/edit') {
+    pendingEdit = null; // Huỷ chỉnh sửa (nút ↩️ Huỷ cũng đi qua đây)
     const menu = editMenu(args.join(':'));
     return menu ? send(menu.text, menu.markup) : send('Không tìm thấy quà. Bấm 🎁 Quà để xem danh sách.', kb([[btn('🎁 Quà', 'menu:rewards')]]));
   }
@@ -234,7 +243,8 @@ async function adminCommand(text) {
     const [costRaw, icon, ...rest] = args;
     const cost = Number(costRaw), name = rest.join(' ').trim();
     if (!Number.isFinite(cost) || cost <= 0 || !icon || !name) return send('Dùng: /addreward 150 🌿 Theme Bạc hà');
-    if (data.config.rewards.some((r) => r.name.toLowerCase() === name.toLowerCase())) return send(`Đã có quà tên "${name}" rồi — đổi tên khác nhé.`);
+    const dup = data.config.rewards.find((r) => r.name.toLowerCase() === name.toLowerCase());
+    if (dup) return send(`Đã có quà tên "${name}" rồi${dup.cost === Math.round(cost) ? ' (đúng giá này)' : ` — giá đang là ${dup.cost}✦`}.`, kb([[btn('🎁 Xem quà', 'menu:rewards')]]));
     data.config.rewards.push({ id: `bot-${Date.now()}`, icon, name, cost: Math.round(cost) });
     data.config.configV++; save();
     return send(`Đã thêm ${icon} ${name} (${Math.round(cost)}✦)`, kb([[btn('🎁 Xem quà', 'menu:rewards')]]));
@@ -255,20 +265,28 @@ async function adminCommand(text) {
     return send(`Đã xoá quà ${r.icon} ${r.name}.`, kb([[btn('🎁 Xem quà', 'menu:rewards')]]));
   }
   if (cmd === '/reset') { data.config = newData().config; save(); return send('Đã về cấu hình mặc định.', mainMenu()); }
-  if (cmd === '/give' || cmd === '/addxp') {
-    // /give <userId> <điểm> [lý do] — cộng điểm để test hiệu ứng quà.
+  if (cmd === '/give' || cmd === '/addxp' || cmd === '/gift') {
+    // /gift <userId> <điểm> [lời nhắn] — tặng kèm thông báo khích lệ khi user mở app.
+    const asGift = cmd === '/gift';
     const id = clean(args[0], 20);
     const amount = Math.round(Number(args[1]));
     if (!/^\d{5,20}$/.test(id) || !Number.isFinite(amount) || amount === 0) {
-      return send('Dùng: /give <userId> <số điểm>\nVí dụ: /give 123456789 5000\nSố âm để trừ điểm.', kb([[btn('👥 Users', 'menu:users')]]));
+      return send('Dùng:\n/give <id> <điểm> — cộng điểm thẳng\n/gift <id> <điểm> [lời nhắn] — tặng kèm thông báo khi user mở app\nVí dụ: /gift 123456789 50 Học giỏi lắm!\nSố âm để trừ điểm.', kb([[btn('👥 Users', 'menu:users')]]));
     }
     if (Math.abs(amount) > 1e6) return send('Tối đa 1.000.000 điểm mỗi lần.');
+    if (!data.users[id]) return send(`Chưa có user ${id} trong hệ thống. User phải đăng nhập app ít nhất một lần.`);
     const state = readState(data, id);
-    const next = Math.max(0, Number(state.xp || 0) + amount);
+    const before = Number(state.xp || 0);
+    const next = Math.max(0, Math.min(1e7, before + amount));
     state.xp = next;
+    let giftNote = '';
+    if (asGift && next - before > 0) {
+      const g = giftPoints(state, next - before, args.slice(2).join(' '));
+      giftNote = `\n🎉 Đã tạo thông báo tặng điểm (${g.amount}✦) cho user khi mở app.`;
+    }
     writeState(data, id, state);
     save();
-    return send(`${amount > 0 ? '➕' : '➖'} Đã ${amount > 0 ? 'cộng' : 'trừ'} ${Math.abs(amount)}✦ cho ${id}.\nSố dư mới: ${next}✦`, kb([[btn(`👤 ${id}`, `user:${id}`)], [btn('👥 Users', 'menu:users')]]));
+    return send(`${amount > 0 ? '➕' : '➖'} Đã ${amount > 0 ? 'cộng' : 'trừ'} ${Math.abs(amount)}✦ cho ${id}.\nSố dư mới: ${next}✦${giftNote}`, kb([[btn(`👤 ${id}`, `user:${id}`)], [btn('👥 Users', 'menu:users')]]));
   }
   if (cmd === '/users') {
     const users = Object.entries(data.users).map(([id, s]) => ({ id, ...readState(data, id) })).sort((a, b) => b.xp - a.xp);
@@ -377,10 +395,25 @@ const sendJson = (res, body, status, origin) => {
 };
 
 // Server chỉ nghe 127.0.0.1 nên request vào chỉ có thể từ Funnel; Funnel gắn IP thật vào x-forwarded-for.
+// Funnel append IP thật vào cuối XFF, nên lấy phần tử cuối — phần đầu do client tự đặt (giả mạo được).
 const clientIp = (req) => {
-  const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-  return (fwd || String(req.socket.remoteAddress || '')).replace(/^::ffff:/, '');
+  const parts = String(req.headers['x-forwarded-for'] || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const raw = (parts.at(-1) || String(req.socket.remoteAddress || '')).replace(/^::ffff:/, '');
+  // Chỉ giữ ký tự an toàn làm object key, tránh __proto__/constructor.
+  return /^[0-9a-fA-F.:]{3,64}$/.test(raw) ? raw : 'unknown';
 };
+// Dọn idem/loginFails cũ để file không phình; gọi mỗi 10 phút.
+const pruneState = () => {
+  const now = Date.now();
+  for (const [k, v] of Object.entries(data.idem || {})) { const at = typeof v === 'number' ? v : v?.at; if (!at || now - at > 6 * 3600_000) delete data.idem[k]; }
+  for (const [k, r] of Object.entries(data.loginFails || {})) if (!r || now - r.at > 15 * 60_000) delete data.loginFails[k];
+  for (const [k, s] of Object.entries(data.sessions || {})) if (!s || now - s.at > 30 * 864e5) delete data.sessions[k];
+  for (const [k, hits] of Object.entries(data.askHits || {})) {
+    const keep = (hits || []).filter((t) => now - t < 60_000);
+    if (keep.length) data.askHits[k] = keep; else delete data.askHits[k];
+  }
+};
+setInterval(() => { pruneState(); save(); }, 10 * 60_000).unref();
 const loginBlocked = (ip) => {
   const rec = data.loginFails[ip];
   return !!(rec && Date.now() - rec.at < 15 * 60_000 && rec.n >= 10);
@@ -417,8 +450,20 @@ createServer(async (req, res) => {
   }
   if (req.method !== 'POST') return res.writeHead(405, corsFor(origin)).end('method not allowed');
   let body;
-  try { body = JSON.parse(await new Promise((resolve, reject) => { let s = ''; req.on('data', (c) => s += c); req.on('end', () => resolve(s)); req.on('error', reject); })); }
-  catch { return res.writeHead(400, corsFor(origin)).end('bad json'); }
+  const MAX_BODY = 64 * 1024;
+  try {
+    body = JSON.parse(await new Promise((resolve, reject) => {
+      let s = '';
+      const timer = setTimeout(() => { req.destroy(); reject(new Error('timeout')); }, 10_000);
+      req.on('data', (c) => {
+        s += c;
+        if (s.length > MAX_BODY) { clearTimeout(timer); req.destroy(); reject(new Error('body too large')); }
+      });
+      req.on('end', () => { clearTimeout(timer); resolve(s); });
+      req.on('error', (err) => { clearTimeout(timer); reject(err); });
+    }));
+  } catch { return res.writeHead(413, corsFor(origin)).end('payload too large'); }
+  if (!body || typeof body !== 'object') return res.writeHead(400, corsFor(origin)).end('bad json');
 
   const sessionUser = () => {
     const token = clean(body?.token, 64);
@@ -467,7 +512,13 @@ createServer(async (req, res) => {
   const userId = sessionUser();
   if (!userId) return sendJson(res, { ok: false, error: 'Chưa đăng nhập' }, 401, origin);
   const config = data.config;
-  if (type === 'state') return sendJson(res, { ok: true, state: readState(data, userId), rewards: effectiveRewards(config), rate: config.rate, promo: activePromo(config), configV: String(config.configV) }, 200, origin);
+  if (type === 'state') {
+    const state = readState(data, userId);
+    const visitGain = claimDailyVisit(state);   // 5 điểm/lần vào app đầu tiên trong ngày
+    if (visitGain) { writeState(data, userId, state); save(); }
+    const gifts = (state.gifts || []).filter((g) => g && !g.seen);
+    return sendJson(res, { ok: true, state, dailyVisit: visitGain, gifts, rewards: effectiveRewards(config), rate: config.rate, promo: activePromo(config), configV: String(config.configV) }, 200, origin);
+  }
   if (type === 'ping') return sendJson(res, { ok: true, rewards: effectiveRewards(config), rate: config.rate, promo: activePromo(config), configV: String(config.configV) }, 200, origin);
   if (type === 'action') {
     try {

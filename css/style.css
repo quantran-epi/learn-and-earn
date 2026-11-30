@@ -259,11 +259,17 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
     radial-gradient(circle at 50% 44%, rgba(42, 30, 92, .58) 0%, rgba(19, 14, 38, .78) 58%, rgba(8, 6, 18, .88) 100%);
   backdrop-filter: blur(16px) saturate(1.25);
   -webkit-backdrop-filter: blur(16px) saturate(1.25);
-  animation: rm-fade .32s ease-out;
   perspective: 1100px;            /* không gian 3D cho cả sân khấu */
   perspective-origin: 50% 42%;
 }
 .reward-modal[hidden] { display: none; }
+/* Chỉ chạy animation vào khi modal vừa mở; mặc định chữ/nút hiện đủ để
+   không bị kẹt opacity:0 sau vài lần đóng-mở. */
+.reward-modal.is-open { animation: rm-fade .32s ease-out; }
+.reward-modal.is-open .reward-modal-eyebrow { opacity: 0; animation: rm-rise .5s ease-out .06s forwards; }
+.reward-modal.is-open .reward-copy h2 { opacity: 0; animation: rm-rise .6s cubic-bezier(.2,1.2,.4,1) .14s forwards; }
+.reward-modal.is-open .reward-modal-sub { opacity: 0; animation: rm-rise .55s ease-out .24s forwards; }
+.reward-modal.is-open .rm-close { opacity: 0; animation: rm-rise .5s ease-out .46s forwards; }
 .reward-modal[data-tier="rare"]   { --tier-1: #9FE8FF; --tier-2: #4FA8FF; --tier-glow: rgba(94, 176, 255, .58); }
 .reward-modal[data-tier="epic"]   { --tier-1: #FFE08A; --tier-2: #FF9558; --tier-glow: rgba(255, 176, 88, .62); }
 .reward-modal[data-tier="legend"] { --tier-1: #FFF0A8; --tier-2: #FF9BC0; --tier-glow: rgba(255, 158, 150, .72); }
@@ -467,23 +473,19 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
   font-size: 10.5px; letter-spacing: .18em; font-weight: 800; color: var(--tier-1);
   background: color-mix(in srgb, var(--tier-1) 20%, rgba(0,0,0,.4));
   border: 1px solid color-mix(in srgb, var(--tier-1) 50%, transparent);
-  opacity: 0; animation: rm-rise .5s ease-out .06s forwards;
 }
 .reward-copy h2 {
   font-size: 29px; line-height: 1.18; margin-top: 12px;
   font-weight: 800; color: #fff;                  /* chữ đặc, không gradient trong suốt */
   text-shadow: 0 2px 0 rgba(0, 0, 0, .25), 0 6px 20px rgba(0, 0, 0, .5);
-  opacity: 0; animation: rm-rise .6s cubic-bezier(.2,1.2,.4,1) .14s forwards;
 }
 .reward-modal-sub {
   margin-top: 8px; font-size: 13.5px; font-weight: 600; color: rgba(255,255,255,.92);
-  opacity: 0; animation: rm-rise .55s ease-out .24s forwards;
 }
 .rm-close {
   position: relative; z-index: 2; width: 100%; max-width: 340px; margin-top: 22px;
   background: linear-gradient(180deg, #fff, #EDE9FF);
   color: var(--purple-dark); font-weight: 800;
-  opacity: 0; animation: rm-rise .5s ease-out .46s forwards;
   box-shadow: 0 14px 38px rgba(0,0,0,.42), 0 0 0 1px rgba(255,255,255,.5) inset;
 }
 
@@ -547,3 +549,90 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
   40% { box-shadow: 0 0 0 8px rgba(255,201,92,0); transform: scale(1.02); }
   100% { box-shadow: 0 0 0 0 rgba(255,201,92,0); transform: scale(1); }
 }
+
+/* ---- Quà của tôi (danh sách đơn) ---- */
+.gift-box { margin: 12px 0; padding: 12px 14px; background: #fff; border: 1px solid var(--line); border-radius: 18px; }
+.gift-box > summary { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; cursor: pointer; list-style: none; }
+.gift-box > summary::-webkit-details-marker { display: none; }
+.gift-box > summary::after { content: '▾'; margin-left: 4px; color: var(--ink-soft); transition: transform .2s; }
+.gift-box[open] > summary::after { transform: rotate(180deg); }
+.gift-head { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+.gift-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.gift-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #FAF9FE; border-radius: 12px; }
+.gift-ico { font-size: 24px; line-height: 1; flex: 0 0 auto; }
+.gift-main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.gift-main b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gift-tag { flex: 0 0 auto; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.gift-tag.is-pending { background: #FFF4D6; color: #8A5B00; }
+.gift-tag.is-done { background: #E4F7ED; color: #16794A; }
+
+/* ---- Nút đang xử lý ---- */
+.btn.is-loading { display: inline-flex; align-items: center; justify-content: center; gap: 8px; opacity: .9; cursor: progress; }
+.spinner { width: 15px; height: 15px; border-radius: 50%; border: 2px solid rgba(108, 92, 231, .3); border-top-color: var(--purple); animation: btn-spin .7s linear infinite; }
+@keyframes btn-spin { to { transform: rotate(360deg); } }
+
+/* ---- Thẻ quà từ admin ---- */
+.gift-pop {
+  position: fixed; left: 50%; bottom: calc(88px + var(--safe-bottom)); translate: -50% 0;
+  z-index: 80; display: flex; align-items: flex-start; gap: 10px;
+  width: min(380px, calc(100vw - 28px)); padding: 14px 16px;
+  background: linear-gradient(160deg, #FFF6E5, #FFFFFF 58%);
+  border: 1px solid #F3D9A4; border-radius: 18px;
+  box-shadow: 0 18px 46px rgba(88, 62, 10, .22);
+  animation: gift-pop-in .42s cubic-bezier(.2,1.3,.4,1) both;
+}
+.gift-pop.is-out { animation: gift-pop-out .26s ease-in both; }
+.gift-pop-ico { font-size: 26px; line-height: 1; }
+.gift-pop b { font-size: 14px; }
+.gift-pop p { margin: 3px 0 0; font-size: 13px; color: var(--ink-soft); }
+.gift-pop button { margin-left: auto; border: 0; background: none; color: var(--ink-soft); font-size: 15px; cursor: pointer; padding: 0 2px; }
+@keyframes gift-pop-in { from { opacity: 0; transform: translateY(18px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes gift-pop-out { to { opacity: 0; transform: translateY(10px) scale(.96); } }
+
+/* ---- Thẻ quà nổi bật: hộp bí ẩn & quà giá trị cao ---- */
+.reward-card { position: relative; overflow: hidden; }
+.reward-ribbon {
+  position: absolute; top: 8px; right: -26px; rotate: 32deg;
+  padding: 2px 30px; font-size: 9px; font-weight: 800; letter-spacing: .12em;
+  color: #fff; background: linear-gradient(90deg, #8B7CF6, #6C5CE7);
+  box-shadow: 0 2px 8px rgba(108, 92, 231, .45);
+}
+.reward-ribbon.is-hot { background: linear-gradient(90deg, #FFB84D, #FF7A00); box-shadow: 0 2px 8px rgba(255, 122, 0, .45); }
+
+.reward-card.is-mystery {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(160deg, #F7F3FF, #FFFFFF 62%) padding-box,
+    linear-gradient(135deg, #A78BFA, #6C5CE7, #FF9BC0) border-box;
+  box-shadow: 0 8px 22px rgba(108, 92, 231, .16);
+}
+.reward-card.is-mystery::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 32%, rgba(255,255,255,.55) 46%, transparent 60%);
+  background-size: 260% 100%;
+  animation: rc-shine 4.5s ease-in-out infinite;
+}
+.reward-card.is-mystery .reward-icon { font-size: 40px; filter: drop-shadow(0 6px 14px rgba(108, 92, 231, .45)); animation: rc-bob 2.6s ease-in-out infinite; }
+.reward-card.is-mystery .btn {
+  background: linear-gradient(135deg, #8B7CF6, #6C5CE7);
+  color: #fff; font-weight: 800;
+  box-shadow: 0 8px 20px rgba(108, 92, 231, .38);
+}
+.reward-card.is-mystery .span-cost, .reward-card.is-mystery .cost { color: #6C5CE7; }
+
+/* Hộp May Mắn (hộp đầu, rẻ nhất) — nổi nhất trong dãy. */
+.reward-card[data-box="mystery-box"] {
+  background:
+    linear-gradient(160deg, #FFF7E8, #FFFFFF 60%) padding-box,
+    linear-gradient(135deg, #FFD166, #FF8A5C, #FF6FA5) border-box;
+  box-shadow: 0 10px 28px rgba(255, 138, 92, .26);
+}
+.reward-card[data-box="mystery-box"] .reward-ribbon { background: linear-gradient(90deg, #FFB84D, #FF6FA5); }
+.reward-card[data-box="mystery-box"] .btn { background: linear-gradient(135deg, #FFB84D, #FF7A00); box-shadow: 0 8px 20px rgba(255, 122, 0, .4); }
+
+.reward-card.is-hot { border-color: #FFD8A8; background: linear-gradient(160deg, #FFFAF0, #fff 70%); }
+.reward-card.is-hot .cost { color: #C2410C; }
+
+@keyframes rc-shine { 0%, 100% { background-position: 180% 0; } 55% { background-position: -80% 0; } }
+@keyframes rc-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .reward-card.is-mystery::after, .reward-card.is-mystery .reward-icon { animation: none; } }

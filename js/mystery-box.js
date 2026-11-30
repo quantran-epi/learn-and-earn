@@ -30,7 +30,7 @@ export function diligenceStage(activeDays = 0, streak = 0) {
 export const MYSTERY_BOXES = [
   { id: 'mystery-box', icon: '🎁', name: 'Hộp Bất Ngờ', cost: 300, floorRatio: 0.55, capRatio: 1.6, maxRatio: 2.7, bigChance: 0.02, elite: false, eliteChance: 0 },
   { id: 'mystery-box-plus', icon: '🎊', name: 'Hộp Xịn Xò', cost: 1000, floorRatio: 0.6, capRatio: 1.35, maxRatio: 6, bigChance: 0.01, elite: true, eliteChance: 0.002 },
-  { id: 'mystery-box-luxe', icon: '💝', name: 'Hộp Đổi Đời', cost: 2000, floorRatio: 0.7, capRatio: 1.45, maxRatio: 4.5, bigChance: 0.012, elite: true, eliteChance: 0.006 },
+  { id: 'mystery-box-luxe', icon: '💝', name: 'Hộp Đổi Đời', cost: 2000, floorRatio: 0.68, capRatio: 1.32, maxRatio: 4.5, bigChance: 0.012, elite: true, eliteChance: 0.006 },
 ];
 
 export const ELITE_MIN_COST = 6000;
@@ -71,14 +71,19 @@ export function rollMysteryBox(boxCost, pool, opts = {}) {
   const inWindow = all.filter((r) => r.cost >= floor && r.cost <= hardCap);
   if (!inWindow.length) throw new Error('Không có quà phù hợp cho hộp này');
 
+  // Giá gốc để phân loại elite: promo giảm cả giá bán lẫn giá quà, nếu so theo giá
+  // đang bán thì máy tính bảng/điện thoại tụt dưới ELITE_MIN_COST và lọt qua cổng 90 ngày.
+  const baseCost = (r) => Number(r.originalCost ?? r.cost);
+  const isElite = (r) => baseCost(r) >= ELITE_MIN_COST;
+
   // 1) Quà max: chỉ hộp elite + đủ 3 tháng.
   if (box.elite && stage.elite && rng() < box.eliteChance * stage.eliteMult) {
-    const elitePool = inWindow.filter((r) => r.cost >= ELITE_MIN_COST);
+    const elitePool = inWindow.filter((r) => baseCost(r) >= ELITE_MIN_COST);
     if (elitePool.length) return elitePool[Math.floor(rng() * elitePool.length)];
   }
 
   // 2) Nhánh quà lớn: chọn trong khoảng (trần thường, trần tuyệt đối]; thiếu thì lùi về gần nhất.
-  const bigPool = inWindow.filter((r) => r.cost > normalCap && r.cost < ELITE_MIN_COST);
+  const bigPool = inWindow.filter((r) => r.cost > normalCap && !isElite(r));
   if (bigPool.length && rng() < Math.min(0.4, box.bigChance * stage.bigMult)) {
     const hiRatio = Math.log(Math.min(box.maxRatio, bigPool.at(-1).cost / boxCost));
     const target = boxCost * Math.exp(hiRatio * (0.6 + 0.4 * Math.sqrt(rng())));
@@ -87,10 +92,14 @@ export function rollMysteryBox(boxCost, pool, opts = {}) {
 
   // 3) Nhánh thường: phủ đều từ sàn tới trần thường (log-uniform),
   // để danh mục thưa giá vẫn không dồn hết vào một món.
-  const normalPool = inWindow.filter((r) => r.cost <= Math.max(normalCap, floor) && r.cost < ELITE_MIN_COST);
-  const source = normalPool.length ? normalPool : inWindow.filter((r) => r.cost < ELITE_MIN_COST);
+  // Luôn loại quà elite ra khỏi nhánh thường/fallback — kể cả khi giá hộp bị sửa
+  // cao bất thường khiến cửa sổ chỉ còn quà đắt (tránh lộ điện thoại cho user mới).
+  const normalPool = inWindow.filter((r) => r.cost <= Math.max(normalCap, floor) && !isElite(r));
+  const nonElite = inWindow.filter((r) => !isElite(r));
+  const source = normalPool.length ? normalPool : nonElite;
+  if (!source.length) throw new Error('Không có quà phù hợp cho hộp này');
   const lo = Math.log(floor);
   const hi = Math.log(Math.max(normalCap, floor * 1.01));
   const target = Math.exp(lo + (hi - lo) * rng());
-  return pickWeighted(source.length ? source : inWindow, target, rng);
+  return pickWeighted(source, target, rng);
 }

@@ -16,6 +16,7 @@ const defaultState = () => ({
   owned: [],
   redemptions: [],
   history: [],
+  gifts: [],
 });
 
 let state = defaultState();
@@ -48,6 +49,7 @@ export function applyServer(data) {
   if (typeof server.xp === 'number') state.xp = server.xp;
   if (typeof server.streak === 'number') state.streak = server.streak;
   if (typeof server.activeDays === 'number') state.activeDays = server.activeDays;
+  if (Array.isArray(server.gifts)) state.gifts = server.gifts;
   if (server.daily) state.daily = { ...state.daily, ...server.daily };
   if (server.progress && typeof server.progress === 'object') state.progress = server.progress;
   if (Array.isArray(server.rewards)) state.owned = server.rewards;

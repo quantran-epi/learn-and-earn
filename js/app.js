@@ -19,6 +19,7 @@ const actionId = () => globalThis.crypto?.randomUUID?.() || `a-${Date.now()}-${M
 let view = { name: 'home', grade: 'grade9', subject: 'math', stepId: null, quiz: null };
 let busy = false;
 let stateRevision = 0;
+let buying = false;
 let deferredPrompt = null;
 let installedPWA = false;
 const INSTALL_DISMISSED_KEY = 'install-banner-dismissed:v1';
@@ -74,6 +75,35 @@ function toast(msg) {
   el.hidden = false;
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => { el.hidden = true; }, 3200);
+}
+
+// ---- Lời nhắn vui khi điểm danh / được tặng điểm ----
+const DAILY_LINES = [
+  (n) => `+${n} ✦ điểm danh! Hôm nay cũng học đều nha.`,
+  (n) => `+${n} ✦ vì đã ghé thăm. Kiên trì là siêu năng lực đó!`,
+  (n) => `+${n} ✦ chào ngày mới! Mỗi ngày một chút là giỏi.`,
+  (n) => `+${n} ✦ điểm danh thành công — bạn đang đi đúng đường!`,
+  (n) => `+${n} ✦ vì đã mở app. Học vui nha!`,
+];
+const GIFT_LINES = [
+  (n) => `🎁 Bạn được tặng ${n} ✦ vì đã chăm chỉ! Cố lên nhé!`,
+  (n) => `🎀 Quà nhỏ tiếp thêm động lực: ${n} ✦ cho bạn đó!`,
+  (n) => `💛 Có người nghĩ tới bạn: +${n} ✦. Học giỏi nha!`,
+  (n) => `🌟 ${n} ✦ bay tới ví của bạn — phần thưởng cho sự cố gắng!`,
+  (n) => `🍀 +${n} ✦ làm quà. Hôm nay cũng là một ngày tuyệt vời để học!`,
+];
+function showGift(g) {
+  const amount = Math.round(Number(g.amount) || 0);
+  if (!amount) return;
+  const line = g.note ? `🎁 ${g.note} · +${amount} ✦` : varied(GIFT_LINES)(amount);
+  // Hiện dạng thẻ nổi để không bị lẫn với toast thường.
+  const el = document.createElement('div');
+  el.className = 'gift-pop';
+  el.innerHTML = `<span class="gift-pop-ico" aria-hidden="true">💝</span><div><b>Quà từ admin</b><p>${esc(line)}</p></div><button type="button" aria-label="Đóng">✕</button>`;
+  document.body.appendChild(el);
+  const kill = () => { el.classList.add('is-out'); setTimeout(() => el.remove(), 260); };
+  el.querySelector('button').onclick = kill;
+  setTimeout(kill, 6500);
 }
 
 function stepList(subject, grade = view.grade) {
@@ -296,7 +326,7 @@ function renderPractice() {
   const list = stepList(view.subject, view.grade);
   $('#screen-practice').innerHTML = `
     <div class="section-head"><div><h2>Luyện theo chuyên đề</h2><p>Chọn bài bạn muốn ôn lại, làm xong là có điểm</p></div></div>
-    ${list.map((step) => `<button class="step" type="button" data-practice="${step.id}"><span class="step-dot">${step.emoji}</span><span class="step-card"><span class="row"><span class="title">${esc(step.title)}</span><span class="badge-level">${step.questions.length} câu</span></span><span class="desc">${getState().progress[step.key] ? stars(getState().progress[step.key].stars) + ' · làm lại' : 'Bắt đầu luyện'}</span></span></button>`).join('')}`;
+    ${list.map((step) => `<button class="step" type="button" data-practice="${step.id}"><span class="step-dot">${esc(step.emoji)}</span><span class="step-card"><span class="row"><span class="title">${esc(step.title)}</span><span class="badge-level">${step.questions.length} câu</span></span><span class="desc">${getState().progress[step.key] ? stars(getState().progress[step.key].stars) + ' · làm lại' : 'Bắt đầu luyện'}</span></span></button>`).join('')}`;
   document.querySelectorAll('[data-practice]').forEach((b) => { b.onclick = () => {
     const step = list.find((s) => s.id === b.dataset.practice);
     startQuiz(step.questions, 'practice', step.serverId);
@@ -331,12 +361,28 @@ function renderExam() {
   }; });
 }
 
+function myGifts(s) {
+  const all = [...(s.redemptions || [])].sort((a, b) => b.at - a.at);
+  const pending = all.filter((r) => !r.fulfilled);
+  const done = all.filter((r) => r.fulfilled);
+  const row = (r) => `<li class="gift-row"><span class="gift-ico">${esc(r.icon || '🎁')}</span><span class="gift-main"><b>${esc(r.name || 'Quà')}</b><small class="muted">${new Date(r.at).toLocaleDateString('vi-VN')} · ${Number(r.cost) || 0} ✦</small></span><span class="gift-tag ${r.fulfilled ? 'is-done' : 'is-pending'}">${r.fulfilled ? '✅ Đã nhận' : '🚚 Đang tới'}</span></li>`;
+  const cap = 20;
+  return `<details class="gift-box" ${pending.length ? 'open' : ''}>
+    <summary><b>🎁 Quà của tôi</b><span class="tiny muted">${pending.length} đang tới · ${done.length} đã nhận</span></summary>
+    ${pending.length ? `<p class="gift-head">🚚 Đang trên đường tới</p><ul class="gift-list">${pending.slice(0, cap).map(row).join('')}</ul>` : '<p class="tiny muted" style="margin:10px 0">Không có đơn nào đang chờ. Đổi quà đi nào!</p>'}
+    ${done.length ? `<p class="gift-head">✅ Đã nhận</p><ul class="gift-list">${done.slice(0, cap).map(row).join('')}</ul>` : ''}
+    ${all.length > cap * 2 ? `<p class="tiny muted">Còn ${all.length - cap * 2} đơn cũ hơn.</p>` : ''}
+    ${all.length ? '' : '<p class="tiny muted">Bạn chưa đổi món nào. Món nhỏ nhất chỉ 50 ✦ thôi!</p>'}
+  </details>`;
+}
+
 function renderRewards() {
   const s = getState();
   const list = [...s.rewards].sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
   const pendingCount = (s.redemptions || []).filter((r) => !r.fulfilled).reduce((m, r) => { m[r.rewardId] = (m[r.rewardId] || 0) + 1; return m; }, {});
   $('#screen-rewards').innerHTML = `
     <div class="hero-quest" style="padding:18px"><div class="eyebrow">VÍ ĐIỂM CỦA BẠN</div><h1>${s.xp} ✦</h1><p>Học chăm mỗi ngày, điểm cứ thế đầy lên. Đủ là đổi quà ngay!</p></div>
+    ${myGifts(s)}
     <div class="section-head"><div><h2>Chọn quà bạn thích</h2><p>Từ ly trà sữa tới chiếc điện thoại — học đều là có hết</p></div></div>
     ${(() => {
       const stage = diligenceStage(getState().activeDays || 0, getState().streak || 0);
@@ -345,25 +391,42 @@ function renderRewards() {
       return `<div class="card streak-card" style="margin-bottom:12px"><b>🔥 Bạn đã học ${days} ngày</b><small class="muted">${stage.elite ? 'Đã mở khoá phần thưởng lớn nhất — hộp cao cấp có thể ra điện thoại, máy tính bảng!' : next ? `Học thêm ${next.days - days} ngày nữa đạt mốc ${next.label} — hộp quà sẽ ra đồ xịn dễ hơn.` : ''}</small></div>`;
     })()}
     <div class="card" style="margin-bottom:12px"><small class="muted"><b>Cách kiếm điểm:</b> học xong một bài là có điểm ngay, làm đề thi thử thì mỗi câu đúng cũng có điểm. Mỗi môn được cộng điểm hai lượt mỗi ngày, ngày nào cũng học thì điểm cứ tăng đều.<br><b>Chọn quà:</b> ví có bao nhiêu điểm thì đổi được món tương ứng. Món nhỏ chỉ 50 ✦, học vài buổi là chạm tay. Còn món lớn như điện thoại, máy tính bảng thì để dành chăm chỉ vài tháng là được — phần thưởng xứng đáng cho người kiên trì.</small></div>
-    ${s.promo ? `<div class="card promo-banner" style="margin-bottom:12px"><b>🏷️ Đang có ưu đãi: giảm ${s.promo.percent}% cho mọi món quà</b><small class="muted">Nhanh tay kẻo lỡ, ưu đãi kết thúc lúc ${new Date(s.promo.endsAt).toLocaleString('vi-VN')}</small></div>` : ''}
+    ${s.promo ? `<div class="card promo-banner" style="margin-bottom:12px"><b>🏷️ Đang có ưu đãi: giảm ${esc(s.promo.percent)}% cho mọi món quà</b><small class="muted">Nhanh tay kẻo lỡ, ưu đãi kết thúc lúc ${new Date(s.promo.endsAt).toLocaleString('vi-VN')}</small></div>` : ''}
     ${list.length ? `<div class="reward-grid">${list.map((r) => {
       const pending = pendingCount[r.id] || 0;
       const cost = Number(r.cost) || 0;
       const label = r.mystery ? 'Mở hộp' : 'Đổi ngay';
-      return `<div class="reward-card ${pending ? 'is-owned' : ''} ${r.mystery ? 'is-mystery' : ''}"><span class="reward-icon">${esc(r.icon || '🎁')}</span><b>${esc(r.name || 'Quà')}</b><span class="cost">${cost} ✦</span>${r.mystery ? `<span class="tiny muted">${esc(MYSTERY_HINTS[r.id] || 'Mở ra là biết — có thể trúng quà xịn!')}</span>` : ''}${r.originalCost ? `<span class="tiny muted"><s>${r.originalCost} ✦</s> · giảm ${s.promo?.percent || ''}%</span>` : ''}${pending ? `<span class="tiny muted">⏳ Đang trên đường tới</span>` : ''}<button class="btn" type="button" data-reward="${esc(r.id)}" ${cost <= 0 || s.xp < cost ? 'disabled' : ''}>${s.xp < cost ? `Còn ${cost - s.xp} ✦ nữa` : label}</button></div>`;
+      const hot = !r.mystery && cost >= 600; // quà giá trị cao: làm nổi bật
+      return `<div class="reward-card ${pending ? 'is-owned' : ''} ${r.mystery ? 'is-mystery' : ''} ${hot ? 'is-hot' : ''}"${r.mystery ? ` data-box="${esc(r.id)}"` : ''}>${r.mystery ? '<span class="reward-ribbon">BÍ ẨN</span>' : hot ? '<span class="reward-ribbon is-hot">XỊN</span>' : ''}<span class="reward-icon">${esc(r.icon || '🎁')}</span><b>${esc(r.name || 'Quà')}</b><span class="cost">${cost} ✦</span>${r.mystery ? `<span class="tiny muted">${esc(MYSTERY_HINTS[r.id] || 'Mở ra là biết — có thể trúng quà xịn!')}</span>` : ''}${r.originalCost ? `<span class="tiny muted"><s>${r.originalCost} ✦</s> · giảm ${s.promo?.percent || ''}%</span>` : ''}${pending ? `<span class="tiny muted">⏳ Đang trên đường tới</span>` : ''}<button class="btn" type="button" data-reward="${esc(r.id)}" ${cost <= 0 || s.xp < cost ? 'disabled' : ''}>${s.xp < cost ? `Còn ${cost - s.xp} ✦ nữa` : label}</button></div>`;
     }).join('')}</div>` : '<div class="card muted">Quà đang được chuẩn bị. Ghé lại xíu nữa nhé!</div>'}`;
   document.querySelectorAll('[data-reward]').forEach((b) => { b.onclick = async () => {
-    b.disabled = true;
+    if (buying) return;
+    buying = true;
     const id = b.dataset.reward;
+    const label = b.textContent;
+    b.disabled = true;
+    b.classList.add('is-loading');
+    b.innerHTML = '<span class="spinner" aria-hidden="true"></span> Đang xử lý...';
+    b.setAttribute('aria-busy', 'true');
+    // Mở sân khấu ngay: hộp đã rung trong lúc chờ server.
+    const flow = celebrate({ pending: true, mystery: !!s.rewards.find((r) => r.id === id)?.mystery });
     try {
       const res = await api('action', { action: { type: 'buy', rewardId: id }, actionId: actionId() });
       applyServer(res);
       render();
       const card = document.querySelector(`[data-reward="${id}"]`)?.closest('.reward-card');
       const order = res.state.redemptions?.at(-1);
-      if (res.opened) celebrate({ opened: res.opened, boxCost: order?.boxCost, xp: res.state.xp, card });
-      else celebrate({ item: order, xp: res.state.xp, card });
-    } catch (err) { toast(`Chưa đổi được: ${err.message}`); render(); }
+      flow?.resolve({ opened: res.opened, item: order, boxCost: order?.boxCost, xp: res.state.xp, card });
+      // Người dùng đóng modal trong lúc chờ: vẫn báo kết quả, tránh tưởng đơn không ghi nhận.
+      if (flow?.isClosed()) toast(res.opened ? `🎉 Mở được ${res.opened.icon} ${res.opened.name}!` : '🎁 Đơn đã ghi nhận, quà sẽ sớm tới!');
+    } catch (err) {
+      flow?.close();
+      toast(`Chưa đổi được: ${err.message}`);
+      render();
+    } finally {
+      buying = false;
+      if (b.isConnected) { b.disabled = false; b.classList.remove('is-loading'); b.textContent = label; b.removeAttribute('aria-busy'); }
+    }
   }; });
 }
 
@@ -380,7 +443,7 @@ const TIER = {
 const CONFETTI_COLORS = ['#FFD166', '#FF9EC4', '#C4B5FD', '#8BE9FD', '#FFF3B0', '#FF8A5C', '#FFFFFF'];
 
 // Buông confetti chậm, rơi lâu (gravity thấp, ticks dài) cho cảm giác sang hơn là nổ một cái rồi tắt.
-function fireConfetti(modal, tier) {
+function fireConfetti(modal, tier, timers = []) {
   const canvas = modal.querySelector('.rm-canvas');
   if (!canvas || !window.confetti?.create) return null;
   const c = window.confetti.create(canvas, { resize: true, useWorker: false });
@@ -393,11 +456,10 @@ function fireConfetti(modal, tier) {
   // Hai cột pháo hai bên bắn chéo vào giữa, bay chậm và lơ lửng.
   c({ ...base, particleCount: t.count, spread: 55, angle: 62, origin: { x: 0.04, y: 1.02 }, startVelocity: 46 });
   c({ ...base, particleCount: t.count, spread: 55, angle: 118, origin: { x: 0.96, y: 1.02 }, startVelocity: 46 });
-  // Mưa nhẹ từ trên xuống để hiệu ứng kéo dài, không bị "nổ rồi hết".
   // Mưa từ trên rơi xuống cho tiệc kéo dài, không "nổ rồi tắt".
-  setTimeout(() => c({ ...base, particleCount: Math.round(t.count * 0.45), spread: 100, origin: { x: 0.5, y: -0.06 }, startVelocity: 10, gravity: 0.3, drift: 1.1, ticks: 700 }), 320);
-  if (t.waves >= 3) setTimeout(() => c({ ...base, particleCount: Math.round(t.count * 0.6), spread: 360, origin: { x: 0.5, y: 0.45 }, startVelocity: 26, gravity: 0.4, ticks: 460 }), 420);
-  if (t.waves >= 4) setTimeout(() => c({ ...base, particleCount: Math.round(t.count * 0.45), spread: 360, origin: { x: 0.5, y: 0.35 }, startVelocity: 34, gravity: 0.45, scalar: t.scalar * 1.25, ticks: 520 }), 620);
+  timers.push(setTimeout(() => c({ ...base, particleCount: Math.round(t.count * 0.45), spread: 100, origin: { x: 0.5, y: -0.06 }, startVelocity: 10, gravity: 0.3, drift: 1.1, ticks: 700 }), 320));
+  if (t.waves >= 3) timers.push(setTimeout(() => c({ ...base, particleCount: Math.round(t.count * 0.6), spread: 360, origin: { x: 0.5, y: 0.45 }, startVelocity: 26, gravity: 0.4, ticks: 460 }), 420));
+  if (t.waves >= 4) timers.push(setTimeout(() => c({ ...base, particleCount: Math.round(t.count * 0.45), spread: 360, origin: { x: 0.5, y: 0.35 }, startVelocity: 34, gravity: 0.45, scalar: t.scalar * 1.25, ticks: 520 }), 620));
   if (t.star && window.confetti.shapeFromText) {
     c({ ...base, particleCount: 18, spread: 150, origin: { x: 0.5, y: 0.4 }, startVelocity: 24, gravity: 0.3, scalar: t.scalar * 2.2, ticks: 520, shapes: [window.confetti.shapeFromText({ text: '✨' })] });
   }
@@ -405,7 +467,7 @@ function fireConfetti(modal, tier) {
 }
 
 // Tia lửa nhỏ bắn quanh icon (CSS, nhẹ, đúng thời điểm icon nổ).
-function spawnSparks(host, count) {
+function spawnSparks(host, count, timers) {
   host.innerHTML = '';
   for (let i = 0; i < count; i++) {
     const a = Math.random() * Math.PI * 2;
@@ -416,55 +478,144 @@ function spawnSparks(host, count) {
     el.style.setProperty('--d', `${Math.random() * .12}s`);
     host.appendChild(el);
   }
-  setTimeout(() => { host.innerHTML = ''; }, 1300);
+  const t = setTimeout(() => { host.innerHTML = ''; }, 1300);
+  if (timers) timers.push(t);
 }
 
 // dùng chung cho mở hộp và đổi quà thường
-function celebrate({ opened, item, boxCost, xp, card }) {
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const OPEN_LINES = {
+  normal: ['Hộp mở ra rồi nè!', 'Quà về tay bạn!', 'Bóc hộp thành công!', 'Mở là có quà liền!', 'Hộp này không làm bạn thất vọng!'],
+  rare: ['💫 Hời quá trời!', '💫 Lời to rồi nha!', '💫 Hộp này đáng đồng tiền!', '💫 Trúng món xịn rồi!'],
+  epic: ['🔥 Cực xịn luôn!', '🔥 Hộp này đỉnh thật!', '🔥 Trời ơi, món này quá đã!', '🔥 Một món cực kỳ đáng giá!'],
+  legend: ['✨ SIÊU HIẾM XUẤT HIỆN!', '✨ Trúng độc luôn bạn ơi!', '✨ Khoảnh khắc huyền thoại!', '✨ Hộp này quá đỉnh, chúc mừng!'],
+};
+const OPEN_SUBS = [
+  (cost, xp) => `Trị giá ${cost} ✦ · ví còn ${xp} ✦`,
+  (cost, xp) => `Món này ${cost} ✦ cơ đấy · còn ${xp} ✦ trong ví`,
+  (cost, xp) => `Trị giá những ${cost} ✦ · ví còn ${xp} ✦`,
+  (cost, xp) => `${cost} ✦ về tay · ví còn ${xp} ✦`,
+];
+const BUY_EYEBROWS = ['ĐỔI QUÀ THÀNH CÔNG', 'ĐƠN ĐÃ ĐƯỢC GHI NHẬN', 'QUÀ ĐANG TRÊN ĐƯỜNG TỚI', 'CHỐT ĐƠN XONG!'];
+const BUY_SUBS = [
+  (xp) => `Đơn đã gửi, quà sẽ sớm tới tay bạn · ví còn ${xp} ✦`,
+  (xp) => `Admin sẽ chuẩn bị quà cho bạn · ví còn ${xp} ✦`,
+  (xp) => `Đang xếp đơn, chờ quà nha · ví còn ${xp} ✦`,
+  (xp) => `Quà sắp được gửi tới bạn · ví còn ${xp} ✦`,
+  (xp) => `Đơn vào hàng chờ rồi đó · ví còn ${xp} ✦`,
+];
+let lastLine = '';
+function varied(lines) {
+  // tránh lặp y nguyên câu vừa hiện
+  let next = pick(lines);
+  for (let i = 0; next === lastLine && lines.length > 1 && i < 6; i++) next = pick(lines);
+  lastLine = next;
+  return next;
+}
+
+let closeCelebration = null;
+// Mở modal ngay khi bấm (trạng thái chờ), dữ liệu server về thì resolve để bật quà.
+// Nhờ vậy hộp quay/rung tức thì, không treo 1-2 giây chờ mạng.
+function celebrate({ opened, item, boxCost, xp, card, pending, mystery } = {}) {
   const modal = $('#reward-modal');
-  const icon = opened?.icon || item?.icon || '🎁';
-  const name = opened?.name || item?.name || 'Quà';
-  const cost = opened?.cost ?? item?.cost ?? 0;
-  if (!modal) { toast(`🎉 ${icon} ${name}!`); return; }
+  if (!modal) {
+    if (!pending) toast(`🎉 ${opened?.icon || item?.icon || '🎁'} ${opened?.name || item?.name || 'Quà'}!`);
+    return { resolve() {}, close() {}, isClosed: () => true };
+  }
+  if (closeCelebration) closeCelebration(); // chặn mở chồng, dọn listener/timer lượt trước
 
   const stage = modal.querySelector('.reward-stage');
   const burst = $('#reward-burst');
   const burstIcon = burst.querySelector('.burst-icon');
   const sparks = modal.querySelector('.rm-sparks');
-  // Độ hiếm: mở hộp xét theo tỉ lệ giá trị/giá hộp; đổi quà thường xét theo điểm tuyệt đối.
-  const tier = opened && boxCost
-    ? (cost / boxCost >= 3 ? 'legend' : cost / boxCost >= 1.6 ? 'epic' : cost / boxCost >= 1 ? 'rare' : 'normal')
-    : (cost >= 1000 ? 'legend' : cost >= 400 ? 'epic' : cost >= 150 ? 'rare' : 'normal');
+  const titleEl = $('#reward-modal-title');
+  const subEl = $('#reward-modal-sub');
+  const browEl = $('#reward-modal-eyebrow');
+  const closeBtn = $('#reward-modal-close');
 
-  stage.classList.remove('is-shaking', 'is-revealing');
-  modal.dataset.tier = tier;
-  $('#reward-modal-eyebrow').textContent = opened
-    ? { legend: '✨ SIÊU HIẾM ✨', epic: '🔥 CỰC XỊN', rare: '💫 HỜI QUÁ', normal: 'HỘP QUÀ ĐÃ MỞ' }[tier]
-    : 'ĐỔI QUÀ THÀNH CÔNG';
-  $('#reward-modal-title').textContent = `${icon} ${name}`;
-  $('#reward-modal-sub').textContent = opened
-    ? `Trị giá ${cost} ✦ · ví còn ${xp} ✦`
-    : `Đơn đã gửi, quà sẽ sớm tới tay bạn · ví còn ${xp} ✦`;
-  burstIcon.textContent = icon;
-  sparks.innerHTML = '';
-  modal.hidden = false;
-  void modal.offsetWidth; // ép reflow để animation chạy lại mỗi lần
-
+  let resolved = false;
+  let closed = false;
   let revealTimer = 0;
   let cannon = null;
+  const burstTimers = [];
+  let tier = 'normal';
+  let rewardIcon = opened?.icon || item?.icon || '🎁';
+  let rewardName = opened?.name || item?.name || 'Quà';
+  let wasOpened = !!opened;
+  let walletXp = xp ?? 0;
+
   const reveal = () => {
     stage.classList.remove('is-shaking');
     stage.classList.add('is-revealing');
-    burstIcon.textContent = icon;
-    cannon = fireConfetti(modal, tier);
-    spawnSparks(sparks, { normal: 10, rare: 16, epic: 24, legend: 34 }[tier]);
+    burstIcon.textContent = rewardIcon;
+    cannon = fireConfetti(modal, tier, burstTimers);
+    spawnSparks(sparks, { normal: 10, rare: 16, epic: 24, legend: 34 }[tier], burstTimers);
     if (navigator.vibrate) navigator.vibrate(tier === 'legend' ? [25, 40, 25, 40, 60] : [18, 40, 18]);
     if (card) card.classList.add('just-bought');
   };
 
+  const paint = () => {
+    stage.classList.remove('is-shaking', 'is-revealing');
+    modal.dataset.tier = tier;
+    browEl.textContent = wasOpened ? varied(OPEN_LINES[tier]) : varied(BUY_EYEBROWS);
+    titleEl.textContent = `${rewardIcon} ${rewardName}`;
+    subEl.textContent = wasOpened ? pick(OPEN_SUBS)(rewardCost, walletXp) : pick(BUY_SUBS)(walletXp);
+    burstIcon.textContent = rewardIcon;
+    sparks.innerHTML = '';
+  };
+
+  let rewardCost = opened?.cost ?? item?.cost ?? 0;
+
+  // --- trạng thái ban đầu ---
+  stage.classList.remove('is-shaking', 'is-revealing');
+  modal.dataset.tier = 'normal';
+  if (pending) {
+    browEl.textContent = mystery ? 'ĐANG MỞ HỘP...' : 'ĐANG XỬ LÝ ĐƠN...';
+    titleEl.textContent = mystery ? '🎁 Hộp quà bí ẩn' : '🎁 Đang đổi quà';
+    subEl.textContent = 'Chờ xíu nhé, sắp xong rồi!';
+    burstIcon.textContent = '🎁';
+    closeBtn.textContent = 'Đóng';
+  } else {
+    tier = opened && boxCost
+      ? (rewardCost / boxCost >= 3 ? 'legend' : rewardCost / boxCost >= 1.6 ? 'epic' : rewardCost / boxCost >= 1 ? 'rare' : 'normal')
+      : (rewardCost >= 1000 ? 'legend' : rewardCost >= 400 ? 'epic' : rewardCost >= 150 ? 'rare' : 'normal');
+    paint();
+    closeBtn.textContent = 'Tuyệt vời!';
+  }
+  sparks.innerHTML = '';
+  const prevFocus = document.activeElement;
+  const shell = $('.app-shell');
+  modal.hidden = false;
+  modal.classList.remove('is-open');
+  modal.classList.add('is-open');
+  if (shell) shell.inert = true;
+  document.body.style.overflow = 'hidden';
+  closeBtn.focus({ preventScroll: true });
+  void modal.offsetWidth; // ép reflow để animation chạy lại mỗi lần
+
   // Cả hai luồng đều dựng hộp 3D lắc rồi bật nắp; mở hộp bí ẩn lắc lâu hơn cho hồi hộp.
   stage.classList.add('is-shaking');
-  revealTimer = setTimeout(reveal, opened ? 900 : 460);
+  if (!pending) revealTimer = setTimeout(reveal, wasOpened ? 900 : 460);
+
+  // Dữ liệu về: điền nội dung, chạy hiệu ứng ngay (hộp đã lắc sẵn từ lúc bấm).
+  const resolve = (data = {}) => {
+    if (resolved || closed) return;
+    resolved = true;
+    wasOpened = !!data.opened;
+    rewardIcon = data.opened?.icon || data.item?.icon || '🎁';
+    rewardName = data.opened?.name || data.item?.name || 'Quà';
+    rewardCost = data.opened?.cost ?? data.item?.cost ?? 0;
+    if (typeof data.xp === 'number') walletXp = data.xp;
+    tier = wasOpened && data.boxCost
+      ? (rewardCost / data.boxCost >= 3 ? 'legend' : rewardCost / data.boxCost >= 1.6 ? 'epic' : rewardCost / data.boxCost >= 1 ? 'rare' : 'normal')
+      : (rewardCost >= 1000 ? 'legend' : rewardCost >= 400 ? 'epic' : rewardCost >= 150 ? 'rare' : 'normal');
+    paint();
+    closeBtn.textContent = 'Tuyệt vời!';
+    if (data.card) card = data.card;
+    const wait = pending ? (wasOpened ? 620 : 260) : 0;
+    clearTimeout(revealTimer);
+    revealTimer = setTimeout(reveal, wait);
+  };
 
   // Nghiêng sân khấu theo con trỏ/ngón tay — cho cảm giác khối 3D thật.
   const tilt = (e) => {
@@ -480,21 +631,40 @@ function celebrate({ opened, item, boxCost, xp, card }) {
   window.addEventListener('pointermove', tilt, { passive: true });
   window.addEventListener('pointerleave', untilt, { passive: true });
 
+  const onKey = (e) => {
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key !== 'Tab') return;
+    // Giữ focus trong hộp thoại.
+    const f = modal.querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])');
+    if (!f.length) return;
+    const first = f[0];
+    const last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
   const close = () => {
+    closed = true;
     clearTimeout(revealTimer);
+    burstTimers.forEach(clearTimeout);
     modal.hidden = true;
+    modal.classList.remove('is-open');
+    if (shell) shell.inert = false;
+    document.body.style.overflow = '';
     stage.classList.remove('is-shaking', 'is-revealing');
     sparks.innerHTML = '';
     if (cannon && cannon.reset) cannon.reset();
     window.removeEventListener('pointermove', tilt);
     window.removeEventListener('pointerleave', untilt);
     untilt();
-    document.removeEventListener('keydown', esc);
+    document.removeEventListener('keydown', onKey);
+    if (prevFocus && prevFocus.focus) prevFocus.focus({ preventScroll: true });
+    closeCelebration = null;
   };
-  const esc = (e) => { if (e.key === 'Escape') close(); };
-  $('#reward-modal-close').onclick = close;
+  closeCelebration = close;
+  closeBtn.onclick = close;
   modal.onclick = (e) => { if (e.target === modal) close(); };
-  document.addEventListener('keydown', esc);
+  document.addEventListener('keydown', onKey);
+  return { resolve, close, isClosed: () => closed };
 }
 
 function renderProfile() {
@@ -604,8 +774,9 @@ async function fetchExam(subject) {
     setConn(false);
     throw new Error('Không kết nối được server');
   }
-  setConn(true);
   const res = await raw.json().catch(() => ({ ok: false, error: `HTTP ${raw.status}` }));
+  if (raw.status >= 500) setConn(false);
+  else setConn(true);
   if (!res.ok || !Array.isArray(res.questions) || !res.questions.length) throw new Error(res.error || 'Không tạo được đề');
   return res.questions;
 }
@@ -652,6 +823,12 @@ async function hydrate() {
     await saveState();
     renderStats();
     if (view.name === 'rewards' || view.name === 'profile' || view.name === 'home') render();
+    if (data.dailyVisit) toast(pick(DAILY_LINES)(data.dailyVisit));
+    // Thông báo admin tặng điểm: hiện 1 lần khi mở app, rồi đánh dấu đã xem.
+    const gifts = data.gifts || [];
+    gifts.forEach(showGift);
+    // Ack từng quà một để lần mở sau không hiện lại.
+    gifts.forEach((g) => api('action', { action: { type: 'ackGift', giftId: g.id }, actionId: actionId() }).catch(() => {}));
   } finally { busy = false; }
 }
 
@@ -688,7 +865,8 @@ const initialScreen = location.hash.slice(1);
 if (screens.includes(initialScreen)) view.name = initialScreen;
 loadState().then(async () => { await loadContentCache(); show(view.name); hydrate().catch(() => {}); });
 setInterval(() => hydrate().catch(() => {}), 5 * 60 * 1000);
-window.addEventListener('online', () => { setConn(true); hydrate().catch(() => {}); });
+// mạng về thì chưa chắc server sống: để hydrate() tự xác nhận kết nối thật
+window.addEventListener('online', () => { hydrate().catch(() => {}); });
 window.addEventListener('offline', () => setConn(false));
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {

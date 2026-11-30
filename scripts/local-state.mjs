@@ -39,7 +39,8 @@ function gradeAnswers(subject, answers, expectedIds = null) {
   return { correct, total, fixedExam };
 }
 const setKey = (ids) => [...ids].sort().join(',');
-export const EMPTY_STATE = () => ({ xp: 0, streak: 0, activeDays: 0, lastActiveDay: '', daily: { date: '', done: 0, goal: 3, scored: {} }, progress: {}, lastExamIds: {}, issuedExams: [], usedExamSets: [], rewards: [], redemptions: [], history: [] });
+export const EMPTY_STATE = () => ({ xp: 0, streak: 0, activeDays: 0, lastActiveDay: '', lastVisitDay: '', gifts: [], daily: { date: '', done: 0, goal: 3, scored: {} }, progress: {}, lastExamIds: {}, issuedExams: [], usedExamSets: [], rewards: [], redemptions: [], history: [] });
+export const DAILY_VISIT_XP = 5;
 const SUBJECT_NAMES = { math: 'Toán', physics: 'Vật lý', english: 'Tiếng Anh' };
 const clean = (s, n = 80) => String(s ?? '').slice(0, n);
 const num = (v, max = 1e7) => Number.isFinite(v) && v >= 0 ? Math.min(v, max) : 0;
@@ -47,7 +48,7 @@ export const day = (ts) => ts ? new Date(ts).toLocaleDateString('vi-VN', { timeZ
 export const vnToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
 
 export function newData() {
-  return { config: { rewards: DEFAULT_REWARDS, rate: 1, promo: null, configV: 1 }, users: {}, logins: {}, sessions: {}, idem: {} };
+  return { config: { rewards: DEFAULT_REWARDS.map((r) => ({ ...r })), rate: 1, promo: null, configV: 1 }, users: {}, logins: {}, sessions: {}, idem: {} };
 }
 
 // Khuyến mãi tự hết hạn theo thời gian; không cần cron. Giá gốc không bị ghi đè.
@@ -94,12 +95,27 @@ export function readState(data, userId) {
   state.lastExamIds = isObj(state.lastExamIds) ? state.lastExamIds : {};
   state.issuedExams = Array.isArray(state.issuedExams) ? state.issuedExams : [];
   state.usedExamSets = Array.isArray(state.usedExamSets) ? state.usedExamSets : [];
-  for (const key of ['rewards', 'redemptions', 'history']) if (!Array.isArray(state[key])) state[key] = [];
+  for (const key of ['rewards', 'redemptions', 'history', 'gifts']) if (!Array.isArray(state[key])) state[key] = [];
   return state;
 }
 
 export function writeState(data, userId, state) {
   data.users[userId] = state;
+}
+
+// Điểm danh mỗi ngày: 1 lần/ngày (giờ VN), server tự cộng nên app không tự khai.
+export function claimDailyVisit(state) {
+  const d = vnToday();
+  if (state.lastVisitDay === d) return 0;
+  state.lastVisitDay = d;
+  state.xp = Math.min(1e7, num(state.xp) + DAILY_VISIT_XP);
+  return DAILY_VISIT_XP;
+}
+
+export function giftPoints(state, amount, note = '') {
+  const g = { id: `g-${Date.now()}-${Math.floor(Math.random() * 1000)}`, amount: Math.round(amount), note: clean(note, 120), at: Date.now(), seen: false };
+  state.gifts = [...(state.gifts || []), g].slice(-50);
+  return g;
 }
 
 export function touchDay(state) {
@@ -116,7 +132,13 @@ export function touchDay(state) {
 export function applyAction(data, userId, action, actionId) {
   const config = data.config;
   const rate = typeof config.rate === 'number' ? config.rate : 1;
-  if (actionId && data.idem[`${userId}:${actionId}`]) return { duplicate: true, gained: 0, limited: false, state: readState(data, userId) };
+  const idemKey = actionId ? `${userId}:${actionId}` : '';
+  if (idemKey && data.idem[idemKey]) {
+    const prev = data.idem[idemKey];
+    // Trả lại correct/total đã lưu để client không hiện 0% khi mạng đứt sau khi ghi thành công.
+    // gained = 0: lần này không cộng thêm điểm.
+    return { duplicate: true, gained: 0, limited: !!prev.limited, correct: prev.correct ?? 0, total: prev.total ?? 0, state: readState(data, userId) };
+  }
   const state = readState(data, userId);
   const a = action || {};
   let gained = 0;
@@ -178,6 +200,8 @@ export function applyAction(data, userId, action, actionId) {
     state.xp -= cost;
     if (item.mystery) {
       // Hộp bí ẩn: quay ngay ở server, không tin kết quả từ app.
+      // Tính cửa sổ trên cùng đơn vị với pool (giá đang bán): promo giảm cả giá mua
+      // lẫn giá trị quà theo cùng tỉ lệ nên EV không đổi, không tạo lỗ hổng lời hơn.
       opened = rollMysteryBox(cost, effectiveRewards(config), { boxId: item.id, activeDays: state.activeDays || 0, streak: state.streak || 0 });
       if (!state.rewards.includes(opened.id)) state.rewards = [...state.rewards, opened.id].slice(-200);
       state.redemptions = [...state.redemptions, {
@@ -193,9 +217,14 @@ export function applyAction(data, userId, action, actionId) {
         at: Date.now(), fulfilled: false, fulfilledAt: 0,
       }].slice(-200);
     }
+  } else if (a.type === 'ackGift') {
+    const gid = clean(a.giftId, 60);
+    const hit = (state.gifts || []).filter((x) => isObj(x) && (gid === '*' || x.id === gid));
+    if (!hit.length) throw new Error('Quà không tồn tại');
+    hit.forEach((g) => { g.seen = true; });
   } else throw new Error('Hành động không hợp lệ');
   writeState(data, userId, state);
-  if (actionId) data.idem[`${userId}:${actionId}`] = Date.now();
+  if (idemKey) data.idem[idemKey] = { at: Date.now(), gained, limited, correct, total };
   return { duplicate: false, gained, limited, correct, total, opened, state };
 }
 
@@ -205,16 +234,18 @@ export function applyRewardEdit(config, id, field, rawValue) {
   if (!r) throw new Error('Quà không tồn tại');
   const value = String(rawValue ?? '').trim();
   if (field === 'name') {
-    const name = value.slice(0, 40);
+    const name = [...value].slice(0, 40).join('');
     if (!name) throw new Error('Tên không được để trống');
     if (config.rewards.some((x) => x.id !== id && x.name.toLowerCase() === name.toLowerCase())) throw new Error(`Đã có quà tên "${name}" rồi`);
     r.name = name;
   } else if (field === 'cost') {
-    const cost = Math.round(Number(value.replace(/[^\d]/g, '')));
-    if (!Number.isFinite(cost) || cost < 1 || cost > 50000) throw new Error('Giá phải từ 1 đến 50000 ✦');
+    const cost = Math.round(Number(String(value).trim()));
+    if (!Number.isFinite(cost) || cost < 1 || cost > 50000) throw new Error('Giá phải là số từ 1 đến 50000 ✦');
     r.cost = cost;
   } else if (field === 'icon') {
-    const icon = Array.from(value)[0];
+    // Lấy nguyên cụm grapheme để không cắt đôi emoji ZWJ (👨‍👩‍👧) hay cờ.
+    const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? [...new Intl.Segmenter('vi', { granularity: 'grapheme' }).segment(String(value))][0]?.segment : Array.from(value)[0];
+    const icon = seg;
     if (!icon) throw new Error('Cần một emoji');
     r.icon = icon;
   } else throw new Error('Chỉ sửa được name, cost hoặc icon');
