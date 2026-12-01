@@ -1,5 +1,5 @@
 // Logic thuần cho server local. Không dùng để hiển thị; dễ test bằng Node.
-import { DEFAULT_REWARDS, rollMysteryBox } from '../js/rewards.js';
+import { DEFAULT_REWARDS, DEFAULT_CHEERS, rollMysteryBox } from '../js/rewards.js';
 import { EXTRA_EXAMS, STEPS } from '../js/content.js';
 import { buildExam } from '../js/exam.js';
 const CORS = {};
@@ -48,7 +48,7 @@ export const day = (ts) => ts ? new Date(ts).toLocaleDateString('vi-VN', { timeZ
 export const vnToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
 
 export function newData() {
-  return { config: { rewards: DEFAULT_REWARDS.map((r) => ({ ...r })), rate: 1, promo: null, configV: 1 }, users: {}, logins: {}, sessions: {}, idem: {} };
+  return { config: { rewards: DEFAULT_REWARDS.map((r) => ({ ...r })), rate: 1, promo: null, cheers: [...DEFAULT_CHEERS], configV: 1 }, users: {}, logins: {}, sessions: {}, idem: {} };
 }
 
 // Khuyến mãi tự hết hạn theo thời gian; không cần cron. Giá gốc không bị ghi đè.
@@ -63,6 +63,12 @@ export function effectiveRewards(config, now = Date.now()) {
     ? config.rewards.map((r) => ({ ...r, cost: Math.max(1, Math.round(r.cost * (100 - promo.percent) / 100)), originalCost: r.cost }))
     : config.rewards;
   return [...list].sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
+}
+
+// Câu khích lệ hiện khi điểm danh/tặng điểm; luôn có ít nhất 1 câu.
+export function activeCheers(config) {
+  const list = Array.isArray(config?.cheers) ? config.cheers.filter((c) => typeof c === 'string' && c.trim()) : [];
+  return list.length ? list : [...DEFAULT_CHEERS];
 }
 
 // Server trộn đề: tối đa 20% câu trùng với đề trước (2/10), lưu lại để lần sau tránh tiếp.
@@ -250,6 +256,28 @@ export function applyRewardEdit(config, id, field, rawValue) {
     r.icon = icon;
   } else throw new Error('Chỉ sửa được name, cost hoặc icon');
   return r;
+}
+
+// Admin quản lý câu khích lệ: thêm/sửa/xoá. Giữ tối thiểu 1 câu để app luôn có gì hiện.
+export function applyCheerEdit(config, op, index, text = '') {
+  config.cheers = Array.isArray(config.cheers) && config.cheers.length ? config.cheers : [...DEFAULT_CHEERS];
+  const i = Number(index);
+  const value = clean(text, 160).trim();
+  if (op === 'add') {
+    if (!value) throw new Error('Câu mới không được để trống');
+    if (config.cheers.length >= 40) throw new Error('Tối đa 40 câu, xoá bớt trước nhé');
+    config.cheers.push(value);
+  } else if (op === 'edit') {
+    if (!Number.isInteger(i) || i < 0 || i >= config.cheers.length) throw new Error('Số thứ tự câu không đúng');
+    if (!value) throw new Error('Câu mới không được để trống');
+    config.cheers[i] = value;
+  } else if (op === 'del') {
+    if (!Number.isInteger(i) || i < 0 || i >= config.cheers.length) throw new Error('Số thứ tự câu không đúng');
+    if (config.cheers.length <= 1) throw new Error('Phải giữ ít nhất 1 câu khích lệ');
+    config.cheers.splice(i, 1);
+  } else throw new Error('Lệnh không hợp lệ');
+  config.configV++;
+  return config.cheers;
 }
 
 export function formatUserReport(userId, state) {

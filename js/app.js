@@ -78,13 +78,6 @@ function toast(msg) {
 }
 
 // ---- Lời nhắn vui khi điểm danh / được tặng điểm ----
-const DAILY_LINES = [
-  (n) => `+${n} ✦ điểm danh! Hôm nay cũng học đều nha.`,
-  (n) => `+${n} ✦ vì đã ghé thăm. Kiên trì là siêu năng lực đó!`,
-  (n) => `+${n} ✦ chào ngày mới! Mỗi ngày một chút là giỏi.`,
-  (n) => `+${n} ✦ điểm danh thành công — bạn đang đi đúng đường!`,
-  (n) => `+${n} ✦ vì đã mở app. Học vui nha!`,
-];
 const GIFT_LINES = [
   (n) => `🎁 Bạn được tặng ${n} ✦ vì đã chăm chỉ! Cố lên nhé!`,
   (n) => `🎀 Quà nhỏ tiếp thêm động lực: ${n} ✦ cho bạn đó!`,
@@ -92,19 +85,6 @@ const GIFT_LINES = [
   (n) => `🌟 ${n} ✦ bay tới ví của bạn — phần thưởng cho sự cố gắng!`,
   (n) => `🍀 +${n} ✦ làm quà. Hôm nay cũng là một ngày tuyệt vời để học!`,
 ];
-function showGift(g) {
-  const amount = Math.round(Number(g.amount) || 0);
-  if (!amount) return;
-  const line = g.note ? `🎁 ${g.note} · +${amount} ✦` : varied(GIFT_LINES)(amount);
-  // Hiện dạng thẻ nổi để không bị lẫn với toast thường.
-  const el = document.createElement('div');
-  el.className = 'gift-pop';
-  el.innerHTML = `<span class="gift-pop-ico" aria-hidden="true">💝</span><div><b>Quà từ admin</b><p>${esc(line)}</p></div><button type="button" aria-label="Đóng">✕</button>`;
-  document.body.appendChild(el);
-  const kill = () => { el.classList.add('is-out'); setTimeout(() => el.remove(), 260); };
-  el.querySelector('button').onclick = kill;
-  setTimeout(kill, 6500);
-}
 
 function stepList(subject, grade = view.grade) {
   return getSteps(subject, grade).map((step, i) => ({
@@ -496,6 +476,13 @@ const OPEN_SUBS = [
   (cost, xp) => `Trị giá những ${cost} ✦ · ví còn ${xp} ✦`,
   (cost, xp) => `${cost} ✦ về tay · ví còn ${xp} ✦`,
 ];
+const DAILY_CELEBRATE = [
+  'ĐIỂM DANH HÔM NAY!',
+  'NGÀY MỚI, ĐIỂM MỚI!',
+  'BẠN ĐÃ GHÉ THĂM!',
+  'CHÀO BẠN QUAY LẠI!',
+  'MỘT NGÀY NỮA CỐ LÊN!',
+];
 const BUY_EYEBROWS = ['ĐỔI QUÀ THÀNH CÔNG', 'ĐƠN ĐÃ ĐƯỢC GHI NHẬN', 'QUÀ ĐANG TRÊN ĐƯỜNG TỚI', 'CHỐT ĐƠN XONG!'];
 const BUY_SUBS = [
   (xp) => `Đơn đã gửi, quà sẽ sớm tới tay bạn · ví còn ${xp} ✦`,
@@ -516,7 +503,7 @@ function varied(lines) {
 let closeCelebration = null;
 // Mở modal ngay khi bấm (trạng thái chờ), dữ liệu server về thì resolve để bật quà.
 // Nhờ vậy hộp quay/rung tức thì, không treo 1-2 giây chờ mạng.
-function celebrate({ opened, item, boxCost, xp, card, pending, mystery } = {}) {
+function celebrate({ opened, item, boxCost, xp, card, pending, mystery, daily, gift } = {}) {
   const modal = $('#reward-modal');
   if (!modal) {
     if (!pending) toast(`🎉 ${opened?.icon || item?.icon || '🎁'} ${opened?.name || item?.name || 'Quà'}!`);
@@ -535,13 +522,15 @@ function celebrate({ opened, item, boxCost, xp, card, pending, mystery } = {}) {
 
   let resolved = false;
   let closed = false;
+  let sealed = false;      // hộp bí ẩn: chờ user bấm mới bật nắp
   let revealTimer = 0;
   let cannon = null;
   const burstTimers = [];
   let tier = 'normal';
-  let rewardIcon = opened?.icon || item?.icon || '🎁';
-  let rewardName = opened?.name || item?.name || 'Quà';
-  let wasOpened = !!opened;
+  const welcome = !!(daily || gift);   // điểm danh / quà admin: mở ngay khi vào app
+  let rewardIcon = welcome ? '🎁' : (opened?.icon || item?.icon || '🎁');
+  let rewardName = welcome ? 'Quà điểm danh' : (opened?.name || item?.name || 'Quà');
+  let wasOpened = !!(opened || welcome);
   let walletXp = xp ?? 0;
 
   const reveal = () => {
@@ -557,9 +546,22 @@ function celebrate({ opened, item, boxCost, xp, card, pending, mystery } = {}) {
   const paint = () => {
     stage.classList.remove('is-shaking', 'is-revealing');
     modal.dataset.tier = tier;
-    browEl.textContent = wasOpened ? varied(OPEN_LINES[tier]) : varied(BUY_EYEBROWS);
-    titleEl.textContent = `${rewardIcon} ${rewardName}`;
-    subEl.textContent = wasOpened ? pick(OPEN_SUBS)(rewardCost, walletXp) : pick(BUY_SUBS)(walletXp);
+    const total = (gift?.amount || 0) + (daily || 0);
+    browEl.textContent = gift
+      ? (gift.note ? 'QUÀ TỪ ADMIN' : 'BẠN CÓ QUÀ MỚI!')
+      : daily ? varied(DAILY_CELEBRATE)
+      : wasOpened ? varied(OPEN_LINES[tier]) : varied(BUY_EYEBROWS);
+    titleEl.textContent = welcome ? `🎁 +${total} ✦` : `${rewardIcon} ${rewardName}`;
+    if (welcome) {
+      const lines = [];
+      const cheers = getState().cheers;
+      if (gift) lines.push(gift.note ? `“${gift.note}”` : (cheers.length ? varied(cheers) : varied(GIFT_LINES)(gift.amount)));
+      if (daily) lines.push(cheers.length && !gift ? varied(cheers) : `+${daily} ✦ điểm danh hôm nay`);
+      lines.push(`ví còn ${walletXp} ✦`);
+      subEl.textContent = lines.join(' · ');
+    } else {
+      subEl.textContent = wasOpened ? pick(OPEN_SUBS)(rewardCost, walletXp) : pick(BUY_SUBS)(walletXp);
+    }
     burstIcon.textContent = rewardIcon;
     sparks.innerHTML = '';
   };
@@ -576,9 +578,10 @@ function celebrate({ opened, item, boxCost, xp, card, pending, mystery } = {}) {
     burstIcon.textContent = '🎁';
     closeBtn.textContent = 'Đóng';
   } else {
-    tier = opened && boxCost
-      ? (rewardCost / boxCost >= 3 ? 'legend' : rewardCost / boxCost >= 1.6 ? 'epic' : rewardCost / boxCost >= 1 ? 'rare' : 'normal')
-      : (rewardCost >= 1000 ? 'legend' : rewardCost >= 400 ? 'epic' : rewardCost >= 150 ? 'rare' : 'normal');
+    tier = welcome ? ((gift?.amount || 0) >= 500 ? 'epic' : 'rare')
+      : opened && boxCost
+        ? (rewardCost / boxCost >= 3 ? 'legend' : rewardCost / boxCost >= 1.6 ? 'epic' : rewardCost / boxCost >= 1 ? 'rare' : 'normal')
+        : (rewardCost >= 1000 ? 'legend' : rewardCost >= 400 ? 'epic' : rewardCost >= 150 ? 'rare' : 'normal');
     paint();
     closeBtn.textContent = 'Tuyệt vời!';
   }
@@ -609,12 +612,35 @@ function celebrate({ opened, item, boxCost, xp, card, pending, mystery } = {}) {
     tier = wasOpened && data.boxCost
       ? (rewardCost / data.boxCost >= 3 ? 'legend' : rewardCost / data.boxCost >= 1.6 ? 'epic' : rewardCost / data.boxCost >= 1 ? 'rare' : 'normal')
       : (rewardCost >= 1000 ? 'legend' : rewardCost >= 400 ? 'epic' : rewardCost >= 150 ? 'rare' : 'normal');
+    if (data.card) card = data.card;
+    clearTimeout(revealTimer);
+    if (mystery && wasOpened) {
+      // Hộp bí ẩn: không tự bật nắp — giữ kín, đổi nút thành "Mở hộp" cho user tự bấm.
+      sealed = true;
+      stage.classList.remove('is-revealing');
+      stage.classList.remove('is-shaking');
+      stage.classList.add('is-sealed');
+      modal.dataset.tier = 'normal';
+      browEl.textContent = 'HỘP ĐÃ SẴN SÀNG';
+      titleEl.textContent = '🎁 Hộp quà bí ẩn';
+      subEl.textContent = 'Bấm nút bên dưới để mở xem bên trong có gì!';
+      burstIcon.textContent = '🎁';
+      closeBtn.textContent = '✨ Mở hộp!';
+      return;
+    }
     paint();
     closeBtn.textContent = 'Tuyệt vời!';
-    if (data.card) card = data.card;
     const wait = pending ? (wasOpened ? 620 : 260) : 0;
-    clearTimeout(revealTimer);
     revealTimer = setTimeout(reveal, wait);
+  };
+
+  // Bấm nút khi hộp còn niêm phong: bật nắp, chạy hiệu ứng như bình thường.
+  const unseal = () => {
+    sealed = false;
+    stage.classList.remove('is-sealed');
+    paint();
+    closeBtn.textContent = 'Tuyệt vời!';
+    reveal();
   };
 
   // Nghiêng sân khấu theo con trỏ/ngón tay — cho cảm giác khối 3D thật.
@@ -632,6 +658,7 @@ function celebrate({ opened, item, boxCost, xp, card, pending, mystery } = {}) {
   window.addEventListener('pointerleave', untilt, { passive: true });
 
   const onKey = (e) => {
+    // Hộp đang niêm phong: Escape chỉ đóng, không tự mở (user vẫn bấm được nút Mở hộp).
     if (e.key === 'Escape') { close(); return; }
     if (e.key !== 'Tab') return;
     // Giữ focus trong hộp thoại.
@@ -661,8 +688,8 @@ function celebrate({ opened, item, boxCost, xp, card, pending, mystery } = {}) {
     closeCelebration = null;
   };
   closeCelebration = close;
-  closeBtn.onclick = close;
-  modal.onclick = (e) => { if (e.target === modal) close(); };
+  closeBtn.onclick = () => { if (sealed) unseal(); else close(); };
+  modal.onclick = (e) => { if (e.target === modal && !sealed) close(); };
   document.addEventListener('keydown', onKey);
   return { resolve, close, isClosed: () => closed };
 }
@@ -817,18 +844,22 @@ async function hydrate() {
       await saveState();
     }
     const data = await api('state');
+    // Quà admin + điểm danh: một hiệu ứng mở quà duy nhất, hiện trước guard để không bị
+    // nuốt khi user nộp bài giữa lúc hydrate (server đã đánh dấu ngày).
+    const gifts = data.gifts || [];
+    if (data.dailyVisit || gifts.length) {
+      const gift = gifts.length
+        ? { amount: gifts.reduce((n, g) => n + (Number(g.amount) || 0), 0), note: gifts.find((g) => g.note)?.note || '' }
+        : null;
+      celebrate({ daily: data.dailyVisit || 0, gift, xp: data.state?.xp ?? getState().xp });
+      gifts.forEach((g) => api('action', { action: { type: 'ackGift', giftId: g.id }, actionId: actionId() }).catch(() => {}));
+    }
     if (rev !== stateRevision) return;
     applyServer(data);
     getState().lastSync = Date.now();
     await saveState();
     renderStats();
     if (view.name === 'rewards' || view.name === 'profile' || view.name === 'home') render();
-    if (data.dailyVisit) toast(pick(DAILY_LINES)(data.dailyVisit));
-    // Thông báo admin tặng điểm: hiện 1 lần khi mở app, rồi đánh dấu đã xem.
-    const gifts = data.gifts || [];
-    gifts.forEach(showGift);
-    // Ack từng quà một để lần mở sau không hiện lại.
-    gifts.forEach((g) => api('action', { action: { type: 'ackGift', giftId: g.id }, actionId: actionId() }).catch(() => {}));
   } finally { busy = false; }
 }
 

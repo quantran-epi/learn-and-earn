@@ -114,6 +114,18 @@ export const DEFAULT_REWARDS = [
 
 // Nút thêm quà nhanh trong Telegram: [text, cost, icon, name, callback key].
 // Mỗi preset phải khớp đúng cost + name trong danh mục (selftest kiểm tra).
+// Câu khích lệ hiện khi điểm danh / được admin tặng điểm. Admin xem/sửa/xoá qua bot.
+export const DEFAULT_CHEERS = [
+  'Học đều mỗi ngày, giỏi hơn hôm qua một chút là đủ!',
+  'Bạn đang đi đúng đường rồi, cố lên nhé!',
+  'Kiên trì là siêu năng lực — và bạn đang có nó!',
+  'Hôm nay học một bài, mai lại gần ước mơ hơn!',
+  'Mỗi ngày một chút, ba tháng sau bạn sẽ tự hào về chính mình!',
+  'Có người luôn nghĩ tới bạn và tin bạn làm được!',
+  'Điểm nhỏ, động lực lớn — học tiếp nha!',
+  'Cố gắng của bạn có người nhìn thấy đó!',
+];
+
 export const REWARD_PRESETS = [
   ['💰 50', 50, '💰', 'Tiền mặt 20.000đ', 'p1'],
   ['💰 70', 70, '💰', 'Tiền mặt 30.000đ', 'p2'],

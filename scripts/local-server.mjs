@@ -6,7 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync, openSync, fsyncSync, closeSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { activePromo, applyAction, applyRewardEdit, claimDailyVisit, day, effectiveRewards, formatUserReport, giftPoints, makeExam, newData, readState, writeState } from './local-state.mjs';
+import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, day, effectiveRewards, formatUserReport, giftPoints, makeExam, newData, readState, writeState } from './local-state.mjs';
 import { REWARD_PRESETS } from '../js/rewards.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -62,6 +62,7 @@ const mainMenu = () => kb([
   [btn('⏳ Quà chờ', 'menu:pending'), btn('📦 Lịch sử', 'menu:orders')],
   [btn('👥 Users', 'menu:users'), btn('🎁 Quà', 'menu:rewards')],
   [btn('⚙️ Tỉ lệ', 'menu:rate'), btn('🏷️ Khuyến mãi', 'menu:promo')],
+  [btn('💬 Câu khích lệ', 'menu:cheers')],
   [btn('❔ Trợ giúp', 'menu:help')],
 ]);
 const rateMenu = () => kb([[btn('1✦', 'rate:1'), btn('1.5✦', 'rate:1.5'), btn('2✦', 'rate:2')], [btn('3✦', 'rate:3'), btn('5✦', 'rate:5'), btn('🔄 Xem', 'menu:rate')]]);
@@ -130,7 +131,7 @@ const HELP = [
   '🎮 Learn and Earn — admin chạy trên máy bạn.',
   '',
   'Mọi thao tác có nút bấm. User nhắn /login để lấy mã đăng nhập app.',
-  '⏳ Quà chờ: bấm ✅ trên từng đơn. 👥 Users: xem điểm/tiến trình. 🎁 Quà: xem/sửa/thêm/xoá (bấm ✏️ để sửa tên, giá, icon). ⚙️ Tỉ lệ: đổi nhanh.',
+  '⏳ Quà chờ: bấm ✅ trên từng đơn. 👥 Users: xem điểm/tiến trình. 🎁 Quà: xem/sửa/thêm/xoá (bấm ✏️ để sửa tên, giá, icon). 💬 Câu khích lệ: xem/sửa/xoá câu hiện khi điểm danh, tặng điểm. ⚙️ Tỉ lệ: đổi nhanh.',
   '🏷️ Khuyến mãi: chọn % giảm rồi chọn thời gian (1/6/12/24 giờ hoặc 3 ngày). Hết hạn tự về giá cũ; bấm 🛑 để tắt sớm.',
   '',
   'Lệnh vẫn dùng: /rate, /setrate 1.5, /promo, /setpromo 20, /promohours 24, /stoppromo, /rewards [trang], /edit <mã quà>, /addreward 150 🌿 Tên quà, /delreward <id>, /give <userId> <điểm> (bơm điểm để test), /reset, /users, /user <id>, /pending, /done <userId> <orderId>, /orders.',
@@ -160,7 +161,7 @@ const promoStatus = () => {
 function callbackText(data) {
   const [kind, ...parts] = String(data || '').split(':');
   const arg = clean(parts[0], 80);
-  if (kind === 'menu') return { pending: '/pending', orders: '/orders', users: '/users', rewards: '/rewards', rate: '/rate', promo: '/promo', help: '/help', add: '/menuadd' }[arg] || '';
+  if (kind === 'menu') return { pending: '/pending', orders: '/orders', users: '/users', rewards: '/rewards', rate: '/rate', promo: '/promo', help: '/help', add: '/menuadd', cheers: '/cheers' }[arg] || '';
   if (kind === 'rewards') return `/rewards ${/^\d{1,4}$/.test(arg) ? arg : '0'}`;
   if (kind === 'edit') return `/edit ${clean(parts.join(':'), 80)}`;
   if (kind === 'editf') {
@@ -170,6 +171,14 @@ function callbackText(data) {
   if (kind === 'promo') return arg === 'stop' ? '/stoppromo' : (/^\d{1,2}$/.test(arg) && Number(arg) <= 90 ? `/setpromo ${arg}` : '');
   if (kind === 'promoh') return ['1', '6', '12', '24', '72'].includes(arg) ? `/promohours ${arg}` : '';
   if (kind === 'rate') return `/setrate ${clean(arg, 5)}`;
+  if (kind === 'cheers') return `/cheers ${/^\d{1,3}$/.test(arg) ? arg : '0'}`;
+  if (kind === 'cheer') {
+    const [act, idx] = String(data).split(':').slice(1);
+    if (act === 'add') return '/cheeradd';
+    if (act === 'e' && /^\d{1,3}$/.test(idx)) return `/cheeredit ${idx}`;
+    if (act === 'd' && /^\d{1,3}$/.test(idx)) return `/cheerdel ${idx}`;
+    return '';
+  }
   if (kind === 'add') return presets[arg] ? `/addreward ${presets[arg][0]} ${presets[arg][1]} ${presets[arg][2]}` : '';
   if (kind === 'del') return `/delreward ${clean(arg, 80)}`;
   if (kind === 'delyes') return `/delreward ${clean(arg, 80)} !`;
@@ -181,6 +190,28 @@ function callbackText(data) {
   return '';
 }
 
+const CHEER_PAGE = 6;
+const cheersOf = () => (Array.isArray(data.config.cheers) && data.config.cheers.length ? data.config.cheers : []);
+const cheersMenu = (page = 0) => {
+  const list = cheersOf();
+  const pages = Math.max(1, Math.ceil(list.length / CHEER_PAGE));
+  const p = Math.min(Math.max(0, page), pages - 1);
+  const rows = list.slice(p * CHEER_PAGE, p * CHEER_PAGE + CHEER_PAGE).map((t, i) => {
+    const n = p * CHEER_PAGE + i;
+    return [btn(`✏️ ${n + 1}`, `cheer:e:${n}`), btn(`🗑 ${n + 1}`, `cheer:d:${n}`)];
+  });
+  rows.push([btn('➕ Thêm câu', 'cheer:add')]);
+  const nav = [];
+  if (p > 0) nav.push(btn('◀️', `cheers:${p - 1}`));
+  nav.push(btn(`${p + 1}/${pages}`, 'menu:cheers'));
+  if (p < pages - 1) nav.push(btn('▶️', `cheers:${p + 1}`));
+  rows.push(nav);
+  rows.push([btn('🔄 Xem', 'menu:cheers'), btn('❔ Trợ giúp', 'menu:help')]);
+  const body = list.slice(p * CHEER_PAGE, p * CHEER_PAGE + CHEER_PAGE).map((t, i) => `${p * CHEER_PAGE + i + 1}. ${t}`).join('\n') || 'Chưa có câu nào.';
+  return { text: `💬 Câu khích lệ (${list.length})\n\n${body}\n\nBấm ✏️ để sửa, 🗑 để xoá.`, markup: kb(rows) };
+};
+
+let pendingCheer = null;   // { op:'add' } | { op:'edit', index }
 let pendingPromoPercent = 0;
 let pendingEdit = null; // { id, field } — chờ admin gửi giá trị mới cho quà
 
@@ -264,6 +295,27 @@ async function adminCommand(text) {
     data.config.configV++; save();
     return send(`Đã xoá quà ${r.icon} ${r.name}.`, kb([[btn('🎁 Xem quà', 'menu:rewards')]]));
   }
+  if (cmd === '/cheers') {
+    pendingCheer = null;
+    const page = /^\d{1,3}$/.test(String(args[0] || '')) ? Number(args[0]) : 0;
+    const menu = cheersMenu(page);
+    return send(menu.text, menu.markup);
+  }
+  if (cmd === '/cheeradd' || cmd === '/cheeredit') {
+    const isEdit = cmd === '/cheeredit';
+    const index = Number(args[0]);
+    if (isEdit && (!Number.isInteger(index) || index < 0 || index >= cheersOf().length)) return send('Số thứ tự câu không đúng. Bấm 💬 Câu khích lệ để xem.');
+    pendingCheer = isEdit ? { op: 'edit', index } : { op: 'add' };
+    return send(isEdit ? `Gửi nội dung mới cho câu ${index + 1}:` : 'Gửi câu khích lệ mới (tối đa 160 ký tự):', kb([[btn('↩️ Huỷ', 'menu:cheers')]]));
+  }
+  if (cmd === '/cheerdel') {
+    const index = Number(args[0]);
+    let list;
+    try { list = applyCheerEdit(data.config, 'del', index); } catch (err) { return send(`Chưa xoá được: ${err.message}`, kb([[btn('💬 Câu khích lệ', 'menu:cheers')]])); }
+    save();
+    const menu = cheersMenu(Math.floor(Math.min(index, list.length - 1) / CHEER_PAGE));
+    return send(`🗑 Đã xoá câu ${index + 1}.\n\n${menu.text}`, menu.markup);
+  }
   if (cmd === '/reset') { data.config = newData().config; save(); return send('Đã về cấu hình mặc định.', mainMenu()); }
   if (cmd === '/give' || cmd === '/addxp' || cmd === '/gift') {
     // /gift <userId> <điểm> [lời nhắn] — tặng kèm thông báo khích lệ khi user mở app.
@@ -345,6 +397,18 @@ async function pollTelegram() {
       continue;
     }
     if (chatId !== String(cfg.admin)) continue;
+    if (pendingCheer && !text.startsWith('/')) {
+      const job = pendingCheer;
+      pendingCheer = null;
+      try {
+        const list = applyCheerEdit(data.config, job.op, job.index, text);
+        save();
+        const at = job.op === 'edit' ? job.index : list.length - 1;
+        const menu = cheersMenu(Math.floor(at / CHEER_PAGE));
+        await send(`✅ Đã lưu.\n\n${menu.text}`, menu.markup);
+      } catch (err) { await send(`Chưa lưu được: ${err.message}`); }
+      continue;
+    }
     if (pendingEdit && !text.startsWith('/')) {
       const edit = pendingEdit;
       pendingEdit = null;
@@ -517,9 +581,9 @@ createServer(async (req, res) => {
     const visitGain = claimDailyVisit(state);   // 5 điểm/lần vào app đầu tiên trong ngày
     if (visitGain) { writeState(data, userId, state); save(); }
     const gifts = (state.gifts || []).filter((g) => g && !g.seen);
-    return sendJson(res, { ok: true, state, dailyVisit: visitGain, gifts, rewards: effectiveRewards(config), rate: config.rate, promo: activePromo(config), configV: String(config.configV) }, 200, origin);
+    return sendJson(res, { ok: true, state, dailyVisit: visitGain, gifts, cheers: activeCheers(config), rewards: effectiveRewards(config), rate: config.rate, promo: activePromo(config), configV: String(config.configV) }, 200, origin);
   }
-  if (type === 'ping') return sendJson(res, { ok: true, rewards: effectiveRewards(config), rate: config.rate, promo: activePromo(config), configV: String(config.configV) }, 200, origin);
+  if (type === 'ping') return sendJson(res, { ok: true, cheers: activeCheers(config), rewards: effectiveRewards(config), rate: config.rate, promo: activePromo(config), configV: String(config.configV) }, 200, origin);
   if (type === 'action') {
     try {
       const out = applyAction(data, userId, body.action, clean(body.actionId, 80));
