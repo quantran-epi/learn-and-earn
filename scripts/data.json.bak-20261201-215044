@@ -1,0 +1,1050 @@
+{
+  "config": {
+    "rewards": [
+      {
+        "id": "snack-combo",
+        "icon": "🍬",
+        "name": "Combo bánh kẹo",
+        "cost": 50
+      },
+      {
+        "id": "banh-trang",
+        "icon": "🌯",
+        "name": "Bánh tráng trộn",
+        "cost": 50
+      },
+      {
+        "id": "cash-5k",
+        "icon": "🪙",
+        "name": "Tiền mặt 20.000đ",
+        "cost": 50
+      },
+      {
+        "id": "soda-can",
+        "icon": "🥤",
+        "name": "Lon nước ngọt",
+        "cost": 55
+      },
+      {
+        "id": "icecream",
+        "icon": "🍦",
+        "name": "Kem ly",
+        "cost": 60
+      },
+      {
+        "id": "banh-trang-nuong",
+        "icon": "🫓",
+        "name": "Bánh tráng nướng",
+        "cost": 60
+      },
+      {
+        "id": "sticker-pack",
+        "icon": "🎨",
+        "name": "Bộ sticker trang trí",
+        "cost": 60
+      },
+      {
+        "id": "bookmark-set",
+        "icon": "🔖",
+        "name": "Bộ bookmark dễ thương",
+        "cost": 60
+      },
+      {
+        "id": "socks",
+        "icon": "🧦",
+        "name": "Vớ dễ thương",
+        "cost": 60
+      },
+      {
+        "id": "bubble-tea",
+        "icon": "🧋",
+        "name": "Trà sữa size L",
+        "cost": 70
+      },
+      {
+        "id": "cash-10k",
+        "icon": "💰",
+        "name": "Tiền mặt 30.000đ",
+        "cost": 70
+      },
+      {
+        "id": "hair-clips",
+        "icon": "🎀",
+        "name": "Set kẹp tóc xinh",
+        "cost": 70
+      },
+      {
+        "id": "jump-rope",
+        "icon": "🪢",
+        "name": "Dây nhảy thể dục",
+        "cost": 70
+      },
+      {
+        "id": "scrunchies",
+        "icon": "💮",
+        "name": "Bộ buộc tóc vải",
+        "cost": 80
+      },
+      {
+        "id": "flashcard-set",
+        "icon": "🗂️",
+        "name": "Bộ flashcard học tập",
+        "cost": 80
+      },
+      {
+        "id": "comic-vietnamese",
+        "icon": "📕",
+        "name": "Truyện tranh Việt",
+        "cost": 80
+      },
+      {
+        "id": "geometry-set",
+        "icon": "📐",
+        "name": "Bộ compa thước kẻ",
+        "cost": 85
+      },
+      {
+        "id": "notebook-set",
+        "icon": "📒",
+        "name": "Bộ vở + bút đẹp",
+        "cost": 90
+      },
+      {
+        "id": "color-pen",
+        "icon": "🖍️",
+        "name": "Hộp bút màu 24 cây",
+        "cost": 95
+      },
+      {
+        "id": "cash-20k",
+        "icon": "💵",
+        "name": "Tiền mặt 50.000đ",
+        "cost": 100
+      },
+      {
+        "id": "puzzle-500",
+        "icon": "🧩",
+        "name": "Tranh ghép 500 mảnh",
+        "cost": 100
+      },
+      {
+        "id": "fountain-pen",
+        "icon": "🖊️",
+        "name": "Bút máy luyện chữ",
+        "cost": 110
+      },
+      {
+        "id": "nail-kit",
+        "icon": "💅",
+        "name": "Bộ sơn móng mini",
+        "cost": 120
+      },
+      {
+        "id": "novel-teen",
+        "icon": "📗",
+        "name": "Sách văn học tuổi teen",
+        "cost": 120
+      },
+      {
+        "id": "cap",
+        "icon": "🧢",
+        "name": "Mũ lưỡi trai",
+        "cost": 120
+      },
+      {
+        "id": "sandals",
+        "icon": "🩴",
+        "name": "Dép tuỳ chọn",
+        "cost": 120
+      },
+      {
+        "id": "fried-chicken",
+        "icon": "🍗",
+        "name": "Combo gà rán",
+        "cost": 130
+      },
+      {
+        "id": "plush-mini",
+        "icon": "🐰",
+        "name": "Thú bông mini",
+        "cost": 130
+      },
+      {
+        "id": "pencil-case",
+        "icon": "✏️",
+        "name": "Hộp bút đa năng",
+        "cost": 130
+      },
+      {
+        "id": "comic-choose",
+        "icon": "🗃️",
+        "name": "Bộ truyện tranh tuỳ chọn",
+        "cost": 130
+      },
+      {
+        "id": "comic-manga",
+        "icon": "📔",
+        "name": "Truyện manga tuỳ chọn",
+        "cost": 130
+      },
+      {
+        "id": "dessert-set",
+        "icon": "🍰",
+        "name": "Bánh ngọt tiệm",
+        "cost": 150
+      },
+      {
+        "id": "photo-print",
+        "icon": "📸",
+        "name": "Album ảnh in polaroid",
+        "cost": 150
+      },
+      {
+        "id": "book-study",
+        "icon": "📘",
+        "name": "Sách ôn thi tự chọn",
+        "cost": 150
+      },
+      {
+        "id": "tote-bag",
+        "icon": "👜",
+        "name": "Túi tote đi học",
+        "cost": 150
+      },
+      {
+        "id": "yoga-mat",
+        "icon": "🧘",
+        "name": "Thảm tập tại nhà",
+        "cost": 150
+      },
+      {
+        "id": "cash-50k",
+        "icon": "💎",
+        "name": "Tiền mặt 100.000đ",
+        "cost": 160
+      },
+      {
+        "id": "book-stand",
+        "icon": "🔰",
+        "name": "Giá đỡ sách chống gù",
+        "cost": 160
+      },
+      {
+        "id": "jewelry-set",
+        "icon": "💗",
+        "name": "Set vòng tay dễ thương",
+        "cost": 170
+      },
+      {
+        "id": "shirt-basic",
+        "icon": "👕",
+        "name": "Áo thun tuỳ chọn",
+        "cost": 180
+      },
+      {
+        "id": "board-game",
+        "icon": "🎲",
+        "name": "Board game gia đình",
+        "cost": 180
+      },
+      {
+        "id": "teddy",
+        "icon": "🧸",
+        "name": "Gấu bông ôm",
+        "cost": 200
+      },
+      {
+        "id": "sci-magazine",
+        "icon": "🗞️",
+        "name": "Tạp chí khoa học 1 năm",
+        "cost": 200
+      },
+      {
+        "id": "backpack",
+        "icon": "🎒",
+        "name": "Balo đi học",
+        "cost": 240
+      },
+      {
+        "id": "fried-chicken-big",
+        "icon": "🍱",
+        "name": "Gà rán cả nhà",
+        "cost": 250
+      },
+      {
+        "id": "mouse-wireless",
+        "icon": "🖱️",
+        "name": "Chuột máy tính không dây",
+        "cost": 250
+      },
+      {
+        "id": "shoes-basic",
+        "icon": "👟",
+        "name": "Giày thể thao",
+        "cost": 260
+      },
+      {
+        "id": "desk-lamp",
+        "icon": "💡",
+        "name": "Đèn bàn học",
+        "cost": 280
+      },
+      {
+        "id": "cash-100k",
+        "icon": "💠",
+        "name": "Tiền mặt 200.000đ",
+        "cost": 300
+      },
+      {
+        "id": "dress",
+        "icon": "👗",
+        "name": "Váy/áo sơ mi tuỳ chọn",
+        "cost": 300
+      },
+      {
+        "id": "headphones",
+        "icon": "🎼",
+        "name": "Tai nghe có dây",
+        "cost": 300
+      },
+      {
+        "id": "mystery-box",
+        "icon": "🎁",
+        "name": "Hộp Bất Ngờ",
+        "cost": 300,
+        "mystery": true
+      },
+      {
+        "id": "shirt-premium",
+        "icon": "🧥",
+        "name": "Áo khoác tuỳ chọn",
+        "cost": 320
+      },
+      {
+        "id": "badminton",
+        "icon": "🏸",
+        "name": "Vợt cầu lông",
+        "cost": 350
+      },
+      {
+        "id": "powerbank",
+        "icon": "🔋",
+        "name": "Pin dự phòng 10.000mAh",
+        "cost": 380
+      },
+      {
+        "id": "calculator",
+        "icon": "🧮",
+        "name": "Máy tính Casio fx-580",
+        "cost": 400
+      },
+      {
+        "id": "lego-set",
+        "icon": "🧱",
+        "name": "Bộ xếp hình Lego",
+        "cost": 420
+      },
+      {
+        "id": "mini-camera",
+        "icon": "📷",
+        "name": "Máy ảnh in ảnh mini",
+        "cost": 450
+      },
+      {
+        "id": "speaker-mini",
+        "icon": "🔊",
+        "name": "Loa bluetooth mini",
+        "cost": 550
+      },
+      {
+        "id": "usb-mic",
+        "icon": "🎙️",
+        "name": "Micro thu âm USB",
+        "cost": 620
+      },
+      {
+        "id": "earbuds",
+        "icon": "🎵",
+        "name": "Tai nghe nhét tai",
+        "cost": 700
+      },
+      {
+        "id": "keyboard-mini",
+        "icon": "⌨️",
+        "name": "Bàn phím cơ mini",
+        "cost": 800
+      },
+      {
+        "id": "wireless-mouse",
+        "icon": "🖲️",
+        "name": "Chuột không dây cao cấp",
+        "cost": 900
+      },
+      {
+        "id": "mystery-box-plus",
+        "icon": "🎊",
+        "name": "Hộp Xịn Xò",
+        "cost": 1000,
+        "mystery": true
+      },
+      {
+        "id": "art-pro-set",
+        "icon": "🖌️",
+        "name": "Bộ màu nước chuyên nghiệp",
+        "cost": 1150
+      },
+      {
+        "id": "mini-projector",
+        "icon": "📽️",
+        "name": "Máy chiếu mini",
+        "cost": 1200
+      },
+      {
+        "id": "blanket-set",
+        "icon": "🛏️",
+        "name": "Bộ chăn gối dễ thương",
+        "cost": 1300
+      },
+      {
+        "id": "bluetooth-headset",
+        "icon": "🎧",
+        "name": "Tai nghe chụp tai",
+        "cost": 1500
+      },
+      {
+        "id": "desk-fan",
+        "icon": "🌀",
+        "name": "Quạt mini để bàn",
+        "cost": 1600
+      },
+      {
+        "id": "fashion-watch",
+        "icon": "🕰️",
+        "name": "Đồng hồ thời trang",
+        "cost": 1800
+      },
+      {
+        "id": "cash-500k",
+        "icon": "👑",
+        "name": "Tiền mặt 500.000đ",
+        "cost": 2000
+      },
+      {
+        "id": "mystery-box-luxe",
+        "icon": "💝",
+        "name": "Hộp Đổi Đời",
+        "cost": 2000,
+        "mystery": true
+      },
+      {
+        "id": "cotton-blanket",
+        "icon": "🧣",
+        "name": "Khăn quàng mùa đông",
+        "cost": 2200
+      },
+      {
+        "id": "study-chair",
+        "icon": "🪑",
+        "name": "Ghế tựa học tập",
+        "cost": 2500
+      },
+      {
+        "id": "exam-book-set",
+        "icon": "📦",
+        "name": "Combo sách ôn thi 3 môn",
+        "cost": 2800
+      },
+      {
+        "id": "bicycle",
+        "icon": "🚲",
+        "name": "Xe đạp đi học",
+        "cost": 3000
+      },
+      {
+        "id": "study-desk",
+        "icon": "🗄️",
+        "name": "Kệ sách mini",
+        "cost": 3500
+      },
+      {
+        "id": "smartwatch",
+        "icon": "⌚",
+        "name": "Đồng hồ thông minh",
+        "cost": 4000
+      },
+      {
+        "id": "cash-1500k",
+        "icon": "🏆",
+        "name": "Tiền mặt 1.500.000đ",
+        "cost": 4500
+      },
+      {
+        "id": "tablet",
+        "icon": "📲",
+        "name": "Máy tính bảng",
+        "cost": 6000
+      },
+      {
+        "id": "phone",
+        "icon": "📱",
+        "name": "Điện thoại Samsung",
+        "cost": 9000
+      }
+    ],
+    "rate": 1,
+    "configV": 24,
+    "promo": null
+  },
+  "users": {
+    "999000111": {
+      "xp": 27000,
+      "streak": 95,
+      "activeDays": 95,
+      "lastActiveDay": "2026-11-30",
+      "daily": {
+        "date": "2026-11-30",
+        "done": 0,
+        "goal": 3,
+        "scored": {}
+      },
+      "progress": {},
+      "lastExamIds": {},
+      "issuedExams": [],
+      "usedExamSets": [],
+      "rewards": [
+        "study-chair",
+        "cotton-blanket",
+        "desk-fan",
+        "exam-book-set",
+        "cash-500k",
+        "smartwatch",
+        "bluetooth-headset",
+        "fashion-watch",
+        "phone"
+      ],
+      "redemptions": [
+        {
+          "rid": "order-1796049877280-555",
+          "rewardId": "study-chair",
+          "name": "Ghế tựa học tập",
+          "icon": "🪑",
+          "cost": 2500,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796049877280,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796049928377-775",
+          "rewardId": "cotton-blanket",
+          "name": "Khăn quàng mùa đông",
+          "icon": "🧣",
+          "cost": 2200,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796049928377,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796049945791-6",
+          "rewardId": "desk-fan",
+          "name": "Quạt mini để bàn",
+          "icon": "🌀",
+          "cost": 1600,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796049945791,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796049984296-425",
+          "rewardId": "exam-book-set",
+          "name": "Combo sách ôn thi 3 môn",
+          "icon": "📦",
+          "cost": 2800,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796049984296,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796049990779-572",
+          "rewardId": "cash-500k",
+          "name": "Tiền mặt 500.000đ",
+          "icon": "👑",
+          "cost": 2000,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796049990779,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796050007516-488",
+          "rewardId": "smartwatch",
+          "name": "Đồng hồ thông minh",
+          "icon": "⌚",
+          "cost": 4000,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796050007516,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796050014898-87",
+          "rewardId": "cotton-blanket",
+          "name": "Khăn quàng mùa đông",
+          "icon": "🧣",
+          "cost": 2200,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796050014898,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796050077192-610",
+          "rewardId": "cash-500k",
+          "name": "Tiền mặt 500.000đ",
+          "icon": "👑",
+          "cost": 2000,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796050077192,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796050107081-395",
+          "rewardId": "cash-500k",
+          "name": "Tiền mặt 500.000đ",
+          "icon": "👑",
+          "cost": 2000,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796050107081,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796050124596-696",
+          "rewardId": "bluetooth-headset",
+          "name": "Tai nghe chụp tai",
+          "icon": "🎧",
+          "cost": 1500,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796050124596,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796050164734-60",
+          "rewardId": "fashion-watch",
+          "name": "Đồng hồ thời trang",
+          "icon": "🕰️",
+          "cost": 1800,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796050164734,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796050201850-145",
+          "rewardId": "desk-fan",
+          "name": "Quạt mini để bàn",
+          "icon": "🌀",
+          "cost": 1600,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796050201850,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796050234779-417",
+          "rewardId": "phone",
+          "name": "Điện thoại Samsung",
+          "icon": "📱",
+          "cost": 9000,
+          "at": 1796050234779,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796050283059-623",
+          "rewardId": "fashion-watch",
+          "name": "Đồng hồ thời trang",
+          "icon": "🕰️",
+          "cost": 1800,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796050283059,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796050299171-736",
+          "rewardId": "fashion-watch",
+          "name": "Đồng hồ thời trang",
+          "icon": "🕰️",
+          "cost": 1800,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796050299171,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796050534382-849",
+          "rewardId": "study-chair",
+          "name": "Ghế tựa học tập",
+          "icon": "🪑",
+          "cost": 2500,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796050534382,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796050771084-145",
+          "rewardId": "study-chair",
+          "name": "Ghế tựa học tập",
+          "icon": "🪑",
+          "cost": 2500,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796050771084,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796050792652-822",
+          "rewardId": "study-chair",
+          "name": "Ghế tựa học tập",
+          "icon": "🪑",
+          "cost": 2500,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796050792652,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796050961672-85",
+          "rewardId": "cotton-blanket",
+          "name": "Khăn quàng mùa đông",
+          "icon": "🧣",
+          "cost": 2200,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796050961672,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796051047507-180",
+          "rewardId": "cash-500k",
+          "name": "Tiền mặt 500.000đ",
+          "icon": "👑",
+          "cost": 2000,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796051047507,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796051086636-202",
+          "rewardId": "fashion-watch",
+          "name": "Đồng hồ thời trang",
+          "icon": "🕰️",
+          "cost": 1800,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796051086636,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796051104230-115",
+          "rewardId": "cotton-blanket",
+          "name": "Khăn quàng mùa đông",
+          "icon": "🧣",
+          "cost": 2200,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796051104230,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796051202298-564",
+          "rewardId": "exam-book-set",
+          "name": "Combo sách ôn thi 3 môn",
+          "icon": "📦",
+          "cost": 2800,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796051202298,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796051317209-241",
+          "rewardId": "fashion-watch",
+          "name": "Đồng hồ thời trang",
+          "icon": "🕰️",
+          "cost": 1800,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796051317209,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796051378557-123",
+          "rewardId": "exam-book-set",
+          "name": "Combo sách ôn thi 3 môn",
+          "icon": "📦",
+          "cost": 2800,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796051378557,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796051985785-265",
+          "rewardId": "desk-fan",
+          "name": "Quạt mini để bàn",
+          "icon": "🌀",
+          "cost": 1600,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796051985785,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796051997088-236",
+          "rewardId": "study-chair",
+          "name": "Ghế tựa học tập",
+          "icon": "🪑",
+          "cost": 2500,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796051997088,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796052336466-720",
+          "rewardId": "study-chair",
+          "name": "Ghế tựa học tập",
+          "icon": "🪑",
+          "cost": 2500,
+          "boxCost": 2000,
+          "boxId": "mystery-box-luxe",
+          "at": 1796052336466,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        }
+      ],
+      "history": []
+    },
+    "5585571794": {
+      "xp": 20825,
+      "streak": 0,
+      "activeDays": 0,
+      "lastActiveDay": "",
+      "lastVisitDay": "2026-12-01",
+      "gifts": [],
+      "daily": {
+        "date": "",
+        "done": 0,
+        "goal": 3,
+        "scored": {}
+      },
+      "progress": {},
+      "lastExamIds": {
+        "math": [
+          "m56-q3",
+          "m11-q3",
+          "m29-q2",
+          "m31-q1",
+          "m35-q3",
+          "m15-q2",
+          "m40-q5",
+          "m14-q2",
+          "m16-q4",
+          "m10-q2"
+        ]
+      },
+      "issuedExams": [
+        {
+          "subject": "math",
+          "ids": [
+            "m56-q3",
+            "m11-q3",
+            "m29-q2",
+            "m31-q1",
+            "m35-q3",
+            "m15-q2",
+            "m40-q5",
+            "m14-q2",
+            "m16-q4",
+            "m10-q2"
+          ],
+          "key": "m10-q2,m11-q3,m14-q2,m15-q2,m16-q4,m29-q2,m31-q1,m35-q3,m40-q5,m56-q3",
+          "at": 1796046271949
+        }
+      ],
+      "usedExamSets": [],
+      "rewards": [
+        "snack-combo",
+        "geometry-set",
+        "art-pro-set",
+        "usb-mic",
+        "soda-can",
+        "cash-100k"
+      ],
+      "redemptions": [
+        {
+          "rid": "order-1796056470046-837",
+          "rewardId": "snack-combo",
+          "name": "Combo bánh kẹo",
+          "icon": "🍬",
+          "cost": 50,
+          "at": 1796056470046,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796056485674-575",
+          "rewardId": "geometry-set",
+          "name": "Bộ compa thước kẻ",
+          "icon": "📐",
+          "cost": 85,
+          "at": 1796056485674,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796056519372-812",
+          "rewardId": "art-pro-set",
+          "name": "Bộ màu nước chuyên nghiệp",
+          "icon": "🖌️",
+          "cost": 1150,
+          "at": 1796056519372,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796056532848-590",
+          "rewardId": "usb-mic",
+          "name": "Micro thu âm USB",
+          "icon": "🎙️",
+          "cost": 620,
+          "boxCost": 1000,
+          "boxId": "mystery-box-plus",
+          "at": 1796056532848,
+          "fulfilled": true,
+          "fulfilledAt": 1796056586562
+        },
+        {
+          "rid": "order-1796084328111-248",
+          "rewardId": "soda-can",
+          "name": "Lon nước ngọt",
+          "icon": "🥤",
+          "cost": 55,
+          "at": 1796084328111,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        },
+        {
+          "rid": "order-1796084345365-136",
+          "rewardId": "cash-100k",
+          "name": "Tiền mặt 200.000đ",
+          "icon": "💠",
+          "cost": 300,
+          "boxCost": 300,
+          "boxId": "mystery-box",
+          "at": 1796084345365,
+          "fulfilled": false,
+          "fulfilledAt": 0
+        }
+      ],
+      "history": []
+    }
+  },
+  "idem": {},
+  "sessions": {
+    "cc838d3e12494a5ad1d6ce2090c3f53b77214c90b5b2531c": {
+      "user": "5585571794",
+      "at": 1796042984819
+    },
+    "6b69de9120beb973127988c8cfdf84f3803e04d96a28a672": {
+      "user": "5585571794",
+      "at": 1796045663506
+    },
+    "eecd13f551838aae5039d71de7e9562e75328fb6fe4b3423": {
+      "user": "999000111",
+      "at": 1796047959137
+    },
+    "fedc908c8c24035aeb60aa07ec91eca62abbcaae100f5300": {
+      "user": "999000111",
+      "at": 1796048109121
+    },
+    "13b2ecb0340fab1b1ab99f5920cd3daf44c0d916e3135e72": {
+      "user": "999000111",
+      "at": 1796048170299
+    },
+    "e84c172d6777015862cb84e7cd690e57266a02d944b91de0": {
+      "user": "999000111",
+      "at": 1796048199255
+    },
+    "7e15007f37d37ac0dc6f79dbf644fe8eedbf6b587e853ca4": {
+      "user": "999000111",
+      "at": 1796048485536
+    },
+    "703d5848303225ff00892e2787da1753dad0914bc5ada4c6": {
+      "user": "999000111",
+      "at": 1796048525020
+    },
+    "eef94604b8b1e5da2feacc038d372d2b32ce4857e34ac90f": {
+      "user": "999000111",
+      "at": 1796048555402
+    },
+    "af8542dd1abbe1203216aa7f86372657ac67ac5faadb56f8": {
+      "user": "999000111",
+      "at": 1796048647280
+    },
+    "1117cdecc547ea89d8136a5f518f60cd9bb47e3aaacb1072": {
+      "user": "999000111",
+      "at": 1796048807838
+    },
+    "29cd2d464f996e5d0bf9d67de6aebd700d2f22d2e389bdf8": {
+      "user": "999000111",
+      "at": 1796048933254
+    },
+    "35192a30cef8200b9c41c2a553b417c2967300cb9a30bdea": {
+      "user": "999000111",
+      "at": 1796049131157
+    },
+    "aitest1234": {
+      "user": "5585571794",
+      "at": 1796132896194.894
+    }
+  },
+  "askHits": {},
+  "loginFails": {},
+  "logins": {}
+}

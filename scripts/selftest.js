@@ -328,7 +328,7 @@ assert.deepEqual(await get('auth:v1'), { userId: '555123456' }, 'IndexedDB get m
 assert.equal(await get('missing'), undefined);
 
 // Server local: tự chấm từ nội dung thật, giới hạn 2 lượt/môn/ngày, không tin điểm client.
-const { activePromo, applyAction: localApply, effectiveRewards, makeExam, newData: localNewData, readState: localRead } = await import(new URL('../scripts/local-state.mjs', import.meta.url));
+const { activePromo, applyAction: localApply, DEFAULT_REWARDS, effectiveRewards, makeExam, newData: localNewData, readState: localRead } = await import(new URL('../scripts/local-state.mjs', import.meta.url));
 const allCorrect = (list) => Object.fromEntries(list.map((q) => [q.id, q.answer]));
 const mathLesson = STEPS.math.find((s) => s.id === 'm1');
 const mathLesson2 = STEPS.math.find((s) => s.id === 'm2');
@@ -368,6 +368,17 @@ const localBuy = localApply(localData, '555777999', { type: 'buy', rewardId: 'te
 assert.equal(localBuy.state.xp, 0);
 assert.equal(localBuy.state.redemptions[0].fulfilled, false);
 assert.equal(localRead(localData, '999999999').xp, 0);
+
+// Khoá quà theo cấp: user mới không mua được món trên trần cấp 1, và mua được sau khi đủ ngày.
+const gateData = localNewData();
+const gateUser = '555444333';
+const bigReward = DEFAULT_REWARDS.find((r) => r.cost === 5000) ?? DEFAULT_REWARDS.find((r) => r.cost > 3000);
+gateData.config.rewards = [{ ...bigReward }];
+gateData.users[gateUser] = { ...localRead(gateData, gateUser), xp: 99999 };
+assert.throws(() => localApply(gateData, gateUser, { type: 'buy', rewardId: bigReward.id }, 'gate-1'), /Cấp \d+/, 'level 1 must not buy an over-cap reward');
+gateData.users[gateUser] = { ...localRead(gateData, gateUser), activeDays: 90 };
+const gateOk = localApply(gateData, gateUser, { type: 'buy', rewardId: bigReward.id }, 'gate-2');
+assert.equal(gateOk.state.redemptions.length, 1, 'level 6 unlocks the top reward');
 
 // Server trộn đề: mỗi đề 10 câu, không trùng quá 20% với đề ngay trước.
 const examData = localNewData();
