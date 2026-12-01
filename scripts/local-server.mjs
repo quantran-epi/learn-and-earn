@@ -421,16 +421,27 @@ async function pollTelegram() {
 
 const corsFor = (origin) => ({ 'Access-Control-Allow-Origin': /^(https:\/\/quantran-epi\.github\.io|http:\/\/localhost(:\d+)?)$/.test(origin || '') ? origin : 'null', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin' });
 
+// 9router trả JSON thường, đôi khi kèm "data: [DONE]" hoặc SSE từng dòng.
 const pickAnswer = (raw) => {
-  try { return JSON.parse(raw.split('data:')[0].trim())?.choices?.[0]?.message?.content || ''; } catch {}
-  for (const chunk of raw.split(/\r?\n/).filter((l) => l.startsWith('data:') && !l.includes('[DONE]')).map((l) => l.slice(5).trim()).reverse()) {
+  const text = String(raw || '').trim();
+  const cut = text.indexOf('data:');
+  const head = (cut > -1 ? text.slice(0, cut) : text).trim();
+  try {
+    const d = JSON.parse(head);
+    const c = d?.choices?.[0]?.message?.content ?? d?.choices?.[0]?.delta?.content;
+    if (c) return c;
+  } catch { /* thử SSE bên dưới */ }
+  const chunks = text.split(/\r?\n/).filter((l) => l.startsWith('data:') && !l.includes('[DONE]'));
+  let acc = '';
+  let last = '';
+  for (const line of chunks) {
     try {
-      const d = JSON.parse(chunk);
-      if (d?.choices?.[0]?.message?.content) return d.choices[0].message.content;
-      if (d?.choices?.[0]?.delta?.content) return d.choices[0].delta.content;
+      const d = JSON.parse(line.slice(5).trim());
+      const c = d?.choices?.[0]?.message?.content ?? d?.choices?.[0]?.delta?.content;
+      if (c) { last = c; acc += c; }
     } catch {}
   }
-  return '';
+  return last || acc;
 };
 
 async function askAi(prompt) {
@@ -444,10 +455,13 @@ async function askAi(prompt) {
         { role: 'user', content: String(prompt || '').slice(0, 4000) },
       ],
       temperature: 0.3,
+      max_tokens: 2000,
+      // Model hay đốt hết token vào reasoning rồi trả content rỗng (lỗi 400/trống trước đây).
+      reasoning_effort: 'low',
     }),
   });
   const raw = await res.text();
-  if (!res.ok) throw new Error(`9router HTTP ${res.status}`);
+  if (!res.ok) throw new Error(`9router HTTP ${res.status}: ${raw.slice(0, 140)}`);
   const answer = pickAnswer(raw);
   if (!answer) throw new Error('9router không trả nội dung');
   return String(answer).slice(0, 4000);

@@ -3,6 +3,7 @@ import { loadContentCache, syncContent, getSteps, getGrades } from './content-so
 import { getState, loadState, saveState, subscribe, applyServer } from './store.js';
 import { diligenceStage } from './mystery-box.js';
 
+
 // Gợi ý ngắn cho từng mức hộp, hiển thị dưới tên.
 const MYSTERY_HINTS = {
   'mystery-box': 'Món ngon, đồ xinh — mở là có',
@@ -376,7 +377,7 @@ function renderRewards() {
       const pending = pendingCount[r.id] || 0;
       const cost = Number(r.cost) || 0;
       const label = r.mystery ? 'Mở hộp' : 'Đổi ngay';
-      // Hàng hiếm: hộp bí ẩn + 6 món đắt nhất danh mục. Card to gấp đôi, đứng cùng lưới.
+      // Hộp bí ẩn: card to gấp đôi. Quà đắt: card thường nhưng có badge + vệt sáng + ảnh 3D.
       const hot = !r.mystery && cost >= 3000;
       const special = !!r.mystery || hot;
       return `<div class="reward-card ${pending ? 'is-owned' : ''} ${r.mystery ? 'is-mystery' : ''} ${hot ? 'is-hot' : ''} ${special ? 'is-special' : ''}"${r.mystery ? ` data-box="${esc(r.id)}"` : ''}>${r.mystery ? '<span class="reward-ribbon">BÍ ẨN</span>' : hot ? '<span class="reward-ribbon is-hot">XỊN</span>' : ''}<span class="reward-icon">${esc(r.icon || '🎁')}</span><b>${esc(r.name || 'Quà')}</b><span class="cost">${cost} ✦</span>${r.mystery ? `<span class="tiny muted">${esc(MYSTERY_HINTS[r.id] || 'Mở ra là biết — có thể trúng quà xịn!')}</span>` : ''}${r.originalCost ? `<span class="tiny muted"><s>${r.originalCost} ✦</s> · giảm ${s.promo?.percent || ''}%</span>` : ''}${pending ? `<span class="tiny muted">⏳ Đang trên đường tới</span>` : ''}<button class="btn" type="button" data-reward="${esc(r.id)}" ${cost <= 0 || s.xp < cost ? 'disabled' : ''}>${s.xp < cost ? `Còn ${cost - s.xp} ✦ nữa` : label}</button></div>`;
