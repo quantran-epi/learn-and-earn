@@ -688,13 +688,13 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
   border-radius: inherit;
   background: linear-gradient(105deg,
     rgba(255,255,255,0) 0%,
-    rgba(255,255,255,.05) 26%,
-    rgba(255,255,255,.75) 40%,
-    rgba(255,255,255,.98) 46%,
-    color-mix(in srgb, var(--shine, #FFD166) 85%, white) 50%,
-    rgba(255,255,255,.98) 54%,
-    rgba(255,255,255,.75) 60%,
-    rgba(255,255,255,.05) 74%,
+    rgba(255,255,255,.04) 26%,
+    rgba(255,255,255,.42) 40%,
+    rgba(255,255,255,.6) 46%,
+    color-mix(in srgb, var(--shine, #FFD166) 55%, white) 50%,
+    rgba(255,255,255,.6) 54%,
+    rgba(255,255,255,.42) 60%,
+    rgba(255,255,255,.04) 74%,
     rgba(255,255,255,0) 100%);
   background-size: 300% 100%;
   background-repeat: no-repeat;
@@ -708,8 +708,8 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 
 @keyframes rc-sheen {
   0%   { background-position: 148% 0; opacity: 0; }
-  6%   { opacity: 1; }
-  74%  { background-position: -48% 0; opacity: 1; }
+  6%   { opacity: .5; }
+  74%  { background-position: -48% 0; opacity: .5; }
   86%  { background-position: -48% 0; opacity: 0; }
   100% { background-position: -48% 0; opacity: 0; }
 }
@@ -720,4 +720,36 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 @keyframes rc-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 @media (prefers-reduced-motion: reduce) {
   .reward-card.is-mystery .reward-icon { animation: none; }
+}
+
+/* ---- Cấp chăm chỉ: thẻ cấp + pip + quà khoá ---- */
+.level-card { display: flex; flex-direction: column; gap: 10px; }
+.level-head { display: flex; align-items: center; gap: 12px; }
+.level-head > div { display: flex; flex-direction: column; gap: 2px; }
+.level-badge {
+  flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px;
+  font-size: 26px; background: linear-gradient(145deg, #FFF3D6, #FFE1A8);
+  box-shadow: 0 6px 16px rgba(255, 180, 60, .3);
+}
+.level-track { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.level-track .fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--mint), var(--purple)); transition: width .4s ease; }
+.level-tiers { display: flex; justify-content: space-between; gap: 4px; }
+.level-pip {
+  flex: 1; display: grid; place-items: center; min-height: 34px; border-radius: 10px;
+  font-size: 17px; background: #F3F1FA; filter: grayscale(1); opacity: .45;
+}
+.level-pip.is-on { background: #FFF3D6; filter: none; opacity: 1; box-shadow: 0 2px 8px rgba(255, 180, 60, .22); }
+
+/* Quà chưa đủ cấp: mờ đi, nút khoá trung tính, không tranh sáng với quà mở được. */
+.reward-card.is-locked { background: #FBFAFE; border-color: var(--line); box-shadow: none; }
+.reward-card.is-locked .reward-icon { filter: grayscale(.75); opacity: .7; }
+.reward-card.is-locked > b, .reward-card.is-locked .cost { color: var(--ink-soft); }
+.reward-card.is-locked .btn {
+  background: #ECE9F5; color: var(--purple-dark); box-shadow: none; font-weight: 700;
+}
+.reward-card.is-locked .btn:active { transform: scale(.98); }
+.reward-ribbon.is-lock {
+  background: linear-gradient(180deg, #FFFFFF33 0%, transparent 42%),
+              linear-gradient(90deg, #9AA0B4 0%, #6E7488 55%, #4C5266 100%);
+  box-shadow: 0 6px 14px rgba(70, 74, 92, .35);
 }

@@ -6,7 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync, openSync, fsyncSync, closeSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, day, effectiveRewards, formatUserReport, giftPoints, makeExam, newData, readState, writeState } from './local-state.mjs';
+import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, day, DEFAULT_REWARDS, effectiveRewards, formatUserReport, giftPoints, makeExam, newData, readState, writeState } from './local-state.mjs';
 import { REWARD_PRESETS } from '../js/rewards.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -41,6 +41,13 @@ catch (err) {
   data = newData();
 }
 data.config ||= newData().config;
+// Danh mục trong data.json là bản chụp cũ: chỉ thêm món mới từ rewards.js, giữ nguyên
+// tên/giá admin đã sửa và quà admin tự thêm. Sửa rewards.js là app thấy ngay, khỏi /reset.
+if (Array.isArray(data.config.rewards)) {
+  const have = new Set(data.config.rewards.map((r) => r.id));
+  const added = DEFAULT_REWARDS.filter((r) => !have.has(r.id)).map((r) => ({ ...r }));
+  if (added.length) data.config.rewards = [...data.config.rewards, ...added].sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
+}
 data.users ||= {};
 data.logins ||= {};
 data.sessions ||= {};

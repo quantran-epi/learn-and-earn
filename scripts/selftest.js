@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const { STEPS, SUBJECTS, REWARDS, EXTRA_EXAMS } = await import(new URL('../js/content.js', import.meta.url));
 const { REWARD_PRESETS } = await import(new URL('../js/rewards.js', import.meta.url));
+const { LEVELS, levelFor, levelForCost, isRewardUnlocked } = await import(new URL('../js/levels.js', import.meta.url));
+const { rollMysteryBox } = await import(new URL('../js/mystery-box.js', import.meta.url));
 const { buildExam } = await import(new URL('../js/exam.js', import.meta.url));
 
 // Id cố định là hợp đồng lưu tiến trình. Không đổi/xoá id cũ khi bổ sung nội dung.
@@ -88,6 +90,27 @@ const cashTiers = REWARDS.filter((r) => r.name.includes('Tiền mặt'));
 assert.deepEqual(cashTiers.map((r) => r.cost), [...cashTiers.map((r) => r.cost)].sort((a, b) => a - b), 'cash costs must increase with denomination');
 assert.equal(new Set(REWARD_PRESETS.map((p) => p[4])).size, REWARD_PRESETS.length, 'duplicate reward preset callback keys');
 assert.ok(REWARD_PRESETS.every((p) => REWARDS.some((r) => r.cost === p[1] && r.name === p[3])), 'reward preset must match catalog');
+
+// Cấp chăm chỉ: mốc ngày tăng dần, trần quà tăng dần, mọi món trong danh mục đều có cấp mở.
+for (let i = 1; i < LEVELS.length; i++) {
+  assert.ok(LEVELS[i].days > LEVELS[i - 1].days, 'level day thresholds must increase');
+  assert.ok(LEVELS[i].maxCost > LEVELS[i - 1].maxCost, 'level reward caps must increase');
+  assert.equal(LEVELS[i].lv, LEVELS[i - 1].lv + 1, 'level numbers must be sequential');
+}
+assert.equal(levelFor(0, 0).lv, 1, 'new user starts at level 1');
+assert.equal(levelFor(0, 90).lv, LEVELS.length, 'streak counts toward level');
+assert.equal(levelFor(10 ** 6).lv, LEVELS.length, 'level caps at the last tier');
+assert.ok(REWARDS.every((r) => levelForCost(r.cost)), 'every reward must be unlockable at some level');
+assert.ok(isRewardUnlocked({ cost: 50 }, LEVELS[0]) && !isRewardUnlocked({ cost: 9000 }, LEVELS[0]), 'level 1 locks expensive rewards');
+
+// Hộp bí ẩn không bao giờ vượt trần quà của cấp hiện tại.
+for (let i = 0; i < 4000; i++) {
+  const got = rollMysteryBox(1000, REWARDS, { boxId: 'mystery-box-plus', activeDays: 21, streak: 0, maxCost: 1500 });
+  assert.ok(got.cost <= 1500, `mystery box leaked a locked reward worth ${got.cost}`);
+}
+// Hộp đắt hơn trần cấp: vẫn trả quà trong trần, không nổ.
+const capped = rollMysteryBox(2000, REWARDS, { boxId: 'mystery-box-luxe', activeDays: 7, streak: 0, maxCost: 300 });
+assert.ok(capped.cost <= 300, 'over-cap box must still respect the level cap');
 
 // Mỗi đề thi ngẫu nhiên phải có 10 câu, không trùng id và không trùng nội dung.
 for (const [subject, steps] of Object.entries(STEPS)) {

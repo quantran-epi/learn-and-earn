@@ -15,6 +15,7 @@ Cần serve qua HTTP (ES modules + service worker), không mở trực tiếp `f
 
 - 173 bài học xếp từ dễ → khó, 768 câu trắc nghiệm trong bài học: Toán (58/263), Vật lý (57/248), Tiếng Anh (58/257). Thêm 12 đề cố định / 180 câu (mỗi môn 4 đề × 15 câu), bám chuyên đề và dạng thức thi vào 10. Mỗi bài 4–5 câu: đọc kiến thức → quiz giải thích đáp án → ăn điểm.
 - Thi thử: đề do server trộn ngẫu nhiên (tối đa 20% trùng đề trước) hoặc 12 đề cố định 15 câu; mỗi câu có nút Copy và 🤖 AI (chỉ hiện sau khi đã kiểm tra đáp án). Lịch sử kết quả, streak, điểm ✦, đổi quà tiền mặt/truyện/sticker/quần áo/giày dép. AI chạy trên máy bạn, không lộ localhost.
+- Cấp chăm chỉ (js/levels.js): số ngày có học (hoặc streak — lấy số lớn hơn) quyết định cấp 1–6, mỗi cấp mở khoá quà tới một mức giá. 🌱 0 ngày → 300✦, 🐣 7 → 800✦, ⚡ 21 → 1500✦, 🌟 45 → 3000✦, 🏅 60 → 5000✦, 👑 90 → 9000✦. Quà trên trần hiện mờ + khoá, server chặn đổi nên không nhờ app sửa được. Hộp bí ẩn cũng chỉ ra quà trong trần cấp hiện tại.
 - Bài học đọc offline sau lần tải đầu (service worker `sw.js`) và cache nội dung theo `version` trong IndexedDB. Điểm, streak, tiến trình và quà đã đổi nằm trên server local — server là nguồn thật, tự chấm từ nội dung.
 - Đăng nhập bằng mã từ bot Telegram (`/login`); server cấp token riêng cho mỗi user. App chỉ lưu locally Server URL + token. Làm bài cần mạng để ghi điểm lên server. Mỗi môn tối đa 2 lượt tính điểm/ngày (luyện + thi).
 

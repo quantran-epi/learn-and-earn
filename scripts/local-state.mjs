@@ -1,5 +1,6 @@
 // Logic thuần cho server local. Không dùng để hiển thị; dễ test bằng Node.
 import { DEFAULT_REWARDS, DEFAULT_CHEERS, rollMysteryBox } from '../js/rewards.js';
+import { levelFor, levelForCost, isRewardUnlocked } from '../js/levels.js';
 import { EXTRA_EXAMS, STEPS } from '../js/content.js';
 import { buildExam } from '../js/exam.js';
 const CORS = {};
@@ -201,14 +202,21 @@ export function applyAction(data, userId, action, actionId) {
     const id = clean(a.rewardId, 80);
     const item = effectiveRewards(config).find((r) => r.id === id);
     if (!item) throw new Error('Quà không tồn tại');
+    // Khoá theo cấp chăm chỉ: server tự tính, không tin app. Giá tính theo giá đang bán
+    // nên khuyến mãi không vô tình mở khoá món cao.
+    const level = levelFor(state.activeDays || 0, state.streak || 0);
     const cost = num(item.cost);
+    if (!isRewardUnlocked(item, level)) {
+      const need = levelForCost(cost);
+      throw new Error(`Món này mở ở Cấp ${need.lv} ${need.emoji} — học thêm ${Math.max(0, need.days - Math.max(state.activeDays || 0, state.streak || 0))} ngày nữa nhé`);
+    }
     if (state.xp < cost) throw new Error('Chưa đủ điểm');
     state.xp -= cost;
     if (item.mystery) {
       // Hộp bí ẩn: quay ngay ở server, không tin kết quả từ app.
       // Tính cửa sổ trên cùng đơn vị với pool (giá đang bán): promo giảm cả giá mua
       // lẫn giá trị quà theo cùng tỉ lệ nên EV không đổi, không tạo lỗ hổng lời hơn.
-      opened = rollMysteryBox(cost, effectiveRewards(config), { boxId: item.id, activeDays: state.activeDays || 0, streak: state.streak || 0 });
+      opened = rollMysteryBox(cost, effectiveRewards(config), { boxId: item.id, activeDays: state.activeDays || 0, streak: state.streak || 0, maxCost: level.maxCost });
       if (!state.rewards.includes(opened.id)) state.rewards = [...state.rewards, opened.id].slice(-200);
       state.redemptions = [...state.redemptions, {
         rid: `order-${Date.now()}-${Math.floor(Math.random() * 1000)}`,

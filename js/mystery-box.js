@@ -49,15 +49,17 @@ function pickWeighted(items, target, rng) {
   return weighted.at(-1).r;
 }
 
-// opts: { rng, activeDays, streak }
+// opts: { rng, activeDays, streak, boxId, maxCost }
 // boxCost có thể là giá thực tế admin đặt (đã giảm giá, đã sửa). Tỉ lệ luôn tính trên
 // giá gốc của hộp (baseCost) để đổi giá không làm lệch quà; dải giá thì tính trên giá thực trả.
+// maxCost = trần giá quà theo cấp chăm chỉ: quà trên trần không bao giờ rơi ra.
 export function rollMysteryBox(boxCost, pool, opts = {}) {
   const rng = typeof opts === 'function' ? opts : (opts.rng || Math.random);
   const activeDays = typeof opts === 'function' ? 0 : (opts.activeDays || 0);
   const streak = typeof opts === 'function' ? 0 : (opts.streak || 0);
   const boxId = typeof opts === 'function' ? '' : (opts.boxId || '');
-  const all = (pool || []).filter((r) => !r.mystery && Number(r.cost) > 0);
+  const maxCost = typeof opts === 'function' ? Infinity : (Number(opts.maxCost) || Infinity);
+  const all = (pool || []).filter((r) => !r.mystery && Number(r.cost) > 0 && Number(r.cost) <= maxCost);
   if (!all.length) throw new Error('Danh mục quà trống');
 
   const box = MYSTERY_BOXES.find((b) => b.id === boxId) || MYSTERY_BOXES.find((b) => b.cost === boxCost) || MYSTERY_BOXES[0];
@@ -67,9 +69,10 @@ export function rollMysteryBox(boxCost, pool, opts = {}) {
   const normalCap = boxCost * box.capRatio;
   const hardCap = boxCost * box.maxRatio;
 
-  // Cửa sổ hợp lệ, chặn cứng hai đầu.
+  // Cửa sổ hợp lệ, chặn cứng hai đầu. ponytail: hộp đắt hơn trần cấp (đã bị chặn mua)
+  // thì lùi về toàn bộ quà trong trần thay vì nổ; nâng cấp khi cần phân bậc quà theo cấp.
   const inWindow = all.filter((r) => r.cost >= floor && r.cost <= hardCap);
-  if (!inWindow.length) throw new Error('Không có quà phù hợp cho hộp này');
+  if (!inWindow.length) inWindow.push(...all);
 
   // Giá gốc để phân loại elite: promo giảm cả giá bán lẫn giá quà, nếu so theo giá
   // đang bán thì máy tính bảng/điện thoại tụt dưới ELITE_MIN_COST và lọt qua cổng 90 ngày.
@@ -96,9 +99,8 @@ export function rollMysteryBox(boxCost, pool, opts = {}) {
   // cao bất thường khiến cửa sổ chỉ còn quà đắt (tránh lộ điện thoại cho user mới).
   const normalPool = inWindow.filter((r) => r.cost <= Math.max(normalCap, floor) && !isElite(r));
   const nonElite = inWindow.filter((r) => !isElite(r));
-  const source = normalPool.length ? normalPool : nonElite;
-  if (!source.length) throw new Error('Không có quà phù hợp cho hộp này');
-  const lo = Math.log(floor);
+  const source = normalPool.length ? normalPool : nonElite.length ? nonElite : inWindow;
+  const lo = Math.log(Math.max(1, Math.min(...source.map((r) => r.cost))));
   const hi = Math.log(Math.max(normalCap, floor * 1.01));
   const target = Math.exp(lo + (hi - lo) * rng());
   return pickWeighted(source, target, rng);

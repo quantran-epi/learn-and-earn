@@ -1,7 +1,7 @@
 import { SUBJECTS, REWARDS, EXTRA_EXAMS } from './content.js';
 import { loadContentCache, syncContent, getSteps, getGrades } from './content-source.js';
 import { getState, loadState, saveState, subscribe, applyServer } from './store.js';
-import { diligenceStage } from './mystery-box.js';
+import { levelFor, nextLevel, levelForCost, isRewardUnlocked, LEVELS } from './levels.js';
 
 
 // Gợi ý ngắn cho từng mức hộp, hiển thị dưới tên.
@@ -361,27 +361,46 @@ function renderRewards() {
   const s = getState();
   const list = [...s.rewards].sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
   const pendingCount = (s.redemptions || []).filter((r) => !r.fulfilled).reduce((m, r) => { m[r.rewardId] = (m[r.rewardId] || 0) + 1; return m; }, {});
+  const days = Math.max(s.activeDays || 0, s.streak || 0);
+  const level = levelFor(s.activeDays || 0, s.streak || 0);
+  const next = nextLevel(level);
   $('#screen-rewards').innerHTML = `
     <div class="hero-quest" style="padding:18px"><div class="eyebrow">VÍ ĐIỂM CỦA BẠN</div><h1>${s.xp} ✦</h1><p>Học chăm mỗi ngày, điểm cứ thế đầy lên. Đủ là đổi quà ngay!</p></div>
     ${myGifts(s)}
     <div class="section-head"><div><h2>Chọn quà bạn thích</h2><p>Từ ly trà sữa tới chiếc điện thoại — học đều là có hết</p></div></div>
     ${(() => {
-      const stage = diligenceStage(getState().activeDays || 0, getState().streak || 0);
-      const days = Math.max(getState().activeDays || 0, getState().streak || 0);
-      const next = [{ days: 30, label: '1 tháng' }, { days: 60, label: '2 tháng' }, { days: 90, label: '3 tháng' }].find((s) => days < s.days);
-      return `<div class="card streak-card" style="margin-bottom:12px"><b>🔥 Bạn đã học ${days} ngày</b><small class="muted">${stage.elite ? 'Đã mở khoá phần thưởng lớn nhất — hộp cao cấp có thể ra điện thoại, máy tính bảng!' : next ? `Học thêm ${next.days - days} ngày nữa đạt mốc ${next.label} — hộp quà sẽ ra đồ xịn dễ hơn.` : ''}</small></div>`;
+      const pct = next ? Math.min(100, Math.round(((days - level.days) / (next.days - level.days)) * 100)) : 100;
+      return `<div class="card level-card" style="margin-bottom:12px">
+        <div class="level-head"><span class="level-badge">${level.emoji}</span><div><b>Cấp ${level.lv} · ${esc(level.name)}</b><small class="muted">🔥 Đã học ${days} ngày</small></div></div>
+        <div class="track level-track"><div class="fill" style="width:${pct}%"></div></div>
+        <small class="muted">${next ? `Còn ${next.days - days} ngày nữa lên Cấp ${next.lv} ${next.emoji} ${esc(next.name)} — mở khoá quà tới ${next.maxCost} ✦` : 'Đã đạt cấp cao nhất — mọi món quà đều mở khoá!'}</small>
+        <div class="level-tiers">${LEVELS.map((l) => `<span class="level-pip ${l.lv <= level.lv ? 'is-on' : ''}" title="Cấp ${l.lv} ${esc(l.name)} · từ ${l.days} ngày">${l.emoji}</span>`).join('')}</div>
+      </div>`;
     })()}
-    <div class="card" style="margin-bottom:12px"><small class="muted"><b>Cách kiếm điểm:</b> học xong một bài là có điểm ngay, làm đề thi thử thì mỗi câu đúng cũng có điểm. Mỗi môn được cộng điểm hai lượt mỗi ngày, ngày nào cũng học thì điểm cứ tăng đều.<br><b>Chọn quà:</b> ví có bao nhiêu điểm thì đổi được món tương ứng. Món nhỏ chỉ 50 ✦, học vài buổi là chạm tay. Còn món lớn như điện thoại, máy tính bảng thì để dành chăm chỉ vài tháng là được — phần thưởng xứng đáng cho người kiên trì.</small></div>
+    <div class="card" style="margin-bottom:12px"><small class="muted"><b>Cách kiếm điểm:</b> học xong một bài là có điểm ngay, làm đề thi thử thì mỗi câu đúng cũng có điểm. Mỗi môn được cộng điểm hai lượt mỗi ngày, ngày nào cũng học thì điểm cứ tăng đều.<br><b>Chọn quà:</b> ví có bao nhiêu điểm thì đổi được món tương ứng. Món nhỏ chỉ 50 ✦, học vài buổi là chạm tay. Quà càng xịn càng cần chăm chỉ — quà đắt sẽ mở khoá dần khi bạn lên cấp. Phần thưởng xứng đáng cho người kiên trì.</small></div>
     ${s.promo ? `<div class="card promo-banner" style="margin-bottom:12px"><b>🏷️ Đang có ưu đãi: giảm ${esc(s.promo.percent)}% cho mọi món quà</b><small class="muted">Nhanh tay kẻo lỡ, ưu đãi kết thúc lúc ${new Date(s.promo.endsAt).toLocaleString('vi-VN')}</small></div>` : ''}
     ${list.length ? `<div class="reward-grid">${list.map((r) => {
       const pending = pendingCount[r.id] || 0;
       const cost = Number(r.cost) || 0;
+      const locked = !isRewardUnlocked(r, level);
+      const needLv = levelForCost(cost);
       const label = r.mystery ? 'Mở hộp' : 'Đổi ngay';
       // Hộp bí ẩn: card to gấp đôi. Quà đắt: card thường nhưng có badge + vệt sáng + ảnh 3D.
       const hot = !r.mystery && cost >= 3000;
-      const special = !!r.mystery || hot;
-      return `<div class="reward-card ${pending ? 'is-owned' : ''} ${r.mystery ? 'is-mystery' : ''} ${hot ? 'is-hot' : ''} ${special ? 'is-special' : ''}"${r.mystery ? ` data-box="${esc(r.id)}"` : ''}>${r.mystery ? '<span class="reward-ribbon">BÍ ẨN</span>' : hot ? '<span class="reward-ribbon is-hot">XỊN</span>' : ''}<span class="reward-icon">${esc(r.icon || '🎁')}</span><b>${esc(r.name || 'Quà')}</b><span class="cost">${cost} ✦</span>${r.mystery ? `<span class="tiny muted">${esc(MYSTERY_HINTS[r.id] || 'Mở ra là biết — có thể trúng quà xịn!')}</span>` : ''}${r.originalCost ? `<span class="tiny muted"><s>${r.originalCost} ✦</s> · giảm ${s.promo?.percent || ''}%</span>` : ''}${pending ? `<span class="tiny muted">⏳ Đang trên đường tới</span>` : ''}<button class="btn" type="button" data-reward="${esc(r.id)}" ${cost <= 0 || s.xp < cost ? 'disabled' : ''}>${s.xp < cost ? `Còn ${cost - s.xp} ✦ nữa` : label}</button></div>`;
+      const special = !locked && (!!r.mystery || hot);
+      const btn = locked
+        ? `<button class="btn" type="button" data-locked="${esc(r.id)}">🔒 Còn ${needLv.days - days} ngày</button>`
+        : `<button class="btn" type="button" data-reward="${esc(r.id)}" ${cost <= 0 || s.xp < cost ? 'disabled' : ''}>${s.xp < cost ? `Còn ${cost - s.xp} ✦ nữa` : label}</button>`;
+      const ribbon = locked
+        ? `<span class="reward-ribbon is-lock">CẤP ${needLv ? needLv.lv : ''}</span>`
+        : r.mystery ? '<span class="reward-ribbon">BÍ ẨN</span>' : hot ? '<span class="reward-ribbon is-hot">XỊN</span>' : '';
+      return `<div class="reward-card ${pending ? 'is-owned' : ''} ${locked ? 'is-locked' : ''} ${r.mystery ? 'is-mystery' : ''} ${hot ? 'is-hot' : ''} ${special ? 'is-special' : ''}"${r.mystery ? ` data-box="${esc(r.id)}"` : ''}>${ribbon}<span class="reward-icon">${esc(r.icon || '🎁')}</span><b>${esc(r.name || 'Quà')}</b><span class="cost">${cost} ✦</span>${r.mystery ? `<span class="tiny muted">${esc(MYSTERY_HINTS[r.id] || 'Mở ra là biết — có thể trúng quà xịn!')}</span>` : ''}${r.originalCost ? `<span class="tiny muted"><s>${r.originalCost} ✦</s> · giảm ${s.promo?.percent || ''}%</span>` : ''}${pending ? `<span class="tiny muted">⏳ Đang trên đường tới</span>` : ''}${btn}</div>`;
     }).join('')}</div>` : '<div class="card muted">Quà đang được chuẩn bị. Ghé lại xíu nữa nhé!</div>'}`;
+  document.querySelectorAll('[data-locked]').forEach((b) => { b.onclick = () => {
+    const r = s.rewards.find((x) => x.id === b.dataset.locked);
+    const need = levelForCost(Number(r?.cost) || 0);
+    toast(need ? `🔒 Món này mở ở Cấp ${need.lv} ${need.emoji} — cần ${need.days} ngày học. Cố lên!` : 'Món này chưa mở khoá.');
+  }; });
   document.querySelectorAll('[data-reward]').forEach((b) => { b.onclick = async () => {
     if (buying) return;
     buying = true;
@@ -699,11 +718,17 @@ function celebrate({ opened, item, boxCost, xp, card, pending, mystery, daily, g
 
 function renderProfile() {
   const s = getState();
+  const lv = levelFor(s.activeDays || 0, s.streak || 0);
   $('#screen-profile').innerHTML = `
     <div class="section-head"><div><h2>Cá nhân</h2><p>Xem thành tích và giữ điểm an toàn</p></div></div>
+    <div class="card level-card">
+      <div class="level-head"><span class="level-badge">${lv.emoji}</span><div><b>Cấp ${lv.lv} · ${esc(lv.name)}</b><small class="muted">🔓 Mở khoá quà tới ${lv.maxCost} ✦</small></div></div>
+      <div class="level-tiers">${LEVELS.map((l) => `<span class="level-pip ${l.lv <= lv.lv ? 'is-on' : ''}" title="Cấp ${l.lv} ${esc(l.name)} · từ ${l.days} ngày">${l.emoji}</span>`).join('')}</div>
+    </div>
     <div class="card">
       <div class="settings-row"><span>Tài khoản</span><b>${s.token ? '✓ Telegram ' + esc(s.userId) : 'Chưa đăng nhập'}</b></div>
       <div class="settings-row"><span>🔥 Chuỗi ngày học</span><b>${s.streak} ngày</b></div>
+      <div class="settings-row"><span>📅 Tổng ngày có học</span><b>${s.activeDays || 0} ngày</b></div>
       <div class="settings-row"><span>🎯 Lượt được cộng điểm hôm nay</span><b>${['math', 'physics', 'english'].map((k) => `${SUBJECTS[k].name} ${Math.min(2, Number(s.daily?.scored?.[k] || 0))}/2`).join(' · ')}</b></div>
       <div class="settings-row"><span>✦ Điểm hiện có</span><b>${s.xp}</b></div>
       <div class="settings-row"><span>📚 Bài đã học xong</span><b>${Object.values(s.progress).length}</b></div>
