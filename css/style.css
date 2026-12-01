@@ -191,7 +191,7 @@ main { padding: 8px 16px 24px; outline: none; }
 .history-list { display: grid; gap: 8px; }
 .history-row { display: flex; justify-content: space-between; gap: 8px; padding: 12px 14px; background: #fff; border: 1px solid var(--line); border-radius: 14px; font-size: 13px; }
 
-.reward-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.reward-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; grid-auto-flow: row dense; }
 .reward-card { display: flex; flex-direction: column; gap: 6px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 18px; text-align: left; }
 .reward-card .reward-icon { font-size: 34px; }
 .reward-card .cost { font-weight: 800; color: #A76E05; }
@@ -629,23 +629,33 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 }
 .reward-card.is-hot .cost { color: #C2410C; }
 
-/* Quà đặc biệt: vệt bóng sáng chạy vắt qua card trước khi vào trạng thái tĩnh. */
+/* Quà đặc biệt: card to gấp đôi, badge chéo + vệt sáng chạy. */
+.reward-card.is-special {
+  grid-column: span 2;
+  padding: 16px 18px;
+  gap: 7px;
+  border-radius: 22px;
+}
+.reward-card.is-special .reward-icon { font-size: 44px; }
+.reward-card.is-special > b { font-size: 16.5px; }
+.reward-card.is-special .cost { font-size: 15px; }
+.reward-card.is-special .btn { min-height: 44px; }
+.reward-card.is-special .reward-ribbon { top: 17px; right: -33px; width: 136px; font-size: 9.5px; }
+
+/* Vệt bóng sáng chạy chéo qua card rồi lặp lại. */
 .reward-card.is-special::before {
   content: ""; position: absolute; inset: -1px; z-index: 1; pointer-events: none;
   border-radius: inherit;
   background: linear-gradient(112deg,
-    transparent 30%,
-    rgba(255,255,255,.85) 44%,
-    color-mix(in srgb, var(--shine, #FFD166) 55%, transparent) 50%,
-    rgba(255,255,255,.85) 56%,
-    transparent 70%);
+    transparent 32%,
+    rgba(255,255,255,.9) 45%,
+    color-mix(in srgb, var(--shine, #FFD166) 60%, transparent) 50%,
+    rgba(255,255,255,.9) 55%,
+    transparent 68%);
   background-size: 280% 100%;
   mix-blend-mode: screen;
   animation: rc-sheen 3.6s ease-in-out infinite;
 }
-.reward-card.is-special.is-mystery::before { background-size: 260% 100%; }
-.reward-card.is-special > *:not(.reward-ribbon) { position: relative; z-index: 2; }
-.reward-card.is-special .reward-ribbon { z-index: 3; }
 .reward-card.is-hot.is-special { --shine: #FFC24D; }
 .reward-card[data-box="mystery-box"].is-special { --shine: #FFB84D; }
 .reward-card.is-mystery.is-special:not([data-box="mystery-box"]) { --shine: #B79CFF; }

@@ -376,8 +376,9 @@ function renderRewards() {
       const pending = pendingCount[r.id] || 0;
       const cost = Number(r.cost) || 0;
       const label = r.mystery ? 'Mở hộp' : 'Đổi ngay';
-      const hot = !r.mystery && cost >= 600;   // quà giá trị cao
-      const special = !!r.mystery || hot;      // quà đặc biệt: có vệt sáng chạy
+      // Hàng hiếm: hộp bí ẩn + 6 món đắt nhất danh mục. Card to gấp đôi, đứng cùng lưới.
+      const hot = !r.mystery && cost >= 3000;
+      const special = !!r.mystery || hot;
       return `<div class="reward-card ${pending ? 'is-owned' : ''} ${r.mystery ? 'is-mystery' : ''} ${hot ? 'is-hot' : ''} ${special ? 'is-special' : ''}"${r.mystery ? ` data-box="${esc(r.id)}"` : ''}>${r.mystery ? '<span class="reward-ribbon">BÍ ẨN</span>' : hot ? '<span class="reward-ribbon is-hot">XỊN</span>' : ''}<span class="reward-icon">${esc(r.icon || '🎁')}</span><b>${esc(r.name || 'Quà')}</b><span class="cost">${cost} ✦</span>${r.mystery ? `<span class="tiny muted">${esc(MYSTERY_HINTS[r.id] || 'Mở ra là biết — có thể trúng quà xịn!')}</span>` : ''}${r.originalCost ? `<span class="tiny muted"><s>${r.originalCost} ✦</s> · giảm ${s.promo?.percent || ''}%</span>` : ''}${pending ? `<span class="tiny muted">⏳ Đang trên đường tới</span>` : ''}<button class="btn" type="button" data-reward="${esc(r.id)}" ${cost <= 0 || s.xp < cost ? 'disabled' : ''}>${s.xp < cost ? `Còn ${cost - s.xp} ✦ nữa` : label}</button></div>`;
     }).join('')}</div>` : '<div class="card muted">Quà đang được chuẩn bị. Ghé lại xíu nữa nhé!</div>'}`;
   document.querySelectorAll('[data-reward]').forEach((b) => { b.onclick = async () => {
