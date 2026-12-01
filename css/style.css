@@ -197,8 +197,6 @@ main { padding: 8px 16px 24px; outline: none; }
 .reward-card .cost { font-weight: 800; color: #A76E05; }
 .reward-card .btn { min-height: 38px; margin-top: auto; }
 .reward-card.is-owned { border-color: var(--mint); }
-.reward-card.is-mystery { border-color: var(--purple); background: linear-gradient(160deg, #F4F1FF, #fff 62%); }
-.reward-card.is-mystery .reward-icon { filter: drop-shadow(0 4px 10px rgba(108, 92, 231, .3)); }
 .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .settings-row:last-child { border-bottom: 0; }
 .switch { width: 46px; height: 27px; border-radius: 99px; background: var(--line); position: relative; transition: background .2s; }
@@ -576,3 +574,68 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 .reward-stage.is-sealed .burst-floor { animation: rm-floor .8s ease-in-out infinite; }
 .reward-stage.is-sealed .burst-rays { opacity: .45; animation: rm-spin 9s linear infinite; }
 .reward-stage.is-sealed .burst-icon { opacity: .0; }
+
+/* ---- Thẻ quà nổi bật: hộp bí ẩn & quà giá trị cao ---- */
+.reward-card { position: relative; overflow: hidden; isolation: isolate; }
+.reward-ribbon {
+  position: absolute; top: 9px; right: 9px;
+  border-radius: 999px;
+  padding: 3px 9px; font-size: 9px; font-weight: 800; letter-spacing: .1em;
+  color: #fff; background: linear-gradient(90deg, #9C8BFF, #6C5CE7);
+  box-shadow: 0 3px 10px rgba(108, 92, 231, .45);
+  z-index: 3;
+}
+.reward-ribbon.is-hot { background: linear-gradient(90deg, #FFC24D, #FF7A00); box-shadow: 0 3px 10px rgba(255, 122, 0, .45); }
+
+.reward-card.is-mystery {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(160deg, #F8F4FF, #FFFFFF 62%) padding-box,
+    linear-gradient(135deg, #A78BFA, #6C5CE7, #FF9BC0) border-box;
+  box-shadow: 0 10px 26px rgba(108, 92, 231, .2);
+}
+.reward-card.is-mystery::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(115deg, transparent 34%, rgba(255,255,255,.7) 47%, transparent 60%);
+  background-size: 260% 100%;
+  animation: rc-shine 4.5s ease-in-out infinite;
+}
+.reward-card.is-mystery > *:not(.reward-ribbon) { position: relative; z-index: 2; }
+.reward-card.is-mystery .reward-icon {
+  font-size: 42px; filter: drop-shadow(0 7px 15px rgba(108, 92, 231, .5));
+  animation: rc-bob 2.6s ease-in-out infinite;
+}
+.reward-card.is-mystery .btn {
+  background: linear-gradient(135deg, #8B7CF6, #6C5CE7);
+  color: #fff; font-weight: 800;
+  box-shadow: 0 8px 22px rgba(108, 92, 231, .42);
+}
+.reward-card.is-mystery .cost { color: #6C5CE7; }
+
+/* Hộp May Mắn — hộp rẻ nhất, nổi nhất dãy. */
+.reward-card[data-box="mystery-box"] {
+  background:
+    linear-gradient(160deg, #FFF8EA, #FFFFFF 60%) padding-box,
+    linear-gradient(135deg, #FFD166, #FF8A5C, #FF6FA5) border-box;
+  box-shadow: 0 12px 32px rgba(255, 138, 92, .3);
+}
+.reward-card[data-box="mystery-box"] .reward-ribbon { background: linear-gradient(90deg, #FFB84D, #FF6FA5); }
+.reward-card[data-box="mystery-box"] .btn {
+  background: linear-gradient(135deg, #FFB84D, #FF7A00);
+  box-shadow: 0 8px 22px rgba(255, 122, 0, .42);
+}
+.reward-card[data-box="mystery-box"] .cost { color: #E0620B; }
+
+/* Quà giá trị cao. */
+.reward-card.is-hot {
+  border-color: #FFD8A8;
+  background: linear-gradient(160deg, #FFFBF3, #fff 72%);
+  box-shadow: 0 6px 18px rgba(255, 168, 76, .16);
+}
+.reward-card.is-hot .cost { color: #C2410C; }
+
+@keyframes rc-shine { 0% { background-position: 180% 0; } 100% { background-position: -80% 0; } }
+@keyframes rc-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) {
+  .reward-card.is-mystery::after, .reward-card.is-mystery .reward-icon { animation: none; }
+}
