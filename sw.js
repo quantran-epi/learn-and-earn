@@ -1,8 +1,8 @@
 // Offline-first app shell. Content lives in JS modules cached with the shell.
-const CACHE = 'len10-quest-v64';
+const CACHE = 'len10-quest-v65';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/style.css',
-  './js/app.js', './js/exam.js', './js/content.js', './js/rewards.js', './js/mystery-box.js', './js/vendor/canvas-confetti.js', './js/content-math.js', './js/content-physics.js', './js/content-english.js', './js/content-math-extra.js', './js/content-physics-extra.js', './js/content-english-extra.js', './js/content-extra.js', './js/content-expansion.js', './js/content-source.js', './js/db.js', './js/store.js',
+  './js/app.js', './js/exam.js', './js/content.js', './js/rewards.js', './js/mystery-box.js', './js/levels.js', './js/progress.js', './js/vendor/canvas-confetti.js', './js/content-math.js', './js/content-physics.js', './js/content-english.js', './js/content-math-extra.js', './js/content-physics-extra.js', './js/content-english-extra.js', './js/content-extra.js', './js/content-expansion.js', './js/content-source.js', './js/db.js', './js/store.js',
   './icon-192.png', './icon-512.png',
 ];
 

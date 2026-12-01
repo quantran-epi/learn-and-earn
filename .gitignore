@@ -16,3 +16,7 @@ worker/.deploy-secrets.local
 scripts/data.json
 scripts/data.json.tmp
 scripts/data.json.bak-*
+
+# Harness review UI tạm thời (không thuộc app)
+_review.html
+_review-seed.js

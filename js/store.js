@@ -11,7 +11,9 @@ const defaultState = () => ({
   rate: 1,
   xp: 0,            // mirror từ server, không phải nguồn thật
   streak: 0,
-  daily: { date: '', done: 0, goal: 3 },
+  activeDays: 0,
+  daily: { date: '', done: 0, goal: 3, scored: {}, counters: {}, claimed: [] },
+  chapters: {},     // boss chương đã qua
   progress: {},
   owned: [],
   redemptions: [],
@@ -53,6 +55,8 @@ export function applyServer(data) {
   if (Array.isArray(server.gifts)) state.gifts = server.gifts;
   if (Array.isArray(data.cheers) && data.cheers.length) state.cheers = data.cheers;
   if (server.daily) state.daily = { ...state.daily, ...server.daily };
+  if (Array.isArray(server.missions)) state.missions = server.missions;
+  if (server.chapters && typeof server.chapters === 'object') state.chapters = server.chapters;
   if (server.progress && typeof server.progress === 'object') state.progress = server.progress;
   if (Array.isArray(server.rewards)) state.owned = server.rewards;
   if (Array.isArray(server.redemptions)) state.redemptions = server.redemptions;

@@ -28,7 +28,7 @@ const CATALOG = [
   { id: 'cash-100k', icon: '💠', name: 'Tiền mặt 200.000đ', cost: 300 },
   { id: 'cash-250k', icon: '💍', name: 'Tiền mặt 250.000đ', cost: 380 },
   { id: 'cash-500k', icon: '👑', name: 'Tiền mặt 500.000đ', cost: 2000 },
-  { id: 'cash-1500k', icon: '🏆', name: 'Tiền mặt 1.500.000đ', cost: 4500 },
+  { id: 'cash-1500k', icon: '🏆', name: 'Tiền mặt 1.500.000đ', cost: 4500, tierOnly: true, minDays: 90 },
 
   // Đồ dễ thương & sưu tầm nhỏ.
   { id: 'sticker-pack', icon: '🎨', name: 'Bộ sticker trang trí', cost: 60 },
@@ -108,9 +108,8 @@ const CATALOG = [
   { id: 'mini-projector', icon: '📽️', name: 'Máy chiếu mini', cost: 1200 },
   { id: 'bluetooth-headset', icon: '🎧', name: 'Tai nghe chụp tai', cost: 1500 },
   { id: 'smartwatch', icon: '⌚', name: 'Đồng hồ thông minh', cost: 4000 },
-  { id: 'tablet', icon: '📲', name: 'Máy tính bảng', cost: 6000 },
-  { id: 'phone', icon: '📱', name: 'Điện thoại Samsung', cost: 9000 },
-
+  { id: 'tablet', icon: '📲', name: 'Máy tính bảng', cost: 6000, tierOnly: true, minDays: 105 },
+  { id: 'phone', icon: '📱', name: 'Điện thoại Samsung', cost: 9000, tierOnly: true, minDays: 120 },
   // Quà tầm trung–cao (lấp khoảng giá để hộp lớn không dồn vào một món).
   { id: 'blanket-set', icon: '🛏️', name: 'Bộ chăn gối dễ thương', cost: 1300 },
   { id: 'desk-fan', icon: '🌀', name: 'Quạt mini để bàn', cost: 1600 },

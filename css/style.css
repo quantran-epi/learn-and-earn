@@ -753,3 +753,155 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
               linear-gradient(90deg, #9AA0B4 0%, #6E7488 55%, #4C5266 100%);
   box-shadow: 0 6px 14px rgba(70, 74, 92, .35);
 }
+
+/* ===== Vòng chơi: nhiệm vụ, bộ sưu tập, chương, boss, combo, quà bí mật ===== */
+.chapter-head { display: flex; align-items: center; gap: 8px; margin: 16px 0 4px; }
+.chapter-head:first-child { margin-top: 2px; }
+.chapter-badge {
+  display: grid; place-items: center; min-width: 46px; height: 26px; padding: 0 8px;
+  border-radius: 99px; font-size: 11px; font-weight: 800; letter-spacing: .03em;
+  background: linear-gradient(145deg, #EDE9FB, #DAD1F7); color: var(--purple-dark);
+  box-shadow: 0 2px 6px rgba(108,92,231,.16);
+}
+.chapter-badge.is-clear { background: linear-gradient(145deg, #FFF3D6, #FFC94D); box-shadow: 0 3px 10px rgba(255,180,60,.4); }
+
+/* Boss chương: nút to, có mặt quái, đổ bóng 3D nhẹ. */
+.boss {
+  display: flex; align-items: center; gap: 12px; width: 100%; margin: 8px 0 4px;
+  padding: 12px 14px; border-radius: 18px; text-align: left;
+  background: linear-gradient(150deg, #FFF2F4, #FFE0E6);
+  border: 1px solid #FFC9D4; box-shadow: 0 6px 16px rgba(200,60,90,.14);
+  transition: transform .12s ease;
+}
+.boss:not([disabled]):active { transform: scale(.98); }
+.boss[disabled] { opacity: .5; filter: grayscale(.4); cursor: not-allowed; }
+.boss.is-clear { background: linear-gradient(150deg, #FFF7E2, #FFE8AE); border-color: #F1C86A; }
+.boss-face { font-size: 30px; filter: drop-shadow(0 3px 4px rgba(160,40,70,.3)); }
+.boss-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.boss-main b { font-size: 14px; }
+.boss-xp { font-size: 12px; font-weight: 800; color: #B4261F; white-space: nowrap; }
+
+/* Thanh máu boss trong quiz. */
+.boss-hp { display: flex; align-items: center; gap: 10px; margin: 2px 0 10px; }
+.boss-hp-face { font-size: 26px; animation: boss-wobble 1.6s ease-in-out infinite; }
+.boss-hp .track { flex: 1; height: 12px; border-radius: 99px; background: #FFE0E6; overflow: hidden; }
+.boss-hp .fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #FF7BA9, #E23B6B); transition: width .35s ease; }
+@keyframes boss-wobble { 0%,100% { transform: rotate(-6deg) } 50% { transform: rotate(6deg) } }
+
+/* Combo badge trong thanh quiz. */
+.combo-badge {
+  font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 99px;
+  color: #fff; background: linear-gradient(135deg, #FF8A3D, #F2508B);
+  box-shadow: 0 3px 10px rgba(242,80,139,.4); animation: combo-pop .3s ease;
+}
+@keyframes combo-pop { from { transform: scale(.6); } to { transform: scale(1); } }
+.combo-line, .boss-verdict, .card-drop { font-size: 13px; font-weight: 700; margin-top: 8px; }
+.combo-line { color: #D24B27; }
+.boss-verdict { color: #A2274B; }
+.card-drop { color: #8A5A00; }
+
+/* Nhiệm vụ ngày. */
+.missions-card { display: flex; flex-direction: column; gap: 10px; }
+.missions-head { display: flex; align-items: center; justify-content: space-between; }
+.missions-title { font-weight: 800; font-size: 15px; }
+.missions-badge {
+  font-size: 12px; font-weight: 800; padding: 2px 10px; border-radius: 99px;
+  background: #F1EEFC; color: var(--purple-dark);
+}
+.missions-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.mission {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px;
+  background: #FBFAFE; border: 1px solid var(--line);
+}
+.mission.is-done { background: #F0FBF6; border-color: #B6E8D2; }
+.mission.is-claimed { opacity: .6; }
+.mission-emoji { font-size: 22px; }
+.mission-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.mission-main b { font-size: 13px; }
+.mission-bar { height: 7px; border-radius: 99px; background: #ECE9F5; overflow: hidden; }
+.mission-bar .fill { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--mint), var(--purple)); transition: width .4s ease; }
+.mission-claim { min-height: 34px !important; padding: 0 12px !important; font-size: 12px; white-space: nowrap; animation: mission-pulse 1.4s ease-in-out infinite; }
+@keyframes mission-pulse { 0%,100% { box-shadow: 0 4px 12px rgba(108,92,231,.3); } 50% { box-shadow: 0 4px 18px rgba(108,92,231,.55); } }
+.mission-tag { font-size: 12px; font-weight: 800; color: var(--ink-soft); white-space: nowrap; }
+.mission.is-done .mission-tag { color: #1E9E6A; }
+.missions-foot { margin-top: 2px; text-align: center; }
+
+/* Bộ sưu tập thẻ. */
+.collection-card { display: flex; flex-direction: column; gap: 10px; }
+.collection-head { display: flex; align-items: center; justify-content: space-between; }
+.collection-count { font-size: 13px; font-weight: 800; color: var(--purple-dark); }
+.collection-row { display: flex; flex-wrap: wrap; gap: 6px; min-height: 34px; align-items: center; }
+.mini-card {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; font-size: 18px;
+  background: #F3F1FA; box-shadow: inset 0 -2px 0 rgba(0,0,0,.06);
+}
+.mini-card.gold { background: linear-gradient(145deg, #FFF3D6, #FFCC55); box-shadow: 0 3px 8px rgba(255,180,60,.4); }
+.mini-card.silver { background: linear-gradient(145deg, #F3F6FA, #CBD5E1); }
+.mini-card.bronze { background: linear-gradient(145deg, #FBE8D7, #E8B48A); }
+.collection-tally { display: flex; gap: 14px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+
+/* Quà top chưa mở: hiện như hộp bí mật, viền tím lấp lánh. */
+.reward-card.is-secret {
+  background: linear-gradient(160deg, #2A2350, #4B3C86); border-color: #6C5CE7;
+  box-shadow: 0 8px 22px rgba(108,92,231,.35);
+}
+.reward-card.is-secret > b, .reward-card.is-secret .cost { color: #fff; }
+.reward-card.is-secret .reward-icon { font-size: 36px; filter: drop-shadow(0 4px 8px rgba(0,0,0,.35)); animation: secret-float 2.6s ease-in-out infinite; }
+.reward-card.is-secret .tiny.muted { color: #C9C1F0; }
+.reward-card.is-secret .reward-ribbon.is-lock {
+  background: linear-gradient(180deg, #FFF2 0%, transparent 42%), linear-gradient(90deg, #7C6AE6, #5A47C4);
+}
+@keyframes secret-float { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-4px) rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .reward-card.is-secret .reward-icon, .boss-hp-face, .mission-claim { animation: none; } }
+
+/* Bảng tier minh bạch. */
+.tier-table { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.tier-row {
+  display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: 12px; background: #FBFAFE; border: 1px solid var(--line);
+  font-size: 13px;
+}
+.tier-row.is-now { background: #FFF7E2; border-color: #F1C86A; box-shadow: 0 3px 10px rgba(255,180,60,.22); }
+.tier-row.is-future { opacity: .6; }
+.tier-row .tier-emoji { font-size: 20px; }
+.tier-row .tier-name { font-weight: 700; }
+.tier-row .tier-cap { font-size: 12px; color: #A76E05; font-weight: 800; white-space: nowrap; }
+.tier-row.is-now .tier-name::after { content: " · đang ở đây"; font-size: 10px; color: #8A5A00; }
+.tier-info { margin-top: 4px; }
+.tier-info summary { cursor: pointer; color: var(--purple-dark); padding: 4px 0; }
+.tier-row.is-secret-row { background: linear-gradient(160deg, #2A2350, #4B3C86); border-color: #6C5CE7; color: #fff; opacity: 1; }
+.tier-row.is-secret-row .tier-name { color: #FFD166; }
+.tier-row.is-secret-row .tier-cap { color: #FFD166; }
+.tier-row.is-secret-row .tiny.muted { color: #C9C1F0; }
+
+/* ===== Modal xác nhận (đổi quà / bán lại) ===== */
+dialog.confirm-modal {
+  width: min(360px, calc(100vw - 40px)); margin: auto; border: 0; border-radius: 24px; padding: 26px 22px 20px;
+  text-align: center; color: var(--ink); overflow: visible;
+  background: var(--card); box-shadow: 0 30px 70px rgba(40,28,90,.35);
+  animation: confirm-in .22s cubic-bezier(.2,.9,.3,1.2);
+}
+dialog.confirm-modal::backdrop { background: rgba(24,16,52,.5); backdrop-filter: blur(4px); }
+@keyframes confirm-in { from { transform: scale(.86) translateY(10px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+.confirm-ico {
+  width: 72px; height: 72px; margin: 0 auto 12px; display: grid; place-items: center; font-size: 38px;
+  border-radius: 22px; background: linear-gradient(150deg, #FFF3D6, #FFDFA0);
+  box-shadow: 0 10px 24px rgba(255,180,60,.35), inset 0 -4px 0 rgba(0,0,0,.05);
+}
+.confirm-title { font-size: 18px; margin: 0 0 6px; }
+.confirm-body { font-size: 13px; color: var(--ink-soft); line-height: 1.5; margin: 0 0 18px; }
+.confirm-body b { color: #A76E05; }
+.confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.confirm-modal.muted .confirm-ico { background: linear-gradient(150deg, #EAF0FF, #CFE0FF); box-shadow: 0 10px 24px rgba(90,130,230,.25), inset 0 -4px 0 rgba(0,0,0,.05); }
+@media (prefers-reduced-motion: reduce) { dialog.confirm-modal { animation: none; } }
+
+/* Nút bán lại trong giỏ quà. */
+.gift-sell {
+  flex: none; min-height: 32px; padding: 0 10px; border-radius: 10px; font-size: 12px; font-weight: 800;
+  background: #EAF0FF; color: #3B5BDB; border: 1px solid #C7D6FF; white-space: nowrap;
+}
+.gift-sell:active { transform: scale(.96); }
+.gift-row { flex-wrap: wrap; }
+.gift-head .tiny { font-weight: 400; }
+.gift-tag.is-sold { background: #ECE9F5; color: var(--ink-soft); }
+.gift-row.is-sold { opacity: .7; }

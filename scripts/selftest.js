@@ -329,14 +329,18 @@ assert.equal(await get('missing'), undefined);
 
 // Server local: tự chấm từ nội dung thật, giới hạn 2 lượt/môn/ngày, không tin điểm client.
 const { activePromo, applyAction: localApply, DEFAULT_REWARDS, effectiveRewards, makeExam, newData: localNewData, readState: localRead } = await import(new URL('../scripts/local-state.mjs', import.meta.url));
+const { comboFactor, missionsFor, missionProgress, chaptersOf, chapterKey, cardRarity } = await import(new URL('../js/progress.js', import.meta.url));
 const allCorrect = (list) => Object.fromEntries(list.map((q) => [q.id, q.answer]));
+// Combo: bài toàn đúng (>=4 câu) được x1.25; các test dưới đều làm đúng hết.
+const expectCombo = (base, list) => Math.round(base * comboFactor(list.length, list.length, list.length));
 const mathLesson = STEPS.math.find((s) => s.id === 'm1');
 const mathLesson2 = STEPS.math.find((s) => s.id === 'm2');
 const mathLesson3 = STEPS.math.find((s) => s.id === 'm3');
 const localData = localNewData();
 const localUserId = '555123456';
 const localFirst = localApply(localData, localUserId, { type: 'complete', subject: 'math', stepId: 'm1', answers: allCorrect(mathLesson.questions) }, 'local-1');
-assert.equal(localFirst.gained, 25, 'server grades lesson from content');
+assert.equal(localFirst.gained, 25, 'server grades lesson from content (no combo on lessons)');
+assert.equal(localFirst.combo, 1, 'lessons do not get a combo multiplier');
 const localDup = localApply(localData, localUserId, { type: 'complete', subject: 'math', stepId: 'm1', answers: allCorrect(mathLesson.questions) }, 'local-1');
 assert.equal(localDup.duplicate, true);
 assert.equal(localDup.gained, 0);
@@ -345,6 +349,7 @@ assert.equal(localRetry.gained, 0, 'same lesson cannot farm points twice');
 const allWrong = Object.fromEntries(mathLesson2.questions.map((q) => [q.id, (q.answer + 1) % 4]));
 const wrongTry = localApply(localData, '555111222', { type: 'complete', subject: 'math', stepId: 'm2', answers: allWrong }, 'local-wrong');
 assert.equal(wrongTry.gained, 0, 'all-wrong lesson earns no points');
+assert.equal(wrongTry.combo, 1, 'wrong answers break combo');
 const localSecond = localApply(localData, localUserId, { type: 'complete', subject: 'math', stepId: 'm2', answers: allCorrect(mathLesson2.questions) }, 'local-2');
 assert.equal(localSecond.gained, 25, 'second scored practice slot');
 const localThird = localApply(localData, localUserId, { type: 'complete', subject: 'math', stepId: 'm3', answers: allCorrect(mathLesson3.questions) }, 'local-3');
@@ -356,16 +361,16 @@ const otherSubject = localApply(localData, localUserId, { type: 'complete', subj
 assert.equal(otherSubject.gained, 25, 'limit is per subject');
 const randomExam = makeExam(localData, localUserId, 'english');
 const randomPoints = localApply(localData, localUserId, { type: 'exam', subject: 'english', answers: allCorrect(randomExam) }, 'local-5');
-assert.equal(randomPoints.gained, randomExam.length * 2, 'random exam pays 2 points per correct answer');
+assert.equal(randomPoints.gained, Math.round(randomExam.length * 2 * comboFactor(randomExam.length, randomExam.length, randomExam.length)), 'random exam pays 2 points per correct answer + combo');
 assert.throws(() => localApply(localData, localUserId, { type: 'exam', subject: 'english', answers: allCorrect(randomExam) }, 'local-replay'), /Đề thi không hợp lệ hoặc đã dùng/, 'issued exam cannot be replayed');
 const fixedExam = EXTRA_EXAMS.find((e) => e.subject === 'math');
 const fixedPoints = localApply(localData, '555777999', { type: 'exam', subject: 'math', answers: allCorrect(fixedExam.questions) }, 'local-6');
-assert.equal(fixedPoints.gained, fixedExam.questions.length, 'fixed exam pays 1 point per correct answer');
+assert.equal(fixedPoints.gained, expectCombo(fixedExam.questions.length, fixedExam.questions), 'fixed exam pays 1 point per correct answer + combo');
 assert.throws(() => localApply(localData, '555777999', { type: 'exam', subject: 'math', answers: { [fixedExam.questions[0].id]: 99 } }, 'local-7'), /Đề thi không hợp lệ/, 'partial forged exam rejected');
 assert.throws(() => localApply(localData, '555777999', { type: 'complete', subject: 'math', stepId: 'fake-step', answers: { [mathLesson.questions[0].id]: 1 } }, 'local-fake'), /Bài học không hợp lệ/, 'fake step rejected');
 localData.config.rewards = [{ id: 'test', icon: '🎁', name: 'Quà test', cost: fixedExam.questions.length }];
 const localBuy = localApply(localData, '555777999', { type: 'buy', rewardId: 'test' }, 'local-8');
-assert.equal(localBuy.state.xp, 0);
+assert.equal(localBuy.state.xp, fixedPoints.gained - fixedExam.questions.length, 'buy deducts cost, leftover from combo stays');
 assert.equal(localBuy.state.redemptions[0].fulfilled, false);
 assert.equal(localRead(localData, '999999999').xp, 0);
 
@@ -380,6 +385,141 @@ gateData.users[gateUser] = { ...localRead(gateData, gateUser), activeDays: 90 };
 const gateOk = localApply(gateData, gateUser, { type: 'buy', rewardId: bigReward.id }, 'gate-2');
 assert.equal(gateOk.state.redemptions.length, 1, 'level 6 unlocks the top reward');
 
+// Quà top (tierOnly) cần đủ mốc ngày: đủ điểm vẫn bị chặn nếu chưa cày đủ ngày.
+const secretReward = DEFAULT_REWARDS.find((r) => r.tierOnly);
+assert.ok(secretReward, 'catalog must have tierOnly rewards');
+const secretData = localNewData();
+secretData.config.rewards = [{ ...secretReward }];
+const secretUser = '555123000';
+secretData.users[secretUser] = { ...localRead(secretData, secretUser), xp: 10_000_000, activeDays: Math.max(0, secretReward.minDays - 1) };
+assert.throws(() => localApply(secretData, secretUser, { type: 'buy', rewardId: secretReward.id }, 'secret-1'), /ngày/, 'tierOnly reward needs minDays of real study');
+secretData.users[secretUser] = { ...localRead(secretData, secretUser), xp: 10_000_000, activeDays: secretReward.minDays, streak: secretReward.minDays };
+const secretOk = localApply(secretData, secretUser, { type: 'buy', rewardId: secretReward.id }, 'secret-2');
+assert.equal(secretOk.state.redemptions.length, 1, 'tierOnly reward unlocks after minDays');
+// Hộp bí ẩn không bao giờ ra quà tierOnly, kể cả hộp đắt nhất mở ở cấp cuối.
+const tierIds = new Set(DEFAULT_REWARDS.filter((r) => r.tierOnly).map((r) => r.id));
+for (let i = 0; i < 3000; i++) {
+  const got = rollMysteryBox(2000, DEFAULT_REWARDS, { boxId: 'mystery-box-luxe', activeDays: 200, streak: 200, maxCost: 9000 });
+  assert.ok(!tierIds.has(got.id), `mystery box must never give a tierOnly reward (${got.id})`);
+}
+
+// Nhiệm vụ ngày: cố định theo ngày+user, gồm 3 bậc, tiến độ theo bộ đếm, chỉ nhận 1 lần.
+const missionUser = '555321654';
+const missionData = localNewData();
+const sampleMissions = missionsFor('2026-12-01', missionUser);
+assert.equal(sampleMissions.length, 3, 'three dailies');
+assert.deepEqual(sampleMissions.map((m) => m.band), ['easy', 'mid', 'hard'], 'one per difficulty band');
+assert.deepEqual(missionsFor('2026-12-01', missionUser).map((m) => m.id), missionsFor('2026-12-01', missionUser).map((m) => m.id), 'missions stable for same day+user');
+assert.notDeepEqual(missionsFor('2026-12-02', missionUser).map((m) => m.id), missionsFor('2026-12-01', missionUser).map((m) => m.id), 'missions rotate by day');
+assert.throws(() => localApply(missionData, missionUser, { type: 'claimMission', missionId: 'zzz-not-a-mission' }, 'm-early'), /Nhiệm vụ/, 'unknown mission rejected');
+// Nạp sẵn bộ đếm cho hôm nay rồi nhận thưởng — không phụ thuộc nhiệm vụ random của ngày thật.
+const todayDate = localRead(missionData, missionUser).daily.date || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+missionData.users[missionUser] = {
+  ...localRead(missionData, missionUser),
+  daily: { date: todayDate, done: 2, goal: 3, scored: {}, claimed: [], counters: { lessons: 5, exams: 2, correct: 30, subjects: ['math', 'physics', 'english'], bestStreak: 9, examHigh: 2 } },
+};
+const mRes = localApply(missionData, missionUser, { type: 'complete', subject: 'physics', stepId: STEPS.physics[0].id, answers: allCorrect(STEPS.physics[0].questions) }, 'm-b');
+const todayMissions = mRes.missions;
+assert.equal(todayMissions.length, 3, 'action returns current dailies');
+const doneMission = todayMissions.find((m) => m.progress >= m.target);
+assert.ok(doneMission, 'a mission is complete once counters are satisfied');
+const reward = localApply(missionData, missionUser, { type: 'claimMission', missionId: doneMission.id }, 'm-claim');
+assert.equal(reward.gained, doneMission.reward, 'claim pays the mission reward');
+assert.throws(() => localApply(missionData, missionUser, { type: 'claimMission', missionId: doneMission.id }, 'm-claim2'), /đã nhận/, 'mission cannot be claimed twice');
+// Claim khi chưa xong bị chặn (dùng user mới, counters rỗng, nhiệm vụ khó).
+const freshMission = missionsFor(todayDate, '555321655').find((m) => m.band === 'hard');
+assert.throws(() => localApply(localNewData(), '555321655', { type: 'claimMission', missionId: freshMission.id }, 'm-inc'), /hoàn thành/, 'incomplete mission rejected');
+
+// Boss chương: chưa học hết chương thì không vào; học hết + >=80% mới qua, thưởng 1 lần.
+const bossUser = '555999111';
+const bossData = localNewData();
+const bossChapters = chaptersOf(STEPS.math);
+const ch0 = bossChapters[0];
+const bossQuestions = ch0.steps.flatMap((s) => s.questions).slice(0, 8);
+const bossAnswers = Object.fromEntries(bossQuestions.map((q) => [q.id, q.answer]));
+assert.throws(() => localApply(bossData, bossUser, { type: 'boss', subject: 'math', chapterIdx: 0, answers: bossAnswers }, 'boss-locked'), /Học hết/, 'boss locked until chapter lessons done');
+for (const step of ch0.steps) localApply(bossData, bossUser, { type: 'complete', subject: 'math', stepId: step.id, answers: allCorrect(step.questions) }, `boss-prep-${step.id}`);
+const bossWin = localApply(bossData, bossUser, { type: 'boss', subject: 'math', chapterIdx: 0, answers: bossAnswers }, 'boss-win');
+assert.equal(bossWin.boss.cleared, true, 'boss cleared at 100%');
+assert.ok(bossWin.boss.bonus > 0, 'first boss clear pays a bonus');
+assert.ok(bossWin.state.chapters[chapterKey('math', 0)]?.cleared, 'chapter recorded as cleared');
+const bossAgain = localApply(bossData, bossUser, { type: 'boss', subject: 'math', chapterIdx: 0, answers: bossAnswers }, 'boss-again');
+assert.equal(bossAgain.boss.bonus, 0, 'boss bonus only once');
+const bossAnswersWrong = Object.fromEntries(bossQuestions.map((q) => [q.id, (q.answer + 1) % 4]));
+const bossLost = localApply(bossData, bossUser, { type: 'boss', subject: 'math', chapterIdx: 0, answers: bossAnswersWrong }, 'boss-lost');
+assert.equal(bossLost.boss.cleared, false, 'a losing replay reports loss for this attempt');
+assert.ok(bossLost.state.chapters[chapterKey('math', 0)]?.cleared, 'chapter still stays cleared after a losing replay');
+assert.equal(bossAgain.boss.firstClear, false, 'replay is not a first clear');
+assert.throws(() => localApply(bossData, bossUser, { type: 'boss', subject: 'math', chapterIdx: 0, answers: { 'question-not-in-chapter': 0, ...bossAnswers } }, 'boss-bad'), /chương|Số câu/, 'boss rejects questions outside the chapter');
+
+// Hồi quy: ôn lại boss nâng sao nếu đạt hạng cao hơn, và báo đúng kết quả lượt này.
+const brUser = '555000444';
+const brData = localNewData();
+const brCh = chaptersOf(STEPS.math)[0];
+for (const st of brCh.steps) localApply(brData, brUser, { type: 'complete', subject: 'math', stepId: st.id, answers: allCorrect(st.questions) }, `br-${st.id}`);
+const brQ = brCh.steps.flatMap((s) => s.questions).slice(0, 8);
+const brAns = Object.fromEntries(brQ.map((q) => [q.id, q.answer]));
+// Lượt đầu: 8/8 -> 3 sao.
+localApply(brData, brUser, { type: 'boss', subject: 'math', chapterIdx: 0, answers: brAns }, 'br-1');
+// Giả lập chapter đang có 1 sao, rồi đánh lại 8/8 -> phải lên 3 sao.
+brData.users[brUser].chapters[chapterKey('math', 0)] = { cleared: true, stars: 1, at: Date.now() };
+const brReplay = localApply(brData, brUser, { type: 'boss', subject: 'math', chapterIdx: 0, answers: brAns }, 'br-2');
+assert.equal(brReplay.state.chapters[chapterKey('math', 0)].stars, 3, 'boss replay upgrades stars');
+assert.equal(brReplay.boss.firstClear, false, 'replay not a first clear');
+assert.equal(brReplay.boss.cleared, true, 'a winning replay reports a win');
+
+// Hồi quy: nhiệm vụ "thi đạt 60%" chỉ tính đề thi, không tính bài học đúng hết.
+const ehUser = '555000111';
+const ehData = localNewData();
+const ehStep = STEPS.math[0];
+const ehLesson = localApply(ehData, ehUser, { type: 'complete', subject: 'math', stepId: ehStep.id, answers: allCorrect(ehStep.questions) }, 'eh-1');
+assert.equal(ehLesson.state.daily.counters.examHigh, 0, 'a perfect lesson must not satisfy the exam-60% mission');
+const ehExam = makeExam(ehData, ehUser, 'math');
+const ehExamRes = localApply(ehData, ehUser, { type: 'exam', subject: 'math', answers: allCorrect(ehExam) }, 'eh-2');
+assert.ok(ehExamRes.state.daily.counters.examHigh >= 1, 'a 100% exam does satisfy it');
+
+// Hồi quy: boss không tiêu lượt điểm — sau khi hạ boss vẫn còn 2 lượt tính điểm môn đó.
+const blUser = '555000222';
+const blData = localNewData();
+const blCh = chaptersOf(STEPS.math)[0];
+for (const st of blCh.steps) localApply(blData, blUser, { type: 'complete', subject: 'math', stepId: st.id, answers: allCorrect(st.questions) }, `bl-${st.id}`);
+// Dọn lượt đã tiêu khi luyện chương, để đo riêng tác động của boss.
+blData.users[blUser].daily.scored = {};
+const blExam = makeExam(blData, blUser, 'math');
+const blBossQ = blCh.steps.flatMap((s) => s.questions).slice(0, 8);
+localApply(blData, blUser, { type: 'boss', subject: 'math', chapterIdx: 0, answers: Object.fromEntries(blBossQ.map((q) => [q.id, q.answer])) }, 'bl-boss');
+const blAfter = localRead(blData, blUser);
+assert.equal(blAfter.daily.scored.math || 0, 0, 'boss run does not consume a scored slot');
+// Lượt điểm vẫn dùng được cho đề thi sau khi hạ boss.
+const blExamRes = localApply(blData, blUser, { type: 'exam', subject: 'math', answers: allCorrect(blExam) }, 'bl-exam');
+assert.ok(blExamRes.gained > 0, 'points still available after a boss run');
+
+// Hồi quy: gửi lại cùng actionId cho hành động boss trả lại đúng boss/card (không báo "thua oan").
+const idemBossUser = '555000333';
+const idemBossData = localNewData();
+const ibCh = chaptersOf(STEPS.math)[0];
+for (const st of ibCh.steps) localApply(idemBossData, idemBossUser, { type: 'complete', subject: 'math', stepId: st.id, answers: allCorrect(st.questions) }, `ib-${st.id}`);
+const ib = Object.fromEntries(ibCh.steps.flatMap((s) => s.questions).slice(0, 8).map((q) => [q.id, q.answer]));
+const ibFirst = localApply(idemBossData, idemBossUser, { type: 'boss', subject: 'math', chapterIdx: 0, answers: ib }, 'ib-boss');
+const ibDup = localApply(idemBossData, idemBossUser, { type: 'boss', subject: 'math', chapterIdx: 0, answers: ib }, 'ib-boss');
+assert.equal(ibDup.duplicate, true);
+assert.deepEqual(ibDup.boss, ibFirst.boss, 'duplicate boss response still reports cleared state');
+assert.equal(ibDup.gained, 0);
+
+// Thẻ sưu tầm: bài đúng nhiều mở thẻ hạng cao, giữ hạng tốt nhất.
+const cardUser = '555222333';
+const cardData = localNewData();
+const c1 = STEPS.math[0];
+const c1Wrong = Object.fromEntries(c1.questions.map((q) => [q.id, (q.answer + 1) % 4]));
+const cardNone = localApply(cardData, cardUser, { type: 'complete', subject: 'math', stepId: c1.id, answers: c1Wrong }, 'card-0');
+assert.equal(cardNone.card, null, 'all-wrong gives no card');
+const c2 = STEPS.math[1];
+const cardGot = localApply(cardData, cardUser, { type: 'complete', subject: 'math', stepId: c2.id, answers: allCorrect(c2.questions) }, 'card-1');
+assert.equal(cardGot.card.rarity, 'gold', 'perfect lesson gives gold card');
+assert.equal(cardRarity(2), 'silver');
+assert.equal(cardRarity(1), 'bronze');
+assert.equal(cardRarity(0), null);
+
 // Server trộn đề: mỗi đề 10 câu, không trùng quá 20% với đề ngay trước.
 const examData = localNewData();
 const examUser = '555888999';
@@ -393,6 +533,40 @@ for (let i = 0; i < 50; i++) {
   previousExam = exam.map((q) => q.id);
 }
 assert.deepEqual(localRead(examData, examUser).lastExamIds.math, previousExam, 'server remembers last exam');
+
+// Bán lại quà chưa giao: hoàn 60% giá đã trả, một lần, không bán quà đã giao.
+const sellData = localNewData();
+sellData.config.rewards = [{ id: 'sell-test', icon: '🎁', name: 'Quà bán', cost: 100 }];
+const sellUser = '555666777';
+sellData.users[sellUser] = { ...localRead(sellData, sellUser), xp: 100 };
+const bought = localApply(sellData, sellUser, { type: 'buy', rewardId: 'sell-test' }, 'sell-buy');
+assert.equal(bought.state.xp, 0, 'bought down to zero');
+const ridToSell = bought.state.redemptions.at(-1).rid;
+const sold = localApply(sellData, sellUser, { type: 'sell', rid: ridToSell }, 'sell-1');
+assert.equal(sold.gained, 60, 'sell refunds 60% of cost');
+assert.equal(sold.state.xp, 60);
+assert.equal(sold.state.redemptions.at(-1).sold, true, 'order marked sold');
+assert.throws(() => localApply(sellData, sellUser, { type: 'sell', rid: ridToSell }, 'sell-2'), /đã bán/, 'cannot sell twice');
+// Đã giao (fulfilled) thì không bán được.
+const fulfillRid = sold.state.redemptions.at(-1).rid;
+const st2 = localRead(sellData, sellUser);
+st2.redemptions.find((r) => r.rid === fulfillRid).fulfilled = true;
+sellData.users[sellUser] = st2;
+assert.throws(() => localApply(sellData, sellUser, { type: 'sell', rid: fulfillRid }, 'sell-3'), /đã giao/, 'delivered gift cannot be sold');
+assert.throws(() => localApply(sellData, sellUser, { type: 'sell', rid: 'no-such-order' }, 'sell-4'), /Không tìm thấy/, 'unknown order rejected');
+
+// Bán lại idempotent: replay cùng actionId không hoàn 2 lần; quà mở từ hộp không bán.
+const sellReplay = localApply(sellData, sellUser, { type: 'sell', rid: ridToSell }, 'sell-1');
+assert.equal(sellReplay.duplicate, true, 'replayed sell is a duplicate');
+assert.equal(sellReplay.gained, 0, 'replayed sell refunds nothing');
+const boxData = localNewData();
+// Cần pool quà thật để hộp quay được: giữ vài món thường + hộp.
+boxData.config.rewards = [...DEFAULT_REWARDS.filter((r) => !r.mystery && !r.tierOnly).slice(0, 20), { ...DEFAULT_REWARDS.find((r) => r.mystery) }];
+boxData.users.mysteryUser = { ...localRead(boxData, 'mysteryUser'), xp: 10_000 };
+const boxId = DEFAULT_REWARDS.find((r) => r.mystery).id;
+const boxBuy = localApply(boxData, 'mysteryUser', { type: 'buy', rewardId: boxId }, 'box-1');
+const boxRid = boxBuy.state.redemptions.at(-1).rid;
+assert.throws(() => localApply(boxData, 'mysteryUser', { type: 'sell', rid: boxRid }, 'box-sell'), /hộp bí ẩn/, 'mystery-box reward cannot be sold back');
 
 // Khuyến mãi: giảm giá hiệu lực, tự hết hạn, giá gốc không bị ghi đè.
 const promoData = localNewData();

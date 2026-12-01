@@ -6,7 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync, openSync, fsyncSync, closeSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, day, DEFAULT_REWARDS, effectiveRewards, formatUserReport, giftPoints, makeExam, newData, readState, writeState } from './local-state.mjs';
+import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, day, DEFAULT_REWARDS, effectiveRewards, formatUserReport, giftPoints, makeExam, newData, readState, stateForClient, writeState } from './local-state.mjs';
 import { REWARD_PRESETS } from '../js/rewards.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -47,6 +47,12 @@ if (Array.isArray(data.config.rewards)) {
   const have = new Set(data.config.rewards.map((r) => r.id));
   const added = DEFAULT_REWARDS.filter((r) => !have.has(r.id)).map((r) => ({ ...r }));
   if (added.length) data.config.rewards = [...data.config.rewards, ...added].sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
+  // Quà cũ chưa có cổng bí mật: bổ sung tierOnly/minDays từ rewards.js, giữ nguyên giá/tên admin sửa.
+  for (const def of DEFAULT_REWARDS) {
+    if (!def.tierOnly) continue;
+    const cur = data.config.rewards.find((r) => r.id === def.id);
+    if (cur) { cur.tierOnly = true; cur.minDays = def.minDays; }
+  }
 }
 data.users ||= {};
 data.logins ||= {};
@@ -359,13 +365,13 @@ async function adminCommand(text) {
     if (!/^\d{5,20}$/.test(id)) return send('Dùng: /user <id>. Xem id qua /users.', kb([[btn('👥 Users', 'menu:users')]]));
     if (cmd === '/user') return send(formatUserReport(id, readState(data, id)), kb([[btn('📦 Đơn của user', `orders:${id}`)], [btn('🔄 Làm mới', `user:${id}`), btn('👥 Users', 'menu:users')]]));
     const orders = (readState(data, id).redemptions || []).slice(-20).reverse();
-    const lines = orders.map((r) => `${day(r.at)} · ${r.icon || '🎁'} ${r.name || 'Quà'} · ${r.cost}✦ · ${r.rid} · ${r.fulfilled ? '✅ đã gửi' : '⏳ chờ gửi'}`);
+    const lines = orders.map((r) => `${day(r.at)} · ${r.icon || '🎁'} ${r.name || 'Quà'} · ${r.cost}✦ · ${r.rid} · ${r.fulfilled ? '✅ đã gửi' : r.sold ? '🔄 đã bán' : '⏳ chờ gửi'}`);
     return send(`🎁 Đơn của ${id}\n${lines.join('\n') || 'Chưa đổi quà.'}`, orderButtons(orders));
   }
   if (cmd === '/pending' || cmd === '/orders') {
     const all = Object.keys(data.users).flatMap((id) => (readState(data, id).redemptions || []).map((r) => ({ ...r, userId: id }))).sort((a, b) => b.at - a.at);
-    const orders = cmd === '/pending' ? all.filter((r) => !r.fulfilled).slice(0, 20) : all.slice(0, 20);
-    const lines = orders.map((r) => `${day(r.at)} · ${r.userId} · ${r.icon || '🎁'} ${r.name || 'Quà'} · ${r.cost}✦ · ${r.rid} · ${r.fulfilled ? '✅ đã gửi' : '⏳ chờ gửi'}`);
+    const orders = cmd === '/pending' ? all.filter((r) => !r.fulfilled && !r.sold).slice(0, 20) : all.slice(0, 20);
+    const lines = orders.map((r) => `${day(r.at)} · ${r.userId} · ${r.icon || '🎁'} ${r.name || 'Quà'} · ${r.cost}✦ · ${r.rid} · ${r.fulfilled ? '✅ đã gửi' : r.sold ? '🔄 đã bán' : '⏳ chờ gửi'}`);
     const heading = cmd === '/pending' ? `⏳ Quà chờ (${orders.length} gần nhất)` : `🎁 Lịch sử (${orders.length} gần nhất)`;
     return send(`${heading}\n${lines.join('\n') || 'Không có đơn.'}\n\nBấm ✅ để duyệt.`, orderButtons(orders));
   }
@@ -374,6 +380,7 @@ async function adminCommand(text) {
     const state = readState(data, id);
     const order = (state.redemptions || []).find((r) => r.rid === rid);
     if (!/^\d{5,20}$/.test(id) || !order) return send('Dùng: /done <userId> <orderId>. Xem /pending.');
+    if (order.sold) return send(`Đơn ${rid} user đã bán lại (hoàn ${order.refund || 0}✦) — không gửi nữa.`, kb([[btn('⏳ Quà chờ', 'menu:pending')]]));
     if (order.fulfilled) return send(`Đơn ${rid} đã gửi từ ${day(order.fulfilledAt)} — không đổi.`, kb([[btn('⏳ Quà chờ', 'menu:pending')]]));
     order.fulfilled = true; order.fulfilledAt = Date.now(); writeState(data, id, state); save();
     return send(`✅ Đã đánh dấu ${order.icon || '🎁'} ${order.name || order.rewardId} cho ${id} là đã gửi.`, kb([[btn('⏳ Quà chờ', 'menu:pending')], [btn(`👤 ${id}`, `user:${id}`), btn('📦 Lịch sử', 'menu:orders')]]));
@@ -602,7 +609,7 @@ createServer(async (req, res) => {
     const visitGain = claimDailyVisit(state);   // 5 điểm/lần vào app đầu tiên trong ngày
     if (visitGain) { writeState(data, userId, state); save(); }
     const gifts = (state.gifts || []).filter((g) => g && !g.seen);
-    return sendJson(res, { ok: true, state, dailyVisit: visitGain, gifts, cheers: activeCheers(config), rewards: effectiveRewards(config), rate: config.rate, promo: activePromo(config), configV: String(config.configV) }, 200, origin);
+    return sendJson(res, { ok: true, state: stateForClient(state, userId), dailyVisit: visitGain, gifts, cheers: activeCheers(config), rewards: effectiveRewards(config), rate: config.rate, promo: activePromo(config), configV: String(config.configV) }, 200, origin);
   }
   if (type === 'ping') return sendJson(res, { ok: true, cheers: activeCheers(config), rewards: effectiveRewards(config), rate: config.rate, promo: activePromo(config), configV: String(config.configV) }, 200, origin);
   if (type === 'action') {

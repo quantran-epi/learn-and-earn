@@ -27,6 +27,18 @@ export function levelForCost(cost = 0) {
 }
 
 // Cấp cuối mở mọi thứ, kể cả quà admin đặt giá cao hơn trần.
-export function isRewardUnlocked(reward, level) {
+// Quà "tierOnly" (top 3) còn cần thêm mốc ngày minDays — cày điểm thật, không hên xui.
+export function daysFor(activeDays = 0, streak = 0) {
+  return Math.max(Number(activeDays) || 0, Number(streak) || 0);
+}
+
+export function isRewardUnlocked(reward, level, activeDays = 0, streak = 0) {
+  const minDays = Number(reward?.minDays) || 0;
+  if (minDays > daysFor(activeDays, streak)) return false;
   return level.lv >= LEVELS.length || (Number(reward?.cost) || 0) <= level.maxCost;
+}
+
+// Món tierOnly luôn gắn cấp cao nhất; trả về mốc ngày còn thiếu.
+export function rewardGate(reward) {
+  return { minDays: Number(reward?.minDays) || 0, level: levelForCost(reward?.cost) };
 }
