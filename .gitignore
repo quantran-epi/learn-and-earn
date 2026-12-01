@@ -15,3 +15,4 @@ worker/.deploy-secrets.local
 
 scripts/data.json
 scripts/data.json.tmp
+scripts/data.json.bak-*
