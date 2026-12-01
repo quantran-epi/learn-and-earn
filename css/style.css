@@ -192,6 +192,9 @@ main { padding: 8px 16px 24px; outline: none; }
 .history-row { display: flex; justify-content: space-between; gap: 8px; padding: 12px 14px; background: #fff; border: 1px solid var(--line); border-radius: 14px; font-size: 13px; }
 
 .reward-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.reward-grid.is-featured { grid-template-columns: 1fr; gap: 12px; }
+.reward-group { margin: 18px 0 8px; font-size: 13.5px; font-weight: 800; letter-spacing: .04em; color: var(--ink-soft); }
+.reward-group:first-of-type { margin-top: 6px; }
 .reward-card { display: flex; flex-direction: column; gap: 6px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 18px; text-align: left; }
 .reward-card .reward-icon { font-size: 34px; }
 .reward-card .cost { font-weight: 800; color: #A76E05; }
@@ -577,15 +580,16 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 
 /* ---- Thẻ quà nổi bật: hộp bí ẩn & quà giá trị cao ---- */
 .reward-card { position: relative; overflow: hidden; isolation: isolate; }
+
+/* Badge vắt chéo góc phải trên, kiểu băng dán. */
 .reward-ribbon {
-  position: absolute; top: 9px; right: 9px;
-  border-radius: 999px;
-  padding: 3px 9px; font-size: 9px; font-weight: 800; letter-spacing: .1em;
+  position: absolute; top: 14px; right: -30px; z-index: 3;
+  width: 116px; padding: 3px 0; rotate: 38deg;
+  text-align: center; font-size: 9px; font-weight: 800; letter-spacing: .14em;
   color: #fff; background: linear-gradient(90deg, #9C8BFF, #6C5CE7);
-  box-shadow: 0 3px 10px rgba(108, 92, 231, .45);
-  z-index: 3;
+  box-shadow: 0 4px 12px rgba(108, 92, 231, .5);
 }
-.reward-ribbon.is-hot { background: linear-gradient(90deg, #FFC24D, #FF7A00); box-shadow: 0 3px 10px rgba(255, 122, 0, .45); }
+.reward-ribbon.is-hot { background: linear-gradient(90deg, #FFC24D, #FF7A00); box-shadow: 0 4px 12px rgba(255, 122, 0, .5); }
 
 .reward-card.is-mystery {
   border: 1.5px solid transparent;
@@ -633,6 +637,24 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
   box-shadow: 0 6px 18px rgba(255, 168, 76, .16);
 }
 .reward-card.is-hot .cost { color: #C2410C; }
+
+/* Card to hơn cho món đắt / hộp bí ẩn: chữ và icon lớn hơn. */
+.reward-card.is-hot,
+.reward-card.is-mystery {
+  padding: 18px;
+  gap: 8px;
+  border-radius: 22px;
+}
+.reward-card.is-hot .reward-icon,
+.reward-card.is-mystery .reward-icon { font-size: 50px; }
+.reward-card.is-hot > b,
+.reward-card.is-mystery > b { font-size: 18px; }
+.reward-card.is-hot .cost,
+.reward-card.is-mystery .cost { font-size: 16px; }
+.reward-card.is-hot .btn,
+.reward-card.is-mystery .btn { min-height: 46px; font-size: 15px; }
+.reward-card.is-hot .reward-ribbon,
+.reward-card.is-mystery .reward-ribbon { top: 18px; right: -34px; width: 140px; font-size: 10px; }
 
 @keyframes rc-shine { 0% { background-position: 180% 0; } 100% { background-position: -80% 0; } }
 @keyframes rc-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
