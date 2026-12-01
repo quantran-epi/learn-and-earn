@@ -14,7 +14,7 @@ const MYSTERY_HINTS = {
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const screens = ['home', 'lesson', 'practice', 'exam', 'rewards', 'profile'];
+const screens = ['home', 'lesson', 'practice', 'exam', 'rewards', 'gifts', 'profile'];
 const GRADE_NAMES = { grade9: 'Lớp 9', grade8: 'Lớp 8', grade7: 'Lớp 7', grade6: 'Lớp 6', grade10: 'Lớp 10' };
 let aiSeq = 0;
 const actionId = () => globalThis.crypto?.randomUUID?.() || `a-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -480,26 +480,73 @@ function renderExam() {
 }
 
 function myGifts(s) {
+  const all = s.redemptions || [];
+  const pending = all.filter((r) => !r.fulfilled && !r.sold).length;
+  const done = all.filter((r) => r.fulfilled).length;
+  return `<button class="card gifts-link" type="button" id="open-gifts">
+    <span class="gifts-link-ico">🛍️</span>
+    <span class="gifts-link-main"><b>Giỏ quà của tôi</b><small class="muted">${pending} đang tới · ${done} đã nhận</small></span>
+    <span class="gifts-link-arrow" aria-hidden="true">›</span>
+  </button>`;
+}
+
+// Gắn nút "bán lại" cho mọi [data-sell] trên màn hiện tại (dùng chung cho giỏ quà + đổi quà).
+function wireSellButtons(state) {
+  document.querySelectorAll('[data-sell]').forEach((b) => { b.onclick = async () => {
+    if (selling) return;
+    const rid = b.dataset.sell;
+    const order = [...(getState().redemptions || []), ...(state.redemptions || [])].find((r) => r.rid === rid);
+    if (!order) return;
+    selling = true;
+    const refund = Math.max(1, Math.round((Number(order.cost) || 0) * 0.6));
+    let ok = false;
+    try {
+      ok = await confirmDialog({
+        icon: '🔄',
+        title: `Bán lại ${esc(order.icon || '🎁')} ${esc(order.name || 'quà')}?`,
+        body: `Bạn nhận lại <b>${refund} ✦</b> (60% giá ${Number(order.cost) || 0} ✦). Huỷ đơn này để đổi món khác?`,
+        confirm: `Bán lại +${refund}✦`,
+        tone: 'muted',
+      });
+    } catch { ok = false; }
+    if (!ok) { selling = false; return; }
+    b.disabled = true;
+    try {
+      const res = await api('action', { action: { type: 'sell', rid }, actionId: actionId() });
+      applyServer(res); stateRevision++; await saveState(); renderStats(); render();
+      toast(`🔄 Đã bán lại, nhận +${res.gained} ✦`);
+    } catch (err) { toast(`Chưa bán được: ${err.message}`); render(); }
+    finally { selling = false; }
+  }; });
+}
+
+function renderGifts() {
+  const s = getState();
   const all = [...(s.redemptions || [])].sort((a, b) => b.at - a.at);
   const pending = all.filter((r) => !r.fulfilled && !r.sold);
   const done = all.filter((r) => r.fulfilled);
   const sold = all.filter((r) => r.sold && !r.fulfilled);
-  const row = (r) => {
-    const refund = Math.max(1, Math.round((Number(r.cost) || 0) * 0.6));
+  const refundFor = (r) => Math.max(1, Math.round((Number(r.cost) || 0) * 0.6));
+  const card = (r) => {
     const canSell = !r.fulfilled && !r.sold && !r.boxCost;
     const tag = r.fulfilled ? '<span class="gift-tag is-done">✅ Đã nhận</span>'
       : r.sold ? '<span class="gift-tag is-sold">🔄 Đã bán</span>'
         : '<span class="gift-tag is-pending">🚚 Đang tới</span>';
-    return `<li class="gift-row ${r.sold ? 'is-sold' : ''}"><span class="gift-ico">${esc(r.icon || '🎁')}</span><span class="gift-main"><b>${esc(r.name || 'Quà')}</b><small class="muted">${new Date(r.at).toLocaleDateString('vi-VN')} · ${Number(r.cost) || 0} ✦${r.refund ? ` · hoàn ${r.refund} ✦` : ''}</small></span>${tag}${canSell ? `<button class="gift-sell" type="button" data-sell="${esc(r.rid)}" aria-label="Bán lại lấy ${refund} điểm">🔄 Bán +${refund}✦</button>` : ''}</li>`;
+    return `<div class="gift-card ${r.sold ? 'is-sold' : ''}">
+      <span class="gift-icon">${esc(r.icon || '🎁')}</span>
+      <div class="gift-info"><b>${esc(r.name || 'Quà')}</b><small class="muted">${new Date(r.at).toLocaleDateString('vi-VN')} · ${Number(r.cost) || 0} ✦${r.refund ? ` · hoàn ${r.refund} ✦` : ''}</small>${tag}</div>
+      ${canSell ? `<button class="gift-sell" type="button" data-sell="${esc(r.rid)}" aria-label="Bán lại lấy ${refundFor(r)} điểm">🔄 Bán +${refundFor(r)}✦</button>` : ''}
+    </div>`;
   };
-  const cap = 20;
-  return `<details class="gift-box" ${pending.length ? 'open' : ''}>
-    <summary><b>🎁 Giỏ quà của tôi</b><span class="tiny muted">${pending.length} đang tới · ${done.length} đã nhận</span></summary>
-    ${pending.length ? `<p class="gift-head">🚚 Đang trên đường tới <span class="tiny muted">— đổi nhầm? bán lại lấy 60% điểm</span></p><ul class="gift-list">${pending.slice(0, cap).map(row).join('')}</ul>` : '<p class="tiny muted" style="margin:10px 0">Giỏ đang trống. Đổi quà đi nào!</p>'}
-    ${done.length ? `<p class="gift-head">✅ Đã nhận</p><ul class="gift-list">${done.slice(0, cap).map(row).join('')}</ul>` : ''}
-    ${sold.length ? `<p class="gift-head">🔄 Đã bán lại</p><ul class="gift-list">${sold.slice(0, cap).map(row).join('')}</ul>` : ''}
-    ${all.length > cap * 3 ? `<p class="tiny muted">Còn ${all.length - cap * 3} đơn cũ hơn.</p>` : ''}
-  </details>`;
+  const section = (title, list, empty) => `<div class="section-head"><div><h2>${title}</h2></div></div>${list.length ? `<div class="gift-grid">${list.map(card).join('')}</div>` : `<div class="card muted">${empty}</div>`}`;
+  $('#screen-gifts').innerHTML = `
+    <div class="hero-quest" style="padding:16px"><div class="eyebrow">GIỎ QUÀ CỦA BẠN</div><h1>🛍️ ${all.length} đơn</h1><p>Quà đổi bằng điểm. Đổi nhầm thì bán lại lấy 60% điểm ngay trong đây.</p>
+      <button class="btn btn-light" id="gifts-to-shop" type="button" style="margin-top:12px">🎁 Đi đổi quà</button></div>
+    ${section('🚚 Đang trên đường tới', pending, 'Không có quà nào đang tới. Đổi món mới đi nào!')}
+    ${done.length ? section('✅ Đã nhận', done, '') : ''}
+    ${sold.length ? section('🔄 Đã bán lại', sold, '') : ''}`;
+  $('#gifts-to-shop').onclick = () => show('rewards');
+  wireSellButtons(s);
 }
 
 function renderRewards() {
@@ -559,38 +606,14 @@ function renderRewards() {
         : r.mystery ? `<span class="tiny muted">${esc(MYSTERY_HINTS[r.id] || 'Mở ra là biết — có thể trúng quà xịn!')}</span>` : '';
       return `<div class="reward-card ${pending ? 'is-owned' : ''} ${!unlocked ? 'is-locked' : ''} ${r.mystery ? 'is-mystery' : ''} ${hot ? 'is-hot' : ''} ${special ? 'is-special' : ''} ${hidden ? 'is-secret' : ''}"${r.mystery ? ` data-box="${esc(r.id)}"` : ''}>${ribbon}<span class="reward-icon">${icon}</span><b>${name}</b><span class="cost">${cost} ✦</span>${hint}${r.originalCost ? `<span class="tiny muted"><s>${r.originalCost} ✦</s> · giảm ${s.promo?.percent || ''}%</span>` : ''}${pending ? `<span class="tiny muted">⏳ Đang trên đường tới</span>` : ''}${btn}</div>`;
     }).join('')}</div>` : '<div class="card muted">Quà đang được chuẩn bị. Ghé lại xíu nữa nhé!</div>'}`;
+  if ($('#open-gifts')) $('#open-gifts').onclick = () => show('gifts');
   document.querySelectorAll('[data-locked]').forEach((b) => { b.onclick = () => {
     const r = s.rewards.find((x) => x.id === b.dataset.locked);
     const gate = rewardGate(r || {});
     if (r?.tierOnly) toast(`🔒 Quà bí mật — chỉ mở sau ${gate.minDays} ngày học chăm (bạn có ${days}). Chăm đều rồi sẽ biết là gì!`);
     else toast(`🔒 Món này mở ở Cấp ${gate.level.lv} ${gate.level.emoji} — cần ${gate.level.days} ngày học. Cố lên!`);
   }; });
-  document.querySelectorAll('[data-sell]').forEach((b) => { b.onclick = async () => {
-    if (selling) return;
-    const rid = b.dataset.sell;
-    const order = (s.redemptions || []).find((r) => r.rid === rid);
-    if (!order) return;
-    selling = true;
-    const refund = Math.max(1, Math.round((Number(order.cost) || 0) * 0.6));
-    let ok = false;
-    try {
-      ok = await confirmDialog({
-        icon: '🔄',
-        title: `Bán lại ${esc(order.icon || '🎁')} ${esc(order.name || 'quà')}?`,
-        body: `Bạn nhận lại <b>${refund} ✦</b> (60% giá ${Number(order.cost) || 0} ✦). Huỷ đơn này để đổi món khác?`,
-        confirm: `Bán lại +${refund}✦`,
-        tone: 'muted',
-      });
-    } catch { ok = false; }
-    if (!ok) { selling = false; return; }
-    b.disabled = true;
-    try {
-      const res = await api('action', { action: { type: 'sell', rid }, actionId: actionId() });
-      applyServer(res); stateRevision++; await saveState(); renderStats(); render();
-      toast(`🔄 Đã bán lại, nhận +${res.gained} ✦`);
-    } catch (err) { toast(`Chưa bán được: ${err.message}`); render(); }
-    finally { selling = false; }
-  }; });
+  wireSellButtons(s);
   document.querySelectorAll('[data-reward]').forEach((b) => { b.onclick = async () => {
     // Khoá ngay trước khi mở modal xác nhận, nếu không user mở 2 modal chồng nhau.
     if (buying) return;
@@ -1093,13 +1116,13 @@ async function hydrate() {
     getState().lastSync = Date.now();
     await saveState();
     renderStats();
-    if (view.name === 'rewards' || view.name === 'profile' || view.name === 'home') render();
+    if (['rewards', 'gifts', 'profile', 'home'].includes(view.name)) render();
   } finally { busy = false; }
 }
 
 function render() {
   renderStats();
-  ({ home: renderHome, lesson: renderLesson, practice: renderPractice, exam: renderExam, rewards: renderRewards, profile: renderProfile }[view.name] || renderHome)();
+  ({ home: renderHome, lesson: renderLesson, practice: renderPractice, exam: renderExam, rewards: renderRewards, gifts: renderGifts, profile: renderProfile }[view.name] || renderHome)();
 }
 
 document.querySelectorAll('.nav-item').forEach((b) => {
@@ -1113,7 +1136,7 @@ window.addEventListener('hashchange', () => {
   if (screens.includes(name) && name !== view.name) { view.quiz = null; show(name); }
 });
 
-subscribe(() => { if (view.name === 'rewards' || view.name === 'profile') renderStats(); });
+subscribe(() => { if (['rewards', 'gifts', 'profile'].includes(view.name)) renderStats(); });
 
 if ($('#install-btn')) $('#install-btn').onclick = async () => {
   if (deferredPrompt) {

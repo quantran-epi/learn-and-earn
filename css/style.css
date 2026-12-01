@@ -211,9 +211,9 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
   padding: 8px 6px calc(8px + var(--safe-bottom));
   background: rgba(255,255,255,.94); border-top: 1px solid var(--line); backdrop-filter: blur(12px);
 }
-.nav-item { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 58px; padding: 4px 2px; color: var(--ink-soft); border-radius: 12px; }
+.nav-item { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 50px; flex: 1; padding: 4px 2px; color: var(--ink-soft); border-radius: 12px; }
 .nav-item span { font-size: 20px; line-height: 1.2; filter: grayscale(.4); }
-.nav-item small { font-size: 10px; font-weight: 600; }
+.nav-item small { font-size: 9.5px; font-weight: 600; letter-spacing: -.01em; }
 .nav-item.is-active { color: var(--purple); }
 .nav-item.is-active span { filter: none; transform: translateY(-1px); }
 .toast { position: fixed; z-index: 50; left: 50%; bottom: calc(96px + var(--safe-bottom)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 13px; box-shadow: var(--shadow); max-width: 90vw; text-align: center; }
@@ -549,17 +549,6 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 }
 
 /* ---- Quà của tôi (danh sách đơn) ---- */
-.gift-box { margin: 12px 0; padding: 12px 14px; background: #fff; border: 1px solid var(--line); border-radius: 18px; }
-.gift-box > summary { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; cursor: pointer; list-style: none; }
-.gift-box > summary::-webkit-details-marker { display: none; }
-.gift-box > summary::after { content: '▾'; margin-left: 4px; color: var(--ink-soft); transition: transform .2s; }
-.gift-box[open] > summary::after { transform: rotate(180deg); }
-.gift-head { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
-.gift-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.gift-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #FAF9FE; border-radius: 12px; }
-.gift-ico { font-size: 24px; line-height: 1; flex: 0 0 auto; }
-.gift-main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.gift-main b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gift-tag { flex: 0 0 auto; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
 .gift-tag.is-pending { background: #FFF4D6; color: #8A5B00; }
 .gift-tag.is-done { background: #E4F7ED; color: #16794A; }
@@ -901,7 +890,31 @@ dialog.confirm-modal::backdrop { background: rgba(24,16,52,.5); backdrop-filter:
   background: #EAF0FF; color: #3B5BDB; border: 1px solid #C7D6FF; white-space: nowrap;
 }
 .gift-sell:active { transform: scale(.96); }
-.gift-row { flex-wrap: wrap; }
-.gift-head .tiny { font-weight: 400; }
 .gift-tag.is-sold { background: #ECE9F5; color: var(--ink-soft); }
-.gift-row.is-sold { opacity: .7; }
+
+/* ===== Màn Giỏ quà ===== */
+.gifts-link {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  margin: 12px 0; padding: 14px 16px; cursor: pointer;
+}
+.gifts-link-ico {
+  display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 auto; font-size: 24px;
+  border-radius: 14px; background: linear-gradient(150deg, #FFF3D6, #FFDFA0);
+  box-shadow: 0 6px 14px rgba(255,180,60,.28);
+}
+.gifts-link-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.gifts-link-main b { font-size: 15px; }
+.gifts-link-arrow { font-size: 26px; color: var(--ink-soft); line-height: 1; }
+.gift-grid { display: grid; gap: 10px; }
+.gift-card {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #fff;
+  border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 3px 10px rgba(62,48,120,.05);
+}
+.gift-card.is-sold { opacity: .68; }
+.gift-icon {
+  display: grid; place-items: center; width: 48px; height: 48px; flex: 0 0 auto; font-size: 26px;
+  border-radius: 14px; background: #F6F4FC;
+}
+.gift-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.gift-info b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gift-info .gift-tag { align-self: flex-start; }
