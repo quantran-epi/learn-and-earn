@@ -192,9 +192,6 @@ main { padding: 8px 16px 24px; outline: none; }
 .history-row { display: flex; justify-content: space-between; gap: 8px; padding: 12px 14px; background: #fff; border: 1px solid var(--line); border-radius: 14px; font-size: 13px; }
 
 .reward-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-.reward-grid.is-featured { grid-template-columns: 1fr; gap: 12px; }
-.reward-group { margin: 18px 0 8px; font-size: 13.5px; font-weight: 800; letter-spacing: .04em; color: var(--ink-soft); }
-.reward-group:first-of-type { margin-top: 6px; }
 .reward-card { display: flex; flex-direction: column; gap: 6px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 18px; text-align: left; }
 .reward-card .reward-icon { font-size: 34px; }
 .reward-card .cost { font-weight: 800; color: #A76E05; }
@@ -598,12 +595,6 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
     linear-gradient(135deg, #A78BFA, #6C5CE7, #FF9BC0) border-box;
   box-shadow: 0 10px 26px rgba(108, 92, 231, .2);
 }
-.reward-card.is-mystery::after {
-  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(115deg, transparent 34%, rgba(255,255,255,.7) 47%, transparent 60%);
-  background-size: 260% 100%;
-  animation: rc-shine 4.5s ease-in-out infinite;
-}
 .reward-card.is-mystery > *:not(.reward-ribbon) { position: relative; z-index: 2; }
 .reward-card.is-mystery .reward-icon {
   font-size: 42px; filter: drop-shadow(0 7px 15px rgba(108, 92, 231, .5));
@@ -638,26 +629,39 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 }
 .reward-card.is-hot .cost { color: #C2410C; }
 
-/* Card to hơn cho món đắt / hộp bí ẩn: chữ và icon lớn hơn. */
-.reward-card.is-hot,
-.reward-card.is-mystery {
-  padding: 18px;
-  gap: 8px;
-  border-radius: 22px;
+/* Quà đặc biệt: vệt bóng sáng chạy vắt qua card trước khi vào trạng thái tĩnh. */
+.reward-card.is-special::before {
+  content: ""; position: absolute; inset: -1px; z-index: 1; pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(112deg,
+    transparent 30%,
+    rgba(255,255,255,.85) 44%,
+    color-mix(in srgb, var(--shine, #FFD166) 55%, transparent) 50%,
+    rgba(255,255,255,.85) 56%,
+    transparent 70%);
+  background-size: 280% 100%;
+  mix-blend-mode: screen;
+  animation: rc-sheen 3.6s ease-in-out infinite;
 }
-.reward-card.is-hot .reward-icon,
-.reward-card.is-mystery .reward-icon { font-size: 50px; }
-.reward-card.is-hot > b,
-.reward-card.is-mystery > b { font-size: 18px; }
-.reward-card.is-hot .cost,
-.reward-card.is-mystery .cost { font-size: 16px; }
-.reward-card.is-hot .btn,
-.reward-card.is-mystery .btn { min-height: 46px; font-size: 15px; }
-.reward-card.is-hot .reward-ribbon,
-.reward-card.is-mystery .reward-ribbon { top: 18px; right: -34px; width: 140px; font-size: 10px; }
+.reward-card.is-special.is-mystery::before { background-size: 260% 100%; }
+.reward-card.is-special > *:not(.reward-ribbon) { position: relative; z-index: 2; }
+.reward-card.is-special .reward-ribbon { z-index: 3; }
+.reward-card.is-hot.is-special { --shine: #FFC24D; }
+.reward-card[data-box="mystery-box"].is-special { --shine: #FFB84D; }
+.reward-card.is-mystery.is-special:not([data-box="mystery-box"]) { --shine: #B79CFF; }
 
-@keyframes rc-shine { 0% { background-position: 180% 0; } 100% { background-position: -80% 0; } }
+@keyframes rc-sheen {
+  0%   { background-position: 190% 0; opacity: 0; }
+  8%   { opacity: .95; }
+  58%  { background-position: -60% 0; opacity: .95; }
+  70%  { background-position: -90% 0; opacity: 0; }
+  100% { background-position: -90% 0; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reward-card.is-special::before { animation: none; opacity: 0; }
+}
+
 @keyframes rc-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 @media (prefers-reduced-motion: reduce) {
-  .reward-card.is-mystery::after, .reward-card.is-mystery .reward-icon { animation: none; }
+  .reward-card.is-mystery .reward-icon { animation: none; }
 }

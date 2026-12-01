@@ -372,21 +372,14 @@ function renderRewards() {
     })()}
     <div class="card" style="margin-bottom:12px"><small class="muted"><b>Cách kiếm điểm:</b> học xong một bài là có điểm ngay, làm đề thi thử thì mỗi câu đúng cũng có điểm. Mỗi môn được cộng điểm hai lượt mỗi ngày, ngày nào cũng học thì điểm cứ tăng đều.<br><b>Chọn quà:</b> ví có bao nhiêu điểm thì đổi được món tương ứng. Món nhỏ chỉ 50 ✦, học vài buổi là chạm tay. Còn món lớn như điện thoại, máy tính bảng thì để dành chăm chỉ vài tháng là được — phần thưởng xứng đáng cho người kiên trì.</small></div>
     ${s.promo ? `<div class="card promo-banner" style="margin-bottom:12px"><b>🏷️ Đang có ưu đãi: giảm ${esc(s.promo.percent)}% cho mọi món quà</b><small class="muted">Nhanh tay kẻo lỡ, ưu đãi kết thúc lúc ${new Date(s.promo.endsAt).toLocaleString('vi-VN')}</small></div>` : ''}
-    ${list.length ? (() => {
-      // Tách quà nổi bật (hộp bí ẩn + món đắt) ra khu riêng để card to không lẻ ô giữa lưới.
-      const isFeature = (r) => !!r.mystery || (Number(r.cost) || 0) >= 600;
-      const featured = list.filter(isFeature);
-      const rest = list.filter((r) => !isFeature(r));
-      const card = (r) => {
-        const pending = pendingCount[r.id] || 0;
-        const cost = Number(r.cost) || 0;
-        const label = r.mystery ? 'Mở hộp' : 'Đổi ngay';
-        const hot = !r.mystery && cost >= 600;
-        return `<div class="reward-card ${pending ? 'is-owned' : ''} ${r.mystery ? 'is-mystery' : ''} ${hot ? 'is-hot' : ''}"${r.mystery ? ` data-box="${esc(r.id)}"` : ''}>${r.mystery ? '<span class="reward-ribbon">BÍ ẨN</span>' : hot ? '<span class="reward-ribbon is-hot">XỊN</span>' : ''}<span class="reward-icon">${esc(r.icon || '🎁')}</span><b>${esc(r.name || 'Quà')}</b><span class="cost">${cost} ✦</span>${r.mystery ? `<span class="tiny muted">${esc(MYSTERY_HINTS[r.id] || 'Mở ra là biết — có thể trúng quà xịn!')}</span>` : ''}${r.originalCost ? `<span class="tiny muted"><s>${r.originalCost} ✦</s> · giảm ${s.promo?.percent || ''}%</span>` : ''}${pending ? `<span class="tiny muted">⏳ Đang trên đường tới</span>` : ''}<button class="btn" type="button" data-reward="${esc(r.id)}" ${cost <= 0 || s.xp < cost ? 'disabled' : ''}>${s.xp < cost ? `Còn ${cost - s.xp} ✦ nữa` : label}</button></div>`;
-      };
-      return `${featured.length ? `<h3 class="reward-group">✨ Nổi bật</h3><div class="reward-grid is-featured">${featured.map(card).join('')}</div>` : ''}
-        ${rest.length ? `<h3 class="reward-group">🎁 Món hay ho khác</h3><div class="reward-grid">${rest.map(card).join('')}</div>` : ''}`;
-    })() : '<div class="card muted">Quà đang được chuẩn bị. Ghé lại xíu nữa nhé!</div>'}`;
+    ${list.length ? `<div class="reward-grid">${list.map((r) => {
+      const pending = pendingCount[r.id] || 0;
+      const cost = Number(r.cost) || 0;
+      const label = r.mystery ? 'Mở hộp' : 'Đổi ngay';
+      const hot = !r.mystery && cost >= 600;   // quà giá trị cao
+      const special = !!r.mystery || hot;      // quà đặc biệt: có vệt sáng chạy
+      return `<div class="reward-card ${pending ? 'is-owned' : ''} ${r.mystery ? 'is-mystery' : ''} ${hot ? 'is-hot' : ''} ${special ? 'is-special' : ''}"${r.mystery ? ` data-box="${esc(r.id)}"` : ''}>${r.mystery ? '<span class="reward-ribbon">BÍ ẨN</span>' : hot ? '<span class="reward-ribbon is-hot">XỊN</span>' : ''}<span class="reward-icon">${esc(r.icon || '🎁')}</span><b>${esc(r.name || 'Quà')}</b><span class="cost">${cost} ✦</span>${r.mystery ? `<span class="tiny muted">${esc(MYSTERY_HINTS[r.id] || 'Mở ra là biết — có thể trúng quà xịn!')}</span>` : ''}${r.originalCost ? `<span class="tiny muted"><s>${r.originalCost} ✦</s> · giảm ${s.promo?.percent || ''}%</span>` : ''}${pending ? `<span class="tiny muted">⏳ Đang trên đường tới</span>` : ''}<button class="btn" type="button" data-reward="${esc(r.id)}" ${cost <= 0 || s.xp < cost ? 'disabled' : ''}>${s.xp < cost ? `Còn ${cost - s.xp} ✦ nữa` : label}</button></div>`;
+    }).join('')}</div>` : '<div class="card muted">Quà đang được chuẩn bị. Ghé lại xíu nữa nhé!</div>'}`;
   document.querySelectorAll('[data-reward]').forEach((b) => { b.onclick = async () => {
     if (buying) return;
     buying = true;
