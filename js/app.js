@@ -479,11 +479,6 @@ function renderHome() {
       <div class="hero-progress"><div class="track"><div class="fill" style="width:${Math.min(100, (done / goal) * 100)}%"></div></div><b>${Math.min(done, goal)}/${goal}</b></div>
       <button class="btn btn-light" id="hero-cta" type="button">${done >= goal ? '⚡ Học thêm cho đã' : `▶ Vào bài: ${esc(next.title)}`}</button>
     </div>
-    ${s.token ? '' : `<button class="card register-cta" type="button" id="home-register">
-      <span class="gifts-link-ico">✨</span>
-      <span class="gifts-link-main"><b>Đăng ký để lưu tiến trình &amp; nhận quà</b><small class="muted">Chỉ cần một tên riêng · 30 giây</small></span>
-      <span class="gifts-link-arrow" aria-hidden="true">›</span>
-    </button>`}
     ${homeMissionsCard(s)}
     ${homeCollectionCard(s)}
     <div class="section-head"><div><h2>Đường đi của bạn</h2><p>Từ dễ tới khó, mỗi ngày một bước · ${doneCount}/${list.length} bài xong</p></div></div>
@@ -526,7 +521,6 @@ function renderHome() {
     </div>
     <div class="card" style="margin-top:16px"><small class="muted">Bài học theo đúng chương trình lớp 9, cập nhật năm 2026. Không có mạng vẫn đọc bài bình thường. Mỗi môn được cộng điểm hai lượt mỗi ngày.</small></div>`;
   $('#hero-cta').onclick = () => openStep(subject, next.id);
-  if ($('#home-register')) $('#home-register').onclick = () => { show('profile'); setTimeout(() => $('#reg-name')?.focus(), 120); };
   if ($('#open-missions')) $('#open-missions').onclick = () => show('missions');
   if ($('#open-collection')) $('#open-collection').onclick = () => show('collection');
   document.querySelectorAll('[data-grade]').forEach((b) => { b.onclick = () => { view.grade = b.dataset.grade; view.quiz = null; render(); }; });
