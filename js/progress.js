@@ -27,17 +27,37 @@ export function cardRarity(stars = 0) {
 
 // Nhiệm vụ ngày: mỗi ngày 1 dễ + 1 vừa + 1 khó, cố định theo user và ngày.
 export const MISSION_POOL = [
-  { id: 'lesson2', band: 'easy', metric: 'lessons', target: 2, reward: 15, text: 'Hoàn thành 2 bài học mới' },
-  { id: 'exam1', band: 'easy', metric: 'exams', target: 1, reward: 15, text: 'Làm 1 đề thi thử' },
-  { id: 'correct8', band: 'easy', metric: 'correct', target: 8, reward: 15, text: 'Trả lời đúng 8 câu' },
-  { id: 'subject2', band: 'mid', metric: 'subjects', target: 2, reward: 20, text: 'Học 2 môn khác nhau' },
-  { id: 'lesson4', band: 'mid', metric: 'lessons', target: 4, reward: 25, text: 'Hoàn thành 4 bài học mới' },
-  { id: 'correct15', band: 'mid', metric: 'correct', target: 15, reward: 25, text: 'Trả lời đúng 15 câu' },
-  { id: 'examHigh', band: 'mid', metric: 'examHigh', target: 1, reward: 25, text: 'Thi thử đạt từ 60%' },
-  { id: 'streak5', band: 'hard', metric: 'bestStreak', target: 5, reward: 30, text: 'Đúng 5 câu liên tiếp trong một lượt' },
-  { id: 'subject3', band: 'hard', metric: 'subjects', target: 3, reward: 30, text: 'Học đủ cả 3 môn' },
-  { id: 'correct25', band: 'hard', metric: 'correct', target: 25, reward: 35, text: 'Trả lời đúng 25 câu' },
+  // Dễ — hoàn thành nhanh trong 1–2 lượt.
+  { id: 'exam1', band: 'easy', metric: 'exams', target: 1, reward: 15, icon: '📝', text: 'Làm 1 đề thi thử' },
+  { id: 'correct8', band: 'easy', metric: 'correct', target: 8, reward: 15, icon: '✅', text: 'Trả lời đúng 8 câu' },
+  { id: 'minutes10', band: 'easy', metric: 'minutes', target: 10, reward: 15, icon: '⏱️', text: 'Học đủ 10 phút' },
+  // Vừa — cần một buổi học đều tay.
+  { id: 'lesson2', band: 'mid', metric: 'lessons', target: 2, reward: 20, icon: '📚', text: 'Hoàn thành 2 bài học mới' },
+  { id: 'subject2', band: 'mid', metric: 'subjects', target: 2, reward: 20, icon: '🔀', text: 'Học 2 môn khác nhau' },
+  { id: 'examHigh', band: 'mid', metric: 'examHigh', target: 1, reward: 25, icon: '🎯', text: 'Thi thử đạt từ 60%' },
+  { id: 'perfect', band: 'mid', metric: 'perfect', target: 1, reward: 25, icon: '💯', text: 'Làm đúng hết một bài hoặc một đề' },
+  { id: 'correct15', band: 'mid', metric: 'correct', target: 15, reward: 25, icon: '✏️', text: 'Trả lời đúng 15 câu' },
+  // Khó — phải cày thật trong ngày.
+  { id: 'streak5', band: 'hard', metric: 'bestStreak', target: 5, reward: 30, icon: '🔥', text: 'Đúng 5 câu liên tiếp trong một lượt' },
+  { id: 'subject3', band: 'hard', metric: 'subjects', target: 3, reward: 30, icon: '🌈', text: 'Học đủ cả 3 môn' },
+  { id: 'lesson4', band: 'hard', metric: 'lessons', target: 4, reward: 35, icon: '🏃', text: 'Hoàn thành 4 bài học mới' },
+  { id: 'correct25', band: 'hard', metric: 'correct', target: 25, reward: 35, icon: '💪', text: 'Trả lời đúng 25 câu' },
+  { id: 'boss1', band: 'hard', metric: 'bosses', target: 1, reward: 40, icon: '🐲', text: 'Hạ một boss chương' },
 ];
+
+// Bảng thẻ: mỗi hạng ứng với ngưỡng đúng của một bài. Thi thử ngẫu nhiên không rơi thẻ
+// (server không lưu % từng đề random) — thẻ luôn gắn với một bài học cố định.
+export const RARITY_RULES = [
+  { rarity: 'bronze', label: 'Đồng', icon: '🥉', pct: 1, need: 'đúng từ 1 câu' },
+  { rarity: 'silver', label: 'Bạc', icon: '🥈', pct: 60, need: 'đúng từ 60%' },
+  { rarity: 'gold', label: 'Vàng', icon: '🥇', pct: 90, need: 'đúng từ 90%' },
+];
+
+// Suy ra bảng đếm nhiệm vụ còn thiếu từ bộ đếm raw (server tự cộng). Dùng để hiển thị
+// và để test; server tính độc lập bằng missionProgress.
+export function matchMissions(missions, counters) {
+  return missions.map((m) => ({ ...m, progress: missionProgress(m, counters) }));
+}
 
 const hash = (s) => {
   let h = 2166136261;
@@ -62,5 +82,5 @@ export function missionProgress(mission, counters = {}) {
 }
 
 export function emptyCounters() {
-  return { lessons: 0, exams: 0, correct: 0, subjects: [], bestStreak: 0, examHigh: 0 };
+  return { lessons: 0, exams: 0, correct: 0, subjects: [], bestStreak: 0, examHigh: 0, minutes: 0, perfect: 0, bosses: 0 };
 }

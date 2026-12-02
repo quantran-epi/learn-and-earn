@@ -2,7 +2,7 @@ import { SUBJECTS, REWARDS, EXTRA_EXAMS } from './content.js';
 import { loadContentCache, syncContent, getSteps, getGrades } from './content-source.js';
 import { getState, loadState, saveState, subscribe, applyServer } from './store.js';
 import { levelFor, nextLevel, isRewardUnlocked, rewardGate, daysFor, LEVELS } from './levels.js';
-import { chaptersOf, chapterKey, missionsFor, missionProgress, cardRarity } from './progress.js';
+import { chaptersOf, chapterKey, missionsFor, missionProgress, cardRarity, RARITY_RULES } from './progress.js';
 
 
 // Gợi ý ngắn cho từng mức hộp, hiển thị dưới tên.
@@ -14,7 +14,7 @@ const MYSTERY_HINTS = {
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const screens = ['home', 'lesson', 'practice', 'exam', 'rewards', 'gifts', 'profile'];
+const screens = ['home', 'lesson', 'practice', 'exam', 'missions', 'rewards', 'gifts', 'collection', 'profile'];
 const GRADE_NAMES = { grade9: 'Lớp 9', grade8: 'Lớp 8', grade7: 'Lớp 7', grade6: 'Lớp 6', grade10: 'Lớp 10' };
 let aiSeq = 0;
 const actionId = () => globalThis.crypto?.randomUUID?.() || `a-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -179,51 +179,143 @@ function todayKey() {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
 }
 
-function missionsCard(s) {
+const BAND_META = { easy: { label: 'Dễ', icon: '🌱', cls: 'band-easy' }, mid: { label: 'Vừa', icon: '⭐', cls: 'band-mid' }, hard: { label: 'Khó', icon: '🔥', cls: 'band-hard' } };
+
+function currentMissions(s) {
   // Server chọn nhiệm vụ theo ngày + user. Chỉ dùng s.missions nếu đúng NGÀY hôm nay;
   // tab mở qua nửa đêm thì tự tính lại bộ nhiệm vụ mới thay vì hiện danh sách hôm qua.
   const today = todayKey();
-  const fresh = Array.isArray(s.missions) && s.missions.length && s.daily?.date === today;
-  const missions = fresh
-    ? s.missions
-    : missionsFor(s.daily?.date === today ? s.daily.date : today, s.userId || 'khach').map((m) => ({ ...m, progress: missionProgress(m, s.daily?.date === today ? s.daily?.counters : {}), claimed: s.daily?.date === today ? (s.daily?.claimed || []).includes(m.id) : false }));
-  const claimed = s.daily?.claimed || [];
-  const allDone = missions.length > 0 && missions.every((m) => m.claimed || m.progress >= m.target);
-  return `<div class="card missions-card">
-    <div class="missions-head"><span class="missions-title">🎯 Nhiệm vụ hôm nay</span><span class="missions-badge">${missions.filter((m) => m.claimed).length}/${missions.length}</span></div>
-    <ul class="missions-list">${missions.map((m) => {
-      const prog = m.progress ?? missionProgress(m, s.daily?.counters);
-      const done = prog >= m.target;
-      const isClaimed = m.claimed ?? claimed.includes(m.id);
-      const bandMeta = { easy: 'Dễ', mid: 'Vừa', hard: 'Khó' }[m.band];
-      return `<li class="mission ${isClaimed ? 'is-claimed' : done ? 'is-done' : ''}">
-        <span class="mission-emoji">${m.band === 'hard' ? '🔥' : m.band === 'mid' ? '⭐' : '🌱'}</span>
-        <span class="mission-main"><b>${esc(m.text)}</b><span class="mission-bar"><span class="fill" style="width:${(prog / m.target) * 100}%"></span></span><small class="muted">${prog}/${m.target} · ${bandMeta} · +${m.reward} ✦</small></span>
-        ${isClaimed ? '<span class="mission-tag">✅ Rồi</span>' : done ? `<button class="btn mission-claim" type="button" data-claim="${esc(m.id)}">Nhận +${m.reward}✦</button>` : `<span class="mission-tag">${prog}/${m.target}</span>`}
-      </li>`;
-    }).join('')}</ul>
-    ${allDone ? '<p class="tiny muted missions-foot">Xong sạch nhiệm vụ hôm nay — quá đỉnh! 🎉</p>' : ''}
-  </div>`;
+  const todayCounters = s.daily?.date === today ? (s.daily?.counters || {}) : {};
+  if (Array.isArray(s.missions) && s.missions.length && s.daily?.date === today) return s.missions;
+  const base = missionsFor(s.daily?.date === today ? s.daily.date : today, s.userId || 'khach');
+  return base.map((m) => ({ ...m, progress: missionProgress(m, todayCounters), claimed: s.daily?.date === today ? (s.daily?.claimed || []).includes(m.id) : false }));
 }
 
-function collectionCard(s) {
-  // Thẻ suy ra từ sao từng bài trong progress — không có state riêng để lệch.
-  const cards = {};
-  for (const [key, v] of Object.entries(s.progress || {})) {
-    const r = cardRarity(v?.stars || 0);
-    if (r) cards[key] = r;
-  }
+function missionRow(m, s, { button = true } = {}) {
+  const prog = m.progress ?? missionProgress(m, s.daily?.counters);
+  const done = prog >= m.target;
+  const isClaimed = m.claimed ?? (s.daily?.claimed || []).includes(m.id);
+  const band = BAND_META[m.band] || BAND_META.easy;
+  return `<li class="mission ${isClaimed ? 'is-claimed' : done ? 'is-done' : ''}">
+    <span class="mission-emoji">${m.icon || band.icon}</span>
+    <span class="mission-main">
+      <span class="mission-top"><b>${esc(m.text)}</b><span class="mission-band ${band.cls}">${band.label}</span></span>
+      <span class="mission-bar"><span class="fill" style="width:${Math.min(100, (prog / m.target) * 100)}%"></span></span>
+      <small class="muted">${prog}/${m.target} · thưởng +${m.reward} ✦</small>
+    </span>
+    ${isClaimed ? '<span class="mission-tag">✅ Đã nhận</span>'
+      : done ? (button ? `<button class="btn mission-claim" type="button" data-claim="${esc(m.id)}">Nhận +${m.reward}✦</button>` : '<span class="mission-tag is-ready">Sẵn thưởng ✦</span>')
+        : `<span class="mission-tag">${prog}/${m.target}</span>`}
+  </li>`;
+}
+
+function wireMissionClaim() {
+  document.querySelectorAll('[data-claim]').forEach((b) => { b.onclick = async () => {
+    if (b.disabled) return;
+    b.disabled = true;
+    try {
+      const res = await api('action', { action: { type: 'claimMission', missionId: b.dataset.claim }, actionId: actionId() });
+      applyServer(res); stateRevision++; await saveState(); renderStats(); render();
+      toast(`🎁 Nhận nhiệm vụ +${res.gained} ✦!`);
+    } catch (err) { toast(`Chưa nhận được: ${err.message}`); render(); }
+  }; });
+}
+
+function renderMissions() {
+  const s = getState();
+  const missions = currentMissions(s);
+  const claimed = missions.filter((m) => m.claimed ?? (s.daily?.claimed || []).includes(m.id)).length;
+  const claimable = missions.filter((m) => { const p = m.progress ?? missionProgress(m, s.daily?.counters); return p >= m.target && !(m.claimed ?? (s.daily?.claimed || []).includes(m.id)); }).length;
+  const totalReward = missions.reduce((n, m) => n + m.reward, 0);
+  $('#screen-missions').innerHTML = `
+    <div class="hero-quest" style="padding:18px"><div class="eyebrow">NHIỆM VỤ HÔM NAY</div>
+      <h1>🎖️ ${claimed}/${missions.length} đã nhận</h1>
+      <p>Làm xong mỗi nhiệm vụ là nhận điểm ngay. Xong hết hôm nay được tới <b>+${totalReward} ✦</b>. Nhiệm vụ đổi mới mỗi ngày.</p>
+      ${claimable ? `<div class="missions-callout">${claimable} nhiệm vụ đã xong — nhận thưởng ngay bên dưới! 👇</div>` : ''}
+    </div>
+    <div class="card missions-card">
+      <ul class="missions-list">${missions.map((m) => missionRow(m, s)).join('')}</ul>
+    </div>
+    <div class="card" style="margin-top:12px"><small class="muted"><b>Cách chơi:</b> mỗi ngày có 3 nhiệm vụ — 1 dễ, 1 vừa, 1 khó. Cứ học bình thường (đọc bài, luyện, thi thử, hạ boss) là tự nhiên hoàn thành. Nhiệm vụ tự làm mới khi sang ngày mới, nên hôm nào cũng có việc để làm.</small></div>`;
+  wireMissionClaim();
+}
+
+function homeMissionsCard(s) {
+  const missions = currentMissions(s);
+  const claimed = missions.filter((m) => m.claimed ?? (s.daily?.claimed || []).includes(m.id)).length;
+  const claimable = missions.filter((m) => { const p = m.progress ?? missionProgress(m, s.daily?.counters); return p >= m.target && !(m.claimed ?? (s.daily?.claimed || []).includes(m.id)); }).length;
+  return `<button class="card missions-card missions-teaser" type="button" id="open-missions">
+    <div class="missions-head"><span class="missions-title">🎖️ Nhiệm vụ hôm nay</span>
+      <span class="missions-badge ${claimable ? 'is-hot' : ''}">${claimable ? `${claimable} sẵn thưởng` : `${claimed}/${missions.length}`}</span></div>
+    <ul class="missions-list">${missions.slice(0, 3).map((m) => missionRow(m, s, { button: false })).join('')}</ul>
+    <span class="teaser-more">Xem tất cả nhiệm vụ ›</span>
+  </button>`;
+}
+
+function activityList(subject, grade) {
+  // Thẻ gắn với từng bài học. Nhóm theo chương cho dễ hiểu.
+  const list = stepList(subject, grade);
+  return chaptersOf(list).map((ch) => ({ idx: ch.idx, steps: ch.steps }));
+}
+
+function renderCollection() {
+  const s = getState();
   const subject = view.subject;
-  const subjectCards = Object.keys(cards).filter((k) => k.startsWith(`${subject}:`));
+  const grade = view.grade;
+  const list = stepList(subject, grade);
+  const progress = s.progress || {};
+  const keyOf = (st) => (grade === 'grade9' ? `${subject}:${st.id}` : `${grade}:${subject}:${st.id}`);
+  const rarest = (st) => cardRarity(progress[keyOf(st)]?.stars || 0);
   const counts = { gold: 0, silver: 0, bronze: 0 };
-  subjectCards.forEach((k) => { if (counts[cards[k]] != null) counts[cards[k]]++; });
-  const total = stepList(subject, view.grade).length;
-  const medal = (r) => RARITY_META[r]?.icon || '🎴';
-  return `<div class="card collection-card">
-    <div class="collection-head"><span class="missions-title">🎴 Bộ sưu tập · ${esc(SUBJECTS[subject]?.name || '')}</span><span class="collection-count">${subjectCards.length}/${total}</span></div>
-    <div class="collection-row">${subjectCards.length ? subjectCards.slice(-14).map((k) => `<span class="mini-card ${cards[k]}" title="${esc(k.split(':')[1])}">${medal(cards[k])}</span>`).join('') : '<span class="tiny muted">Học xong bài nào là mở thẻ bài đó. Đúng càng nhiều, thẻ càng xịn!</span>'}</div>
+  let owned = 0;
+  for (const st of list) { const r = rarest(st); if (r) { counts[r]++; owned++; } }
+  const total = list.length;
+  const pct = total ? Math.round((owned / total) * 100) : 0;
+
+  const chapterBlock = (ch) => {
+    const got = ch.steps.filter((st) => rarest(st)).length;
+    return `<div class="chapter-head"><span class="chapter-badge ${got === ch.steps.length ? 'is-clear' : ''}">${got === ch.steps.length ? '✓' : `CH.${ch.idx + 1}`}</span><span class="tiny muted">Chương ${ch.idx + 1} · ${got}/${ch.steps.length} thẻ</span></div>
+      <div class="card-grid">${ch.steps.map((st) => {
+        const r = rarest(st);
+        const p = progress[keyOf(st)];
+        const meta = r ? RARITY_META[r] : null;
+        return `<button class="collect-card ${r ? `is-${r}` : 'is-empty'}" type="button" data-collect-step="${esc(st.id)}" aria-label="Bài ${esc(st.title)}: ${r ? 'thẻ ' + meta.label : 'chưa có thẻ'}">
+          <span class="collect-medal">${meta ? meta.icon : '·'}</span>
+          <span class="collect-title">${esc(st.title)}</span>
+          <span class="collect-req">${meta ? `Đã có thẻ ${meta.label}` : (p ? `${stars(p.stars)} — đúng thêm để mở thẻ` : 'Học bài này để mở thẻ')}</span>
+        </button>`;
+      }).join('')}</div>`;
+  };
+
+  $('#screen-collection').innerHTML = `
+    <div class="hero-quest" style="padding:18px"><div class="eyebrow">BỘ SƯU TẬP THẺ</div>
+      <h1>🎴 ${owned}/${total} thẻ</h1>
+      <p>Học mỗi bài để nhận thẻ của bài đó. Đúng càng nhiều, thẻ càng xịn.</p>
+      <div class="hero-progress"><div class="track"><div class="fill" style="width:${pct}%"></div></div><b>${pct}%</b></div>
+    </div>
+    <div class="card rarity-guide">
+      <div class="rarity-guide-title">3 hạng thẻ — đúng bao nhiêu thì được thẻ nào:</div>
+      <div class="rarity-rows">${RARITY_RULES.map((r) => `<div class="rarity-row"><span class="rarity-medal ${r.rarity}">${r.icon}</span><span class="rarity-name">Thẻ ${r.label}</span><span class="rarity-need">${r.need}</span></div>`).join('')}</div>
+      <small class="muted" style="display:block;margin-top:10px">Mỗi bài giữ thẻ hạng cao nhất bạn từng đạt. Làm lại bài để nâng hạng.</small>
+    </div>
+    <div class="collection-tally card"><span>🥇 Vàng · ${counts.gold}</span><span>🥈 Bạc · ${counts.silver}</span><span>🥉 Đồng · ${counts.bronze}</span></div>
+    <div class="subject-tabs" aria-label="Chọn môn">${Object.entries(SUBJECTS).map(([key, val]) => `<button class="subject-tab" type="button" data-col-subject="${key}" aria-pressed="${key === subject}"><span class="emoji">${val.emoji}</span>${val.name}</button>`).join('')}</div>
+    <div class="collection-chapters">${activityList(subject, grade).map(chapterBlock).join('')}</div>`;
+  document.querySelectorAll('[data-col-subject]').forEach((b) => { b.onclick = () => { view.subject = b.dataset.colSubject; render(); }; });
+  document.querySelectorAll('[data-collect-step]').forEach((b) => { b.onclick = () => openStep(subject, b.dataset.collectStep); });
+}
+
+function homeCollectionCard(s) {
+  const subject = view.subject;
+  const list = stepList(subject, view.grade);
+  const keyOf = (st) => (view.grade === 'grade9' ? `${subject}:${st.id}` : `${view.grade}:${subject}:${st.id}`);
+  let owned = 0; const counts = { gold: 0, silver: 0, bronze: 0 };
+  for (const st of list) { const r = cardRarity(s.progress?.[keyOf(st)]?.stars || 0); if (r) { counts[r]++; owned++; } }
+  return `<button class="card collection-card collection-teaser" type="button" id="open-collection">
+    <div class="collection-head"><span class="missions-title">🎴 Bộ sưu tập · ${esc(SUBJECTS[subject]?.name || '')}</span><span class="collection-count">${owned}/${list.length} ›</span></div>
     <div class="collection-tally"><span>🥇 ${counts.gold}</span><span>🥈 ${counts.silver}</span><span>🥉 ${counts.bronze}</span></div>
-  </div>`;
+    <span class="teaser-more">Mỗi bài học rơi 1 thẻ — xem chi tiết ›</span>
+  </button>`;
 }
 
 function renderHome() {
@@ -243,8 +335,8 @@ function renderHome() {
       <div class="hero-progress"><div class="track"><div class="fill" style="width:${Math.min(100, (done / goal) * 100)}%"></div></div><b>${Math.min(done, goal)}/${goal}</b></div>
       <button class="btn btn-light" id="hero-cta" type="button">${done >= goal ? '⚡ Học thêm cho đã' : `▶ Vào bài: ${esc(next.title)}`}</button>
     </div>
-    ${missionsCard(s)}
-    ${collectionCard(s)}
+    ${homeMissionsCard(s)}
+    ${homeCollectionCard(s)}
     <div class="section-head"><div><h2>Đường đi của bạn</h2><p>Từ dễ tới khó, mỗi ngày một bước · ${doneCount}/${list.length} bài xong</p></div></div>
     <div class="subject-tabs" aria-label="Chọn cấp học">
       ${getGrades().map((g) => `<button class="subject-tab" type="button" data-grade="${g}" aria-pressed="${g === view.grade}">${esc(GRADE_NAMES[g] || g)}</button>`).join('')}
@@ -270,7 +362,7 @@ function renderHome() {
           const rarity = cardRarity(p?.stars || 0);
           return `<button class="step ${p ? 'is-done' : ''} ${isCurrent ? 'is-current' : ''}" type="button" data-step="${step.id}" aria-label="Bài ${list.indexOf(step) + 1}: ${esc(step.title)}">
             <span class="step-dot"><span>${list.indexOf(step) + 1}</span></span>
-            <span class="step-card"><span class="row"><span class="title">${esc(step.title)}</span><span class="badge-level ${badge}">${p ? stars(p.stars) : esc(step.level)}</span></span><span class="desc">${isCurrent ? '▶ Đang học · ' : ''}Đọc → luyện → thi${rarity ? ` · ${RARITY_META[rarity]?.icon || '🎴'}` : ''}</span></span>
+            <span class="step-card"><span class="row"><span class="title">${esc(step.title)}</span><span class="badge-level ${badge}">${p ? stars(p.stars) : esc(step.level)}</span></span><span class="desc">${isCurrent ? '▶ Đang học · ' : ''}${p ? `Thẻ ${RARITY_META[rarity]?.label || ''} đã có` : 'Đúng ≥60% mở thẻ 🥈'} · học lại để nâng hạng</span></span>
           </button>`;
         }).join('')}
         <button class="boss ${cleared ? 'is-clear' : ''}" type="button" data-boss="${ch.idx}" ${doneInCh ? '' : 'disabled'} aria-label="Boss chương ${ch.idx + 1}">
@@ -282,17 +374,11 @@ function renderHome() {
     </div>
     <div class="card" style="margin-top:16px"><small class="muted">Bài học theo đúng chương trình lớp 9, cập nhật năm 2026. Không có mạng vẫn đọc bài bình thường. Mỗi môn được cộng điểm hai lượt mỗi ngày.</small></div>`;
   $('#hero-cta').onclick = () => openStep(subject, next.id);
+  if ($('#open-missions')) $('#open-missions').onclick = () => show('missions');
+  if ($('#open-collection')) $('#open-collection').onclick = () => show('collection');
   document.querySelectorAll('[data-grade]').forEach((b) => { b.onclick = () => { view.grade = b.dataset.grade; view.quiz = null; render(); }; });
   document.querySelectorAll('[data-subject]').forEach((b) => { b.onclick = () => { view.subject = b.dataset.subject; render(); }; });
   document.querySelectorAll('[data-step]').forEach((b) => { b.onclick = () => openStep(subject, b.dataset.step); });
-  document.querySelectorAll('[data-claim]').forEach((b) => { b.onclick = async () => {
-    b.disabled = true;
-    try {
-      const res = await api('action', { action: { type: 'claimMission', missionId: b.dataset.claim }, actionId: actionId() });
-      applyServer(res); stateRevision++; await saveState(); renderStats(); render();
-      toast(`🎁 Nhận nhiệm vụ +${res.gained} ✦!`);
-    } catch (err) { toast(`Chưa nhận được: ${err.message}`); render(); }
-  }; });
   document.querySelectorAll('[data-boss]').forEach((b) => { b.onclick = () => {
     const ch = chapters[Number(b.dataset.boss)];
     if (!ch) return;
@@ -444,7 +530,12 @@ function renderPractice() {
   const list = stepList(view.subject, view.grade);
   $('#screen-practice').innerHTML = `
     <div class="section-head"><div><h2>Luyện theo chuyên đề</h2><p>Chọn bài bạn muốn ôn lại, làm xong là có điểm</p></div></div>
-    ${list.map((step) => `<button class="step" type="button" data-practice="${step.id}"><span class="step-dot">${esc(step.emoji)}</span><span class="step-card"><span class="row"><span class="title">${esc(step.title)}</span><span class="badge-level">${step.questions.length} câu</span></span><span class="desc">${getState().progress[step.key] ? stars(getState().progress[step.key].stars) + ' · làm lại' : 'Bắt đầu luyện'}</span></span></button>`).join('')}`;
+    ${list.map((step) => {
+      const p = getState().progress[step.key];
+      const rare = cardRarity(p?.stars || 0);
+      const cardHint = rare ? `Có thẻ ${RARITY_META[rare].label}` : 'Đúng ≥60% mở thẻ 🥈';
+      return `<button class="step" type="button" data-practice="${step.id}"><span class="step-dot">${esc(step.emoji)}</span><span class="step-card"><span class="row"><span class="title">${esc(step.title)}</span><span class="badge-level">${step.questions.length} câu</span></span><span class="desc">${p ? stars(p.stars) + ' · ' : ''}${cardHint}</span></span></button>`;
+    }).join('')}`;
   document.querySelectorAll('[data-practice]').forEach((b) => { b.onclick = () => {
     const step = list.find((s) => s.id === b.dataset.practice);
     startQuiz(step.questions, 'practice', step.serverId);
@@ -1116,13 +1207,13 @@ async function hydrate() {
     getState().lastSync = Date.now();
     await saveState();
     renderStats();
-    if (['rewards', 'gifts', 'profile', 'home'].includes(view.name)) render();
+    if (['rewards', 'gifts', 'profile', 'home', 'missions', 'collection'].includes(view.name)) render();
   } finally { busy = false; }
 }
 
 function render() {
   renderStats();
-  ({ home: renderHome, lesson: renderLesson, practice: renderPractice, exam: renderExam, rewards: renderRewards, gifts: renderGifts, profile: renderProfile }[view.name] || renderHome)();
+  ({ home: renderHome, lesson: renderLesson, practice: renderPractice, exam: renderExam, missions: renderMissions, rewards: renderRewards, gifts: renderGifts, collection: renderCollection, profile: renderProfile }[view.name] || renderHome)();
 }
 
 document.querySelectorAll('.nav-item').forEach((b) => {
@@ -1136,7 +1227,7 @@ window.addEventListener('hashchange', () => {
   if (screens.includes(name) && name !== view.name) { view.quiz = null; show(name); }
 });
 
-subscribe(() => { if (['rewards', 'gifts', 'profile'].includes(view.name)) renderStats(); });
+subscribe(() => { if (['rewards', 'gifts', 'profile', 'missions'].includes(view.name)) renderStats(); });
 
 if ($('#install-btn')) $('#install-btn').onclick = async () => {
   if (deferredPrompt) {

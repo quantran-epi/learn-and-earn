@@ -918,3 +918,48 @@ dialog.confirm-modal::backdrop { background: rgba(24,16,52,.5); backdrop-filter:
 .gift-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .gift-info b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gift-info .gift-tag { align-self: flex-start; }
+
+/* ===== Trang Nhiệm vụ + teaser trên Home ===== */
+.missions-teaser { display: flex; flex-direction: column; gap: 10px; width: 100%; text-align: left; cursor: pointer;
+  margin: 18px 0 8px; border: 1px solid #E4DEFB;
+  background: linear-gradient(180deg, #F7F4FF, #FFFFFF);
+  box-shadow: 0 6px 18px rgba(108,92,231,.10);
+}
+.missions-card { border-top: 3px solid var(--purple); }
+.missions-badge.is-hot { background: linear-gradient(135deg,#FF8A3D,#F2508B); color:#fff; box-shadow:0 3px 10px rgba(242,80,139,.35); }
+.mission-top { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.mission-top b { flex: 1; min-width: 0; }
+.mission-band { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.mission-band.band-easy { background: #E4F7ED; color: #16794A; }
+.mission-band.band-mid { background: #FFF4D6; color: #8A5B00; }
+.mission-band.band-hard { background: #FFE0E6; color: #B4261F; }
+.teaser-more { font-size: 12px; font-weight: 700; color: var(--purple-dark); }
+.missions-callout { margin-top: 10px; padding: 8px 12px; border-radius: 12px; font-size: 13px; font-weight: 700;
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); }
+
+/* ===== Trang Bộ sưu tập ===== */
+.collection-teaser { display: flex; flex-direction: column; gap: 8px; width: 100%; text-align: left; cursor: pointer; margin: 4px 0 4px;
+  border: 1px solid #E9E3FB; background: linear-gradient(180deg,#FBF8FF,#FFFFFF); }
+.rarity-guide-title { font-weight: 800; font-size: 14px; margin-bottom: 10px; }
+.rarity-rows { display: flex; flex-direction: column; gap: 8px; }
+.rarity-row { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.rarity-medal { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; font-size: 18px; flex: 0 0 auto; }
+.rarity-medal.gold { background: linear-gradient(145deg,#FFF3D6,#FFCC55); box-shadow: 0 3px 8px rgba(255,180,60,.4); }
+.rarity-medal.silver { background: linear-gradient(145deg,#F3F6FA,#CBD5E1); }
+.rarity-medal.bronze { background: linear-gradient(145deg,#FBE8D7,#E8B48A); }
+.rarity-name { font-weight: 800; min-width: 72px; }
+.rarity-need { color: var(--ink-soft); }
+.collection-tally.card { display: flex; gap: 16px; justify-content: space-around; margin: 10px 0; padding: 12px; font-size: 13px; font-weight: 800; }
+.collection-chapters { margin-top: 6px; }
+.card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 6px; }
+.collect-card { display: flex; flex-direction: column; gap: 4px; padding: 12px; text-align: left; border-radius: 14px;
+  background: #fff; border: 1px solid var(--line); box-shadow: 0 3px 10px rgba(62,48,120,.04); min-height: 92px; }
+.collect-card.is-gold { background: linear-gradient(160deg,#FFF9EA,#FFF1CC); border-color: #F2C860; }
+.collect-card.is-silver { background: linear-gradient(160deg,#F7FAFD,#E7EDF5); border-color: #C7D2E0; }
+.collect-card.is-bronze { background: linear-gradient(160deg,#FDF3EA,#F7E2D2); border-color: #E4BE9C; }
+.collect-card.is-empty { opacity: .82; border-style: dashed; }
+.collect-medal { font-size: 22px; }
+.collect-card.is-empty .collect-medal { color: var(--ink-soft); font-size: 26px; line-height: 1; }
+.collect-title { font-size: 12.5px; font-weight: 700; line-height: 1.25; }
+.collect-req { font-size: 11px; color: var(--ink-soft); }
+.mission-tag.is-ready { color: #C05D28; background: #FFEDE4; padding: 3px 8px; border-radius: 99px; }

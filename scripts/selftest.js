@@ -506,6 +506,23 @@ assert.equal(ibDup.duplicate, true);
 assert.deepEqual(ibDup.boss, ibFirst.boss, 'duplicate boss response still reports cleared state');
 assert.equal(ibDup.gained, 0);
 
+// Nhiệm vụ mới: perfect/minutes/bosses được đếm, boss không tính correct.
+const nmUser = '555000555';
+const nmData = localNewData();
+const nmStep = STEPS.math[0];
+localApply(nmData, nmUser, { type: 'complete', subject: 'math', stepId: nmStep.id, answers: allCorrect(nmStep.questions) }, 'nm-1');
+const nmC = localRead(nmData, nmUser).daily.counters;
+assert.equal(nmC.perfect, 1, 'a perfect lesson counts toward the perfect mission');
+assert.equal(nmC.minutes, nmStep.questions.length, 'minutes accrue per question');
+const nmCh = chaptersOf(STEPS.math)[1]; // chương khác để không đụng chương 0
+for (const st of nmCh.steps) localApply(nmData, nmUser, { type: 'complete', subject: 'math', stepId: st.id, answers: allCorrect(st.questions) }, `nm-p-${st.id}`);
+const nmBefore = localRead(nmData, nmUser).daily.counters.correct;
+const nmBq = nmCh.steps.flatMap((s) => s.questions).slice(0, 8);
+localApply(nmData, nmUser, { type: 'boss', subject: 'math', chapterIdx: 1, answers: Object.fromEntries(nmBq.map((q) => [q.id, q.answer])) }, 'nm-boss');
+const nmAfter = localRead(nmData, nmUser).daily.counters;
+assert.equal(nmAfter.bosses, 1, 'clearing a boss counts toward the boss mission');
+assert.equal(nmAfter.correct, nmBefore, 'boss answers do not inflate the correct counter');
+
 // Thẻ sưu tầm: bài đúng nhiều mở thẻ hạng cao, giữ hạng tốt nhất.
 const cardUser = '555222333';
 const cardData = localNewData();

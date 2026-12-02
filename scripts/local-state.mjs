@@ -223,7 +223,8 @@ export function applyAction(data, userId, action, actionId) {
     touchDay(state);
     state.daily.date = state.lastActiveDay;
     state.daily.done = num(state.daily.done) + 1;
-    // Bộ đếm nhiệm vụ ngày. Boss không tính: đánh lại boss vô hạn sẽ cày nhiệm vụ quá nhanh.
+    // Bộ đếm nhiệm vụ ngày. Boss không cộng "correct/bestStreak" (đánh lại vô hạn sẽ cày
+    // nhiệm vụ quá nhanh) nhưng được tính riêng cho nhiệm vụ "hạ boss".
     const c = state.daily.counters;
     if (a.type !== 'boss') {
       c.correct = num(c.correct) + correct;
@@ -231,6 +232,10 @@ export function applyAction(data, userId, action, actionId) {
       if (!c.subjects.includes(subject)) c.subjects = [...c.subjects, subject];
       if (a.type === 'exam') c.exams = num(c.exams) + 1;
       if (a.type === 'exam' && pct >= 60) c.examHigh = num(c.examHigh) + 1;
+      // "Làm đúng hết một bài hoặc một đề": mọi câu đúng và có ít nhất 4 câu.
+      if (correct === total && total >= 4) c.perfect = num(c.perfect) + 1;
+      // Phút học: mỗi câu ~1 phút, chặn trần 60 phút/lượt để không cày thời gian.
+      c.minutes = num(c.minutes) + Math.min(60, total);
     }
     const firstOfStep = a.type === 'complete' && (state.progress[`${subject}:${clean(a.stepId, 60)}`]?.stars || 0) === 0 && stars > 0;
     if (a.type === 'complete') {
@@ -247,6 +252,7 @@ export function applyAction(data, userId, action, actionId) {
     } else {
       // Boss chương: cần >=80% mới qua; qua lần đầu được thưởng điểm.
       const passed = pct >= 80;
+      if (passed) state.daily.counters.bosses = num(state.daily.counters.bosses) + 1;
       const prev = state.chapters[bossChapter] || { cleared: false };
       // cleared = thắng lượt NÀY (để UI hiện đúng kết quả); bonus chỉ lần đầu phá chương.
       const firstClear = passed && !prev.cleared;
