@@ -479,6 +479,11 @@ function renderHome() {
       <div class="hero-progress"><div class="track"><div class="fill" style="width:${Math.min(100, (done / goal) * 100)}%"></div></div><b>${Math.min(done, goal)}/${goal}</b></div>
       <button class="btn btn-light" id="hero-cta" type="button">${done >= goal ? '⚡ Học thêm cho đã' : `▶ Vào bài: ${esc(next.title)}`}</button>
     </div>
+    ${s.token ? '' : `<button class="card register-cta" type="button" id="home-register">
+      <span class="gifts-link-ico">✨</span>
+      <span class="gifts-link-main"><b>Đăng ký để lưu tiến trình &amp; nhận quà</b><small class="muted">Chỉ cần một tên riêng · 30 giây</small></span>
+      <span class="gifts-link-arrow" aria-hidden="true">›</span>
+    </button>`}
     ${homeMissionsCard(s)}
     ${homeCollectionCard(s)}
     <div class="section-head"><div><h2>Đường đi của bạn</h2><p>Từ dễ tới khó, mỗi ngày một bước · ${doneCount}/${list.length} bài xong</p></div></div>
@@ -521,6 +526,7 @@ function renderHome() {
     </div>
     <div class="card" style="margin-top:16px"><small class="muted">Bài học theo đúng chương trình lớp 9, cập nhật năm 2026. Không có mạng vẫn đọc bài bình thường. Mỗi môn được cộng điểm hai lượt mỗi ngày.</small></div>`;
   $('#hero-cta').onclick = () => openStep(subject, next.id);
+  if ($('#home-register')) $('#home-register').onclick = () => { show('profile'); setTimeout(() => $('#reg-name')?.focus(), 120); };
   if ($('#open-missions')) $('#open-missions').onclick = () => show('missions');
   if ($('#open-collection')) $('#open-collection').onclick = () => show('collection');
   document.querySelectorAll('[data-grade]').forEach((b) => { b.onclick = () => { view.grade = b.dataset.grade; view.quiz = null; render(); }; });
@@ -568,8 +574,9 @@ function renderLesson() {
 
 function startQuiz(questions, mode, stepId = null, title = '', chapterIdx = null) {
   if (!getState().token) {
-    toast('Vào Cá nhân để lấy mã và đăng nhập');
+    toast('Đăng ký một tên là làm bài được ngay — lưu tiến trình và nhận quà');
     show('profile');
+    setTimeout(() => $('#reg-name')?.focus(), 120);
     return;
   }
   if (offlineNow()) toast('⚠ Mất kết nối server — làm xong sẽ không lưu được điểm');
@@ -833,6 +840,55 @@ function shopNewsDialog(items = []) {
     dlg.showModal();
     dlg.querySelector('[data-act="ok"]')?.focus();
   });
+}
+
+// Mời đăng ký sau ~1 phút dùng app (chỉ user chưa có tài khoản và chưa tắt lần nào).
+// Trả Promise<'register'|'later'|'dismiss'>.
+function registerDialog() {
+  return new Promise((resolve) => {
+    const dlg = document.createElement('dialog');
+    dlg.className = 'confirm-modal';
+    dlg.innerHTML = `
+      <div class="confirm-ico">✨</div>
+      <h3 class="confirm-title">Lưu tiến trình học &amp; nhận quà</h3>
+      <p class="confirm-body">Đăng ký bằng một tên riêng (không cần mã, không cần Telegram):<br>
+      • Điểm và bài đã học được <b>lưu lại</b>, đổi máy vẫn còn<br>
+      • Đổi được <b>quà thật</b> bằng điểm kiếm được<br>
+      • Ngày mai mở app vẫn thấy tiến trình hôm nay</p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" type="button" data-act="later">Để sau</button>
+        <button class="btn" type="button" data-act="ok">Đăng ký ngay</button>
+      </div>`;
+    const done = (v) => { resolve(v); dlg.close(); dlg.remove(); };
+    dlg.addEventListener('click', (e) => {
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'ok') done('register');
+      else if (act === 'later') done('later');
+      else if (e.target === dlg) done('dismiss'); // bấm nền / Esc = để sau
+    });
+    dlg.addEventListener('cancel', (e) => { e.preventDefault(); done('dismiss'); });
+    document.body.appendChild(dlg);
+    dlg.showModal();
+    dlg.querySelector('[data-act="ok"]')?.focus();
+  });
+}
+
+// Bật sau 1 phút. Tắt ("Để sau") thì lần mở app sau vẫn hỏi lại, nhưng không hiện lại
+// trong cùng phiên.
+function scheduleRegisterPrompt() {
+  const s = getState();
+  if (s.token || s.regPrompted || !s.endpoint) return;
+  setTimeout(async () => {
+    if (getState().token || getState().regPrompted) return;
+    if (document.querySelector('dialog[open]')) return; // đang có modal khác thì bỏ qua lượt này
+    const pick = await registerDialog();
+    if (pick === 'register') {
+      getState().regPrompted = true;
+      saveState();
+      show('profile');
+      setTimeout(() => $('#reg-name')?.focus(), 120);
+    }
+  }, 60 * 1000);
 }
 
 // Server đổi danh mục quà -> bật popup một lần cho mỗi user.
@@ -1270,7 +1326,7 @@ function renderProfile() {
       <div class="level-tiers">${LEVELS.map((l) => `<span class="level-pip ${l.lv <= lv.lv ? 'is-on' : ''}" title="Cấp ${l.lv} ${esc(l.name)} · từ ${l.days} ngày">${l.emoji}</span>`).join('')}</div>
     </div>
     <div class="card">
-      <div class="settings-row"><span>Tài khoản</span><b>${s.token ? '✓ Telegram ' + esc(s.userId) : 'Chưa đăng nhập'}</b></div>
+      <div class="settings-row"><span>Tài khoản</span><b>${s.token ? '✓ ' + esc(s.username || s.userId.replace(/^u:/, '')) : 'Chưa đăng ký'}</b></div>
       <div class="settings-row"><span>🔥 Chuỗi ngày học</span><b>${s.streak} ngày</b></div>
       <div class="settings-row"><span>📅 Tổng ngày có học</span><b>${s.activeDays || 0} ngày</b></div>
       <div class="settings-row"><span>🎯 Lượt được cộng điểm hôm nay</span><b>${['math', 'physics', 'english'].map((k) => `${SUBJECTS[k].name} ${Math.min(2, Number(s.daily?.scored?.[k] || 0))}/2`).join(' · ')}</b></div>
@@ -1281,30 +1337,35 @@ function renderProfile() {
       <div class="settings-row"><span>🏆 Boss đã hạ</span><b>${Object.values(s.chapters || {}).filter((c) => c?.cleared).length}</b></div>
     </div>
     <div class="card" style="margin-top:12px">
-      <h3>Đăng nhập để điểm không bị mất</h3>
-      <p class="muted tiny" style="margin:6px 0 12px">Mở Telegram, nhắn <b>/login</b> cho bot để nhận mã, rồi điền mã vào đây là xong. Mỗi mã dùng một lần, sau 10 phút thì hết hiệu lực.</p>
+      <h3>${s.token ? 'Tài khoản của bạn' : 'Đăng ký để lưu tiến trình học và nhận quà'}</h3>
+      <p class="muted tiny" style="margin:6px 0 12px">${s.token
+        ? `Bạn đang học với tên <b>${esc(s.username || s.userId.replace(/^u:/, ''))}</b>. Mở app trên máy khác thì đăng ký lại đúng tên này là thấy tiến trình cũ.`
+        : 'Chỉ cần đặt một tên riêng — không cần mã, không cần Telegram. Đăng ký xong là điểm và tiến trình được lưu, đổi được quà thật.'}</p>
       <label class="tiny muted" for="bot-endpoint">Địa chỉ kết nối (đã cấu hình sẵn)</label><input class="field" id="bot-endpoint" type="url" value="${esc(s.endpoint || '')}">
-      <label class="tiny muted" for="login-code" style="display:block;margin-top:10px">Mã từ bot</label><input class="field" id="login-code" type="text" inputmode="numeric" maxlength="6" placeholder="6 chữ số">
-      <button class="btn btn-block" id="login-btn" type="button" style="margin-top:12px">Đăng nhập</button>
+      ${s.token ? '' : `<label class="tiny muted" for="reg-name" style="display:block;margin-top:10px">Tên đăng ký</label><input class="field" id="reg-name" type="text" maxlength="20" autocomplete="username" placeholder="vd: minh_anh9a" aria-describedby="reg-hint">
+      <p class="tiny muted" id="reg-hint" style="margin-top:6px">3–20 ký tự: chữ thường, số hoặc dấu _. Tên đã có thì dùng lại được.</p>
+      <button class="btn btn-block" id="reg-btn" type="button" style="margin-top:12px">Đăng ký</button>`}
       <button class="btn btn-ghost btn-block" id="sync-now" type="button" style="margin-top:8px">Cập nhật điểm mới nhất</button>
       <p class="tiny muted" style="margin-top:8px">Lần cập nhật gần nhất: ${s.lastSync ? new Date(s.lastSync).toLocaleString('vi-VN') : 'chưa có'}</p>
     </div>
     <div class="card" style="margin-top:12px"><small class="muted">Không có mạng vẫn đọc bài thoải mái. Khi làm bài thì cần mạng để điểm được ghi lại — app sẽ nhắc bạn ngay khi mất kết nối.</small></div>`;
   $('#bot-endpoint').onchange = (e) => { s.endpoint = e.target.value.trim().replace(/\/$/, ''); saveState(); };
-  $('#login-btn').onclick = async (e) => {
-    const code = $('#login-code').value.trim();
+  if ($('#reg-btn')) $('#reg-btn').onclick = async (e) => {
+    const name = $('#reg-name').value.trim();
     if (!s.endpoint) return toast('Bạn điền địa chỉ kết nối trước nhé');
-    if (!/^\d{6}$/.test(code)) return toast('Mã đăng nhập gồm 6 chữ số, bạn kiểm tra lại nhé');
+    if (!/^[a-z0-9_]{3,20}$/i.test(name)) return toast('Tên gồm 3–20 chữ, số hoặc dấu _ nhé');
     e.currentTarget.disabled = true;
     try {
-      const res = await api('login', { code }, s.endpoint);
+      const res = await api('register', { username: name }, s.endpoint);
       s.userId = res.userId;
+      s.username = res.username;
       s.token = res.token;
+      s.regPrompted = true;
       await saveState();
       await hydrate();
-      toast('Đăng nhập thành công, điểm của bạn đã được giữ an toàn ✓');
+      toast(res.isNew ? 'Đăng ký xong! Điểm và tiến trình giờ được lưu ✓' : `Tên "${res.username}" đã có người dùng — bạn đang vào tài khoản đó. Nếu không phải bạn, vào Cá nhân đổi tên khác.`);
       render();
-    } catch (err) { toast(`Đăng nhập chưa được: ${err.message}`); }
+    } catch (err) { toast(`Chưa đăng ký được: ${err.message}`); }
     finally { if (e.currentTarget.isConnected) e.currentTarget.disabled = false; }
   };
   $('#sync-now').onclick = async () => {
@@ -1481,6 +1542,7 @@ loadState().then(async () => {
   splashText(hasConn ? 'Đang lấy điểm & tiến trình...' : 'Sẵn sàng rồi!');
   await hydrate().catch(() => {});
   hideSplash();
+  scheduleRegisterPrompt();
 });
 setInterval(() => hydrate().catch(() => {}), 5 * 60 * 1000);
 // Trạng thái kết nối cập nhật gần realtime: ping nhẹ mỗi 15s. Ping cũng bắt configV —

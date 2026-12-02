@@ -21,7 +21,7 @@ Cần serve qua HTTP (ES modules + service worker), không mở trực tiếp `f
 - Quà top bí mật: điện thoại (9000✦, 120 ngày), máy tính bảng (6000✦, 105 ngày), tiền mặt 1.5tr (4500✦, 90 ngày) — hiện thẻ + giá + cấp cần nhưng giấu món là gì, và **không bao giờ** rơi từ hộp bí ẩn. Đổi quà có modal xác nhận; quà chưa giao bán lại được hoàn 60% (trừ quà mở từ hộp).
 - Bài học đọc offline sau lần tải đầu (service worker `sw.js`) và cache nội dung theo `version` trong IndexedDB. Điểm, streak, tiến trình và quà đã đổi nằm trên server local — server là nguồn thật, tự chấm từ nội dung.
 - Splash screen hiện khi tải dữ liệu từ server lần đầu (tự ẩn sau khi xong, chốt an toàn 6s). App khoá pinch-zoom/double-tap zoom để giữ bố cục mobile ổn định (vẫn cuộn bình thường).
-- Đăng nhập bằng mã từ bot Telegram (`/login`); server cấp token riêng cho mỗi user. App chỉ lưu locally Server URL + token. Làm bài cần mạng để ghi điểm lên server. Mỗi môn tối đa 2 lượt tính điểm/ngày (luyện + thi).
+- Đăng ký bằng **username** ngay trong app (3–20 ký tự `a-z 0-9 _`), không cần Telegram, không cần mã. Server cấp token riêng cho mỗi tài khoản; đăng ký lại đúng tên trên máy khác là thấy tiến trình cũ. User chưa đăng ký: sau ~1 phút dùng app sẽ có popup mời đăng ký (tắt được, để sau), kèm nút đăng ký cố định trên Home và trong Cá nhân. App chỉ lưu locally Server URL + token. Làm bài cần mạng để ghi điểm lên server. Mỗi môn tối đa 2 lượt tính điểm/ngày (luyện + thi).
 
 ## Deploy GitHub Pages
 
@@ -39,7 +39,7 @@ Luồng:
 
 ```text
 app điện thoại → Cloudflare Tunnel → server local
-                                      ├─ Telegram bot: /login, quản lý quà, duyệt đơn
+                                      ├─ Telegram bot (admin): quản lý quà, seed user test, duyệt đơn
                                       ├─ data.json: điểm/tiến trình/quà
                                       └─ 9router: giải thích câu hỏi
 ```
@@ -70,7 +70,7 @@ tailscale funnel --bg --yes 8787
 
 Cần bật Funnel và HTTPS certs cho tailnet một lần: chạy `tailscale funnel 8787` ở foreground, mở link nó in ra, rồi chuyển sang `--bg` như trên.
 
-4. Trong app: địa chỉ kết nối mặc định sẵn là `https://quans-mac-mini.tailcf66a2.ts.net` (khai trong `js/store.js` → `DEFAULT_ENDPOINT`); user cài app chỉ cần nhắn `/login` cho bot rồi nhập mã, không phải điền URL. Đổi tunnel thì sửa `DEFAULT_ENDPOINT` (hoặc sửa trong Cá nhân → Địa chỉ kết nối). AI dùng chung địa chỉ này. App báo `⚠ Mất kết nối` ở topbar và cảnh báo trên quiz khi không gọi được server — điểm lúc đó không được lưu.
+4. Trong app: địa chỉ kết nối mặc định sẵn là `https://quans-mac-mini.tailcf66a2.ts.net` (khai trong `js/store.js` → `DEFAULT_ENDPOINT`); user cài app chỉ cần đặt một tên đăng ký ngay trong app, không phải điền URL. Đổi tunnel thì sửa `DEFAULT_ENDPOINT` (hoặc sửa trong Cá nhân → Địa chỉ kết nối). AI dùng chung địa chỉ này. App báo `⚠ Mất kết nối` ở topbar và cảnh báo trên quiz khi không gọi được server — điểm lúc đó không được lưu.
 
 5. Bot admin: nhắn `/start` để lấy menu nút bấm. Mọi thao tác (duyệt quà, quản lý quà, tỉ lệ, xem user) đều có inline button. Mỗi lần user đổi quà, bot báo kèm nút ✅ Duyệt.
 

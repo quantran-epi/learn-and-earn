@@ -5,6 +5,8 @@ const KEY = 'auth:v1';
 export const DEFAULT_ENDPOINT = 'https://quans-mac-mini.tailcf66a2.ts.net';
 const defaultState = () => ({
   userId: '',
+  username: '',
+  regPrompted: false,
   token: '',
   endpoint: DEFAULT_ENDPOINT,
   lastSync: 0,
@@ -42,7 +44,7 @@ export function getState() { return state; }
 
 export async function saveState() {
   // Chỉ giữ kết nối locally. Điểm/tiến trình/quà là dữ liệu server, nạp lại khi mở app.
-  const persistent = { userId: state.userId, token: state.token, endpoint: state.endpoint, configV: state.configV, shopSeenV: state.shopSeenV };
+  const persistent = { userId: state.userId, username: state.username, token: state.token, endpoint: state.endpoint, configV: state.configV, shopSeenV: state.shopSeenV, regPrompted: state.regPrompted };
   try { await set(KEY, persistent); } catch { /* storage blocked */ }
   listeners.forEach((fn) => fn(state));
 }

@@ -915,6 +915,9 @@ dialog.confirm-modal::backdrop { background: rgba(24,16,52,.5); backdrop-filter:
 .gifts-link-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .gifts-link-main b { font-size: 15px; }
 .gifts-link-arrow { font-size: 26px; color: var(--ink-soft); line-height: 1; }
+/* Lời mời đăng ký trên Home: dùng lại bố cục gifts-link, nhấn nhẹ màu tím. */
+.register-cta { border-color: #D9CFFB; background: #F7F3FF; }
+.register-cta .gifts-link-ico { background: linear-gradient(150deg, #EFE6FF, #D9C8FF); box-shadow: 0 6px 14px rgba(120,80,220,.22); }
 .gift-grid { display: grid; gap: 10px; }
 .gift-card {
   display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #fff;

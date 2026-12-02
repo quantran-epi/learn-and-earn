@@ -6,7 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync, openSync, fsyncSync, closeSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, day, DEFAULT_REWARDS, effectiveRewards, formatUserReport, giftPoints, makeExam, newData, readState, seedUser, stateForClient, writeState } from './local-state.mjs';
+import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, day, DEFAULT_REWARDS, effectiveRewards, formatUserReport, giftPoints, makeExam, EMPTY_STATE, newData, readState, seedUser, stateForClient, writeState } from './local-state.mjs';
 import { REWARD_PRESETS } from '../js/rewards.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -106,6 +106,8 @@ const save = () => {
 save();
 
 const clean = (s, n = 80) => String(s ?? '').slice(0, n);
+// User id: số (user Telegram cũ) hoặc "u:<tên>" (đăng ký bằng username).
+const USER_ID_RE = /^(\d{5,20}|u:[a-z0-9_]{3,20})$/;
 const btn = (text, callback_data) => ({ text: String(text).slice(0, 36), callback_data: String(callback_data).slice(0, 64) });
 const kb = (rows) => ({ inline_keyboard: rows });
 const mainMenu = () => kb([
@@ -262,10 +264,10 @@ function callbackText(data) {
   if (kind === 'menu' && arg === 'seed') return '/seedhelp';
   if (kind === 'seed') return `/seed ${clean(arg, 20)} ${/^[123]$/.test(String(parts[1])) ? parts[1] : '2'}`;
   if (kind === 'seedok') return `/seed ${clean(arg, 20)} ${/^[123]$/.test(String(parts[1])) ? parts[1] : '2'} !`;
-  if (kind === 'user' || kind === 'orders') return /^\d{5,20}$/.test(arg) ? `/${kind === 'user' ? 'user' : 'userorders'} ${arg}` : '';
+  if (kind === 'user' || kind === 'orders') return USER_ID_RE.test(arg) ? `/${kind === 'user' ? 'user' : 'userorders'} ${arg}` : '';
   if (kind === 'done') {
     const id = clean(parts[0], 20), rid = clean(parts.slice(1).join(':'), 80);
-    return /^\d{5,20}$/.test(id) && rid ? `/done ${id} ${rid}` : '';
+    return USER_ID_RE.test(id) && rid ? `/done ${id} ${rid}` : '';
   }
   return '';
 }
@@ -389,7 +391,7 @@ async function adminCommand(text) {
   if (cmd === '/seed') {
     // /seed <userId> [1|2|3] [!] — tạo user test với dữ liệu mẫu. Có "!" là ghi đè.
     const id = clean(args[0], 20);
-    if (!/^\d{5,20}$/.test(id)) return send('Dùng: /seed <userId> [1|2|3]\n1 = giàu điểm, chưa học · 2 = gần đủ (mặc định) · 3 = đủ hết.\nThêm "!" để ghi đè user đã có.', kb([[btn('👥 Users', 'menu:users')]]));
+    if (!USER_ID_RE.test(id)) return send('Dùng: /seed <userId> [1|2|3]\n1 = giàu điểm, chưa học · 2 = gần đủ (mặc định) · 3 = đủ hết.\nThêm "!" để ghi đè user đã có.', kb([[btn('👥 Users', 'menu:users')]]));
     const level = Number(args[1]) || 2;
     if (![1, 2, 3].includes(level)) return send('Mức seed chỉ là 1, 2 hoặc 3.');
     const force = args.includes('!');
@@ -431,7 +433,7 @@ async function adminCommand(text) {
     const asGift = cmd === '/gift';
     const id = clean(args[0], 20);
     const amount = Math.round(Number(args[1]));
-    if (!/^\d{5,20}$/.test(id) || !Number.isFinite(amount) || amount === 0) {
+    if (!USER_ID_RE.test(id) || !Number.isFinite(amount) || amount === 0) {
       return send('Dùng:\n/give <id> <điểm> — cộng điểm thẳng\n/gift <id> <điểm> [lời nhắn] — tặng kèm thông báo khi user mở app\nVí dụ: /gift 123456789 50 Học giỏi lắm!\nSố âm để trừ điểm.', kb([[btn('👥 Users', 'menu:users')]]));
     }
     if (Math.abs(amount) > 1e6) return send('Tối đa 1.000.000 điểm mỗi lần.');
@@ -458,7 +460,7 @@ async function adminCommand(text) {
   }
   if (cmd === '/user' || cmd === '/userorders') {
     const id = clean(args[0], 20);
-    if (!/^\d{5,20}$/.test(id)) return send('Dùng: /user <id>. Xem id qua /users.', kb([[btn('👥 Users', 'menu:users')]]));
+    if (!USER_ID_RE.test(id)) return send('Dùng: /user <id>. Xem id qua /users.', kb([[btn('👥 Users', 'menu:users')]]));
     if (cmd === '/user') return send(formatUserReport(id, readState(data, id)), kb([[btn('📦 Đơn của user', `orders:${id}`)], [btn('🔄 Làm mới', `user:${id}`), btn('👥 Users', 'menu:users')]]));
     const orders = (readState(data, id).redemptions || []).slice(-20).reverse();
     const lines = orders.map((r) => `${day(r.at)} · ${r.icon || '🎁'} ${r.name || 'Quà'} · ${r.cost}✦ · ${r.rid} · ${r.fulfilled ? '✅ đã gửi' : r.sold ? '🔄 đã bán' : '⏳ chờ gửi'}`);
@@ -475,7 +477,7 @@ async function adminCommand(text) {
     const id = clean(args[0], 20), rid = clean(args[1], 80);
     const state = readState(data, id);
     const order = (state.redemptions || []).find((r) => r.rid === rid);
-    if (!/^\d{5,20}$/.test(id) || !order) return send('Dùng: /done <userId> <orderId>. Xem /pending.');
+    if (!USER_ID_RE.test(id) || !order) return send('Dùng: /done <userId> <orderId>. Xem /pending.');
     if (order.sold) return send(`Đơn ${rid} user đã bán lại (hoàn ${order.refund || 0}✦) — không gửi nữa.`, kb([[btn('⏳ Quà chờ', 'menu:pending')]]));
     if (order.fulfilled) return send(`Đơn ${rid} đã gửi từ ${day(order.fulfilledAt)} — không đổi.`, kb([[btn('⏳ Quà chờ', 'menu:pending')]]));
     order.fulfilled = true; order.fulfilledAt = Date.now(); writeState(data, id, state); save();
@@ -610,6 +612,9 @@ const noteLoginFail = (ip) => {
   const rec = data.loginFails[ip];
   data.loginFails[ip] = !rec || Date.now() - rec.at > 15 * 60_000 ? { n: 1, at: Date.now() } : { n: rec.n + 1, at: Date.now() };
 };
+// Chặn dò username: đăng ký sai định dạng nhiều lần trong 15 phút.
+const registerBlocked = (ip) => loginBlocked(ip);
+const noteRegisterFail = (ip) => noteLoginFail(ip);
 
 createServer(async (req, res) => {
   const origin = req.headers.origin || '';
@@ -681,6 +686,30 @@ createServer(async (req, res) => {
 
   if (url.pathname !== '/') return res.writeHead(404, corsFor(origin)).end('not found');
   const type = body?.type;
+  // Đăng ký bằng username (không cần mã Telegram). Tên hợp lệ 3–20 ký tự chữ/số/gạch dưới.
+  // Tên chưa ai dùng -> tạo user mới; đã có -> đăng nhập lại vào chính tài khoản đó.
+  if (type === 'register') {
+    const ip = clientIp(req);
+    if (registerBlocked(ip)) return sendJson(res, { ok: false, error: 'Thử nhiều lần quá. Chờ 15 phút nhé.' }, 429, origin);
+    const name = clean(body.username, 40).trim().toLowerCase();
+    if (!/^[a-z0-9_]{3,20}$/.test(name)) {
+      noteRegisterFail(ip); save();
+      return sendJson(res, { ok: false, error: 'Tên đăng ký gồm 3–20 chữ thường, số hoặc dấu _' }, 400, origin);
+    }
+    const userId = `u:${name}`;
+    const isNew = !data.users[userId];
+    if (!isNew) readState(data, userId);  // chuẩn hoá dữ liệu cũ
+    else data.users[userId] = EMPTY_STATE();
+    delete data.loginFails[ip];
+    const token = randomBytes(24).toString('hex');
+    data.sessions[token] = { user: userId, at: Date.now() };
+    save();
+    return sendJson(res, {
+      ok: true, userId, username: name, isNew, usernameTaken: !isNew, token,
+      rewards: effectiveRewards(data.config), rate: data.config.rate, promo: activePromo(data.config),
+      shopV: String(data.config.shopV || 1), shopNewIds: data.config.shopNewIds || [],
+    }, 200, origin);
+  }
   if (type === 'login') {
     const ip = clientIp(req);
     if (loginBlocked(ip)) return sendJson(res, { ok: false, error: 'Nhập sai quá nhiều lần. Thử lại sau 15 phút.' }, 429, origin);
