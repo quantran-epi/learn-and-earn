@@ -2,7 +2,7 @@ import { SUBJECTS, REWARDS, EXTRA_EXAMS } from './content.js';
 import { loadContentCache, syncContent, getSteps, getGrades } from './content-source.js';
 import { getState, loadState, saveState, subscribe, applyServer } from './store.js';
 import { levelFor, nextLevel, isRewardUnlocked, rewardGate, daysFor, LEVELS } from './levels.js';
-import { chaptersOf, chapterKey, missionsFor, missionProgress, rankOfLevel, collectionOf, CARD_RANKS, CARD_RANK_ORDER, SET_THEMES, ALL_SETS_BONUS, periodMissions } from './progress.js';
+import { chaptersOf, chapterKey, missionsFor, missionProgress, rankOfLevel, collectionOf, CARD_RANKS, CARD_RANK_ORDER, SET_THEMES, LIFE_BOX, periodMissions } from './progress.js';
 
 
 // Gợi ý ngắn cho từng mức hộp, hiển thị dưới tên.
@@ -311,12 +311,12 @@ function collectionSummary(s = getState()) {
   const sets = collectionOf(copies, spent);
   const total = Object.values(copies).reduce((n, v) => n + (Number(v) || 0), 0) - Object.values(spent).reduce((n, v) => n + (Number(v) || 0), 0);
   const ready = sets.filter((x) => x.ready).length;
-  return { sets, total, ready, allReady: sets.every((x) => x.ready), lifeBonus: s.lifeBoxBonus || ALL_SETS_BONUS };
+  return { sets, total, ready, allReady: sets.every((x) => x.ready), lifeBox: s.lifeBox || LIFE_BOX };
 }
 
 function renderCollection() {
   const s = getState();
-  const { sets, total, ready, allReady, lifeBonus } = collectionSummary(s);
+  const { sets, total, ready, allReady, lifeBox } = collectionSummary(s);
   const rankMeta = CARD_RANKS;
   const spent = s.spentCards || {};
   const copies = s.cardCopies || {};
@@ -362,7 +362,7 @@ function renderCollection() {
       <div class="rarity-rows">
         <div class="rarity-row"><span class="rarity-medal gold">🎴</span><span class="rarity-name">Đủ 1 bộ</span><span class="rarity-need">có <b>đủ ${sets[0]?.size || 12} thẻ</b> trong bộ → đổi điểm thưởng 1 lần</span></div>
         <div class="rarity-row"><span class="rarity-medal silver">♻️</span><span class="rarity-name">Thẻ trùng</span><span class="rarity-need">đổi bộ tiêu 1 thẻ mỗi loại; thẻ trùng giữ cho lần sau</span></div>
-        <div class="rarity-row"><span class="rarity-medal rank-hard">🔄</span><span class="rarity-name">Đủ ${sets.length} bộ</span><span class="rarity-need">mở <b>hộp đổi đời +${lifeBonus}✦</b> một lần</span></div>
+        <div class="rarity-row"><span class="rarity-medal rank-hard">🔄</span><span class="rarity-name">Đủ ${sets.length} bộ</span><span class="rarity-need">mở <b>Hộp đổi đời</b> — một món quà thật, một lần</span></div>
       </div>
       <div class="rarity-guide-title" style="margin-top:14px">Rank quyết định rơi thẻ gì</div>
       <div class="rarity-rows">${rankGuide}</div>
@@ -370,8 +370,8 @@ function renderCollection() {
     </div>
     <div class="collection-chapters">${sets.map(setBlock).join('')}</div>
     <button class="card collection-card life-box ${allReady ? 'is-ready' : ''}" type="button" id="life-box" ${s.lifeBoxClaimed ? 'disabled' : ''}>
-      <div class="collection-head"><span class="missions-title">🎁 Hộp đổi đời</span><span class="collection-count">+${lifeBonus}✦</span></div>
-      <span class="teaser-more">${s.lifeBoxClaimed ? '✅ Đã mở hộp đổi đời' : allReady ? `Đủ cả ${sets.length} bộ thẻ — bấm để mở!` : `Sưu tầm đủ cả ${sets.length} bộ thẻ để mở (${sets.filter((x) => x.ready).length}/${sets.length} bộ)`}</span>
+      <div class="collection-head"><span class="missions-title">${lifeBox.icon} ${esc(lifeBox.name)}</span><span class="collection-count">1 món quà</span></div>
+      <span class="teaser-more">${s.lifeBoxClaimed ? '✅ Đã mở hộp đổi đời' : allReady ? `Đủ cả ${sets.length} bộ thẻ — bấm để mở quà!` : `Sưu tầm đủ cả ${sets.length} bộ thẻ để mở (${sets.filter((x) => x.ready).length}/${sets.length} bộ)`}</span>
     </button>
     <div class="subject-tabs" aria-label="Chọn môn xem thẻ rơi">${Object.entries(SUBJECTS).map(([key, val]) => `<button class="subject-tab" type="button" data-col-subject="${key}" aria-pressed="${key === view.subject}"><span class="emoji">${val.emoji}</span>${val.name}</button>`).join('')}</div>
     <div class="card lesson-card-list">${getSteps(view.subject, view.grade).map((st) => {
@@ -414,9 +414,15 @@ function renderCollection() {
     try {
       const res = await api('action', { action: { type: 'claimLifeBox' }, actionId: actionId() });
       applyServer(res); stateRevision++; await saveState(); renderStats(); render();
-      celebrate({ opened: { icon: '🎁', name: 'Hộp đổi đời!', cost: res.gained }, boxCost: res.gained, xp: res.state?.xp });
+      const order = res.state.redemptions?.at(-1);
+      celebrate({ opened: res.lifeBox?.item, item: order, boxCost: LIFE_BOX.cost, xp: res.state?.xp, forceTier: 'legend' });
     } catch (err) { toast(`Chưa mở được: ${err.message}`); render(); }
   };
+}
+
+function collectionProgress() {
+  const { total, ready } = collectionSummary();
+  return `${total} thẻ${ready ? ` · ${ready} bộ đủ` : ''}`;
 }
 
 function homeCollectionCard(s) {
@@ -971,7 +977,7 @@ let closeCelebration = null;
 // Mở modal ngay khi bấm (trạng thái chờ), dữ liệu server về thì resolve để bật quà.
 // Nhờ vậy hộp quay/rung tức thì, không treo 1-2 giây chờ mạng.
 // cardDrop: thẻ vừa rơi từ bài học — dùng lại hiệu ứng mở hộp nhưng không hiện giá điểm.
-function celebrate({ opened, item, boxCost, xp, card, cardDrop, pending, mystery, daily, gift } = {}) {
+function celebrate({ opened, item, boxCost, xp, card, cardDrop, pending, mystery, daily, gift, forceTier } = {}) {
   const modal = $('#reward-modal');
   if (!modal) {
     if (!pending) toast(`🎉 ${opened?.icon || item?.icon || '🎁'} ${opened?.name || item?.name || 'Quà'}!`);
@@ -1052,6 +1058,7 @@ function celebrate({ opened, item, boxCost, xp, card, cardDrop, pending, mystery
       : opened && boxCost
         ? (rewardCost / boxCost >= 3 ? 'legend' : rewardCost / boxCost >= 1.6 ? 'epic' : rewardCost / boxCost >= 1 ? 'rare' : 'normal')
         : (rewardCost >= 1000 ? 'legend' : rewardCost >= 400 ? 'epic' : rewardCost >= 150 ? 'rare' : 'normal');
+    if (forceTier) tier = forceTier;
     paint();
     closeBtn.textContent = 'Tuyệt vời!';
   }

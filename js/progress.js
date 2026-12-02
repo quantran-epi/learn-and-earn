@@ -105,8 +105,9 @@ export const SET_THEMES = [
     ],
   },
 ];
-// Thưởng khi sưu tầm đủ TẤT CẢ các bộ — mở hộp đổi đời một lần.
-export const ALL_SETS_BONUS = 1500;
+// Đủ TẤT CẢ các bộ → mở Hộp đổi đời: một MÓN QUÀ THẬT (không phải cộng điểm),
+// quay như hộp bí ẩn mức cao nhất. Mỗi người mở được một lần.
+export const LIFE_BOX = { icon: '🎁', name: 'Hộp đổi đời', cost: 2500, boxId: 'mystery-box-luxe' };
 
 export const setKeyOf = (themeId, slot) => `${themeId}:${slot}`;
 export const themeById = (id) => SET_THEMES.find((t) => t.id === id) || null;

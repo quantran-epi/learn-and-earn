@@ -3,7 +3,7 @@ import { DEFAULT_REWARDS, DEFAULT_CHEERS, rollMysteryBox } from '../js/rewards.j
 import { levelFor, isRewardUnlocked, daysFor, rewardGate } from '../js/levels.js';
 import { EXTRA_EXAMS, STEPS } from '../js/content.js';
 import { buildExam } from '../js/exam.js';
-import { chaptersOf, chapterKey, comboFactor, rankOfLevel, rollCard, missionsFor, missionProgress, emptyCounters, collectionOf, setStatus, themeById, allSetsReady, ALL_SETS_BONUS, periodMissions, weekKey, monthKey } from '../js/progress.js';
+import { chaptersOf, chapterKey, comboFactor, rankOfLevel, rollCard, missionsFor, missionProgress, emptyCounters, collectionOf, setStatus, themeById, allSetsReady, LIFE_BOX, periodMissions, weekKey, monthKey } from '../js/progress.js';
 const CORS = {};
 export { DEFAULT_REWARDS };
 
@@ -193,7 +193,7 @@ export function stateForClient(state, userId) {
     return { ...m, progress: missionProgress(m, counters), claimed: claimed.includes(m.id) };
   });
   const collection = collectionOf(state.cardCopies, state.spentCards);
-  return { ...state, daily, missions, periodMissions: periods, collection, allSetsReady: allSetsReady(state.cardCopies, state.spentCards), lifeBoxBonus: ALL_SETS_BONUS };
+  return { ...state, daily, missions, periodMissions: periods, collection, allSetsReady: allSetsReady(state.cardCopies, state.spentCards), lifeBox: LIFE_BOX };
 }
 
 export function applyAction(data, userId, action, actionId) {
@@ -340,16 +340,21 @@ export function applyAction(data, userId, action, actionId) {
     state.xp = num(state.xp) + gained;
     lifeBox = { kind: 'set', title: theme.title, bonus: gained };
   } else if (a.type === 'claimLifeBox') {
-    // Đổi đời: đủ cả 5 bộ thẻ (mỗi loại còn ≥1 bản) — thưởng lớn, chỉ một lần.
+    // Đổi đời: đủ cả 6 bộ thẻ → mở MỘT MÓN QUÀ THẬT (quay như hộp bí ẩn), không cộng điểm.
     if (state.lifeBoxClaimed) throw new Error('Bạn đã mở hộp đổi đời rồi');
-    if (!allSetsReady(state.cardCopies, state.spentCards)) throw new Error('Chưa đủ cả 5 bộ thẻ — sưu tầm tiếp nhé');
-    for (const x of collectionOf(state.cardCopies, state.spentCards)) {
-      for (const slot of x.slots) state.spentCards[slot.key] = (Number(state.spentCards[slot.key]) || 0) + 1;
-    }
+    if (!allSetsReady(state.cardCopies, state.spentCards)) throw new Error('Chưa đủ cả 6 bộ thẻ — sưu tầm tiếp nhé');
+    const level = levelFor(state.activeDays || 0, state.streak || 0);
+    const item = rollMysteryBox(LIFE_BOX.cost, effectiveRewards(config), {
+      boxId: LIFE_BOX.boxId, activeDays: state.activeDays || 0, streak: state.streak || 0, maxCost: level.maxCost,
+    });
+    if (!state.rewards.includes(item.id)) state.rewards = [...state.rewards, item.id].slice(-200);
+    state.redemptions = [...state.redemptions, {
+      rid: `order-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      rewardId: item.id, name: item.name, icon: item.icon, cost: num(item.cost),
+      boxCost: LIFE_BOX.cost, boxId: LIFE_BOX.boxId, fromLifeBox: true, at: Date.now(), fulfilled: false, fulfilledAt: 0,
+    }].slice(-200);
     state.lifeBoxClaimed = true;
-    gained = ALL_SETS_BONUS;
-    state.xp = num(state.xp) + gained;
-    lifeBox = { kind: 'life', title: 'Hộp đổi đời', bonus: gained };
+    lifeBox = { kind: 'life', title: LIFE_BOX.name, item: { id: item.id, name: item.name, icon: item.icon, cost: num(item.cost) } };
   } else if (a.type === 'claimMission') {
     touchDay(state);
     const mid = clean(a.missionId, 20);

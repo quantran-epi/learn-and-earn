@@ -329,7 +329,7 @@ assert.equal(await get('missing'), undefined);
 
 // Server local: tự chấm từ nội dung thật, giới hạn 2 lượt/môn/ngày, không tin điểm client.
 const { activePromo, applyAction: localApply, DEFAULT_REWARDS, effectiveRewards, makeExam, newData: localNewData, readState: localRead } = await import(new URL('../scripts/local-state.mjs', import.meta.url));
-const { comboFactor, missionsFor, missionProgress, chaptersOf, chapterKey, rankOfLevel, rollCard, collectionOf, setStatus, cardsInRank, SET_THEMES, ALL_SETS_BONUS, periodMissions, weekKey, monthKey, WEEKLY_POOL, MONTHLY_POOL } = await import(new URL('../js/progress.js', import.meta.url));
+const { comboFactor, missionsFor, missionProgress, chaptersOf, chapterKey, rankOfLevel, rollCard, collectionOf, setStatus, cardsInRank, SET_THEMES, LIFE_BOX, periodMissions, weekKey, monthKey, WEEKLY_POOL, MONTHLY_POOL } = await import(new URL('../js/progress.js', import.meta.url));
 const allCorrect = (list) => Object.fromEntries(list.map((q) => [q.id, q.answer]));
 // Combo: bài toàn đúng (>=4 câu) được x1.25; các test dưới đều làm đúng hết.
 const expectCombo = (base, list) => Math.round(base * comboFactor(list.length, list.length, list.length));
@@ -605,7 +605,12 @@ const lifeState = localRead(lifeData, lifeUser);
 for (const theme of SET_THEMES) theme.cards.forEach((_, slot) => { lifeState.cardCopies[`${theme.id}:${slot}`] = 1; });
 lifeData.users[lifeUser] = lifeState;
 const life = localApply(lifeData, lifeUser, { type: 'claimLifeBox' }, 'life-ok');
-assert.equal(life.gained, ALL_SETS_BONUS, 'life box pays the big bonus');
+assert.ok(life.lifeBox?.item, 'life box gives a real reward item');
+assert.equal(life.gained, 0, 'life box does not just pay points');
+const lifeOrder = localRead(lifeData, lifeUser).redemptions.at(-1);
+assert.equal(lifeOrder.fromLifeBox, true, 'life box reward lands in the gift basket');
+assert.ok(lifeOrder.cost > 0 && !lifeOrder.fulfilled, 'life box gift is a real pending order');
+assert.ok(localRead(lifeData, lifeUser).xp === 0, 'opening the life box does not add points');
 assert.throws(() => localApply(lifeData, lifeUser, { type: 'claimLifeBox' }, 'life-again'), /đã mở/, 'life box opens once');
 
 // Rank pools only contain cards from themes of that rank.
