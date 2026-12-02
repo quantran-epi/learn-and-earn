@@ -41,18 +41,41 @@ catch (err) {
   data = newData();
 }
 data.config ||= newData().config;
-// Danh mục trong data.json là bản chụp cũ: chỉ thêm món mới từ rewards.js, giữ nguyên
-// tên/giá admin đã sửa và quà admin tự thêm. Sửa rewards.js là app thấy ngay, khỏi /reset.
+// Danh mục trong data.json là bản chụp cũ. Mỗi lần khởi động, đồng bộ lại với rewards.js:
+// - món code đã bỏ -> xoá (trừ quà admin tự thêm, id "bot-")
+// - món admin chưa sửa giá/tên/icon -> lấy bản mới trong code (source of truth)
+// - món admin đã sửa -> giữ nguyên, chỉ bổ sung tierOnly/minDays
+// ponytail: lần đầu chạy chưa có rewardSrc nên coi như admin chưa sửa gì. Nếu sau này cần
+// giữ chỉnh tay từ bản cũ, thêm file baseline hoặc vá tay data.json.
 if (Array.isArray(data.config.rewards)) {
-  const have = new Set(data.config.rewards.map((r) => r.id));
-  const added = DEFAULT_REWARDS.filter((r) => !have.has(r.id)).map((r) => ({ ...r }));
-  if (added.length) data.config.rewards = [...data.config.rewards, ...added].sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
-  // Quà cũ chưa có cổng bí mật: bổ sung tierOnly/minDays từ rewards.js, giữ nguyên giá/tên admin sửa.
-  for (const def of DEFAULT_REWARDS) {
-    if (!def.tierOnly) continue;
-    const cur = data.config.rewards.find((r) => r.id === def.id);
-    if (cur) { cur.tierOnly = true; cur.minDays = def.minDays; }
+  const src = (data.config.rewardSrc ||= {});
+  const defs = new Map(DEFAULT_REWARDS.map((r) => [r.id, r]));
+  let changed = false;
+  const kept = [];
+  for (const cur of data.config.rewards) {
+    const def = defs.get(cur.id);
+    if (!def) {
+      if (cur.id.startsWith('bot-')) kept.push(cur); // quà admin tự thêm
+      else changed = true;                           // code đã bỏ món này
+      continue;
+    }
+    const last = src[cur.id];
+    const edited = !!last && (cur.name !== last.name || cur.cost !== last.cost || cur.icon !== last.icon);
+    if (edited) {
+      const merged = { ...cur };
+      if (def.tierOnly) { merged.tierOnly = true; merged.minDays = def.minDays; }
+      kept.push(merged);
+    } else {
+      kept.push({ ...def });
+      if (cur.name !== def.name || cur.cost !== def.cost || cur.icon !== def.icon) changed = true;
+    }
   }
+  const have = new Set(kept.map((r) => r.id));
+  for (const def of DEFAULT_REWARDS) if (!have.has(def.id)) { kept.push({ ...def }); changed = true; }
+  data.config.rewards = kept.sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
+  data.config.rewardSrc = Object.fromEntries(DEFAULT_REWARDS.map((r) => [r.id, { name: r.name, cost: r.cost, icon: r.icon }]));
+  // configV tăng -> app thấy danh mục mới ngay lần ping kế tiếp
+  if (changed) data.config.configV = (Number(data.config.configV) || 0) + 1;
 }
 data.users ||= {};
 data.logins ||= {};

@@ -1435,6 +1435,20 @@ loadState().then(async () => {
   hideSplash();
 });
 setInterval(() => hydrate().catch(() => {}), 5 * 60 * 1000);
+// Trạng thái kết nối cập nhật gần realtime: ping nhẹ mỗi 15s. Ping cũng bắt configV —
+// admin sửa quà/tỉ lệ thì app tự nạp lại ngay thay vì chờ 5 phút.
+let polling = false;
+async function pollConn() {
+  if (polling || !getState().endpoint || !getState().token || navigator.onLine === false) return;
+  polling = true;
+  try {
+    const ping = await api('ping');
+    if (ping.configV && ping.configV !== getState().configV) hydrate().catch(() => {});
+  } catch { /* api() đã bật badge mất kết nối */ }
+  finally { polling = false; }
+}
+setInterval(pollConn, 15000);
+setTimeout(pollConn, 3000);
 // mạng về thì chưa chắc server sống: để hydrate() tự xác nhận kết nối thật
 window.addEventListener('online', () => { hydrate().catch(() => {}); });
 window.addEventListener('offline', () => setConn(false));
