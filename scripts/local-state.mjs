@@ -301,12 +301,17 @@ export function applyAction(data, userId, action, actionId) {
     } else {
       // Boss chương: cần >=80% mới qua; qua lần đầu được thưởng điểm.
       const passed = pct >= 80;
-      if (passed) { state.daily.counters.bosses = num(state.daily.counters.bosses) + 1; state.periods.week.bosses = num(state.periods.week.bosses) + 1; state.periods.month.bosses = num(state.periods.month.bosses) + 1; }
       const prev = state.chapters[bossChapter] || { cleared: false };
       // cleared = thắng lượt NÀY (để UI hiện đúng kết quả); bonus chỉ lần đầu phá chương.
       const firstClear = passed && !prev.cleared;
+      // Chơi lại chỉ để chơi: không cộng điểm, không đếm vào nhiệm vụ boss lần nữa.
+      if (firstClear) {
+        state.daily.counters.bosses = num(state.daily.counters.bosses) + 1;
+        state.periods.week.bosses = num(state.periods.week.bosses) + 1;
+        state.periods.month.bosses = num(state.periods.month.bosses) + 1;
+      }
       if (passed) {
-        // Ôn lại cũng nâng sao: giữ hạng cao nhất.
+        // Giữ hạng sao cao nhất cho huy hiệu chương.
         state.chapters[bossChapter] = { cleared: true, stars: Math.max(prev.stars || 0, stars), at: Date.now() };
       }
       boss = { chapter: bossChapter, cleared: passed, firstClear, bonus: firstClear ? Math.round(40 * rate) : 0 };

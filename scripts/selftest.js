@@ -522,6 +522,12 @@ localApply(nmData, nmUser, { type: 'boss', subject: 'math', chapterIdx: 1, answe
 const nmAfter = localRead(nmData, nmUser).daily.counters;
 assert.equal(nmAfter.bosses, 1, 'clearing a boss counts toward the boss mission');
 assert.equal(nmAfter.correct, nmBefore, 'boss answers do not inflate the correct counter');
+// Chơi lại boss: chỉ để chơi — không thưởng điểm, không đếm nhiệm vụ boss lần nữa.
+const replay1 = localApply(nmData, nmUser, { type: 'boss', subject: 'math', chapterIdx: 1, answers: Object.fromEntries(nmBq.map((q) => [q.id, q.answer])) }, 'nm-boss2');
+assert.equal(replay1.boss.firstClear, false, 'replay is not a first clear');
+assert.equal(replay1.boss.bonus, 0, 'replay gives no boss bonus');
+assert.equal(replay1.gained, 0, 'replay awards no points');
+assert.equal(localRead(nmData, nmUser).daily.counters.bosses, 1, 'replay does not count toward the boss mission again');
 
 // Thẻ sưu tầm: đúng 100% mới mở; thẻ rơi ngẫu nhiên theo RANK của bài; mỗi bài rơi 1 lần.
 const cardUser = '555222333';

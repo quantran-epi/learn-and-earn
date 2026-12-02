@@ -76,6 +76,21 @@ function show(name) {
   render();
 }
 
+// Splash che lúc tải dữ liệu server; ẩn sau lần hydrate đầu (hoặc tối đa 6s để không treo).
+let splashHidden = false;
+function hideSplash() {
+  if (splashHidden) return;
+  splashHidden = true;
+  const el = $('#splash');
+  if (!el) return;
+  el.classList.add('is-hiding');
+  setTimeout(() => el.remove(), 400);
+}
+function splashText(text) {
+  const el = $('#splash-text');
+  if (el) el.textContent = text;
+}
+
 function toast(msg) {
   const el = $('#toast');
   el.textContent = msg;
@@ -355,7 +370,7 @@ function renderCollection() {
     <div class="hero-quest" style="padding:18px"><div class="eyebrow">BỘ SƯU TẬP THẺ</div>
       <h1>🎴 ${total} thẻ</h1>
       <p>Làm đúng <b>100%</b> một bài là mở ngẫu nhiên 1 thẻ. Bài càng khó, bộ thẻ càng xịn, đủ bộ thưởng càng cao.</p>
-      <p class="tiny" style="margin-top:6px">${ready}/${sets.length} bộ đã đủ · thẻ ưu tiên ra thẻ chưa có</p>
+      <p class="tiny" style="margin-top:6px">${ready}/${sets.length} bộ đã đủ</p>
     </div>
     <div class="card rarity-guide">
       <div class="rarity-guide-title">Đủ bộ để làm gì?</div>
@@ -366,7 +381,7 @@ function renderCollection() {
       </div>
       <div class="rarity-guide-title" style="margin-top:14px">Rank quyết định rơi thẻ gì</div>
       <div class="rarity-rows">${rankGuide}</div>
-      <small class="muted" style="display:block;margin-top:10px">Mỗi bài chỉ rơi thẻ một lần, ở lần đầu đạt 100%. Còn thẻ chưa có trong rank thì lần mở nào cũng ra thẻ mới — chỉ khi gom đủ cả rank đó mới bắt đầu rơi thẻ trùng.</small>
+      <small class="muted" style="display:block;margin-top:10px">Mỗi bài chỉ rơi thẻ một lần, ở lần đầu đạt 100%.</small>
     </div>
     <div class="collection-chapters">${sets.map(setBlock).join('')}</div>
     <div class="life-box ${allReady ? 'is-ready' : ''} ${s.lifeBoxClaimed ? 'is-claimed' : ''}">
@@ -532,7 +547,7 @@ function renderLesson() {
   $('#screen-lesson').innerHTML = `
     <div class="lesson-header"><button class="icon-btn" id="back-home" type="button" aria-label="Về lộ trình">←</button><div><small class="muted">${SUBJECTS[view.subject].name} · Bài ${stepList(view.subject).findIndex((s) => s.id === step.id) + 1}</small><h2>${esc(step.title)}</h2></div></div>
     <div class="lesson-flow"><span class="on">1. Đọc</span><span>2. Luyện</span><span>3. Ăn điểm</span></div>
-    <div class="card card-award"><span class="award-emoji">${rm.icon}</span><div><b>Bài ${rm.label.toLowerCase()} — đúng 100% mở 1 thẻ</b><small class="muted">Rơi thẻ bộ ${dropHint(rank)} · ${openedHere ? 'bài này bạn đã nhặt thẻ rồi ✓' : 'mở ngẫu nhiên, ưu tiên thẻ chưa có'}</small></div></div>
+    <div class="card card-award"><span class="award-emoji">${rm.icon}</span><div><b>Bài ${rm.label.toLowerCase()} — đúng 100% mở 1 thẻ</b><small class="muted">Rơi thẻ bộ ${dropHint(rank)} · ${openedHere ? 'bài này bạn đã nhặt thẻ rồi ✓' : 'mở ngẫu nhiên một thẻ'}</small></div></div>
     <article class="card lesson-card">
       <span class="badge-level">${esc(step.level)}</span>
       <h2 style="margin:10px 0">Ý tưởng chính</h2>
@@ -646,7 +661,7 @@ function renderResult(target) {
   $(target).innerHTML = `
     <div class="card result-hero ${q.mode === 'boss' ? 'is-boss' : ''}"><div class="star">${hero}</div><div class="big-score">${pct}%</div><p class="muted">${q.correct}/${q.total} câu đúng · ${q.saveError ? '<b style="color:#B4261F">chưa lưu điểm</b>' : `+${q.gained || 0} điểm ✦`}${q.limited ? ' · hết lượt tính điểm' : ''}</p>
       ${q.maxStreak >= 3 ? `<p class="combo-line">🔥 Chuỗi đúng dài nhất: ${q.maxStreak} câu${q.combo > 1 ? ` · thưởng combo x${q.combo}` : ''}</p>` : ''}
-      ${q.mode === 'boss' ? `<p class="boss-verdict">${bossWin === null ? 'Chưa xác nhận được — lưu lại điểm để biết kết quả.' : bossWin ? (q.boss?.firstClear ? `🐲 Hạ gục boss chương! Thưởng +${q.boss.bonus} ✦` : '🐲 Hạ gục boss lần nữa! Ôn hay lắm.') : 'Boss vẫn còn đó — cần đúng từ 80% để hạ gục. Học thêm rồi quay lại nhé!'}</p>` : ''}
+      ${q.mode === 'boss' ? `<p class="boss-verdict">${bossWin === null ? 'Chưa xác nhận được — lưu lại điểm để biết kết quả.' : bossWin ? (q.boss?.firstClear ? `🐲 Hạ gục boss chương! Thưởng +${q.boss.bonus} ✦` : '🐲 Hạ gục boss lần nữa! Lần này chỉ để luyện tay — thưởng chỉ có ở lần đầu.') : 'Boss vẫn còn đó — cần đúng từ 80% để hạ gục. Học thêm rồi quay lại nhé!'}</p>` : ''}
       ${drawn ? `<p class="card-drop">${drawn.emoji} Mở thẻ "${esc(drawn.name)}" · bộ ${drawn.themeIcon} ${esc(drawn.themeTitle)}${drawn.isNew ? ' · thẻ mới!' : ' · thẻ trùng'}</p>` : ''}
     </div>
     ${q.saveError ? '<div class="conn-warn" role="alert">⚠ Mất kết nối server nên điểm chưa được lưu. Kết nối lại rồi bấm “Lưu lại điểm”.</div>' : ''}
@@ -1389,7 +1404,16 @@ initInstallBanner();
 
 const initialScreen = location.hash.slice(1);
 if (screens.includes(initialScreen)) view.name = initialScreen;
-loadState().then(async () => { await loadContentCache(); show(view.name); hydrate().catch(() => {}); });
+setTimeout(hideSplash, 6000); // chốt an toàn: mạng chậm cũng không treo splash
+loadState().then(async () => {
+  splashText('Đang tải bài học...');
+  await loadContentCache();
+  show(view.name);
+  const hasConn = getState().endpoint && getState().token;
+  splashText(hasConn ? 'Đang lấy điểm & tiến trình...' : 'Sẵn sàng rồi!');
+  await hydrate().catch(() => {});
+  hideSplash();
+});
 setInterval(() => hydrate().catch(() => {}), 5 * 60 * 1000);
 // mạng về thì chưa chắc server sống: để hydrate() tự xác nhận kết nối thật
 window.addEventListener('online', () => { hydrate().catch(() => {}); });
