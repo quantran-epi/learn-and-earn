@@ -1,9 +1,10 @@
 // Logic thuần cho server local. Không dùng để hiển thị; dễ test bằng Node.
 import { DEFAULT_REWARDS, DEFAULT_CHEERS, rollMysteryBox } from '../js/rewards.js';
+import { fromBox } from '../js/mystery-box.js';
 import { levelFor, isRewardUnlocked, daysFor, rewardGate } from '../js/levels.js';
 import { EXTRA_EXAMS, STEPS } from '../js/content.js';
 import { buildExam } from '../js/exam.js';
-import { chaptersOf, chapterKey, comboFactor, rankOfLevel, rollCard, missionsFor, missionProgress, emptyCounters, collectionOf, setStatus, themeById, allSetsReady, LIFE_BOX, periodMissions, weekKey, monthKey } from '../js/progress.js';
+import { chaptersOf, chapterKey, comboFactor, rankOfLevel, rollCard, cardsInRank, missionsFor, missionProgress, emptyCounters, collectionOf, setStatus, themeById, allSetsReady, LIFE_BOX, periodMissions, weekKey, monthKey } from '../js/progress.js';
 const CORS = {};
 export { DEFAULT_REWARDS };
 
@@ -63,7 +64,7 @@ export const day = (ts) => ts ? new Date(ts).toLocaleDateString('vi-VN', { timeZ
 export const vnToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
 
 export function newData() {
-  return { config: { rewards: DEFAULT_REWARDS.map((r) => ({ ...r })), rate: 1, promo: null, cheers: [...DEFAULT_CHEERS], configV: 1 }, users: {}, logins: {}, sessions: {}, idem: {} };
+  return { config: { rewards: DEFAULT_REWARDS.map((r) => ({ ...r })), rate: 1, promo: null, cheers: [...DEFAULT_CHEERS], configV: 1, shopV: 1 }, users: {}, logins: {}, sessions: {}, idem: {} };
 }
 
 // Khuyến mãi tự hết hạn theo thời gian; không cần cron. Giá gốc không bị ghi đè.
@@ -184,6 +185,67 @@ export function dailyForClient(state, now = Date.now()) {
   return { date: d, done: 0, goal: 3, scored: {}, counters: emptyCounters(), claimed: [] };
 }
 
+// Seed dữ liệu để test nhanh, chỉ dùng cho tài khoản test do admin tạo.
+// level: 1 nhẹ (điểm nhiều, chưa học) · 2 gần đủ (học cả chương, có thẻ, vài đơn)
+//        3 đủ hết (mọi bài 3 sao, sưu tập đủ bộ, hộp đổi đời chưa mở để test mở hộp).
+export function seedUser(data, userId, level = 2, opts = {}) {
+  const lv = Math.min(3, Math.max(1, Number(level) || 2));
+  const rate = num(data.config?.rate) || 1;
+  const state = readState(data, userId);
+  const today = vnToday();
+  const streak = opts.streak ?? (lv === 1 ? 1 : lv === 2 ? 12 : 95);
+  const xpByLevel = { 1: 1200, 2: 5200, 3: 9000 };
+  state.xp = Math.max(num(state.xp), Math.round((opts.xp ?? xpByLevel[lv]) * rate));
+  state.streak = streak;
+  state.activeDays = Math.max(streak, lv * 31);
+  state.lastActiveDay = today;
+  state.lastVisitDay = today;
+  state.daily = { date: today, done: lv === 1 ? 0 : 2, goal: 3, scored: {}, counters: emptyCounters(), claimed: [] };
+
+  // Tiến trình bài học: lv 1 chưa học, lv 2 nửa chương đầu mỗi chương, lv 3 tất cả.
+  state.progress = lv === 1 ? {} : { ...state.progress };
+  if (lv >= 2) {
+    for (const subject of SUBJECTS) {
+      for (const [idx, chapter] of chaptersOf(STEPS[subject]).entries()) {
+        if (lv === 2 && idx > 0) continue;
+        for (const step of chapter.steps) {
+          const key = `${subject}:${step.id}`;
+          state.progress[key] = { stars: 3, best: 3, perfect: true };
+        }
+      }
+    }
+    // Thẻ: lv 2 mở vài thẻ, lv 3 đủ cả 6 bộ (còn hộp đổi đời chưa mở).
+    const cards = lv === 2
+      ? [...cardsInRank('easy').slice(0, 6), ...cardsInRank('mid').slice(0, 3), ...cardsInRank('hard').slice(0, 2)]
+      : Object.keys(state.cardCopies).length && opts.keepCards ? null : [...cardsInRank('easy'), ...cardsInRank('mid'), ...cardsInRank('hard')];
+    if (cards) for (const c of cards) state.cardCopies[c.key] = Math.max(1, Number(state.cardCopies[c.key]) || 0);
+    state.spentCards = {};
+    // Boss lv 3: hạ hết chương đầu mỗi môn cho có huy hiệu.
+    if (lv === 3) for (const subject of SUBJECTS) state.chapters[chapterKey(subject, 0)] = { cleared: true, stars: 3, at: Date.now() };
+  }
+
+  // Lịch sử thi thử vài lượt để trang chủ có số liệu.
+  if (lv >= 2) {
+    const subjects = SUBJECTS;
+    state.history = [0, 1, 2].map((i) => ({ subject: subjects[i % 3], score: [90, 75, 100][i], correct: [9, 6, 10][i], total: 10, at: Date.now() - i * 864e5 })).slice(0, 30);
+  }
+
+  // Đơn quà: lv 2 một đơn chờ, lv 3 thêm đơn đã gửi và đơn bán lại.
+  if (level >= 2 && !(state.redemptions || []).length) {
+    const pool = effectiveRewards(data.config).filter((r) => !r.mystery && fromBox(r));
+    const pick = (i) => pool[Math.min(pool.length - 1, i)];
+    const mk = (r, at, extra = {}) => ({ rid: `order-seed-${userId}-${at}`, rewardId: r.id, name: r.name, icon: r.icon, cost: r.cost, at, fulfilled: false, fulfilledAt: 0, ...extra });
+    state.redemptions = [mk(pick(5), Date.now() - 3600_000)];
+    if (lv === 3) {
+      state.redemptions.push(mk(pick(10), Date.now() - 2 * 864e5, { fulfilled: true, fulfilledAt: Date.now() - 864e5 }));
+      state.redemptions.push(mk(pick(2), Date.now() - 3 * 864e5, { sold: true, refund: Math.round(pick(2).cost * 0.6) }));
+    }
+  }
+  state.lifeBoxClaimed = lv === 3 ? false : state.lifeBoxClaimed;
+  writeState(data, userId, state);
+  return state;
+}
+
 export function stateForClient(state, userId) {
   const daily = dailyForClient(state);
   const missions = missionsFor(daily.date, userId).map((m) => ({ ...m, progress: missionProgress(m, daily.counters), claimed: daily.claimed.includes(m.id) }));
@@ -193,8 +255,11 @@ export function stateForClient(state, userId) {
     return { ...m, progress: missionProgress(m, counters), claimed: claimed.includes(m.id) };
   });
   const collection = collectionOf(state.cardCopies, state.spentCards);
-  return { ...state, daily, missions, periodMissions: periods, collection, allSetsReady: allSetsReady(state.cardCopies, state.spentCards), lifeBox: LIFE_BOX };
+  return { ...state, daily, missions, periodMissions: periods, collection, allSetsReady: allSetsReady(state.cardCopies, state.spentCards), lifeBox: LIFE_BOX, shopV: shopVersionOf(state) };
 }
+
+// Bản "danh mục quà" user đã xem gần nhất. Client so với server để biết có món mới.
+export const shopVersionOf = (state) => String(state?.shopSeenV || '');
 
 export function applyAction(data, userId, action, actionId) {
   const config = data.config;
@@ -437,6 +502,9 @@ export function applyAction(data, userId, action, actionId) {
     const hit = (state.gifts || []).filter((x) => isObj(x) && (gid === '*' || x.id === gid));
     if (!hit.length) throw new Error('Quà không tồn tại');
     hit.forEach((g) => { g.seen = true; });
+  } else if (a.type === 'ackShop') {
+    // Đã xem thông báo "danh mục quà vừa cập nhật" — chỉ tắt popup, không đụng điểm.
+    state.shopSeenV = String(config.shopV || '');
   } else throw new Error('Hành động không hợp lệ');
   writeState(data, userId, state);
   const missions = missionsFor(state.daily.date, userId).map((m) => ({ ...m, progress: missionProgress(m, state.daily.counters), claimed: state.daily.claimed.includes(m.id) }));

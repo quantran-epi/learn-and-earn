@@ -806,6 +806,49 @@ function renderGifts() {
   wireSellButtons(s);
 }
 
+// Thông báo "danh mục quà vừa cập nhật" — chỉ popup, số điểm không đổi.
+// Trả Promise<boolean>: user có muốn xem danh sách quà không.
+function shopNewsDialog(items = []) {
+  return new Promise((resolve) => {
+    const dlg = document.createElement('dialog');
+    dlg.className = 'confirm-modal';
+    const names = items.slice(0, 6).map((r) => `<div class="settings-row"><span>${esc(r.icon || '🎁')} ${esc(r.name || 'Quà')}</span><b>${Number(r.cost) || 0} ✦</b></div>`).join('');
+    dlg.innerHTML = `
+      <div class="confirm-ico">🎁</div>
+      <h3 class="confirm-title">Quà mới vừa cập bến!</h3>
+      <p class="confirm-body">Danh mục quà vừa được làm mới${items.length ? ' với những món này' : ''}. Ghé xem có gì hay nhé!</p>
+      ${names ? `<div style="text-align:left">${names}</div>` : ''}
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" type="button" data-act="cancel">Để sau</button>
+        <button class="btn" type="button" data-act="ok">Xem quà ngay</button>
+      </div>`;
+    const done = (v) => { resolve(v); dlg.close(); dlg.remove(); };
+    dlg.addEventListener('click', (e) => {
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'ok') done(true);
+      else if (act === 'cancel' || e.target === dlg) done(false);
+    });
+    dlg.addEventListener('cancel', (e) => { e.preventDefault(); done(false); });
+    document.body.appendChild(dlg);
+    dlg.showModal();
+    dlg.querySelector('[data-act="ok"]')?.focus();
+  });
+}
+
+// Server đổi danh mục quà -> bật popup một lần cho mỗi user.
+async function checkShopNews() {
+  const s = getState();
+  if (!s.shopV || s.shopV === s.shopSeenV) return;
+  const ids = Array.isArray(s.shopNewIds) ? s.shopNewIds : [];
+  const items = ids.map((id) => (s.rewards || []).find((r) => r.id === id)).filter(Boolean);
+  // Đánh dấu đã xem ngay để lần hydrate sau không bật lại khi mạng đứt.
+  s.shopSeenV = s.shopV;
+  saveState();
+  api('action', { action: { type: 'ackShop' }, actionId: actionId() }).catch(() => {});
+  const go = await shopNewsDialog(items);
+  if (go) show('rewards');
+}
+
 function renderRewards() {
   const s = getState();
   const list = [...s.rewards].sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
@@ -1387,9 +1430,14 @@ async function hydrate() {
     if (rev !== stateRevision) return;
     applyServer(data);
     getState().lastSync = Date.now();
+    getState().shopHash = `${getState().shopV}|${(getState().shopNewIds || []).join(',')}`;
     await saveState();
     renderStats();
     if (['rewards', 'gifts', 'profile', 'home', 'missions', 'collection'].includes(view.name)) render();
+    // Chờ modal quà điểm danh đóng rồi mới bật popup "quà mới" để không chồng 2 modal.
+    const showNews = () => checkShopNews().catch(() => {});
+    if (data.dailyVisit || (data.gifts || []).length) setTimeout(showNews, 1200);
+    else showNews();
   } finally { busy = false; }
 }
 
@@ -1443,7 +1491,13 @@ async function pollConn() {
   polling = true;
   try {
     const ping = await api('ping');
-    if (ping.configV && ping.configV !== getState().configV) hydrate().catch(() => {});
+    // shopV đổi (admin sửa/thêm/xoá quà, hoặc sửa code rồi restart server) -> nạp lại
+    // danh mục quà + bật thông báo "quà mới". Không đụng configV: chỉ thay đổi SỐ ĐIỂM mới
+    // cần nạp lại ngay, còn sửa quà thì hydrate chạy sau mỗi 5 phút là đủ, đỡ giật UI.
+    const seenV = getState().shopVSeen;
+    if (seenV && ping.shopV && ping.shopV !== seenV) hydrate().catch(() => {});
+    getState().shopVSeen = ping.shopV || seenV;
+    if (ping.configV) getState().configV = ping.configV;
   } catch { /* api() đã bật badge mất kết nối */ }
   finally { polling = false; }
 }

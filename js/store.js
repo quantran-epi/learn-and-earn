@@ -22,6 +22,8 @@ const defaultState = () => ({
   history: [],
   gifts: [],
   cheers: [],
+  shopV: '',        // bản danh mục quà trên server
+  shopSeenV: '',    // bản user đã xem — khác shopV là có quà mới
 });
 
 let state = defaultState();
@@ -40,7 +42,7 @@ export function getState() { return state; }
 
 export async function saveState() {
   // Chỉ giữ kết nối locally. Điểm/tiến trình/quà là dữ liệu server, nạp lại khi mở app.
-  const persistent = { userId: state.userId, token: state.token, endpoint: state.endpoint, configV: state.configV };
+  const persistent = { userId: state.userId, token: state.token, endpoint: state.endpoint, configV: state.configV, shopSeenV: state.shopSeenV };
   try { await set(KEY, persistent); } catch { /* storage blocked */ }
   listeners.forEach((fn) => fn(state));
 }
@@ -76,4 +78,8 @@ export function applyServer(data) {
   state.promo = data.promo && data.promo.endsAt > Date.now() ? data.promo : null;
   if (typeof data.rate === 'number') state.rate = data.rate;
   if (typeof data.configV === 'string' && data.configV) state.configV = data.configV;
+  // shopV: bản danh mục quà server; shopSeenV: bản user đã xem. Khác nhau = có quà mới.
+  if (typeof data.shopV === 'string' && data.shopV) state.shopV = data.shopV;
+  if (typeof server.shopV === 'string') state.shopSeenV = server.shopV;
+  if (Array.isArray(data.shopNewIds)) state.shopNewIds = data.shopNewIds;
 }

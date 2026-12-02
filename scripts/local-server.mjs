@@ -6,7 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync, openSync, fsyncSync, closeSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, day, DEFAULT_REWARDS, effectiveRewards, formatUserReport, giftPoints, makeExam, newData, readState, stateForClient, writeState } from './local-state.mjs';
+import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, day, DEFAULT_REWARDS, effectiveRewards, formatUserReport, giftPoints, makeExam, newData, readState, seedUser, stateForClient, writeState } from './local-state.mjs';
 import { REWARD_PRESETS } from '../js/rewards.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -51,6 +51,7 @@ if (Array.isArray(data.config.rewards)) {
   const src = (data.config.rewardSrc ||= {});
   const defs = new Map(DEFAULT_REWARDS.map((r) => [r.id, r]));
   let changed = false;
+  const newIds = [];
   const kept = [];
   for (const cur of data.config.rewards) {
     const def = defs.get(cur.id);
@@ -67,15 +68,28 @@ if (Array.isArray(data.config.rewards)) {
       kept.push(merged);
     } else {
       kept.push({ ...def });
-      if (cur.name !== def.name || cur.cost !== def.cost || cur.icon !== def.icon) changed = true;
+      if (cur.name !== def.name || cur.cost !== def.cost || cur.icon !== def.icon) { changed = true; newIds.push(def.id); }
     }
   }
   const have = new Set(kept.map((r) => r.id));
-  for (const def of DEFAULT_REWARDS) if (!have.has(def.id)) { kept.push({ ...def }); changed = true; }
+  for (const def of DEFAULT_REWARDS) if (!have.has(def.id)) { kept.push({ ...def }); changed = true; newIds.push(def.id); }
   data.config.rewards = kept.sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
   data.config.rewardSrc = Object.fromEntries(DEFAULT_REWARDS.map((r) => [r.id, { name: r.name, cost: r.cost, icon: r.icon }]));
-  // configV tăng -> app thấy danh mục mới ngay lần ping kế tiếp
-  if (changed) data.config.configV = (Number(data.config.configV) || 0) + 1;
+  // configV tăng -> app thấy danh mục mới ngay lần ping kế tiếp.
+  // shopV tăng -> app bật thông báo "danh mục quà vừa cập nhật" cho mọi user.
+  if (changed) {
+    data.config.configV = (Number(data.config.configV) || 0) + 1;
+    data.config.shopV = (Number(data.config.shopV) || 0) + 1;
+    data.config.shopNewIds = newIds;
+  }
+  data.config.shopV = Number(data.config.shopV) || 1;
+  if (!Array.isArray(data.config.shopNewIds)) data.config.shopNewIds = [];
+}
+// shopSeenV của mỗi user là chuỗi; lần đầu thấy shopV số cũ -> coi như đã xem bản hiện tại,
+// để user cũ không bị popup "quà mới" oan.
+for (const u of Object.values(data.users || {})) {
+  if (!u || typeof u !== 'object') continue;
+  if (u.shopSeenV === undefined) u.shopSeenV = String(data.config.shopV || 1);
 }
 data.users ||= {};
 data.logins ||= {};
@@ -99,6 +113,7 @@ const mainMenu = () => kb([
   [btn('👥 Users', 'menu:users'), btn('🎁 Quà', 'menu:rewards')],
   [btn('⚙️ Tỉ lệ', 'menu:rate'), btn('🏷️ Khuyến mãi', 'menu:promo')],
   [btn('💬 Câu khích lệ', 'menu:cheers')],
+  [btn('🚀 Làm mới quà', 'shoprefresh'), btn('🌱 Seed user', 'menu:seed')],
   [btn('❔ Trợ giúp', 'menu:help')],
 ]);
 const rateMenu = () => kb([[btn('1✦', 'rate:1'), btn('1.5✦', 'rate:1.5'), btn('2✦', 'rate:2')], [btn('3✦', 'rate:3'), btn('5✦', 'rate:5'), btn('🔄 Xem', 'menu:rate')]]);
@@ -157,10 +172,35 @@ const editMenu = (id) => {
   };
 };
 
+const upsertNewIds = (prev, ids) => [...(Array.isArray(prev) ? prev : []), ...ids].slice(-40);
+
 async function applyEdit({ id, field }, raw) {
+  // Chốt baseline TRƯỚC khi sửa: lần khởi động sau so với baseline mới biết đây là chỉnh tay.
+  data.config.rewardSrc ||= {};
+  const cur = data.config.rewards.find((x) => x.id === id);
+  if (cur) data.config.rewardSrc[id] = { name: cur.name, cost: cur.cost, icon: cur.icon };
   const r = applyRewardEdit(data.config, id, field, raw);
-  data.config.configV++; save();
+  data.config.configV++;
+  data.config.shopV = (Number(data.config.shopV) || 1) + 1;
+  data.config.shopNewIds = upsertNewIds(data.config.shopNewIds, [r.id]);
+  save();
   await send(`✅ Đã sửa: ${r.icon} ${r.name} — ${r.cost}✦\nApp tự cập nhật khi mở lại.`, kb([[btn('✏️ Sửa tiếp', `edit:${r.id}`)], [btn('🎁 Danh sách quà', 'menu:rewards')]]));
+}
+
+// Báo "danh mục quà vừa cập nhật" cho mọi user: tăng shopV + configV, client thấy khi ping.
+function bumpShop(newIds = []) {
+  data.config.configV = (Number(data.config.configV) || 0) + 1;
+  data.config.shopV = (Number(data.config.shopV) || 1) + 1;
+  data.config.shopNewIds = newIds.length ? upsertNewIds(data.config.shopNewIds, newIds) : [];
+  save();
+}
+async function refreshShopForAll() {
+  bumpShop();
+  const users = Object.keys(data.users || {}).length;
+  return send(
+    `🎁 Đã làm mới danh mục quà cho toàn bộ ${users} user.\nApp sẽ hiện thông báo "quà mới" kèm danh sách ngay khi user mở app (hoặc trong vòng ~15s nếu đang mở).\nShop phiên bản: ${data.config.shopV}`,
+    kb([[btn('🎁 Xem quà', 'menu:rewards')], [btn('🚀 Làm mới lần nữa', 'shoprefresh')]]),
+  );
 }
 
 const HELP = [
@@ -218,6 +258,10 @@ function callbackText(data) {
   if (kind === 'add') return presets[arg] ? `/addreward ${presets[arg][0]} ${presets[arg][1]} ${presets[arg][2]}` : '';
   if (kind === 'del') return `/delreward ${clean(arg, 80)}`;
   if (kind === 'delyes') return `/delreward ${clean(arg, 80)} !`;
+  if (kind === 'shoprefresh') return '/refreshshop';
+  if (kind === 'menu' && arg === 'seed') return '/seedhelp';
+  if (kind === 'seed') return `/seed ${clean(arg, 20)} ${/^[123]$/.test(String(parts[1])) ? parts[1] : '2'}`;
+  if (kind === 'seedok') return `/seed ${clean(arg, 20)} ${/^[123]$/.test(String(parts[1])) ? parts[1] : '2'} !`;
   if (kind === 'user' || kind === 'orders') return /^\d{5,20}$/.test(arg) ? `/${kind === 'user' ? 'user' : 'userorders'} ${arg}` : '';
   if (kind === 'done') {
     const id = clean(parts[0], 20), rid = clean(parts.slice(1).join(':'), 80);
@@ -312,8 +356,12 @@ async function adminCommand(text) {
     if (!Number.isFinite(cost) || cost <= 0 || !icon || !name) return send('Dùng: /addreward 150 🌿 Theme Bạc hà');
     const dup = data.config.rewards.find((r) => r.name.toLowerCase() === name.toLowerCase());
     if (dup) return send(`Đã có quà tên "${name}" rồi${dup.cost === Math.round(cost) ? ' (đúng giá này)' : ` — giá đang là ${dup.cost}✦`}.`, kb([[btn('🎁 Xem quà', 'menu:rewards')]]));
-    data.config.rewards.push({ id: `bot-${Date.now()}`, icon, name, cost: Math.round(cost) });
-    data.config.configV++; save();
+    const item = { id: `bot-${Date.now()}`, icon, name, cost: Math.round(cost) };
+    data.config.rewards.push(item);
+    data.config.configV++;
+    data.config.shopV = (Number(data.config.shopV) || 1) + 1;
+    data.config.shopNewIds = upsertNewIds(data.config.shopNewIds, [item.id]);
+    save();
     return send(`Đã thêm ${icon} ${name} (${Math.round(cost)}✦)`, kb([[btn('🎁 Xem quà', 'menu:rewards')]]));
   }
   if (cmd === '/delreward') {
@@ -328,8 +376,33 @@ async function adminCommand(text) {
       ]));
     }
     data.config.rewards = data.config.rewards.filter((x) => x.id !== r.id);
-    data.config.configV++; save();
+    data.config.configV++; data.config.shopV = (Number(data.config.shopV) || 1) + 1; save();
     return send(`Đã xoá quà ${r.icon} ${r.name}.`, kb([[btn('🎁 Xem quà', 'menu:rewards')]]));
+  }
+  if (cmd === '/refreshshop') return refreshShopForAll();
+  if (cmd === '/seedhelp') {
+    const ids = Object.keys(data.users || {}).slice(-6);
+    const rows = ids.map((id) => [btn(`🌱 ${id}`, `seed:${id}:2`)]);
+    rows.push([btn('👥 Users', 'menu:users'), btn('❔ Trợ giúp', 'menu:help')]);
+    return send('🌱 Seed dữ liệu test\nDùng: /seed <userId> [1|2|3]\n1 = giàu điểm, chưa học\n2 = gần đủ: bài + thẻ + đơn (mặc định)\n3 = đủ hết: mọi bài 3 sao, đủ bộ thẻ, hộp đổi đời chưa mở\nThêm "!" để ghi đè.\n\nBấm user bên dưới để seed mức 2:', kb(rows));
+  }
+  if (cmd === '/seed') {
+    // /seed <userId> [1|2|3] [!] — tạo user test với dữ liệu mẫu. Có "!" là ghi đè.
+    const id = clean(args[0], 20);
+    if (!/^\d{5,20}$/.test(id)) return send('Dùng: /seed <userId> [1|2|3]\n1 = giàu điểm, chưa học · 2 = gần đủ (mặc định) · 3 = đủ hết.\nThêm "!" để ghi đè user đã có.', kb([[btn('👥 Users', 'menu:users')]]));
+    const level = Number(args[1]) || 2;
+    if (![1, 2, 3].includes(level)) return send('Mức seed chỉ là 1, 2 hoặc 3.');
+    const force = args.includes('!');
+    if (data.users[id] && !force) {
+      return send(`User ${id} đã có dữ liệu.\nGhi đè bằng dữ liệu mẫu mức ${level}?`, kb([
+        [btn('✅ Ghi đè', `seedok:${id}:${level}`)],
+        [btn('↩️ Thôi', 'menu:users')],
+      ]));
+    }
+    seedUser(data, id, level);
+    save();
+    const s = readState(data, id);
+    return send(`🌱 Đã seed user ${id} · mức ${level}\n💎 ${s.xp}✦ · 🔥 ${s.streak} ngày · 📚 ${Object.keys(s.progress).length} bài · 🎴 ${Object.keys(s.cardCopies).length} thẻ · 🎁 ${s.redemptions.length} đơn\n\nĐăng nhập: dùng app với mã /login của ${id}, hoặc admin thấy ngay trong 👥 Users.`, kb([[btn(`👤 ${id}`, `user:${id}`)], [btn('👥 Users', 'menu:users')]]));
   }
   if (cmd === '/cheers') {
     pendingCheer = null;
@@ -622,7 +695,7 @@ createServer(async (req, res) => {
     const token = randomBytes(24).toString('hex');
     data.sessions[token] = { user: entry.user, at: Date.now() };
     save();
-    return sendJson(res, { ok: true, userId: entry.user, token, rewards: effectiveRewards(data.config), rate: data.config.rate, promo: activePromo(data.config) }, 200, origin);
+    return sendJson(res, { ok: true, userId: entry.user, token, rewards: effectiveRewards(data.config), rate: data.config.rate, promo: activePromo(data.config), shopV: String(data.config.shopV || 1) }, 200, origin);
   }
   const userId = sessionUser();
   if (!userId) return sendJson(res, { ok: false, error: 'Chưa đăng nhập' }, 401, origin);
@@ -632,9 +705,9 @@ createServer(async (req, res) => {
     const visitGain = claimDailyVisit(state);   // 5 điểm/lần vào app đầu tiên trong ngày
     if (visitGain) { writeState(data, userId, state); save(); }
     const gifts = (state.gifts || []).filter((g) => g && !g.seen);
-    return sendJson(res, { ok: true, state: stateForClient(state, userId), dailyVisit: visitGain, gifts, cheers: activeCheers(config), rewards: effectiveRewards(config), rate: config.rate, promo: activePromo(config), configV: String(config.configV) }, 200, origin);
+    return sendJson(res, { ok: true, state: stateForClient(state, userId), dailyVisit: visitGain, gifts, cheers: activeCheers(config), rewards: effectiveRewards(config), rate: config.rate, promo: activePromo(config), configV: String(config.configV), shopV: String(config.shopV || 1), shopNewIds: config.shopNewIds || [] }, 200, origin);
   }
-  if (type === 'ping') return sendJson(res, { ok: true, cheers: activeCheers(config), rewards: effectiveRewards(config), rate: config.rate, promo: activePromo(config), configV: String(config.configV) }, 200, origin);
+  if (type === 'ping') return sendJson(res, { ok: true, cheers: activeCheers(config), rewards: effectiveRewards(config), rate: config.rate, promo: activePromo(config), configV: String(config.configV), shopV: String(config.shopV || 1), shopNewIds: config.shopNewIds || [] }, 200, origin);
   if (type === 'action') {
     try {
       const out = applyAction(data, userId, body.action, clean(body.actionId, 80));
