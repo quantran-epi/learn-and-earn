@@ -337,7 +337,7 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
   transition: transform .4s cubic-bezier(.2, .8, .3, 1);
   filter: drop-shadow(0 26px 34px rgba(0, 0, 0, .38));
 }
-.reward-stage.is-shaking .gift3d { animation: rm-gift-wobble .62s cubic-bezier(.36, 0, .3, 1) infinite; }
+.reward-stage.is-shaking .gift3d { animation: rm-gift-wobble .5s ease-in-out infinite; }
 
 .gift-body, .gift-lid { position: absolute; transform-style: preserve-3d; }
 .gift-body { inset: 0; }
@@ -515,11 +515,12 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
   55%  { opacity: .26; }
   100% { opacity: 0; scale: 1.18; rotate: 30deg; }
 }
+/* Rung NHẸ quanh tư thế nghỉ — giữ đúng translateZ để hộp không giật vị trí. */
 @keyframes rm-gift-wobble {
-  0%, 100% { transform: rotateX(-12deg) rotateY(-24deg) scale(1); }
-  20% { transform: rotateX(-10deg) rotateY(12deg) scale(1.04); }
-  45% { transform: rotateX(-14deg) rotateY(-40deg) scale(1.05); }
-  70% { transform: rotateX(-9deg) rotateY(4deg) scale(1.03); }
+  0%, 100% { transform: rotateX(-14deg) rotateY(-26deg) translateZ(20px) scale(1); }
+  25%      { transform: rotateX(-13deg) rotateY(-21deg) translateZ(20px) scale(1.012); }
+  50%      { transform: rotateX(-14deg) rotateY(-31deg) translateZ(20px) scale(1.02); }
+  75%      { transform: rotateX(-13deg) rotateY(-22deg) translateZ(20px) scale(1.01); }
 }
 @keyframes rm-gift-pop {
   0%   { transform: rotateX(-12deg) rotateY(-24deg) translateZ(20px) scale(1); }
@@ -564,10 +565,12 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 /* ---- Nút đang xử lý ---- */
 .btn.is-loading { display: inline-flex; align-items: center; justify-content: center; gap: 8px; opacity: .9; cursor: progress; }
 .spinner { width: 15px; height: 15px; border-radius: 50%; border: 2px solid rgba(108, 92, 231, .3); border-top-color: var(--purple); animation: btn-spin .7s linear infinite; }
+/* Spinner trên nền tối của khuôn mở quà. */
+.spinner-light { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border-color: rgba(255,255,255,.28); border-top-color: #fff; }
 @keyframes btn-spin { to { transform: rotate(360deg); } }
 
 /* ---- Hộp bí ẩn đã tải xong, chờ user bấm mở ---- */
-.reward-stage.is-sealed .gift3d { animation: rm-gift-wobble 1.6s cubic-bezier(.36, 0, .3, 1) infinite; }
+.reward-stage.is-sealed .gift3d { animation: rm-gift-wobble 1.6s ease-in-out infinite; }
 .reward-stage.is-sealed .burst-floor { animation: rm-floor .8s ease-in-out infinite; }
 .reward-stage.is-sealed .burst-rays { opacity: .45; animation: rm-spin 9s linear infinite; }
 .reward-stage.is-sealed .burst-icon { opacity: .0; }

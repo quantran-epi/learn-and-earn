@@ -427,22 +427,24 @@ function renderCollection() {
       confirm: `Nhận +${coll.reward}✦`, tone: 'muted',
     });
     if (!ok) { b.disabled = false; return; }
+    const flow = celebrate({ pending: true });
     try {
       const res = await api('action', { action: { type: 'claimSet', setId: b.dataset.claimSet }, actionId: actionId() });
       applyServer(res); stateRevision++; await saveState(); renderStats(); render();
-      celebrate({ opened: { icon: coll.icon, name: `Thưởng bộ ${coll.title}` }, boxCost: res.gained, xp: res.state?.xp, pointReward: res.gained });
-    } catch (err) { toast(`Chưa đổi được: ${err.message}`); render(); }
+      flow.resolve({ opened: { icon: coll.icon, name: `Thưởng bộ ${coll.title}` }, boxCost: res.gained, xp: res.state?.xp, pointReward: res.gained });
+    } catch (err) { flow.close(); toast(`Chưa đổi được: ${err.message}`); render(); }
   }; });
   const life = $('#life-box');
   if (life && !s.lifeBoxClaimed) life.onclick = async () => {
     if (life.disabled) return;
     life.disabled = true;
+    const flow = celebrate({ pending: true, forceTier: 'legend' });
     try {
       const res = await api('action', { action: { type: 'claimLifeBox' }, actionId: actionId() });
       applyServer(res); stateRevision++; await saveState(); renderStats(); render();
       const order = res.state.redemptions?.at(-1);
-      celebrate({ opened: res.lifeBox?.item, item: order, boxCost: LIFE_BOX.cost, xp: res.state?.xp, forceTier: 'legend' });
-    } catch (err) { toast(`Chưa mở được: ${err.message}`); render(); }
+      flow.resolve({ opened: res.lifeBox?.item, item: order, boxCost: LIFE_BOX.cost, xp: res.state?.xp });
+    } catch (err) { flow.close(); toast(`Chưa mở được: ${err.message}`); render(); }
   };
 }
 
@@ -1035,8 +1037,15 @@ function celebrate({ opened, item, boxCost, xp, card, cardDrop, pending, mystery
   let rewardName = welcome ? 'Quà điểm danh' : (opened?.name || item?.name || 'Quà');
   let wasOpened = !!(opened || welcome);
   let walletXp = xp ?? 0;
+  let pointRewardVal = pointReward;
+  let cardDropVal = cardDrop;
+
+  // Rung nhẹ đúng 1 giây rồi mới bung. Server trả về sớm thì vẫn đợi cho đủ nhịp.
+  const SHAKE_MS = welcome ? 460 : 1000;
+  const shakeStart = performance.now();
 
   const reveal = () => {
+    paint();                       // nội dung chốt ngay lúc bung, không lộ trước
     stage.classList.remove('is-shaking');
     stage.classList.add('is-revealing');
     burstIcon.textContent = rewardIcon;
@@ -1050,7 +1059,7 @@ function celebrate({ opened, item, boxCost, xp, card, cardDrop, pending, mystery
     stage.classList.remove('is-shaking', 'is-revealing');
     modal.dataset.tier = tier;
     const total = (gift?.amount || 0) + (daily || 0);
-    browEl.textContent = pointReward ? 'THƯỞNG BỘ SƯU TẦM'
+    browEl.textContent = pointRewardVal ? 'THƯỞNG BỘ SƯU TẦM'
       : gift ? (gift.note ? 'QUÀ TỪ ADMIN' : 'BẠN CÓ QUÀ MỚI!')
         : daily ? varied(DAILY_CELEBRATE)
           : wasOpened ? varied(OPEN_LINES[tier]) : varied(BUY_EYEBROWS);
@@ -1063,10 +1072,10 @@ function celebrate({ opened, item, boxCost, xp, card, cardDrop, pending, mystery
       lines.push(`ví còn ${walletXp} ✦`);
       subEl.textContent = lines.join(' · ');
     } else {
-      subEl.textContent = pointReward
-        ? `+${pointReward} ✦ đã cộng vào ví · ví còn ${walletXp} ✦`
-        : cardDrop
-          ? (cardDrop.isNew ? 'Thẻ MỚI trong bộ sưu tập của bạn!' : 'Thẻ trùng — vẫn đổi bộ được')
+      subEl.textContent = pointRewardVal
+        ? `+${pointRewardVal} ✦ đã cộng vào ví · ví còn ${walletXp} ✦`
+        : cardDropVal
+          ? (cardDropVal.isNew ? 'Thẻ MỚI trong bộ sưu tập của bạn!' : 'Thẻ trùng — vẫn đổi bộ được')
           : wasOpened ? pick(OPEN_SUBS)(rewardCost, walletXp) : pick(BUY_SUBS)(walletXp);
     }
     burstIcon.textContent = rewardIcon;
@@ -1079,9 +1088,10 @@ function celebrate({ opened, item, boxCost, xp, card, cardDrop, pending, mystery
   stage.classList.remove('is-shaking', 'is-revealing');
   modal.dataset.tier = 'normal';
   if (pending) {
-    browEl.textContent = mystery ? 'ĐANG MỞ HỘP...' : 'ĐANG XỬ LÝ ĐƠN...';
+    if (forceTier) { modal.dataset.tier = forceTier; }
+    browEl.textContent = mystery ? 'ĐANG MỞ HỘP...' : 'ĐANG MỞ QUÀ...';
     titleEl.textContent = mystery ? '🎁 Hộp quà bí ẩn' : '🎁 Đang đổi quà';
-    subEl.textContent = 'Chờ xíu nhé, sắp xong rồi!';
+    subEl.innerHTML = '<span class="spinner spinner-light" aria-hidden="true"></span> Đang mở, chờ xíu nhé!';
     burstIcon.textContent = '🎁';
     closeBtn.textContent = 'Đóng';
   } else {
@@ -1106,7 +1116,7 @@ function celebrate({ opened, item, boxCost, xp, card, cardDrop, pending, mystery
 
   // Cả hai luồng đều dựng hộp 3D lắc rồi bật nắp; mở hộp bí ẩn lắc lâu hơn cho hồi hộp.
   stage.classList.add('is-shaking');
-  if (!pending) revealTimer = setTimeout(reveal, wasOpened ? 900 : 460);
+  if (!pending) revealTimer = setTimeout(reveal, SHAKE_MS);
 
   // Dữ liệu về: điền nội dung, chạy hiệu ứng ngay (hộp đã lắc sẵn từ lúc bấm).
   const resolve = (data = {}) => {
@@ -1117,10 +1127,13 @@ function celebrate({ opened, item, boxCost, xp, card, cardDrop, pending, mystery
     rewardName = data.opened?.name || data.item?.name || 'Quà';
     rewardCost = data.opened?.cost ?? data.item?.cost ?? 0;
     if (typeof data.xp === 'number') walletXp = data.xp;
+    if (data.pointReward) pointRewardVal = data.pointReward;
+    if (data.cardDrop) cardDropVal = data.cardDrop;
     tier = wasOpened && data.boxCost
       ? (rewardCost / data.boxCost >= 3 ? 'legend' : rewardCost / data.boxCost >= 1.6 ? 'epic' : rewardCost / data.boxCost >= 1 ? 'rare' : 'normal')
       : (rewardCost >= 1000 ? 'legend' : rewardCost >= 400 ? 'epic' : rewardCost >= 150 ? 'rare' : 'normal');
     if (data.card) card = data.card;
+    if (forceTier) tier = forceTier;
     clearTimeout(revealTimer);
     if (mystery && wasOpened) {
       // Hộp bí ẩn: không tự bật nắp — giữ kín, đổi nút thành "Mở hộp" cho user tự bấm.
@@ -1136,9 +1149,8 @@ function celebrate({ opened, item, boxCost, xp, card, cardDrop, pending, mystery
       closeBtn.textContent = '✨ Mở hộp!';
       return;
     }
-    paint();
     closeBtn.textContent = 'Tuyệt vời!';
-    const wait = pending ? (wasOpened ? 620 : 260) : 0;
+    const wait = Math.max(0, SHAKE_MS - (performance.now() - shakeStart)) + 80;
     revealTimer = setTimeout(reveal, wait);
   };
 
