@@ -1,7 +1,7 @@
 {
-  "name": "Learn and Earn — ôn thi lớp 10",
+  "name": "Learn and Earn — học chơi, có quà",
   "short_name": "Learn and Earn",
-  "description": "Lộ trình ôn thi vào lớp 10: Toán, Vật lý, Tiếng Anh. Chơi mà học, tích điểm đổi quà.",
+  "description": "Lộ trình Toán, Vật lý, Tiếng Anh: chơi mà học, tích điểm đổi quà thật.",
   "lang": "vi",
   "start_url": "./index.html",
   "scope": "./",

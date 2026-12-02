@@ -1,4 +1,4 @@
-// Toán lớp 9 — 20 bài ôn tập bổ sung (m30...m49) và 3 đề luyện vào lớp 10.
+// Toán lớp 9 — 20 bài ôn tập bổ sung (m30...m49) và 3 đề luyện.
 // Mọi id được viết cố định; không sinh id bằng vòng lặp.
 
 export const MATH_EXTRA_LESSONS = [
@@ -333,8 +333,8 @@ export const MATH_EXTRA_LESSONS = [
     ],
   },
   {
-    id: 'm49', title: 'Chiến lược làm bài vào 10 nâng cao', emoji: '🎯', level: 'Khó',
-    idea: 'Phân bổ thời gian, nhận dạng dạng bài và kiểm tra chéo giúp tăng độ chính xác trong đề thi vào lớp 10.',
+    id: 'm49', title: 'Chiến lược làm bài nâng cao', emoji: '🎯', level: 'Khó',
+    idea: 'Phân bổ thời gian, nhận dạng dạng bài và kiểm tra chéo giúp tăng độ chính xác khi làm bài kiểm tra.',
     facts: [
       'Đọc cả đề trước, làm phần dễ và chắc trước, phần khó để cuối.',
       'Với bài hình học, vẽ lại hình và ghi rõ giả thiết trước khi suy luận.',
@@ -354,7 +354,7 @@ export const MATH_EXTRA_LESSONS = [
 
 export const MATH_EXTRA_EXAMS = [
   {
-    id: 'math-extra-01', subject: 'math', title: 'Đề luyện vào 10 — Toán 1', emoji: '📝',
+    id: 'math-extra-01', subject: 'math', title: 'Đề luyện — Toán 1', emoji: '📝',
     questions: [
       { id: 'math-extra-01-q1', q: 'Rút gọn biểu thức √75 − √12.', options: ['3√3', '5√3', '7√3', '√63'], answer: 0, why: '√75 = 5√3, √12 = 2√3, hiệu là 3√3.' },
       { id: 'math-extra-01-q2', q: 'Giải phương trình 3(2x − 1) − 5 = x + 7.', options: ['x = 1', 'x = 2', 'x = 3', 'x = 4'], answer: 2, why: '6x − 8 = x + 7 → 5x = 15 → x = 3.' },
@@ -374,7 +374,7 @@ export const MATH_EXTRA_EXAMS = [
     ],
   },
   {
-    id: 'math-extra-02', subject: 'math', title: 'Đề luyện vào 10 — Toán 2', emoji: '📝',
+    id: 'math-extra-02', subject: 'math', title: 'Đề luyện — Toán 2', emoji: '📝',
     questions: [
       { id: 'math-extra-02-q1', q: 'Với x < 0, √x² bằng bao nhiêu?', options: ['x', '−x', '−x²', 'x²'], answer: 1, why: '√x² = |x|; vì x < 0 nên |x| = −x.' },
       { id: 'math-extra-02-q2', q: 'Tính 3√2 · 2√8.', options: ['24', '6√10', '12', '6√8'], answer: 0, why: '3√2 · 2√8 = 6√16 = 6·4 = 24.' },
@@ -394,7 +394,7 @@ export const MATH_EXTRA_EXAMS = [
     ],
   },
   {
-    id: 'math-extra-03', subject: 'math', title: 'Đề luyện vào 10 — Toán 3', emoji: '📝',
+    id: 'math-extra-03', subject: 'math', title: 'Đề luyện — Toán 3', emoji: '📝',
     questions: [
       { id: 'math-extra-03-q1', q: 'Rút gọn 4/√2.', options: ['2√2', '4√2', '√2/4', '8'], answer: 0, why: '4/√2 = 4√2/2 = 2√2.' },
       { id: 'math-extra-03-q2', q: 'Tính (√5 + 2)(√5 − 2).', options: ['1', '3', '5', '9'], answer: 0, why: 'A² − B² = 5 − 4 = 1.' },

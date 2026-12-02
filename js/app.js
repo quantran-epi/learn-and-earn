@@ -18,7 +18,7 @@ const screens = ['home', 'lesson', 'practice', 'exam', 'missions', 'rewards', 'g
 const GRADE_NAMES = { grade9: 'Lớp 9', grade8: 'Lớp 8', grade7: 'Lớp 7', grade6: 'Lớp 6', grade10: 'Lớp 10' };
 let aiSeq = 0;
 const actionId = () => globalThis.crypto?.randomUUID?.() || `a-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-let view = { name: 'home', grade: 'grade9', subject: 'math', stepId: null, quiz: null };
+let view = { name: 'home', grade: 'grade9', subject: 'math', examSubject: 'math', stepId: null, quiz: null };
 let busy = false;
 let stateRevision = 0;
 let buying = false;
@@ -290,7 +290,7 @@ function renderMissions() {
       <div class="missions-group-title">🗓️ Tháng này <small class="muted">· đổi mới ngày đầu tháng</small></div>
       <ul class="missions-list">${periods.filter((m) => m.period === 'month').map((m) => missionRow(m, s)).join('')}</ul>
     </div>
-    <div class="card" style="margin-top:12px"><small class="muted"><b>Cách chơi:</b> mỗi ngày 3 nhiệm vụ (1 dễ, 1 vừa, 1 khó), mỗi tuần và mỗi tháng thêm 1 nhiệm vụ lớn thưởng cao. Cứ học bình thường — đọc bài, luyện, thi thử, hạ boss, mở thẻ — là tự nhiên hoàn thành. Mốc ngày reset hằng ngày, mốc tuần reset thứ Hai, mốc tháng reset đầu tháng.</small></div>`;
+    <div class="card" style="margin-top:12px"><small class="muted"><b>Cách chơi:</b> mỗi ngày 3 nhiệm vụ (1 dễ, 1 vừa, 1 khó), mỗi tuần và mỗi tháng thêm 1 nhiệm vụ lớn thưởng cao. Cứ học bình thường — đọc bài, luyện, thử thách, hạ boss, mở thẻ — là tự nhiên hoàn thành. Mốc ngày reset hằng ngày, mốc tuần reset thứ Hai, mốc tháng reset đầu tháng.</small></div>`;
   wireMissionClaim();
 }
 
@@ -474,8 +474,8 @@ function renderHome() {
   $('#screen-home').innerHTML = `
     <div class="hero-quest">
       <div class="eyebrow">NHIỆM VỤ HÔM NAY</div>
-      <h1>Hôm nay lên ten chưa?</h1>
-      <p>Chỉ cần một bài đọc, một lượt luyện và một lần thi. Ngày nào cũng vậy, không mấy chốc mà giỏi.</p>
+      <h1>Hôm nay học gì nào?</h1>
+      <p>Chỉ cần một bài đọc, một lượt luyện và một lượt thử thách. Ngày nào cũng vậy, không mấy chốc mà giỏi.</p>
       <div class="hero-progress"><div class="track"><div class="fill" style="width:${Math.min(100, (done / goal) * 100)}%"></div></div><b>${Math.min(done, goal)}/${goal}</b></div>
       <button class="btn btn-light" id="hero-cta" type="button">${done >= goal ? '⚡ Học thêm cho đã' : `▶ Vào bài: ${esc(next.title)}`}</button>
     </div>
@@ -573,7 +573,7 @@ function startQuiz(questions, mode, stepId = null, title = '', chapterIdx = null
     return;
   }
   if (offlineNow()) toast('⚠ Mất kết nối server — làm xong sẽ không lưu được điểm');
-  view.quiz = { questions, mode, stepId, title, chapterIdx, randomExam: mode === 'exam' && title === 'Thi thử ngẫu nhiên', actionId: actionId(), index: 0, picked: null, answers: {}, correct: 0, combo: 0, total: questions.length, answered: false, done: false, gaining: false, saveError: false };
+  view.quiz = { questions, mode, stepId, title, chapterIdx, randomExam: mode === 'exam' && title === 'Thử thách ngẫu nhiên', actionId: actionId(), index: 0, picked: null, answers: {}, correct: 0, combo: 0, total: questions.length, answered: false, done: false, gaining: false, saveError: false };
   show(mode === 'exam' ? 'exam' : 'practice');
 }
 
@@ -589,7 +589,7 @@ function renderQuiz() {
   const modeLabel = q.mode === 'exam' ? 'THI THỬ' : q.mode === 'boss' ? 'BOSS CHƯƠNG' : 'LUYỆN TẬP';
   const bossHp = q.mode === 'boss' ? Math.max(0, 100 - Math.round((q.correct / q.questions.length) * 100)) : 0;
   $(target).innerHTML = `
-    <div class="lesson-header"><button class="icon-btn" id="quiz-exit" type="button" aria-label="Thoát">←</button><div><small class="muted">${modeLabel}</small><h2>${esc(q.title || (q.mode === 'exam' ? 'Bài thi thử' : stepList(view.subject, view.grade).find((s) => s.id === q.stepId)?.title || 'Luyện tập'))}</h2></div></div>
+    <div class="lesson-header"><button class="icon-btn" id="quiz-exit" type="button" aria-label="Thoát">←</button><div><small class="muted">${modeLabel}</small><h2>${esc(q.title || (q.mode === 'exam' ? 'Thử thách' : stepList(view.subject, view.grade).find((s) => s.id === q.stepId)?.title || 'Luyện tập'))}</h2></div></div>
     ${q.mode === 'boss' ? `<div class="boss-hp"><span class="boss-hp-face">🐲</span><div class="track"><div class="fill" style="width:${bossHp}%"></div></div><span class="tiny">HP ${bossHp}%</span></div>` : ''}
     <div class="quiz-bar"><span class="tiny">Câu ${q.index + 1}/${q.questions.length}</span><div class="track"><div class="fill" style="width:${((q.index + (q.answered ? 1 : 0)) / q.questions.length) * 100}%"></div></div>${q.combo >= 2 ? `<span class="combo-badge" title="Chuỗi đúng liên tiếp">🔥 ${q.combo} liền</span>` : `<span class="tiny">✓ ${q.correct}</span>`}</div>
     ${q.saveError ? '<div class="conn-warn" role="alert">⚠ Chưa lưu được điểm. Kết nối lại rồi bấm “Lưu lại điểm”.</div>' : offlineNow() ? '<div class="conn-warn" role="status">⚠ Mất kết nối server — kết quả sẽ không được lưu.</div>' : ''}
@@ -673,7 +673,7 @@ function renderResult(target) {
     ${q.saveError ? '<div class="conn-warn" role="alert">⚠ Mất kết nối server nên điểm chưa được lưu. Kết nối lại rồi bấm “Lưu lại điểm”.</div>' : ''}
     <div style="display:grid;gap:10px;margin-top:12px">
       ${q.saveError ? '<button class="btn btn-block" id="retry-save" type="button">Lưu lại điểm</button>' : q.randomExam ? '' : '<button class="btn btn-block" id="redo" type="button">Làm lại lần nữa</button>'}
-      <button class="btn btn-ghost btn-block" id="back" type="button">${q.mode === 'exam' ? 'Về trang thi thử' : q.mode === 'boss' ? 'Về lộ trình' : 'Về trang luyện tập'}</button>
+      <button class="btn btn-ghost btn-block" id="back" type="button">${q.mode === 'exam' ? 'Về trang thử thách' : q.mode === 'boss' ? 'Về lộ trình' : 'Về trang luyện tập'}</button>
     </div>`;
   if ($('#retry-save')) $('#retry-save').onclick = () => submitQuiz(q);
   if ($('#redo') && !q.randomExam) $('#redo').onclick = () => startQuiz(q.questions, q.mode, q.stepId, q.title, q.chapterIdx);
@@ -702,28 +702,31 @@ function renderPractice() {
 function renderExam() {
   if (view.quiz?.mode === 'exam') return renderQuiz();
   const s = getState();
-  const extraExams = EXTRA_EXAMS.filter((e) => e.subject === view.subject && Array.isArray(e.questions) && e.questions.length);
+  // Màn thử thách có môn RIÊNG, không ăn theo môn đang chọn ở Lộ trình.
+  const examSubject = SUBJECTS[view.examSubject] ? view.examSubject : 'math';
+  const extraExams = EXTRA_EXAMS.filter((e) => e.subject === examSubject && Array.isArray(e.questions) && e.questions.length);
   $('#screen-exam').innerHTML = `
-    <div class="section-head"><div><h2>Thi thử vào 10</h2><p>Thử sức với đề 10 câu ngẫu nhiên hoặc đề 15 câu có sẵn · mỗi câu đúng được 2 ✦. Làm nhiều cho quen tay, đây là đề luyện chứ không phải đề thi thật đâu nhé.</p></div></div>
-    <div class="subject-tabs" aria-label="Chọn môn thi">
-      ${Object.entries(SUBJECTS).map(([key, val]) => `<button class="subject-tab" type="button" data-exam-subject="${key}" aria-pressed="${key === view.subject}"><span class="emoji">${val.emoji}</span>${val.name}</button>`).join('')}
+    <div class="section-head"><div><h2>Thử thách</h2><p>Thử sức với đề 10 câu ngẫu nhiên hoặc đề 15 câu có sẵn · mỗi câu đúng được 2 ✦. Làm nhiều cho quen tay, đây là đề luyện chứ không phải thi thật đâu nhé.</p></div></div>
+    <div class="subject-tabs" aria-label="Chọn môn thử thách">
+      ${Object.entries(SUBJECTS).map(([key, val]) => `<button class="subject-tab" type="button" data-exam-subject="${key}" aria-pressed="${key === examSubject}"><span class="emoji">${val.emoji}</span>${val.name}</button>`).join('')}
     </div>
-    <div class="card"><h3>${SUBJECTS[view.subject].emoji} ${SUBJECTS[view.subject].name} · đề 10 câu, mỗi lần một khác</h3><p class="muted" style="margin:8px 0 14px">Câu hỏi rải đều các chuyên đề lớp 9, làm riết là thấy quen.</p><button class="btn btn-block" id="start-exam" type="button">Vào thi thôi →</button><p class="tiny muted" style="margin-top:12px">Ghi chú nhỏ: từ 2026 không còn đề chung cả nước, mỗi Sở ra đề riêng. Toán Hà Nội 5 câu tự luận trong 120 phút, TP.HCM 7 câu tự luận; tiếng Anh Hà Nội 60 phút trắc nghiệm, TP.HCM 40 câu trong 90 phút. App luyện bằng trắc nghiệm ngắn cho nhớ kiến thức nhanh, nên đừng coi đây là đề thi thật nhé.</p></div>
+    <div class="card"><h3>${SUBJECTS[examSubject].emoji} ${SUBJECTS[examSubject].name} · đề 10 câu, mỗi lần một khác</h3><p class="muted" style="margin:8px 0 14px">Câu hỏi rải đều các chuyên đề lớp 9, làm riết là thấy quen.</p><button class="btn btn-block" id="start-exam" type="button">Bắt đầu →</button><p class="tiny muted" style="margin-top:12px">Đề luyện trắc nghiệm ngắn để nhớ kiến thức nhanh và kiếm điểm — không phải đề kiểm tra thật.</p></div>
     ${extraExams.length ? `<div class="section-head" style="margin-top:22px"><div><h3>Đề có sẵn</h3><p>Làm đi làm lại thoải mái, mỗi lần một đề</p></div></div><div class="card">${extraExams.map((e) => `<button class="btn btn-ghost btn-block" type="button" data-extra-exam="${esc(e.id)}" style="margin-top:8px">${esc(e.emoji || '📝')} ${esc(e.title)} · ${e.questions.length} câu</button>`).join('')}</div>` : ''}
-    <div class="section-head" style="margin-top:22px"><div><h3>Lần thi gần đây</h3></div></div>
-    <div class="history-list">${s.history.length ? s.history.slice(0, 8).map((h) => `<div class="history-row"><span>${SUBJECTS[h.subject]?.name || h.subject} · ${new Date(h.at).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}</span><b>${h.score}%</b></div>`).join('') : '<div class="card muted">Chưa thi lần nào. Bấm “Vào thi thôi” để thử sức xem sao!</div>'}</div>`;
-  document.querySelectorAll('[data-exam-subject]').forEach((b) => { b.onclick = () => { view.subject = b.dataset.examSubject; render(); }; });
+    <div class="section-head" style="margin-top:22px"><div><h3>Lần chơi gần đây</h3></div></div>
+    <div class="history-list">${s.history.length ? s.history.slice(0, 8).map((h) => `<div class="history-row"><span>${SUBJECTS[h.subject]?.name || h.subject} · ${new Date(h.at).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}</span><b>${h.score}%</b></div>`).join('') : '<div class="card muted">Chưa thi lần nào. Bấm “Bắt đầu” để thử sức xem sao!</div>'}</div>`;
+  document.querySelectorAll('[data-exam-subject]').forEach((b) => { b.onclick = () => { view.examSubject = b.dataset.examSubject; view.quiz = null; render(); }; });
   $('#start-exam').onclick = async () => {
-    const subject = view.subject;
+    view.subject = examSubject; // bài thi chấm theo môn đang chọn ở đây
+    const subject = examSubject;
     const button = $('#start-exam');
     button.disabled = true;
-    try { startQuiz(await fetchExam(subject), 'exam', null, 'Thi thử ngẫu nhiên'); }
+    try { startQuiz(await fetchExam(subject), 'exam', null, 'Thử thách ngẫu nhiên'); }
     catch (err) { toast(err.message); }
     finally { if (button.isConnected) button.disabled = false; }
   };
   document.querySelectorAll('[data-extra-exam]').forEach((b) => { b.onclick = () => {
     const e = extraExams.find((x) => x.id === b.dataset.extraExam);
-    if (e) startQuiz(e.questions, 'exam', null, e.title);
+    if (e) { view.subject = examSubject; startQuiz(e.questions, 'exam', null, e.title); }
   }; });
 }
 
@@ -832,7 +835,7 @@ function renderRewards() {
         </details>
       </div>`;
     })()}
-    <div class="card" style="margin-bottom:12px"><small class="muted"><b>Cách kiếm điểm:</b> học xong một bài là có điểm ngay, làm đề thi thử thì mỗi câu đúng cũng có điểm. Mỗi môn được cộng điểm hai lượt mỗi ngày, ngày nào cũng học thì điểm cứ tăng đều.<br><b>Chọn quà:</b> ví có bao nhiêu điểm thì đổi được món tương ứng. Món nhỏ chỉ 50 ✦, học vài buổi là chạm tay. Quà càng xịn càng cần chăm chỉ — quà đắt sẽ mở khoá dần khi bạn lên cấp. Phần thưởng xứng đáng cho người kiên trì.</small></div>
+    <div class="card" style="margin-bottom:12px"><small class="muted"><b>Cách kiếm điểm:</b> học xong một bài là có điểm ngay, làm đề thử thách thì mỗi câu đúng cũng có điểm. Mỗi môn được cộng điểm hai lượt mỗi ngày, ngày nào cũng học thì điểm cứ tăng đều.<br><b>Chọn quà:</b> ví có bao nhiêu điểm thì đổi được món tương ứng. Món nhỏ chỉ 50 ✦, học vài buổi là chạm tay. Quà càng xịn càng cần chăm chỉ — quà đắt sẽ mở khoá dần khi bạn lên cấp. Phần thưởng xứng đáng cho người kiên trì.</small></div>
     ${s.promo ? `<div class="card promo-banner" style="margin-bottom:12px"><b>🏷️ Đang có ưu đãi: giảm ${esc(s.promo.percent)}% cho mọi món quà</b><small class="muted">Nhanh tay kẻo lỡ, ưu đãi kết thúc lúc ${new Date(s.promo.endsAt).toLocaleString('vi-VN')}</small></div>` : ''}
     ${list.length ? `<div class="reward-grid">${list.map((r) => {
       const pending = pendingCount[r.id] || 0;
@@ -1292,7 +1295,7 @@ async function askAI(item) {
   const body = $('#ai-body');
   const seq = ++aiSeq;
   const prompt = [
-    `Môn ${SUBJECTS[view.subject]?.name || view.subject}, lớp 9 Việt Nam, ôn thi vào lớp 10.`,
+    `Môn ${SUBJECTS[view.subject]?.name || view.subject}, chương trình lớp 9.`,
     questionText(item, true),
     'Hãy giải thích cặn kẽ nhưng dễ hiểu: nêu kiến thức cần dùng, giải từng bước, nói rõ vì sao đáp án đúng và vì sao mỗi đáp án còn lại sai. Dùng tiếng Việt tự nhiên, câu đơn, từ ngữ lớp 9, không vượt chương trình.',
     'Trả lời bằng HTML ngắn gọn, chỉ dùng <p>, <strong>, <ul>, <li>, <code>. Không dùng thuộc tính, class, id, script, style, ảnh hoặc link. Tối đa 400 từ.',

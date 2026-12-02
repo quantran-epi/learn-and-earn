@@ -1,4 +1,4 @@
-// Tiếng Anh lớp 9 — bài học và đề luyện bổ sung cho kỳ thi vào 10.
+// Tiếng Anh lớp 9 — bài học và đề luyện bổ sung.
 // Mọi id đều viết cố định trong nguồn; không sinh id bằng vòng lặp.
 
 export const ENGLISH_EXTRA_LESSONS = [
@@ -344,8 +344,8 @@ export const ENGLISH_EXTRA_LESSONS = [
     ],
   },
   {
-    id: 'e48', title: 'Bẫy ngữ pháp thường gặp trong đề vào 10', emoji: '⚠️', level: 'Khó',
-    idea: 'Đề vào 10 hay bẫy ở cấu trúc dễ nhầm: used to, have seen yesterday, uncountable noun, said me.',
+    id: 'e48', title: 'Bẫy ngữ pháp thường gặp', emoji: '⚠️', level: 'Khó',
+    idea: 'Đề hay bẫy ở cấu trúc dễ nhầm: used to, have seen yesterday, uncountable noun, said me.',
     facts: [
       'used to + V là thói quen cũ; be used to + V-ing là đã quen với việc gì.',
       'Không dùng hiện tại hoàn thành với mốc quá khứ cụ thể.',
@@ -365,7 +365,7 @@ export const ENGLISH_EXTRA_LESSONS = [
 
 export const ENGLISH_EXTRA_EXAMS = [
   {
-    id: 'english-extra-01', subject: 'english', title: 'Đề luyện vào 10 — Tiếng Anh 01', emoji: '📝',
+    id: 'english-extra-01', subject: 'english', title: 'Đề luyện — Tiếng Anh 01', emoji: '📝',
     questions: [
       { id: 'english-extra-01-q1', q: 'Which word has a different -ed sound?', options: ['wanted', 'needed', 'played', 'started'], answer: 2, why: 'played đọc /d/; các từ còn lại có -ed đọc /ɪd/ sau /t/ hoặc /d/.' },
       { id: 'english-extra-01-q2', q: 'Mark the word with different stress: enjoy, agree, holiday, decide.', options: ['enjoy', 'agree', 'holiday', 'decide'], answer: 2, why: 'HOLiday nhấn âm 1; ba từ kia nhấn âm 2.' },
@@ -385,7 +385,7 @@ export const ENGLISH_EXTRA_EXAMS = [
     ],
   },
   {
-    id: 'english-extra-02', subject: 'english', title: 'Đề luyện vào 10 — Tiếng Anh 02', emoji: '📝',
+    id: 'english-extra-02', subject: 'english', title: 'Đề luyện — Tiếng Anh 02', emoji: '📝',
     questions: [
       { id: 'english-extra-02-q1', q: 'Which word has -s pronounced /ɪz/?', options: ['books', 'cats', 'buses', 'dogs'], answer: 2, why: 'Sau /s/ như bus thì -s đọc /ɪz/: buses.' },
       { id: 'english-extra-02-q2', q: 'Mark the word with different stress: photograph, important, computer, tomorrow.', options: ['photograph', 'important', 'computer', 'tomorrow'], answer: 0, why: 'PHOtograph nhấn âm 1; ba từ kia nhấn âm 2.' },
@@ -405,7 +405,7 @@ export const ENGLISH_EXTRA_EXAMS = [
     ],
   },
   {
-    id: 'english-extra-03', subject: 'english', title: 'Đề luyện vào 10 — Tiếng Anh 03', emoji: '📝',
+    id: 'english-extra-03', subject: 'english', title: 'Đề luyện — Tiếng Anh 03', emoji: '📝',
     questions: [
       { id: 'english-extra-03-q1', q: 'Which word has a different vowel sound?', options: ['cake', 'name', 'water', 'face'], answer: 2, why: 'water có âm /ɔː/; ba từ kia có âm /eɪ/.' },
       { id: 'english-extra-03-q2', q: 'Mark the word with different stress: develop, family, activity, remember.', options: ['develop', 'family', 'activity', 'remember'], answer: 1, why: 'FAmily nhấn âm 1; các từ còn lại nhấn âm 2.' },

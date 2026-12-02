@@ -365,7 +365,7 @@ export const PHYSICS_EXTRA_LESSONS = [
 
 export const PHYSICS_EXTRA_EXAMS = [
   {
-    id: 'physics-extra-01', subject: 'physics', title: 'Đề luyện vào 10 — Vật lý 1', emoji: '📝',
+    id: 'physics-extra-01', subject: 'physics', title: 'Đề luyện — Vật lý 1', emoji: '📝',
     questions: [
       { id: 'physics-extra-01-q1', q: 'Đun 0,3 kg nước từ 25 °C lên 75 °C cần nhiệt lượng bao nhiêu? (c = 4200 J/(kg·K))', options: ['2,1·10⁴ J', '6,3·10⁴ J', '1,26·10⁵ J', '6,3·10⁵ J'], answer: 1, why: 'Q = 0,3·4200·50 = 6,3·10⁴ J.' },
       { id: 'physics-extra-01-q2', q: 'Trộn 0,2 kg nước 80 °C với 0,3 kg nước 20 °C, bỏ qua mất mát nhiệt. Nhiệt độ cân bằng là?', options: ['40 °C', '44 °C', '50 °C', '56 °C'], answer: 1, why: 't = (0,2·80 + 0,3·20)/0,5 = 44 °C.' },
@@ -385,7 +385,7 @@ export const PHYSICS_EXTRA_EXAMS = [
     ],
   },
   {
-    id: 'physics-extra-02', subject: 'physics', title: 'Đề luyện vào 10 — Vật lý 2', emoji: '📝',
+    id: 'physics-extra-02', subject: 'physics', title: 'Đề luyện — Vật lý 2', emoji: '📝',
     questions: [
       { id: 'physics-extra-02-q1', q: 'Vật khối lượng 0,5 kg nhận gia tốc 4 m/s². Hợp lực tác dụng là?', options: ['0,125 N', '2 N', '4,5 N', '8 N'], answer: 1, why: 'F = m·a = 0,5·4 = 2 N.' },
       { id: 'physics-extra-02-q2', q: 'Trọng lực của vật có khối lượng 600 g là? (g = 10 m/s²)', options: ['0,6 N', '6 N', '60 N', '600 N'], answer: 1, why: 'P = mg = 0,6·10 = 6 N.' },
@@ -405,7 +405,7 @@ export const PHYSICS_EXTRA_EXAMS = [
     ],
   },
   {
-    id: 'physics-extra-03', subject: 'physics', title: 'Đề luyện vào 10 — Vật lý 3', emoji: '📝',
+    id: 'physics-extra-03', subject: 'physics', title: 'Đề luyện — Vật lý 3', emoji: '📝',
     questions: [
       { id: 'physics-extra-03-q1', q: 'Chiết suất của nước là 1,33. Tốc độ ánh sáng trong nước xấp xỉ là? (c = 3·10⁸ m/s)', options: ['2,26·10⁸ m/s', '3·10⁸ m/s', '4·10⁸ m/s', '2,26·10⁶ m/s'], answer: 0, why: 'v = c/n = 3·10⁸/1,33 ≈ 2,26·10⁸ m/s.' },
       { id: 'physics-extra-03-q2', q: '(Nâng cao) Tia sáng đi từ không khí vào thủy tinh có n = 1,5 với góc tới 30°. Góc khúc xạ xấp xỉ là? (lấy sin 30° = 0,5)', options: ['19,5°', '30°', '45°', '48,6°'], answer: 0, why: 'sin r = sin i/n = 0,5/1,5 ≈ 0,333 nên r ≈ 19,5°.' },

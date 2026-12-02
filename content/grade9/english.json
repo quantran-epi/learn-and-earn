@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "2026.11.29-5",
+  "version": "2026.12.02-1",
   "steps": [
     {
       "id": "e6",
@@ -3928,10 +3928,10 @@
     },
     {
       "id": "e48",
-      "title": "Bẫy ngữ pháp thường gặp trong đề vào 10",
+      "title": "Bẫy ngữ pháp thường gặp",
       "emoji": "⚠️",
       "level": "Khó",
-      "idea": "Đề vào 10 hay bẫy ở cấu trúc dễ nhầm: used to, have seen yesterday, uncountable noun, said me.",
+      "idea": "Đề hay bẫy ở cấu trúc dễ nhầm: used to, have seen yesterday, uncountable noun, said me.",
       "facts": [
         "used to + V là thói quen cũ; be used to + V-ing là đã quen với việc gì.",
         "Không dùng hiện tại hoàn thành với mốc quá khứ cụ thể.",

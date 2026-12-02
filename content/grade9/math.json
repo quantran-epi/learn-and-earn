@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "math",
-  "version": "2026.11.29-5",
+  "version": "2026.12.02-1",
   "steps": [
     {
       "id": "m1",
@@ -3798,10 +3798,10 @@
     },
     {
       "id": "m49",
-      "title": "Chiến lược làm bài vào 10 nâng cao",
+      "title": "Chiến lược làm bài nâng cao",
       "emoji": "🎯",
       "level": "Khó",
-      "idea": "Phân bổ thời gian, nhận dạng dạng bài và kiểm tra chéo giúp tăng độ chính xác trong đề thi vào lớp 10.",
+      "idea": "Phân bổ thời gian, nhận dạng dạng bài và kiểm tra chéo giúp tăng độ chính xác khi làm bài kiểm tra.",
       "facts": [
         "Đọc cả đề trước, làm phần dễ và chắc trước, phần khó để cuối.",
         "Với bài hình học, vẽ lại hình và ghi rõ giả thiết trước khi suy luận.",

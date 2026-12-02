@@ -1,5 +1,5 @@
 // Bài học và đề bổ sung đợt mở rộng 2026. ID mới cố định, không sửa ID cũ.
-// Nguồn định hướng: Chương trình GDPT 2018 (cập nhật Thông tư 17/2025), đề vào 10 Hà Nội/TP.HCM 2024-2026.
+// Nguồn định hướng: Chương trình GDPT 2018 (cập nhật Thông tư 17/2025), đề kiểm tra Hà Nội/TP.HCM 2024-2026.
 
 export const EXPANSION_STEPS = {
   math: [

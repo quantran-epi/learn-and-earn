@@ -1,6 +1,6 @@
 # Learn and Earn
 
-PWA ôn thi vào lớp 10 (Toán, Vật lý, Tiếng Anh), mobile-first, chơi mà học. Giao diện chạy trên GitHub Pages; điểm/tiến trình/quà và AI cần server local qua Cloudflare Tunnel.
+PWA học mà chơi (Toán, Vật lý, Tiếng Anh), mobile-first: làm bài, tích điểm, đổi quà thật. Giao diện chạy trên GitHub Pages; điểm/tiến trình/quà và AI cần server local qua Cloudflare Tunnel.
 
 ## Chạy local
 
