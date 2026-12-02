@@ -958,15 +958,26 @@ dialog.confirm-modal::backdrop { background: rgba(24,16,52,.5); backdrop-filter:
 .rarity-medal.silver { background: linear-gradient(145deg,#F3F6FA,#CBD5E1); }
 .rarity-medal.bronze { background: linear-gradient(145deg,#FBE8D7,#E8B48A); }
 .rarity-name { font-weight: 800; min-width: 72px; }
+.rarity-guide .rarity-row { align-items: flex-start; }
+.rarity-guide .rarity-medal { margin-top: 1px; }
 .rarity-need { color: var(--ink-soft); }
 .collection-tally.card { display: flex; gap: 16px; justify-content: space-around; margin: 10px 0; padding: 12px; font-size: 13px; font-weight: 800; }
 .collection-chapters { margin-top: 6px; }
 .card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 6px; }
 .collect-card { display: flex; flex-direction: column; gap: 4px; padding: 12px; text-align: left; border-radius: 14px;
   background: #fff; border: 1px solid var(--line); box-shadow: 0 3px 10px rgba(62,48,120,.04); min-height: 92px; }
-.collect-card.is-gold { background: linear-gradient(160deg,#FFF9EA,#FFF1CC); border-color: #F2C860; }
-.collect-card.is-silver { background: linear-gradient(160deg,#F7FAFD,#E7EDF5); border-color: #C7D2E0; }
-.collect-card.is-bronze { background: linear-gradient(160deg,#FDF3EA,#F7E2D2); border-color: #E4BE9C; }
+.collect-card.is-owned { background: linear-gradient(160deg,#FFF9EA,#FFF1CC); border-color: #F2C860; }
+.rank-chip { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+.rank-chip.rank-easy { background: #E4F7ED; color: #16794A; }
+.rank-chip.rank-mid { background: #FFF4D6; color: #8A5B00; }
+.rank-chip.rank-hard { background: #FFE0E6; color: #B4261F; }
+.rarity-medal.rank-easy { background: linear-gradient(145deg,#E4F7ED,#C8EBD8); }
+.rarity-medal.rank-mid { background: linear-gradient(145deg,#FFF4D6,#FFE39B); }
+.rarity-medal.rank-hard { background: linear-gradient(145deg,#FFE0E6,#FFC2CC); }
+.set-sub { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 2px; }
+.set-reward-inline { font-size: 13px; font-weight: 800; color: #B8791A; }
+.life-box { margin: 18px 0 6px; opacity: .85; }
+.life-box.is-ready { opacity: 1; border-color: #F2C860; background: linear-gradient(160deg,#FFF6DC,#FFFFFF); box-shadow: 0 8px 22px rgba(242,200,96,.28); }
 .collect-card.is-empty { opacity: .82; border-style: dashed; }
 .collect-medal { font-size: 22px; }
 .collect-card.is-empty .collect-medal { color: var(--ink-soft); font-size: 26px; line-height: 1; }

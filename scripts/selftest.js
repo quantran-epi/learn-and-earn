@@ -329,7 +329,7 @@ assert.equal(await get('missing'), undefined);
 
 // Server local: tự chấm từ nội dung thật, giới hạn 2 lượt/môn/ngày, không tin điểm client.
 const { activePromo, applyAction: localApply, DEFAULT_REWARDS, effectiveRewards, makeExam, newData: localNewData, readState: localRead } = await import(new URL('../scripts/local-state.mjs', import.meta.url));
-const { comboFactor, missionsFor, missionProgress, chaptersOf, chapterKey, cardTier, periodMissions, weekKey, monthKey, WEEKLY_POOL, MONTHLY_POOL } = await import(new URL('../js/progress.js', import.meta.url));
+const { comboFactor, missionsFor, missionProgress, chaptersOf, chapterKey, rankOfLevel, rollCard, collectionOf, setStatus, cardsInRank, SET_THEMES, ALL_SETS_BONUS, periodMissions, weekKey, monthKey, WEEKLY_POOL, MONTHLY_POOL } = await import(new URL('../js/progress.js', import.meta.url));
 const allCorrect = (list) => Object.fromEntries(list.map((q) => [q.id, q.answer]));
 // Combo: bài toàn đúng (>=4 câu) được x1.25; các test dưới đều làm đúng hết.
 const expectCombo = (base, list) => Math.round(base * comboFactor(list.length, list.length, list.length));
@@ -523,88 +523,95 @@ const nmAfter = localRead(nmData, nmUser).daily.counters;
 assert.equal(nmAfter.bosses, 1, 'clearing a boss counts toward the boss mission');
 assert.equal(nmAfter.correct, nmBefore, 'boss answers do not inflate the correct counter');
 
-// Thẻ sưu tầm: chỉ mở khi đúng 100% câu; bậc thẻ = độ khó bài.
+// Thẻ sưu tầm: đúng 100% mới mở; thẻ rơi ngẫu nhiên theo RANK của bài; mỗi bài rơi 1 lần.
 const cardUser = '555222333';
 const cardData = localNewData();
-const c1 = STEPS.math[0];
+const c1 = STEPS.math.find((st) => st.level === 'Dễ');
 const c1Wrong = Object.fromEntries(c1.questions.map((q) => [q.id, (q.answer + 1) % 4]));
 const cardNone = localApply(cardData, cardUser, { type: 'complete', subject: 'math', stepId: c1.id, answers: c1Wrong }, 'card-0');
 assert.equal(cardNone.card, null, 'all-wrong gives no card');
-// Đúng gần hết nhưng sai 1 câu: vẫn không có thẻ.
 const cNearAnswers = allCorrect(c1.questions);
 cNearAnswers[c1.questions[0].id] = (c1.questions[0].answer + 1) % 4;
 const cardNear = localApply(cardData, cardUser, { type: 'complete', subject: 'math', stepId: c1.id, answers: cNearAnswers }, 'card-near');
 assert.equal(cardNear.card, null, 'less than 100% gives no card');
-assert.equal(localRead(cardData, cardUser).progress[`math:${c1.id}`]?.perfect, undefined, 'no card flag below 100%');
-// Đúng 100%: có thẻ, bậc lấy từ độ khó bài.
+assert.equal(localRead(cardData, cardUser).progress[`math:${c1.id}`]?.perfect, undefined, 'no perfect flag below 100%');
 const cardGot = localApply(cardData, cardUser, { type: 'complete', subject: 'math', stepId: c1.id, answers: allCorrect(c1.questions) }, 'card-1');
-assert.ok(cardGot.card, 'perfect lesson gives a card');
-assert.equal(cardGot.card.rarity, cardTier(c1.level), 'card tier follows lesson difficulty');
-assert.equal(localRead(cardData, cardUser).progress[`math:${c1.id}`].perfect, true, 'perfect flag stored');
-// Lặp lại không phát thẻ lại (chỉ thẻ mới mới báo).
+assert.ok(cardGot.card, 'perfect lesson opens a card');
+assert.equal(cardGot.card.rank, 'easy', 'easy lesson drops an easy-rank card');
+assert.ok(cardsInRank('easy').some((c) => c.key === cardGot.card.key), 'dropped card belongs to the easy rank pool');
+assert.equal(cardGot.card.isNew, true, 'first copy is new');
+// Bấm lại không rơi thẻ nữa (chống farm).
 const cardAgain = localApply(cardData, cardUser, { type: 'complete', subject: 'math', stepId: c1.id, answers: allCorrect(c1.questions) }, 'card-2');
-assert.equal(cardAgain.card, null, 'card reported only the first time');
-assert.equal(cardTier('Dễ'), 'bronze');
-assert.equal(cardTier('Trung bình'), 'silver');
-assert.equal(cardTier('Khó'), 'gold');
+assert.equal(cardAgain.card, null, 'a lesson only drops its card once');
+// Bài Khó rơi thẻ rank khó.
+const hardStep = STEPS.math.find((st) => st.level === 'Khó');
+const hardRes = localApply(cardData, cardUser, { type: 'complete', subject: 'math', stepId: hardStep.id, answers: allCorrect(hardStep.questions) }, 'card-hard');
+assert.equal(hardRes.card.rank, 'hard', 'hard lesson drops a hard-rank card');
+assert.equal(rankOfLevel('Dễ'), 'easy');
+assert.equal(rankOfLevel('Trung bình'), 'mid');
+assert.equal(rankOfLevel('Khó'), 'hard');
 
-// Bộ thẻ: 12 LOẠI dùng chung 3 môn; cùng loại nhặt được ở nhiều môn thành nhiều bản;
-// đổi bộ tiêu 1 bản mỗi loại, bản dư dùng cho lần sau.
-const { cardTypeAt, ownedCards, themeStatus, collectionOf } = await import(new URL('../js/progress.js', import.meta.url));
-const a0 = cardTypeAt(0);
-const a12 = cardTypeAt(12);
-assert.equal(a0.key, 'zodiac:0');
-assert.equal(a12.key, 'doraemon:0');
-assert.equal(cardTypeAt(0).card.name, 'Tý — Chuột');
-assert.equal(cardTypeAt(999), null, 'past the last set -> null');
-// Mỗi môn có 58/57/58 bài → loại thẻ đầu tiên của mỗi môn là cùng một loại.
-const stepsBySubject = { math: STEPS.math, physics: STEPS.physics, english: STEPS.english };
-const sampleProgress = {
-  [`math:${STEPS.math[0].id}`]: { stars: 3, perfect: true },
-  [`physics:${STEPS.physics[0].id}`]: { stars: 3, perfect: true },
-  [`english:${STEPS.english[0].id}`]: { stars: 2, perfect: true },
-};
-const copies = ownedCards(sampleProgress, stepsBySubject);
-assert.equal(copies['zodiac:0'].length, 3, 'same card type collected from all three subjects');
-assert.deepEqual(copies['zodiac:0'].map((c) => c.subject), ['math', 'physics', 'english']);
-const noPerfect = ownedCards({ [`math:${STEPS.math[0].id}`]: { stars: 3 } }, stepsBySubject);
-assert.equal(Object.keys(noPerfect).length, 0, 'stars alone do not make a card — needs perfect');
-// themeStatus: đủ 12 loại, mỗi loại 1 bản -> ready; đổi xong spent 1 mỗi loại -> không còn ready.
-const mathProgress = Object.fromEntries(STEPS.math.slice(0, 12).map((st) => [`math:${st.id}`, { stars: 3, perfect: true }]));
-const firstTheme = collectionOf(mathProgress, { math: STEPS.math }, {})[0];
-assert.equal(firstTheme.size, 12);
-assert.equal(firstTheme.have, 12);
-assert.equal(firstTheme.ready, true, 'full set is ready to redeem');
-const expectedBonus = STEPS.math.slice(0, 12).reduce((n, st) => n + { 'Dễ': 5, 'Trung bình': 10, 'Khó': 15 }[st.level], 0);
-assert.equal(firstTheme.bonus, expectedBonus, 'bonus sums the tiers that will be spent');
-const spent = Object.fromEntries(firstTheme.slots.map((sl) => [sl.key, 1]));
-const afterSpend = collectionOf(mathProgress, { math: STEPS.math }, spent)[0];
-assert.equal(afterSpend.ready, false, 'spending one copy of each type leaves the set unready');
-assert.equal(afterSpend.have, 0, 'no spare copies left after one redeem');
-assert.equal(afterSpend.bonus, 0, 'not ready -> no bonus offered');
-// Thẻ trùng: loại 0 có 2 bản -> sau khi tiêu 1, vẫn còn 1 bản dùng được.
-const twoCopies = ownedCards({ ...mathProgress, [`physics:${STEPS.physics[0].id}`]: { stars: 3, perfect: true } }, stepsBySubject);
-const dupSpent = { ...spent };
-const dupTheme = themeStatus(SET_THEMES_ZODIAC(), twoCopies, dupSpent);
-assert.equal(dupTheme.have, 1, 'the duplicated card keeps the set alive');
-assert.equal(dupTheme.slots[0].available.length, 1, 'one spare copy of the duplicated card remains');
-function SET_THEMES_ZODIAC() {
-  return { id: 'zodiac', title: '12 con giáp', icon: '🐉', cards: cardTypeAt(0).theme.cards };
-}
+// Ưu tiên thẻ chưa có: đã sở hữu gần hết pool thì gần như luôn ra thẻ mới.
+const easyPool = cardsInRank('easy');
+const nearlyFull = Object.fromEntries(easyPool.slice(0, -1).map((c) => [c.key, 1]));
+let newCount = 0;
+for (let i = 0; i < 500; i++) if (rollCard('easy', nearlyFull).key === easyPool.at(-1).key) newCount++;
+assert.ok(newCount / 500 > 0.9, `unowned card is strongly favoured, got ${newCount}/500`);
+// Khi đã đủ cả pool thì rơi thẻ trùng (không trả về null).
+const full = Object.fromEntries(easyPool.map((c) => [c.key, 1]));
+assert.ok(rollCard('easy', full), 'full pool still returns a card (duplicate)');
 
-// Server: claimSet đòi đủ bộ, tiêu 1 bản mỗi loại, thưởng = tổng bậc.
+// Bộ thẻ: đủ 12 thẻ mới đổi được, đổi tiêu 1 bản mỗi loại, bản trùng giữ lại.
 const setUser = '555444333';
 const setData = localNewData();
-const setStep = (lessonId) => STEPS.math.find((s) => s.id === lessonId);
-assert.throws(() => localApply(setData, setUser, { type: 'claimSet', setId: 'zodiac' }, 'set-early'), /chưa có/, 'cannot redeem an incomplete set');
+const fillSet = (data, user, theme) => {
+  const st = localRead(data, user);
+  theme.cards.forEach((_, slot) => { st.cardCopies[`${theme.id}:${slot}`] = 1; });
+  data.users[user] = st;
+};
+const easyTheme = SET_THEMES.find((t) => t.rank === 'easy');
+assert.throws(() => localApply(setData, setUser, { type: 'claimSet', setId: easyTheme.id }, 'set-early'), /chưa có/, 'cannot redeem an incomplete set');
 assert.throws(() => localApply(setData, setUser, { type: 'claimSet', setId: 'nope' }, 'set-bad'), /không tồn tại/, 'unknown set rejected');
-for (const st of STEPS.math.slice(0, 12)) {
-  localApply(setData, setUser, { type: 'complete', subject: 'math', stepId: st.id, answers: allCorrect(st.questions) }, `set-${st.id}`);
-}
-const setClaim = localApply(setData, setUser, { type: 'claimSet', setId: 'zodiac' }, 'set-ok');
-assert.equal(setClaim.gained, expectedBonus, 'completing a set pays the summed tier bonus');
-assert.equal(localRead(setData, setUser).spentCards['zodiac:0'], 1, 'redeem spends one copy of each card type');
-assert.throws(() => localApply(setData, setUser, { type: 'claimSet', setId: 'zodiac' }, 'set-again'), /chưa có/, 'no spare copies -> cannot redeem again');
+fillSet(setData, setUser, easyTheme);
+const setClaim = localApply(setData, setUser, { type: 'claimSet', setId: easyTheme.id }, 'set-ok');
+assert.equal(setClaim.gained, easyTheme.reward, 'completing a set pays its reward');
+assert.equal(localRead(setData, setUser).spentCards[`${easyTheme.id}:0`], 1, 'redeem spends one copy of each card');
+assert.throws(() => localApply(setData, setUser, { type: 'claimSet', setId: easyTheme.id }, 'set-again'), /chưa có/, 'no spare copies means no second redeem');
+// Bộ có bản trùng: đổi xong còn bản 0 → có thể đổi lần nữa.
+const dupData = localNewData();
+const dupUser = '555444334';
+const dupState = localRead(dupData, dupUser);
+easyTheme.cards.forEach((_, slot) => { dupState.cardCopies[`${easyTheme.id}:${slot}`] = slot === 0 ? 2 : 1; });
+dupData.users[dupUser] = dupState;
+const firstDup = localApply(dupData, dupUser, { type: 'claimSet', setId: easyTheme.id }, 'dup-1');
+assert.equal(firstDup.gained, easyTheme.reward);
+// Đổi xong: thẻ trùng ở ô 0 còn 1 bản, 11 ô kia về 0 → phải gom lại 11 ô mới đổi tiếp.
+const afterDup = collectionOf(localRead(dupData, dupUser).cardCopies, localRead(dupData, dupUser).spentCards).find((x) => x.id === easyTheme.id);
+assert.equal(afterDup.slots[0].available, 1, 'spare duplicate remains after the first redeem');
+assert.equal(afterDup.have, 1, 'only the duplicated slot still has a copy');
+assert.throws(() => localApply(dupData, dupUser, { type: 'claimSet', setId: easyTheme.id }, 'dup-2'), /Còn 11 loại/, 'must recollect the other 11 to redeem again');
+// Thu thêm 1 bản cho 11 ô còn lại → đổi được lần 2.
+const r2 = localRead(dupData, dupUser);
+for (let slot = 1; slot < easyTheme.cards.length; slot++) r2.cardCopies[`${easyTheme.id}:${slot}`] = (Number(r2.cardCopies[`${easyTheme.id}:${slot}`]) || 0) + 1;
+dupData.users[dupUser] = r2;
+const secondDup = localApply(dupData, dupUser, { type: 'claimSet', setId: easyTheme.id }, 'dup-3');
+assert.equal(secondDup.gained, easyTheme.reward, 'full set again -> redeem again');
+
+// Hộp đổi đời: chỉ mở khi đủ cả 5 bộ, một lần.
+const lifeData = localNewData();
+const lifeUser = '555444335';
+assert.throws(() => localApply(lifeData, lifeUser, { type: 'claimLifeBox' }, 'life-early'), /Chưa đủ/, 'life box locked until all sets are complete');
+const lifeState = localRead(lifeData, lifeUser);
+for (const theme of SET_THEMES) theme.cards.forEach((_, slot) => { lifeState.cardCopies[`${theme.id}:${slot}`] = 1; });
+lifeData.users[lifeUser] = lifeState;
+const life = localApply(lifeData, lifeUser, { type: 'claimLifeBox' }, 'life-ok');
+assert.equal(life.gained, ALL_SETS_BONUS, 'life box pays the big bonus');
+assert.throws(() => localApply(lifeData, lifeUser, { type: 'claimLifeBox' }, 'life-again'), /đã mở/, 'life box opens once');
+
+// Rank pools only contain cards from themes of that rank.
+assert.ok(cardsInRank('easy').every((c) => c.theme.rank === 'easy'));
+assert.ok(cardsInRank('hard').every((c) => c.theme.rank === 'hard'));
+assert.equal(cardsInRank('mid').length, SET_THEMES.filter((t) => t.rank === 'mid').length * 12);
 
 // Nhiệm vụ tuần/tháng: ổn định trong kỳ, đổi khi sang kỳ, thưởng lớn hơn ngày.
 assert.equal(weekKey(Date.parse('2026-12-02T05:00:00Z')), '2026-11-30', 'week starts Monday (VN)');

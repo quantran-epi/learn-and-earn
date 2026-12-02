@@ -20,32 +20,26 @@ export function comboFactor(maxStreak = 0, total = 0, correct = 0) {
   return 1;
 }
 
-// Thẻ chỉ mở khi làm đúng 100% câu của bài. Bậc thẻ = độ khó bài học,
-// và bậc quyết định thưởng khi sưu tầm đủ bộ — nên bậc có tác dụng thật.
-export const CARD_TIERS = {
-  bronze: { label: 'Đồng', icon: '🥉', level: 'Dễ', value: 5 },
-  silver: { label: 'Bạc', icon: '🥈', level: 'Trung bình', value: 10 },
-  gold: { label: 'Vàng', icon: '🥇', level: 'Khó', value: 15 },
+// Thẻ sưu tầm: bộ thẻ chia theo RANK (Dễ / Trung bình / Khó), không còn đồng-bạc-vàng.
+// Mỗi bài làm đúng 100% sẽ mở NGẪU NHIÊN 1 thẻ thuộc rank của bài đó.
+export const CARD_RANKS = {
+  easy: { id: 'easy', label: 'Dễ', icon: '🌱', levels: ['Dễ'] },
+  mid: { id: 'mid', label: 'Trung bình', icon: '⭐', levels: ['Trung bình'] },
+  hard: { id: 'hard', label: 'Khó', icon: '🔥', levels: ['Khó'] },
 };
-export const RARITY_RULES = [
-  { rarity: 'bronze', label: 'Đồng', icon: '🥉', need: 'Dễ', value: 5 },
-  { rarity: 'silver', label: 'Bạc', icon: '🥈', need: 'Trung bình', value: 10 },
-  { rarity: 'gold', label: 'Vàng', icon: '🥇', need: 'Khó', value: 15 },
-];
-export function cardTier(level = '') {
-  if (level === 'Khó') return 'gold';
-  if (level === 'Trung bình') return 'silver';
-  return 'bronze';
+export const CARD_RANK_ORDER = ['easy', 'mid', 'hard'];
+export function rankOfLevel(level = '') {
+  if (level === 'Khó') return 'hard';
+  if (level === 'Trung bình') return 'mid';
+  return 'easy';
 }
-// Giữ tên cũ cho nơi khác dùng; nay nhận độ khó bài thay vì số sao.
-export const cardRarity = cardTier;
 
-// Bộ thẻ theo chủ đề. Mỗi bài học ứng với một thẻ trong bộ (12 bài/bộ, bộ cuối lấy phần còn lại).
-// Thẻ mở khi đúng 100% bài; bậc thẻ lấy từ độ khó bài nên không cần lưu trạng thái thẻ.
+// Bộ thẻ theo chủ đề. Mỗi bộ có rank quyết định: bài rank nào mới rơi thẻ bộ đó,
+// và đủ bộ được thưởng bao nhiêu điểm.
 export const SET_SIZE = 12;
 export const SET_THEMES = [
   {
-    id: 'zodiac', title: '12 con giáp', icon: '🐉',
+    id: 'zodiac', title: '12 con giáp', icon: '🐉', rank: 'easy', reward: 60,
     cards: [
       { name: 'Tý — Chuột', emoji: '🐭' }, { name: 'Sửu — Trâu', emoji: '🐮' },
       { name: 'Dần — Hổ', emoji: '🐯' }, { name: 'Mão — Mèo', emoji: '🐱' },
@@ -56,7 +50,7 @@ export const SET_THEMES = [
     ],
   },
   {
-    id: 'doraemon', title: 'Doraemon & bạn bè', icon: '🤖',
+    id: 'doraemon', title: 'Doraemon & bạn bè', icon: '🤖', rank: 'easy', reward: 60,
     cards: [
       { name: 'Doraemon', emoji: '🤖' }, { name: 'Nobita', emoji: '👦' },
       { name: 'Shizuka', emoji: '👧' }, { name: 'Gian', emoji: '💪' },
@@ -67,7 +61,7 @@ export const SET_THEMES = [
     ],
   },
   {
-    id: 'ocean', title: 'Đại dương', icon: '🐳',
+    id: 'ocean', title: 'Đại dương', icon: '🐳', rank: 'mid', reward: 100,
     cards: [
       { name: 'Cá heo', emoji: '🐬' }, { name: 'Cá voi xanh', emoji: '🐋' },
       { name: 'Cá mập', emoji: '🦈' }, { name: 'Bạch tuộc', emoji: '🐙' },
@@ -78,7 +72,18 @@ export const SET_THEMES = [
     ],
   },
   {
-    id: 'dino', title: 'Khủng long', icon: '🦖',
+    id: 'sports', title: 'Thể thao', icon: '⚽', rank: 'mid', reward: 100,
+    cards: [
+      { name: 'Bóng đá', emoji: '⚽' }, { name: 'Bóng rổ', emoji: '🏀' },
+      { name: 'Bóng chuyền', emoji: '🏐' }, { name: 'Cầu lông', emoji: '🏸' },
+      { name: 'Bơi lội', emoji: '🏊' }, { name: 'Chạy bộ', emoji: '🏃' },
+      { name: 'Xe đạp', emoji: '🚴' }, { name: 'Cờ vua', emoji: '♟️' },
+      { name: 'Huy chương vàng', emoji: '🥇' }, { name: 'Cúp vô địch', emoji: '🏆' },
+      { name: 'Sân vận động', emoji: '🏟️' }, { name: 'Trọng tài', emoji: '🟨' },
+    ],
+  },
+  {
+    id: 'dino', title: 'Khủng long', icon: '🦖', rank: 'hard', reward: 150,
     cards: [
       { name: 'T-Rex', emoji: '🦖' }, { name: 'Cổ dài', emoji: '🦕' },
       { name: 'Stegosaurus', emoji: '🦎' }, { name: 'Triceratops', emoji: '🦏' },
@@ -89,7 +94,7 @@ export const SET_THEMES = [
     ],
   },
   {
-    id: 'space', title: 'Vũ trụ', icon: '🪐',
+    id: 'space', title: 'Vũ trụ', icon: '🪐', rank: 'hard', reward: 150,
     cards: [
       { name: 'Mặt trời', emoji: '☀️' }, { name: 'Mặt trăng', emoji: '🌙' },
       { name: 'Sao Thủy', emoji: '🪨' }, { name: 'Sao Kim', emoji: '🌕' },
@@ -100,58 +105,53 @@ export const SET_THEMES = [
     ],
   },
 ];
+// Thưởng khi sưu tầm đủ TẤT CẢ các bộ — mở hộp đổi đời một lần.
+export const ALL_SETS_BONUS = 1500;
 
-// Mỗi bộ thẻ gồm 12 LOẠI thẻ, dùng chung cho cả 3 môn: bài thứ i của mỗi môn
-// ứng với đúng 1 loại thẻ. Vì vậy cùng một loại thẻ có thể nhặt được ở nhiều môn
-// → người chơi có thể giữ NHIỀU BẢN của cùng một loại.
-export function cardTypeAt(index) {
-  const themeIdx = Math.floor(index / SET_SIZE);
-  const slot = index % SET_SIZE;
-  const theme = SET_THEMES[themeIdx];
-  if (!theme || slot >= theme.cards.length) return null;
-  return { theme, themeIdx, slot, card: theme.cards[slot], key: `${theme.id}:${slot}` };
-}
+export const setKeyOf = (themeId, slot) => `${themeId}:${slot}`;
+export const themeById = (id) => SET_THEMES.find((t) => t.id === id) || null;
 
-// Gom mọi bản thẻ người chơi đang sở hữu. Mỗi bài đúng 100% cho 1 bản thẻ của loại
-// ứng với vị trí bài trong môn đó. Không lưu trạng thái thẻ — suy ra từ progress.perfect.
-// stepsBySubject: { math: [step,...], physics: [...], english: [...] }
-export function ownedCards(progress = {}, stepsBySubject = {}) {
-  const out = {}; // 'theme:slot' -> [{ subject, lessonId, tier }, ...]
-  for (const [subject, steps] of Object.entries(stepsBySubject)) {
-    (steps || []).forEach((st, i) => {
-      if (!progress?.[`${subject}:${st.id}`]?.perfect) return;
-      const at = cardTypeAt(i);
-      if (!at) return;
-      (out[at.key] ||= []).push({ subject, lessonId: st.id, tier: cardTier(st.level) });
-    });
+// Pool thẻ của một rank: mọi loại thẻ thuộc các bộ cùng rank.
+export function cardsInRank(rank) {
+  const out = [];
+  for (const theme of SET_THEMES) {
+    if (theme.rank !== rank) continue;
+    theme.cards.forEach((card, slot) => out.push({ key: setKeyOf(theme.id, slot), theme, slot, card }));
   }
   return out;
 }
 
-// Trạng thái một bộ: các bản còn dùng được (đã trừ số bản đã tiêu khi đổi trước đó).
-// spent: { 'theme:slot': số bản đã tiêu }. Đổi thưởng tiêu bản bậc thấp nhất trước.
-export function themeStatus(theme, copies = {}, spent = {}) {
-  const valueOf = (tier) => CARD_TIERS[tier]?.value || 0;
-  const slots = theme.cards.map((card, slot) => {
-    const key = `${theme.id}:${slot}`;
-    const all = [...(copies[key] || [])].sort((a, b) => valueOf(a.tier) - valueOf(b.tier));
-    const used = Math.max(0, Number(spent?.[key]) || 0);
-    const available = all.slice(Math.min(used, all.length));
-    return { slot, key, card, total: all.length, used, available, best: all[all.length - 1]?.tier || null };
-  });
-  const have = slots.filter((s) => s.available.length > 0).length;
-  const ready = have === slots.length;
-  // Thưởng = tổng giá trị các bản sẽ tiêu (mỗi loại 1 bản, chọn bản thấp nhất trước).
-  const bonus = ready ? slots.reduce((n, s) => n + valueOf(s.available[0].tier), 0) : 0;
-  // Giá trị lần đổi KẾ TIẾP nếu đủ bộ: mỗi loại lấy bản còn lại thấp nhất (loại đang thiếu = 0).
-  const nextBonus = slots.reduce((n, s) => n + (s.available[0] ? valueOf(s.available[0].tier) : 0), 0);
-  return { slots, have, ready, bonus, size: slots.length, nextBonus };
+// Bốc ngẫu nhiên 1 thẻ trong rank. Còn thẻ chưa sở hữu thì CHỈ bốc trong số đó,
+// nên gần như không bị trùng; đủ pool rank rồi mới rơi thẻ trùng.
+// rand: hàm 0..1 (mặc định Math.random) — truyền vào để test được.
+export function rollCard(rank, owned = {}, rand = Math.random) {
+  const pool = cardsInRank(rank);
+  if (!pool.length) return null;
+  const fresh = pool.filter((c) => (Number(owned[c.key]) || 0) === 0);
+  const from = fresh.length ? fresh : pool;
+  return from[Math.min(from.length - 1, Math.floor(rand() * from.length))];
 }
 
-// Toàn bộ bộ thẻ cho một cấp học: [{ theme, icon, title, id, ...themeStatus }]
-export function collectionOf(progress = {}, stepsBySubject = {}, spent = {}) {
-  const copies = ownedCards(progress, stepsBySubject);
-  return SET_THEMES.map((theme) => ({ theme, icon: theme.icon, title: theme.title, id: theme.id, ...themeStatus(theme, copies, spent) }));
+// Trạng thái 1 bộ. owned: { 'theme:slot': số bản đã từng mở }.
+// spent: { 'theme:slot': số bản đã tiêu khi đổi trước đó }.
+export function setStatus(theme, owned = {}, spent = {}) {
+  const slots = theme.cards.map((card, slot) => {
+    const key = setKeyOf(theme.id, slot);
+    const count = Number(owned[key]) || 0;
+    const used = Math.min(Number(spent?.[key]) || 0, count);
+    return { key, slot, card, count, used, available: count - used };
+  });
+  const have = slots.filter((s) => s.available > 0).length;
+  return { theme, id: theme.id, title: theme.title, icon: theme.icon, rank: theme.rank, reward: theme.reward, slots, have, size: slots.length, ready: have === slots.length };
+}
+
+export function collectionOf(owned = {}, spent = {}) {
+  return SET_THEMES.map((theme) => setStatus(theme, owned, spent));
+}
+
+// Đủ cả 5 bộ (mỗi loại còn ≥1 bản) → mở hộp đổi đời.
+export function allSetsReady(owned = {}, spent = {}) {
+  return collectionOf(owned, spent).every((x) => x.ready);
 }
 
 // Nhiệm vụ ngày: mỗi ngày 1 dễ + 1 vừa + 1 khó, cố định theo user và ngày.
@@ -249,5 +249,5 @@ export function missionProgress(mission, counters = {}) {
 }
 
 export function emptyCounters() {
-  return { lessons: 0, exams: 0, correct: 0, subjects: [], bestStreak: 0, examHigh: 0, minutes: 0, perfect: 0, bosses: 0, cards: 0, goldCards: 0 };
+  return { lessons: 0, exams: 0, correct: 0, subjects: [], bestStreak: 0, examHigh: 0, minutes: 0, perfect: 0, bosses: 0, cards: 0, hardCards: 0 };
 }

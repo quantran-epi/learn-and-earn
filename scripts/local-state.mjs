@@ -3,7 +3,7 @@ import { DEFAULT_REWARDS, DEFAULT_CHEERS, rollMysteryBox } from '../js/rewards.j
 import { levelFor, isRewardUnlocked, daysFor, rewardGate } from '../js/levels.js';
 import { EXTRA_EXAMS, STEPS } from '../js/content.js';
 import { buildExam } from '../js/exam.js';
-import { chaptersOf, chapterKey, comboFactor, cardTier, missionsFor, missionProgress, emptyCounters, collectionOf, periodMissions, weekKey, monthKey } from '../js/progress.js';
+import { chaptersOf, chapterKey, comboFactor, rankOfLevel, rollCard, missionsFor, missionProgress, emptyCounters, collectionOf, setStatus, themeById, allSetsReady, ALL_SETS_BONUS, periodMissions, weekKey, monthKey } from '../js/progress.js';
 const CORS = {};
 export { DEFAULT_REWARDS };
 
@@ -50,7 +50,7 @@ const setKey = (ids) => [...ids].sort().join(',');
 export const EMPTY_STATE = () => ({
   xp: 0, streak: 0, activeDays: 0, lastActiveDay: '', lastVisitDay: '', gifts: [],
   daily: { date: '', done: 0, goal: 3, scored: {}, counters: emptyCounters(), claimed: [] },
-  progress: {}, chapters: {}, spentCards: {}, lastExamIds: {}, issuedExams: [], usedExamSets: [],
+  progress: {}, chapters: {}, cardCopies: {}, spentCards: {}, lifeBoxClaimed: false, lastExamIds: {}, issuedExams: [], usedExamSets: [],
   rewards: [], redemptions: [], history: [],
   // Bộ đếm nhiệm vụ tuần/tháng: KHÔNG reset theo ngày, reset khi sang kỳ mới.
   periods: { weekKey: '', monthKey: '', week: emptyCounters(), month: emptyCounters(), claimedWeek: [], claimedMonth: [] },
@@ -118,6 +118,8 @@ export function readState(data, userId) {
   state.progress = isObj(state.progress) ? state.progress : {};
   state.chapters = isObj(state.chapters) ? state.chapters : {};
   state.spentCards = isObj(state.spentCards) ? state.spentCards : {};
+  state.cardCopies = isObj(state.cardCopies) ? state.cardCopies : {};
+  state.lifeBoxClaimed = !!state.lifeBoxClaimed;
   delete state.claimedSets; // mô hình cũ: đổi cả bộ một lần
   state.lastExamIds = isObj(state.lastExamIds) ? state.lastExamIds : {};
   state.issuedExams = Array.isArray(state.issuedExams) ? state.issuedExams : [];
@@ -190,7 +192,8 @@ export function stateForClient(state, userId) {
     const claimed = m.period === 'week' ? state.periods.claimedWeek : state.periods.claimedMonth;
     return { ...m, progress: missionProgress(m, counters), claimed: claimed.includes(m.id) };
   });
-  return { ...state, daily, missions, periodMissions: periods, collection: collectionOf(state.progress, STEPS, state.spentCards) };
+  const collection = collectionOf(state.cardCopies, state.spentCards);
+  return { ...state, daily, missions, periodMissions: periods, collection, allSetsReady: allSetsReady(state.cardCopies, state.spentCards), lifeBoxBonus: ALL_SETS_BONUS };
 }
 
 export function applyAction(data, userId, action, actionId) {
@@ -201,7 +204,7 @@ export function applyAction(data, userId, action, actionId) {
     const prev = data.idem[idemKey];
     // Trả lại correct/total đã lưu để client không hiện 0% khi mạng đứt sau khi ghi thành công.
     // gained = 0: lần này không cộng thêm điểm.
-    return { duplicate: true, gained: 0, limited: !!prev.limited, correct: prev.correct ?? 0, total: prev.total ?? 0, maxStreak: prev.maxStreak ?? 0, combo: prev.combo ?? 1, opened: prev.opened ?? null, boss: prev.boss ?? null, card: prev.card ?? null, missions: prev.missions, state: stateForClient(readState(data, userId), userId) };
+    return { duplicate: true, gained: 0, limited: !!prev.limited, correct: prev.correct ?? 0, total: prev.total ?? 0, maxStreak: prev.maxStreak ?? 0, combo: prev.combo ?? 1, opened: prev.opened ?? null, boss: prev.boss ?? null, card: prev.card ?? null, lifeBox: prev.lifeBox ?? null, missions: prev.missions, state: stateForClient(readState(data, userId), userId) };
   }
   const state = readState(data, userId);
   const a = action || {};
@@ -215,6 +218,7 @@ export function applyAction(data, userId, action, actionId) {
   let opened = null; // kết quả hộp bí ẩn, trả về cho app hiển thị
   let card = null;
   let boss = null;
+  let lifeBox = null;
   if (a.type === 'complete' || a.type === 'exam' || a.type === 'boss') {
     const subject = clean(a.subject, 20);
     if (!SUBJECTS.includes(subject)) throw new Error('Môn không hợp lệ');
@@ -269,7 +273,7 @@ export function applyAction(data, userId, action, actionId) {
       bump('minutes', Math.min(60, total));
     }
     const stepKey = `${subject}:${clean(a.stepId, 60)}`;
-    // Thẻ chỉ mở khi đúng 100% — đây là điều kiện duy nhất để "có thẻ".
+    // Đúng 100% là điều kiện mở thẻ; mỗi bài chỉ rơi thẻ 1 lần (bấm lại không farm).
     const cardReady = a.type === 'complete' && correct === total && total > 0;
     const firstOfStep = a.type === 'complete' && (state.progress[stepKey]?.stars || 0) === 0 && stars > 0;
     if (a.type === 'complete') {
@@ -277,16 +281,19 @@ export function applyAction(data, userId, action, actionId) {
       const prev = state.progress[key] || { stars: 0, best: 0 };
       state.progress[key] = { stars: Math.max(prev.stars, stars), best: Math.max(prev.best, stars) };
       if (firstOfStep) bump('lessons');
-      // Thẻ mới: lần đầu làm đúng 100% bài này. Bậc thẻ = độ khó bài.
-      const step = STEPS[subject].find((s) => s.id === clean(a.stepId, 60));
-      const tier = step ? cardTier(step.level) : 'bronze';
       if (cardReady && !prev.perfect) {
         state.progress[key].perfect = true;
-        bump('cards');
-        if (tier === 'gold') bump('goldCards');
-        card = { key, rarity: tier };
-      } else if (cardReady) {
-        state.progress[key].perfect = true;
+        // Lần đúng 100% đầu tiên: mở ngẫu nhiên 1 thẻ của rank bài (Dễ/Trung bình/Khó),
+        // ưu tiên thẻ chưa sở hữu để đỡ trùng.
+        const step = STEPS[subject].find((s) => s.id === clean(a.stepId, 60));
+        const rank = rankOfLevel(step?.level);
+        const pick = rollCard(rank, state.cardCopies);
+        if (pick) {
+          state.cardCopies[pick.key] = (Number(state.cardCopies[pick.key]) || 0) + 1;
+          bump('cards');
+          if (rank === 'hard') bump('hardCards');
+          card = { key: pick.key, name: pick.card.name, emoji: pick.card.emoji, themeId: pick.theme.id, themeTitle: pick.theme.title, themeIcon: pick.theme.icon, rank, isNew: state.cardCopies[pick.key] === 1 };
+        }
       }
     } else if (a.type === 'exam') {
       state.history.unshift({ subject, score: pct, correct, total, at: Date.now() });
@@ -321,17 +328,28 @@ export function applyAction(data, userId, action, actionId) {
   } else if (a.type === 'claimSet') {
     // Đổi thưởng bộ: tiêu 1 bản mỗi loại thẻ trong bộ. Bản trùng còn lại dùng cho lần sau.
     const themeId = clean(a.setId, 40);
-    const collection = collectionOf(state.progress, STEPS, state.spentCards);
-    const found = collection.find((x) => x.id === themeId);
-    if (!found) throw new Error('Bộ thẻ không tồn tại');
+    const theme = themeById(themeId);
+    if (!theme) throw new Error('Bộ thẻ không tồn tại');
+    const found = setStatus(theme, state.cardCopies, state.spentCards);
     if (!found.ready) {
       const left = found.size - found.have;
-      throw new Error(`Còn ${left} loại thẻ chưa có — kiếm đủ bộ đã nhé`);
+      throw new Error(`Còn ${left} loại thẻ chưa có — mở thêm đã nhé`);
     }
-    // Tiêu bản bậc thấp nhất trước để giữ bản xịn cho lần đổi sau.
     for (const slot of found.slots) state.spentCards[slot.key] = (Number(state.spentCards[slot.key]) || 0) + 1;
-    gained = found.bonus;
+    gained = found.reward;
     state.xp = num(state.xp) + gained;
+    lifeBox = { kind: 'set', title: theme.title, bonus: gained };
+  } else if (a.type === 'claimLifeBox') {
+    // Đổi đời: đủ cả 5 bộ thẻ (mỗi loại còn ≥1 bản) — thưởng lớn, chỉ một lần.
+    if (state.lifeBoxClaimed) throw new Error('Bạn đã mở hộp đổi đời rồi');
+    if (!allSetsReady(state.cardCopies, state.spentCards)) throw new Error('Chưa đủ cả 5 bộ thẻ — sưu tầm tiếp nhé');
+    for (const x of collectionOf(state.cardCopies, state.spentCards)) {
+      for (const slot of x.slots) state.spentCards[slot.key] = (Number(state.spentCards[slot.key]) || 0) + 1;
+    }
+    state.lifeBoxClaimed = true;
+    gained = ALL_SETS_BONUS;
+    state.xp = num(state.xp) + gained;
+    lifeBox = { kind: 'life', title: 'Hộp đổi đời', bonus: gained };
   } else if (a.type === 'claimMission') {
     touchDay(state);
     const mid = clean(a.missionId, 20);
@@ -411,8 +429,8 @@ export function applyAction(data, userId, action, actionId) {
   const missions = missionsFor(state.daily.date, userId).map((m) => ({ ...m, progress: missionProgress(m, state.daily.counters), claimed: state.daily.claimed.includes(m.id) }));
   // Lưu cả kết quả phụ trong idem: nếu client gửi lại (mất mạng) thì vẫn hiện đúng
   // boss/card/hộp thay vì "boss thua" oan.
-  if (idemKey) data.idem[idemKey] = { at: Date.now(), gained, limited, correct, total, maxStreak, combo, opened, boss, card, missions };
-  return { duplicate: false, gained, limited, correct, total, maxStreak, combo, opened, boss, card, missions, state: stateForClient(state, userId) };
+  if (idemKey) data.idem[idemKey] = { at: Date.now(), gained, limited, correct, total, maxStreak, combo, opened, boss, card, lifeBox, missions };
+  return { duplicate: false, gained, limited, correct, total, maxStreak, combo, opened, boss, card, lifeBox, missions, state: stateForClient(state, userId) };
 }
 
 // Admin sửa quà qua bot: chỉ đổi tên/giá/icon, giữ nguyên id và lịch sử đơn.
