@@ -3,7 +3,7 @@ import { DEFAULT_REWARDS, DEFAULT_CHEERS, rollMysteryBox } from '../js/rewards.j
 import { levelFor, isRewardUnlocked, daysFor, rewardGate } from '../js/levels.js';
 import { EXTRA_EXAMS, STEPS } from '../js/content.js';
 import { buildExam } from '../js/exam.js';
-import { chaptersOf, chapterKey, comboFactor, cardRarity, missionsFor, missionProgress, emptyCounters, setsFor } from '../js/progress.js';
+import { chaptersOf, chapterKey, comboFactor, cardTier, missionsFor, missionProgress, emptyCounters, setsFor, periodMissions, weekKey, monthKey, WEEKLY_POOL, MONTHLY_POOL } from '../js/progress.js';
 const CORS = {};
 export { DEFAULT_REWARDS };
 
@@ -52,6 +52,8 @@ export const EMPTY_STATE = () => ({
   daily: { date: '', done: 0, goal: 3, scored: {}, counters: emptyCounters(), claimed: [] },
   progress: {}, chapters: {}, claimedSets: [], lastExamIds: {}, issuedExams: [], usedExamSets: [],
   rewards: [], redemptions: [], history: [],
+  // Bộ đếm nhiệm vụ tuần/tháng: KHÔNG reset theo ngày, reset khi sang kỳ mới.
+  periods: { weekKey: '', monthKey: '', week: emptyCounters(), month: emptyCounters(), claimedWeek: [], claimedMonth: [] },
 });
 export const DAILY_VISIT_XP = 5;
 const SUBJECT_NAMES = { math: 'Toán', physics: 'Vật lý', english: 'Tiếng Anh' };
@@ -120,6 +122,24 @@ export function readState(data, userId) {
   state.issuedExams = Array.isArray(state.issuedExams) ? state.issuedExams : [];
   state.usedExamSets = Array.isArray(state.usedExamSets) ? state.usedExamSets : [];
   for (const key of ['rewards', 'redemptions', 'history', 'gifts']) if (!Array.isArray(state[key])) state[key] = [];
+  // Kỳ tuần/tháng: sang kỳ mới thì bộ đếm và danh sách đã nhận tự reset.
+  const wk = weekKey();
+  const mo = monthKey();
+  const prev = isObj(state.periods) ? state.periods : {};
+  const fresh = (c) => (isObj(c) ? { ...emptyCounters(), ...c } : emptyCounters());
+  const rollPeriod = (counters, key, newKey) => {
+    const c = fresh(counters);
+    if (!Array.isArray(c.subjects)) c.subjects = [];
+    return key === newKey ? c : emptyCounters();
+  };
+  state.periods = {
+    weekKey: wk,
+    monthKey: mo,
+    week: rollPeriod(prev.week, prev.weekKey, wk),
+    month: rollPeriod(prev.month, prev.monthKey, mo),
+    claimedWeek: prev.weekKey === wk && Array.isArray(prev.claimedWeek) ? prev.claimedWeek : [],
+    claimedMonth: prev.monthKey === mo && Array.isArray(prev.claimedMonth) ? prev.claimedMonth : [],
+  };
   return state;
 }
 
@@ -164,7 +184,12 @@ export function dailyForClient(state, now = Date.now()) {
 export function stateForClient(state, userId) {
   const daily = dailyForClient(state);
   const missions = missionsFor(daily.date, userId).map((m) => ({ ...m, progress: missionProgress(m, daily.counters), claimed: daily.claimed.includes(m.id) }));
-  return { ...state, daily, missions };
+  const periods = periodMissions(userId).map((m) => {
+    const counters = m.period === 'week' ? state.periods.week : state.periods.month;
+    const claimed = m.period === 'week' ? state.periods.claimedWeek : state.periods.claimedMonth;
+    return { ...m, progress: missionProgress(m, counters), claimed: claimed.includes(m.id) };
+  });
+  return { ...state, daily, missions, periodMissions: periods };
 }
 
 export function applyAction(data, userId, action, actionId) {
@@ -226,34 +251,49 @@ export function applyAction(data, userId, action, actionId) {
     state.daily.done = num(state.daily.done) + 1;
     // Bộ đếm nhiệm vụ ngày. Boss không cộng "correct/bestStreak" (đánh lại vô hạn sẽ cày
     // nhiệm vụ quá nhanh) nhưng được tính riêng cho nhiệm vụ "hạ boss".
-    const c = state.daily.counters;
+    // Cộng vào cả bộ đếm ngày lẫn tuần/tháng (tuần/tháng reset riêng theo kỳ).
+    const buckets = [state.daily.counters, state.periods.week, state.periods.month];
+    const bump = (field, n = 1) => { for (const b of buckets) b[field] = num(b[field]) + n; };
+    const raise = (field, n) => { for (const b of buckets) b[field] = Math.max(num(b[field]), n); };
+    const markSubject = () => { for (const b of buckets) if (!b.subjects.includes(subject)) b.subjects = [...b.subjects, subject]; };
     if (a.type !== 'boss') {
-      c.correct = num(c.correct) + correct;
-      c.bestStreak = Math.max(num(c.bestStreak), maxStreak);
-      if (!c.subjects.includes(subject)) c.subjects = [...c.subjects, subject];
-      if (a.type === 'exam') c.exams = num(c.exams) + 1;
-      if (a.type === 'exam' && pct >= 60) c.examHigh = num(c.examHigh) + 1;
+      bump('correct', correct);
+      raise('bestStreak', maxStreak);
+      markSubject();
+      if (a.type === 'exam') bump('exams');
+      if (a.type === 'exam' && pct >= 60) bump('examHigh');
       // "Làm đúng hết một bài hoặc một đề": mọi câu đúng và có ít nhất 4 câu.
-      if (correct === total && total >= 4) c.perfect = num(c.perfect) + 1;
+      if (correct === total && total >= 4) bump('perfect');
       // Phút học: mỗi câu ~1 phút, chặn trần 60 phút/lượt để không cày thời gian.
-      c.minutes = num(c.minutes) + Math.min(60, total);
+      bump('minutes', Math.min(60, total));
     }
-    const firstOfStep = a.type === 'complete' && (state.progress[`${subject}:${clean(a.stepId, 60)}`]?.stars || 0) === 0 && stars > 0;
+    const stepKey = `${subject}:${clean(a.stepId, 60)}`;
+    // Thẻ chỉ mở khi đúng 100% — đây là điều kiện duy nhất để "có thẻ".
+    const cardReady = a.type === 'complete' && correct === total && total > 0;
+    const firstOfStep = a.type === 'complete' && (state.progress[stepKey]?.stars || 0) === 0 && stars > 0;
     if (a.type === 'complete') {
-      const key = `${subject}:${clean(a.stepId, 60)}`;
+      const key = stepKey;
       const prev = state.progress[key] || { stars: 0, best: 0 };
       state.progress[key] = { stars: Math.max(prev.stars, stars), best: Math.max(prev.best, stars) };
-      if (firstOfStep) c.lessons = num(c.lessons) + 1;
-      // Thẻ sưu tầm suy ra từ sao của bài (không lưu riêng): chỉ báo khi lần đầu đạt hạng mới.
-      const rarity = cardRarity(stars);
-      if (firstOfStep && rarity) card = { key, rarity };
+      if (firstOfStep) bump('lessons');
+      // Thẻ mới: lần đầu làm đúng 100% bài này. Bậc thẻ = độ khó bài.
+      const step = STEPS[subject].find((s) => s.id === clean(a.stepId, 60));
+      const tier = step ? cardTier(step.level) : 'bronze';
+      if (cardReady && !prev.perfect) {
+        state.progress[key].perfect = true;
+        bump('cards');
+        if (tier === 'gold') bump('goldCards');
+        card = { key, rarity: tier };
+      } else if (cardReady) {
+        state.progress[key].perfect = true;
+      }
     } else if (a.type === 'exam') {
       state.history.unshift({ subject, score: pct, correct, total, at: Date.now() });
       state.history = state.history.slice(0, 30);
     } else {
       // Boss chương: cần >=80% mới qua; qua lần đầu được thưởng điểm.
       const passed = pct >= 80;
-      if (passed) state.daily.counters.bosses = num(state.daily.counters.bosses) + 1;
+      if (passed) { state.daily.counters.bosses = num(state.daily.counters.bosses) + 1; state.periods.week.bosses = num(state.periods.week.bosses) + 1; state.periods.month.bosses = num(state.periods.month.bosses) + 1; }
       const prev = state.chapters[bossChapter] || { cleared: false };
       // cleared = thắng lượt NÀY (để UI hiện đúng kết quả); bonus chỉ lần đầu phá chương.
       const firstClear = passed && !prev.cleared;
@@ -286,7 +326,8 @@ export function applyAction(data, userId, action, actionId) {
     const set = setsFor(subject, STEPS[subject]).find((x) => x.id === themeId);
     if (!set) throw new Error('Bộ thẻ không tồn tại');
     if (state.claimedSets.includes(set.id)) throw new Error('Bộ thẻ này đã đổi thưởng rồi');
-    const missing = set.cards.filter((c) => (state.progress[`${subject}:${c.lessonId}`]?.stars || 0) === 0).length;
+    // Thẻ chỉ có khi bài đó đã đúng 100% (progress.perfect), không phải chỉ đạt 1 sao.
+    const missing = set.cards.filter((c) => !state.progress[`${subject}:${c.lessonId}`]?.perfect).length;
     if (missing) throw new Error(`Còn ${missing} thẻ chưa mở — học hết bộ đã nhé`);
     state.claimedSets = [...state.claimedSets, set.id].slice(-40);
     gained = set.bonus;
@@ -294,11 +335,20 @@ export function applyAction(data, userId, action, actionId) {
   } else if (a.type === 'claimMission') {
     touchDay(state);
     const mid = clean(a.missionId, 20);
-    const mission = missionsFor(state.daily.date, userId).find((m) => m.id === mid);
+    const period = clean(a.period, 10) || 'day';
+    if (!['day', 'week', 'month'].includes(period)) throw new Error('Nhiệm vụ không hợp lệ');
+    const missions = period === 'day'
+      ? missionsFor(state.daily.date, userId)
+      : periodMissions(userId).filter((m) => m.period === period);
+    const mission = missions.find((m) => m.id === mid);
     if (!mission) throw new Error('Nhiệm vụ không hợp lệ');
-    if (state.daily.claimed.includes(mid)) throw new Error('Nhiệm vụ này đã nhận thưởng rồi');
-    if (missionProgress(mission, state.daily.counters) < mission.target) throw new Error('Chưa hoàn thành nhiệm vụ này');
-    state.daily.claimed = [...state.daily.claimed, mid];
+    const claimedList = period === 'day' ? state.daily.claimed : period === 'week' ? state.periods.claimedWeek : state.periods.claimedMonth;
+    const counters = period === 'day' ? state.daily.counters : period === 'week' ? state.periods.week : state.periods.month;
+    if (claimedList.includes(mid)) throw new Error('Nhiệm vụ này đã nhận thưởng rồi');
+    if (missionProgress(mission, counters) < mission.target) throw new Error('Chưa hoàn thành nhiệm vụ này');
+    if (period === 'day') state.daily.claimed = [...state.daily.claimed, mid];
+    else if (period === 'week') state.periods.claimedWeek = [...state.periods.claimedWeek, mid];
+    else state.periods.claimedMonth = [...state.periods.claimedMonth, mid];
     gained = mission.reward;
     state.xp = num(state.xp) + gained;
   } else if (a.type === 'buy') {

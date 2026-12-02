@@ -329,7 +329,7 @@ assert.equal(await get('missing'), undefined);
 
 // Server local: tự chấm từ nội dung thật, giới hạn 2 lượt/môn/ngày, không tin điểm client.
 const { activePromo, applyAction: localApply, DEFAULT_REWARDS, effectiveRewards, makeExam, newData: localNewData, readState: localRead } = await import(new URL('../scripts/local-state.mjs', import.meta.url));
-const { comboFactor, missionsFor, missionProgress, chaptersOf, chapterKey, cardRarity } = await import(new URL('../js/progress.js', import.meta.url));
+const { comboFactor, missionsFor, missionProgress, chaptersOf, chapterKey, cardTier, periodMissions, weekKey, monthKey, WEEKLY_POOL, MONTHLY_POOL } = await import(new URL('../js/progress.js', import.meta.url));
 const allCorrect = (list) => Object.fromEntries(list.map((q) => [q.id, q.answer]));
 // Combo: bài toàn đúng (>=4 câu) được x1.25; các test dưới đều làm đúng hết.
 const expectCombo = (base, list) => Math.round(base * comboFactor(list.length, list.length, list.length));
@@ -523,19 +523,30 @@ const nmAfter = localRead(nmData, nmUser).daily.counters;
 assert.equal(nmAfter.bosses, 1, 'clearing a boss counts toward the boss mission');
 assert.equal(nmAfter.correct, nmBefore, 'boss answers do not inflate the correct counter');
 
-// Thẻ sưu tầm: bài đúng nhiều mở thẻ hạng cao, giữ hạng tốt nhất.
+// Thẻ sưu tầm: chỉ mở khi đúng 100% câu; bậc thẻ = độ khó bài.
 const cardUser = '555222333';
 const cardData = localNewData();
 const c1 = STEPS.math[0];
 const c1Wrong = Object.fromEntries(c1.questions.map((q) => [q.id, (q.answer + 1) % 4]));
 const cardNone = localApply(cardData, cardUser, { type: 'complete', subject: 'math', stepId: c1.id, answers: c1Wrong }, 'card-0');
 assert.equal(cardNone.card, null, 'all-wrong gives no card');
-const c2 = STEPS.math[1];
-const cardGot = localApply(cardData, cardUser, { type: 'complete', subject: 'math', stepId: c2.id, answers: allCorrect(c2.questions) }, 'card-1');
-assert.equal(cardGot.card.rarity, 'gold', 'perfect lesson gives gold card');
-assert.equal(cardRarity(2), 'silver');
-assert.equal(cardRarity(1), 'bronze');
-assert.equal(cardRarity(0), null);
+// Đúng gần hết nhưng sai 1 câu: vẫn không có thẻ.
+const cNearAnswers = allCorrect(c1.questions);
+cNearAnswers[c1.questions[0].id] = (c1.questions[0].answer + 1) % 4;
+const cardNear = localApply(cardData, cardUser, { type: 'complete', subject: 'math', stepId: c1.id, answers: cNearAnswers }, 'card-near');
+assert.equal(cardNear.card, null, 'less than 100% gives no card');
+assert.equal(localRead(cardData, cardUser).progress[`math:${c1.id}`]?.perfect, undefined, 'no card flag below 100%');
+// Đúng 100%: có thẻ, bậc lấy từ độ khó bài.
+const cardGot = localApply(cardData, cardUser, { type: 'complete', subject: 'math', stepId: c1.id, answers: allCorrect(c1.questions) }, 'card-1');
+assert.ok(cardGot.card, 'perfect lesson gives a card');
+assert.equal(cardGot.card.rarity, cardTier(c1.level), 'card tier follows lesson difficulty');
+assert.equal(localRead(cardData, cardUser).progress[`math:${c1.id}`].perfect, true, 'perfect flag stored');
+// Lặp lại không phát thẻ lại (chỉ thẻ mới mới báo).
+const cardAgain = localApply(cardData, cardUser, { type: 'complete', subject: 'math', stepId: c1.id, answers: allCorrect(c1.questions) }, 'card-2');
+assert.equal(cardAgain.card, null, 'card reported only the first time');
+assert.equal(cardTier('Dễ'), 'bronze');
+assert.equal(cardTier('Trung bình'), 'silver');
+assert.equal(cardTier('Khó'), 'gold');
 
 // Bộ thẻ chủ đề: mỗi bài ứng đúng một thẻ, đủ bộ đổi thưởng một lần, server tự chặn.
 const { setsFor } = await import(new URL('../js/progress.js', import.meta.url));
@@ -561,6 +572,30 @@ assert.ok(xpCollected > xpBeforeSet, 'lessons collected points while filling the
 const setClaim = localApply(setData, setUser, { type: 'claimSet', subject: 'math', setId: firstSet.id }, 'set-ok');
 assert.equal(setClaim.gained, firstSet.bonus, 'completing a set pays its bonus');
 assert.throws(() => localApply(setData, setUser, { type: 'claimSet', subject: 'math', setId: firstSet.id }, 'set-again'), /đã đổi/, 'a set can only be redeemed once');
+
+// Nhiệm vụ tuần/tháng: ổn định trong kỳ, đổi khi sang kỳ, thưởng lớn hơn ngày.
+assert.equal(weekKey(Date.parse('2026-12-02T05:00:00Z')), '2026-11-30', 'week starts Monday (VN)');
+assert.equal(weekKey(Date.parse('2026-12-07T05:00:00Z')), '2026-12-07', 'Monday is its own week');
+assert.equal(monthKey(Date.parse('2026-12-02T05:00:00Z')), '2026-12');
+const pw = periodMissions('u1');
+assert.equal(pw.length, 2);
+assert.deepEqual(pw.map((m) => m.period), ['week', 'month']);
+assert.deepEqual(pw.map((m) => m.id), periodMissions('u1').map((m) => m.id), 'weekly/monthly missions stable');
+assert.equal(new Set([...WEEKLY_POOL, ...MONTHLY_POOL].map((m) => m.id)).size, WEEKLY_POOL.length + MONTHLY_POOL.length, 'period mission ids unique');
+assert.ok(Math.min(...WEEKLY_POOL.map((m) => m.reward)) > 100, 'weekly rewards are big');
+assert.ok(Math.min(...MONTHLY_POOL.map((m) => m.reward)) > 300, 'monthly rewards are bigger');
+const pUser = '555999111';
+const pMissions = periodMissions(pUser);
+const pData = localNewData();
+const pState = localRead(pData, pUser);
+pData.users[pUser] = { ...pState, periods: { ...pState.periods, week: { ...pState.periods.week, lessons: 50, correct: 500, exams: 20, bosses: 6, cards: 25, minutes: 900, subjects: ['math', 'physics', 'english'] }, month: { ...pState.periods.month, lessons: 50, correct: 500, exams: 20, bosses: 6, cards: 25, minutes: 900, subjects: ['math', 'physics', 'english'] } } };
+const pmState = localApply(pData, pUser, { type: 'claimMission', missionId: pMissions[0].id, period: 'week' }, 'pm-week');
+assert.equal(pmState.gained, pMissions[0].reward, 'weekly mission pays its reward');
+assert.throws(() => localApply(pData, pUser, { type: 'claimMission', missionId: pMissions[0].id, period: 'week' }, 'pm-week2'), /đã nhận/, 'weekly mission cannot be claimed twice');
+const pmMonth = localApply(pData, pUser, { type: 'claimMission', missionId: pMissions[1].id, period: 'month' }, 'pm-month');
+assert.equal(pmMonth.gained, pMissions[1].reward, 'monthly mission pays its reward');
+// Nhiệm vụ tuần không thể nhận nhầm qua kênh ngày.
+assert.throws(() => localApply(pData, pUser, { type: 'claimMission', missionId: pMissions[0].id }, 'pm-wrong'), /không hợp lệ/, 'weekly mission not claimable as daily');
 
 // Server trộn đề: mỗi đề 10 câu, không trùng quá 20% với đề ngay trước.
 const examData = localNewData();

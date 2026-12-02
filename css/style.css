@@ -15,7 +15,7 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; touch-action: pan-x pan-y; } /* chặn pinch-zoom, vẫn cuộn được */
 body {
   margin: 0;
   background: var(--bg);
@@ -886,7 +886,7 @@ dialog.confirm-modal::backdrop { background: rgba(24,16,52,.5); backdrop-filter:
 /* Nút bán lại trong giỏ quà. */
 .gift-sell {
   flex: none; min-height: 32px; padding: 0 10px; border-radius: 10px; font-size: 12px; font-weight: 800;
-  background: #EAF0FF; color: #3B5BDB; border: 1px solid #C7D6FF; white-space: nowrap;
+  background: #EAF0FF; color: #3B5BDB; border: 1px solid #C7D6FF; white-space: nowrap; margin-left: auto;
 }
 .gift-sell:active { transform: scale(.96); }
 .gift-tag.is-sold { background: #ECE9F5; color: var(--ink-soft); }
@@ -908,13 +908,14 @@ dialog.confirm-modal::backdrop { background: rgba(24,16,52,.5); backdrop-filter:
 .gift-card {
   display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #fff;
   border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 3px 10px rgba(62,48,120,.05);
+  flex-wrap: wrap; overflow: hidden;
 }
 .gift-card.is-sold { opacity: .68; }
 .gift-icon {
   display: grid; place-items: center; width: 48px; height: 48px; flex: 0 0 auto; font-size: 26px;
   border-radius: 14px; background: #F6F4FC;
 }
-.gift-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.gift-info { flex: 1 1 130px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .gift-info b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gift-info .gift-tag { align-self: flex-start; }
 
@@ -924,7 +925,12 @@ dialog.confirm-modal::backdrop { background: rgba(24,16,52,.5); backdrop-filter:
   background: linear-gradient(180deg, #F7F4FF, #FFFFFF);
   box-shadow: 0 6px 18px rgba(108,92,231,.10);
 }
-.missions-card { border-top: 3px solid var(--purple); }
+.missions-card { border-top: 3px solid var(--purple); margin-top: 14px; }
+.screen > .hero-quest + .rarity-guide, .screen > .hero-quest + .missions-card { margin-top: 16px; }
+.missions-group-title { font-weight: 800; font-size: 14px; color: var(--ink); display: flex; align-items: baseline; gap: 4px; }
+.missions-group-title small { font-weight: 600; }
+.mission-band.band-week { background: #E6F0FF; color: #1D4ED8; }
+.mission-band.band-month { background: #F3E8FF; color: #7E22CE; }
 .missions-badge.is-hot { background: linear-gradient(135deg,#FF8A3D,#F2508B); color:#fff; box-shadow:0 3px 10px rgba(242,80,139,.35); }
 .mission-top { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
 .mission-top b { flex: 1; min-width: 0; }
@@ -962,7 +968,7 @@ dialog.confirm-modal::backdrop { background: rgba(24,16,52,.5); backdrop-filter:
 .collect-title { font-size: 12.5px; font-weight: 700; line-height: 1.25; }
 .collect-req { font-size: 11px; color: var(--ink-soft); }
 /* Bộ thẻ chủ đề */
-.set-card { margin: 8px 0 16px; padding: 12px; border-radius: 18px; background: #fff; border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(62,48,120,.05); }
+.set-card { margin: 16px 0; padding: 12px; border-radius: 18px; background: #fff; border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(62,48,120,.05); }
 .set-card.is-complete { border-color: #F2C860; background: linear-gradient(180deg,#FFFBF0,#FFFFFF 60%); }
 .set-card.is-claimed { border-color: #B9E4C6; }
 .set-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
