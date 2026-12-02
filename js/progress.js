@@ -101,29 +101,57 @@ export const SET_THEMES = [
   },
 ];
 
-// Bộ thẻ của một môn: mỗi bộ gồm các bài liên tiếp, giữ đúng thứ tự bài học.
-export function setsFor(subject, steps = []) {
-  const list = Array.isArray(steps) ? steps : [];
-  return SET_THEMES.map((theme, k) => {
-    const slice = list.slice(k * SET_SIZE, (k + 1) * SET_SIZE);
-    if (!slice.length) return null;
-    if (!theme) return null; // quá 5 bộ: thêm chủ đề mới vào SET_THEMES trước khi mở rộng nội dung
-    const cards = slice.map((st, i) => ({
-      ...(theme.cards[i] || { name: `Thẻ ${i + 1}`, emoji: '🎴' }), // nội dung dài hơn 12 bài/bộ thì tạm đặt tên chung
-      lessonId: st.id,
-      index: k * SET_SIZE + i,
-      tier: cardTier(st.level),
-    }));
-    return {
-      id: `${subject}:${theme.id}`,
-      subject,
-      title: theme.title,
-      icon: theme.icon,
-      // Thưởng đủ bộ = tổng giá trị bậc các thẻ: bài Dễ 5✦, Trung bình 10✦, Khó 15✦.
-      bonus: cards.reduce((n, c) => n + CARD_TIERS[c.tier].value, 0),
-      cards,
-    };
-  }).filter(Boolean);
+// Mỗi bộ thẻ gồm 12 LOẠI thẻ, dùng chung cho cả 3 môn: bài thứ i của mỗi môn
+// ứng với đúng 1 loại thẻ. Vì vậy cùng một loại thẻ có thể nhặt được ở nhiều môn
+// → người chơi có thể giữ NHIỀU BẢN của cùng một loại.
+export function cardTypeAt(index) {
+  const themeIdx = Math.floor(index / SET_SIZE);
+  const slot = index % SET_SIZE;
+  const theme = SET_THEMES[themeIdx];
+  if (!theme || slot >= theme.cards.length) return null;
+  return { theme, themeIdx, slot, card: theme.cards[slot], key: `${theme.id}:${slot}` };
+}
+
+// Gom mọi bản thẻ người chơi đang sở hữu. Mỗi bài đúng 100% cho 1 bản thẻ của loại
+// ứng với vị trí bài trong môn đó. Không lưu trạng thái thẻ — suy ra từ progress.perfect.
+// stepsBySubject: { math: [step,...], physics: [...], english: [...] }
+export function ownedCards(progress = {}, stepsBySubject = {}) {
+  const out = {}; // 'theme:slot' -> [{ subject, lessonId, tier }, ...]
+  for (const [subject, steps] of Object.entries(stepsBySubject)) {
+    (steps || []).forEach((st, i) => {
+      if (!progress?.[`${subject}:${st.id}`]?.perfect) return;
+      const at = cardTypeAt(i);
+      if (!at) return;
+      (out[at.key] ||= []).push({ subject, lessonId: st.id, tier: cardTier(st.level) });
+    });
+  }
+  return out;
+}
+
+// Trạng thái một bộ: các bản còn dùng được (đã trừ số bản đã tiêu khi đổi trước đó).
+// spent: { 'theme:slot': số bản đã tiêu }. Đổi thưởng tiêu bản bậc thấp nhất trước.
+export function themeStatus(theme, copies = {}, spent = {}) {
+  const valueOf = (tier) => CARD_TIERS[tier]?.value || 0;
+  const slots = theme.cards.map((card, slot) => {
+    const key = `${theme.id}:${slot}`;
+    const all = [...(copies[key] || [])].sort((a, b) => valueOf(a.tier) - valueOf(b.tier));
+    const used = Math.max(0, Number(spent?.[key]) || 0);
+    const available = all.slice(Math.min(used, all.length));
+    return { slot, key, card, total: all.length, used, available, best: all[all.length - 1]?.tier || null };
+  });
+  const have = slots.filter((s) => s.available.length > 0).length;
+  const ready = have === slots.length;
+  // Thưởng = tổng giá trị các bản sẽ tiêu (mỗi loại 1 bản, chọn bản thấp nhất trước).
+  const bonus = ready ? slots.reduce((n, s) => n + valueOf(s.available[0].tier), 0) : 0;
+  // Giá trị lần đổi KẾ TIẾP nếu đủ bộ: mỗi loại lấy bản còn lại thấp nhất (loại đang thiếu = 0).
+  const nextBonus = slots.reduce((n, s) => n + (s.available[0] ? valueOf(s.available[0].tier) : 0), 0);
+  return { slots, have, ready, bonus, size: slots.length, nextBonus };
+}
+
+// Toàn bộ bộ thẻ cho một cấp học: [{ theme, icon, title, id, ...themeStatus }]
+export function collectionOf(progress = {}, stepsBySubject = {}, spent = {}) {
+  const copies = ownedCards(progress, stepsBySubject);
+  return SET_THEMES.map((theme) => ({ theme, icon: theme.icon, title: theme.title, id: theme.id, ...themeStatus(theme, copies, spent) }));
 }
 
 // Nhiệm vụ ngày: mỗi ngày 1 dễ + 1 vừa + 1 khó, cố định theo user và ngày.

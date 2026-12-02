@@ -926,7 +926,12 @@ dialog.confirm-modal::backdrop { background: rgba(24,16,52,.5); backdrop-filter:
   box-shadow: 0 6px 18px rgba(108,92,231,.10);
 }
 .missions-card { border-top: 3px solid var(--purple); margin-top: 14px; }
-.screen > .hero-quest + .rarity-guide, .screen > .hero-quest + .missions-card { margin-top: 16px; }
+.screen > .hero-quest + .rarity-guide, .screen > .hero-quest + .missions-card,
+.screen > .hero-quest + .collection-card, .screen > .hero-quest + .gifts-link { margin-top: 16px; }
+/* Nút Bộ sưu tập trong giỏ quà: tách khỏi banner + danh sách bên dưới */
+#gifts-to-collection { margin: 16px 0 20px; }
+.screen > .hero-quest + .subject-tabs, .screen > .card + .subject-tabs, .collection-group-head + .subject-tabs { margin-top: 10px; }
+.collection-group-head { font-weight: 800; font-size: 14px; margin: 22px 0 14px; }
 .missions-group-title { font-weight: 800; font-size: 14px; color: var(--ink); display: flex; align-items: baseline; gap: 4px; }
 .missions-group-title small { font-weight: 600; }
 .mission-band.band-week { background: #E6F0FF; color: #1D4ED8; }

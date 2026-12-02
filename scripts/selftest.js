@@ -548,30 +548,63 @@ assert.equal(cardTier('Dễ'), 'bronze');
 assert.equal(cardTier('Trung bình'), 'silver');
 assert.equal(cardTier('Khó'), 'gold');
 
-// Bộ thẻ chủ đề: mỗi bài ứng đúng một thẻ, đủ bộ đổi thưởng một lần, server tự chặn.
-const { setsFor } = await import(new URL('../js/progress.js', import.meta.url));
-const mathSets = setsFor('math', STEPS.math);
-assert.ok(mathSets.length >= 4, `math should have several themed sets, got ${mathSets.length}`);
-assert.ok(mathSets.every((set) => set.cards.length > 0 && set.cards.length <= 12), 'set sizes are 1..12');
-const allSetLessons = mathSets.flatMap((set) => set.cards.map((c) => c.lessonId));
-assert.equal(new Set(allSetLessons).size, allSetLessons.length, 'no lesson appears in two sets');
-assert.deepEqual(allSetLessons, STEPS.math.map((s) => s.id), 'sets cover every math lesson in order');
-assert.ok(mathSets[0].cards.every((c) => !['Thẻ 1', ''].includes(c.name)), 'zodiac set has real card names');
+// Bộ thẻ: 12 LOẠI dùng chung 3 môn; cùng loại nhặt được ở nhiều môn thành nhiều bản;
+// đổi bộ tiêu 1 bản mỗi loại, bản dư dùng cho lần sau.
+const { cardTypeAt, ownedCards, themeStatus, collectionOf } = await import(new URL('../js/progress.js', import.meta.url));
+const a0 = cardTypeAt(0);
+const a12 = cardTypeAt(12);
+assert.equal(a0.key, 'zodiac:0');
+assert.equal(a12.key, 'doraemon:0');
+assert.equal(cardTypeAt(0).card.name, 'Tý — Chuột');
+assert.equal(cardTypeAt(999), null, 'past the last set -> null');
+// Mỗi môn có 58/57/58 bài → loại thẻ đầu tiên của mỗi môn là cùng một loại.
+const stepsBySubject = { math: STEPS.math, physics: STEPS.physics, english: STEPS.english };
+const sampleProgress = {
+  [`math:${STEPS.math[0].id}`]: { stars: 3, perfect: true },
+  [`physics:${STEPS.physics[0].id}`]: { stars: 3, perfect: true },
+  [`english:${STEPS.english[0].id}`]: { stars: 2, perfect: true },
+};
+const copies = ownedCards(sampleProgress, stepsBySubject);
+assert.equal(copies['zodiac:0'].length, 3, 'same card type collected from all three subjects');
+assert.deepEqual(copies['zodiac:0'].map((c) => c.subject), ['math', 'physics', 'english']);
+const noPerfect = ownedCards({ [`math:${STEPS.math[0].id}`]: { stars: 3 } }, stepsBySubject);
+assert.equal(Object.keys(noPerfect).length, 0, 'stars alone do not make a card — needs perfect');
+// themeStatus: đủ 12 loại, mỗi loại 1 bản -> ready; đổi xong spent 1 mỗi loại -> không còn ready.
+const mathProgress = Object.fromEntries(STEPS.math.slice(0, 12).map((st) => [`math:${st.id}`, { stars: 3, perfect: true }]));
+const firstTheme = collectionOf(mathProgress, { math: STEPS.math }, {})[0];
+assert.equal(firstTheme.size, 12);
+assert.equal(firstTheme.have, 12);
+assert.equal(firstTheme.ready, true, 'full set is ready to redeem');
+const expectedBonus = STEPS.math.slice(0, 12).reduce((n, st) => n + { 'Dễ': 5, 'Trung bình': 10, 'Khó': 15 }[st.level], 0);
+assert.equal(firstTheme.bonus, expectedBonus, 'bonus sums the tiers that will be spent');
+const spent = Object.fromEntries(firstTheme.slots.map((sl) => [sl.key, 1]));
+const afterSpend = collectionOf(mathProgress, { math: STEPS.math }, spent)[0];
+assert.equal(afterSpend.ready, false, 'spending one copy of each type leaves the set unready');
+assert.equal(afterSpend.have, 0, 'no spare copies left after one redeem');
+assert.equal(afterSpend.bonus, 0, 'not ready -> no bonus offered');
+// Thẻ trùng: loại 0 có 2 bản -> sau khi tiêu 1, vẫn còn 1 bản dùng được.
+const twoCopies = ownedCards({ ...mathProgress, [`physics:${STEPS.physics[0].id}`]: { stars: 3, perfect: true } }, stepsBySubject);
+const dupSpent = { ...spent };
+const dupTheme = themeStatus(SET_THEMES_ZODIAC(), twoCopies, dupSpent);
+assert.equal(dupTheme.have, 1, 'the duplicated card keeps the set alive');
+assert.equal(dupTheme.slots[0].available.length, 1, 'one spare copy of the duplicated card remains');
+function SET_THEMES_ZODIAC() {
+  return { id: 'zodiac', title: '12 con giáp', icon: '🐉', cards: cardTypeAt(0).theme.cards };
+}
+
+// Server: claimSet đòi đủ bộ, tiêu 1 bản mỗi loại, thưởng = tổng bậc.
 const setUser = '555444333';
 const setData = localNewData();
-const firstSet = mathSets[0];
 const setStep = (lessonId) => STEPS.math.find((s) => s.id === lessonId);
-assert.throws(() => localApply(setData, setUser, { type: 'claimSet', subject: 'math', setId: firstSet.id }, 'set-early'), /chưa mở/, 'cannot redeem an incomplete set');
-assert.throws(() => localApply(setData, setUser, { type: 'claimSet', subject: 'math', setId: 'math:nope' }, 'set-bad'), /không tồn tại/, 'unknown set rejected');
-const xpBeforeSet = localRead(setData, setUser).xp;
-for (const c of firstSet.cards) {
-  localApply(setData, setUser, { type: 'complete', subject: 'math', stepId: c.lessonId, answers: allCorrect(setStep(c.lessonId).questions) }, `set-${c.lessonId}`);
+assert.throws(() => localApply(setData, setUser, { type: 'claimSet', setId: 'zodiac' }, 'set-early'), /chưa có/, 'cannot redeem an incomplete set');
+assert.throws(() => localApply(setData, setUser, { type: 'claimSet', setId: 'nope' }, 'set-bad'), /không tồn tại/, 'unknown set rejected');
+for (const st of STEPS.math.slice(0, 12)) {
+  localApply(setData, setUser, { type: 'complete', subject: 'math', stepId: st.id, answers: allCorrect(st.questions) }, `set-${st.id}`);
 }
-const xpCollected = localRead(setData, setUser).xp;
-assert.ok(xpCollected > xpBeforeSet, 'lessons collected points while filling the set');
-const setClaim = localApply(setData, setUser, { type: 'claimSet', subject: 'math', setId: firstSet.id }, 'set-ok');
-assert.equal(setClaim.gained, firstSet.bonus, 'completing a set pays its bonus');
-assert.throws(() => localApply(setData, setUser, { type: 'claimSet', subject: 'math', setId: firstSet.id }, 'set-again'), /đã đổi/, 'a set can only be redeemed once');
+const setClaim = localApply(setData, setUser, { type: 'claimSet', setId: 'zodiac' }, 'set-ok');
+assert.equal(setClaim.gained, expectedBonus, 'completing a set pays the summed tier bonus');
+assert.equal(localRead(setData, setUser).spentCards['zodiac:0'], 1, 'redeem spends one copy of each card type');
+assert.throws(() => localApply(setData, setUser, { type: 'claimSet', setId: 'zodiac' }, 'set-again'), /chưa có/, 'no spare copies -> cannot redeem again');
 
 // Nhiệm vụ tuần/tháng: ổn định trong kỳ, đổi khi sang kỳ, thưởng lớn hơn ngày.
 assert.equal(weekKey(Date.parse('2026-12-02T05:00:00Z')), '2026-11-30', 'week starts Monday (VN)');

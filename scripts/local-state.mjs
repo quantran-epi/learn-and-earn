@@ -3,7 +3,7 @@ import { DEFAULT_REWARDS, DEFAULT_CHEERS, rollMysteryBox } from '../js/rewards.j
 import { levelFor, isRewardUnlocked, daysFor, rewardGate } from '../js/levels.js';
 import { EXTRA_EXAMS, STEPS } from '../js/content.js';
 import { buildExam } from '../js/exam.js';
-import { chaptersOf, chapterKey, comboFactor, cardTier, missionsFor, missionProgress, emptyCounters, setsFor, periodMissions, weekKey, monthKey, WEEKLY_POOL, MONTHLY_POOL } from '../js/progress.js';
+import { chaptersOf, chapterKey, comboFactor, cardTier, missionsFor, missionProgress, emptyCounters, collectionOf, periodMissions, weekKey, monthKey } from '../js/progress.js';
 const CORS = {};
 export { DEFAULT_REWARDS };
 
@@ -50,7 +50,7 @@ const setKey = (ids) => [...ids].sort().join(',');
 export const EMPTY_STATE = () => ({
   xp: 0, streak: 0, activeDays: 0, lastActiveDay: '', lastVisitDay: '', gifts: [],
   daily: { date: '', done: 0, goal: 3, scored: {}, counters: emptyCounters(), claimed: [] },
-  progress: {}, chapters: {}, claimedSets: [], lastExamIds: {}, issuedExams: [], usedExamSets: [],
+  progress: {}, chapters: {}, spentCards: {}, lastExamIds: {}, issuedExams: [], usedExamSets: [],
   rewards: [], redemptions: [], history: [],
   // Bộ đếm nhiệm vụ tuần/tháng: KHÔNG reset theo ngày, reset khi sang kỳ mới.
   periods: { weekKey: '', monthKey: '', week: emptyCounters(), month: emptyCounters(), claimedWeek: [], claimedMonth: [] },
@@ -117,7 +117,8 @@ export function readState(data, userId) {
   if (!Array.isArray(state.daily.claimed)) state.daily.claimed = [];
   state.progress = isObj(state.progress) ? state.progress : {};
   state.chapters = isObj(state.chapters) ? state.chapters : {};
-  state.claimedSets = Array.isArray(state.claimedSets) ? state.claimedSets : [];
+  state.spentCards = isObj(state.spentCards) ? state.spentCards : {};
+  delete state.claimedSets; // mô hình cũ: đổi cả bộ một lần
   state.lastExamIds = isObj(state.lastExamIds) ? state.lastExamIds : {};
   state.issuedExams = Array.isArray(state.issuedExams) ? state.issuedExams : [];
   state.usedExamSets = Array.isArray(state.usedExamSets) ? state.usedExamSets : [];
@@ -189,7 +190,7 @@ export function stateForClient(state, userId) {
     const claimed = m.period === 'week' ? state.periods.claimedWeek : state.periods.claimedMonth;
     return { ...m, progress: missionProgress(m, counters), claimed: claimed.includes(m.id) };
   });
-  return { ...state, daily, missions, periodMissions: periods };
+  return { ...state, daily, missions, periodMissions: periods, collection: collectionOf(state.progress, STEPS, state.spentCards) };
 }
 
 export function applyAction(data, userId, action, actionId) {
@@ -318,19 +319,18 @@ export function applyAction(data, userId, action, actionId) {
       state.xp = num(state.xp) + gained;
     } else if (candidate > 0) limited = true;
   } else if (a.type === 'claimSet') {
-    // Đổi thưởng khi sưu tầm đủ cả bộ thẻ. Thẻ vẫn suy ra từ sao từng bài;
-    // server tự kiểm tra đủ bộ và chỉ thưởng một lần.
-    const subject = clean(a.subject, 20);
-    if (!SUBJECTS.includes(subject)) throw new Error('Môn không hợp lệ');
+    // Đổi thưởng bộ: tiêu 1 bản mỗi loại thẻ trong bộ. Bản trùng còn lại dùng cho lần sau.
     const themeId = clean(a.setId, 40);
-    const set = setsFor(subject, STEPS[subject]).find((x) => x.id === themeId);
-    if (!set) throw new Error('Bộ thẻ không tồn tại');
-    if (state.claimedSets.includes(set.id)) throw new Error('Bộ thẻ này đã đổi thưởng rồi');
-    // Thẻ chỉ có khi bài đó đã đúng 100% (progress.perfect), không phải chỉ đạt 1 sao.
-    const missing = set.cards.filter((c) => !state.progress[`${subject}:${c.lessonId}`]?.perfect).length;
-    if (missing) throw new Error(`Còn ${missing} thẻ chưa mở — học hết bộ đã nhé`);
-    state.claimedSets = [...state.claimedSets, set.id].slice(-40);
-    gained = set.bonus;
+    const collection = collectionOf(state.progress, STEPS, state.spentCards);
+    const found = collection.find((x) => x.id === themeId);
+    if (!found) throw new Error('Bộ thẻ không tồn tại');
+    if (!found.ready) {
+      const left = found.size - found.have;
+      throw new Error(`Còn ${left} loại thẻ chưa có — kiếm đủ bộ đã nhé`);
+    }
+    // Tiêu bản bậc thấp nhất trước để giữ bản xịn cho lần đổi sau.
+    for (const slot of found.slots) state.spentCards[slot.key] = (Number(state.spentCards[slot.key]) || 0) + 1;
+    gained = found.bonus;
     state.xp = num(state.xp) + gained;
   } else if (a.type === 'claimMission') {
     touchDay(state);

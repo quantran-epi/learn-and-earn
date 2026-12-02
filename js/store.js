@@ -57,7 +57,8 @@ export function applyServer(data) {
   if (server.daily) state.daily = { ...state.daily, ...server.daily };
   if (Array.isArray(server.missions)) state.missions = server.missions;
   if (server.chapters && typeof server.chapters === 'object') state.chapters = server.chapters;
-  if (Array.isArray(server.claimedSets)) state.claimedSets = server.claimedSets;
+  if (Array.isArray(server.collection)) state.collection = server.collection;
+  if (server.spentCards && typeof server.spentCards === 'object') state.spentCards = server.spentCards;
   if (server.periods && typeof server.periods === 'object') state.periods = server.periods;
   if (Array.isArray(server.periodMissions)) state.periodMissions = server.periodMissions;
   if (server.progress && typeof server.progress === 'object') state.progress = server.progress;

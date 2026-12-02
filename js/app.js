@@ -2,7 +2,7 @@ import { SUBJECTS, REWARDS, EXTRA_EXAMS } from './content.js';
 import { loadContentCache, syncContent, getSteps, getGrades } from './content-source.js';
 import { getState, loadState, saveState, subscribe, applyServer } from './store.js';
 import { levelFor, nextLevel, isRewardUnlocked, rewardGate, daysFor, LEVELS } from './levels.js';
-import { chaptersOf, chapterKey, missionsFor, missionProgress, cardTier, CARD_TIERS, RARITY_RULES, setsFor, periodMissions } from './progress.js';
+import { chaptersOf, chapterKey, missionsFor, missionProgress, cardTier, cardTypeAt, ownedCards, collectionOf, CARD_TIERS, RARITY_RULES, periodMissions } from './progress.js';
 
 
 // Gợi ý ngắn cho từng mức hộp, hiển thị dưới tên.
@@ -295,131 +295,125 @@ function activityList(subject, grade) {
 }
 
 // Bộ thẻ chủ đề: mỗi bài ứng một thẻ. Suy từ nội dung, không lưu thêm trạng thái.
-const setMemo = new WeakMap();
-function themedIndex(subject, steps) {
-  let m = setMemo.get(steps);
-  if (!m) {
-    m = new Map();
-    for (const set of setsFor(subject, steps)) for (const c of set.cards) m.set(c.lessonId, { set, card: c });
-    setMemo.set(steps, m);
-  }
-  return m;
-}
-function cardFor(subject, lessonId, grade = view.grade) {
-  return themedIndex(subject, getSteps(subject, grade)).get(lessonId) || null;
+// Mỗi bài thứ i của mỗi môn ứng với loại thẻ thứ i trong bộ (12 loại/bộ, dùng chung 3 môn).
+// Nên một loại thẻ có thể nhặt ở nhiều môn → người chơi giữ được nhiều bản.
+const cardAt = (subject, lessonId, grade = view.grade) => {
+  const i = getSteps(subject, grade).findIndex((st) => st.id === lessonId);
+  return i < 0 ? null : cardTypeAt(i);
+};
+// Tiến độ thẻ của mọi môn ở cấp đang xem: để biết 1 loại thẻ đã nhặt được ở đâu.
+function allMatterCards(s = getState()) {
+  const bySubject = {};
+  for (const subject of Object.keys(SUBJECTS)) bySubject[subject] = getSteps(subject, view.grade);
+  return ownedCards(s.progress || {}, bySubject);
 }
 
 function renderCollection() {
   const s = getState();
-  const subject = view.subject;
-  const grade = view.grade;
-  const list = stepList(subject, grade);
   const progress = s.progress || {};
-  const claimedSets = s.claimedSets || [];
-  const keyOf = (st) => (grade === 'grade9' ? `${subject}:${st.id}` : `${grade}:${subject}:${st.id}`);
-  const opened = (lessonId) => hasCard(progress[`${subject}:${lessonId}`]);
-  const sets = setsFor(subject, getSteps(subject, grade));
-  let owned = 0;
-  for (const st of list) if (opened(st.id)) owned++;
-  const total = list.length;
-  const pct = total ? Math.round((owned / total) * 100) : 0;
-  const completeSets = sets.filter((set) => set.cards.every((c) => opened(c.lessonId))).length;
+  const spent = s.spentCards || {};
+  const copies = allMatterCards(s);
+  const sets = collectionOf(progress, Object.fromEntries(Object.keys(SUBJECTS).map((k) => [k, getSteps(k, view.grade)])), spent);
+  const totalCopies = Object.values(copies).reduce((n, list) => n + list.length, 0);
+  const totalSpent = Object.values(spent).reduce((n, v) => n + (Number(v) || 0), 0);
+  const readySets = sets.filter((x) => x.ready).length;
 
-  const setBlock = (set) => {
-    const got = set.cards.filter((c) => opened(c.lessonId)).length;
-    const complete = got === set.cards.length;
-    const claimed = claimedSets.includes(set.id);
-    const canClaim = complete && !claimed && grade === 'grade9';
-    const action = claimed ? '<span class="mission-tag">✅ Đã đổi thưởng</span>'
-      : complete ? (canClaim
-        ? `<button class="btn set-claim" type="button" data-claim-set="${esc(set.id)}" data-set-subject="${subject}">Đổi +${set.bonus}✦</button>`
-        : `<span class="mission-tag is-ready">Đủ bộ · +${set.bonus}✦</span>`)
-        : `<span class="set-reward">Đủ bộ thưởng <b>+${set.bonus} ✦</b></span>`;
-    return `<div class="set-card ${complete ? 'is-complete' : ''} ${claimed ? 'is-claimed' : ''}">
-      <div class="set-head">
-        <span class="set-title">${set.icon} ${esc(set.title)}</span>
-        <span class="set-count">${got}/${set.cards.length}</span>
-      </div>
+  const setBlock = (coll) => {
+    const { theme, slots, have, ready, bonus, size, icon, title, id, nextBonus } = coll;
+    const action = ready
+      ? `<button class="btn set-claim" type="button" data-claim-set="${esc(id)}">Đổi +${bonus}✦</button>`
+      : `<span class="set-reward">Còn <b>${size - have} loại</b> nữa để đổi bộ · đổi được tới +${coll.nextBonus}✦/lần</span>`;
+    return `<div class="set-card ${ready ? 'is-complete' : ''}">
+      <div class="set-head"><span class="set-title">${icon} ${esc(title)}</span><span class="set-count">${have}/${size} loại</span></div>
       <div class="set-reward-row">${action}</div>
-      <div class="set-grid">${set.cards.map((c) => {
-        const st = list.find((x) => x.id === c.lessonId);
-        const p = progress[`${subject}:${c.lessonId}`];
-        const r = opened(c.lessonId);
-        const t = CARD_TIERS[c.tier];
-        return `<button class="collect-card ${r ? `is-${c.tier}` : 'is-empty'}" type="button" data-collect-step="${esc(c.lessonId)}" aria-label="${esc(c.name)} — bài ${esc(st?.title || '')}: ${r ? 'đã có' : 'chưa mở'}">
-          <span class="collect-medal">${c.emoji}${r ? `<small class="rarity-pip ${c.tier}">${t.icon}</small>` : ''}</span>
-          <span class="collect-title">${esc(c.name)}</span>
-          <span class="collect-req">${st ? esc(st.title) : ''}</span>
-          <span class="collect-req">${r ? `Đã mở · bậc ${t.label}` : (p ? `${stars(p.stars)} — cần đúng 100% câu` : 'Học đúng 100% để mở')}</span>
+      <div class="set-grid">${slots.map((slot) => {
+        const n = slot.available.length;
+        const t = slot.available[0]?.tier || slot.best;
+        return `<button class="collect-card ${n ? `is-${t}` : 'is-empty'}" type="button" data-set-slot="${esc(slot.key)}" aria-label="${esc(slot.card.name)}: ${n ? n + ' bản' : 'chưa có'}">
+          <span class="collect-medal">${slot.card.emoji}${n ? `<small class="rarity-pip ${t}">${CARD_TIERS[t].icon}</small>` : ''}</span>
+          <span class="collect-title">${esc(slot.card.name)}</span>
+          <span class="collect-req">${n ? `${CARD_TIERS[t].label} · ${n} bản` : `chưa có · cần 1 ${esc(slot.card.name)}`}</span>
         </button>`;
       }).join('')}</div>
+      ${ready ? '<div class="set-note">Đổi sẽ tiêu 1 bản mỗi loại. Bản trùng còn lại giữ cho lần sau.</div>' : ''}
     </div>`;
   };
 
   $('#screen-collection').innerHTML = `
     <div class="hero-quest" style="padding:18px"><div class="eyebrow">BỘ SƯU TẬP THẺ</div>
-      <h1>🎴 ${owned}/${total} thẻ</h1>
-      <p>Đúng <b>100%</b> câu một bài là mở thẻ của bài đó. Thẻ bậc càng cao (bài càng khó) càng giá trị — sưu tầm đủ cả bộ là đổi được điểm thưởng.</p>
-      <div class="hero-progress"><div class="track"><div class="fill" style="width:${pct}%"></div></div><b>${pct}%</b></div>
-      <p class="tiny" style="margin-top:6px">${completeSets}/${sets.length} bộ đã đủ</p>
+      <h1>🎴 ${totalCopies - totalSpent} bản thẻ</h1>
+      <p>Đúng <b>100%</b> câu một bài là nhặt 1 bản thẻ ở ô tương ứng. Cùng một thẻ có ở cả 3 môn — nhặt được nhiều bản thì đổi được nhiều lần.</p>
+      <p class="tiny" style="margin-top:6px">${readySets}/${sets.length} bộ đang đủ · ${totalSpent} bản đã dùng để đổi</p>
     </div>
     <div class="card rarity-guide">
-      <div class="rarity-guide-title">3 bậc thẻ — bậc để làm gì?</div>
-      <div class="rarity-rows">${RARITY_RULES.map((r) => `<div class="rarity-row"><span class="rarity-medal ${r.rarity}">${r.icon}</span><span class="rarity-name">Thẻ ${r.label}</span><span class="rarity-need">bài mức <b>${esc(r.need)}</b> · đủ bộ +${r.value}✦/thẻ</span></div>`).join('')}</div>
-      <small class="muted" style="display:block;margin-top:10px">Mọi thẻ đều cần đúng <b>100%</b> câu. Bậc = độ khó bài: bài càng khó, thẻ càng giá trị. Thưởng đủ bộ = tổng giá trị các thẻ, nên bộ toàn bài Khó thưởng nhiều hơn hẳn.</small>
+      <div class="rarity-guide-title">Thẻ dùng như thế nào?</div>
+      <div class="rarity-rows">
+        <div class="rarity-row"><span class="rarity-medal gold">🎴</span><span class="rarity-name">Đủ 1 bộ</span><span class="rarity-need">có <b>đủ 12 loại</b> thẻ trong bộ = đổi thưởng một lần</span></div>
+        <div class="rarity-row"><span class="rarity-medal silver">♻️</span><span class="rarity-name">Thẻ trùng</span><span class="rarity-need">mỗi lần đổi <b>tiêu 1 bản mỗi loại</b>; bản dư giữ cho lần sau</span></div>
+        <div class="rarity-row"><span class="rarity-medal bronze">🌐</span><span class="rarity-name">Cùng 1 thẻ</span><span class="rarity-need">nhặt ở cả 3 môn — mỗi môn cho thêm 1 bản</span></div>
+      </div>
+      <div class="rarity-guide-title" style="margin-top:14px">3 bậc — bản bậc cao đáng hơn</div>
+      <div class="rarity-rows">${RARITY_RULES.map((r) => `<div class="rarity-row"><span class="rarity-medal ${r.rarity}">${r.icon}</span><span class="rarity-name">Thẻ ${r.label}</span><span class="rarity-need">bài mức <b>${esc(r.need)}</b> · +${r.value}✦ khi đổi bộ</span></div>`).join('')}</div>
+      <small class="muted" style="display:block;margin-top:10px">Mọi thẻ đều cần đúng <b>100%</b> câu. Bậc = độ khó bài nên bài càng khó, mỗi bản càng giá trị khi đổi bộ.</small>
     </div>
-    <div class="subject-tabs" aria-label="Chọn môn">${Object.entries(SUBJECTS).map(([key, val]) => `<button class="subject-tab" type="button" data-col-subject="${key}" aria-pressed="${key === subject}"><span class="emoji">${val.emoji}</span>${val.name}</button>`).join('')}</div>
-    <div class="collection-chapters">${sets.map(setBlock).join('')}</div>`;
+    <div class="collection-chapters"><div class="collection-group-head">🎴 Thẻ theo bộ · dùng chung cả 3 môn</div>${sets.map(setBlock).join('')}</div>
+    <div class="collection-group-head" style="margin-top:22px">📚 Môn này nhặt thẻ gì</div>
+    <div class="subject-tabs" aria-label="Chọn môn">${Object.entries(SUBJECTS).map(([key, val]) => `<button class="subject-tab" type="button" data-col-subject="${key}" aria-pressed="${key === view.subject}"><span class="emoji">${val.emoji}</span>${val.name}</button>`).join('')}</div>
+    <div class="card lesson-card-list">${getSteps(view.subject, view.grade).map((st, i) => {
+      const at = cardTypeAt(i);
+      const p = progress[`${view.subject}:${st.id}`];
+      const got = p?.perfect;
+      return `<button class="step" type="button" data-collect-step="${esc(st.id)}"><span class="step-dot">${at ? esc(at.card.emoji) : '·'}</span><span class="step-card"><span class="row"><span class="title">${esc(st.title)}</span><span class="badge-level">${stars(p?.stars || 0)}</span></span><span class="desc">${at ? `${esc(at.card.name)} · bộ ${esc(at.theme.title)} · ` : ''}${got ? 'đã có bản này ✓' : 'đúng 100% để nhặt'}</span></span></button>`;
+    }).join('')}</div>`;
   document.querySelectorAll('[data-col-subject]').forEach((b) => { b.onclick = () => { view.subject = b.dataset.colSubject; render(); }; });
-  document.querySelectorAll('[data-collect-step]').forEach((b) => { b.onclick = () => openStep(subject, b.dataset.collectStep); });
+  document.querySelectorAll('[data-collect-step]').forEach((b) => { b.onclick = () => openStep(view.subject, b.dataset.collectStep); });
   document.querySelectorAll('[data-claim-set]').forEach((b) => { b.onclick = async () => {
     if (b.disabled) return;
-    const set = sets.find((x) => x.id === b.dataset.claimSet);
-    if (!set) return;
+    const coll = sets.find((x) => x.id === b.dataset.claimSet);
+    if (!coll) return;
     b.disabled = true;
     const ok = await confirmDialog({
-      icon: set.icon, title: `Đổi thưởng bộ ${esc(set.title)}?`,
-      body: `Bạn đã sưu tầm đủ <b>${set.cards.length}</b> thẻ. Nhận <b>+${set.bonus} ✦</b> nhé!`,
-      confirm: `Nhận +${set.bonus}✦`, tone: 'muted',
+      icon: coll.icon, title: `Đổi thưởng bộ ${esc(coll.title)}?`,
+      body: `Bạn có đủ <b>${coll.size} loại</b> thẻ. Đổi sẽ tiêu 1 bản mỗi loại và nhận <b>+${coll.bonus} ✦</b>. Bản trùng còn lại giữ cho lần sau.`,
+      confirm: `Nhận +${coll.bonus}✦`, tone: 'muted',
     });
     if (!ok) { b.disabled = false; return; }
     try {
-      const res = await api('action', { action: { type: 'claimSet', subject: b.dataset.setSubject, setId: b.dataset.claimSet }, actionId: actionId() });
+      const res = await api('action', { action: { type: 'claimSet', setId: b.dataset.claimSet }, actionId: actionId() });
       applyServer(res); stateRevision++; await saveState(); renderStats(); render();
-      toast(`🎴 Đủ bộ ${set.title}! +${res.gained} ✦`);
+      toast(`🎴 Đổi bộ ${coll.title}! +${res.gained} ✦`);
     } catch (err) { toast(`Chưa đổi được: ${err.message}`); render(); }
+  }; });
+  document.querySelectorAll('[data-set-slot]').forEach((b) => { b.onclick = () => {
+    const key = b.dataset.setSlot;
+    const list = copies[key] || [];
+    if (!list.length) { toast('Loại thẻ này chưa có — học đúng 100% một bài ở ô tương ứng nhé'); return; }
+    const where = list.map((c) => SUBJECTS[c.subject]?.name || c.subject).join(', ');
+    toast(`Có ${list.length} bản · nhặt ở: ${where}`);
   }; });
 }
 
-// Tiến độ sưu tầm thẻ cho môn đang chọn (dùng ở giỏ quà).
+// Tóm tắt sưu tầm toàn 3 môn (giỏ quà + thẻ teaser trên Home).
+function collectionSummary(s = getState()) {
+  const stepsBySubject = Object.fromEntries(Object.keys(SUBJECTS).map((k) => [k, getSteps(k, view.grade)]));
+  const copies = ownedCards(s.progress || {}, stepsBySubject);
+  const sets = collectionOf(s.progress || {}, stepsBySubject, s.spentCards || {});
+  const total = Object.values(copies).reduce((n, list) => n + list.length, 0) - Object.values(s.spentCards || {}).reduce((n, v) => n + (Number(v) || 0), 0);
+  const ready = sets.filter((x) => x.ready).length;
+  return { copies, sets, total, ready, readyBonus: sets.filter((x) => x.ready).reduce((n, x) => n + x.bonus, 0) };
+}
+
 function collectionProgress() {
-  const s = getState();
-  const subject = view.subject;
-  const keyOf = (id) => (view.grade === 'grade9' ? `${subject}:${id}` : `${view.grade}:${subject}:${id}`);
-  const opened = (id) => hasCard(s.progress?.[keyOf(id)]);
-  const list = stepList(subject, view.grade);
-  const sets = setsFor(subject, getSteps(subject, view.grade));
-  let owned = 0;
-  for (const st of list) if (opened(st.id)) owned++;
-  return `${owned}/${list.length} thẻ`;
+  const { total, ready } = collectionSummary();
+  return `${total} bản thẻ${ready ? ` · ${ready} bộ đủ` : ''}`;
 }
 
 function homeCollectionCard(s) {
-  const subject = view.subject;
-  const list = stepList(subject, view.grade);
-  const keyOf = (id) => (view.grade === 'grade9' ? `${subject}:${id}` : `${view.grade}:${subject}:${id}`);
-  const ownedCard = (id) => hasCard(s.progress?.[keyOf(id)]);
-  let owned = 0;
-  for (const st of list) if (ownedCard(st.id)) owned++;
-  const sets = setsFor(subject, getSteps(subject, view.grade));
-  const complete = sets.filter((set) => set.cards.every((c) => ownedCard(c.lessonId))).length;
+  const { sets, total, ready } = collectionSummary(s);
   return `<button class="card collection-card collection-teaser" type="button" id="open-collection">
-    <div class="collection-head"><span class="missions-title">🎴 Bộ sưu tập · ${esc(SUBJECTS[subject]?.name || '')}</span><span class="collection-count">${owned}/${list.length} ›</span></div>
-    <div class="collection-row">${sets.map((set) => {
-      const got = set.cards.filter((c) => ownedCard(c.lessonId)).length;
-      return `<span class="set-chip ${got === set.cards.length ? 'is-complete' : ''}">${set.icon} ${got}/${set.cards.length}</span>`;
-    }).join('')}</div>
-    <span class="teaser-more">${complete ? `Đủ ${complete}/${sets.length} bộ — đổi thưởng ngay ›` : 'Sưu tầm đủ bộ để đổi điểm thưởng ›'}</span>
+    <div class="collection-head"><span class="missions-title">🎴 Bộ sưu tập thẻ</span><span class="collection-count">${total} bản ›</span></div>
+    <div class="collection-row">${sets.map((x) => `<span class="set-chip ${x.ready ? 'is-complete' : ''}">${x.icon} ${x.have}/${x.size}</span>`).join('')}</div>
+    <span class="teaser-more">${ready ? `Đủ ${ready} bộ — đổi thưởng ngay ›` : 'Cùng 1 thẻ nhặt được ở cả 3 môn — sưu tầm đủ bộ để đổi thưởng ›'}</span>
   </button>`;
 }
 
@@ -464,14 +458,14 @@ function renderHome() {
           const p = s.progress[key];
           const isCurrent = step.id === next.id;
           const badge = step.level === 'Dễ' ? '' : step.level === 'Khó' ? 'hard' : '';
-          const themed = cardFor(subject, step.id);
-          const tier = themed ? CARD_TIERS[themed.card.tier] : null;
+          const themed = cardAt(subject, step.id);
+          const tier = themed ? CARD_TIERS[cardTier(step.level)] : null;
           const hint = themed
-            ? (hasCard(p) ? `đã có thẻ ${tier.icon} "${themed.card.name}"` : `đúng 100% mở thẻ ${themed.card.emoji} "${themed.card.name}"`)
+            ? (hasCard(p) ? `đã có thẻ ${tier.icon} "${themed.card.name}"` : `đúng 100% nhặt thẻ ${themed.card.emoji} "${themed.card.name}"`)
             : '';
           return `<button class="step ${p ? 'is-done' : ''} ${isCurrent ? 'is-current' : ''}" type="button" data-step="${step.id}" aria-label="Bài ${list.indexOf(step) + 1}: ${esc(step.title)}">
             <span class="step-dot"><span>${list.indexOf(step) + 1}</span></span>
-            <span class="step-card"><span class="row"><span class="title">${esc(step.title)}</span><span class="badge-level ${badge}">${p ? stars(p.stars) : esc(step.level)}</span></span><span class="desc">${isCurrent ? '▶ Đang học · ' : ''}${hint}${themed ? ` · bộ ${esc(themed.set.title)}` : ''}</span></span>
+            <span class="step-card"><span class="row"><span class="title">${esc(step.title)}</span><span class="badge-level ${badge}">${p ? stars(p.stars) : esc(step.level)}</span></span><span class="desc">${isCurrent ? '▶ Đang học · ' : ''}${hint}${themed ? ` · bộ ${esc(themed.theme.title)}` : ''}</span></span>
           </button>`;
         }).join('')}
         <button class="boss ${cleared ? 'is-clear' : ''}" type="button" data-boss="${ch.idx}" ${doneInCh ? '' : 'disabled'} aria-label="Boss chương ${ch.idx + 1}">
@@ -507,13 +501,13 @@ function openStep(subject, stepId) {
 function renderLesson() {
   const step = stepList(view.subject, view.grade).find((s) => s.id === view.stepId);
   if (!step) return show('home');
-  const themed = cardFor(view.subject, step.id);
+  const themed = cardAt(view.subject, step.id);
   const p = getState().progress[step.key];
   const openedHere = hasCard(p);
   $('#screen-lesson').innerHTML = `
     <div class="lesson-header"><button class="icon-btn" id="back-home" type="button" aria-label="Về lộ trình">←</button><div><small class="muted">${SUBJECTS[view.subject].name} · Bài ${stepList(view.subject).findIndex((s) => s.id === step.id) + 1}</small><h2>${esc(step.title)}</h2></div></div>
     <div class="lesson-flow"><span class="on">1. Đọc</span><span>2. Luyện</span><span>3. Ăn điểm</span></div>
-    ${themed ? `<div class="card card-award"><span class="award-emoji">${themed.card.emoji}</span><div><b>Bài này mở thẻ "${esc(themed.card.name)}"</b><small class="muted">Bộ ${themed.set.icon} ${esc(themed.set.title)} · thẻ ${CARD_TIERS[themed.card.tier].icon} ${CARD_TIERS[themed.card.tier].label} · ${openedHere ? 'bạn đã mở rồi ✓' : 'cần đúng <b>100%</b> câu'}</small></div></div>` : ''}
+    ${themed ? `<div class="card card-award"><span class="award-emoji">${themed.card.emoji}</span><div><b>Bài này mở thẻ "${esc(themed.card.name)}"</b><small class="muted">Bộ ${themed.theme.icon} ${esc(themed.theme.title)} · thẻ ${CARD_TIERS[cardTier(step.level)].icon} ${CARD_TIERS[cardTier(step.level)].label} · ${openedHere ? 'bạn đã có bản này ✓' : 'cần đúng <b>100%</b> câu'}</small></div></div>` : ''}
     <article class="card lesson-card">
       <span class="badge-level">${esc(step.level)}</span>
       <h2 style="margin:10px 0">Ý tưởng chính</h2>
@@ -622,7 +616,7 @@ function renderResult(target) {
   const bossWin = q.saveError ? null : q.mode === 'boss' ? q.boss?.cleared : false;
   const hero = q.mode === 'boss' ? (bossWin === null ? '⏳' : bossWin ? '🏆' : '😤') : pct >= 80 ? '🏆' : pct >= 50 ? '💪' : '🌱';
   const cardMeta = q.card ? RARITY_META[q.card.rarity] : null;
-  const cardThemed = q.card ? cardFor(view.subject, String(q.card.key).split(':').pop()) : null;
+  const cardThemed = q.card ? cardAt(view.subject, String(q.card.key).split(':').pop()) : null;
   $(target).innerHTML = `
     <div class="card result-hero ${q.mode === 'boss' ? 'is-boss' : ''}"><div class="star">${hero}</div><div class="big-score">${pct}%</div><p class="muted">${q.correct}/${q.total} câu đúng · ${q.saveError ? '<b style="color:#B4261F">chưa lưu điểm</b>' : `+${q.gained || 0} điểm ✦`}${q.limited ? ' · hết lượt tính điểm' : ''}</p>
       ${q.maxStreak >= 3 ? `<p class="combo-line">🔥 Chuỗi đúng dài nhất: ${q.maxStreak} câu${q.combo > 1 ? ` · thưởng combo x${q.combo}` : ''}</p>` : ''}
@@ -646,9 +640,9 @@ function renderPractice() {
     <div class="section-head"><div><h2>Luyện theo chuyên đề</h2><p>Chọn bài bạn muốn ôn lại, làm xong là có điểm</p></div></div>
     ${list.map((step) => {
       const p = getState().progress[step.key];
-      const themed = cardFor(view.subject, step.id);
-      const tier = themed ? CARD_TIERS[themed.card.tier] : null;
-      const cardHint = !themed ? '' : hasCard(p) ? `Đã có thẻ ${tier.icon}` : `Đúng 100% mở thẻ ${tier.icon}`;
+      const themed = cardAt(view.subject, step.id);
+      const tier = themed ? CARD_TIERS[cardTier(step.level)] : null;
+      const cardHint = !themed ? '' : hasCard(p) ? `Đã có thẻ ${tier.icon}` : `Đúng 100% nhặt thẻ ${tier.icon}`;
       return `<button class="step" type="button" data-practice="${step.id}"><span class="step-dot">${esc(step.emoji)}</span><span class="step-card"><span class="row"><span class="title">${esc(step.title)}</span><span class="badge-level">${step.questions.length} câu</span></span><span class="desc">${p ? stars(p.stars) + ' · ' : ''}${cardHint}${themed ? ` · ${themed.card.emoji} ${esc(themed.card.name)}` : ''}</span></span></button>`;
     }).join('')}`;
   document.querySelectorAll('[data-practice]').forEach((b) => { b.onclick = () => {
