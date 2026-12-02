@@ -976,8 +976,53 @@ dialog.confirm-modal::backdrop { background: rgba(24,16,52,.5); backdrop-filter:
 .rarity-medal.rank-hard { background: linear-gradient(145deg,#FFE0E6,#FFC2CC); }
 .set-sub { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 2px; }
 .set-reward-inline { font-size: 13px; font-weight: 800; color: #B8791A; }
-.life-box { margin: 18px 0 6px; opacity: .85; }
-.life-box.is-ready { opacity: 1; border-color: #F2C860; background: linear-gradient(160deg,#FFF6DC,#FFFFFF); box-shadow: 0 8px 22px rgba(242,200,96,.28); }
+/* Hộp đổi đời: thẻ lớn, phát sáng, tách hẳn khỏi danh sách bộ thẻ */
+.life-box {
+  position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr; gap: 12px 14px;
+  align-items: center; margin: 26px 0 8px; padding: 18px 18px 16px; border-radius: 24px;
+  border: 2px solid #E7E1F6; background: linear-gradient(160deg,#FBF9FF,#F3EEFF);
+  box-shadow: 0 8px 24px rgba(108,92,231,.12);
+}
+.life-box.is-ready {
+  border-color: #F2C860;
+  background: linear-gradient(150deg,#FFF6D6 0%,#FFE9B0 45%,#FFF4DA 100%);
+  box-shadow: 0 16px 40px rgba(242,200,96,.42), 0 0 0 4px rgba(255,209,102,.22);
+}
+.life-box-glow {
+  position: absolute; inset: -40%; pointer-events: none; opacity: 0;
+  background: conic-gradient(from 0deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,.85) 40deg, rgba(255,255,255,0) 80deg);
+  animation: lifeSpin 6s linear infinite;
+}
+.life-box.is-ready .life-box-glow { opacity: .55; }
+@keyframes lifeSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .life-box-glow { animation: none; } }
+.life-box-ico {
+  position: relative; display: grid; place-items: center; width: 62px; height: 62px; font-size: 34px;
+  border-radius: 20px; background: #fff; box-shadow: 0 6px 16px rgba(108,92,231,.18);
+}
+.life-box.is-ready .life-box-ico { animation: lifeBob 2.4s ease-in-out infinite; box-shadow: 0 8px 22px rgba(242,150,30,.35); }
+@keyframes lifeBob { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .life-box.is-ready .life-box-ico { animation: none; } }
+.life-box-body { position: relative; min-width: 0; }
+.life-box-eyebrow { font-size: 10px; font-weight: 800; letter-spacing: .08em; color: #A76E05; }
+.life-box-body h2 { margin: 3px 0 4px; font-size: 19px; }
+.life-box-body p { font-size: 12.5px; color: var(--ink-soft); }
+.life-box-progress { display: flex; align-items: center; gap: 8px; margin-top: 9px; }
+.life-box-progress .track { flex: 1; height: 8px; border-radius: 99px; background: #EDE8FA; overflow: hidden; }
+.life-box-progress .fill { height: 100%; background: linear-gradient(90deg,#FFB93D,#F2C860); border-radius: 99px; }
+.life-box-progress b { font-size: 12px; white-space: nowrap; }
+.life-box-btn { position: relative; grid-column: 1 / -1; width: 100%; margin-top: 4px; }
+.life-box.is-ready .life-box-btn.is-ready {
+  background: linear-gradient(135deg,#FF9A3D,#F2508B); font-size: 15px; min-height: 50px;
+  box-shadow: 0 10px 24px rgba(242,80,139,.4); animation: lifePulse 2s ease-in-out infinite;
+}
+@keyframes lifePulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+@media (prefers-reduced-motion: reduce) { .life-box.is-ready .life-box-btn.is-ready { animation: none; } }
+.life-box.is-claimed { opacity: .8; }
+/* Nút nhận thưởng cuối mỗi bộ thẻ */
+.set-claim { width: 100%; }
+.set-claim:disabled { background: #EFECF7; color: #9A93B0; box-shadow: none; }
+.set-claim.is-ready { background: linear-gradient(135deg,#7A6BF0,#5B4CD6); box-shadow: 0 8px 20px rgba(108,92,231,.32); }
 .collect-card.is-empty { opacity: .82; border-style: dashed; }
 .collect-medal { font-size: 22px; }
 .collect-card.is-empty .collect-medal { color: var(--ink-soft); font-size: 26px; line-height: 1; }

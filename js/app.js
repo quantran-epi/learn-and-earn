@@ -324,16 +324,15 @@ function renderCollection() {
   const setBlock = (coll) => {
     const { theme, slots, have, ready, size, icon, title, id, reward, rank } = coll;
     const rm = rankMeta[rank];
-    const action = ready
-      ? `<button class="btn set-claim" type="button" data-claim-set="${esc(id)}">Đổi +${reward}✦</button>`
-      : `<span class="set-reward">Còn <b>${size - have} thẻ</b> nữa · đủ bộ +${reward}✦</span>`;
+    const claimBtn = `<button class="btn set-claim ${ready ? 'is-ready' : ''}" type="button" data-claim-set="${esc(id)}" ${ready ? '' : 'disabled'}>
+      ${ready ? `🎁 Nhận thưởng +${reward}✦` : `🔒 Còn thiếu ${size - have} thẻ · thưởng +${reward}✦`}
+    </button>`;
     return `<div class="set-card ${ready ? 'is-complete' : ''}">
       <div class="set-head">
         <span class="set-title">${icon} ${esc(title)}</span>
         <span class="rank-chip rank-${rank}">${rm.icon} ${rm.label}</span>
       </div>
-      <div class="set-sub"><span class="set-count">${have}/${size} thẻ</span><span class="set-reward-inline">+${reward}✦</span></div>
-      <div class="set-reward-row">${action}</div>
+      <div class="set-sub"><span class="set-count">${have}/${size} thẻ</span><span class="set-reward-inline">thưởng +${reward}✦</span></div>
       <div class="set-grid">${slots.map((slot) => {
         const n = slot.available;
         return `<button class="collect-card ${n ? 'is-owned' : 'is-empty'}" type="button" data-card="${esc(slot.key)}" aria-label="${esc(slot.card.name)}: ${n ? n + ' bản' : 'chưa có'}">
@@ -342,6 +341,7 @@ function renderCollection() {
           <span class="collect-req">${n ? (n > 1 ? `×${n} bản` : 'đã có') : 'chưa có'}</span>
         </button>`;
       }).join('')}</div>
+      <div class="set-reward-row">${claimBtn}</div>
     </div>`;
   };
 
@@ -369,10 +369,19 @@ function renderCollection() {
       <small class="muted" style="display:block;margin-top:10px">Mỗi bài chỉ rơi thẻ một lần, ở lần đầu đạt 100%. Còn thẻ chưa có trong rank thì lần mở nào cũng ra thẻ mới — chỉ khi gom đủ cả rank đó mới bắt đầu rơi thẻ trùng.</small>
     </div>
     <div class="collection-chapters">${sets.map(setBlock).join('')}</div>
-    <button class="card collection-card life-box ${allReady ? 'is-ready' : ''}" type="button" id="life-box" ${s.lifeBoxClaimed ? 'disabled' : ''}>
-      <div class="collection-head"><span class="missions-title">${lifeBox.icon} ${esc(lifeBox.name)}</span><span class="collection-count">1 món quà</span></div>
-      <span class="teaser-more">${s.lifeBoxClaimed ? '✅ Đã mở hộp đổi đời' : allReady ? `Đủ cả ${sets.length} bộ thẻ — bấm để mở quà!` : `Sưu tầm đủ cả ${sets.length} bộ thẻ để mở (${sets.filter((x) => x.ready).length}/${sets.length} bộ)`}</span>
-    </button>
+    <div class="life-box ${allReady ? 'is-ready' : ''} ${s.lifeBoxClaimed ? 'is-claimed' : ''}">
+      <div class="life-box-glow" aria-hidden="true"></div>
+      <div class="life-box-ico" aria-hidden="true">🎁</div>
+      <div class="life-box-body">
+        <span class="life-box-eyebrow">PHẦN THƯỞNG TỐI CAO</span>
+        <h2>${lifeBox.icon} ${esc(lifeBox.name)}</h2>
+        <p>${s.lifeBoxClaimed ? 'Bạn đã mở hộp đổi đời — quà đang trên đường tới giỏ quà.' : allReady ? 'Đủ cả 6 bộ rồi! Bấm mở để nhận một món quà thật.' : `Sưu tầm đủ cả ${sets.length} bộ thẻ để mở một món quà thật.`}</p>
+        <div class="life-box-progress"><div class="track"><div class="fill" style="width:${Math.round((sets.filter((x) => x.ready).length / sets.length) * 100)}%"></div></div><b>${sets.filter((x) => x.ready).length}/${sets.length} bộ</b></div>
+      </div>
+      <button class="btn life-box-btn ${allReady ? 'is-ready' : ''}" type="button" id="life-box" ${s.lifeBoxClaimed || !allReady ? 'disabled' : ''}>
+        ${s.lifeBoxClaimed ? '✅ Đã mở' : allReady ? '🎉 Mở hộp đổi đời' : '🔒 Chưa đủ 6 bộ'}
+      </button>
+    </div>
     <div class="subject-tabs" aria-label="Chọn môn xem thẻ rơi">${Object.entries(SUBJECTS).map(([key, val]) => `<button class="subject-tab" type="button" data-col-subject="${key}" aria-pressed="${key === view.subject}"><span class="emoji">${val.emoji}</span>${val.name}</button>`).join('')}</div>
     <div class="card lesson-card-list">${getSteps(view.subject, view.grade).map((st) => {
       const rank = rankOfLevel(st.level);
@@ -404,7 +413,7 @@ function renderCollection() {
     try {
       const res = await api('action', { action: { type: 'claimSet', setId: b.dataset.claimSet }, actionId: actionId() });
       applyServer(res); stateRevision++; await saveState(); renderStats(); render();
-      celebrate({ opened: { icon: coll.icon, name: `Đủ bộ ${coll.title}`, cost: res.gained }, boxCost: res.gained, xp: res.state?.xp });
+      celebrate({ opened: { icon: coll.icon, name: `Thưởng bộ ${coll.title}` }, boxCost: res.gained, xp: res.state?.xp, pointReward: res.gained });
     } catch (err) { toast(`Chưa đổi được: ${err.message}`); render(); }
   }; });
   const life = $('#life-box');
@@ -977,7 +986,7 @@ let closeCelebration = null;
 // Mở modal ngay khi bấm (trạng thái chờ), dữ liệu server về thì resolve để bật quà.
 // Nhờ vậy hộp quay/rung tức thì, không treo 1-2 giây chờ mạng.
 // cardDrop: thẻ vừa rơi từ bài học — dùng lại hiệu ứng mở hộp nhưng không hiện giá điểm.
-function celebrate({ opened, item, boxCost, xp, card, cardDrop, pending, mystery, daily, gift, forceTier } = {}) {
+function celebrate({ opened, item, boxCost, xp, card, cardDrop, pending, mystery, daily, gift, forceTier, pointReward } = {}) {
   const modal = $('#reward-modal');
   if (!modal) {
     if (!pending) toast(`🎉 ${opened?.icon || item?.icon || '🎁'} ${opened?.name || item?.name || 'Quà'}!`);
@@ -1021,10 +1030,10 @@ function celebrate({ opened, item, boxCost, xp, card, cardDrop, pending, mystery
     stage.classList.remove('is-shaking', 'is-revealing');
     modal.dataset.tier = tier;
     const total = (gift?.amount || 0) + (daily || 0);
-    browEl.textContent = gift
-      ? (gift.note ? 'QUÀ TỪ ADMIN' : 'BẠN CÓ QUÀ MỚI!')
-      : daily ? varied(DAILY_CELEBRATE)
-      : wasOpened ? varied(OPEN_LINES[tier]) : varied(BUY_EYEBROWS);
+    browEl.textContent = pointReward ? 'THƯỞNG BỘ SƯU TẦM'
+      : gift ? (gift.note ? 'QUÀ TỪ ADMIN' : 'BẠN CÓ QUÀ MỚI!')
+        : daily ? varied(DAILY_CELEBRATE)
+          : wasOpened ? varied(OPEN_LINES[tier]) : varied(BUY_EYEBROWS);
     titleEl.textContent = welcome ? `🎁 +${total} ✦` : `${rewardIcon} ${rewardName}`;
     if (welcome) {
       const lines = [];
@@ -1034,9 +1043,11 @@ function celebrate({ opened, item, boxCost, xp, card, cardDrop, pending, mystery
       lines.push(`ví còn ${walletXp} ✦`);
       subEl.textContent = lines.join(' · ');
     } else {
-      subEl.textContent = cardDrop
-        ? (cardDrop.isNew ? 'Thẻ MỚI trong bộ sưu tập của bạn!' : 'Thẻ trùng — vẫn đổi bộ được')
-        : wasOpened ? pick(OPEN_SUBS)(rewardCost, walletXp) : pick(BUY_SUBS)(walletXp);
+      subEl.textContent = pointReward
+        ? `+${pointReward} ✦ đã cộng vào ví · ví còn ${walletXp} ✦`
+        : cardDrop
+          ? (cardDrop.isNew ? 'Thẻ MỚI trong bộ sưu tập của bạn!' : 'Thẻ trùng — vẫn đổi bộ được')
+          : wasOpened ? pick(OPEN_SUBS)(rewardCost, walletXp) : pick(BUY_SUBS)(walletXp);
     }
     burstIcon.textContent = rewardIcon;
     sparks.innerHTML = '';
