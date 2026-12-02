@@ -597,6 +597,8 @@ assert.equal(firstDup.gained, easyTheme.reward);
 // Đổi xong: thẻ trùng ở ô 0 còn 1 bản, 11 ô kia về 0 → phải gom lại 11 ô mới đổi tiếp.
 const afterDup = collectionOf(localRead(dupData, dupUser).cardCopies, localRead(dupData, dupUser).spentCards).find((x) => x.id === easyTheme.id);
 assert.equal(afterDup.slots[0].available, 1, 'spare duplicate remains after the first redeem');
+assert.equal(afterDup.slots[0].used, 1, 'the used copy is tracked so the UI can show "còn 1 bản"');
+assert.ok(afterDup.slots.every((sl) => sl.available >= 0), 'available copies never go negative');
 assert.equal(afterDup.have, 1, 'only the duplicated slot still has a copy');
 assert.throws(() => localApply(dupData, dupUser, { type: 'claimSet', setId: easyTheme.id }, 'dup-2'), /Còn 11 loại/, 'must recollect the other 11 to redeem again');
 // Thu thêm 1 bản cho 11 ô còn lại → đổi được lần 2.

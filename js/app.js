@@ -334,7 +334,6 @@ function renderCollection() {
   const { sets, total, ready, allReady, lifeBox } = collectionSummary(s);
   const rankMeta = CARD_RANKS;
   const spent = s.spentCards || {};
-  const copies = s.cardCopies || {};
 
   const setBlock = (coll) => {
     const { theme, slots, have, ready, size, icon, title, id, reward, rank } = coll;
@@ -350,10 +349,12 @@ function renderCollection() {
       <div class="set-sub"><span class="set-count">${have}/${size} thẻ</span><span class="set-reward-inline">thưởng +${reward}✦</span></div>
       <div class="set-grid">${slots.map((slot) => {
         const n = slot.available;
-        return `<button class="collect-card ${n ? 'is-owned' : 'is-empty'}" type="button" data-card="${esc(slot.key)}" aria-label="${esc(slot.card.name)}: ${n ? n + ' bản' : 'chưa có'}">
+        const used = slot.used;
+        const label = n ? `còn ${n} bản${used ? ` · đã dùng ${used}` : ''}` : (used ? 'đã dùng hết khi đổi bộ' : 'chưa có');
+        return `<button class="collect-card ${n ? 'is-owned' : 'is-empty'}" type="button" data-card="${esc(slot.key)}" aria-label="${esc(slot.card.name)}: ${label}">
           <span class="collect-medal">${slot.card.emoji}</span>
           <span class="collect-title">${esc(slot.card.name)}</span>
-          <span class="collect-req">${n ? (n > 1 ? `×${n} bản` : 'đã có') : 'chưa có'}</span>
+          <span class="collect-req">${label}</span>
         </button>`;
       }).join('')}</div>
       <div class="set-reward-row">${claimBtn}</div>
@@ -408,11 +409,15 @@ function renderCollection() {
   document.querySelectorAll('[data-collect-step]').forEach((b) => { b.onclick = () => openStep(view.subject, b.dataset.collectStep); });
   document.querySelectorAll('[data-card]').forEach((b) => { b.onclick = () => {
     const [themeId, slot] = b.dataset.card.split(':');
-    const theme = SET_THEMES.find((t) => t.id === themeId);
-    const card = theme?.cards[Number(slot)];
-    const n = Number(copies[b.dataset.card]) || 0;
+    const coll = sets.find((x) => x.id === themeId);
+    const entry = coll?.slots[Number(slot)];
+    const card = entry?.card;
     if (!card) return;
-    toast(n ? `${card.emoji} ${card.name} · đã có ${n} bản` : `${card.emoji} ${card.name} · chưa có, mở thẻ ở bài ${rankMeta[theme.rank].label}`);
+    // Dùng số bản CÒN LẠI (đã trừ bản tiêu khi đổi bộ), không dùng tổng đã từng mở.
+    const n = entry.available;
+    const spent = entry.used;
+    toast(n ? `${card.emoji} ${card.name} · còn ${n} bản${spent ? ` (đã dùng ${spent})` : ''}`
+      : `${card.emoji} ${card.name} · ${spent ? `đã dùng hết ${spent} bản khi đổi bộ` : `chưa có, mở thẻ ở bài ${rankMeta[coll.rank].label}`}`);
   }; });
   document.querySelectorAll('[data-claim-set]').forEach((b) => { b.onclick = async () => {
     if (b.disabled) return;

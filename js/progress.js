@@ -139,8 +139,9 @@ export function setStatus(theme, owned = {}, spent = {}) {
   const slots = theme.cards.map((card, slot) => {
     const key = setKeyOf(theme.id, slot);
     const count = Number(owned[key]) || 0;
-    const used = Math.min(Number(spent?.[key]) || 0, count);
-    return { key, slot, card, count, used, available: count - used };
+    // spent có thể > count nếu dữ liệu cũ: cắt về count để "còn lại" không âm.
+    const used = Math.max(0, Math.min(Number(spent?.[key]) || 0, count));
+    return { key, slot, card, count, used, available: Math.max(0, count - used) };
   });
   const have = slots.filter((s) => s.available > 0).length;
   return { theme, id: theme.id, title: theme.title, icon: theme.icon, rank: theme.rank, reward: theme.reward, slots, have, size: slots.length, ready: have === slots.length };
