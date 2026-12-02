@@ -279,7 +279,9 @@ export function applyAction(data, userId, action, actionId) {
     if (a.type === 'complete') {
       const key = stepKey;
       const prev = state.progress[key] || { stars: 0, best: 0 };
+      // Giữ nguyên cờ perfect: làm lại bài (kể cả sai vài câu) không được làm mất thẻ đã nhặt.
       state.progress[key] = { stars: Math.max(prev.stars, stars), best: Math.max(prev.best, stars) };
+      if (prev.perfect) state.progress[key].perfect = true;
       if (firstOfStep) bump('lessons');
       if (cardReady && !prev.perfect) {
         state.progress[key].perfect = true;
@@ -321,8 +323,9 @@ export function applyAction(data, userId, action, actionId) {
     const used = num(state.daily.scored[subject]);
     // Combo chỉ nhân cho đề thi: bài học đã thưởng theo sao (cố định), boss thưởng cố định.
     combo = a.type === 'exam' ? comboFactor(maxStreak, total, correct) : 1;
+    // Bài đã học rồi vẫn cộng điểm luyện theo sao (không còn thưởng "bài mới").
     const base = a.type === 'complete'
-      ? (firstOfStep ? 10 + stars * 5 : 0)
+      ? (firstOfStep ? 10 + stars * 5 : stars * 5)
       : a.type === 'boss' ? 0 : correct * (fixedExam ? 1 : 2);
     const candidate = Math.round(base * combo * rate);
     if (candidate > 0 && used < 2) {

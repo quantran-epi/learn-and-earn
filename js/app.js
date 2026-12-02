@@ -501,10 +501,11 @@ function renderHome() {
           const badge = step.level === 'Dễ' ? '' : step.level === 'Khó' ? 'hard' : '';
           const rank = rankOfLevel(step.level);
           const rm = RANK_META[rank];
-          const hint = hasCard(p) ? `đã nhặt thẻ ${rm.icon} ở bài này` : `đúng 100% mở 1 thẻ ${rm.icon} bộ ${dropHint(rank)}`;
-          return `<button class="step ${p ? 'is-done' : ''} ${isCurrent ? 'is-current' : ''}" type="button" data-step="${step.id}" aria-label="Bài ${list.indexOf(step) + 1}: ${esc(step.title)}">
+          const collected = hasCard(p);
+          const hint = collected ? `đã nhặt thẻ ${rm.icon} — học lại vẫn có điểm` : `đúng 100% mở 1 thẻ ${rm.icon} bộ ${dropHint(rank)}`;
+          return `<button class="step ${p ? 'is-done' : ''} ${collected ? 'is-collected' : ''} ${isCurrent ? 'is-current' : ''}" type="button" data-step="${step.id}" aria-label="Bài ${list.indexOf(step) + 1}: ${esc(step.title)}${collected ? ' — đã nhặt thẻ' : ''}">
             <span class="step-dot"><span>${list.indexOf(step) + 1}</span></span>
-            <span class="step-card"><span class="row"><span class="title">${esc(step.title)}</span><span class="badge-level ${badge}">${p ? stars(p.stars) : esc(step.level)}</span></span><span class="desc">${isCurrent ? '▶ Đang học · ' : ''}${hint}</span></span>
+            <span class="step-card"><span class="row"><span class="title">${esc(step.title)}${collected ? '<span class="card-badge" title="Đã nhặt thẻ">🎴</span>' : ''}</span><span class="badge-level ${badge}">${p ? stars(p.stars) : esc(step.level)}</span></span><span class="desc">${isCurrent ? '▶ Đang học · ' : ''}${hint}</span></span>
           </button>`;
         }).join('')}
         <button class="boss ${cleared ? 'is-clear' : ''}" type="button" data-boss="${ch.idx}" ${doneInCh ? '' : 'disabled'} aria-label="Boss chương ${ch.idx + 1}">
@@ -663,6 +664,7 @@ function renderResult(target) {
       ${q.maxStreak >= 3 ? `<p class="combo-line">🔥 Chuỗi đúng dài nhất: ${q.maxStreak} câu${q.combo > 1 ? ` · thưởng combo x${q.combo}` : ''}</p>` : ''}
       ${q.mode === 'boss' ? `<p class="boss-verdict">${bossWin === null ? 'Chưa xác nhận được — lưu lại điểm để biết kết quả.' : bossWin ? (q.boss?.firstClear ? `🐲 Hạ gục boss chương! Thưởng +${q.boss.bonus} ✦` : '🐲 Hạ gục boss lần nữa! Lần này chỉ để luyện tay — thưởng chỉ có ở lần đầu.') : 'Boss vẫn còn đó — cần đúng từ 80% để hạ gục. Học thêm rồi quay lại nhé!'}</p>` : ''}
       ${drawn ? `<p class="card-drop">${drawn.emoji} Mở thẻ "${esc(drawn.name)}" · bộ ${drawn.themeIcon} ${esc(drawn.themeTitle)}${drawn.isNew ? ' · thẻ mới!' : ' · thẻ trùng'}</p>` : ''}
+      ${q.mode === 'practice' && !drawn && q.stepId && hasCard(getState().progress[`${view.subject}:${q.stepId}`]) ? '<p class="tiny muted">🎴 Bài này đã nhặt thẻ rồi — học lại vẫn cộng điểm luyện.</p>' : ''}
     </div>
     ${q.saveError ? '<div class="conn-warn" role="alert">⚠ Mất kết nối server nên điểm chưa được lưu. Kết nối lại rồi bấm “Lưu lại điểm”.</div>' : ''}
     <div style="display:grid;gap:10px;margin-top:12px">
@@ -683,8 +685,9 @@ function renderPractice() {
       const p = getState().progress[step.key];
       const rank = rankOfLevel(step.level);
       const rm = RANK_META[rank];
-      const cardHint = hasCard(p) ? `Đã nhặt thẻ ${rm.icon}` : `Đúng 100% mở thẻ ${rm.icon}`;
-      return `<button class="step" type="button" data-practice="${step.id}"><span class="step-dot">${esc(step.emoji)}</span><span class="step-card"><span class="row"><span class="title">${esc(step.title)}</span><span class="badge-level">${step.questions.length} câu</span></span><span class="desc">${p ? stars(p.stars) + ' · ' : ''}${cardHint} · bộ ${dropHint(rank)}</span></span></button>`;
+      const collected = hasCard(p);
+      const cardHint = collected ? `Đã nhặt thẻ ${rm.icon}` : `Đúng 100% mở thẻ ${rm.icon}`;
+      return `<button class="step ${collected ? 'is-collected' : ''}" type="button" data-practice="${step.id}"><span class="step-dot">${esc(step.emoji)}</span><span class="step-card"><span class="row"><span class="title">${esc(step.title)}${collected ? '<span class="card-badge" title="Đã nhặt thẻ">🎴</span>' : ''}</span><span class="badge-level">${step.questions.length} câu</span></span><span class="desc">${p ? stars(p.stars) + ' · ' : ''}${cardHint} · bộ ${dropHint(rank)}</span></span></button>`;
     }).join('')}`;
   document.querySelectorAll('[data-practice]').forEach((b) => { b.onclick = () => {
     const step = list.find((s) => s.id === b.dataset.practice);

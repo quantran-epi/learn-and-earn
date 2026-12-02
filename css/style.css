@@ -133,6 +133,14 @@ main { padding: 8px 16px 24px; outline: none; }
 .step.is-done .step-dot { background: var(--mint); border-color: var(--mint); }
 .step.is-done .step-dot span { font-size: 0; }
 .step.is-done .step-dot span::after { content: "✓"; font-size: 22px; color: #fff; font-weight: 800; }
+/* Bài đã nhặt thẻ: viền + nền vàng nhạt, huy hiệu 🎴 cạnh tên bài. */
+.step.is-collected .step-card { background: linear-gradient(160deg,#FFFBF0,#FFF5DE); border-color: #F2CE7E; }
+.step.is-collected .step-dot { border-color: #F2C860; box-shadow: 0 0 0 4px rgba(242,200,96,.22); }
+.step.is-collected.is-done .step-dot { background: #F5B93D; border-color: #F5B93D; }
+.card-badge {
+  display: inline-grid; place-items: center; margin-left: 6px; font-size: 12px; vertical-align: middle;
+  width: 20px; height: 20px; border-radius: 7px; background: #FFF0C7; border: 1px solid #F2C860;
+}
 .badge-level { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: #F1EEFC; color: var(--purple-dark); }
 .badge-level.hard { background: #FFECEF; color: #C0395C; }
 .badge-level.bonus { background: #FFF3D6; color: #966100; }

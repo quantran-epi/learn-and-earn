@@ -345,13 +345,16 @@ const localDup = localApply(localData, localUserId, { type: 'complete', subject:
 assert.equal(localDup.duplicate, true);
 assert.equal(localDup.gained, 0);
 const localRetry = localApply(localData, localUserId, { type: 'complete', subject: 'math', stepId: 'm1', answers: allCorrect(mathLesson.questions) }, 'local-retry');
-assert.equal(localRetry.gained, 0, 'same lesson cannot farm points twice');
+assert.equal(localRetry.gained, 15, 'replaying a lesson still earns practice points (stars x5)');
+assert.equal(localRead(localData, localUserId).progress['math:m1'].perfect, true, 'replay keeps the card, no second drop');
+// Chơi lại vẫn tính là 1 lượt trong trần 2 lượt/môn/ngày — không cày điểm vô hạn.
 const allWrong = Object.fromEntries(mathLesson2.questions.map((q) => [q.id, (q.answer + 1) % 4]));
 const wrongTry = localApply(localData, '555111222', { type: 'complete', subject: 'math', stepId: 'm2', answers: allWrong }, 'local-wrong');
 assert.equal(wrongTry.gained, 0, 'all-wrong lesson earns no points');
 assert.equal(wrongTry.combo, 1, 'wrong answers break combo');
 const localSecond = localApply(localData, localUserId, { type: 'complete', subject: 'math', stepId: 'm2', answers: allCorrect(mathLesson2.questions) }, 'local-2');
-assert.equal(localSecond.gained, 25, 'second scored practice slot');
+assert.equal(localSecond.gained, 0, 'replay already used the second scored slot');
+assert.equal(localSecond.limited, true, 'over-cap replay is marked limited');
 const localThird = localApply(localData, localUserId, { type: 'complete', subject: 'math', stepId: 'm3', answers: allCorrect(mathLesson3.questions) }, 'local-3');
 assert.equal(localThird.gained, 0, 'third practice slot earns nothing');
 assert.equal(localThird.limited, true);
