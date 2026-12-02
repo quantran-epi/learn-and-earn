@@ -349,8 +349,7 @@ function renderCollection() {
       <div class="set-sub"><span class="set-count">${have}/${size} thẻ</span><span class="set-reward-inline">thưởng +${reward}✦</span></div>
       <div class="set-grid">${slots.map((slot) => {
         const n = slot.available;
-        const used = slot.used;
-        const label = n ? `còn ${n} bản${used ? ` · đã dùng ${used}` : ''}` : (used ? 'đã dùng hết khi đổi bộ' : 'chưa có');
+        const label = n ? `còn ${n} bản` : 'chưa có';
         return `<button class="collect-card ${n ? 'is-owned' : 'is-empty'}" type="button" data-card="${esc(slot.key)}" aria-label="${esc(slot.card.name)}: ${label}">
           <span class="collect-medal">${slot.card.emoji}</span>
           <span class="collect-title">${esc(slot.card.name)}</span>
@@ -415,9 +414,7 @@ function renderCollection() {
     if (!card) return;
     // Dùng số bản CÒN LẠI (đã trừ bản tiêu khi đổi bộ), không dùng tổng đã từng mở.
     const n = entry.available;
-    const spent = entry.used;
-    toast(n ? `${card.emoji} ${card.name} · còn ${n} bản${spent ? ` (đã dùng ${spent})` : ''}`
-      : `${card.emoji} ${card.name} · ${spent ? `đã dùng hết ${spent} bản khi đổi bộ` : `chưa có, mở thẻ ở bài ${rankMeta[coll.rank].label}`}`);
+    toast(n ? `${card.emoji} ${card.name} · còn ${n} bản` : `${card.emoji} ${card.name} · chưa có, mở thẻ ở bài ${rankMeta[coll.rank].label}`);
   }; });
   document.querySelectorAll('[data-claim-set]').forEach((b) => { b.onclick = async () => {
     if (b.disabled) return;
