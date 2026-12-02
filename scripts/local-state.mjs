@@ -3,7 +3,7 @@ import { DEFAULT_REWARDS, DEFAULT_CHEERS, rollMysteryBox } from '../js/rewards.j
 import { levelFor, isRewardUnlocked, daysFor, rewardGate } from '../js/levels.js';
 import { EXTRA_EXAMS, STEPS } from '../js/content.js';
 import { buildExam } from '../js/exam.js';
-import { chaptersOf, chapterKey, comboFactor, cardRarity, missionsFor, missionProgress, emptyCounters } from '../js/progress.js';
+import { chaptersOf, chapterKey, comboFactor, cardRarity, missionsFor, missionProgress, emptyCounters, setsFor } from '../js/progress.js';
 const CORS = {};
 export { DEFAULT_REWARDS };
 
@@ -50,7 +50,7 @@ const setKey = (ids) => [...ids].sort().join(',');
 export const EMPTY_STATE = () => ({
   xp: 0, streak: 0, activeDays: 0, lastActiveDay: '', lastVisitDay: '', gifts: [],
   daily: { date: '', done: 0, goal: 3, scored: {}, counters: emptyCounters(), claimed: [] },
-  progress: {}, chapters: {}, lastExamIds: {}, issuedExams: [], usedExamSets: [],
+  progress: {}, chapters: {}, claimedSets: [], lastExamIds: {}, issuedExams: [], usedExamSets: [],
   rewards: [], redemptions: [], history: [],
 });
 export const DAILY_VISIT_XP = 5;
@@ -115,6 +115,7 @@ export function readState(data, userId) {
   if (!Array.isArray(state.daily.claimed)) state.daily.claimed = [];
   state.progress = isObj(state.progress) ? state.progress : {};
   state.chapters = isObj(state.chapters) ? state.chapters : {};
+  state.claimedSets = Array.isArray(state.claimedSets) ? state.claimedSets : [];
   state.lastExamIds = isObj(state.lastExamIds) ? state.lastExamIds : {};
   state.issuedExams = Array.isArray(state.issuedExams) ? state.issuedExams : [];
   state.usedExamSets = Array.isArray(state.usedExamSets) ? state.usedExamSets : [];
@@ -276,6 +277,20 @@ export function applyAction(data, userId, action, actionId) {
       gained = candidate;
       state.xp = num(state.xp) + gained;
     } else if (candidate > 0) limited = true;
+  } else if (a.type === 'claimSet') {
+    // Đổi thưởng khi sưu tầm đủ cả bộ thẻ. Thẻ vẫn suy ra từ sao từng bài;
+    // server tự kiểm tra đủ bộ và chỉ thưởng một lần.
+    const subject = clean(a.subject, 20);
+    if (!SUBJECTS.includes(subject)) throw new Error('Môn không hợp lệ');
+    const themeId = clean(a.setId, 40);
+    const set = setsFor(subject, STEPS[subject]).find((x) => x.id === themeId);
+    if (!set) throw new Error('Bộ thẻ không tồn tại');
+    if (state.claimedSets.includes(set.id)) throw new Error('Bộ thẻ này đã đổi thưởng rồi');
+    const missing = set.cards.filter((c) => (state.progress[`${subject}:${c.lessonId}`]?.stars || 0) === 0).length;
+    if (missing) throw new Error(`Còn ${missing} thẻ chưa mở — học hết bộ đã nhé`);
+    state.claimedSets = [...state.claimedSets, set.id].slice(-40);
+    gained = set.bonus;
+    state.xp = num(state.xp) + gained;
   } else if (a.type === 'claimMission') {
     touchDay(state);
     const mid = clean(a.missionId, 20);

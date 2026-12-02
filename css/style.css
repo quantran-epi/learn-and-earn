@@ -817,8 +817,7 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 
 /* Bộ sưu tập thẻ. */
 .collection-card { display: flex; flex-direction: column; gap: 10px; }
-.collection-head { display: flex; align-items: center; justify-content: space-between; }
-.collection-count { font-size: 13px; font-weight: 800; color: var(--purple-dark); }
+.collection-head { display: flex; align-items: center; justify-content: space-between; }.collection-count { font-size: 13px; font-weight: 800; color: var(--purple-dark); }
 .collection-row { display: flex; flex-wrap: wrap; gap: 6px; min-height: 34px; align-items: center; }
 .mini-card {
   display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; font-size: 18px;
@@ -962,4 +961,29 @@ dialog.confirm-modal::backdrop { background: rgba(24,16,52,.5); backdrop-filter:
 .collect-card.is-empty .collect-medal { color: var(--ink-soft); font-size: 26px; line-height: 1; }
 .collect-title { font-size: 12.5px; font-weight: 700; line-height: 1.25; }
 .collect-req { font-size: 11px; color: var(--ink-soft); }
+/* Bộ thẻ chủ đề */
+.set-card { margin: 8px 0 16px; padding: 12px; border-radius: 18px; background: #fff; border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(62,48,120,.05); }
+.set-card.is-complete { border-color: #F2C860; background: linear-gradient(180deg,#FFFBF0,#FFFFFF 60%); }
+.set-card.is-claimed { border-color: #B9E4C6; }
+.set-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.set-title { font-weight: 800; font-size: 15px; }
+.set-count { font-size: 12px; font-weight: 800; color: var(--purple-dark); background: #F3EEFF; border-radius: 99px; padding: 3px 9px; }
+.set-reward-row { margin: 8px 0 10px; display: flex; align-items: center; min-height: 30px; }
+.set-reward { font-size: 12px; color: var(--ink-soft); }
+.set-reward b { color: #B8791A; }
+.set-claim { padding: 7px 14px; font-size: 13px; }
+.set-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.set-grid .collect-card { min-height: 96px; padding: 9px; }
+.set-grid .collect-title { font-size: 11.5px; }
+.collect-medal { position: relative; display: inline-block; width: fit-content; }
+.rarity-pip { position: absolute; right: -8px; bottom: -2px; font-size: 13px; line-height: 1; filter: drop-shadow(0 1px 2px rgba(0,0,0,.2)); }
+.set-grid .collect-req { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.set-grid .collect-req:last-child { -webkit-line-clamp: 2; }
+.set-chip { font-size: 12px; font-weight: 700; background: #F4F1FB; border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px; }
+.set-chip.is-complete { background: #FFF6DC; border-color: #F2C860; }
+/* Thẻ thưởng ghi trên màn bài học */
+.card-award { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px;
+  background: linear-gradient(135deg,#FFF8E6,#FFFDF7); border: 1px solid #F5D98A; }
+.card-award div { display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; }
+.award-emoji { font-size: 30px; line-height: 1; filter: drop-shadow(0 3px 5px rgba(0,0,0,.12)); }
 .mission-tag.is-ready { color: #C05D28; background: #FFEDE4; padding: 3px 8px; border-radius: 99px; }

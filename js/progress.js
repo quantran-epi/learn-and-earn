@@ -25,6 +25,90 @@ export function cardRarity(stars = 0) {
   return stars >= 3 ? 'gold' : stars === 2 ? 'silver' : stars === 1 ? 'bronze' : null;
 }
 
+// Bộ thẻ theo chủ đề. Mỗi bài học ứng với một thẻ trong bộ (12 bài/bộ, bộ cuối lấy phần còn lại).
+// Thẻ vẫn suy ra từ sao của bài (không lưu riêng); ở đây chỉ đặt tên + chủ đề cho từng thẻ.
+export const SET_SIZE = 12;
+export const SET_BONUS_PER_CARD = 12; // điểm thưởng mỗi thẻ khi sưu tầm đủ cả bộ
+export const SET_THEMES = [
+  {
+    id: 'zodiac', title: '12 con giáp', icon: '🐉',
+    cards: [
+      { name: 'Tý — Chuột', emoji: '🐭' }, { name: 'Sửu — Trâu', emoji: '🐮' },
+      { name: 'Dần — Hổ', emoji: '🐯' }, { name: 'Mão — Mèo', emoji: '🐱' },
+      { name: 'Thìn — Rồng', emoji: '🐲' }, { name: 'Tỵ — Rắn', emoji: '🐍' },
+      { name: 'Ngọ — Ngựa', emoji: '🐴' }, { name: 'Mùi — Dê', emoji: '🐐' },
+      { name: 'Thân — Khỉ', emoji: '🐵' }, { name: 'Dậu — Gà', emoji: '🐔' },
+      { name: 'Tuất — Chó', emoji: '🐶' }, { name: 'Hợi — Lợn', emoji: '🐷' },
+    ],
+  },
+  {
+    id: 'doraemon', title: 'Doraemon & bạn bè', icon: '🤖',
+    cards: [
+      { name: 'Doraemon', emoji: '🤖' }, { name: 'Nobita', emoji: '👦' },
+      { name: 'Shizuka', emoji: '👧' }, { name: 'Gian', emoji: '💪' },
+      { name: 'Suneo', emoji: '🦊' }, { name: 'Dorami', emoji: '🎀' },
+      { name: 'Dekisugi', emoji: '📚' }, { name: 'Túi thần kỳ', emoji: '🎒' },
+      { name: 'Cửa thần kỳ', emoji: '🚪' }, { name: 'Chong chóng tre', emoji: '🚁' },
+      { name: 'Bánh rán', emoji: '🥞' }, { name: 'Cỗ máy thời gian', emoji: '⏳' },
+    ],
+  },
+  {
+    id: 'ocean', title: 'Đại dương', icon: '🐳',
+    cards: [
+      { name: 'Cá heo', emoji: '🐬' }, { name: 'Cá voi xanh', emoji: '🐋' },
+      { name: 'Cá mập', emoji: '🦈' }, { name: 'Bạch tuộc', emoji: '🐙' },
+      { name: 'Rùa biển', emoji: '🐢' }, { name: 'Sao biển', emoji: '⭐' },
+      { name: 'Sứa', emoji: '🪼' }, { name: 'Cua', emoji: '🦀' },
+      { name: 'Tôm hùm', emoji: '🦞' }, { name: 'San hô', emoji: '🪸' },
+      { name: 'Hải mã', emoji: '🦭' }, { name: 'Cá ngựa', emoji: '🐠' },
+    ],
+  },
+  {
+    id: 'dino', title: 'Khủng long', icon: '🦖',
+    cards: [
+      { name: 'T-Rex', emoji: '🦖' }, { name: 'Cổ dài', emoji: '🦕' },
+      { name: 'Stegosaurus', emoji: '🦎' }, { name: 'Triceratops', emoji: '🦏' },
+      { name: 'Pterodactyl', emoji: '🦅' }, { name: 'Khủng long bọc giáp', emoji: '🛡️' },
+      { name: 'Raptor', emoji: '🗡️' }, { name: 'Hóa thạch', emoji: '🦴' },
+      { name: 'Trứng khủng long', emoji: '🥚' }, { name: 'Ốc anh vũ', emoji: '🐚' },
+      { name: 'Núi lửa', emoji: '🌋' }, { name: 'Thảo nguyên tiền sử', emoji: '🌿' },
+    ],
+  },
+  {
+    id: 'space', title: 'Vũ trụ', icon: '🪐',
+    cards: [
+      { name: 'Mặt trời', emoji: '☀️' }, { name: 'Mặt trăng', emoji: '🌙' },
+      { name: 'Sao Thủy', emoji: '🪨' }, { name: 'Sao Kim', emoji: '🌕' },
+      { name: 'Sao Hỏa', emoji: '🔴' }, { name: 'Sao Mộc', emoji: '🟠' },
+      { name: 'Sao Thổ', emoji: '🪐' }, { name: 'Sao Thiên Vương', emoji: '🔵' },
+      { name: 'Sao Hải Vương', emoji: '🔷' }, { name: 'Sao chổi', emoji: '☄️' },
+      { name: 'Thiên hà', emoji: '🌌' }, { name: 'Vệ tinh', emoji: '🛰️' },
+    ],
+  },
+];
+
+// Bộ thẻ của một môn: mỗi bộ gồm các bài liên tiếp, giữ đúng thứ tự bài học.
+export function setsFor(subject, steps = []) {
+  const list = Array.isArray(steps) ? steps : [];
+  return SET_THEMES.map((theme, k) => {
+    const slice = list.slice(k * SET_SIZE, (k + 1) * SET_SIZE);
+    if (!slice.length) return null;
+    if (!theme) return null; // quá 5 bộ: thêm chủ đề mới vào SET_THEMES trước khi mở rộng nội dung
+    return {
+      id: `${subject}:${theme.id}`,
+      subject,
+      title: theme.title,
+      icon: theme.icon,
+      bonus: slice.length * SET_BONUS_PER_CARD,
+      cards: slice.map((st, i) => ({
+        ...(theme.cards[i] || { name: `Thẻ ${i + 1}`, emoji: '🎴' }), // nội dung dài hơn 12 bài/bộ thì tạm đặt tên chung
+        lessonId: st.id,
+        index: k * SET_SIZE + i,
+      })),
+    };
+  }).filter(Boolean);
+}
+
 // Nhiệm vụ ngày: mỗi ngày 1 dễ + 1 vừa + 1 khó, cố định theo user và ngày.
 export const MISSION_POOL = [
   // Dễ — hoàn thành nhanh trong 1–2 lượt.

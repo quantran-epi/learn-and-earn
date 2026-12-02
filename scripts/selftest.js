@@ -537,6 +537,31 @@ assert.equal(cardRarity(2), 'silver');
 assert.equal(cardRarity(1), 'bronze');
 assert.equal(cardRarity(0), null);
 
+// Bộ thẻ chủ đề: mỗi bài ứng đúng một thẻ, đủ bộ đổi thưởng một lần, server tự chặn.
+const { setsFor } = await import(new URL('../js/progress.js', import.meta.url));
+const mathSets = setsFor('math', STEPS.math);
+assert.ok(mathSets.length >= 4, `math should have several themed sets, got ${mathSets.length}`);
+assert.ok(mathSets.every((set) => set.cards.length > 0 && set.cards.length <= 12), 'set sizes are 1..12');
+const allSetLessons = mathSets.flatMap((set) => set.cards.map((c) => c.lessonId));
+assert.equal(new Set(allSetLessons).size, allSetLessons.length, 'no lesson appears in two sets');
+assert.deepEqual(allSetLessons, STEPS.math.map((s) => s.id), 'sets cover every math lesson in order');
+assert.ok(mathSets[0].cards.every((c) => !['Thẻ 1', ''].includes(c.name)), 'zodiac set has real card names');
+const setUser = '555444333';
+const setData = localNewData();
+const firstSet = mathSets[0];
+const setStep = (lessonId) => STEPS.math.find((s) => s.id === lessonId);
+assert.throws(() => localApply(setData, setUser, { type: 'claimSet', subject: 'math', setId: firstSet.id }, 'set-early'), /chưa mở/, 'cannot redeem an incomplete set');
+assert.throws(() => localApply(setData, setUser, { type: 'claimSet', subject: 'math', setId: 'math:nope' }, 'set-bad'), /không tồn tại/, 'unknown set rejected');
+const xpBeforeSet = localRead(setData, setUser).xp;
+for (const c of firstSet.cards) {
+  localApply(setData, setUser, { type: 'complete', subject: 'math', stepId: c.lessonId, answers: allCorrect(setStep(c.lessonId).questions) }, `set-${c.lessonId}`);
+}
+const xpCollected = localRead(setData, setUser).xp;
+assert.ok(xpCollected > xpBeforeSet, 'lessons collected points while filling the set');
+const setClaim = localApply(setData, setUser, { type: 'claimSet', subject: 'math', setId: firstSet.id }, 'set-ok');
+assert.equal(setClaim.gained, firstSet.bonus, 'completing a set pays its bonus');
+assert.throws(() => localApply(setData, setUser, { type: 'claimSet', subject: 'math', setId: firstSet.id }, 'set-again'), /đã đổi/, 'a set can only be redeemed once');
+
 // Server trộn đề: mỗi đề 10 câu, không trùng quá 20% với đề ngay trước.
 const examData = localNewData();
 const examUser = '555888999';
