@@ -70,7 +70,7 @@ tailscale funnel --bg --yes 8787
 
 Cần bật Funnel và HTTPS certs cho tailnet một lần: chạy `tailscale funnel 8787` ở foreground, mở link nó in ra, rồi chuyển sang `--bg` như trên.
 
-4. Trong app: **Cá nhân → Địa chỉ kết nối**, dán URL `https://<machine>.<tailnet>.ts.net` và nhấn **Đăng nhập** sau khi nhắn `/login` cho bot. AI dùng chung địa chỉ này. App báo `⚠ Mất kết nối` ở topbar và cảnh báo trên quiz khi không gọi được server — điểm lúc đó không được lưu.
+4. Trong app: địa chỉ kết nối mặc định sẵn là `https://quans-mac-mini.tailcf66a2.ts.net` (khai trong `js/store.js` → `DEFAULT_ENDPOINT`); user cài app chỉ cần nhắn `/login` cho bot rồi nhập mã, không phải điền URL. Đổi tunnel thì sửa `DEFAULT_ENDPOINT` (hoặc sửa trong Cá nhân → Địa chỉ kết nối). AI dùng chung địa chỉ này. App báo `⚠ Mất kết nối` ở topbar và cảnh báo trên quiz khi không gọi được server — điểm lúc đó không được lưu.
 
 5. Bot admin: nhắn `/start` để lấy menu nút bấm. Mọi thao tác (duyệt quà, quản lý quà, tỉ lệ, xem user) đều có inline button. Mỗi lần user đổi quà, bot báo kèm nút ✅ Duyệt.
 

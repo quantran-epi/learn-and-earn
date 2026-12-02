@@ -20,3 +20,6 @@ scripts/data.json.bak-*
 # Harness review UI tạm thời (không thuộc app)
 _review.html
 _review-seed.js
+
+# Ảnh quảng cáo sinh bằng script (không thuộc app)
+shots/

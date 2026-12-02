@@ -1240,7 +1240,7 @@ function renderProfile() {
     <div class="card" style="margin-top:12px">
       <h3>Đăng nhập để điểm không bị mất</h3>
       <p class="muted tiny" style="margin:6px 0 12px">Mở Telegram, nhắn <b>/login</b> cho bot để nhận mã, rồi điền mã vào đây là xong. Mỗi mã dùng một lần, sau 10 phút thì hết hiệu lực.</p>
-      <label class="tiny muted" for="bot-endpoint">Địa chỉ kết nối</label><input class="field" id="bot-endpoint" type="url" placeholder="https://your-link.example.com" value="${esc(s.endpoint || '')}">
+      <label class="tiny muted" for="bot-endpoint">Địa chỉ kết nối (đã cấu hình sẵn)</label><input class="field" id="bot-endpoint" type="url" value="${esc(s.endpoint || '')}">
       <label class="tiny muted" for="login-code" style="display:block;margin-top:10px">Mã từ bot</label><input class="field" id="login-code" type="text" inputmode="numeric" maxlength="6" placeholder="6 chữ số">
       <button class="btn btn-block" id="login-btn" type="button" style="margin-top:12px">Đăng nhập</button>
       <button class="btn btn-ghost btn-block" id="sync-now" type="button" style="margin-top:8px">Cập nhật điểm mới nhất</button>

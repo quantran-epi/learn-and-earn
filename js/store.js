@@ -1,10 +1,12 @@
 import { get, set } from './db.js';
 
 const KEY = 'auth:v1';
+// Server công khai qua Tailscale Funnel — mặc định sẵn, user cài app không cần điền.
+export const DEFAULT_ENDPOINT = 'https://quans-mac-mini.tailcf66a2.ts.net';
 const defaultState = () => ({
   userId: '',
   token: '',
-  endpoint: '',
+  endpoint: DEFAULT_ENDPOINT,
   lastSync: 0,
   rewards: [],      // mirror cấu hình từ server
   promo: null,
@@ -30,6 +32,7 @@ export async function loadState() {
     const saved = await get(KEY);
     if (saved && typeof saved === 'object') state = { ...state, ...saved };
   } catch { /* private mode: chạy trong bộ nhớ */ }
+  if (!state.endpoint) state.endpoint = DEFAULT_ENDPOINT;
   return state;
 }
 
