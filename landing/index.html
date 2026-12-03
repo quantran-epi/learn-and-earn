@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn and Earn — học lớp 9, đổi quà thật</title>
+<meta name="description" content="Toán, Vật lý, Tiếng Anh lớp 9: 173 bài học ngắn, 768 câu hỏi có giải thích. Học xong là có điểm, đổi thành trà sữa, sách, balo — quà thật.">
+<meta name="theme-color" content="#3E2FA8">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #241F3D;
+    --ink-soft: #5F5878;
+    --paper: #FFFFFF;
+    --field: #F5F3FE;
+    --grape: #6C5CE7;
+    --grape-deep: #3E2FA8;
+    --grape-soft: #EDE9FF;
+    --gold: #FFC95C;
+    --mint: #2EC4A6;
+    --line: #E3DEF5;
+    --display: "Baloo 2", "Be Vietnam Pro", system-ui, sans-serif;
+    --body: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+    --page: 1120px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--field); color: var(--ink);
+    font-family: var(--body); font-size: 17px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { max-width: 100%; display: block; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 1.04; letter-spacing: -.8px; margin: 0; }
+  p { margin: 0; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--grape-deep); outline-offset: 3px; border-radius: 6px; }
+  .wrap { width: 100%; max-width: var(--page); margin: 0 auto; padding-inline: 22px; }
+
+  /* ---------- top bar ---------- */
+  .top {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(245,243,254,.86); backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(62,47,168,.08);
+  }
+  .top .wrap { display: flex; align-items: center; gap: 18px; height: 68px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .brand-mark { width: 36px; height: 36px; border-radius: 12px; background: var(--grape); display: grid; place-items: center; box-shadow: 0 6px 14px rgba(62,47,168,.22); }
+  .brand-name { font-family: var(--display); font-weight: 800; font-size: 20px; line-height: 1; }
+  .brand-name small { display: block; font-family: var(--body); font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--grape-deep); opacity: .7; margin-top: 3px; }
+  .top-nav { margin-left: auto; display: flex; align-items: center; gap: 26px; }
+  .top-nav a { text-decoration: none; font-size: 15px; font-weight: 500; color: var(--ink-soft); }
+  .top-nav a:hover { color: var(--ink); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    font-family: var(--body); font-weight: 600; font-size: 16px; text-decoration: none;
+    padding: 14px 24px; border-radius: 999px; border: 0; cursor: pointer;
+    background: var(--grape); color: #fff; box-shadow: 0 10px 22px rgba(76,60,200,.28);
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+  .btn:hover { transform: translateY(-1px); background: #5B4AD9; box-shadow: 0 14px 28px rgba(76,60,200,.34); }
+  .btn:active { transform: translateY(0); }
+  .btn.small { padding: 10px 18px; font-size: 15px; }
+  .btn.ghost { background: transparent; color: var(--grape-deep); box-shadow: none; border: 1.5px solid rgba(62,47,168,.22); }
+  .btn.ghost:hover { background: rgba(108,92,231,.07); }
+
+  /* ---------- hero ---------- */
+  .hero {
+    position: relative; overflow: hidden; color: #fff;
+    background:
+      radial-gradient(900px 620px at 88% -8%, #9482FF 0%, rgba(148,130,255,0) 64%),
+      radial-gradient(720px 560px at -6% 96%, #6C5CE7 0%, rgba(108,92,231,0) 62%),
+      linear-gradient(166deg, #7259EE 0%, #5540D6 48%, #3B2AA6 100%);
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(255,255,255,.14) 1.4px, transparent 1.5px);
+    background-size: 30px 30px; opacity: .55;
+    -webkit-mask-image: linear-gradient(105deg, #000 0%, #000 46%, transparent 78%);
+    mask-image: linear-gradient(105deg, #000 0%, #000 46%, transparent 78%);
+  }
+  .hero .wrap {
+    position: relative; z-index: 2;
+    display: grid; grid-template-columns: minmax(0,1.06fr) minmax(0,.94fr);
+    gap: 48px; align-items: center;
+    padding-block: 78px 92px;
+  }
+  .hero-kicker { font-size: 14px; font-weight: 600; letter-spacing: .04em; color: rgba(255,255,255,.72); }
+  .hero h1 { font-size: clamp(38px, 5.4vw, 66px); margin-top: 18px; text-wrap: balance; text-shadow: 0 8px 26px rgba(23,13,68,.2); }
+  .hero h1 u { text-decoration: none; color: var(--gold); }
+  .hero-lead { margin-top: 22px; font-size: clamp(16px, 1.35vw, 19px); line-height: 1.62; color: rgba(255,255,255,.88); max-width: 34em; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 32px; }
+  .hero .btn { background: #fff; color: var(--grape-deep); box-shadow: 0 14px 30px rgba(19,10,60,.26); }
+  .hero .btn:hover { background: #FBF9FF; }
+  .hero-link { color: rgba(255,255,255,.9); font-weight: 500; font-size: 15px; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.35); padding-bottom: 2px; }
+  .hero-link:hover { color: #fff; border-color: #fff; }
+  .hero-facts { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 38px; padding-top: 26px; border-top: 1px solid rgba(255,255,255,.18); font-size: 14px; color: rgba(255,255,255,.72); }
+  .hero-facts span { display: inline-flex; align-items: center; gap: 7px; }
+
+  .hero-visual { position: relative; display: flex; justify-content: center; align-items: flex-end; }
+  .device {
+    position: relative; background: #17131f; border-radius: 38px; padding: 9px;
+    box-shadow: 0 34px 60px rgba(14,8,44,.45), inset 0 0 0 2px rgba(255,255,255,.12);
+  }
+  .device::before { content: ""; position: absolute; top: 16px; left: 50%; transform: translateX(-50%); width: 78px; height: 19px; border-radius: 999px; background: #0A0712; z-index: 2; }
+  .device img { border-radius: 30px; }
+  .hero-device { width: min(310px, 74%); transform: rotate(2.5deg); }
+
+  /* receipt — the one loud element */
+  .receipt {
+    position: absolute; left: -26px; bottom: 26px; width: 268px; margin: 0;
+    background: var(--paper); color: var(--ink); border-radius: 4px;
+    padding: 20px 20px 24px;
+    transform: rotate(-4.5deg);
+    box-shadow: 0 20px 44px rgba(14,8,44,.38);
+    -webkit-mask-image: linear-gradient(#000 0 0);
+  }
+  .receipt::before, .receipt::after {
+    content: ""; position: absolute; left: 0; right: 0; height: 9px;
+    background: radial-gradient(circle at 6px -3px, transparent 6px, var(--paper) 7px) repeat-x;
+    background-size: 12px 12px;
+  }
+  .receipt::before { top: -8px; transform: scaleY(-1); }
+  .receipt::after { bottom: -8px; }
+  .receipt-title { font-family: var(--display); font-weight: 800; font-size: 17px; letter-spacing: .02em; }
+  .receipt-sub { display: block; font-size: 10px; font-weight: 600; letter-spacing: 2.4px; text-transform: uppercase; color: var(--ink-soft); margin-top: 3px; }
+  .receipt-note { font-size: 11.5px; line-height: 1.45; color: var(--ink-soft); margin-top: 12px; padding-bottom: 12px; border-bottom: 1.5px dashed var(--line); }
+  .receipt-rows { list-style: none; margin: 10px 0 0; padding: 0; }
+  .receipt-rows li { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; padding: 5.5px 0; }
+  .receipt-rows li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .receipt-rows li i { flex: 1; border-bottom: 1.5px dotted #DDD7F0; transform: translateY(-3px); }
+  .receipt-rows li b { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .receipt-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 11px; padding-top: 11px; border-top: 1.5px dashed var(--line); font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+  .receipt-total b { font-family: var(--display); font-size: 22px; color: var(--grape-deep); }
+  .receipt-foot { font-size: 11px; line-height: 1.45; color: var(--ink-soft); margin-top: 6px; }
+  .stamp {
+    position: absolute; right: -14px; bottom: 54px; transform: rotate(-11deg);
+    font-size: 10px; font-weight: 700; letter-spacing: .14em; color: #C0392B;
+    border: 2px solid #C0392B; border-radius: 6px; padding: 4px 8px; opacity: .62;
+  }
+
+  /* ---------- sections ---------- */
+  .sec { padding-block: clamp(64px, 8vw, 104px); }
+  .sec-head { max-width: 46rem; }
+  .sec-head h2 { font-size: clamp(30px, 3.6vw, 46px); text-wrap: balance; }
+  .sec-head p { margin-top: 14px; color: var(--ink-soft); font-size: 17px; max-width: 36em; }
+  .sec-head.center { margin-inline: auto; text-align: center; }
+
+  /* steps — a real sequence, so numbered */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 52px; counter-reset: step; }
+  .step { position: relative; padding-top: 26px; border-top: 2px solid var(--ink); }
+  .step-num {
+    position: absolute; top: -17px; left: 0;
+    font-family: var(--display); font-size: 15px; font-weight: 800;
+    width: 34px; height: 34px; border-radius: 50%; background: var(--field);
+    display: grid; place-items: center; border: 2px solid var(--ink);
+  }
+  .step h3 { font-size: 23px; margin-top: 12px; }
+  .step p { margin-top: 9px; color: var(--ink-soft); font-size: 15.5px; }
+  .step .tag { display: inline-block; margin-top: 14px; font-size: 12.5px; font-weight: 600; color: var(--grape-deep); background: var(--grape-soft); padding: 5px 11px; border-radius: 999px; }
+
+  /* screens */
+  .screens { background: #fff; border-block: 1px solid var(--line); }
+  .screen-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px 24px; margin-top: 54px; }
+  .shot { text-align: center; }
+  .shot .device { width: 100%; max-width: 236px; margin-inline: auto; border-radius: 30px; padding: 7px; box-shadow: 0 16px 34px rgba(36,31,61,.16), inset 0 0 0 2px rgba(255,255,255,.1); }
+  .shot .device::before { top: 12px; width: 58px; height: 14px; }
+  .shot .device img { border-radius: 24px; }
+  .shot h3 { font-size: 19px; margin-top: 20px; }
+  .shot p { font-size: 14px; line-height: 1.55; color: var(--ink-soft); margin-top: 6px; }
+
+  /* price list */
+  .price-list { margin-top: 46px; border-top: 2px solid var(--ink); }
+  .price-row { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 16px; padding: 16px 4px; border-bottom: 1px solid var(--line); }
+  .price-row .ico { font-size: 22px; line-height: 1; }
+  .price-row .name { font-weight: 600; }
+  .price-row .name small { display: block; font-weight: 400; font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+  .price-row .cost { font-family: var(--display); font-size: 20px; font-weight: 800; color: var(--grape-deep); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .price-row .cost em { font-family: var(--body); font-style: normal; font-size: 13px; font-weight: 500; color: var(--ink-soft); }
+  .price-note { margin-top: 20px; font-size: 14px; color: var(--ink-soft); max-width: 44em; }
+
+  /* install */
+  .install { background: var(--grape-deep); color: #fff; }
+  .install .sec-head p { color: rgba(255,255,255,.76); }
+  .install-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 46px; }
+  .install-card { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); border-radius: 22px; padding: 26px 24px; }
+  .install-card h3 { font-size: 21px; display: flex; align-items: center; gap: 9px; }
+  .install-card ol { margin: 16px 0 0; padding-left: 20px; }
+  .install-card li { font-size: 15px; color: rgba(255,255,255,.84); padding: 4px 0; }
+  .install-card li b { color: #fff; font-weight: 600; }
+  .install-cta { margin-top: 36px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+  .install .btn { background: var(--gold); color: #3A2B00; box-shadow: 0 14px 30px rgba(9,4,40,.35); }
+  .install .btn:hover { background: #FFD77E; }
+  .install-cta .fine { font-size: 14px; color: rgba(255,255,255,.62); }
+
+  /* footer */
+  .foot { padding-block: 44px 56px; }
+  .foot .wrap { display: flex; flex-wrap: wrap; gap: 18px 32px; align-items: flex-start; justify-content: space-between; }
+  .foot p { font-size: 13.5px; line-height: 1.65; color: var(--ink-soft); max-width: 46em; }
+  .foot .foot-links { display: flex; gap: 20px; }
+
+  /* one orchestrated entrance */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-copy > *, .hero-visual > * {
+      animation: rise .7s cubic-bezier(.22,.7,.24,1) both;
+    }
+    .hero h1 { animation-delay: .04s; }
+    .hero-lead { animation-delay: .1s; }
+    .hero-actions { animation-delay: .16s; }
+    .hero-facts { animation-delay: .22s; }
+    .hero-device { animation-delay: .1s; animation-name: rise, tilt; animation-duration: .8s, .9s; animation-delay: .1s, .85s; }
+    .receipt { animation-delay: .3s; animation-name: print; animation-duration: .8s; animation-timing-function: cubic-bezier(.2,.8,.25,1); }
+    @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+    @keyframes print { from { opacity: 0; transform: rotate(-4.5deg) translateY(-22px) scale(.96); } to { opacity: 1; transform: rotate(-4.5deg); } }
+    @keyframes tilt { from { transform: rotate(2.5deg); } to { transform: rotate(2.5deg); } }
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 960px) {
+    .hero .wrap { grid-template-columns: 1fr; gap: 56px; padding-block: 56px 74px; }
+    .hero-visual { justify-content: flex-start; padding-left: 8px; }
+    .hero-device { width: min(300px, 66%); }
+    .receipt { left: auto; right: 0; bottom: -34px; }
+    .steps { grid-template-columns: 1fr; gap: 34px; }
+    .screen-grid { grid-template-columns: repeat(2, 1fr); }
+    .install-grid { grid-template-columns: 1fr; }
+    .top-nav a:not(.btn) { display: none; }
+  }
+  @media (max-width: 560px) {
+    body { font-size: 16px; }
+    .hero .wrap { padding-block: 40px 62px; }
+    .hero-actions { margin-top: 26px; }
+    .hero-actions .btn { width: 100%; }
+    .hero-device { width: 74%; }
+    .receipt { width: 244px; bottom: -46px; }
+    .screen-grid { gap: 28px 14px; }
+    .shot h3 { font-size: 16px; margin-top: 14px; }
+    .shot p { font-size: 13px; }
+    .price-row { grid-template-columns: 28px 1fr auto; gap: 12px; }
+    .price-row .name small { display: none; }
+    .install-card { padding: 22px 18px; }
+    .top .wrap { height: 62px; }
+    .top .btn.small { padding: 9px 15px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Learn and Earn">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="24" height="24"><path d="M20 8l3.2 7.2 7.8.7-5.9 5.1 1.8 7.6L20 24.6l-6.9 4 1.8-7.6L9 15.9l7.8-.7z" fill="#FFD166"/></svg>
+      </span>
+      <span class="brand-name">Learn<small>and Earn</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Trang">
+      <a href="#cach-hoc">Cách học</a>
+      <a href="#man-hinh">Màn hình</a>
+      <a href="#bang-qua">Bảng quà</a>
+      <a class="btn small" href="../">Mở app</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-copy">
+      <p class="hero-kicker">Toán · Vật lý · Tiếng Anh lớp 9</p>
+      <h1>Học xong một bài,<br>ví có thêm <u>một khoản</u>.</h1>
+      <p class="hero-lead">173 bài ngắn, 768 câu hỏi có giải thích. Điểm tích mỗi ngày, đổi thành trà sữa, sách, giày, balo — những món con thật sự muốn.</p>
+      <div class="hero-actions">
+        <a class="btn" href="../">Mở app, học thử một bài</a>
+        <a class="hero-link" href="#cap-app">Cách cài lên điện thoại</a>
+      </div>
+      <div class="hero-facts">
+        <span>Không quảng cáo</span>
+        <span>Đọc bài khi mất mạng</span>
+        <span>2 lượt tính điểm mỗi môn mỗi ngày</span>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="device hero-device">
+        <img src="../img/promo/03-quiz.webp" width="430" height="932" alt="Màn hình luyện tập: câu hỏi trắc nghiệm đã chọn đáp án đúng, kèm giải thích">
+      </div>
+      <figure class="receipt" aria-label="Phiếu đổi quà mẫu">
+        <span class="receipt-title">Phiếu quà</span>
+        <span class="receipt-sub">Learn and Earn</span>
+        <p class="receipt-note">Điểm con tích được, đổi ngay tại nhà.</p>
+        <ul class="receipt-rows">
+          <li><span>🧋 Trà sữa size L</span><i></i><b>70</b></li>
+          <li><span>📒 Bộ vở + bút</span><i></i><b>90</b></li>
+          <li><span>🧸 Gấu bông ôm</span><i></i><b>200</b></li>
+          <li><span>🎒 Balo đi học</span><i></i><b>240</b></li>
+          <li><span>🎧 Tai nghe</span><i></i><b>300</b></li>
+          <li><span>❓ Món bí mật</span><i></i><b>9000</b></li>
+        </ul>
+        <div class="receipt-total"><span>Đang có</span><b>2.480 ✦</b></div>
+        <p class="receipt-foot">Còn 20 ✦ nữa là đổi được trà sữa.</p>
+        <span class="stamp" aria-hidden="true">HỌC LÀ CÓ QUÀ</span>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="cach-hoc">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Một ngày học chỉ cần ba việc.</h2>
+      <p>Mỗi môn một bài đọc, một lượt luyện, một lượt thử thách. Xong sớm là hết việc — không có bài tập về nhà dài dòng.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="step-num" aria-hidden="true">1</span>
+        <h3>Đọc một bài ngắn</h3>
+        <p>Ý chính, công thức, những điều cần nắm — gói gọn trong một màn hình, đọc hai phút là hiểu.</p>
+        <span class="tag">Đọc 2 phút</span>
+      </div>
+      <div class="step">
+        <span class="step-num" aria-hidden="true">2</span>
+        <h3>Làm năm câu, xem giải thích</h3>
+        <p>Sai đâu sửa đó: mỗi câu đều có giải thích vì sao đúng, vì sao các đáp án còn lại sai.</p>
+        <span class="tag">Có giải thích từng câu</span>
+      </div>
+      <div class="step">
+        <span class="step-num" aria-hidden="true">3</span>
+        <h3>Điểm vào ví</h3>
+        <p>Mỗi môn hai lượt tính điểm mỗi ngày. Đúng liên tiếp thì được thưởng thêm, làm đúng cả bài thì mở một thẻ sưu tầm.</p>
+        <span class="tag">+15 đến +40 ✦ mỗi nhiệm vụ</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec screens" id="man-hinh">
+  <div class="wrap">
+    <div class="sec-head center">
+      <h2>Bốn màn hình, không thừa chỗ nào.</h2>
+      <p>Từ lộ trình tới ví điểm — con tự biết hôm nay học gì, còn bố mẹ nhìn được điểm và đơn quà bất cứ lúc nào.</p>
+    </div>
+    <div class="screen-grid">
+      <figure class="shot">
+        <div class="device"><img src="../img/promo/01-home.webp" width="430" height="932" loading="lazy" alt="Màn hình lộ trình: nhiệm vụ hôm nay, danh sách nhiệm vụ và bộ sưu tập thẻ"></div>
+        <h3>Lộ trình</h3>
+        <p>Từ dễ tới khó, mỗi ngày một bước. Học hết chương thì mở boss.</p>
+      </figure>
+      <figure class="shot">
+        <div class="device"><img src="../img/promo/02-lesson.webp" width="430" height="932" loading="lazy" alt="Màn hình bài học: ý tưởng chính, công thức và những điều cần nắm"></div>
+        <h3>Bài học</h3>
+        <p>Ý chính, công thức, ví dụ. Đọc xong là bấm làm câu hỏi.</p>
+      </figure>
+      <figure class="shot">
+        <div class="device"><img src="../img/promo/05-missions.webp" width="430" height="932" loading="lazy" alt="Màn hình nhiệm vụ: nhiệm vụ ngày, tuần và tháng kèm tiến độ"></div>
+        <h3>Nhiệm vụ</h3>
+        <p>Ngày, tuần, tháng. Làm xong là bấm nhận điểm ngay.</p>
+      </figure>
+      <figure class="shot">
+        <div class="device"><img src="../img/promo/07-rewards.webp" width="430" height="932" loading="lazy" alt="Màn hình đổi quà: ví điểm, cấp chăm chỉ và bảng quà"></div>
+        <h3>Đổi quà</h3>
+        <p>Ví điểm, cấp chăm chỉ và bảng quà mở dần theo số ngày học.</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="bang-qua">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Giá quà, để công khai.</h2>
+      <p>Điểm nhỏ đổi món nhỏ, chăm lâu đổi món lớn. Quà trên trần cấp hiện mờ và bị khoá — muốn mở thì phải học đều thật, không sửa được trong app.</p>
+    </div>
+    <ul class="price-list">
+      <li class="price-row"><span class="ico" aria-hidden="true">🍬</span><span class="name">Combo bánh kẹo<small>Đổi được ngay từ ngày đầu</small></span><span class="cost">50 <em>✦</em></span></li>
+      <li class="price-row"><span class="ico" aria-hidden="true">🧋</span><span class="name">Trà sữa size L<small>Ngày thứ nhất, 2 lượt luyện là đủ</small></span><span class="cost">70 <em>✦</em></span></li>
+      <li class="price-row"><span class="ico" aria-hidden="true">📒</span><span class="name">Bộ vở + bút đẹp<small>Một buổi học đều tay</small></span><span class="cost">90 <em>✦</em></span></li>
+      <li class="price-row"><span class="ico" aria-hidden="true">🧸</span><span class="name">Gấu bông ôm<small>Chăm một tuần là tới</small></span><span class="cost">200 <em>✦</em></span></li>
+      <li class="price-row"><span class="ico" aria-hidden="true">🎒</span><span class="name">Balo đi học<small>Mốc quà của học sinh chăm</small></span><span class="cost">240 <em>✦</em></span></li>
+      <li class="price-row"><span class="ico" aria-hidden="true">👟</span><span class="name">Giày thể thao<small>Đổi sau khoảng hai tuần học</small></span><span class="cost">260 <em>✦</em></span></li>
+      <li class="price-row"><span class="ico" aria-hidden="true">🎧</span><span class="name">Tai nghe có dây<small>Quà quen của mùa ôn thi</small></span><span class="cost">300 <em>✦</em></span></li>
+      <li class="price-row"><span class="ico" aria-hidden="true">❓</span><span class="name">Món bí mật<small>Thưởng lớn cuối hành trình — mở khoá mới biết</small></span><span class="cost">9.000 <em>✦</em></span></li>
+    </ul>
+    <p class="price-note">Quà thật do bố mẹ chuẩn bị. Mỗi lần đổi, đơn vào thẳng Giỏ quà và bot Telegram báo cho bố mẹ duyệt. Đổi nhầm thì bán lại được 60% điểm.</p>
+  </div>
+</section>
+
+<section class="sec install" id="cap-app">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Cài lên điện thoại trong 30 giây.</h2>
+      <p>App chạy thẳng trên trình duyệt, cài xong có biểu tượng riêng. Đọc bài được cả khi không có mạng; làm bài và nhận điểm thì cần mạng.</p>
+    </div>
+    <div class="install-grid">
+      <div class="install-card">
+        <h3>iPhone / iPad</h3>
+        <ol>
+          <li>Mở trang này bằng <b>Safari</b>.</li>
+          <li>Bấm nút <b>Chia sẻ</b> ở thanh dưới.</li>
+          <li>Chọn <b>Thêm vào Màn hình chính</b>.</li>
+        </ol>
+      </div>
+      <div class="install-card">
+        <h3>Android</h3>
+        <ol>
+          <li>Mở trang này bằng <b>Chrome</b>.</li>
+          <li>Bấm menu <b>⋮</b> ở góc trên.</li>
+          <li>Chọn <b>Cài ứng dụng</b> (hoặc Thêm vào màn hình chính).</li>
+        </ol>
+      </div>
+    </div>
+    <div class="install-cta">
+      <a class="btn" href="../">Mở app ngay</a>
+      <span class="fine">Không cần tải về cửa hàng ứng dụng.</span>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><b>Learn and Earn</b> — app luyện tập Toán, Vật lý, Tiếng Anh lớp 9. Nội dung biên soạn theo Chương trình GDPT 2018, dùng để luyện kiến thức ngắn mỗi ngày, không phải đề thi chính thức.</p>
+    <div class="foot-links">
+      <a href="../">Mở app</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
