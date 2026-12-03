@@ -339,7 +339,7 @@ assert.equal(await get('missing'), undefined);
 
 // Server local: tự chấm từ nội dung thật, giới hạn 2 lượt/môn/ngày, không tin điểm client.
 const { activePromo, applyAction: localApply, DEFAULT_REWARDS, effectiveRewards, makeExam, newData: localNewData, readState: localRead } = await import(new URL('../scripts/local-state.mjs', import.meta.url));
-const { comboFactor, missionsFor, missionProgress, chaptersOf, chapterKey, rankOfLevel, rollCard, collectionOf, setStatus, cardsInRank, SET_THEMES, LIFE_BOX, periodMissions, weekKey, monthKey, WEEKLY_POOL, MONTHLY_POOL } = await import(new URL('../js/progress.js', import.meta.url));
+const { comboFactor, missionsFor, missionProgress, chaptersOf, chapterKey, rankOfLevel, rollCard, collectionOf, setStatus, cardsInRank, SET_THEMES, LIFE_BOX, periodMissions, weekKey, monthKey, WEEKLY_POOL, MONTHLY_POOL, MISSION_POOL } = await import(new URL('../js/progress.js', import.meta.url));
 const allCorrect = (list) => Object.fromEntries(list.map((q) => [q.id, q.answer]));
 // Combo: bài toàn đúng (>=4 câu) được x1.25; các test dưới đều làm đúng hết.
 const expectCombo = (base, list) => Math.round(base * comboFactor(list.length, list.length, list.length));
@@ -424,6 +424,22 @@ assert.equal(sampleMissions.length, 3, 'three dailies');
 assert.deepEqual(sampleMissions.map((m) => m.band), ['easy', 'mid', 'hard'], 'one per difficulty band');
 assert.deepEqual(missionsFor('2026-12-01', missionUser).map((m) => m.id), missionsFor('2026-12-01', missionUser).map((m) => m.id), 'missions stable for same day+user');
 assert.notDeepEqual(missionsFor('2026-12-02', missionUser).map((m) => m.id), missionsFor('2026-12-01', missionUser).map((m) => m.id), 'missions rotate by day');
+// Ba nhiệm vụ trong ngày phải khác metric: "đúng 15 câu" + "đúng 25 câu" cùng lúc là thừa.
+for (let i = 0; i < 400; i++) {
+  const day = new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+  const metrics = missionsFor(day, `u:probe${i % 7}`).map((m) => m.metric);
+  assert.equal(new Set(metrics).size, 3, `dailies must use 3 distinct metrics (${day}: ${metrics.join(',')})`);
+}
+// Mỗi nhiệm vụ phải có counter thật được server tăng, không có nhiệm vụ "chết".
+const LIVE_METRICS = new Set(['correct', 'bestStreak', 'exams', 'examHigh', 'perfect', 'minutes', 'lessons', 'cards', 'hardCards', 'bosses', 'subjects']);
+for (const m of MISSION_POOL) assert.ok(LIVE_METRICS.has(m.metric), `mission ${m.id} uses an unincremented counter (${m.metric})`);
+// Đa dạng: 2 tuần liên tiếp không lặp lại y nguyên bộ 3 nhiệm vụ.
+const sequences = new Set();
+for (let i = 0; i < 14; i++) {
+  const day = new Date(Date.UTC(2026, 5, 1 + i)).toISOString().slice(0, 10);
+  sequences.add(missionsFor(day, missionUser).map((m) => m.id).join('|'));
+}
+assert.ok(sequences.size >= 10, `dailies should rotate broadly, got ${sequences.size}/14 distinct sets`);
 assert.throws(() => localApply(missionData, missionUser, { type: 'claimMission', missionId: 'zzz-not-a-mission' }, 'm-early'), /Nhiệm vụ/, 'unknown mission rejected');
 // Nạp sẵn bộ đếm cho hôm nay rồi nhận thưởng — không phụ thuộc nhiệm vụ random của ngày thật.
 const todayDate = localRead(missionData, missionUser).daily.date || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });

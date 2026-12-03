@@ -163,6 +163,8 @@ export const MISSION_POOL = [
   { id: 'correct8', band: 'easy', metric: 'correct', target: 8, reward: 15, icon: '✅', text: 'Trả lời đúng 8 câu' },
   { id: 'minutes10', band: 'easy', metric: 'minutes', target: 10, reward: 15, icon: '⏱️', text: 'Học đủ 10 phút' },
   { id: 'lesson1', band: 'easy', metric: 'lessons', target: 1, reward: 15, icon: '📖', text: 'Hoàn thành 1 bài học mới' },
+  { id: 'card1', band: 'easy', metric: 'cards', target: 1, reward: 15, icon: '🎴', text: 'Mở 1 thẻ mới' },
+  { id: 'correct3', band: 'easy', metric: 'perfect', target: 1, reward: 15, icon: '🎯', text: 'Làm đúng hết một bài ngắn' },
   // Vừa — cần một buổi học đều tay.
   { id: 'lesson2', band: 'mid', metric: 'lessons', target: 2, reward: 20, icon: '📚', text: 'Hoàn thành 2 bài học mới' },
   { id: 'subject2', band: 'mid', metric: 'subjects', target: 2, reward: 20, icon: '🔀', text: 'Học 2 môn khác nhau' },
@@ -170,7 +172,7 @@ export const MISSION_POOL = [
   { id: 'perfect', band: 'mid', metric: 'perfect', target: 1, reward: 25, icon: '💯', text: 'Làm đúng hết một bài hoặc một đề' },
   { id: 'correct15', band: 'mid', metric: 'correct', target: 15, reward: 25, icon: '✏️', text: 'Trả lời đúng 15 câu' },
   { id: 'minutes25', band: 'mid', metric: 'minutes', target: 25, reward: 25, icon: '🕰️', text: 'Học đủ 25 phút' },
-  { id: 'gold1', band: 'mid', metric: 'goldCards', target: 1, reward: 25, icon: '🥇', text: 'Mở 1 thẻ Vàng mới (bài Khó đúng hết)' },
+  { id: 'gold1', band: 'mid', metric: 'hardCards', target: 1, reward: 25, icon: '🔥', text: 'Mở 1 thẻ Khó mới (làm đúng hết bài Khó)' },
   // Khó — phải cày thật trong ngày.
   { id: 'streak5', band: 'hard', metric: 'bestStreak', target: 5, reward: 30, icon: '🔥', text: 'Đúng 5 câu liên tiếp trong một lượt' },
   { id: 'subject3', band: 'hard', metric: 'subjects', target: 3, reward: 30, icon: '🌈', text: 'Học đủ cả 3 môn' },
@@ -230,11 +232,20 @@ function pickFor(list, periodKey, userId) {
 }
 export function missionsFor(dateKey = '', userId = '') {
   // Hash riêng từng bậc để 3 nhiệm vụ không tương quan (cùng seed + salt dễ ra cả 3 cùng chủ đề).
+  // Bậc sau loại các metric bậc trước đã dùng: đúng 25 câu / đúng 15 câu cùng lúc thì một
+  // nhiệm vụ thành vô nghĩa. Vẫn tất định theo user+ngày.
+  const used = new Set();
   const pickBand = (band) => {
-    const list = MISSION_POOL.filter((m) => m.band === band);
+    const all = MISSION_POOL.filter((m) => m.band === band);
+    const free = all.filter((m) => !used.has(m.metric));
+    const list = free.length ? free : all;
     return list[hash(`${dateKey}|${userId}|${band}`) % list.length];
   };
-  return ['easy', 'mid', 'hard'].map(pickBand);
+  return ['easy', 'mid', 'hard'].map((band) => {
+    const m = pickBand(band);
+    used.add(m.metric);
+    return m;
+  });
 }
 export function periodMissions(userId = '', now = Date.now()) {
   return [

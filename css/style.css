@@ -1160,31 +1160,15 @@ html:has(#splash) { overflow: hidden; }
 .splash-inner > * { animation: splashRise .8s cubic-bezier(.2, .7, .2, 1) both; }
 .splash-inner::before { animation: splashFade .9s ease both; }
 @keyframes splashFade { from { opacity: 0; } to { opacity: 1; } }
-.splash-pill { animation-delay: 0s; }
-.splash-mark { animation-delay: .07s; }
-.splash-title { animation-delay: .14s; }
-.splash-tag { animation-delay: .22s; }
-.splash-bar { animation-delay: .3s; }
-.splash-text { animation-delay: .36s; }
+.splash-mark { animation-delay: 0s; }
+.splash-title { animation-delay: .08s; }
+.splash-tag { animation-delay: .16s; }
+.splash-bar { animation-delay: .24s; }
+.splash-text { animation-delay: .3s; }
 @keyframes splashRise {
   from { opacity: 0; transform: translateY(22px) scale(.985); }
   to { opacity: 1; transform: none; }
 }
-
-/* Viên "pill" viền mảnh + chấm nhấp nháy, đúng kiểu badge trạng thái. */
-.splash-pill {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 6px 14px; border: 1px solid rgba(255, 255, 255, .26); border-radius: 999px;
-  background: rgba(255, 255, 255, .09); backdrop-filter: blur(8px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
-  font-size: 12.5px; letter-spacing: .01em; color: #E4E7F5;
-}
-.splash-dot {
-  width: 6px; height: 6px; border-radius: 50%; background: #FF7BA9;
-  box-shadow: 0 0 0 3px rgba(255, 123, 169, .18);
-  animation: splashDot 2.2s ease-in-out infinite;
-}
-@keyframes splashDot { 0%, 100% { opacity: 1; box-shadow: 0 0 0 3px rgba(255,123,169,.18); } 50% { opacity: .55; box-shadow: 0 0 0 6px rgba(255,123,169,.06); } }
 
 .splash-mark {
   position: relative; display: grid; place-items: center;
@@ -1249,7 +1233,7 @@ html:has(#splash) { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .splash-glow, .splash-grid, .splash-grain, .splash-sheen, .splash-mark::before, .splash-dot, .splash-bar span, .splash-inner > *, .splash-inner::before, .splash-inner::after, .splash-foot { animation: none; }
+  .splash-glow, .splash-grid, .splash-grain, .splash-sheen, .splash-mark::before, .splash-bar span, .splash-inner > *, .splash-inner::before, .splash-inner::after, .splash-foot { animation: none; }
   .splash-inner > *, .splash-foot { opacity: 1; }
   .splash-bar span { width: 60%; transform: translateX(30%); }
 }
