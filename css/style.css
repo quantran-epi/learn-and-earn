@@ -1072,15 +1072,19 @@ dialog.confirm-modal::backdrop { background: rgba(24,16,52,.5); backdrop-filter:
 
 /* ===== Splash / loading — lấy cảm hứng từ openidea.sh: tối, lưới mờ, glow xanh, chữ trồi ===== */
 .splash {
-  --sp-bg: #0b0d17;
-  --sp-fg: #e8eaf2;
-  --sp-dim: #8f94a8;
-  --sp-accent: #7B63F5;
-  --sp-accent-2: #B9A9FF;
-  --sp-glow: rgba(123, 99, 245, .45);
-  --sp-line: rgba(255, 255, 255, .07);
+  --sp-bg: #191d33;
+  --sp-fg: #ffffff;
+  --sp-dim: #b9bed6;
+  --sp-accent: #8B76FF;
+  --sp-accent-2: #CFC3FF;
+  --sp-glow: rgba(139, 118, 255, .72);
+  --sp-warm: rgba(255, 179, 102, .30);
+  --sp-line: rgba(255, 255, 255, .10);
   position: fixed; inset: 0; z-index: 90; display: grid; place-items: center;
-  overflow: hidden; color: var(--sp-fg); background: var(--sp-bg);
+  overflow: hidden; color: var(--sp-fg);
+  background:
+    radial-gradient(140% 90% at 50% -10%, #3A3270 0%, #2B2750 34%, transparent 72%),
+    linear-gradient(178deg, #232746 0%, #1A1E36 52%, #14172A 100%);
   transition: opacity .5s ease, visibility .5s ease;
 }
 html:has(#splash) { overflow: hidden; }
@@ -1091,13 +1095,26 @@ html:has(#splash) { overflow: hidden; }
 /* Nền: glow hẹp trên đỉnh + lưới 1px mờ dần ra mép (mask ellipse) + hạt nhiễu. */
 .splash-sky { position: absolute; inset: 0; pointer-events: none; transition: transform .6s ease, opacity .6s ease; }
 .splash-glow {
-  position: absolute; left: 50%; top: -34%; translate: -50% 0;
-  width: min(1200px, 160vw); height: min(820px, 110vh);
+  position: absolute; left: 50%; top: -30%; translate: -50% 0;
+  width: min(1300px, 175vw); height: min(880px, 115vh);
   background:
-    radial-gradient(closest-side at 50% 46%, var(--sp-glow), transparent 68%),
-    radial-gradient(closest-side at 74% 28%, rgba(255, 123, 169, .13), transparent 70%);
-  filter: blur(28px);
+    radial-gradient(closest-side at 50% 46%, var(--sp-glow), transparent 66%),
+    radial-gradient(closest-side at 76% 26%, var(--sp-warm), transparent 68%),
+    radial-gradient(closest-side at 22% 34%, rgba(94, 200, 255, .22), transparent 66%);
+  filter: blur(26px);
   animation: splashGlowPulse 9s ease-in-out infinite alternate;
+}
+/* Vệt highlight chéo mảnh chạy qua nền — điểm nhấn sáng, không phải hạt lấm tấm. */
+.splash-sheen {
+  position: absolute; inset: -20% -40%;
+  background: linear-gradient(104deg, transparent 38%, rgba(255, 255, 255, .10) 47%, rgba(255, 255, 255, .035) 52%, transparent 62%);
+  animation: splashSheen 7.5s cubic-bezier(.45, .05, .55, .95) infinite;
+}
+@keyframes splashSheen {
+  0% { transform: translateX(-42%); opacity: 0; }
+  12% { opacity: 1; }
+  60% { opacity: 1; }
+  100% { transform: translateX(46%); opacity: 0; }
 }
 .splash-grid {
   position: absolute; inset: 0;
@@ -1149,9 +1166,10 @@ html:has(#splash) { overflow: hidden; }
 /* Viên "pill" viền mảnh + chấm nhấp nháy, đúng kiểu badge trạng thái. */
 .splash-pill {
   display: inline-flex; align-items: center; gap: 8px;
-  padding: 6px 14px; border: 1px solid rgba(255, 255, 255, .13); border-radius: 999px;
-  background: rgba(255, 255, 255, .025); backdrop-filter: blur(8px);
-  font-size: 12.5px; letter-spacing: .01em; color: var(--sp-dim);
+  padding: 6px 14px; border: 1px solid rgba(255, 255, 255, .26); border-radius: 999px;
+  background: rgba(255, 255, 255, .09); backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
+  font-size: 12.5px; letter-spacing: .01em; color: #E4E7F5;
 }
 .splash-dot {
   width: 6px; height: 6px; border-radius: 50%; background: #FF7BA9;
@@ -1160,14 +1178,26 @@ html:has(#splash) { overflow: hidden; }
 }
 @keyframes splashDot { 0%, 100% { opacity: 1; box-shadow: 0 0 0 3px rgba(255,123,169,.18); } 50% { opacity: .55; box-shadow: 0 0 0 6px rgba(255,123,169,.06); } }
 
-.splash-mark { color: var(--sp-accent-2); filter: drop-shadow(0 0 22px var(--sp-glow)); }
-.splash-mark svg { display: block; }
+.splash-mark {
+  position: relative; display: grid; place-items: center;
+  width: 76px; height: 76px; color: #FFD98A;
+  filter: drop-shadow(0 0 18px rgba(255, 210, 130, .55)) drop-shadow(0 0 44px rgba(150, 125, 255, .65));
+}
+/* Quầng sáng trắng-tím phía sau ngôi sao — điểm nhấn chính của màn. */
+.splash-mark::before {
+  content: ''; position: absolute; inset: -26px; border-radius: 50%; z-index: -1;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .34), rgba(180, 160, 255, .22) 42%, transparent 74%);
+  animation: splashHalo 3.4s ease-in-out infinite;
+}
+@keyframes splashHalo { 0%, 100% { transform: scale(.92); opacity: .8; } 50% { transform: scale(1.08); opacity: 1; } }
+.splash-mark svg { display: block; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .25)); }
 
 /* Thẻ kính mờ quanh khối chữ — bám cảm giác "card" của openidea. */
 .splash-inner::before {
   content: ''; position: absolute; inset: -28px -34px; z-index: -1;
-  border-radius: 28px; border: 1px solid rgba(255, 255, 255, .06);
-  background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .01));
+  border-radius: 28px; border: 1px solid rgba(255, 255, 255, .14);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .03));
+  box-shadow: 0 40px 100px -30px rgba(10, 12, 30, .75), inset 0 1px 0 rgba(255, 255, 255, .16);
   backdrop-filter: blur(2px);
   -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 50%, #000 40%, transparent 100%);
   mask-image: radial-gradient(ellipse 90% 80% at 50% 50%, #000 40%, transparent 100%);
@@ -1178,21 +1208,23 @@ html:has(#splash) { overflow: hidden; }
   margin: 2px 0 0; font-family: 'Baloo 2', 'Be Vietnam Pro', sans-serif;
   font-size: clamp(34px, 9vw, 46px); line-height: 1.04; letter-spacing: -.035em; font-weight: 700;
   color: var(--sp-fg);
+  text-shadow: 0 0 28px rgba(255, 255, 255, .22);
 }
 .splash-title-accent {
-  background: linear-gradient(100deg, var(--sp-fg) 0%, var(--sp-accent-2) 55%, var(--sp-accent) 100%);
+  background: linear-gradient(100deg, #FFFFFF 0%, #E4D6FF 42%, #A98BFF 78%, #8B76FF 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-.splash-tag { font-size: 12.5px; font-weight: 500; letter-spacing: .06em; color: var(--sp-dim); }
+.splash-tag { font-size: 12.5px; font-weight: 500; letter-spacing: .06em; color: #C8CDE3; }
 
 /* Thanh tải mảnh, viền mờ, vệt sáng chạy — giữ cảm giác "đang tải". */
 .splash-bar {
-  width: 172px; height: 4px; margin-top: 6px; border-radius: 99px; overflow: hidden;
-  background: rgba(255, 255, 255, .07);
+  width: 178px; height: 5px; margin-top: 6px; border-radius: 99px; overflow: hidden;
+  background: rgba(255, 255, 255, .14); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .28);
 }
 .splash-bar span {
   display: block; width: 40%; height: 100%; border-radius: inherit;
-  background: linear-gradient(90deg, transparent, var(--sp-accent-2) 45%, #FF9EC4 70%, transparent);
+  background: linear-gradient(90deg, transparent, #FFFFFF 30%, var(--sp-accent-2) 55%, #FF9EC4 75%, transparent);
+  box-shadow: 0 0 14px rgba(207, 195, 255, .65);
   animation: splashBar 1.6s cubic-bezier(.45, .05, .55, .95) infinite;
 }
 @keyframes splashBar { 0% { transform: translateX(-110%); } 100% { transform: translateX(350%); } }
@@ -1200,13 +1232,13 @@ html:has(#splash) { overflow: hidden; }
 .splash-text { font-size: 13px; color: var(--sp-dim); margin-top: 2px; min-height: 1.3em; }
 .splash-foot {
   position: absolute; left: 50%; bottom: calc(26px + var(--safe-bottom)); translate: -50% 0;
-  font-size: 11px; letter-spacing: .18em; text-transform: uppercase; opacity: .45;
-  color: var(--sp-dim); white-space: nowrap;
+  font-size: 11px; letter-spacing: .18em; text-transform: uppercase; opacity: .72;
+  color: #B9BED6; white-space: nowrap;
   animation: splashRise .9s cubic-bezier(.2, .7, .2, 1) .4s both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .splash-glow, .splash-grid, .splash-grain, .splash-dot, .splash-bar span, .splash-inner > *, .splash-inner::before, .splash-foot { animation: none; }
+  .splash-glow, .splash-grid, .splash-grain, .splash-sheen, .splash-mark::before, .splash-dot, .splash-bar span, .splash-inner > *, .splash-inner::before, .splash-foot { animation: none; }
   .splash-inner > *, .splash-foot { opacity: 1; }
   .splash-bar span { width: 60%; transform: translateX(30%); }
 }
