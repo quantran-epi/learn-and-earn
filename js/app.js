@@ -1,7 +1,7 @@
 import { SUBJECTS, REWARDS, EXTRA_EXAMS } from './content.js';
 import { loadContentCache, syncContent, getSteps, getGrades } from './content-source.js';
 import { getState, loadState, saveState, subscribe, applyServer } from './store.js';
-import { levelFor, nextLevel, isRewardUnlocked, rewardGate, daysFor, LEVELS } from './levels.js';
+import { levelFor, nextLevel, isRewardUnlocked, rewardGate, daysFor, LEVELS, maskedRewardIds } from './levels.js';
 import { chaptersOf, chapterKey, missionsFor, missionProgress, rankOfLevel, collectionOf, CARD_RANKS, CARD_RANK_ORDER, SET_THEMES, LIFE_BOX, periodMissions } from './progress.js';
 
 
@@ -9,7 +9,7 @@ import { chaptersOf, chapterKey, missionsFor, missionProgress, rankOfLevel, coll
 const MYSTERY_HINTS = {
   'mystery-box': 'Món ngon, đồ xinh — mở là có',
   'mystery-box-plus': 'Đồ công nghệ, phụ kiện xịn — có cơ hội hời',
-  'mystery-box-luxe': 'Toàn món đắt tiền — học 3 tháng là có vé chạm điện thoại',
+  'mystery-box-luxe': 'Toàn món đắt tiền — học 3 tháng là có vé chạm món trong mơ',
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -809,16 +809,14 @@ function renderGifts() {
 
 // Thông báo "danh mục quà vừa cập nhật" — chỉ popup, số điểm không đổi.
 // Trả Promise<boolean>: user có muốn xem danh sách quà không.
-function shopNewsDialog(items = []) {
+function shopNewsDialog() {
   return new Promise((resolve) => {
     const dlg = document.createElement('dialog');
     dlg.className = 'confirm-modal';
-    const names = items.slice(0, 6).map((r) => `<div class="settings-row"><span>${esc(r.icon || '🎁')} ${esc(r.name || 'Quà')}</span><b>${Number(r.cost) || 0} ✦</b></div>`).join('');
     dlg.innerHTML = `
       <div class="confirm-ico">🎁</div>
       <h3 class="confirm-title">Quà mới vừa cập bến!</h3>
-      <p class="confirm-body">Danh mục quà vừa được làm mới${items.length ? ' với những món này' : ''}. Ghé xem có gì hay nhé!</p>
-      ${names ? `<div style="text-align:left">${names}</div>` : ''}
+      <p class="confirm-body">Danh mục quà vừa được làm mới. Ghé xem có gì hay nhé!</p>
       <div class="confirm-actions">
         <button class="btn btn-ghost" type="button" data-act="cancel">Để sau</button>
         <button class="btn" type="button" data-act="ok">Xem quà ngay</button>
@@ -845,7 +843,7 @@ function registerDialog() {
     dlg.innerHTML = `
       <div class="confirm-ico">✨</div>
       <h3 class="confirm-title">Lưu tiến trình học &amp; nhận quà</h3>
-      <p class="confirm-body">Đăng ký bằng một tên riêng (không cần mã, không cần Telegram):<br>
+      <p class="confirm-body">Đăng ký bằng một tên riêng:<br>
       • Điểm và bài đã học được <b>lưu lại</b>, đổi máy vẫn còn<br>
       • Đổi được <b>quà thật</b> bằng điểm kiếm được<br>
       • Ngày mai mở app vẫn thấy tiến trình hôm nay</p>
@@ -885,22 +883,26 @@ function scheduleRegisterPrompt() {
   }, 60 * 1000);
 }
 
-// Server đổi danh mục quà -> bật popup một lần cho mỗi user.
+// Server đổi danh mục quà -> bật popup MỘT lần cho mỗi user: server chỉ trả `shopNew`
+// khi user chưa xem bản `shopV` đó, và lưu đã-xem theo tài khoản (không phải theo máy).
 async function checkShopNews() {
   const s = getState();
-  if (!s.shopV || s.shopV === s.shopSeenV) return;
-  const ids = Array.isArray(s.shopNewIds) ? s.shopNewIds : [];
-  const items = ids.map((id) => (s.rewards || []).find((r) => r.id === id)).filter(Boolean);
-  // Đánh dấu đã xem ngay để lần hydrate sau không bật lại khi mạng đứt.
-  s.shopSeenV = s.shopV;
+  const news = s.shopNew;
+  if (!news || !news.version || s.shopV === s.shopSeenV) return;
+  // Đánh dấu ngay để lần hydrate sau không bật lại khi mạng đứt.
+  s.shopSeenV = news.version;
+  s.shopNew = null;
   saveState();
-  api('action', { action: { type: 'ackShop' }, actionId: actionId() }).catch(() => {});
-  const go = await shopNewsDialog(items);
+  api('action', { action: { type: 'ackShop', version: news.version }, actionId: actionId() }).catch(() => {});
+  const go = await shopNewsDialog();
   if (go) show('rewards');
 }
 
 function renderRewards() {
   const s = getState();
+  // Danh sách thật (kể cả món bị ẩn) — để tra giá/cấp khi user bấm thẻ ❓.
+  const all = s.rewards || [];
+  const masked = maskedRewardIds(all, s.userId);
   const list = [...s.rewards].sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
   const pendingCount = (s.redemptions || []).filter((r) => !r.fulfilled && !r.sold).reduce((m, r) => { m[r.rewardId] = (m[r.rewardId] || 0) + 1; return m; }, {});
   const days = daysFor(s.activeDays || 0, s.streak || 0);
@@ -909,7 +911,7 @@ function renderRewards() {
   $('#screen-rewards').innerHTML = `
     <div class="hero-quest" style="padding:18px"><div class="eyebrow">VÍ ĐIỂM CỦA BẠN</div><h1>${s.xp} ✦</h1><p>Học chăm mỗi ngày, điểm cứ thế đầy lên. Đủ là đổi quà ngay!</p></div>
     ${myGifts(s)}
-    <div class="section-head"><div><h2>Chọn quà bạn thích</h2><p>Từ ly trà sữa tới chiếc điện thoại — học đều là có hết</p></div></div>
+    <div class="section-head"><div><h2>Chọn quà bạn thích</h2><p>Từ ly trà sữa tới món xịn cuối hành trình — học đều là có hết</p></div></div>
     ${(() => {
       const pct = next ? Math.min(100, Math.round(((days - level.days) / (next.days - level.days)) * 100)) : 100;
       return `<div class="card level-card" style="margin-bottom:12px">
@@ -923,7 +925,7 @@ function renderRewards() {
             const state = l.lv === level.lv ? 'is-now' : l.lv < level.lv ? '' : 'is-future';
             return `<div class="tier-row ${state}"><span class="tier-emoji">${l.emoji}</span><span><span class="tier-name">Cấp ${l.lv} · ${esc(l.name)}</span><br><span class="tiny muted">từ ${l.days} ngày</span></span><span class="tier-cap">tới ${l.maxCost} ✦</span></div>`;
           }).join('')}
-          ${(s.rewards || []).some((r) => r.tierOnly) ? `<div class="tier-row is-secret-row"><span class="tier-emoji">🔒</span><span><span class="tier-name">Quà bí mật</span><br><span class="tiny muted">${(s.rewards || []).filter((r) => r.tierOnly).map((r) => `${r.minDays} ngày`).join(' · ')} — cày đủ mới mở, không bao giờ rơi từ hộp</span></span><span class="tier-cap">siêu khó</span></div>` : ''}
+          ${masked.size ? `<div class="tier-row is-secret-row"><span class="tier-emoji">🔒</span><span><span class="tier-name">Quà bí mật</span><br><span class="tiny muted">Có những món cày đủ ngày mới mở, không bao giờ rơi từ hộp — danh sách thật chỉ hiện khi bạn mở khoá</span></span><span class="tier-cap">siêu khó</span></div>` : ''}
           </div>
         </details>
       </div>`;
@@ -936,8 +938,12 @@ function renderRewards() {
       const gate = rewardGate(r);
       const unlocked = isRewardUnlocked(r, level, s.activeDays || 0, s.streak || 0);
       const secret = !!r.tierOnly && !r.mystery;
-      // Món top (tierOnly) chưa mở thì hiện dạng BÍ MẬT: icon ❓, tên ẩn, không đoán được.
-      const hidden = secret && !unlocked;
+      // Ẩn danh: 3 món đắt nhất + 3–4 món ngẫu nhiên khác cấp. Quà tierOnly lộ khi đủ ngày;
+      // món ẩn thường lộ sau khi user đã đổi (lúc đó xem lại đơn là thấy).
+      const owned = (s.owned || []).includes(r.id) || (s.redemptions || []).some((x) => x.rewardId === r.id);
+      // Server đã xoá tên/icon món ẩn (r.masked); `masked` là bản tính tại chỗ phòng khi
+      // danh mục cũ còn trong cache. Món tierOnly lộ khi đủ ngày.
+      const hidden = !r.mystery && !owned && (secret ? !unlocked : (!!r.masked || masked.has(r.id)));
       const lvLeft = Math.max(0, gate.level.days - days);
       const label = r.mystery ? 'Mở hộp' : 'Đổi ngay';
       const hot = !r.mystery && cost >= 3000;
@@ -952,7 +958,7 @@ function renderRewards() {
       const icon = hidden ? '❓' : esc(r.icon || '🎁');
       const name = hidden ? 'Quà bí mật' : esc(r.name || 'Quà');
       const hint = hidden
-        ? `<span class="tiny muted">🔒 Mở ở Cấp ${gate.level.lv} ${gate.level.emoji} · từ ${gate.minDays} ngày học chăm${gate.minDays > days ? ` (bạn có ${days})` : ''}</span>`
+        ? `<span class="tiny muted">🔒 Mở ở Cấp ${gate.level.lv} ${gate.level.emoji} · từ ${gate.minDays || gate.level.days} ngày học chăm${(gate.minDays || gate.level.days) > days ? ` (bạn có ${days})` : ''}</span>`
         : r.mystery ? `<span class="tiny muted">${esc(MYSTERY_HINTS[r.id] || 'Mở ra là biết — có thể trúng quà xịn!')}</span>` : '';
       return `<div class="reward-card ${pending ? 'is-owned' : ''} ${!unlocked ? 'is-locked' : ''} ${r.mystery ? 'is-mystery' : ''} ${hot ? 'is-hot' : ''} ${special ? 'is-special' : ''} ${hidden ? 'is-secret' : ''}"${r.mystery ? ` data-box="${esc(r.id)}"` : ''}>${ribbon}<span class="reward-icon">${icon}</span><b>${name}</b><span class="cost">${cost} ✦</span>${hint}${r.originalCost ? `<span class="tiny muted"><s>${r.originalCost} ✦</s> · giảm ${s.promo?.percent || ''}%</span>` : ''}${pending ? `<span class="tiny muted">⏳ Đang trên đường tới</span>` : ''}${btn}</div>`;
     }).join('')}</div>` : '<div class="card muted">Quà đang được chuẩn bị. Ghé lại xíu nữa nhé!</div>'}`;
@@ -971,14 +977,17 @@ function renderRewards() {
     const id = b.dataset.reward;
     const r = s.rewards.find((x) => x.id === id);
     const cost = Number(r?.cost) || 0;
+    const hidden = !r?.mystery && (!!r?.masked || masked.has(id));   // món ẩn: không lộ tên trong xác nhận
     let ok = false;
     try {
       ok = await confirmDialog({
-        icon: r?.mystery ? '🎁' : esc(r?.icon || '🎁'),
-        title: r?.mystery ? `Mở ${esc(r.name)}?` : `Đổi ${esc(r.name || 'quà')}?`,
+        icon: r?.mystery ? '🎁' : hidden ? '❓' : esc(r?.icon || '🎁'),
+        title: r?.mystery ? `Mở ${esc(r.name)}?` : hidden ? 'Đổi món bí ẩn?' : `Đổi ${esc(r.name || 'quà')}?`,
         body: r?.mystery
           ? `Trừ <b>${cost} ✦</b> và mở hộp ngay — bên trong là một món bất ngờ. Mở rồi không hoàn lại được nhé.`
-          : `Trừ <b>${cost} ✦</b> khỏi ví (còn ${s.xp - cost} ✦). Quà sẽ vào giỏ và được giao tới bạn. Đổi nhầm có thể bán lại lấy 60%.`,
+          : hidden
+            ? `Trừ <b>${cost} ✦</b> khỏi ví (còn ${s.xp - cost} ✦). Món này chưa lộ diện — đổi xong mới biết là gì. Đổi nhầm có thể bán lại lấy 60%.`
+            : `Trừ <b>${cost} ✦</b> khỏi ví (còn ${s.xp - cost} ✦). Quà sẽ vào giỏ và được giao tới bạn. Đổi nhầm có thể bán lại lấy 60%.`,
         confirm: r?.mystery ? `Mở hộp · ${cost}✦` : `Đổi ngay · ${cost}✦`,
       });
     } catch { ok = false; }
@@ -1334,7 +1343,7 @@ function renderProfile() {
       <h3>${s.token ? 'Tài khoản của bạn' : 'Đăng ký để lưu tiến trình học và nhận quà'}</h3>
       <p class="muted tiny" style="margin:6px 0 12px">${s.token
         ? `Bạn đang học với tên <b>${esc(s.username || s.userId.replace(/^u:/, ''))}</b>. Mở app trên máy khác thì đăng ký lại đúng tên này là thấy tiến trình cũ.`
-        : 'Chỉ cần đặt một tên riêng — không cần mã, không cần Telegram. Đăng ký xong là điểm và tiến trình được lưu, đổi được quà thật.'}</p>
+        : 'Chỉ cần đặt một tên riêng. Đăng ký xong là điểm và tiến trình được lưu, đổi được quà thật.'}</p>
       <label class="tiny muted" for="bot-endpoint">Địa chỉ kết nối (đã cấu hình sẵn)</label><input class="field" id="bot-endpoint" type="url" value="${esc(s.endpoint || '')}">
       ${s.token ? '' : `<label class="tiny muted" for="reg-name" style="display:block;margin-top:10px">Tên đăng ký</label><input class="field" id="reg-name" type="text" maxlength="20" autocomplete="username" placeholder="vd: minh_anh9a" aria-describedby="reg-hint">
       <p class="tiny muted" id="reg-hint" style="margin-top:6px">3–20 ký tự: chữ thường, số hoặc dấu _. Tên đã có thì dùng lại được.</p>
@@ -1485,7 +1494,7 @@ async function hydrate() {
     if (rev !== stateRevision) return;
     applyServer(data);
     getState().lastSync = Date.now();
-    getState().shopHash = `${getState().shopV}|${(getState().shopNewIds || []).join(',')}`;
+    getState().shopHash = `${getState().shopV}|${getState().shopSeenV}`;
     await saveState();
     renderStats();
     if (['rewards', 'gifts', 'profile', 'home', 'missions', 'collection'].includes(view.name)) render();
@@ -1551,7 +1560,9 @@ async function pollConn() {
     // danh mục quà + bật thông báo "quà mới". Không đụng configV: chỉ thay đổi SỐ ĐIỂM mới
     // cần nạp lại ngay, còn sửa quà thì hydrate chạy sau mỗi 5 phút là đủ, đỡ giật UI.
     const seenV = getState().shopVSeen;
-    if (seenV && ping.shopV && ping.shopV !== seenV) hydrate().catch(() => {});
+    // shopNew = user này chưa xem bản quà hiện tại -> nạp lại để bật popup đúng 1 lần.
+    if (ping.shopNew) { getState().shopVSeen = ping.shopV || seenV; hydrate().catch(() => {}); }
+    else if (seenV && ping.shopV && ping.shopV !== seenV) hydrate().catch(() => {});
     getState().shopVSeen = ping.shopV || seenV;
     if (ping.configV) getState().configV = ping.configV;
   } catch { /* api() đã bật badge mất kết nối */ }

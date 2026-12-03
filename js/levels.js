@@ -42,3 +42,36 @@ export function isRewardUnlocked(reward, level, activeDays = 0, streak = 0) {
 export function rewardGate(reward) {
   return { minDays: Number(reward?.minDays) || 0, level: levelForCost(reward?.cost) };
 }
+
+// Ẩn danh quà: 3 món giá trị nhất + 3–4 món ngẫu nhiên ở các cấp khác nhau.
+// Chỉ ẩn tên/icon — vẫn hiện giá và cấp cần. Cố định theo user nên tải lại app không đổi.
+const hashStr = (s) => {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+};
+
+const baseCost = (r) => Number(r?.originalCost ?? r?.cost) || 0;
+
+export function maskedRewardIds(rewards = [], userId = '') {
+  const list = (rewards || []).filter((r) => r && !r.mystery);
+  const ids = new Set();
+  if (!list.length) return ids;
+  // Giá gốc để mask không đổi khi khuyến mãi bật/tắt.
+  [...list].sort((a, b) => baseCost(b) - baseCost(a)).slice(0, 3).forEach((r) => ids.add(r.id));
+  const want = 3 + (hashStr(`${userId}|mask`) % 2); // 3 hoặc 4 món thêm
+  const bands = new Map();
+  for (const r of list) {
+    if (ids.has(r.id)) continue;
+    const lv = levelForCost(baseCost(r)).lv;
+    if (!bands.has(lv)) bands.set(lv, []);
+    bands.get(lv).push(r);
+  }
+  const order = [...bands.keys()].sort((a, b) => hashStr(`${userId}|${a}|o`) - hashStr(`${userId}|${b}|o`));
+  for (const lv of order) {
+    if (ids.size >= 3 + want) break;
+    const pool = [...bands.get(lv)].sort((a, b) => hashStr(`${userId}|${a.id}`) - hashStr(`${userId}|${b.id}`));
+    ids.add(pool[0].id);
+  }
+  return ids;
+}

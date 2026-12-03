@@ -6,7 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync, openSync, fsyncSync, closeSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, day, DEFAULT_REWARDS, effectiveRewards, formatUserReport, giftPoints, makeExam, EMPTY_STATE, newData, readState, seedUser, stateForClient, writeState } from './local-state.mjs';
+import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, clientRewards, day, DEFAULT_REWARDS, effectiveRewards, formatUserReport, giftPoints, makeExam, EMPTY_STATE, newData, readState, seedUser, stateForClient, writeState } from './local-state.mjs';
 import { REWARD_PRESETS } from '../js/rewards.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -90,6 +90,8 @@ if (Array.isArray(data.config.rewards)) {
 for (const u of Object.values(data.users || {})) {
   if (!u || typeof u !== 'object') continue;
   if (u.shopSeenV === undefined) u.shopSeenV = String(data.config.shopV || 1);
+  // Dedupe thông báo quà mới theo từng user. User cũ: coi như đã báo bản hiện tại.
+  if (typeof u.rewardNewV !== 'string') u.rewardNewV = String(u.shopSeenV || data.config.shopV || 1);
 }
 data.users ||= {};
 data.logins ||= {};
@@ -176,6 +178,15 @@ const editMenu = (id) => {
 
 const upsertNewIds = (prev, ids) => [...(Array.isArray(prev) ? prev : []), ...ids].slice(-40);
 
+// Thông báo "quà mới" là chuyện của TỪNG user: chỉ trả khi user chưa xem bản shopV hiện tại.
+// Mỗi bản chỉ báo đúng 1 lần/user, mở app nhiều lần cũng không lặp.
+const shopNewsFor = (state, config) => {
+  const version = String(config.shopV || 1);
+  if (String(state?.rewardNewV || '') === version) return null;
+  return { version, ids: config.shopNewIds || [] };
+};
+const shopFields = (state, config) => ({ shopV: String(config.shopV || 1), shopNew: shopNewsFor(state, config) });
+
 async function applyEdit({ id, field }, raw) {
   // Chốt baseline TRƯỚC khi sửa: lần khởi động sau so với baseline mới biết đây là chỉnh tay.
   data.config.rewardSrc ||= {};
@@ -200,7 +211,7 @@ async function refreshShopForAll() {
   bumpShop();
   const users = Object.keys(data.users || {}).length;
   return send(
-    `🎁 Đã làm mới danh mục quà cho toàn bộ ${users} user.\nApp sẽ hiện thông báo "quà mới" kèm danh sách ngay khi user mở app (hoặc trong vòng ~15s nếu đang mở).\nShop phiên bản: ${data.config.shopV}`,
+    `🎁 Đã làm mới danh mục quà cho toàn bộ ${users} user.\nApp sẽ hiện thông báo "quà mới" (không kèm chi tiết quà) ngay khi user mở app (hoặc trong vòng ~15s nếu đang mở).\nShop phiên bản: ${data.config.shopV}`,
     kb([[btn('🎁 Xem quà', 'menu:rewards')], [btn('🚀 Làm mới lần nữa', 'shoprefresh')]]),
   );
 }
@@ -699,15 +710,19 @@ createServer(async (req, res) => {
     const userId = `u:${name}`;
     const isNew = !data.users[userId];
     if (!isNew) readState(data, userId);  // chuẩn hoá dữ liệu cũ
-    else data.users[userId] = EMPTY_STATE();
+    else {
+      // User mới: coi như đã biết danh mục hiện tại, không dội popup "quà mới" ngay lần đầu.
+      data.users[userId] = EMPTY_STATE();
+      data.users[userId].rewardNewV = String(data.config.shopV || 1);
+    }
     delete data.loginFails[ip];
     const token = randomBytes(24).toString('hex');
     data.sessions[token] = { user: userId, at: Date.now() };
     save();
     return sendJson(res, {
       ok: true, userId, username: name, isNew, usernameTaken: !isNew, token,
-      rewards: effectiveRewards(data.config), rate: data.config.rate, promo: activePromo(data.config),
-      shopV: String(data.config.shopV || 1), shopNewIds: data.config.shopNewIds || [],
+      rewards: clientRewards(data.config, userId, data.users[userId] || {}), rate: data.config.rate, promo: activePromo(data.config),
+      ...shopFields(data.users[userId] || {}, data.config),
     }, 200, origin);
   }
   if (type === 'login') {
@@ -724,7 +739,7 @@ createServer(async (req, res) => {
     const token = randomBytes(24).toString('hex');
     data.sessions[token] = { user: entry.user, at: Date.now() };
     save();
-    return sendJson(res, { ok: true, userId: entry.user, token, rewards: effectiveRewards(data.config), rate: data.config.rate, promo: activePromo(data.config), shopV: String(data.config.shopV || 1) }, 200, origin);
+    return sendJson(res, { ok: true, userId: entry.user, token, rewards: clientRewards(data.config, entry.user, data.users[entry.user] || {}), rate: data.config.rate, promo: activePromo(data.config), ...shopFields(data.users[entry.user] || {}, data.config) }, 200, origin);
   }
   const userId = sessionUser();
   if (!userId) return sendJson(res, { ok: false, error: 'Chưa đăng nhập' }, 401, origin);
@@ -734,9 +749,9 @@ createServer(async (req, res) => {
     const visitGain = claimDailyVisit(state);   // 5 điểm/lần vào app đầu tiên trong ngày
     if (visitGain) { writeState(data, userId, state); save(); }
     const gifts = (state.gifts || []).filter((g) => g && !g.seen);
-    return sendJson(res, { ok: true, state: stateForClient(state, userId), dailyVisit: visitGain, gifts, cheers: activeCheers(config), rewards: effectiveRewards(config), rate: config.rate, promo: activePromo(config), configV: String(config.configV), shopV: String(config.shopV || 1), shopNewIds: config.shopNewIds || [] }, 200, origin);
+    return sendJson(res, { ok: true, state: stateForClient(state, userId), dailyVisit: visitGain, gifts, cheers: activeCheers(config), rewards: clientRewards(config, userId, state), rate: config.rate, promo: activePromo(config), configV: String(config.configV), ...shopFields(state, config) }, 200, origin);
   }
-  if (type === 'ping') return sendJson(res, { ok: true, cheers: activeCheers(config), rewards: effectiveRewards(config), rate: config.rate, promo: activePromo(config), configV: String(config.configV), shopV: String(config.shopV || 1), shopNewIds: config.shopNewIds || [] }, 200, origin);
+  if (type === 'ping') return sendJson(res, { ok: true, cheers: activeCheers(config), rewards: clientRewards(config, userId, readState(data, userId)), rate: config.rate, promo: activePromo(config), configV: String(config.configV), ...shopFields(readState(data, userId), config) }, 200, origin);
   if (type === 'action') {
     try {
       const out = applyAction(data, userId, body.action, clean(body.actionId, 80));
@@ -746,7 +761,8 @@ createServer(async (req, res) => {
         const boxNote = out.opened ? `\n🎁 Hộp bí ẩn (${order.boxCost}✦) mở ra: ${out.opened.icon} ${out.opened.name} (${out.opened.cost}✦)` : '';
         if (order) await send(`🎁 Đổi quà mới\nUser: ${userId}\nQuà: ${order.icon || '🎁'} ${order.name}\nGiá: ${order.cost}✦${boxNote}\nMã đơn: ${order.rid}\nCòn lại: ${out.state.xp}✦`, orderButtons([{ ...order, userId }])).catch(() => {});
       }
-      return sendJson(res, { ok: true, ...out, rewards: effectiveRewards(config), rate: config.rate, promo: activePromo(config) }, 200, origin);
+      const fresh = readState(data, userId);
+      return sendJson(res, { ok: true, ...out, rewards: clientRewards(config, userId, fresh), rate: config.rate, promo: activePromo(config), ...shopFields(fresh, config) }, 200, origin);
     } catch (err) { return sendJson(res, { ok: false, error: err.message }, 400, origin); }
   }
   return sendJson(res, { ok: false, error: 'invalid payload' }, 400, origin);

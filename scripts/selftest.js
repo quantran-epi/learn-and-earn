@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const { STEPS, SUBJECTS, REWARDS, EXTRA_EXAMS } = await import(new URL('../js/content.js', import.meta.url));
 const { REWARD_PRESETS } = await import(new URL('../js/rewards.js', import.meta.url));
-const { LEVELS, levelFor, levelForCost, isRewardUnlocked } = await import(new URL('../js/levels.js', import.meta.url));
+const { LEVELS, levelFor, levelForCost, isRewardUnlocked, maskedRewardIds } = await import(new URL('../js/levels.js', import.meta.url));
 const { rollMysteryBox } = await import(new URL('../js/mystery-box.js', import.meta.url));
 const { buildExam } = await import(new URL('../js/exam.js', import.meta.url));
 
@@ -102,6 +102,16 @@ assert.equal(levelFor(0, 90).lv, LEVELS.length, 'streak counts toward level');
 assert.equal(levelFor(10 ** 6).lv, LEVELS.length, 'level caps at the last tier');
 assert.ok(REWARDS.every((r) => levelForCost(r.cost)), 'every reward must be unlockable at some level');
 assert.ok(isRewardUnlocked({ cost: 50 }, LEVELS[0]) && !isRewardUnlocked({ cost: 9000 }, LEVELS[0]), 'level 1 locks expensive rewards');
+
+// Ẩn danh quà: luôn ẩn 3 món đắt nhất + 3–4 món khác, cố định theo user, không ẩn hộp/hết còn.
+const maskA = maskedRewardIds(REWARDS, 'u:an');
+const maskB = maskedRewardIds(REWARDS, 'u:an');
+const top3 = [...REWARDS].filter((r) => !r.mystery).sort((a, b) => b.cost - a.cost).slice(0, 3);
+assert.ok(top3.every((r) => maskA.has(r.id)), '3 most valuable rewards are always masked');
+assert.ok(maskA.size >= 6 && maskA.size <= 7, `mask size should be 6-7, got ${maskA.size}`);
+assert.deepEqual([...maskA].sort(), [...maskB].sort(), 'mask is stable per user');
+assert.ok(![...maskA].some((id) => REWARDS.find((r) => r.id === id)?.mystery), 'mystery boxes are not masked');
+assert.notDeepEqual([...maskedRewardIds(REWARDS, 'u:an')].sort(), [...maskedRewardIds(REWARDS, 'u:binh')].sort(), 'different users get different masks');
 
 // Hộp bí ẩn không bao giờ vượt trần quà của cấp hiện tại.
 for (let i = 0; i < 4000; i++) {

@@ -25,7 +25,8 @@ const defaultState = () => ({
   gifts: [],
   cheers: [],
   shopV: '',        // bản danh mục quà trên server
-  shopSeenV: '',    // bản user đã xem — khác shopV là có quà mới
+  shopSeenV: '',    // bản user đã báo (máy này) — chặn popup lặp
+  shopNew: null,    // { version, ids } server trả khi user CHƯA xem bản này
 });
 
 let state = defaultState();
@@ -80,8 +81,7 @@ export function applyServer(data) {
   state.promo = data.promo && data.promo.endsAt > Date.now() ? data.promo : null;
   if (typeof data.rate === 'number') state.rate = data.rate;
   if (typeof data.configV === 'string' && data.configV) state.configV = data.configV;
-  // shopV: bản danh mục quà server; shopSeenV: bản user đã xem. Khác nhau = có quà mới.
+  // Thông báo quà mới: server tự dedupe theo user, chỉ trả `shopNew` khi user chưa xem.
   if (typeof data.shopV === 'string' && data.shopV) state.shopV = data.shopV;
-  if (typeof server.shopV === 'string') state.shopSeenV = server.shopV;
-  if (Array.isArray(data.shopNewIds)) state.shopNewIds = data.shopNewIds;
+  state.shopNew = data.shopNew && data.shopNew.version ? data.shopNew : null;
 }

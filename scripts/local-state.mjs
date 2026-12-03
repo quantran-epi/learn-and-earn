@@ -1,7 +1,7 @@
 // Logic thuần cho server local. Không dùng để hiển thị; dễ test bằng Node.
 import { DEFAULT_REWARDS, DEFAULT_CHEERS, rollMysteryBox } from '../js/rewards.js';
 import { fromBox } from '../js/mystery-box.js';
-import { levelFor, isRewardUnlocked, daysFor, rewardGate } from '../js/levels.js';
+import { levelFor, isRewardUnlocked, daysFor, rewardGate, maskedRewardIds } from '../js/levels.js';
 import { EXTRA_EXAMS, STEPS } from '../js/content.js';
 import { buildExam } from '../js/exam.js';
 import { chaptersOf, chapterKey, comboFactor, rankOfLevel, rollCard, cardsInRank, missionsFor, missionProgress, emptyCounters, collectionOf, setStatus, themeById, allSetsReady, LIFE_BOX, periodMissions, weekKey, monthKey } from '../js/progress.js';
@@ -81,6 +81,21 @@ export function effectiveRewards(config, now = Date.now()) {
   return [...list].sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
 }
 
+// Danh mục gửi cho app: món ẩn danh (3 đắt nhất + 3–4 món ngẫu nhiên) bị xoá tên/icon
+// ngay ở server, không chỉ giấu ở UI. Vẫn giữ id/giá/minDays để app vẽ thẻ ❓ và bấm được.
+export function clientRewards(config, userId = '', state = {}, now = Date.now()) {
+  const list = effectiveRewards(config, now);
+  const masked = maskedRewardIds(list, userId);
+  const owned = new Set([...(state.rewards || []), ...(state.redemptions || []).map((r) => r && r.rewardId)]);
+  const days = daysFor(state.activeDays || 0, state.streak || 0);
+  const level = levelFor(state.activeDays || 0, state.streak || 0);
+  return list.map((r) => {
+    if (!masked.has(r.id) || owned.has(r.id)) return r;
+    if (r.tierOnly && isRewardUnlocked(r, level, state.activeDays || 0, state.streak || 0)) return r;
+    return { ...r, name: 'Quà bí mật', icon: '❓', masked: true };
+  });
+}
+
 // Câu khích lệ hiện khi điểm danh/tặng điểm; luôn có ít nhất 1 câu.
 export function activeCheers(config) {
   const list = Array.isArray(config?.cheers) ? config.cheers.filter((c) => typeof c === 'string' && c.trim()) : [];
@@ -121,6 +136,8 @@ export function readState(data, userId) {
   state.spentCards = isObj(state.spentCards) ? state.spentCards : {};
   state.cardCopies = isObj(state.cardCopies) ? state.cardCopies : {};
   state.lifeBoxClaimed = !!state.lifeBoxClaimed;
+  // Bản danh mục quà user này đã được báo. Mỗi user báo đúng 1 lần/bản, không lặp.
+  if (typeof state.rewardNewV !== 'string') state.rewardNewV = '';
   delete state.claimedSets; // mô hình cũ: đổi cả bộ một lần
   state.lastExamIds = isObj(state.lastExamIds) ? state.lastExamIds : {};
   state.issuedExams = Array.isArray(state.issuedExams) ? state.issuedExams : [];
@@ -258,8 +275,8 @@ export function stateForClient(state, userId) {
   return { ...state, daily, missions, periodMissions: periods, collection, allSetsReady: allSetsReady(state.cardCopies, state.spentCards), lifeBox: LIFE_BOX, shopV: shopVersionOf(state) };
 }
 
-// Bản "danh mục quà" user đã xem gần nhất. Client so với server để biết có món mới.
-export const shopVersionOf = (state) => String(state?.shopSeenV || '');
+// Bản "danh mục quà" user đã được báo gần nhất — dedupe theo từng user.
+export const shopVersionOf = (state) => String(state?.rewardNewV || '');
 
 export function applyAction(data, userId, action, actionId) {
   const config = data.config;
@@ -504,7 +521,10 @@ export function applyAction(data, userId, action, actionId) {
     hit.forEach((g) => { g.seen = true; });
   } else if (a.type === 'ackShop') {
     // Đã xem thông báo "danh mục quà vừa cập nhật" — chỉ tắt popup, không đụng điểm.
-    state.shopSeenV = String(config.shopV || '');
+    // Ghi bản user ĐÃ XEM (do client khai) chứ không phải bản hiện tại: nếu admin đổi quà
+    // lần nữa trong lúc user đang mở app, lần đổi đó vẫn còn chờ báo.
+    const seen = String(a.version || '');
+    state.rewardNewV = /^\d+$/.test(seen) ? seen : String(config.shopV || '');
   } else throw new Error('Hành động không hợp lệ');
   writeState(data, userId, state);
   const missions = missionsFor(state.daily.date, userId).map((m) => ({ ...m, progress: missionProgress(m, state.daily.counters), claimed: state.daily.claimed.includes(m.id) }));
