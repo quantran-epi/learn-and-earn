@@ -834,7 +834,7 @@ function shopNewsDialog() {
   });
 }
 
-// Mời đăng ký sau ~1 phút dùng app (chỉ user chưa có tài khoản và chưa tắt lần nào).
+// Mời đăng ký sau 20 giây dùng app (chỉ user chưa có tài khoản và chưa tắt lần nào).
 // Trả Promise<'register'|'later'|'dismiss'>.
 function registerDialog() {
   return new Promise((resolve) => {
@@ -842,14 +842,17 @@ function registerDialog() {
     dlg.className = 'confirm-modal';
     dlg.innerHTML = `
       <div class="confirm-ico">✨</div>
-      <h3 class="confirm-title">Lưu tiến trình học &amp; nhận quà</h3>
-      <p class="confirm-body">Đăng ký bằng một tên riêng:<br>
-      • Điểm và bài đã học được <b>lưu lại</b>, đổi máy vẫn còn<br>
-      • Đổi được <b>quà thật</b> bằng điểm kiếm được<br>
-      • Ngày mai mở app vẫn thấy tiến trình hôm nay</p>
+      <h3 class="confirm-title">Giữ lại thành quả của bạn</h3>
+      <p class="confirm-body">Bạn đang học ở chế độ khách — đóng app là mất hết. Đặt một tên riêng là xong, không cần mã, không cần chờ duyệt:</p>
+      <div class="register-perks">
+        <div class="settings-row"><span>💾 Điểm và bài đã học được <b>lưu lại</b></span></div>
+        <div class="settings-row"><span>📱 Đổi máy, mở lại vẫn còn nguyên tiến trình</span></div>
+        <div class="settings-row"><span>🎁 Mở khoá <b>đổi quà thật</b> bằng điểm kiếm được</span></div>
+        <div class="settings-row"><span>🔥 Giữ chuỗi ngày học và các cấp chăm chỉ</span></div>
+      </div>
       <div class="confirm-actions">
         <button class="btn btn-ghost" type="button" data-act="later">Để sau</button>
-        <button class="btn" type="button" data-act="ok">Đăng ký ngay</button>
+        <button class="btn" type="button" data-act="ok">Lưu ngay</button>
       </div>`;
     const done = (v) => { resolve(v); dlg.close(); dlg.remove(); };
     dlg.addEventListener('click', (e) => {
@@ -865,7 +868,7 @@ function registerDialog() {
   });
 }
 
-// Bật sau 1 phút. Tắt ("Để sau") thì lần mở app sau vẫn hỏi lại, nhưng không hiện lại
+// Bật sau 20 giây. Tắt ("Để sau") thì lần mở app sau vẫn hỏi lại, nhưng không hiện lại
 // trong cùng phiên.
 function scheduleRegisterPrompt() {
   const s = getState();
@@ -880,7 +883,7 @@ function scheduleRegisterPrompt() {
       show('profile');
       setTimeout(() => $('#reg-name')?.focus(), 120);
     }
-  }, 60 * 1000);
+  }, 20 * 1000);
 }
 
 // Server đổi danh mục quà -> bật popup MỘT lần cho mỗi user: server chỉ trả `shopNew`

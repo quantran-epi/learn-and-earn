@@ -21,7 +21,7 @@ Cần serve qua HTTP (ES modules + service worker), không mở trực tiếp `f
 - Quà top bí mật: điện thoại (9000✦, 120 ngày), máy tính bảng (6000✦, 105 ngày), tiền mặt 1.5tr (4500✦, 90 ngày) — hiện thẻ + giá + cấp cần nhưng giấu món là gì, và **không bao giờ** rơi từ hộp bí ẩn. Đổi quà có modal xác nhận; quà chưa giao bán lại được hoàn 60% (trừ quà mở từ hộp).
 - Bài học đọc offline sau lần tải đầu (service worker `sw.js`) và cache nội dung theo `version` trong IndexedDB. Điểm, streak, tiến trình và quà đã đổi nằm trên server local — server là nguồn thật, tự chấm từ nội dung.
 - Splash screen hiện khi tải dữ liệu từ server lần đầu (tự ẩn sau khi xong, chốt an toàn 6s). App khoá pinch-zoom/double-tap zoom để giữ bố cục mobile ổn định (vẫn cuộn bình thường).
-- Đăng ký bằng **username** ngay trong app (3–20 ký tự `a-z 0-9 _`), không cần Telegram, không cần mã. Server cấp token riêng cho mỗi tài khoản; đăng ký lại đúng tên trên máy khác là thấy tiến trình cũ. User chưa đăng ký: sau ~1 phút dùng app sẽ có popup mời đăng ký (tắt được, để sau), kèm nút đăng ký cố định trên Home và trong Cá nhân. App chỉ lưu locally Server URL + token. Làm bài cần mạng để ghi điểm lên server. Mỗi môn tối đa 2 lượt tính điểm/ngày (luyện + thi).
+- Đăng ký bằng **username** ngay trong app (3–20 ký tự `a-z 0-9 _`), không cần Telegram, không cần mã. Server cấp token riêng cho mỗi tài khoản; đăng ký lại đúng tên trên máy khác là thấy tiến trình cũ. User chưa đăng ký: sau 20 giây dùng app sẽ có popup mời đăng ký (tắt được, để sau), kèm nút đăng ký cố định trên Home và trong Cá nhân. App chỉ lưu locally Server URL + token. Làm bài cần mạng để ghi điểm lên server. Mỗi môn tối đa 2 lượt tính điểm/ngày (luyện + thi).
 
 ## Deploy GitHub Pages
 
