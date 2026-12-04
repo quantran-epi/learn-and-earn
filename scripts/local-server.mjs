@@ -548,7 +548,11 @@ async function pollTelegram() {
   }
 }
 
-const corsFor = (origin) => ({ 'Access-Control-Allow-Origin': /^(https:\/\/quantran-epi\.github\.io|http:\/\/localhost(:\d+)?)$/.test(origin || '') ? origin : 'null', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin' });
+// Access-Control-Allow-Private-Network: Chrome coi 100.64/10 (dải Tailscale) là mạng private,
+// nên request từ trang public (GitHub Pages) bị chặn ngay cả khi CORS đúng. Header này là
+// câu trả lời cho preflight Access-Control-Request-Private-Network. Thiếu nó: curl/mở tab trực
+// tiếp vẫn 200 nhưng fetch() trong app timeout.
+const corsFor = (origin) => ({ 'Access-Control-Allow-Origin': /^(https:\/\/quantran-epi\.github\.io|http:\/\/localhost(:\d+)?)$/.test(origin || '') ? origin : 'null', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Private-Network': 'true', 'Vary': 'Origin' });
 
 // 9router trả JSON thường, đôi khi kèm "data: [DONE]" hoặc SSE từng dòng.
 const pickAnswer = (raw) => {
