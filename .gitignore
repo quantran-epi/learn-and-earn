@@ -26,3 +26,6 @@ shots/
 
 # Ghi chú làm việc cục bộ (không thuộc app)
 .workspace/
+
+# Symlink trỏ ra ngoài repo (gãy trên CI, làm vỡ upload-pages-artifact)
+.claude/skills/coordinator-tele
