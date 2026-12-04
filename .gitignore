@@ -23,3 +23,6 @@ _review-seed.js
 
 # Ảnh quảng cáo sinh bằng script (không thuộc app)
 shots/
+
+# Ghi chú làm việc cục bộ (không thuộc app)
+.workspace/
