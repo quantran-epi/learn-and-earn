@@ -223,7 +223,7 @@ main { padding: 8px 16px 24px; outline: none; }
 .promo-fab {
   position: fixed; z-index: 46;
   right: 14px;
-  bottom: calc(160px + var(--safe-bottom));
+  bottom: calc(186px + var(--safe-bottom));
   display: inline-flex; align-items: center; gap: 8px;
   padding: 8px 14px 8px 10px; border: 0; border-radius: 999px; cursor: pointer;
   background: linear-gradient(135deg, #FF9558, #FF6B9D);
