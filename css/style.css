@@ -1142,15 +1142,15 @@ dialog.confirm-modal::backdrop { background: rgba(24,16,52,.5); backdrop-filter:
   --sp-dim: #C2C7DE;
   --sp-accent: #9884FF;
   --sp-accent-2: #E2D9FF;
-  --sp-glow: rgba(150, 126, 255, .85);
-  --sp-warm: rgba(255, 186, 112, .34);
-  --sp-line: rgba(255, 255, 255, .10);
+  --sp-glow: rgba(160, 138, 255, .95);
+  --sp-warm: rgba(255, 196, 128, .42);
+  --sp-line: rgba(255, 255, 255, .12);
   position: fixed; inset: 0; z-index: 90; display: grid; place-items: center;
   overflow: hidden; color: var(--sp-fg);
   background:
-    radial-gradient(78% 52% at 50% 50%, #3B3475 0%, #2D2856 40%, transparent 78%),
-    radial-gradient(140% 80% at 50% -12%, #453B82 0%, #262246 38%, transparent 74%),
-    linear-gradient(178deg, #1B1E3A 0%, #12152A 55%, #0C0E1E 100%);
+    radial-gradient(78% 52% at 50% 50%, #47407F 0%, #36306A 40%, transparent 78%),
+    radial-gradient(140% 80% at 50% -12%, #524794 0%, #302B58 38%, transparent 74%),
+    linear-gradient(178deg, #232845 0%, #191D38 55%, #121528 100%);
   transition: opacity .5s ease, visibility .5s ease;
 }
 html:has(#splash) { overflow: hidden; }
@@ -1253,14 +1253,14 @@ html:has(#splash) { overflow: hidden; }
 .splash-inner::before {
   content: ''; position: absolute; inset: -28px -34px; z-index: -1;
   border-radius: 30px; border: 1px solid rgba(255, 255, 255, .30);
-  background: linear-gradient(180deg, rgba(46, 38, 100, .94), rgba(18, 15, 42, .92));
+  background: linear-gradient(180deg, rgba(56, 47, 118, .93), rgba(24, 20, 54, .90));
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   box-shadow:
-    0 44px 110px -26px rgba(4, 6, 20, .85),
-    0 0 0 1px rgba(150, 126, 255, .22),
-    0 0 70px rgba(140, 116, 255, .28),
-    inset 0 1px 0 rgba(255, 255, 255, .34),
-    inset 0 -30px 60px -40px rgba(0, 0, 0, .7);
+    0 44px 110px -26px rgba(4, 6, 20, .78),
+    0 0 0 1px rgba(160, 138, 255, .30),
+    0 0 84px rgba(150, 126, 255, .38),
+    inset 0 1px 0 rgba(255, 255, 255, .42),
+    inset 0 -30px 60px -40px rgba(0, 0, 0, .6);
 }
 
 /* Tiêu đề lớn, tracking âm, nửa sau là gradient accent — chữ trồi + sáng dần. */
@@ -1274,7 +1274,7 @@ html:has(#splash) { overflow: hidden; }
   background: linear-gradient(100deg, #FFFFFF 0%, #FFFFFF 26%, #EFE6FF 56%, #B49BFF 84%, #9C86FF 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-.splash-tag { font-size: 12.5px; font-weight: 600; letter-spacing: .06em; color: #DCD8F2; }
+.splash-tag { font-size: 12.5px; font-weight: 600; letter-spacing: .06em; color: #E8E4FF; }
 
 /* Thanh tải mảnh, viền mờ, vệt sáng chạy — giữ cảm giác "đang tải". */
 .splash-bar {
@@ -1289,7 +1289,7 @@ html:has(#splash) { overflow: hidden; }
 }
 @keyframes splashBar { 0% { transform: translateX(-110%); } 100% { transform: translateX(350%); } }
 
-.splash-text { font-size: 13px; font-weight: 500; color: #D3D7EA; margin-top: 2px; min-height: 1.3em; }
+.splash-text { font-size: 13px; font-weight: 500; color: #DFE2F3; margin-top: 2px; min-height: 1.3em; }
 .splash-foot {
   position: absolute; left: 50%; bottom: calc(26px + var(--safe-bottom)); translate: -50% 0;
   font-size: 11px; letter-spacing: .18em; text-transform: uppercase; opacity: .72;
