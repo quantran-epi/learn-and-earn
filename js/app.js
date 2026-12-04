@@ -623,6 +623,69 @@ function renderQuiz() {
   };
 }
 
+// Câu khích lệ khi làm xong bài. Xoay vòng cả bộ rồi mới lặp lại (xáo trộn túi),
+// nên câu vừa hiện không bao giờ hiện lại ngay lần sau.
+const CHEER_GAINED = [
+  'Điểm vào ví rồi — chăm thế này sớm mở được quà to!',
+  'Làm đúng là thấy điểm lên, sướng thật!',
+  'Bài này bạn xử lý gọn ghẽ!',
+  'Cứ đà này thì quà xịn không xa đâu!',
+  'Học một bài, lời một ít điểm — quá hời!',
+  'Tay nghề đang lên thấy rõ!',
+  'Điểm cộng rồi, nghỉ xíu rồi chiến bài tiếp nhé!',
+  'Làm bài đúng kiểu nhà vô địch!',
+  'Càng học càng lời — cứ thế phát huy!',
+  'Một bài nữa vào bộ sưu tập nỗ lực!',
+];
+const CHEER_PLAIN = [
+  'Làm xong là giỏi rồi — điểm sẽ tới ở lượt sau!',
+  'Học đều mới lên tay, cố thêm chút nữa nhé!',
+  'Sai vài câu là chuyện thường, quan trọng là đã làm!',
+  'Hôm nay chưa lời, mai chắc chắn khác!',
+  'Đọc lại phần giải thích, lần sau chắc ăn hơn!',
+  'Kiên trì là chìa khoá — bạn đang đi đúng đường!',
+  'Mỗi lần làm là một lần nhớ lâu hơn!',
+  'Chậm mà chắc, cứ học đều là được!',
+  'Cố lên, điểm đang đợi bạn ở bài tới!',
+  'Không sao đâu, làm lại là khác ngay!',
+];
+function makeRotator(lines) {
+  let bag = [];
+  let last = '';
+  return () => {
+    if (!bag.length) {
+      bag = [...lines];
+      for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+      if (bag[0] === last && bag.length > 1) [bag[0], bag[1]] = [bag[1], bag[0]];
+    }
+    last = bag.shift();
+    return last;
+  };
+}
+const nextCheerGained = makeRotator(CHEER_GAINED);
+const nextCheerPlain = makeRotator(CHEER_PLAIN);
+
+// Hiệu ứng kết quả bài: 2 mức. Có điểm -> chúc mừng rõ; không -> khích lệ nhẹ.
+function resultConfetti(kind) {
+  if (!window.confetti?.create || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let canvas = $('#fx-canvas');
+  if (!canvas) {
+    canvas = document.createElement('canvas');
+    canvas.id = 'fx-canvas'; canvas.className = 'fx-canvas'; canvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(canvas);
+  }
+  const c = window.confetti.create(canvas, { resize: true, useWorker: false });
+  const base = { colors: CONFETTI_COLORS, disableForReducedMotion: true, decay: 0.945, ticks: 600 };
+  if (kind === 'big') {
+    c({ ...base, particleCount: 130, spread: 68, angle: 60, origin: { x: 0.04, y: 1 }, startVelocity: 44, gravity: 0.42 });
+    c({ ...base, particleCount: 130, spread: 68, angle: 120, origin: { x: 0.96, y: 1 }, startVelocity: 44, gravity: 0.42 });
+    setTimeout(() => c({ ...base, particleCount: 55, spread: 100, origin: { x: 0.5, y: -0.05 }, startVelocity: 12, gravity: 0.3, drift: 1.1, ticks: 700 }), 260);
+  } else {
+    // Nhẹ: một chùm nhỏ từ đáy, rơi chậm, không pháo hai bên.
+    c({ ...base, particleCount: 24, spread: 55, origin: { x: 0.5, y: 0.96 }, startVelocity: 24, gravity: 0.34, scalar: 0.85, ticks: 420 });
+  }
+}
+
 async function submitQuiz(q) {
   if (q.gaining) return;
   const action = q.mode === 'boss'
@@ -649,6 +712,9 @@ async function submitQuiz(q) {
     await saveState();
     renderStats();
     const comboMsg = (res.combo || 1) > 1 ? ` · combo x${res.combo}` : '';
+    const gained = Number(res.gained) || 0;
+    q.cheer = gained > 0 ? nextCheerGained() : nextCheerPlain();
+    q.cheerKind = gained > 0 ? 'big' : 'soft';
     toast(res.duplicate ? 'Điểm đã được lưu trước đó ✓' : res.limited ? `Môn này đã đủ 2 lượt tính điểm hôm nay. Vẫn lưu tiến trình nhé` : `+${res.gained} điểm ✦${comboMsg}`);
   } catch (err) {
     q.saveError = true;
@@ -658,6 +724,16 @@ async function submitQuiz(q) {
 
 function renderResult(target) {
   const q = view.quiz;
+  // Đang chờ server chấm điểm: hiện trạng thái chờ thay vì một kết quả 0 điểm sai.
+  if (q.gaining) {
+    $(target).innerHTML = `
+      <div class="card result-hero is-scoring">
+        <div class="star scoring-star" aria-hidden="true">✦</div>
+        <div class="big-score">Đang tính…</div>
+        <p class="muted"><span class="spinner" aria-hidden="true"></span> Server đang chấm điểm bài của bạn</p>
+      </div>`;
+    return;
+  }
   const pct = Math.round((q.correct / q.total) * 100);
   // saveError: chưa có phản hồi server -> không biết boss nào thắng, đừng phán bừa.
   const bossWin = q.saveError ? null : q.mode === 'boss' ? q.boss?.cleared : false;
@@ -667,6 +743,7 @@ function renderResult(target) {
   $(target).innerHTML = `
     <div class="card result-hero ${q.mode === 'boss' ? 'is-boss' : ''}"><div class="star">${hero}</div><div class="big-score">${pct}%</div><p class="muted">${q.correct}/${q.total} câu đúng · ${q.saveError ? '<b style="color:#B4261F">chưa lưu điểm</b>' : `+${q.gained || 0} điểm ✦`}${q.limited ? ' · hết lượt tính điểm' : ''}</p>
       ${q.maxStreak >= 3 ? `<p class="combo-line">🔥 Chuỗi đúng dài nhất: ${q.maxStreak} câu${q.combo > 1 ? ` · thưởng combo x${q.combo}` : ''}</p>` : ''}
+      ${q.cheer ? `<p class="result-cheer ${q.cheerKind === 'big' ? 'is-big' : 'is-soft'}">${esc(q.cheer)}</p>` : ''}
       ${q.mode === 'boss' ? `<p class="boss-verdict">${bossWin === null ? 'Chưa xác nhận được — lưu lại điểm để biết kết quả.' : bossWin ? (q.boss?.firstClear ? `🐲 Hạ gục boss chương! Thưởng +${q.boss.bonus} ✦` : '🐲 Hạ gục boss lần nữa! Lần này chỉ để luyện tay — thưởng chỉ có ở lần đầu.') : 'Boss vẫn còn đó — cần đúng từ 80% để hạ gục. Học thêm rồi quay lại nhé!'}</p>` : ''}
       ${drawn ? `<p class="card-drop">${drawn.emoji} Mở thẻ "${esc(drawn.name)}" · bộ ${drawn.themeIcon} ${esc(drawn.themeTitle)}${drawn.isNew ? ' · thẻ mới!' : ' · thẻ trùng'}</p>` : ''}
       ${q.mode === 'practice' && !drawn && q.stepId && hasCard(getState().progress[`${view.subject}:${q.stepId}`]) ? '<p class="tiny muted">🎴 Bài này đã nhặt thẻ rồi — học lại vẫn cộng điểm luyện.</p>' : ''}
@@ -679,6 +756,12 @@ function renderResult(target) {
   if ($('#retry-save')) $('#retry-save').onclick = () => submitQuiz(q);
   if ($('#redo') && !q.randomExam) $('#redo').onclick = () => startQuiz(q.questions, q.mode, q.stepId, q.title, q.chapterIdx);
   $('#back').onclick = () => { view.quiz = null; show(q.mode === 'exam' ? 'exam' : q.mode === 'boss' ? 'home' : 'practice'); };
+  // Hiệu ứng chúc mừng chỉ chạy một lần cho mỗi lượt chấm (render lại do scroll/resize không bắn lại).
+  if (q.cheerKind && !q.fxDone && !q.saveError) {
+    q.fxDone = true;
+    resultConfetti(q.cheerKind);
+    if (q.cheerKind === 'big' && navigator.vibrate) navigator.vibrate([16, 40, 16]);
+  }
 }
 
 function renderPractice() {
@@ -898,6 +981,79 @@ async function checkShopNews() {
   saveState();
   api('action', { action: { type: 'ackShop', version: news.version }, actionId: actionId() }).catch(() => {});
   const go = await shopNewsDialog();
+  if (go) show('rewards');
+}
+
+// Đếm ngược tới hết khuyến mãi: ≥ 1 ngày "2d 05:30", ≥ 1 giờ "4:25:10", dưới giờ "25:10".
+function promoCountdown(endsAt, now = Date.now()) {
+  const left = Math.max(0, endsAt - now);
+  const s = Math.floor(left / 1000);
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  const p2 = (n) => String(n).padStart(2, '0');
+  if (d > 0) return `${d}d ${p2(h)}:${p2(m)}`;
+  if (h > 0) return `${h}:${p2(m)}:${p2(sec)}`;
+  return `${p2(m)}:${p2(sec)}`;
+}
+
+// Nút nổi khuyến mãi: chỉ hiện khi promo còn hiệu lực, tự ẩn khi hết hạn (không để lại "đã kết thúc").
+let promoTick = 0;
+function paintPromoFab() {
+  const s = getState();
+  const promo = s.promo && s.promo.endsAt > Date.now() ? s.promo : null;
+  let el = $('#promo-fab');
+  if (!promo) {
+    if (el) el.remove();
+    clearInterval(promoTick); promoTick = 0;
+    return;
+  }
+  if (!el) {
+    el = document.createElement('button');
+    el.id = 'promo-fab'; el.className = 'promo-fab'; el.type = 'button';
+    el.addEventListener('click', () => show('rewards'));
+    document.body.appendChild(el);
+  }
+  el.innerHTML = `<span class="promo-fab-icon" aria-hidden="true">🏷️</span><span class="promo-fab-body"><b>−${promo.percent}%</b><small>${promoCountdown(promo.endsAt)}</small></span>`;
+  el.setAttribute('aria-label', `Khuyến mãi giảm ${promo.percent}%, còn ${promoCountdown(promo.endsAt)}`);
+  if (!promoTick) promoTick = setInterval(paintPromoFab, 1000);
+}
+
+function promoDialog(promo) {
+  return new Promise((resolve) => {
+    const dlg = document.createElement('dialog');
+    dlg.className = 'confirm-modal promo-modal';
+    dlg.innerHTML = `
+      <div class="confirm-ico">🏷️</div>
+      <h3 class="confirm-title">Đang có ưu đãi −${esc(promo.percent)}%!</h3>
+      <p class="confirm-body">Toàn bộ quà trong cửa hàng đang giảm ${esc(promo.percent)}%. Còn <b id="promo-dlg-left"></b> — tranh thủ đổi món bạn thích nhé!</p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" type="button" data-act="cancel">Để sau</button>
+        <button class="btn" type="button" data-act="ok">Xem quà ngay</button>
+      </div>`;
+    const left = dlg.querySelector('#promo-dlg-left');
+    left.textContent = promoCountdown(promo.endsAt);
+    const tick = setInterval(() => { left.textContent = promoCountdown(promo.endsAt); }, 1000);
+    const done = (v) => { clearInterval(tick); resolve(v); dlg.close(); dlg.remove(); };
+    dlg.addEventListener('click', (e) => {
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'ok') done(true);
+      else if (act === 'cancel' || e.target === dlg) done(false);
+    });
+    dlg.addEventListener('cancel', (e) => { e.preventDefault(); done(false); });
+    document.body.appendChild(dlg);
+    dlg.showModal();
+  });
+}
+
+// Khuyến mãi mới (mỗi đợt 1 lần/user, server giữ promoSeenId): bật popup, đánh dấu đã xem.
+async function checkPromoNews() {
+  const s = getState();
+  const promo = s.promoNew;
+  if (!promo || !promo.id || s.promoSeenId === promo.id) return;
+  s.promoSeenId = promo.id;
+  s.promoNew = null;
+  saveState();
+  api('action', { action: { type: 'ackPromo', promoId: promo.id }, actionId: actionId() }).catch(() => {});
+  const go = await promoDialog(promo);
   if (go) show('rewards');
 }
 
@@ -1503,14 +1659,18 @@ async function hydrate() {
     if (['rewards', 'gifts', 'profile', 'home', 'missions', 'collection'].includes(view.name)) render();
     // Chờ modal quà điểm danh đóng rồi mới bật popup "quà mới" để không chồng 2 modal.
     const showNews = () => checkShopNews().catch(() => {});
-    if (data.dailyVisit || (data.gifts || []).length) setTimeout(showNews, 1200);
-    else showNews();
+    // Nút nổi khuyến mãi vẽ ngay; popup khuyến mãi xếp sau popup quà mới để không chồng.
+    paintPromoFab();
+    const showPromo = () => checkPromoNews().catch(() => {});
+    if (data.dailyVisit || (data.gifts || []).length) setTimeout(() => { showNews(); setTimeout(showPromo, 600); }, 1200);
+    else { showNews(); setTimeout(showPromo, 600); }
   } finally { busy = false; }
 }
 
 function render() {
   renderStats();
   ({ home: renderHome, lesson: renderLesson, practice: renderPractice, exam: renderExam, missions: renderMissions, rewards: renderRewards, gifts: renderGifts, collection: renderCollection, profile: renderProfile }[view.name] || renderHome)();
+  paintPromoFab();
 }
 
 document.querySelectorAll('.nav-item').forEach((b) => {
@@ -1568,6 +1728,11 @@ async function pollConn() {
     else if (seenV && ping.shopV && ping.shopV !== seenV) hydrate().catch(() => {});
     getState().shopVSeen = ping.shopV || seenV;
     if (ping.configV) getState().configV = ping.configV;
+    // Khuyến mãi admin vừa bật: cập nhật trong RAM để nút nổi hiện ngay, rồi bật popup.
+    const promoNow = ping.promo && ping.promo.endsAt > Date.now() ? ping.promo : null;
+    const promoChanged = (promoNow?.id || '') !== (getState().promo?.id || '');
+    if (promoChanged) { getState().promo = promoNow; paintPromoFab(); }
+    if (ping.promoNew) { getState().promoNew = ping.promoNew; getState().promo = promoNow; checkPromoNews().catch(() => {}); }
   } catch { /* api() đã bật badge mất kết nối */ }
   finally { polling = false; }
 }

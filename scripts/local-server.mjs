@@ -186,6 +186,12 @@ const shopNewsFor = (state, config) => {
   return { version, ids: config.shopNewIds || [] };
 };
 const shopFields = (state, config) => ({ shopV: String(config.shopV || 1), shopNew: shopNewsFor(state, config) });
+// Popup khuyến mãi: mỗi ĐỢT (id = startedAt) báo đúng 1 lần/user. Đợt mới dù đã xem đợt cũ
+// vẫn báo lại. Hết hạn thì activePromo() trả null nên popup tự tắt.
+const promoFields = (state, config) => {
+  const promo = activePromo(config);
+  return { promo, promoNew: promo && String(state?.promoSeenId || '') !== promo.id ? promo : null };
+};
 
 async function applyEdit({ id, field }, raw) {
   // Chốt baseline TRƯỚC khi sửa: lần khởi động sau so với baseline mới biết đây là chỉnh tay.
@@ -323,7 +329,7 @@ async function adminCommand(text) {
   if (cmd === '/promohours') {
     const hours = Number(args[0]);
     if (!pendingPromoPercent || ![1, 6, 12, 24, 72].includes(hours)) return send('Chọn lại mức giảm.', promoMenu());
-    data.config.promo = { percent: pendingPromoPercent, endsAt: Date.now() + hours * 3600000 };
+    data.config.promo = { percent: pendingPromoPercent, endsAt: Date.now() + hours * 3600000, startedAt: Date.now() };
     data.config.configV++; save();
     const msg = `✅ Đã mở khuyến mãi: giảm ${pendingPromoPercent}% toàn bộ quà trong ${hours} giờ.\n${promoStatus()}\nApp sẽ tự cập nhật qua ping.`;
     pendingPromoPercent = 0;
@@ -721,7 +727,7 @@ createServer(async (req, res) => {
     save();
     return sendJson(res, {
       ok: true, userId, username: name, isNew, usernameTaken: !isNew, token,
-      rewards: clientRewards(data.config, userId, data.users[userId] || {}), rate: data.config.rate, promo: activePromo(data.config),
+      rewards: clientRewards(data.config, userId, data.users[userId] || {}), rate: data.config.rate, ...promoFields(data.users[userId] || {}, data.config),
       ...shopFields(data.users[userId] || {}, data.config),
     }, 200, origin);
   }
@@ -739,7 +745,7 @@ createServer(async (req, res) => {
     const token = randomBytes(24).toString('hex');
     data.sessions[token] = { user: entry.user, at: Date.now() };
     save();
-    return sendJson(res, { ok: true, userId: entry.user, token, rewards: clientRewards(data.config, entry.user, data.users[entry.user] || {}), rate: data.config.rate, promo: activePromo(data.config), ...shopFields(data.users[entry.user] || {}, data.config) }, 200, origin);
+    return sendJson(res, { ok: true, userId: entry.user, token, rewards: clientRewards(data.config, entry.user, data.users[entry.user] || {}), rate: data.config.rate, ...promoFields(data.users[entry.user] || {}, data.config), ...shopFields(data.users[entry.user] || {}, data.config) }, 200, origin);
   }
   const userId = sessionUser();
   if (!userId) return sendJson(res, { ok: false, error: 'Chưa đăng nhập' }, 401, origin);
@@ -749,9 +755,9 @@ createServer(async (req, res) => {
     const visitGain = claimDailyVisit(state);   // 5 điểm/lần vào app đầu tiên trong ngày
     if (visitGain) { writeState(data, userId, state); save(); }
     const gifts = (state.gifts || []).filter((g) => g && !g.seen);
-    return sendJson(res, { ok: true, state: stateForClient(state, userId), dailyVisit: visitGain, gifts, cheers: activeCheers(config), rewards: clientRewards(config, userId, state), rate: config.rate, promo: activePromo(config), configV: String(config.configV), ...shopFields(state, config) }, 200, origin);
+    return sendJson(res, { ok: true, state: stateForClient(state, userId), dailyVisit: visitGain, gifts, cheers: activeCheers(config), rewards: clientRewards(config, userId, state), rate: config.rate, ...promoFields(state, config), configV: String(config.configV), ...shopFields(state, config) }, 200, origin);
   }
-  if (type === 'ping') return sendJson(res, { ok: true, cheers: activeCheers(config), rewards: clientRewards(config, userId, readState(data, userId)), rate: config.rate, promo: activePromo(config), configV: String(config.configV), ...shopFields(readState(data, userId), config) }, 200, origin);
+  if (type === 'ping') return sendJson(res, { ok: true, cheers: activeCheers(config), rewards: clientRewards(config, userId, readState(data, userId)), rate: config.rate, ...promoFields(readState(data, userId), config), configV: String(config.configV), ...shopFields(readState(data, userId), config) }, 200, origin);
   if (type === 'action') {
     try {
       const out = applyAction(data, userId, body.action, clean(body.actionId, 80));
@@ -762,7 +768,7 @@ createServer(async (req, res) => {
         if (order) await send(`🎁 Đổi quà mới\nUser: ${userId}\nQuà: ${order.icon || '🎁'} ${order.name}\nGiá: ${order.cost}✦${boxNote}\nMã đơn: ${order.rid}\nCòn lại: ${out.state.xp}✦`, orderButtons([{ ...order, userId }])).catch(() => {});
       }
       const fresh = readState(data, userId);
-      return sendJson(res, { ok: true, ...out, rewards: clientRewards(config, userId, fresh), rate: config.rate, promo: activePromo(config), ...shopFields(fresh, config) }, 200, origin);
+      return sendJson(res, { ok: true, ...out, rewards: clientRewards(config, userId, fresh), rate: config.rate, ...promoFields(fresh, config), ...shopFields(fresh, config) }, 200, origin);
     } catch (err) { return sendJson(res, { ok: false, error: err.message }, 400, origin); }
   }
   return sendJson(res, { ok: false, error: 'invalid payload' }, 400, origin);

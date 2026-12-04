@@ -68,9 +68,12 @@ export function newData() {
 }
 
 // Khuyến mãi tự hết hạn theo thời gian; không cần cron. Giá gốc không bị ghi đè.
+// id = mốc bắt đầu: mỗi lần admin bật lại là một id khác, để app biết đây là đợt MỚI
+// (đã xem đợt cũ rồi vẫn phải báo lại) và để đếm ngược ổn định qua các lần nạp.
 export function activePromo(config, now = Date.now()) {
   const p = config?.promo;
-  return p && p.percent > 0 && p.endsAt > now ? p : null;
+  if (!p || !(p.percent > 0) || !(p.endsAt > now)) return null;
+  return { percent: Number(p.percent), endsAt: Number(p.endsAt), id: String(p.startedAt || p.endsAt) };
 }
 
 export function effectiveRewards(config, now = Date.now()) {
@@ -519,8 +522,11 @@ export function applyAction(data, userId, action, actionId) {
     const hit = (state.gifts || []).filter((x) => isObj(x) && (gid === '*' || x.id === gid));
     if (!hit.length) throw new Error('Quà không tồn tại');
     hit.forEach((g) => { g.seen = true; });
-  } else if (a.type === 'ackShop') {
-    // Đã xem thông báo "danh mục quà vừa cập nhật" — chỉ tắt popup, không đụng điểm.
+  } else if (a.type === 'ackPromo') {
+    // Đã xem popup khuyến mãi đợt này. Ghi id đợt (không phải "đã tắt"), để đợt mới vẫn báo.
+    const id = clean(a.promoId, 40);
+    if (id) state.promoSeenId = id;
+  } else if (a.type === 'ackShop') {    // Đã xem thông báo "danh mục quà vừa cập nhật" — chỉ tắt popup, không đụng điểm.
     // Ghi bản user ĐÃ XEM (do client khai) chứ không phải bản hiện tại: nếu admin đổi quà
     // lần nữa trong lúc user đang mở app, lần đổi đó vẫn còn chờ báo.
     const seen = String(a.version || '');
