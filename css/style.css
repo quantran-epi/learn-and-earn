@@ -54,15 +54,17 @@ small { font-size: 12px; }
 .pill-coin { background: #FFF3D6; color: #A76E05; }
 .pill-warn { background: #FFE0E0; color: #B4261F; }
 .pill-warn[hidden] { display: none; }
-/* Pill 🔥 giờ là nút: giữ nguyên hình dáng, nới vùng chạm bằng pseudo-element
-   (vẫn ≥44px) mà không làm topbar cao thêm. */
-button.pill-fire {
+/* Pill 🔥 / ✦ giờ là nút: giữ nguyên hình dáng, nới vùng chạm lên 44px theo chiều cao
+   bằng pseudo-element, không làm topbar cao thêm. Không nới ngang: hai pill sát nhau,
+   nới ngang là chúng giành vùng chạm của nhau. */
+button.pill {
   border: 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer;
   position: relative; -webkit-tap-highlight-color: transparent;
 }
-button.pill-fire::after { content: ''; position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 100%; min-width: 44px; height: 44px; }
-button.pill-fire:active { transform: scale(.96); }
+button.pill::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; height: 44px; }
+button.pill:active { transform: scale(.96); }
 button.pill-fire:focus-visible { outline: 2px solid #C05D28; outline-offset: 2px; }
+button.pill-coin:focus-visible { outline: 2px solid #A76E05; outline-offset: 2px; }
 
 /* Modal giải thích chuỗi ngày. Header là flex để X không bao giờ đè tiêu đề
    ở màn hẹp, không phải đặt absolute. */
@@ -79,7 +81,7 @@ button.pill-fire:focus-visible { outline: 2px solid #C05D28; outline-offset: 2px
 .streak-help-table th:last-child { text-align: right; }
 .streak-help-table td { padding: 6px 4px; border-bottom: 1px solid rgba(108, 92, 231, .12); color: var(--ink-soft); }
 .streak-help-table td:first-child { font-weight: 700; color: var(--ink); }
-.streak-help-table td:last-child { text-align: right; }
+.streak-help-table td:last-child { text-align: right; white-space: nowrap; }
 .streak-help-head .confirm-title:focus { outline: none; }
 .streak-help-table tr.is-reached td { color: #16794A; }
 .streak-help-table tr.is-reached td:first-child { color: #16794A; }

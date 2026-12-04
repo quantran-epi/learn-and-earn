@@ -192,38 +192,30 @@ function renderStats() {
   $('#stat-streak').textContent = s.streak;
   // Screen reader đọc đủ nghĩa thay vì "ngọn lửa 12".
   $('#streak-pill')?.setAttribute('aria-label', `Chuỗi ngày học ${s.streak}. Bấm để xem giải thích`);
+  $('#xp-pill')?.setAttribute('aria-label', `Điểm tích lũy ${s.xp}. Bấm để xem cách kiếm điểm`);
 }
 
-// Bấm pill 🔥 -> giải thích chuỗi ngày vs tổng ngày. Nội dung cố ý ngắn, tiếng Việt đời thường.
-function streakHelpDialog() {
-  const s = getState();
-  const lv = levelFor(s.activeDays || 0, s.streak || 0);
-  const rows = LEVELS.map((l) => `<tr class="${l.lv <= lv.lv ? 'is-reached' : ''}"><td>${l.emoji} Cấp ${l.lv}</td><td>${l.days > 0 ? `${l.days} ngày` : 'từ đầu'}</td><td>quà tới ${l.maxCost}✦</td></tr>`).join('');
+// Modal giải thích dùng chung cho hai pill trên topbar (🔥 chuỗi ngày, ✦ điểm).
+// body là HTML đã dựng sẵn; hàm này lo phần mở/đóng, focus và a11y.
+function helpDialog({ id, title, body, opener }) {
   const dlg = document.createElement('dialog');
   dlg.className = 'confirm-modal streak-help';
   dlg.setAttribute('role', 'dialog');
   dlg.setAttribute('aria-modal', 'true');
-  dlg.setAttribute('aria-labelledby', 'streak-help-title');
+  dlg.setAttribute('aria-labelledby', id);
   dlg.innerHTML = `
     <div class="streak-help-head">
-      <h3 class="confirm-title" id="streak-help-title" tabindex="-1">🔥 Lửa và 📅 tổng ngày</h3>
+      <h3 class="confirm-title" id="${id}" tabindex="-1">${title}</h3>
       <button class="icon-btn streak-help-x" type="button" data-act="close" aria-label="Đóng">✕</button>
     </div>
-    <p class="confirm-body"><b>🔥 Lửa</b> là số ngày bạn học liền nhau. Học 3 hôm liền thì lửa bằng 3. Nghỉ một hôm là mất chuỗi, hôm sau bắt đầu lại từ 1.</p>
-    <p class="confirm-body"><b>📅 Tổng ngày</b> là tất cả những ngày bạn đã học. Con số này chỉ tăng, không bao giờ bị trừ.</p>
-    <p class="confirm-body">Mốc ngày tính theo con số cao hơn — chuỗi dài hay tổng ngày nhiều đều được tính. Chỉ cần một trong hai đủ mốc là lên cấp.</p>
-    <table class="streak-help-table">
-      <thead><tr><th scope="col">Cấp</th><th scope="col">Cần</th><th scope="col">Quà mở tới</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
-    <p class="confirm-body streak-help-note">Nghỉ học chỉ mất lửa, không mất cấp hay quà đã mở.</p>
+    ${body}
     <div class="confirm-actions">
       <button class="btn" type="button" data-act="close">Đã hiểu</button>
     </div>`;
   // Trả focus về đúng cái đã mở nó. Lấy theo pill, không theo activeElement: click
   // (cả chạm và script) không phải lúc nào cũng focus phần tử.
-  const opener = $('#streak-pill') || document.activeElement;
-  const done = () => { dlg.close(); dlg.remove(); opener?.focus?.({ preventScroll: true }); };
+  const back = opener || document.activeElement;
+  const done = () => { dlg.close(); dlg.remove(); back?.focus?.({ preventScroll: true }); };
   dlg.addEventListener('click', (e) => {
     if (e.target.closest('[data-act="close"]') || e.target === dlg) done(); // nút + bấm nền
   });
@@ -231,10 +223,59 @@ function streakHelpDialog() {
   document.body.appendChild(dlg);
   dlg.showModal();
   // Focus vào tiêu đề để trình đọc màn hình đọc đầu đề trước, rồi mới tới nội dung.
-  dlg.querySelector('#streak-help-title')?.focus();
+  dlg.querySelector(`#${id}`)?.focus();
+}
+
+// Bấm pill 🔥 -> giải thích chuỗi ngày vs tổng ngày. Nội dung cố ý ngắn, tiếng Việt đời thường.
+function streakHelpDialog() {
+  const s = getState();
+  const lv = levelFor(s.activeDays || 0, s.streak || 0);
+  const rows = LEVELS.map((l) => `<tr class="${l.lv <= lv.lv ? 'is-reached' : ''}"><td>${l.emoji} Cấp ${l.lv}</td><td>${l.days > 0 ? `${l.days} ngày` : 'từ đầu'}</td><td>quà tới ${l.maxCost}✦</td></tr>`).join('');
+  helpDialog({
+    id: 'streak-help-title',
+    title: '🔥 Lửa và 📅 tổng ngày',
+    opener: $('#streak-pill'),
+    body: `
+    <p class="confirm-body"><b>🔥 Lửa</b> là số ngày bạn học liền nhau. Học 3 hôm liền thì lửa bằng 3. Nghỉ một hôm là mất chuỗi, hôm sau bắt đầu lại từ 1.</p>
+    <p class="confirm-body"><b>📅 Tổng ngày</b> là tất cả những ngày bạn đã học. Con số này chỉ tăng, không bao giờ bị trừ.</p>
+    <p class="confirm-body">Mốc ngày tính theo con số cao hơn — chuỗi dài hay tổng ngày nhiều đều được tính. Chỉ cần một trong hai đủ mốc là lên cấp.</p>
+    <table class="streak-help-table">
+      <thead><tr><th scope="col">Cấp</th><th scope="col">Cần</th><th scope="col">Quà mở tới</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <p class="confirm-body streak-help-note">Nghỉ học chỉ mất lửa, không mất cấp hay quà đã mở.</p>`,
+  });
+}
+
+// Bấm pill ✦ -> giải thích điểm kiếm từ đâu.
+function pointsHelpDialog() {
+  helpDialog({
+    id: 'points-help-title',
+    title: '✦ Điểm và cách kiếm',
+    opener: $('#xp-pill'),
+    body: `
+    <p class="confirm-body"><b>✦ Điểm</b> là ví của bạn. Đủ điểm là đổi được quà thật ở mục 🎁 Đổi quà.</p>
+    <table class="streak-help-table">
+      <thead><tr><th scope="col">Việc làm</th><th scope="col">Được</th></tr></thead>
+      <tbody>
+        <tr><td>Mở app mỗi ngày</td><td>+5✦</td></tr>
+        <tr><td>Học xong một bài</td><td>5–25✦</td></tr>
+        <tr><td>Đề có sẵn, mỗi câu đúng</td><td>1✦</td></tr>
+        <tr><td>Đề ngẫu nhiên, mỗi câu đúng</td><td>2✦</td></tr>
+        <tr><td>Thắng boss chương, lần đầu mỗi chương</td><td>+40✦</td></tr>
+        <tr><td>Nhiệm vụ ngày</td><td>15–40✦</td></tr>
+        <tr><td>Nhiệm vụ tuần</td><td>110–140✦</td></tr>
+        <tr><td>Nhiệm vụ tháng</td><td>400–450✦</td></tr>
+      </tbody>
+    </table>
+    <p class="confirm-body">Làm đề mà đúng liền một mạch thì được thưởng thêm — càng liền càng cao, tối đa ×1.25.</p>
+    <p class="confirm-body">Mỗi môn chỉ tính điểm <b>2 lượt mỗi ngày</b>. Làm thêm vẫn lưu tiến trình, chỉ là không cộng điểm nữa — mai lại có lượt mới.</p>
+    <p class="confirm-body streak-help-note">Điểm đã kiếm thì không mất, chỉ trừ khi bạn đổi quà.</p>`,
+  });
 }
 
 $('#streak-pill')?.addEventListener('click', streakHelpDialog);
+$('#xp-pill')?.addEventListener('click', pointsHelpDialog);
 
 const RANK_META = CARD_RANKS;
 // Mô tả ngắn: bài rank này rơi thẻ của bộ nào.
