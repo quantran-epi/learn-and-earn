@@ -24,6 +24,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      # Ghi version cache theo hash nội dung, để bản deploy đổi asset là cache key đổi.
+      - name: Stamp service worker cache version
+        run: node scripts/stamp-sw.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
