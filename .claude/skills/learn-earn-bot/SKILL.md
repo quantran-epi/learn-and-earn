@@ -113,9 +113,10 @@ ps -eo pid,ppid,etime,command | grep -F 'local-server.mjs' | grep -v grep
 
 Chỉ được 1 dòng. Hai dòng = kill bản cũ, giữ bản mới nhất.
 
-## Watcher (thay cho Monitor)
+## Watcher
 
-Monitor 30 phút phải re-arm tay = 1 lượt LLM mỗi lần hết hạn dù im lặng. Thay bằng
+Watcher phải chạy nền. Không dùng loại tự hết hạn phải arm lại tay (mỗi lần hết hạn tốn 1
+lượt LLM dù im lặng). Thay bằng
 `scripts/watch-bot.sh`: vòng lặp vô hạn, im lặng = 0 token, in **1 dòng rồi exit** khi có
 event thật. Exit là bình thường — chạy lại ngay.
 
@@ -126,7 +127,6 @@ nohup sh scripts/watch-bot.sh >>/tmp/learn-earn-watch.log 2>&1 &
 
 Hoặc bằng tool: `Bash(command: "sh scripts/watch-bot.sh", run_in_background: true)` — harness
 báo khi nó exit (có event), session chạy lại.
-
 Script bắt:
 
 - dòng log khớp `Conflict|EADDRINUSE|Terminated|Killed|SyntaxError|Unhandled|409|EACCES|ENOSPC`
