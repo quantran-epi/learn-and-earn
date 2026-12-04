@@ -1,13 +1,11 @@
-// Offline-first app shell cho nội dung bài học; CSS/JS thì network-first để bản deploy
-// mới lên là thấy ngay.
+// Offline-first app shell. Asset tĩnh (css/js/icon) vẫn cache-first để mở app nhanh và
+// chạy được offline; chỉ HTML thì network-first để bản deploy mới lên là thấy ngay.
 //
-// Lý do: trước đây mọi thứ đều cache-first và CACHE chỉ đổi khi có người nhớ bump tay.
-// Quên bump = máy đã cài app chạy CSS cũ vĩnh viễn, sửa giao diện xong sếp vẫn thấy bản
-// cũ. Giờ:
-//   - HTML/JS/CSS: network-first, mạng hỏng mới rơi về cache (app vẫn mở offline được).
-//   - Ảnh + manifest: cache-first (đổi rất ít, tải nhanh).
-// CACHE vẫn tăng khi đổi danh sách tài sản, nhưng không còn là điều kiện để thấy bản mới.
-const CACHE = 'len10-quest-f6631b5701';
+// Lý do: trước đây cache key là chuỗi viết tay, đổi CSS xong quên bump thì máy đã cài app
+// giữ bản cũ vĩnh viễn. Giờ CACHE do scripts/stamp-sw.mjs sinh từ hash nội dung các file
+// shell, chạy trong .github/workflows/deploy.yml trước khi upload Pages. Giữ "dev" ở repo;
+// bản deploy luôn có hash. Đổi asset = đổi cache key = SW mới cài, cache cũ bị xoá.
+const CACHE = 'len10-quest-dev';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/style.css',
   './js/app.js', './js/exam.js', './js/content.js', './js/rewards.js', './js/mystery-box.js', './js/levels.js', './js/progress.js', './js/vendor/canvas-confetti.js', './js/content-math.js', './js/content-physics.js', './js/content-english.js', './js/content-math-extra.js', './js/content-physics-extra.js', './js/content-english-extra.js', './js/content-extra.js', './js/content-expansion.js', './js/content-source.js', './js/db.js', './js/store.js',
@@ -24,24 +22,25 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-const isStatic = (url) => /\.(png|jpe?g|webp|svg|ico|woff2?|webmanifest)$/i.test(url.pathname);
+// HTML: network-first (nhỏ, cần bản mới ngay). Mất mạng -> cache -> cuối cùng là index.html.
+const isDoc = (req, url) => req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   const url = new URL(req.url);
 
-  if (isStatic(url)) {
-    event.respondWith(caches.match(req).then((cached) => cached || fetch(req).then((res) => {
+  if (isDoc(req, url)) {
+    event.respondWith(fetch(req).then((res) => {
       if (res.ok) caches.open(CACHE).then((cache) => cache.put(req, res.clone()));
       return res;
-    })));
+    }).catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html'))));
     return;
   }
 
-  // Network-first: bản mới thắng; mất mạng thì dùng cache, cuối cùng mới tới index.html.
-  event.respondWith(fetch(req).then((res) => {
+  // Asset: cache-first. Cache key đổi khi asset đổi nên đây không phải chỗ kẹt bản cũ.
+  event.respondWith(caches.match(req).then((cached) => cached || fetch(req).then((res) => {
     if (res.ok) caches.open(CACHE).then((cache) => cache.put(req, res.clone()));
     return res;
-  }).catch(() => caches.match(req).then((cached) => cached || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error()))));
+  }).catch(() => Response.error())));
 });
