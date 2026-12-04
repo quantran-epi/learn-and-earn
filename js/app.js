@@ -190,7 +190,51 @@ function renderStats() {
   const s = getState();
   $('#stat-xp').textContent = s.xp;
   $('#stat-streak').textContent = s.streak;
+  // Screen reader đọc đủ nghĩa thay vì "ngọn lửa 12".
+  $('#streak-pill')?.setAttribute('aria-label', `Chuỗi ngày học ${s.streak}. Bấm để xem giải thích`);
 }
+
+// Bấm pill 🔥 -> giải thích chuỗi ngày vs tổng ngày. Nội dung cố ý ngắn, tiếng Việt đời thường.
+function streakHelpDialog() {
+  const s = getState();
+  const lv = levelFor(s.activeDays || 0, s.streak || 0);
+  const rows = LEVELS.map((l) => `<tr class="${l.lv <= lv.lv ? 'is-reached' : ''}"><td>${l.emoji} Cấp ${l.lv}</td><td>${l.days > 0 ? `${l.days} ngày` : 'từ đầu'}</td><td>quà tới ${l.maxCost}✦</td></tr>`).join('');
+  const dlg = document.createElement('dialog');
+  dlg.className = 'confirm-modal streak-help';
+  dlg.setAttribute('role', 'dialog');
+  dlg.setAttribute('aria-modal', 'true');
+  dlg.setAttribute('aria-labelledby', 'streak-help-title');
+  dlg.innerHTML = `
+    <div class="streak-help-head">
+      <h3 class="confirm-title" id="streak-help-title" tabindex="-1">🔥 Lửa và 📅 tổng ngày</h3>
+      <button class="icon-btn streak-help-x" type="button" data-act="close" aria-label="Đóng">✕</button>
+    </div>
+    <p class="confirm-body"><b>🔥 Lửa</b> là số ngày bạn học liền nhau. Học 3 hôm liền thì lửa bằng 3. Nghỉ một hôm là mất chuỗi, hôm sau bắt đầu lại từ 1.</p>
+    <p class="confirm-body"><b>📅 Tổng ngày</b> là tất cả những ngày bạn đã học. Con số này chỉ tăng, không bao giờ bị trừ.</p>
+    <p class="confirm-body">Mốc ngày tính theo con số cao hơn — chuỗi dài hay tổng ngày nhiều đều được tính. Chỉ cần một trong hai đủ mốc là lên cấp.</p>
+    <table class="streak-help-table">
+      <thead><tr><th scope="col">Cấp</th><th scope="col">Cần</th><th scope="col">Quà mở tới</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <p class="confirm-body streak-help-note">Nghỉ học chỉ mất lửa, không mất cấp hay quà đã mở.</p>
+    <div class="confirm-actions">
+      <button class="btn" type="button" data-act="close">Đã hiểu</button>
+    </div>`;
+  // Trả focus về đúng cái đã mở nó. Lấy theo pill, không theo activeElement: click
+  // (cả chạm và script) không phải lúc nào cũng focus phần tử.
+  const opener = $('#streak-pill') || document.activeElement;
+  const done = () => { dlg.close(); dlg.remove(); opener?.focus?.({ preventScroll: true }); };
+  dlg.addEventListener('click', (e) => {
+    if (e.target.closest('[data-act="close"]') || e.target === dlg) done(); // nút + bấm nền
+  });
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); done(); }); // Esc
+  document.body.appendChild(dlg);
+  dlg.showModal();
+  // Focus vào tiêu đề để trình đọc màn hình đọc đầu đề trước, rồi mới tới nội dung.
+  dlg.querySelector('#streak-help-title')?.focus();
+}
+
+$('#streak-pill')?.addEventListener('click', streakHelpDialog);
 
 const RANK_META = CARD_RANKS;
 // Mô tả ngắn: bài rank này rơi thẻ của bộ nào.

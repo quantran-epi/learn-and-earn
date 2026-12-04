@@ -54,6 +54,37 @@ small { font-size: 12px; }
 .pill-coin { background: #FFF3D6; color: #A76E05; }
 .pill-warn { background: #FFE0E0; color: #B4261F; }
 .pill-warn[hidden] { display: none; }
+/* Pill 🔥 giờ là nút: giữ nguyên hình dáng, nới vùng chạm bằng pseudo-element
+   (vẫn ≥44px) mà không làm topbar cao thêm. */
+button.pill-fire {
+  border: 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer;
+  position: relative; -webkit-tap-highlight-color: transparent;
+}
+button.pill-fire::after { content: ''; position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 100%; min-width: 44px; height: 44px; }
+button.pill-fire:active { transform: scale(.96); }
+button.pill-fire:focus-visible { outline: 2px solid #C05D28; outline-offset: 2px; }
+
+/* Modal giải thích chuỗi ngày. Header là flex để X không bao giờ đè tiêu đề
+   ở màn hẹp, không phải đặt absolute. */
+.streak-help { text-align: left; }
+.streak-help-head { display: flex; align-items: flex-start; gap: 8px; }
+.streak-help-head .confirm-title { flex: 1; text-align: center; font-size: 17px; padding-top: 6px; }
+.streak-help-x { flex: 0 0 auto; }
+.streak-help-table { width: 100%; border-collapse: collapse; margin: 0 0 14px; font-size: 13px; }
+.streak-help-table th {
+  font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  color: #9A93B5; text-align: left; padding: 0 4px 4px;
+}
+.streak-help-table th:last-child, .streak-help-table th:nth-child(2) { text-align: left; }
+.streak-help-table th:last-child { text-align: right; }
+.streak-help-table td { padding: 6px 4px; border-bottom: 1px solid rgba(108, 92, 231, .12); color: var(--ink-soft); }
+.streak-help-table td:first-child { font-weight: 700; color: var(--ink); }
+.streak-help-table td:last-child { text-align: right; }
+.streak-help-head .confirm-title:focus { outline: none; }
+.streak-help-table tr.is-reached td { color: #16794A; }
+.streak-help-table tr.is-reached td:first-child { color: #16794A; }
+.streak-help-note { margin-bottom: 16px; }
+.streak-help .confirm-actions { grid-template-columns: 1fr; }
 .conn-warn { margin: 8px 0 0; padding: 9px 12px; border-radius: 12px; background: #FFE9E7; color: #B4261F; font-size: 13px; font-weight: 600; }
 main { padding: 8px 16px 24px; outline: none; }
 .screen[hidden] { display: none; }
