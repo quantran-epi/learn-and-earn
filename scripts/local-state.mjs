@@ -266,6 +266,17 @@ export function seedUser(data, userId, level = 2, opts = {}) {
   return state;
 }
 
+// Chuỗi ngày chỉ còn hiệu lực nếu lần học cuối là hôm nay hoặc hôm qua. Nghỉ từ 2 ngày
+// trước thì chuỗi đã đứt; trả 0 cho client để topbar không khoe "🔥96" của tuần trước.
+// Chỉ đổi bản gửi client — dữ liệu gốc giữ nguyên, học lại thì touchDay tự tính tiếp.
+export const streakForClient = (state, now = new Date()) => {
+  const last = String(state?.lastActiveDay || '');
+  if (!last) return 0;
+  const today = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+  const yesterday = new Date(now.getTime() - 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+  return last === today || last === yesterday ? num(state?.streak) : 0;
+};
+
 export function stateForClient(state, userId) {
   const daily = dailyForClient(state);
   const missions = missionsFor(daily.date, userId).map((m) => ({ ...m, progress: missionProgress(m, daily.counters), claimed: daily.claimed.includes(m.id) }));
@@ -275,7 +286,7 @@ export function stateForClient(state, userId) {
     return { ...m, progress: missionProgress(m, counters), claimed: claimed.includes(m.id) };
   });
   const collection = collectionOf(state.cardCopies, state.spentCards);
-  return { ...state, daily, missions, periodMissions: periods, collection, allSetsReady: allSetsReady(state.cardCopies, state.spentCards), lifeBox: LIFE_BOX, shopV: shopVersionOf(state) };
+  return { ...state, streak: streakForClient(state), daily, missions, periodMissions: periods, collection, allSetsReady: allSetsReady(state.cardCopies, state.spentCards), lifeBox: LIFE_BOX, shopV: shopVersionOf(state) };
 }
 
 // Bản "danh mục quà" user đã được báo gần nhất — dedupe theo từng user.

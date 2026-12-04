@@ -49,3 +49,31 @@ assert.equal(repeats, 0, 'không lặp câu liền nhau');
 assert.equal(seen.size, 4, 'dùng hết cả bộ');
 
 console.log('OK — activePromo, countdown, rotator');
+
+// Chuỗi ngày: chỉ hiện khi lần học cuối là hôm nay/hôm qua; 2 ngày trước = đứt chuỗi.
+const { streakForClient, stateForClient, newData, readState, seedUser } = await import('./local-state.mjs');
+const iso = (d) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+const NOW = new Date('2026-12-04T10:00:00+07:00');
+const mk = (lastActiveDay, streak) => ({ lastActiveDay, streak });
+assert.equal(streakForClient(mk(iso(NOW), 7), NOW), 7, 'hôm nay -> giữ chuỗi');
+assert.equal(streakForClient(mk(iso(new Date(NOW.getTime() - 864e5)), 7), NOW), 7, 'hôm qua -> giữ chuỗi');
+assert.equal(streakForClient(mk(iso(new Date(NOW.getTime() - 3 * 864e5)), 96), NOW), 0, '3 ngày trước -> đứt chuỗi');
+assert.equal(streakForClient(mk('', 5), NOW), 0, 'chưa học lần nào -> 0');
+
+// Gốc không bị mutate: stateForClient chỉ đổi bản trả về.
+const data = newData();
+seedUser(data, 'u:streaktest', 2);
+data.users['u:streaktest'].lastActiveDay = iso(new Date(Date.now() - 3 * 864e5));
+data.users['u:streaktest'].streak = 42;
+const original = data.users['u:streaktest'].streak;
+const sent = stateForClient(readState(data, 'u:streaktest'), 'u:streaktest');
+assert.equal(sent.streak, 0, 'bản gửi client đã zero');
+assert.equal(readState(data, 'u:streaktest').streak, original, 'data gốc giữ nguyên');
+
+// Fix không làm tụt cấp: daysFor lấy max nên streak=0 vẫn còn activeDays.
+const { daysFor, levelFor } = await import('../js/levels.js');
+const fresh = readState(data, 'u:streaktest');
+assert.equal(daysFor(fresh.activeDays, 0), daysFor(fresh.activeDays, original), 'cấp không đổi khi streak về 0');
+assert.equal(levelFor(fresh.activeDays, 0).lv, levelFor(fresh.activeDays, original).lv);
+
+console.log('OK — streakForClient, không mutate gốc, cấp không tụt');
