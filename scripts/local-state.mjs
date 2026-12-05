@@ -6,6 +6,7 @@ import { EXTRA_EXAMS, STEPS } from '../js/content.js';
 import { buildExam } from '../js/exam.js';
 import { chaptersOf, chapterKey, comboFactor, rankOfLevel, rollCard, cardsInRank, missionsFor, missionProgress, emptyCounters, collectionOf, setStatus, themeById, allSetsReady, LIFE_BOX, periodMissions, weekKey, monthKey } from '../js/progress.js';
 const CORS = {};
+const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 export { DEFAULT_REWARDS };
 
 // Server tự tra đáp án từ nội dung thật; không tin điểm do app gửi lên.
@@ -64,29 +65,94 @@ export const day = (ts) => ts ? new Date(ts).toLocaleDateString('vi-VN', { timeZ
 export const vnToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
 
 export function newData() {
-  return { config: { rewards: DEFAULT_REWARDS.map((r) => ({ ...r })), rate: 1, promo: null, cheers: [...DEFAULT_CHEERS], configV: 1, shopV: 1 }, users: {}, logins: {}, sessions: {}, idem: {} };
+  return { config: { rewards: DEFAULT_REWARDS.map((r) => ({ ...r })), rate: 1, promotions: [], cheers: [...DEFAULT_CHEERS], configV: 1, shopV: 1 }, users: {}, logins: {}, sessions: {}, idem: {} };
 }
 
-// Khuyến mãi tự hết hạn theo thời gian; không cần cron. Giá gốc không bị ghi đè.
-// id = mốc bắt đầu: mỗi lần admin bật lại là một id khác, để app biết đây là đợt MỚI
-// (đã xem đợt cũ rồi vẫn phải báo lại) và để đếm ngược ổn định qua các lần nạp.
+// ===== Chương trình khuyến mãi =====
+// Nhiều chương trình chạy song song, mỗi cái có id và hạn riêng. Không cron: trạng thái
+// suy từ endsAt mỗi lần đọc, nên server tắt/mở không lệch dữ liệu.
+// scope: 'all' (toàn bộ quà) | 'pick' (chỉ các id trong ids). Tách khỏi ids.length để
+// chương trình "toàn bộ" không bao giờ bị hiểu nhầm thành "chưa chọn món nào".
+export const PROMO_SCOPES = ['all', 'pick'];
+
+export function normalizePromotion(p) {
+  if (!isObj(p)) return null;
+  const ids = Array.isArray(p.ids) ? [...new Set(p.ids.filter((x) => typeof x === 'string' && x))] : [];
+  const scope = p.scope === 'all' ? 'all' : p.scope === 'pick' ? 'pick' : (ids.length ? 'pick' : 'all');
+  return { id: String(p.id || ''), percent: Number(p.percent) || 0, startsAt: Number(p.startsAt) || 0, endsAt: Number(p.endsAt) || 0, ids: scope === 'all' ? [] : ids, scope, createdBy: String(p.createdBy || ''), historyAt: Number(p.historyAt) || 0 };
+}
+
+// Toàn bộ danh sách, đã chuẩn hoá. Thiếu mảng -> [].
+// Dữ liệu cũ chưa migrate (config.promo 1 object) vẫn đọc được: coi như 1 chương trình.
+export function promotionsOf(config) {
+  const list = Array.isArray(config?.promotions) ? config.promotions.map(normalizePromotion).filter(Boolean) : [];
+  // Chưa migrate (config.promo 1 object, promotions rỗng) -> coi như 1 chương trình.
+  // Chỉ dùng khi mảng thật sự rỗng, để dữ liệu mới không bị object cũ đè.
+  const old = config?.promo;
+  if (!list.length && isObj(old) && Number(old.percent) > 0) {
+    const ids = Array.isArray(old.ids) ? [...new Set(old.ids.filter((x) => typeof x === 'string' && x))] : [];
+    return [{
+      id: String(old.startedAt || old.endsAt || 0), percent: Number(old.percent),
+      startsAt: Number(old.startedAt) || 0, endsAt: Number(old.endsAt) || 0,
+      ids, scope: ids.length ? 'pick' : 'all', createdBy: '', historyAt: 0,
+    }];
+  }
+  return list;
+}
+
+// Đang chạy: chưa hết hạn. Sắp xếp hạn xa nhất trước để nơi gọi cũ chỉ cần lấy [0].
+export function runningPromotions(config, now = Date.now()) {
+  return promotionsOf(config).filter((p) => p.percent > 0 && p.endsAt > now).sort((a, b) => b.endsAt - a.endsAt);
+}
+
+// Đã hết hạn (kể cả hết hạn tự nhiên, chưa cần admin bấm lưu trữ).
+export function expiredPromotions(config, now = Date.now()) {
+  return promotionsOf(config).filter((p) => p.endsAt <= now).sort((a, b) => b.endsAt - a.endsAt);
+}
+
+// Dẫn xuất cho nơi gọi kiểu cũ (app đang cài còn cache SW đọc s.promo):
+// trả chương trình còn hạn xa nhất, hoặc null. Giữ nguyên hình dạng cũ {percent, endsAt, id, ids}.
 export function activePromo(config, now = Date.now()) {
-  const p = config?.promo;
-  if (!p || !(p.percent > 0) || !(p.endsAt > now)) return null;
-  // ids rỗng/thiếu = toàn bộ (promo cũ lưu trước khi có trường này vẫn chạy đúng).
-  const ids = Array.isArray(p.ids) ? p.ids.filter((x) => typeof x === 'string') : [];
-  return { percent: Number(p.percent), endsAt: Number(p.endsAt), id: String(p.startedAt || p.endsAt), ids };
+  const top = runningPromotions(config, now)[0];
+  if (!top) return null;
+  return { percent: top.percent, endsAt: top.endsAt, id: top.id, ids: top.ids };
+}
+
+// Chương trình áp cho một món. Món đã có chương trình 'pick' riêng thì bỏ qua 'all',
+// để 1 món không bao giờ bị trừ % hai lần và originalCost chỉ ghi một lần.
+export function promoForReward(config, rewardId, now = Date.now()) {
+  const running = runningPromotions(config, now);
+  const picked = running.find((p) => p.scope === 'pick' && p.ids.includes(rewardId));
+  if (picked) return picked;
+  return running.find((p) => p.scope === 'all') || null;
+}
+
+// Chặn chồng lấn: một món không được nằm trong 2 chương trình đang chạy; chương trình
+// 'all' không được tồn tại song song với chương trình nào khác.
+export function promoConflict(config, { scope, ids }, now = Date.now()) {
+  const running = runningPromotions(config, now);
+  if (!running.length) return '';
+  if (scope === 'all') return 'Đang có chương trình khuyến mãi chạy. Tắt chương trình cũ trước khi mở chương trình toàn bộ.';
+  const all = running.find((p) => p.scope === 'all');
+  if (all) return 'Đang có chương trình giảm toàn bộ quà. Tắt nó trước khi tạo chương trình cho từng món.';
+  const taken = new Set(running.flatMap((p) => p.ids));
+  const clash = (ids || []).filter((id) => taken.has(id));
+  if (clash.length) return `Món này đã nằm trong chương trình khác: ${clash.slice(0, 5).join(', ')}`;
+  return '';
 }
 
 export function effectiveRewards(config, now = Date.now()) {
-  const promo = activePromo(config, now);
-  const applies = (r) => promo && (promo.ids.length === 0 || promo.ids.includes(r.id));
-  const list = promo
-    ? config.rewards.map((r) => (applies(r)
-      ? { ...r, cost: Math.max(1, Math.round(r.cost * (100 - promo.percent) / 100)), originalCost: r.cost }
-      : r))
-    : config.rewards;
-  return [...list].sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
+  const running = runningPromotions(config, now);
+  if (!running.length) return [...config.rewards].sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
+  const all = running.find((p) => p.scope === 'all');
+  const picked = new Map();
+  for (const p of running) if (p.scope === 'pick') for (const id of p.ids) if (!picked.has(id)) picked.set(id, p);
+  const list = config.rewards.map((r) => {
+    const promo = picked.get(r.id) || all;
+    if (!promo) return r;
+    return { ...r, cost: Math.max(1, Math.round(r.cost * (100 - promo.percent) / 100)), originalCost: r.cost };
+  });
+  return list.sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
 }
 
 // Danh mục gửi cho app: món ẩn danh (3 đắt nhất + 3–4 món ngẫu nhiên) bị xoá tên/icon
@@ -129,7 +195,6 @@ export function makeExam(data, userId, subject) {
   return questions;
 }
 
-const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 export function readState(data, userId) {
   const saved = isObj(data.users?.[userId]) ? data.users[userId] : {};
   const base = EMPTY_STATE();
@@ -539,9 +604,20 @@ export function applyAction(data, userId, action, actionId) {
     if (!hit.length) throw new Error('Quà không tồn tại');
     hit.forEach((g) => { g.seen = true; });
   } else if (a.type === 'ackPromo') {
-    // Đã xem popup khuyến mãi đợt này. Ghi id đợt (không phải "đã tắt"), để đợt mới vẫn báo.
+    // Đã xem popup chương trình này. Ghi id chương trình (không phải "đã tắt"), để
+    // chương trình mới vẫn được báo. Giữ mảng, không ghi đè lẫn nhau khi chạy song song.
     const id = clean(a.promoId, 40);
-    if (id) state.promoSeenId = id;
+    if (id) {
+      const seen = Array.isArray(state.promoSeenIds) ? state.promoSeenIds : [];
+      if (!seen.includes(id)) state.promoSeenIds = [...seen, id].slice(-50);
+    }
+  } else if (a.type === 'ackPromoExpiring') {
+    // Đã báo "sắp hết hạn" cho chương trình này — mỗi chương trình chỉ nhắc 1 lần.
+    const id = clean(a.promoId, 40);
+    if (id) {
+      const seen = Array.isArray(state.promoExpirySeen) ? state.promoExpirySeen : [];
+      if (!seen.includes(id)) state.promoExpirySeen = [...seen, id].slice(-50);
+    }
   } else if (a.type === 'ackShop') {    // Đã xem thông báo "danh mục quà vừa cập nhật" — chỉ tắt popup, không đụng điểm.
     // Ghi bản user ĐÃ XEM (do client khai) chứ không phải bản hiện tại: nếu admin đổi quà
     // lần nữa trong lúc user đang mở app, lần đổi đó vẫn còn chờ báo.

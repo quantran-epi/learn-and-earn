@@ -46,30 +46,13 @@
     </div>
 
     <div id="tab-promo" hidden>
+      <button id="p-new" class="btn btn-block">+ Tạo chương trình</button>
       <p id="promo-now" class="muted sm"></p>
-      <form id="f-promo" class="card">
-        <label>Giảm
-          <span class="row"><select id="p-percent">
-            <option>10</option><option>20</option><option>30</option>
-            <option>50</option><option>70</option>
-          </select> %</span>
-        </label>
-        <label>Trong
-          <span class="row"><select id="p-hours">
-            <option value="1">1 giờ</option><option value="6">6 giờ</option>
-            <option value="12">12 giờ</option><option value="24" selected>24 giờ</option>
-            <option value="72">3 ngày</option>
-          </select></span>
-        </label>
-        <fieldset>
-          <legend>Phạm vi</legend>
-          <label class="row"><input type="radio" name="scope" value="all" checked> Toàn bộ quà</label>
-          <label class="row"><input type="radio" name="scope" value="pick"> Chọn từng quà</label>
-        </fieldset>
-        <div id="p-pick" class="pick" hidden></div>
-        <button type="submit" class="btn btn-block">Bật khuyến mãi</button>
-        <button type="button" id="p-stop" class="btn btn-ghost btn-block">Tắt khuyến mãi</button>
-      </form>
+      <ul id="p-list" class="list"></ul>
+      <details id="p-hist-wrap" class="card">
+        <summary>Lịch sử chương trình đã kết thúc</summary>
+        <ul id="p-history" class="list"></ul>
+      </details>
     </div>
 
     <div id="tab-users" hidden>
@@ -103,6 +86,24 @@
   <p id="d-msg" class="msg" role="status"></p>
   <button id="d-save" class="btn btn-block">Lưu</button>
   <button id="d-del" class="btn btn-ghost btn-block danger">Xoá quà</button>
+</dialog>
+
+<!-- Tạo chương trình khuyến mãi -->
+<dialog id="d-promo" class="sheet">
+  <form method="dialog" class="sheet-head">
+    <h3>Tạo chương trình</h3>
+    <button class="icon-btn" value="close" aria-label="Đóng">✕</button>
+  </form>
+  <div class="field"><span>Giảm (%)</span><input id="n-percent" type="number" min="1" max="90" step="1" value="20" inputmode="numeric"></div>
+  <div class="field"><span>Thời lượng (giờ)</span><input id="n-hours" type="number" min="1" max="720" step="1" value="24" inputmode="numeric"></div>
+  <fieldset>
+    <legend>Phạm vi</legend>
+    <label class="row"><input type="radio" name="nscope" value="all" checked> Toàn bộ quà</label>
+    <label class="row"><input type="radio" name="nscope" value="pick"> Chọn từng quà</label>
+  </fieldset>
+  <div id="n-pick" class="pick" hidden></div>
+  <p id="n-msg" class="msg" role="status"></p>
+  <button id="n-save" class="btn btn-block">Tạo chương trình</button>
 </dialog>
 
 <!-- Xác nhận xoá -->

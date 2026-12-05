@@ -6,7 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync, openSync, fsyncSync, closeSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, clientRewards, day, DEFAULT_REWARDS, effectiveRewards, formatUserReport, giftPoints, makeExam, EMPTY_STATE, newData, readState, seedUser, stateForClient, writeState } from './local-state.mjs';
+import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, clientRewards, day, DEFAULT_REWARDS, effectiveRewards, expiredPromotions, formatUserReport, giftPoints, makeExam, EMPTY_STATE, newData, promoConflict, promotionsOf, readState, runningPromotions, seedUser, stateForClient, writeState } from './local-state.mjs';
 import { REWARD_PRESETS } from '../js/rewards.js';
 import { createAdmin } from './admin-api.mjs';
 import { createBackup } from './backup.mjs';
@@ -43,6 +43,21 @@ catch (err) {
   data = newData();
 }
 data.config ||= newData().config;
+// Migration 1 lần: config.promo (1 object) -> config.promotions (danh sách chương trình).
+// Chỉ chuyển khi còn hạn; hết hạn rồi thì bỏ, không mang rác sang mô hình mới.
+if (!Array.isArray(data.config.promotions)) {
+  data.config.promotions = [];
+  const old = data.config.promo;
+  if (old && Number(old.percent) > 0 && Number(old.endsAt) > Date.now()) {
+    const ids = Array.isArray(old.ids) ? old.ids.filter((x) => typeof x === 'string' && x) : [];
+    data.config.promotions.push({
+      id: String(old.startedAt || old.endsAt), percent: Number(old.percent),
+      startsAt: Number(old.startedAt) || Date.now(), endsAt: Number(old.endsAt),
+      ids, scope: ids.length ? 'pick' : 'all', createdBy: 'migration', historyAt: 0,
+    });
+  }
+  delete data.config.promo;
+}
 // Danh mục trong data.json là bản chụp cũ. Mỗi lần khởi động, đồng bộ lại với rewards.js:
 // - món code đã bỏ -> xoá (trừ quà admin tự thêm, id "bot-")
 // - món admin chưa sửa giá/tên/icon -> lấy bản mới trong code (source of truth)
@@ -152,13 +167,23 @@ const promoPickMenu = (page) => {
   rows.push(nav, [btn('◀️ Về phạm vi', 'promoscope:back')]);
   return { text: `🎯 Chọn quà được giảm giá (${pendingPromoIds.size} món đã chọn, trang ${p + 1}/${pages})\nBấm vào món để bật/tắt.`, markup: kb(rows) };
 };
-const normalizePromoIds = (ids) => (Array.isArray(ids) ? ids.filter((x) => typeof x === 'string' && x) : []);
-// Mở promo với phạm vi đã chọn. ids rỗng = toàn bộ (hành vi cũ).
+const normalizePromoIds = (ids) => (Array.isArray(ids) ? [...new Set(ids.filter((x) => typeof x === 'string' && x))] : []);
+// Mở một CHƯƠNG TRÌNH mới. ids rỗng = toàn bộ; có ids = chọn từng món.
+// Tạo được nhiều chương trình song song, nhưng không chồng lấn (xem promoConflict).
 const openPromo = (hours, ids = []) => {
-  data.config.promo = { percent: pendingPromoPercent, endsAt: Date.now() + hours * 3600000, startedAt: Date.now(), ids: normalizePromoIds(ids) };
+  const picked = normalizePromoIds(ids);
+  const scope = picked.length ? 'pick' : 'all';
+  const clash = promoConflict(data.config, { scope, ids: picked });
+  if (clash) {
+    pendingPromoPercent = 0; pendingPromoHours = 0; pendingPromoIds.clear(); pendingPromoPage = 0;
+    return send(`⚠️ Không tạo được: ${clash}`, kb([[btn('🏷️ Khuyến mãi', 'menu:promo')]]));
+  }
+  const now = Date.now();
+  const item = { id: `p${now.toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`, percent: pendingPromoPercent, startsAt: now, endsAt: now + hours * 3600000, ids: picked, scope, createdBy: String(cfg.admin), historyAt: 0 };
+  data.config.promotions = [...promotionsOf(data.config), item];
   data.config.configV++; save();
-  const scope = data.config.promo.ids.length ? `${data.config.promo.ids.length} món` : 'toàn bộ quà';
-  const msg = `✅ Đã mở khuyến mãi: giảm ${pendingPromoPercent}% ${scope} trong ${hours} giờ.\n${promoStatus()}\nApp sẽ tự cập nhật qua ping.`;
+  const label = scope === 'all' ? 'toàn bộ quà' : `${picked.length} món`;
+  const msg = `✅ Đã tạo chương trình: giảm ${item.percent}% ${label} trong ${hours} giờ.\n${promoStatus()}\nApp tự cập nhật qua ping.`;
   pendingPromoPercent = 0; pendingPromoHours = 0; pendingPromoIds.clear(); pendingPromoPage = 0;
   return send(msg, kb([[btn('🏷️ Xem khuyến mãi', 'menu:promo'), btn('🎁 Xem quà', 'menu:rewards')]]));
 };
@@ -218,11 +243,15 @@ const shopNewsFor = (state, config) => {
   return { version, ids: config.shopNewIds || [] };
 };
 const shopFields = (state, config) => ({ shopV: String(config.shopV || 1), shopNew: shopNewsFor(state, config) });
-// Popup khuyến mãi: mỗi ĐỢT (id = startedAt) báo đúng 1 lần/user. Đợt mới dù đã xem đợt cũ
-// vẫn báo lại. Hết hạn thì activePromo() trả null nên popup tự tắt.
+// Khuyến mãi: gửi cả danh sách chương trình đang chạy (mô hình mới) LẪN `promo` dẫn xuất
+// (hình dạng cũ) — app đang cài còn cache SW vẫn đọc s.promo, không được vỡ.
+// promoSeenIds: mảng id user đã xem popup, để mỗi chương trình chỉ báo 1 lần.
 const promoFields = (state, config) => {
+  const promotions = runningPromotions(config);
   const promo = activePromo(config);
-  return { promo, promoNew: promo && String(state?.promoSeenId || '') !== promo.id ? promo : null };
+  const seen = Array.isArray(state?.promoSeenIds) ? state.promoSeenIds : [];
+  const promoNew = promotions.find((p) => !seen.includes(p.id)) || null;
+  return { promo, promotions, promoNew };
 };
 
 async function applyEdit({ id, field }, raw) {
@@ -289,15 +318,19 @@ const sendDocument = async (file, caption) => {
   return out.result;
 };
 
-const promoStatus = () => {  const p = activePromo(data.config);
-  if (!p) return 'Không có khuyến mãi nào đang chạy.';
-  const mins = Math.ceil((p.endsAt - Date.now()) / 60000);
-  let scope = 'toàn bộ quà';
-  if (p.ids.length) {
-    const names = p.ids.map((id) => (data.config.rewards || []).find((r) => r.id === id)?.name).filter(Boolean);
-    scope = `${p.ids.length} món${names.length ? ` (${names.slice(0, 3).join(', ')}${names.length > 3 ? '…' : ''})` : ''}`;
-  }
-  return `🏷️ Đang giảm ${p.percent}% ${scope} · còn khoảng ${mins} phút (hết hạn ${new Date(p.endsAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}).`;
+// Trạng thái: liệt kê TẤT CẢ chương trình đang chạy, mỗi cái có hạn riêng.
+const promoStatus = () => {
+  const list = runningPromotions(data.config);
+  if (!list.length) return 'Không có chương trình khuyến mãi nào đang chạy.';
+  return list.map((p) => {
+    const mins = Math.ceil((p.endsAt - Date.now()) / 60000);
+    let scope = 'toàn bộ quà';
+    if (p.scope === 'pick') {
+      const names = p.ids.map((id) => (data.config.rewards || []).find((r) => r.id === id)?.name).filter(Boolean);
+      scope = `${p.ids.length} món${names.length ? ` (${names.slice(0, 3).join(', ')}${names.length > 3 ? '…' : ''})` : ''}`;
+    }
+    return `🏷️ ${p.id}: giảm ${p.percent}% ${scope} · còn ~${mins} phút (hết hạn ${new Date(p.endsAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}).`;
+  }).join('\n');
 };
 
 function callbackText(data) {
@@ -417,9 +450,17 @@ async function adminCommand(text) {
     return send(menu.text, menu.markup);
   }
   if (cmd === '/stoppromo') {
-    if (!activePromo(data.config)) return send(`${promoStatus()}`, promoMenu());
-    data.config.promo = null; data.config.configV++; save();
-    return send(`✅ Đã tắt khuyến mãi. Quà về mức điểm cũ.`, promoMenu());
+    const running = runningPromotions(data.config);
+    if (!running.length) return send(`${promoStatus()}`, promoMenu());
+    const now = Date.now();
+    const target = String(args[0] || '');
+    // Không nêu id -> tắt hết.
+    const hit = target ? running.filter((p) => p.id === target) : running;
+    if (target && !hit.length) return send(`Không thấy chương trình "${target}".\n${promoStatus()}`, promoMenu());
+    for (const p of hit) p.endsAt = now;
+    data.config.promotions = promotionsOf(data.config).map((p) => (hit.some((h) => h.id === p.id) ? { ...p, endsAt: now, historyAt: now } : p));
+    data.config.configV++; save();
+    return send(`✅ Đã tắt ${hit.length > 1 ? `${hit.length} chương trình` : `chương trình ${hit[0].id}`}. Quà về mức điểm cũ.`, promoMenu());
   }
   if (cmd === '/setrate') {
     const rate = Number(args[0]);

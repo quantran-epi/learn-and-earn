@@ -4,7 +4,7 @@
 import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyRewardEdit } from './local-state.mjs';
+import { applyRewardEdit, promotionsOf, activePromo, promoConflict, runningPromotions } from './local-state.mjs';
 
 const SESSION_MS = 12 * 3600_000;
 const OTP_MS = 5 * 60_000;
@@ -120,6 +120,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
     const route = url.pathname.slice('/admin/api/'.length);
     if (route === 'me') return json(res, { ok: true, csrf: s.csrf });
     if (route === 'state') {
+      const now = Date.now();
       const rewards = (data.config.rewards || []).map((r) => ({ id: r.id, icon: r.icon, name: r.name, cost: r.cost, minDays: r.minDays || 0, tierOnly: !!r.tierOnly }));
       const users = Object.entries(data.users || {}).map(([id, u]) => {
         const st = u && typeof u === 'object' ? u : {};
@@ -130,7 +131,12 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
           lastOrder: last ? { name: last.name || '', cost: last.cost || 0, at: last.at || 0, fulfilled: !!last.fulfilled } : null,
         };
       }).sort((a, b) => b.xp - a.xp);
-      return json(res, { ok: true, rewards, users, rate: data.config.rate, promo: activePromo(data.config), configV: data.config.configV, shopV: data.config.shopV, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null } });
+      const promotions = promotionsOf(data.config).map((p) => ({
+        ...p,
+        state: p.endsAt <= now ? 'expired' : 'running',
+        rewardNames: p.scope === 'all' ? [] : p.ids.slice(0, 4).map((id) => (data.config.rewards || []).find((r) => r.id === id)?.name || id),
+      })).sort((a, b) => b.endsAt - a.endsAt);
+      return json(res, { ok: true, rewards, users, rate: data.config.rate, promo: activePromo(data.config), promotions, configV: data.config.configV, shopV: data.config.shopV, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null } });
     }
     return denied(res);
   }
@@ -217,23 +223,54 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
     }
 
     if (route === 'promo') {
-      const prev = data.config.promo ? { ...data.config.promo } : null;
+      const now2 = Date.now();
+      const running = runningPromotions(data.config, now2);
+      // Tắt: nêu id thì tắt đúng chương trình đó, không nêu thì tắt hết.
       if (body?.stop) {
-        data.config.promo = null;
+        if (!running.length) return json(res, { ok: false, error: 'Không có chương trình nào đang chạy' }, 400);
+        const target = String(body.promoId || '');
+        const hit = target ? running.filter((p) => p.id === target) : running;
+        if (target && !hit.length) return json(res, { ok: false, error: 'Không thấy chương trình' }, 400);
+        const hitIds = new Set(hit.map((p) => p.id));
+        data.config.promotions = promotionsOf(data.config).map((p) => (hitIds.has(p.id) ? { ...p, endsAt: now2, historyAt: now2 } : p));
         data.config.configV = (Number(data.config.configV) || 0) + 1;
-        log('promo-stop', prev, null, { ip });
-        return json(res, { ok: true });
+        log('promo-stop', hit.map((p) => p.id), null, { ip });
+        return json(res, { ok: true, stopped: [...hitIds] });
       }
       const percent = Math.round(Number(body?.percent));
       const hours = Number(body?.hours);
       if (!Number.isFinite(percent) || percent < 1 || percent > 90) return json(res, { ok: false, error: 'Mức giảm phải từ 1 đến 90%' }, 400);
-      if (![1, 6, 12, 24, 72].includes(hours)) return json(res, { ok: false, error: 'Thời gian không hợp lệ' }, 400);
+      // Thời lượng tuỳ ý: tối thiểu 10 phút, tối đa 30 ngày. Trước đây chỉ cho 5 mốc cố định,
+      // không đủ cho chương trình ngắn (vd. 2 giờ) hay dài bất kỳ.
+      if (!Number.isFinite(hours) || hours < 1 / 6 || hours > 720) return json(res, { ok: false, error: 'Thời lượng phải từ 10 phút đến 30 ngày' }, 400);
       const have = new Set((data.config.rewards || []).map((r) => r.id));
-      const ids = (Array.isArray(body?.ids) ? body.ids : []).filter((x) => typeof x === 'string' && have.has(x));
-      data.config.promo = { percent, endsAt: Date.now() + hours * 3600000, startedAt: Date.now(), ids };
+      const ids = [...new Set((Array.isArray(body?.ids) ? body.ids : []).filter((x) => typeof x === 'string' && have.has(x)))];
+      // scope tường minh; thiếu thì suy như trước (ids có phần tử = pick).
+      const scope = body?.scope === 'all' ? 'all' : body?.scope === 'pick' ? 'pick' : (ids.length ? 'pick' : 'all');
+      if (scope === 'pick' && !ids.length) return json(res, { ok: false, error: 'Chọn ít nhất một món, hoặc chọn toàn bộ quà' }, 400);
+      const clash = promoConflict(data.config, { scope, ids }, now2);
+      if (clash) return json(res, { ok: false, error: clash }, 400);
+      const item = {
+        id: `p${now2.toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`,
+        percent, startsAt: now2, endsAt: now2 + hours * 3600000,
+        ids: scope === 'all' ? [] : ids, scope, createdBy: String(req.headers['x-forwarded-for'] || '').split(',').at(-1)?.trim() || 'admin', historyAt: 0,
+      };
+      data.config.promotions = [...promotionsOf(data.config), item];
       data.config.configV = (Number(data.config.configV) || 0) + 1;
-      log('promo-open', prev, { percent, hours, ids }, { ip });
-      return json(res, { ok: true, promo: activePromo(data.config) });
+      log('promo-open', null, { id: item.id, percent, hours, scope, ids: item.ids }, { ip });
+      return json(res, { ok: true, promotion: item });
+    }
+
+    if (route === 'promo-archive') {
+      // Dọn chương trình đã hết hạn vào history (chỉ đánh dấu, không xoá — cần xem lại).
+      const now3 = Date.now();
+      let n = 0;
+      data.config.promotions = promotionsOf(data.config).map((p) => {
+        if (p.endsAt > now3 || p.historyAt) return p;
+        n++; return { ...p, historyAt: now3 };
+      });
+      if (n) { data.config.configV = (Number(data.config.configV) || 0) + 1; log('promo-archive', null, { archived: n }, { ip }); }
+      return json(res, { ok: true, archived: n });
     }
 
     if (route === 'delete') {

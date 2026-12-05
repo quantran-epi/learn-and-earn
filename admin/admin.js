@@ -198,45 +198,88 @@
     });
   };
 
-  // ---------- Khuyến mãi ----------
-  function renderPromo() {
-    var p = state.promo;
-    $('promo-now').textContent = p
-      ? 'Đang giảm ' + p.percent + '% ' + (p.ids.length ? p.ids.length + ' món' : 'toàn bộ quà') + ' · hết hạn ' + fmtTime(p.endsAt)
-      : 'Không có khuyến mãi nào đang chạy.';
-
-    var box = $('p-pick');
-    box.innerHTML = state.rewards.map(function (r) {
-      var on = p && (!p.ids.length || p.ids.indexOf(r.id) >= 0);
-      return '<label class="row"><input type="checkbox" value="' + esc(r.id) + '"' + (on ? ' checked' : '') + '> '
-        + esc(r.icon + ' ' + r.name + ' · ' + r.cost + '✦') + '</label>';
-    }).join('');
-    box.hidden = document.querySelector('input[name=scope]:checked').value !== 'pick';
+  // ---------- Chương trình khuyến mãi ----------
+  function promoLabel(p) {
+    return p.scope === 'all' ? 'toàn bộ quà' : (p.rewardNames && p.rewardNames.length ? p.rewardNames.join(', ') + (p.ids.length > 4 ? '…' : '') : p.ids.length + ' món');
   }
 
-  Array.prototype.forEach.call(document.querySelectorAll('input[name=scope]'), function (radio) {
-    radio.onchange = function () { $('p-pick').hidden = this.value !== 'pick'; };
-  });
+  function promoItem(p, withStop) {
+    var left = p.state === 'running' ? 'còn ' + promoLeftText(p.endsAt) : 'đã kết thúc ' + fmtTime(p.endsAt);
+    return '<li class="item item-static"><span class="item-main">'
+      + '<span class="item-name">-' + p.percent + '% · ' + esc(promoLabel(p)) + '</span>'
+      + '<span class="item-sub">' + esc(left) + ' · bắt đầu ' + fmtTime(p.startsAt) + '</span>'
+      + '<span class="item-sub">' + esc(p.id) + '</span></span>'
+      + (withStop ? '<button class="btn btn-ghost btn-sm" data-stop="' + esc(p.id) + '">Tắt</button>' : '')
+      + '</li>';
+  }
 
-  $('f-promo').onsubmit = function (e) {
-    e.preventDefault();
-    var scope = document.querySelector('input[name=scope]:checked').value;
-    var ids = scope === 'pick'
-      ? Array.prototype.map.call($('p-pick').querySelectorAll('input:checked'), function (cb) { return cb.value; })
-      : [];
-    if (scope === 'pick' && !ids.length) return note('Chọn ít nhất một món, hoặc chọn "Toàn bộ quà".', true);
-    var btn = this.querySelector('button[type=submit]');
-    btn.disabled = true;
-    api('promo', { percent: Number($('p-percent').value), hours: Number($('p-hours').value), ids: ids }).then(function (res) {
-      btn.disabled = false;
-      if (!res.body.ok) return note(res.body.error || 'Chưa bật được', true);
-      note('Đã bật khuyến mãi');
+  function promoLeftText(endsAt) {
+    var ms = endsAt - Date.now();
+    if (ms <= 0) return '00:00';
+    var s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d ? d + 'd ' + pad(h) + ':' + pad(m) : (h ? h + ':' : '') + pad(m) + ':' + pad(sec);
+  }
+
+  function renderPromo() {
+    var running = (state.promotions || []).filter(function (p) { return p.state === 'running'; });
+    var history = (state.promotions || []).filter(function (p) { return p.state !== 'running'; });
+    $('promo-now').textContent = running.length ? running.length + ' chương trình đang chạy' : 'Không có chương trình nào đang chạy.';
+    $('p-list').innerHTML = running.map(function (p) { return promoItem(p, true); }).join('')
+      || '<li><p class="muted">Chưa có chương trình nào.</p></li>';
+    $('p-history').innerHTML = history.map(function (p) { return promoItem(p, false); }).join('')
+      || '<li><p class="muted">Chưa có chương trình nào kết thúc.</p></li>';
+    $('p-hist-wrap').hidden = !history.length;
+    // Đồng hồ đếm ngược: chỉ vẽ lại phần chữ, không dựng lại cả danh sách.
+    if (promoTimer) clearTimeout(promoTimer);
+    if (running.length) promoTimer = setTimeout(function () { if (state) renderPromo(); }, 1000);
+  }
+  var promoTimer = 0;
+
+  $('p-list').onclick = function (e) {
+    var btn = e.target.closest('[data-stop]');
+    if (!btn) return;
+    api('promo', { stop: true, promoId: btn.getAttribute('data-stop') }).then(function (res) {
+      if (!res.body.ok) return note(res.body.error || 'Chưa tắt được', true);
+      note('Đã tắt chương trình');
       load();
     });
   };
 
-  $('p-stop').onclick = function () {
-    api('promo', { stop: true }).then(function () { note('Đã tắt khuyến mãi'); load(); });
+  function openNewPromo() {
+    $('n-percent').value = '20';
+    $('n-hours').value = '24';
+    document.querySelector('input[name=nscope][value=all]').checked = true;
+    $('n-pick').hidden = true;
+    $('n-msg').textContent = '';
+    var box = $('n-pick');
+    box.innerHTML = state.rewards.map(function (r) {
+      return '<label class="row"><input type="checkbox" value="' + esc(r.id) + '"> ' + esc(r.icon + ' ' + r.name + ' · ' + r.cost + '✦') + '</label>';
+    }).join('');
+    openDlg($('d-promo'));
+  }
+
+  $('p-new').onclick = openNewPromo;
+
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=nscope]'), function (radio) {
+    radio.onchange = function () { $('n-pick').hidden = this.value !== 'pick'; };
+  });
+
+  $('n-save').onclick = function () {
+    var scope = document.querySelector('input[name=nscope]:checked').value;
+    var ids = scope === 'pick'
+      ? Array.prototype.map.call($('n-pick').querySelectorAll('input:checked'), function (cb) { return cb.value; })
+      : [];
+    if (scope === 'pick' && !ids.length) { $('n-msg').className = 'msg bad'; $('n-msg').textContent = 'Chọn ít nhất một món.'; return; }
+    var btn = this;
+    btn.disabled = true;
+    api('promo', { percent: Number($('n-percent').value), hours: Number($('n-hours').value), ids: ids, scope: scope }).then(function (res) {
+      btn.disabled = false;
+      if (!res.body.ok) { $('n-msg').className = 'msg bad'; $('n-msg').textContent = res.body.error || 'Chưa tạo được'; return; }
+      closeDlg($('d-promo'));
+      note('Đã tạo chương trình');
+      load();
+    });
   };
 
   // ---------- Users ----------

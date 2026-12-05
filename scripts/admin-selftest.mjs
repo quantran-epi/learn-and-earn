@@ -1,7 +1,7 @@
 // Kiểm tra trang quản trị: mkdir không cần server thật, chỉ gọi thẳng createAdmin.
 import assert from 'node:assert/strict';
 import { createAdmin } from './admin-api.mjs';
-import { activePromo, applyRewardEdit, newData, readState } from './local-state.mjs';
+import { activePromo, applyRewardEdit, effectiveRewards, expiredPromotions, newData, promotionsOf, readState, runningPromotions } from './local-state.mjs';
 
 const sent = [];
 const data = newData();
@@ -107,16 +107,66 @@ assert.deepEqual(logEntry.after.cost, before + 100);
 // Giá trị rác bị từ chối, không làm hỏng danh mục.
 assert.equal(jsonOf((await post('/admin/api/reward', { id: 'phone', field: 'cost', value: -5 }, { ...auth, 'x-admin-token': csrf }))).ok, false);
 
-// --- Promo: toàn bộ, rồi chọn từng món, rồi tắt ---
-assert.equal((await post('/admin/api/promo', { percent: 20, hours: 24, ids: [] }, { ...auth, 'x-admin-token': csrf })).out.status, 200);
+// --- Chương trình khuyến mãi: danh sách, chạy song song, chặn chồng lấn, history ---
+const open = (b) => post('/admin/api/promo', b, { ...auth, 'x-admin-token': csrf });
+
+const p1 = jsonOf(await open({ percent: 20, hours: 24, ids: [], scope: 'all' }));
+assert.equal(p1.ok, true);
+assert.equal(p1.promotion.scope, 'all');
 assert.equal(activePromo(data.config).percent, 20);
 assert.equal(activePromo(data.config).ids.length, 0);
-(await post('/admin/api/promo', { percent: 30, hours: 1, ids: ['phone', 'khong-ton-tai'] }, { ...auth, 'x-admin-token': csrf }));
-assert.deepEqual(activePromo(data.config).ids, ['phone'], 'id lạ bị lọc');
-assert.equal(jsonOf((await post('/admin/api/promo', { percent: 0, hours: 24 }, { ...auth, 'x-admin-token': csrf }))).ok, false);
-(await post('/admin/api/promo', { stop: true }, { ...auth, 'x-admin-token': csrf }));
+
+// Đang có chương trình 'all' -> không tạo được chương trình 'pick' (và ngược lại).
+const blocked = jsonOf(await open({ percent: 30, hours: 1, ids: ['phone'], scope: 'pick' }));
+assert.equal(blocked.ok, false);
+assert.match(blocked.error, /toàn bộ quà/);
+const blockedAll = jsonOf(await open({ percent: 30, hours: 1, ids: [], scope: 'all' }));
+assert.equal(blockedAll.ok, false);
+
+// Tắt chương trình 'all', rồi mở 2 chương trình 'pick' song song trên 2 nhóm món khác nhau.
+assert.equal(jsonOf(await open({ stop: true })).ok, true);
 assert.equal(activePromo(data.config), null);
-assert.ok(data.admin.log.some((e) => e.action === 'promo-stop' && e.before && e.after === null));
+const a = jsonOf(await open({ percent: 30, hours: 1, ids: ['phone', 'khong-ton-tai'], scope: 'pick' }));
+assert.equal(a.ok, true);
+assert.deepEqual(a.promotion.ids, ['phone'], 'id lạ bị lọc');
+const b = jsonOf(await open({ percent: 15, hours: 2, ids: ['tablet'], scope: 'pick' }));
+assert.equal(b.ok, true);
+assert.equal(runningPromotions(data.config).length, 2, 'hai chương trình chạy song song');
+// activePromo (dẫn xuất cũ) trả cái hạn xa nhất.
+assert.equal(activePromo(data.config).id, b.promotion.id);
+// Món đã nằm trong chương trình khác thì chặn.
+const overlap = jsonOf(await open({ percent: 10, hours: 1, ids: ['phone'], scope: 'pick' }));
+assert.equal(overlap.ok, false);
+assert.match(overlap.error, /đã nằm trong chương trình khác/);
+// Mỗi món chỉ bị giảm 1 lần, originalCost chỉ ghi 1 lần.
+const priced = effectiveRewards(data.config);
+const ph = priced.find((r) => r.id === 'phone');
+assert.equal(ph.originalCost, data.config.rewards.find((r) => r.id === 'phone').cost, 'originalCost là giá gốc, không phải giá đã giảm');
+assert.equal(ph.cost, Math.round(ph.originalCost * 0.7));
+
+// Giá trị rác bị từ chối.
+assert.equal(jsonOf(await open({ percent: 0, hours: 24 })).ok, false);
+assert.equal(jsonOf(await open({ percent: 20, hours: 800, ids: [], scope: 'all' })).ok, false, 'quá 30 ngày');
+assert.equal(jsonOf(await open({ percent: 20, hours: 0.05, ids: [], scope: 'all' })).ok, false, 'dưới 10 phút');
+assert.equal(jsonOf(await open({ percent: 20, hours: 1, ids: [], scope: 'pick' })).ok, false, 'pick mà không chọn món');
+
+// Tắt đúng 1 chương trình, chương trình kia vẫn chạy.
+assert.equal(jsonOf(await open({ stop: true, promoId: a.promotion.id })).ok, true);
+assert.equal(runningPromotions(data.config).length, 1);
+assert.equal(runningPromotions(data.config)[0].id, b.promotion.id);
+
+// Hết hạn -> không còn trong running, vào expired; archive đánh dấu historyAt.
+data.config.promotions = promotionsOf(data.config).map((p) => ({ ...p, endsAt: Date.now() - 1000 }));
+assert.equal(runningPromotions(data.config).length, 0);
+assert.equal(activePromo(data.config), null);
+// Chương trình đã tắt bằng tay trước đó cũng hết hạn -> tổng 3 bản trong history.
+assert.equal(expiredPromotions(data.config).length, 3);
+const arch = jsonOf(await post('/admin/api/promo-archive', {}, { ...auth, 'x-admin-token': csrf }));
+// 2 chương trình đã được đánh dấu historyAt lúc tắt tay, chỉ 1 cái còn lại cần archive.
+assert.equal(arch.archived, 1);
+assert.ok(promotionsOf(data.config).every((p) => p.historyAt > 0));
+assert.ok(data.admin.log.some((e) => e.action === 'promo-open'));
+assert.ok(data.admin.log.some((e) => e.action === 'promo-stop'));
 
 // --- Xoá quà ---
 // Hộp bí ẩn: chặn ở server, nêu rõ lý do.

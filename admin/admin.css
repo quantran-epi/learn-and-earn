@@ -48,8 +48,8 @@ input:focus-visible, select:focus-visible { outline: 3px solid var(--pink); outl
 .card label.row, .row { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); }
 .card label span.row { color: var(--ink); }
 .card label span.row select { flex: 1; }
-.card fieldset { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin: 0; display: grid; gap: 8px; }
-.card legend { font-size: 12px; font-weight: 700; color: var(--ink-soft); padding: 0 6px; }
+fieldset { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+legend { font-size: 12px; font-weight: 700; color: var(--ink-soft); padding: 0 6px; }
 input[type=radio], input[type=checkbox] { width: 20px; height: 20px; min-height: 0; accent-color: var(--purple); }
 .pick { max-height: 42dvh; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
 
@@ -92,3 +92,9 @@ dialog.confirm-modal[open] { display: block; }
 #d-meta { margin: 0; }
 
 @media (min-width: 620px) { .app-shell { padding: 0 20px 40px; } }
+
+/* Danh sách chương trình: nút Tắt nằm cạnh nội dung, được phép co lại. */
+#p-list .item-static, #p-history .item-static { align-items: flex-start; }
+#p-list .btn-sm { flex: 0 0 auto; align-self: center; }
+details.card summary { cursor: pointer; font-weight: 700; color: var(--purple-dark); padding: 4px 0; }
+details.card[open] summary { margin-bottom: 10px; }
