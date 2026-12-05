@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, clientRewards, day, DEFAULT_REWARDS, effectiveRewards, formatUserReport, giftPoints, makeExam, EMPTY_STATE, newData, readState, seedUser, stateForClient, writeState } from './local-state.mjs';
 import { REWARD_PRESETS } from '../js/rewards.js';
+import { createAdmin } from './admin-api.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const contentDir = join(here, '..', 'content');
@@ -276,8 +277,7 @@ const send = async (text, markup) => {
   await tg('sendMessage', payload);
 };
 
-const promoStatus = () => {
-  const p = activePromo(data.config);
+const promoStatus = () => {  const p = activePromo(data.config);
   if (!p) return 'Không có khuyến mãi nào đang chạy.';
   const mins = Math.ceil((p.endsAt - Date.now()) / 60000);
   let scope = 'toàn bộ quà';
@@ -669,10 +669,11 @@ async function askAi(prompt) {
   return String(answer).slice(0, 4000);
 }
 
-const sendJson = (res, body, status, origin) => {
-  res.writeHead(status, { ...corsFor(origin), 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+const sendJson = (res, body, status, origin) => {  res.writeHead(status, { ...corsFor(origin), 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(body));
 };
+// Trang quản trị dùng chung send/readState/activePromo. Mã OTP gửi qua chính bot này.
+const admin = createAdmin({ data, save, send, readState, activePromo, adminDir: join(here, '..', 'admin') });
 
 // Server chỉ nghe 127.0.0.1 nên request vào chỉ có thể từ Funnel; Funnel gắn IP thật vào x-forwarded-for.
 // Funnel append IP thật vào cuối XFF, nên lấy phần tử cuối — phần đầu do client tự đặt (giả mạo được).
@@ -709,6 +710,25 @@ const noteRegisterFail = (ip) => noteLoginFail(ip);
 createServer(async (req, res) => {
   const origin = req.headers.origin || '';
   const url = new URL(req.url, 'http://localhost');
+  // Trang quản trị: /admin* đi vào module riêng, không đi qua CORS của app (app không gọi được).
+  if (url.pathname === '/admin' || url.pathname.startsWith('/admin/') || url.pathname === '/robots.txt') {
+    if (req.method === 'GET') return admin.get(req, res, url);
+    if (req.method === 'POST') {
+      let raw = '';
+      try {
+        raw = await new Promise((resolve, reject) => {
+          const timer = setTimeout(() => { req.destroy(); reject(new Error('timeout')); }, 10_000);
+          req.on('data', (c) => { raw += c; if (raw.length > 32 * 1024) { clearTimeout(timer); req.destroy(); reject(new Error('large')); } });
+          req.on('end', () => { clearTimeout(timer); resolve(raw); });
+          req.on('error', reject);
+        });
+      } catch { res.writeHead(413).end(); return; }
+      let parsed = null;
+      try { parsed = JSON.parse(raw || '{}'); } catch {}
+      return admin.post(req, res, url, parsed);
+    }
+    return res.writeHead(404, { 'Cache-Control': 'no-store' }).end();
+  }
   if (req.method === 'OPTIONS') return res.writeHead(204, corsFor(origin)).end();
   if (req.method === 'GET') {
     if (url.pathname === '/content/manifest') {

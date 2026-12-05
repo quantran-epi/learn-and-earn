@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Quản trị</title>
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<main id="app">
+  <section id="login">
+    <h1>Quản trị</h1>
+    <p class="hint">Bấm <b>Lấy mã</b> rồi lấy mã 6 số trong Telegram của bot.</p>
+    <button id="btn-otp" class="primary">Lấy mã</button>
+    <form id="f-login">
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" placeholder="Mã 6 số" aria-label="Mã 6 số">
+      <button type="submit" class="primary">Đăng nhập</button>
+    </form>
+    <p id="msg" class="msg" role="status"></p>
+  </section>
+
+  <section id="panel" hidden>
+    <header class="bar">
+      <strong>Quản trị</strong>
+      <button id="btn-out" class="ghost">Thoát</button>
+    </header>
+    <nav class="tabs">
+      <button data-tab="rewards" class="on">Quà</button>
+      <button data-tab="promo">Khuyến mãi</button>
+      <button data-tab="users">Users</button>
+    </nav>
+    <p id="note" class="msg" role="status"></p>
+
+    <div id="tab-rewards">
+      <p id="rw-sum" class="hint"></p>
+      <ul id="rw-list" class="list"></ul>
+    </div>
+
+    <div id="tab-promo" hidden>
+      <p id="promo-now" class="hint"></p>
+      <form id="f-promo" class="card">
+        <label>Giảm
+          <span class="row"><select id="p-percent">
+            <option>10</option><option>20</option><option>30</option>
+            <option>50</option><option>70</option>
+          </select> %</span>
+        </label>
+        <label>Trong
+          <span class="row"><select id="p-hours">
+            <option value="1">1 giờ</option><option value="6">6 giờ</option>
+            <option value="12">12 giờ</option><option value="24" selected>24 giờ</option>
+            <option value="72">3 ngày</option>
+          </select></span>
+        </label>
+        <fieldset>
+          <legend>Phạm vi</legend>
+          <label class="row"><input type="radio" name="scope" value="all" checked> Toàn bộ quà</label>
+          <label class="row"><input type="radio" name="scope" value="pick"> Chọn từng quà</label>
+        </fieldset>
+        <div id="p-pick" class="pick" hidden></div>
+        <button type="submit" class="primary">Bật khuyến mãi</button>
+        <button type="button" id="p-stop" class="danger">Tắt khuyến mãi</button>
+      </form>
+    </div>
+
+    <div id="tab-users" hidden>
+      <p id="u-sum" class="hint"></p>
+      <ul id="u-list" class="list"></ul>
+    </div>
+  </section>
+</main>
+<script src="/admin/admin.js"></script>
+</body>
+</html>
