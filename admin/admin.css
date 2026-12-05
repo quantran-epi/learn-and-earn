@@ -1,14 +1,18 @@
 /* Chỉ bố cục riêng của trang quản trị. Màu/font/bo góc lấy từ /admin/app.css
    (chính css/style.css của app) để hai bên trông cùng một nhà. */
-.app-shell { padding: 0 16px 40px; }
+/* Không dựa vào app.css cho reset này: máy nào còn cache bản app.css cũ/hỏng thì
+   box-sizing mất và mọi ô width:100% + padding sẽ tràn ra ngoài màn hình. */
+*, *::before, *::after { box-sizing: border-box; }
+.app-shell { padding: 0 16px 40px; max-width: 100%; }
 /* app.css làm topbar trong mờ (blur) cho app cuộn dưới; ở trang admin dòng quà
    hiện xuyên qua nên đổ nền đặc. */
 .topbar { padding: 12px 0 10px; background: var(--bg); }
 .page-scrolled .topbar { box-shadow: 0 8px 16px -12px rgba(40,28,90,.35); }
 /* Chốt chặn cuối: mọi thứ đã co giãn đúng, đây chỉ để một chuỗi lạ không đẩy cả trang.
-   Dùng clip chứ không phải hidden: hidden biến body thành scroll container và làm
-   chết position:sticky của ô tìm kiếm. */
-html, body { overflow-x: clip; }
+   clip trước để giữ position:sticky (hidden biến body thành scroll container, sticky chết);
+   dòng hidden sau là cho trình duyệt cũ chưa biết clip — chúng bỏ qua dòng clip và dùng hidden,
+   mất sticky nhưng không tràn. */
+html, body { overflow-x: hidden; overflow-x: clip; }
 .icon-btn { min-width: 44px; min-height: 44px; }
 .btn-sm { min-height: 38px; padding: 0 14px; font-size: 13px; }
 .muted { color: var(--ink-soft); margin: 8px 0; }
@@ -18,9 +22,11 @@ html, body { overflow-x: clip; }
 .msg { min-height: 20px; font-size: 13px; font-weight: 600; color: var(--mint); margin: 8px 0 0; }
 .msg.bad { color: #D64545; }
 
-#login { display: grid; gap: 12px; margin-top: 8px; }
+/* minmax(0,1fr): track grid mặc định là auto, co theo min-content của con -> một chuỗi
+   dài (id Telegram, tên quà) làm cả khối rộng hơn màn hình. */
+#login { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 8px; }
 #login h2 { margin: 0; }
-#f-login { display: grid; gap: 10px; }
+#f-login { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 #code { font-size: 24px; letter-spacing: 8px; text-align: center; font-variant-numeric: tabular-nums; }
 input[type=search], input[type=number], input[type=text], #d-name, #d-icon, select {
   width: 100%; min-height: 46px; padding: 0 14px; border-radius: 14px;
@@ -37,7 +43,7 @@ input:focus-visible, select:focus-visible { outline: 3px solid var(--pink); outl
 }
 .tabs button.on { background: var(--purple); border-color: var(--purple); color: #fff; }
 
-.card { display: grid; gap: 12px; }
+.card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .card label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
 .card label.row, .row { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); }
 .card label span.row { color: var(--ink); }
@@ -45,9 +51,9 @@ input:focus-visible, select:focus-visible { outline: 3px solid var(--pink); outl
 .card fieldset { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin: 0; display: grid; gap: 8px; }
 .card legend { font-size: 12px; font-weight: 700; color: var(--ink-soft); padding: 0 6px; }
 input[type=radio], input[type=checkbox] { width: 20px; height: 20px; min-height: 0; accent-color: var(--purple); }
-.pick { max-height: 42dvh; overflow-y: auto; display: grid; gap: 4px; border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
+.pick { max-height: 42dvh; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
 
-.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 /* Ô tìm dính ngay dưới topbar (cao 60px) khi cuộn 97 món; đổ nền bg ra sau để dòng
    trôi bên dưới không lộ qua. */
 .rw-search-wrap { position: sticky; top: 60px; z-index: 5; background: var(--bg); padding: 6px 0; }
@@ -58,10 +64,10 @@ input[type=radio], input[type=checkbox] { width: 20px; height: 20px; min-height:
 }
 .item:active { transform: scale(.995); }
 .item-ico { font-size: 24px; flex: 0 0 auto; }
-.item-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.item-main { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 .item-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .item-sub { font-size: 12px; color: var(--ink-soft); overflow-wrap: anywhere; }
-.item-cost { flex: 0 0 auto; font-weight: 800; color: #A76E05; font-variant-numeric: tabular-nums; }
+.item-cost { flex: 0 1 auto; white-space: nowrap; font-weight: 800; color: #A76E05; font-variant-numeric: tabular-nums; }
 .item.live { border-color: var(--gold); background: #FFFCF2; }
 .item-static { box-shadow: none; }
 
