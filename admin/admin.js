@@ -6,6 +6,7 @@
   var state = null;
   var filter = '';
   var editing = null;
+  var presence = null;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -296,6 +297,30 @@
     }).join('');
   }
 
+  // ---------- Hoạt động ----------
+  function renderActivity() {
+    var list = presence || [];
+    var on = list.filter(function (u) { return u.online; }).length;
+    $('a-sum').textContent = on + '/' + list.length + ' đang online · ' + new Date().toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
+    $('a-list').innerHTML = list.map(function (u) {
+      var last = u.lastPingAt ? 'gần nhất ' + fmtTime(u.lastPingAt) : 'chưa mở app lần nào';
+      var rows = (u.sessions || []).slice(0, 3).map(function (s) {
+        var mins = Math.max(0, Math.round(((s.endAt || Date.now()) - s.startAt) / 60000));
+        return '<div class="session-row"><span>' + fmtTime(s.startAt) + ' → ' + (s.open ? 'đang mở' : fmtTime(s.endAt)) + '</span><span>' + mins + ' phút</span></div>';
+      }).join('');
+      return '<li class="item item-static"><span class="dot ' + (u.online ? 'on' : '') + '" aria-label="' + (u.online ? 'online' : 'offline') + '"></span>'
+        + '<span class="item-main"><span class="item-name">' + esc(u.userId) + '</span>'
+        + '<span class="item-sub">Hôm nay ' + (u.todayMinutes || 0) + ' phút · ' + esc(last) + '</span>'
+        + rows + '</span></li>';
+    }).join('') || '<li><p class="muted">Chưa có dữ liệu.</p></li>';
+  }
+
+  function loadActivity() {
+    return api('presence').then(function (r) {
+      if (r.body.ok) { presence = r.body.users; renderActivity(); }
+    }, function () {});
+  }
+
   // ---------- Backup ----------
   var EVERY_LABEL = { 15: '15 phút', 30: '30 phút', 60: '1 giờ', 180: '3 giờ', 360: '6 giờ', 720: '12 giờ', 1440: '1 ngày' };
   function renderBackup() {
@@ -335,9 +360,12 @@
   Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
     b.onclick = function () {
       Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (x) { x.className = x === b ? 'on' : ''; });
-      ['rewards', 'promo', 'users', 'backup'].forEach(function (t) { $('tab-' + t).hidden = t !== b.dataset.tab; });
+      ['rewards', 'promo', 'users', 'backup', 'activity'].forEach(function (t) { $('tab-' + t).hidden = t !== b.dataset.tab; });
+      if (b.dataset.tab === 'activity') loadActivity();
     };
   });
+
+  function view() { var b = document.querySelector('.tabs button.on'); return b ? b.dataset.tab : ''; }
 
   function load() {
     return api('state').then(function (r) {
@@ -347,6 +375,7 @@
       renderPromo();
       renderUsers();
       renderBackup();
+      if (view()) loadActivity();
     });
   }
 

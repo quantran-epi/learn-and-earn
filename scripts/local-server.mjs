@@ -10,6 +10,7 @@ import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit
 import { REWARD_PRESETS } from '../js/rewards.js';
 import { createAdmin } from './admin-api.mjs';
 import { createBackup } from './backup.mjs';
+import { createPresence } from './presence.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const contentDir = join(here, '..', 'content');
@@ -727,8 +728,10 @@ const sendJson = (res, body, status, origin) => {  res.writeHead(status, { ...co
 };
 // Backup data.json về Telegram theo định kỳ; bản local giữ 24 bản mới nhất.
 const backup = createBackup({ data, save, sendDocument, dir: join(here, '..', 'backups') });
+// Presence: file riêng, ghi gộp 30s, KHÔNG vào data.json và KHÔNG vào backup Telegram.
+const presence = createPresence(join(here, 'presence.json'));
 // Trang quản trị dùng chung send/readState/activePromo. Mã OTP gửi qua chính bot này.
-const admin = createAdmin({ data, save, send, readState, activePromo, adminDir: join(here, '..', 'admin'), backup });
+const admin = createAdmin({ data, save, send, readState, activePromo, adminDir: join(here, '..', 'admin'), backup, presence });
 
 // Server chỉ nghe 127.0.0.1 nên request vào chỉ có thể từ Funnel; Funnel gắn IP thật vào x-forwarded-for.
 // Funnel append IP thật vào cuối XFF, nên lấy phần tử cuối — phần đầu do client tự đặt (giả mạo được).
@@ -899,6 +902,7 @@ createServer(async (req, res) => {
   if (!userId) return sendJson(res, { ok: false, error: 'Chưa đăng nhập' }, 401, origin);
   const config = data.config;
   if (type === 'state') {
+    presence.touch(userId);
     const state = readState(data, userId);
     const visitGain = claimDailyVisit(state);   // 5 điểm/lần vào app đầu tiên trong ngày
     if (visitGain) {
@@ -911,7 +915,7 @@ createServer(async (req, res) => {
     const gifts = (state.gifts || []).filter((g) => g && !g.seen);
     return sendJson(res, { ok: true, state: stateForClient(state, userId), dailyVisit: visitGain, gifts, cheers: activeCheers(config), rewards: clientRewards(config, userId, state), rate: config.rate, ...promoFields(state, config), configV: String(config.configV), ...shopFields(state, config) }, 200, origin);
   }
-  if (type === 'ping') return sendJson(res, { ok: true, cheers: activeCheers(config), rewards: clientRewards(config, userId, readState(data, userId)), rate: config.rate, ...promoFields(readState(data, userId), config), configV: String(config.configV), ...shopFields(readState(data, userId), config) }, 200, origin);
+  if (type === 'ping') { presence.touch(userId); return sendJson(res, { ok: true, cheers: activeCheers(config), rewards: clientRewards(config, userId, readState(data, userId)), rate: config.rate, ...promoFields(readState(data, userId), config), configV: String(config.configV), ...shopFields(readState(data, userId), config) }, 200, origin); }
   if (type === 'action') {
     try {
       const out = applyAction(data, userId, body.action, clean(body.actionId, 80));

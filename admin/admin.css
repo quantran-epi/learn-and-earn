@@ -35,13 +35,15 @@ input[type=search], input[type=number], input[type=text], #d-name, #d-icon, sele
 input:focus-visible, select:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
 
 /* 4 tab 1 hàng, nhãn ngắn để vừa 320px. Nhãn dài xuống dòng làm tab so le. */
-.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 12px; }
+/* 5 tab: 3 cột ở máy hẹp rồi 5 cột khi đủ chỗ, để nhãn không bị cắt. */
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 4px 0 12px; }
 .tabs button {
   min-height: 44px; min-width: 0; padding: 0 4px; border-radius: 14px;
   font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   background: var(--card); border: 1px solid var(--line); color: var(--ink-soft);
 }
 .tabs button.on { background: var(--purple); border-color: var(--purple); color: #fff; }
+@media (min-width: 520px) { .tabs { grid-template-columns: repeat(5, 1fr); } }
 
 .card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .card label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
@@ -98,3 +100,8 @@ dialog.confirm-modal[open] { display: block; }
 #p-list .btn-sm { flex: 0 0 auto; align-self: center; }
 details.card summary { cursor: pointer; font-weight: 700; color: var(--purple-dark); padding: 4px 0; }
 details.card[open] summary { margin-bottom: 10px; }
+
+/* Tab Hoạt động: chấm online + dòng phiên. */
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; background: #C7C3D6; }
+.dot.on { background: #2EC4A6; box-shadow: 0 0 0 3px rgba(46,196,166,.22); }
+.session-row { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--ink-soft); padding: 4px 0; border-top: 1px dashed var(--line); }

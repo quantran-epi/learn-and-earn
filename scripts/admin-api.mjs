@@ -47,7 +47,7 @@ const cookieOf = (req, name) => {
   return '';
 };
 
-export function createAdmin({ data, save, send, readState, activePromo, adminDir, backup }) {
+export function createAdmin({ data, save, send, readState, activePromo, adminDir, backup, presence }) {
   const sessions = new Map();  // sid -> { at, csrf }
   const ips = new Map();       // ip -> { n, first, until }
   let otp = null;              // { code, at } — chỉ một mã sống tại một thời điểm
@@ -119,6 +119,15 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
     if (!s) return denied(res);
     const route = url.pathname.slice('/admin/api/'.length);
     if (route === 'me') return json(res, { ok: true, csrf: s.csrf });
+    if (route === 'presence') {
+      // Chỉ đọc file presence; không đụng data.json.
+      const list = presence ? presence.snapshot() : [];
+      const known = Object.keys(data.users || {});
+      const seen = new Set(list.map((u) => u.userId));
+      // User chưa từng ping lần nào vẫn phải hiện (offline, chưa có phiên).
+      for (const id of known) if (!seen.has(id)) list.push({ userId: id, online: false, lastPingAt: 0, todayMinutes: 0, sessions: [] });
+      return json(res, { ok: true, users: list, now: Date.now() });
+    }
     if (route === 'state') {
       const now = Date.now();
       const rewards = (data.config.rewards || []).map((r) => ({ id: r.id, icon: r.icon, name: r.name, cost: r.cost, minDays: r.minDays || 0, tierOnly: !!r.tierOnly }));
