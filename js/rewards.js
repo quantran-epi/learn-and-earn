@@ -95,7 +95,7 @@ const CATALOG = [
   { id: 'earbuds', icon: '🎵', name: 'Tai nghe nhét tai', cost: 700 },
   { id: 'keyboard-mini', icon: '⌨️', name: 'Bàn phím cơ mini', cost: 800 },
   { id: 'wireless-mouse', icon: '🖲️', name: 'Chuột không dây cao cấp', cost: 1600 },
-  { id: 'mini-projector', icon: '📽️', name: 'Máy chiếu mini', cost: 16400 },
+  { id: 'mini-projector', icon: '📽️', name: 'Máy chiếu mini', cost: 16400, minDays: 90 },
   { id: 'bluetooth-headset', icon: '🎧', name: 'Tai nghe chụp tai', cost: 2350 },
   { id: 'smartwatch', icon: '⌚', name: 'Đồng hồ thông minh', cost: 6700 },
   { id: 'tablet', icon: '📲', name: 'Máy tính bảng', cost: 19100, tierOnly: true, minDays: 105 },
@@ -108,6 +108,19 @@ const CATALOG = [
   { id: 'study-chair', icon: '🪑', name: 'Ghế tựa học tập', cost: 5000 },
   { id: 'study-desk', icon: '🗄️', name: 'Kệ sách mini', cost: 6700 },
   { id: 'concert-ticket', icon: '🎤', name: 'Vé concert âm nhạc', cost: 16400, tierOnly: true, minDays: 90 },
+  // Lấp khoảng trống giá (đo 2026-12-05): 1.600→5.000, 5.000→6.700, 8.650→16.400.
+  // minDays giữ đúng mốc khoá, vì trần cấp không đủ phân biệt các dải này.
+  { id: 'raincoat', icon: '☂️', name: 'Áo mưa đi học', cost: 3000, minDays: 45 },
+  { id: 'posture-bag', icon: '🎒', name: 'Balo chống gù lưng', cost: 3750, minDays: 45 },
+  { id: 'gaming-headset', icon: '🎮', name: 'Tai nghe gaming', cost: 4500, minDays: 45 },
+  { id: 'mini-bakery', icon: '🥞', name: 'Máy làm bánh mini', cost: 5350, minDays: 60 },
+  { id: 'sport-watch', icon: '⌚', name: 'Đồng hồ thể thao', cost: 6700, minDays: 75 },
+  { id: 'speaker-pro', icon: '🔊', name: 'Loa bluetooth xịn', cost: 7600, minDays: 75 },
+  { id: 'ergo-chair', icon: '🪑', name: 'Ghế công thái học', cost: 8350, minDays: 75 },
+  { id: 'handheld', icon: '🕹️', name: 'Máy chơi game cầm tay', cost: 8650, minDays: 100 },
+  { id: 'camera-mini-pro', icon: '📷', name: 'Máy ảnh mini xịn', cost: 9900, minDays: 100 },
+  { id: 'earbuds-pro', icon: '🎧', name: 'Tai nghe chụp tai cao cấp', cost: 11150, minDays: 100 },
+  { id: 'scooter', icon: '🛴', name: 'Xe trượt scooter', cost: 13500, minDays: 100 },
 ];
 
 // Hộp quà bí ẩn: xem js/mystery-box.js cho logic quay và các mức hộp.

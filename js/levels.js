@@ -6,8 +6,10 @@ export const LEVELS = [
   { lv: 2, emoji: '🐣', name: 'Tập tành', days: 7, maxCost: 800 },
   { lv: 3, emoji: '⚡', name: 'Chăm chỉ', days: 21, maxCost: 2350 },
   { lv: 4, emoji: '🌟', name: 'Siêu sao', days: 45, maxCost: 5000 },
-  { lv: 5, emoji: '🏅', name: 'Cao thủ', days: 60, maxCost: 16400 },
-  { lv: 6, emoji: '👑', name: 'Huyền thoại', days: 90, maxCost: 20760 },
+  { lv: 5, emoji: '🏅', name: 'Cao thủ', days: 60, maxCost: 6700 },
+  { lv: 6, emoji: '🔥', name: 'Bứt phá', days: 75, maxCost: 8350 },
+  { lv: 7, emoji: '👑', name: 'Huyền thoại', days: 90, maxCost: 16400 },
+  { lv: 8, emoji: '💎', name: 'Bất bại', days: 100, maxCost: 20760 },
 ];
 
 export function levelFor(activeDays = 0, streak = 0) {

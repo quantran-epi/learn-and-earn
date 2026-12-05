@@ -107,7 +107,10 @@ export const SET_THEMES = [
 ];
 // Đủ TẤT CẢ các bộ → mở Hộp đổi đời: một MÓN QUÀ THẬT (không phải cộng điểm),
 // quay như hộp bí ẩn mức cao nhất. Mỗi người mở được một lần.
-export const LIFE_BOX = { icon: '🎁', name: 'Hộp đổi đời', cost: 2500, boxId: 'mystery-box-luxe' };
+// Giá hộp lấy từ chính MYSTERY_BOXES để không lệch (từng lệch 2500 vs 1700).
+import { MYSTERY_BOXES } from './mystery-box.js';
+const LUXE = MYSTERY_BOXES.find((b) => b.id === 'mystery-box-luxe');
+export const LIFE_BOX = { icon: '🎁', name: 'Hộp đổi đời', cost: LUXE.cost, boxId: LUXE.id };
 
 export const setKeyOf = (themeId, slot) => `${themeId}:${slot}`;
 export const themeById = (id) => SET_THEMES.find((t) => t.id === id) || null;

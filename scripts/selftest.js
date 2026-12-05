@@ -129,7 +129,7 @@ for (let i = 1; i < LEVELS.length; i++) {
   assert.equal(LEVELS[i].lv, LEVELS[i - 1].lv + 1, 'level numbers must be sequential');
 }
 assert.equal(levelFor(0, 0).lv, 1, 'new user starts at level 1');
-assert.equal(levelFor(0, 90).lv, LEVELS.length, 'streak counts toward level');
+assert.equal(levelFor(0, LEVELS.at(-1).days).lv, LEVELS.length, 'streak counts toward the last level');
 assert.equal(levelFor(10 ** 6).lv, LEVELS.length, 'level caps at the last tier');
 assert.ok(REWARDS.every((r) => levelForCost(r.cost)), 'every reward must be unlockable at some level');
 assert.ok(isRewardUnlocked({ cost: 50 }, LEVELS[0]) && !isRewardUnlocked({ cost: 20760 }, LEVELS[0]), 'level 1 locks expensive rewards');

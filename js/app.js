@@ -1191,7 +1191,9 @@ function renderRewards() {
       const lvLeft = Math.max(0, gate.level.days - days);
       const label = r.mystery ? 'Mở hộp' : 'Đổi ngay';
       const hot = !r.mystery && cost >= 3000;
-      const special = unlocked && (!!r.mystery || hot);
+      // Hộp bí ẩn luôn to + có vệt sáng, kể cả khi chưa đủ cấp mở: nó là điểm nhấn
+      // của cả trang. Trước đây `unlocked &&` làm hộp tụt về cỡ quà thường khi khoá.
+      const special = !!r.mystery || (unlocked && hot);
       const btn = !unlocked
         ? `<button class="btn" type="button" data-locked="${esc(r.id)}" disabled>🔒 ${secret ? `Bí mật · ${gate.minDays} ngày` : `Còn ${lvLeft} ngày`}</button>`
         : `<button class="btn" type="button" data-reward="${esc(r.id)}" ${cost <= 0 || s.xp < cost ? 'disabled' : ''}>${s.xp < cost ? `Còn ${cost - s.xp} ✦ nữa` : label}</button>`;
