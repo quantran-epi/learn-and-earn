@@ -1109,7 +1109,7 @@ function promoDialog(promo) {
     dlg.innerHTML = `
       <div class="confirm-ico">🏷️</div>
       <h3 class="confirm-title">Đang có ưu đãi −${esc(promo.percent)}%!</h3>
-      <p class="confirm-body">Toàn bộ quà trong cửa hàng đang giảm ${esc(promo.percent)}%. Còn <b id="promo-dlg-left"></b> — tranh thủ đổi món bạn thích nhé!</p>
+      <p class="confirm-body">${promo.ids?.length ? `${promo.ids.length} món quà đang` : 'Toàn bộ quà trong cửa hàng đang'} giảm ${esc(promo.percent)}%. Còn <b id="promo-dlg-left"></b> — tranh thủ đổi món bạn thích nhé!</p>
       <div class="confirm-actions">
         <button class="btn btn-ghost" type="button" data-act="cancel">Để sau</button>
         <button class="btn" type="button" data-act="ok">Xem quà ngay</button>
@@ -1175,7 +1175,7 @@ function renderRewards() {
       </div>`;
     })()}
     <div class="card" style="margin-bottom:12px"><small class="muted"><b>Cách kiếm điểm:</b> học xong một bài là có điểm ngay, làm đề thử thách thì mỗi câu đúng cũng có điểm. Mỗi môn được cộng điểm hai lượt mỗi ngày, ngày nào cũng học thì điểm cứ tăng đều.<br><b>Chọn quà:</b> ví có bao nhiêu điểm thì đổi được món tương ứng. Món nhỏ chỉ 50 ✦, học vài buổi là chạm tay. Quà càng xịn càng cần chăm chỉ — quà đắt sẽ mở khoá dần khi bạn lên cấp. Phần thưởng xứng đáng cho người kiên trì.</small></div>
-    ${s.promo ? `<div class="card promo-banner" style="margin-bottom:12px"><b>🏷️ Đang có ưu đãi: giảm ${esc(s.promo.percent)}% cho mọi món quà</b><small class="muted">Nhanh tay kẻo lỡ, ưu đãi kết thúc lúc ${new Date(s.promo.endsAt).toLocaleString('vi-VN')}</small></div>` : ''}
+    ${s.promo ? `<div class="card promo-banner" style="margin-bottom:12px"><b>🏷️ Đang có ưu đãi: giảm ${esc(s.promo.percent)}% cho ${s.promo.ids?.length ? `${s.promo.ids.length} món chọn lọc` : 'mọi món quà'}</b><small class="muted">Nhanh tay kẻo lỡ, ưu đãi kết thúc lúc ${new Date(s.promo.endsAt).toLocaleString('vi-VN')}</small></div>` : ''}
     ${list.length ? `<div class="reward-grid">${list.map((r) => {
       const pending = pendingCount[r.id] || 0;
       const cost = Number(r.cost) || 0;

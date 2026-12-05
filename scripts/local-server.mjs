@@ -130,6 +130,36 @@ const promoHoursMenu = () => kb([
   [btn('1 giờ', 'promoh:1'), btn('6 giờ', 'promoh:6'), btn('12 giờ', 'promoh:12')],
   [btn('24 giờ', 'promoh:24'), btn('3 ngày', 'promoh:72'), btn('↩️ Quay lại', 'menu:promo')],
 ]);
+// Bước chọn phạm vi sau khi đã chọn % + giờ: toàn bộ (mặc định, như cũ) hay chỉ vài món.
+const promoScopeMenu = () => kb([
+  [btn('🌐 Toàn bộ quà', 'promoscope:all')],
+  [btn('🎯 Chọn từng quà', 'promoscope:pick:0')],
+  [btn('↩️ Huỷ', 'promoscope:cancel')],
+]);
+const PROMO_PICK_PAGE = 6;
+const promoPickMenu = (page) => {
+  const list = data.config.rewards || [];
+  const pages = Math.max(1, Math.ceil(list.length / PROMO_PICK_PAGE));
+  const p = ((Number(page) || 0) % pages + pages) % pages;
+  const slice = list.slice(p * PROMO_PICK_PAGE, p * PROMO_PICK_PAGE + PROMO_PICK_PAGE);
+  const rows = slice.map((r) => [btn(`${pendingPromoIds.has(r.id) ? '✅' : '⬜'} ${r.icon || '🎁'} ${r.name} · ${r.cost}✦`, `promopick:${r.id}`)]);
+  const nav = [];
+  if (p > 0) nav.push(btn('◀️', `promoscope:pick:${p - 1}`));
+  nav.push(btn(`Xong (${pendingPromoIds.size} món)`, 'promoscope:done'));
+  if (p < pages - 1) nav.push(btn('▶️', `promoscope:pick:${p + 1}`));
+  rows.push(nav, [btn('◀️ Về phạm vi', 'promoscope:back')]);
+  return { text: `🎯 Chọn quà được giảm giá (${pendingPromoIds.size} món đã chọn, trang ${p + 1}/${pages})\nBấm vào món để bật/tắt.`, markup: kb(rows) };
+};
+const normalizePromoIds = (ids) => (Array.isArray(ids) ? ids.filter((x) => typeof x === 'string' && x) : []);
+// Mở promo với phạm vi đã chọn. ids rỗng = toàn bộ (hành vi cũ).
+const openPromo = (hours, ids = []) => {
+  data.config.promo = { percent: pendingPromoPercent, endsAt: Date.now() + hours * 3600000, startedAt: Date.now(), ids: normalizePromoIds(ids) };
+  data.config.configV++; save();
+  const scope = data.config.promo.ids.length ? `${data.config.promo.ids.length} món` : 'toàn bộ quà';
+  const msg = `✅ Đã mở khuyến mãi: giảm ${pendingPromoPercent}% ${scope} trong ${hours} giờ.\n${promoStatus()}\nApp sẽ tự cập nhật qua ping.`;
+  pendingPromoPercent = 0; pendingPromoHours = 0; pendingPromoIds.clear(); pendingPromoPage = 0;
+  return send(msg, kb([[btn('🏷️ Xem khuyến mãi', 'menu:promo'), btn('🎁 Xem quà', 'menu:rewards')]]));
+};
 const presets = Object.fromEntries(REWARD_PRESETS.map(([label, cost, icon, name, key]) => [key, [cost, icon, name]]));
 const addMenu = () => kb(REWARD_PRESETS.reduce((rows, [label, , , , key], i) => {
   if (i % 2 === 0) rows.push([]);
@@ -250,7 +280,12 @@ const promoStatus = () => {
   const p = activePromo(data.config);
   if (!p) return 'Không có khuyến mãi nào đang chạy.';
   const mins = Math.ceil((p.endsAt - Date.now()) / 60000);
-  return `🏷️ Đang giảm ${p.percent}% toàn bộ quà · còn khoảng ${mins} phút (hết hạn ${new Date(p.endsAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}).`;
+  let scope = 'toàn bộ quà';
+  if (p.ids.length) {
+    const names = p.ids.map((id) => (data.config.rewards || []).find((r) => r.id === id)?.name).filter(Boolean);
+    scope = `${p.ids.length} món${names.length ? ` (${names.slice(0, 3).join(', ')}${names.length > 3 ? '…' : ''})` : ''}`;
+  }
+  return `🏷️ Đang giảm ${p.percent}% ${scope} · còn khoảng ${mins} phút (hết hạn ${new Date(p.endsAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}).`;
 };
 
 function callbackText(data) {
@@ -265,6 +300,13 @@ function callbackText(data) {
   }
   if (kind === 'promo') return arg === 'stop' ? '/stoppromo' : (/^\d{1,2}$/.test(arg) && Number(arg) <= 90 ? `/setpromo ${arg}` : '');
   if (kind === 'promoh') return ['1', '6', '12', '24', '72'].includes(arg) ? `/promohours ${arg}` : '';
+  // Phạm vi promo: promoscope:all|done|cancel|back|pick:<page>, promopick:<rewardId>
+  if (kind === 'promoscope') {
+    if (arg === 'pick') return `/promopick ${/^\d{1,3}$/.test(parts[1] || '') ? parts[1] : '0'}`;
+    if (['all', 'done', 'cancel', 'back'].includes(arg)) return `/promoscope ${arg}`;
+    return '';
+  }
+  if (kind === 'promopick') return `/promotoggle ${clean(parts.join(':'), 80)}`;
   if (kind === 'rate') return `/setrate ${clean(arg, 5)}`;
   if (kind === 'cheers') return `/cheers ${/^\d{1,3}$/.test(arg) ? arg : '0'}`;
   if (kind === 'cheer') {
@@ -312,6 +354,9 @@ const cheersMenu = (page = 0) => {
 
 let pendingCheer = null;   // { op:'add' } | { op:'edit', index }
 let pendingPromoPercent = 0;
+let pendingPromoHours = 0;      // giờ đã chọn, chờ chọn phạm vi
+const pendingPromoIds = new Set(); // phạm vi đang tick, chỉ trong RAM
+let pendingPromoPage = 0;          // trang đang xem khi chọn quà
 let pendingEdit = null; // { id, field } — chờ admin gửi giá trị mới cho quà
 
 async function adminCommand(text) {
@@ -329,11 +374,35 @@ async function adminCommand(text) {
   if (cmd === '/promohours') {
     const hours = Number(args[0]);
     if (!pendingPromoPercent || ![1, 6, 12, 24, 72].includes(hours)) return send('Chọn lại mức giảm.', promoMenu());
-    data.config.promo = { percent: pendingPromoPercent, endsAt: Date.now() + hours * 3600000, startedAt: Date.now() };
-    data.config.configV++; save();
-    const msg = `✅ Đã mở khuyến mãi: giảm ${pendingPromoPercent}% toàn bộ quà trong ${hours} giờ.\n${promoStatus()}\nApp sẽ tự cập nhật qua ping.`;
-    pendingPromoPercent = 0;
-    return send(msg, kb([[btn('🏷️ Xem khuyến mãi', 'menu:promo'), btn('🎁 Xem quà', 'menu:rewards')]]));
+    pendingPromoHours = hours;
+    pendingPromoIds.clear();
+    return send(`Đã chọn giảm ${pendingPromoPercent}% trong ${hours} giờ. Áp cho quà nào?`, promoScopeMenu());
+  }
+  if (cmd === '/promoscope') {
+    const act = String(args[0] || '');
+    if (!pendingPromoPercent || !pendingPromoHours) return send('Chọn lại mức giảm và thời gian.', promoMenu());
+    if (act === 'all') return openPromo(pendingPromoHours, []);
+    if (act === 'done') {
+      if (!pendingPromoIds.size) return send('Chưa chọn món nào. Bấm vào món để chọn, hoặc chọn "Toàn bộ quà".', promoScopeMenu());
+      return openPromo(pendingPromoHours, [...pendingPromoIds]);
+    }
+    if (act === 'cancel') { pendingPromoPercent = 0; pendingPromoHours = 0; pendingPromoIds.clear(); pendingPromoPage = 0; return send('Đã huỷ khuyến mãi.', promoMenu()); }
+    if (act === 'back') return send(`Đã chọn giảm ${pendingPromoPercent}% trong ${pendingPromoHours} giờ. Áp cho quà nào?`, promoScopeMenu());
+    return send('Chọn lại.', promoScopeMenu());
+  }
+  if (cmd === '/promopick') {
+    if (!pendingPromoPercent || !pendingPromoHours) return send('Chọn lại mức giảm và thời gian.', promoMenu());
+    pendingPromoPage = Number(args[0]) || 0;
+    const menu = promoPickMenu(pendingPromoPage);
+    return send(menu.text, menu.markup);
+  }
+  if (cmd === '/promotoggle') {
+    if (!pendingPromoPercent || !pendingPromoHours) return send('Chọn lại mức giảm và thời gian.', promoMenu());
+    const id = clean(args[0], 80);
+    if (!(data.config.rewards || []).some((r) => r.id === id)) return send('Quà không tồn tại.', promoScopeMenu());
+    if (pendingPromoIds.has(id)) pendingPromoIds.delete(id); else pendingPromoIds.add(id);
+    const menu = promoPickMenu(pendingPromoPage);
+    return send(menu.text, menu.markup);
   }
   if (cmd === '/stoppromo') {
     if (!activePromo(data.config)) return send(`${promoStatus()}`, promoMenu());

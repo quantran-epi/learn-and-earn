@@ -7,7 +7,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const { STEPS, SUBJECTS, REWARDS, EXTRA_EXAMS } = await import(new URL('../js/content.js', import.meta.url));
 const { REWARD_PRESETS } = await import(new URL('../js/rewards.js', import.meta.url));
 const { LEVELS, levelFor, levelForCost, isRewardUnlocked, maskedRewardIds } = await import(new URL('../js/levels.js', import.meta.url));
-const { rollMysteryBox } = await import(new URL('../js/mystery-box.js', import.meta.url));
+const { rollMysteryBox, MYSTERY_BOXES } = await import(new URL('../js/mystery-box.js', import.meta.url));
 const { buildExam } = await import(new URL('../js/exam.js', import.meta.url));
 
 // Id cố định là hợp đồng lưu tiến trình. Không đổi/xoá id cũ khi bổ sung nội dung.
@@ -773,6 +773,39 @@ promoData.config.promo = { percent: 20, endsAt: Date.now() + 60000 };
 assert.equal(effectiveRewards(promoData.config).at(0).cost, 80, '20% promo applies');
 assert.equal(effectiveRewards(promoData.config).at(0).originalCost, 100, 'original cost preserved');
 assert.equal(promoData.config.rewards[0].cost, 100, 'base catalog unchanged');
+// Promo theo phạm vi: ids rỗng/thiếu = toàn bộ (dữ liệu cũ), ids cụ thể = chỉ món đó.
+promoData.config.rewards = [
+  { id: 'p-a', icon: '🅰️', name: 'A', cost: 1000 },
+  { id: 'p-b', icon: '🅱️', name: 'B', cost: 2000 },
+];
+const noIds = { percent: 30, endsAt: Date.now() + 60000 };          // promo cũ, chưa có trường ids
+const emptyIds = { percent: 30, endsAt: Date.now() + 60000, ids: [] };
+const someIds = { percent: 30, endsAt: Date.now() + 60000, ids: ['p-b'] };
+const priceOf = (cfg, id) => effectiveRewards(cfg).find((r) => r.id === id);
+promoData.config.promo = noIds;
+assert.equal(priceOf(promoData.config, 'p-a').cost, 700, 'legacy promo without ids discounts everything');
+assert.equal(priceOf(promoData.config, 'p-b').cost, 1400, 'legacy promo without ids discounts everything (b)');
+promoData.config.promo = emptyIds;
+assert.equal(priceOf(promoData.config, 'p-a').cost, 700, 'empty ids means all rewards');
+promoData.config.promo = someIds;
+assert.equal(priceOf(promoData.config, 'p-a').cost, 1000, 'reward outside promo ids keeps full price');
+assert.equal(priceOf(promoData.config, 'p-a').originalCost, undefined, 'no strike-through on rewards outside promo');
+assert.equal(priceOf(promoData.config, 'p-b').cost, 1400, 'reward inside promo ids is discounted');
+assert.equal(priceOf(promoData.config, 'p-b').originalCost, 2000, 'strike-through on discounted reward');
+assert.equal(activePromo(promoData.config).ids.length, 1, 'activePromo exposes the ids scope');
+promoData.config.promo = { ...someIds, endsAt: Date.now() - 1000 };
+assert.equal(priceOf(promoData.config, 'p-b').cost, 2000, 'expired scoped promo restores full price');
+assert.equal(activePromo(promoData.config), null, 'expired promo is not active');
+promoData.config.promo = null;
+// Trả lại danh mục cho các case promo phía dưới.
+promoData.config.rewards = [{ id: 'promo-test', icon: '🎁', name: 'Quà test', cost: 100 }];
+promoData.config.promo = { percent: 20, endsAt: Date.now() + 60000 }; // như trước khối phạm vi
+// Hộp bí ẩn không bao giờ lời: EV trung bình phải dưới giá hộp.
+for (const box of MYSTERY_BOXES) {
+  let sum = 0;
+  for (let i = 0; i < 4000; i++) sum += rollMysteryBox(box.cost, DEFAULT_REWARDS, { boxId: box.id, activeDays: 300, streak: 300, maxCost: 20760 }).cost;
+  assert.ok(sum / 4000 < box.cost, `${box.id} expected value must stay below its price`);
+}
 const promoUserId = '555777888';
 promoData.users[promoUserId] = { ...localRead(promoData, promoUserId), xp: 100 };
 const promoBuy = localApply(promoData, promoUserId, { type: 'buy', rewardId: 'promo-test' }, 'promo-1');

@@ -73,13 +73,18 @@ export function newData() {
 export function activePromo(config, now = Date.now()) {
   const p = config?.promo;
   if (!p || !(p.percent > 0) || !(p.endsAt > now)) return null;
-  return { percent: Number(p.percent), endsAt: Number(p.endsAt), id: String(p.startedAt || p.endsAt) };
+  // ids rỗng/thiếu = toàn bộ (promo cũ lưu trước khi có trường này vẫn chạy đúng).
+  const ids = Array.isArray(p.ids) ? p.ids.filter((x) => typeof x === 'string') : [];
+  return { percent: Number(p.percent), endsAt: Number(p.endsAt), id: String(p.startedAt || p.endsAt), ids };
 }
 
 export function effectiveRewards(config, now = Date.now()) {
   const promo = activePromo(config, now);
+  const applies = (r) => promo && (promo.ids.length === 0 || promo.ids.includes(r.id));
   const list = promo
-    ? config.rewards.map((r) => ({ ...r, cost: Math.max(1, Math.round(r.cost * (100 - promo.percent) / 100)), originalCost: r.cost }))
+    ? config.rewards.map((r) => (applies(r)
+      ? { ...r, cost: Math.max(1, Math.round(r.cost * (100 - promo.percent) / 100)), originalCost: r.cost }
+      : r))
     : config.rewards;
   return [...list].sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
 }
