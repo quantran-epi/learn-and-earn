@@ -2,71 +2,71 @@
    Nguồn: css/style.css. Chạy lại: npm run gen:gap
    Chỉ áp dụng khi <html class="no-gap"> (JS đo flex-gap không hỗ trợ).
    Grid dùng grid-gap/grid-row-gap (tên cũ Chrome 57 hiểu), không cần .no-gap. */
-.no-gap .topbar > *:not(:first-child) { margin-left: 10px; }
-.no-gap .brand > *:not(:first-child) { margin-left: 8px; }
-.no-gap .topbar-stats > *:not(:first-child) { margin-left: 6px; }
-.no-gap .pill > *:not(:first-child) { margin-left: 5px; }
-.no-gap .streak-help-head > *:not(:first-child) { margin-left: 8px; }
-.no-gap .section-head > *:not(:first-child) { margin-left: 12px; }
-.no-gap .hero-progress > *:not(:first-child) { margin-left: 10px; }
-.no-gap .btn > *:not(:first-child) { margin-left: 6px; }
-.no-gap .subject-tabs > *:not(:first-child) { margin-left: 8px; }
-.no-gap .subject-tab > *:not(:first-child) { margin-left: 6px; }
+.no-gap .topbar > *:not(:first-child):not([hidden]) { margin-left: 10px; }
+.no-gap .brand > *:not(:first-child):not([hidden]) { margin-left: 8px; }
+.no-gap .topbar-stats > *:not(:first-child):not([hidden]) { margin-left: 6px; }
+.no-gap .pill > *:not(:first-child):not([hidden]) { margin-left: 5px; }
+.no-gap .streak-help-head > *:not(:first-child):not([hidden]) { margin-left: 8px; }
+.no-gap .section-head > *:not(:first-child):not([hidden]) { margin-left: 12px; }
+.no-gap .hero-progress > *:not(:first-child):not([hidden]) { margin-left: 10px; }
+.no-gap .btn > *:not(:first-child):not([hidden]) { margin-left: 6px; }
+.no-gap .subject-tabs > *:not(:first-child):not([hidden]) { margin-left: 8px; }
+.no-gap .subject-tab > *:not(:first-child):not([hidden]) { margin-left: 6px; }
 .path { grid-gap: 10px; }
 .step { grid-gap: 10px; }
-.no-gap .step-card .row > *:not(:first-child) { margin-left: 8px; }
-.no-gap .lesson-header > *:not(:first-child) { margin-left: 10px; }
-.no-gap .lesson-flow > *:not(:first-child) { margin-left: 8px; }
-.no-gap .quiz-bar > *:not(:first-child) { margin-left: 10px; }
-.no-gap .question-head > *:not(:first-child) { margin-left: 10px; }
-.no-gap .question-actions > *:not(:first-child) { margin-left: 8px; }
+.no-gap .step-card .row > *:not(:first-child):not([hidden]) { margin-left: 8px; }
+.no-gap .lesson-header > *:not(:first-child):not([hidden]) { margin-left: 10px; }
+.no-gap .lesson-flow > *:not(:first-child):not([hidden]) { margin-left: 8px; }
+.no-gap .quiz-bar > *:not(:first-child):not([hidden]) { margin-left: 10px; }
+.no-gap .question-head > *:not(:first-child):not([hidden]) { margin-left: 10px; }
+.no-gap .question-actions > *:not(:first-child):not([hidden]) { margin-left: 8px; }
 .choices { grid-gap: 10px; }
-.no-gap .choice > *:not(:first-child) { margin-left: 12px; }
-.no-gap .promo-fab > *:not(:first-child) { margin-left: 8px; }
+.no-gap .choice > *:not(:first-child):not([hidden]) { margin-left: 12px; }
+.no-gap .promo-fab > *:not(:first-child):not([hidden]) { margin-left: 8px; }
 .history-list { grid-gap: 8px; }
-.no-gap .history-row > *:not(:first-child) { margin-left: 8px; }
+.no-gap .history-row > *:not(:first-child):not([hidden]) { margin-left: 8px; }
 .reward-grid { grid-gap: 10px; }
-.no-gap .reward-card > *:not(:first-child) { margin-top: 6px; }
-.no-gap .settings-row > *:not(:first-child) { margin-left: 12px; }
-.no-gap .nav-item > *:not(:first-child) { margin-top: 1px; }
-.no-gap .install-banner > *:not(:first-child) { margin-left: 10px; }
-.no-gap .reward-modal > *:not(:first-child) { margin-top: 4px; }
-.no-gap .reward-stage > *:not(:first-child) { margin-top: 6px; }
-.no-gap .btn.is-loading > *:not(:first-child) { margin-left: 8px; }
-.no-gap .level-card > *:not(:first-child) { margin-top: 10px; }
-.no-gap .level-head > *:not(:first-child) { margin-left: 12px; }
-.no-gap .level-head > div > *:not(:first-child) { margin-top: 2px; }
-.no-gap .level-tiers > *:not(:first-child) { margin-left: 4px; }
-.no-gap .chapter-head > *:not(:first-child) { margin-left: 8px; }
-.no-gap .boss > *:not(:first-child) { margin-left: 12px; }
-.no-gap .boss-main > *:not(:first-child) { margin-top: 2px; }
-.no-gap .boss-hp > *:not(:first-child) { margin-left: 10px; }
-.no-gap .missions-card > *:not(:first-child) { margin-top: 10px; }
-.no-gap .missions-list > *:not(:first-child) { margin-top: 8px; }
-.no-gap .mission > *:not(:first-child) { margin-left: 10px; }
-.no-gap .mission-main > *:not(:first-child) { margin-top: 5px; }
-.no-gap .collection-card > *:not(:first-child) { margin-top: 10px; }
-.no-gap .collection-tally > *:not(:first-child) { margin-left: 14px; }
-.no-gap .tier-table > *:not(:first-child) { margin-top: 6px; }
+.no-gap .reward-card > *:not(:first-child):not([hidden]) { margin-top: 6px; }
+.no-gap .settings-row > *:not(:first-child):not([hidden]) { margin-left: 12px; }
+.no-gap .nav-item > *:not(:first-child):not([hidden]) { margin-top: 1px; }
+.no-gap .install-banner > *:not(:first-child):not([hidden]) { margin-left: 10px; }
+.no-gap .reward-modal > *:not(:first-child):not([hidden]) { margin-top: 4px; }
+.no-gap .reward-stage > *:not(:first-child):not([hidden]) { margin-top: 6px; }
+.no-gap .btn.is-loading > *:not(:first-child):not([hidden]) { margin-left: 8px; }
+.no-gap .level-card > *:not(:first-child):not([hidden]) { margin-top: 10px; }
+.no-gap .level-head > *:not(:first-child):not([hidden]) { margin-left: 12px; }
+.no-gap .level-head > div > *:not(:first-child):not([hidden]) { margin-top: 2px; }
+.no-gap .level-tiers > *:not(:first-child):not([hidden]) { margin-left: 4px; }
+.no-gap .chapter-head > *:not(:first-child):not([hidden]) { margin-left: 8px; }
+.no-gap .boss > *:not(:first-child):not([hidden]) { margin-left: 12px; }
+.no-gap .boss-main > *:not(:first-child):not([hidden]) { margin-top: 2px; }
+.no-gap .boss-hp > *:not(:first-child):not([hidden]) { margin-left: 10px; }
+.no-gap .missions-card > *:not(:first-child):not([hidden]) { margin-top: 10px; }
+.no-gap .missions-list > *:not(:first-child):not([hidden]) { margin-top: 8px; }
+.no-gap .mission > *:not(:first-child):not([hidden]) { margin-left: 10px; }
+.no-gap .mission-main > *:not(:first-child):not([hidden]) { margin-top: 5px; }
+.no-gap .collection-card > *:not(:first-child):not([hidden]) { margin-top: 10px; }
+.no-gap .collection-tally > *:not(:first-child):not([hidden]) { margin-left: 14px; }
+.no-gap .tier-table > *:not(:first-child):not([hidden]) { margin-top: 6px; }
 .tier-row { grid-gap: 10px; }
 .confirm-actions { grid-gap: 10px; }
-.no-gap .gifts-link > *:not(:first-child) { margin-left: 12px; }
-.no-gap .gifts-link-main > *:not(:first-child) { margin-top: 1px; }
+.no-gap .gifts-link > *:not(:first-child):not([hidden]) { margin-left: 12px; }
+.no-gap .gifts-link-main > *:not(:first-child):not([hidden]) { margin-top: 1px; }
 .gift-grid { grid-gap: 10px; }
-.no-gap .gift-info > *:not(:first-child) { margin-top: 4px; }
-.no-gap .missions-teaser > *:not(:first-child) { margin-top: 10px; }
-.no-gap .missions-group-title > *:not(:first-child) { margin-left: 4px; }
-.no-gap .mission-top > *:not(:first-child) { margin-left: 8px; }
-.no-gap .collection-teaser > *:not(:first-child) { margin-top: 8px; }
-.no-gap .rarity-rows > *:not(:first-child) { margin-top: 8px; }
-.no-gap .rarity-row > *:not(:first-child) { margin-left: 10px; }
-.no-gap .collection-tally.card > *:not(:first-child) { margin-left: 16px; }
+.no-gap .gift-info > *:not(:first-child):not([hidden]) { margin-top: 4px; }
+.no-gap .missions-teaser > *:not(:first-child):not([hidden]) { margin-top: 10px; }
+.no-gap .missions-group-title > *:not(:first-child):not([hidden]) { margin-left: 4px; }
+.no-gap .mission-top > *:not(:first-child):not([hidden]) { margin-left: 8px; }
+.no-gap .collection-teaser > *:not(:first-child):not([hidden]) { margin-top: 8px; }
+.no-gap .rarity-rows > *:not(:first-child):not([hidden]) { margin-top: 8px; }
+.no-gap .rarity-row > *:not(:first-child):not([hidden]) { margin-left: 10px; }
+.no-gap .collection-tally.card > *:not(:first-child):not([hidden]) { margin-left: 16px; }
 .card-grid { grid-gap: 8px; }
-.no-gap .collect-card > *:not(:first-child) { margin-top: 4px; }
+.no-gap .collect-card > *:not(:first-child):not([hidden]) { margin-top: 4px; }
 .life-box { grid-row-gap: 12px; grid-column-gap: 14px; }
-.no-gap .life-box-progress > *:not(:first-child) { margin-left: 8px; }
-.no-gap .set-head > *:not(:first-child) { margin-left: 8px; }
+.no-gap .life-box-progress > *:not(:first-child):not([hidden]) { margin-left: 8px; }
+.no-gap .set-head > *:not(:first-child):not([hidden]) { margin-left: 8px; }
 .set-grid { grid-gap: 8px; }
-.no-gap .card-award > *:not(:first-child) { margin-left: 12px; }
-.no-gap .card-award div > *:not(:first-child) { margin-top: 2px; }
-.no-gap .splash-inner > *:not(:first-child) { margin-top: 14px; }
+.no-gap .card-award > *:not(:first-child):not([hidden]) { margin-left: 12px; }
+.no-gap .card-award div > *:not(:first-child):not([hidden]) { margin-top: 2px; }
+.no-gap .splash-inner > *:not(:first-child):not([hidden]) { margin-top: 14px; }

@@ -1,23 +1,44 @@
 /* Bù tay cho các container flex-wrap — WebView cũ (Chrome <84) không có `gap` của flex.
    SINH TỰ ĐỘNG KHÔNG LÀM ĐƯỢC cho flex-wrap: `margin-left` cho con thứ 2 trở đi đẩy lệch
-   item ĐẦU MỖI DÒNG, và đè mất `margin-left: auto`. Nên viết tay, mỗi container một rule,
-   đã đo bằng _gaptest / Chrome DevTools: khớp `gap` native 0.00px ở mọi item.
+   item ĐẦU MỖI DÒNG, và đè mất `margin-left: auto`. Nên viết tay, mỗi container một rule.
 
-   Quy tắc dùng: margin PHẢI đối xứng trên/dưới, vì `align-items: center` căn theo margin box.
-   Lề phải/dưới dư được triệt bằng margin âm của container (nếu không có nền) hoặc bằng
-   cách giảm padding tương ứng (nếu có nền/viền, không được nới hộp).
+   Quy tắc:
+   1. Margin PHẢI đối xứng trên/dưới, vì `align-items: center` căn theo margin box.
+   2. Chỉ đặt margin PHẢI/DƯỚI trên con. KHÔNG bù âm ở container: container là block,
+      margin âm làm nó rộng ra (content-box), các con bị flex-shrink co lại và lệch.
+      Lề dư ở mép phải/dưới không nhìn thấy vì row không có nền.
+      (.gift-card có nền nên xử lý riêng bằng cách trả lại phần padding.)
 
-   Chỉ áp dụng khi <html class="no-gap"> — JS đo hỗ trợ thật rồi mới đặt class. */
+   Đo trên app thật (Home -> Bộ sưu tập): container 558, chip 67.8, cách nhau 6.00px —
+   khớp `gap` native. Chỉ áp dụng khi <html class="no-gap">. */
 
-/* .collection-row — gap 6px, không nền, align-items: center.
-   Con: 3px trên/dưới (đối xứng), 0 trái, 6px phải. Container: bù -6px phải, -3px dưới. */
-.no-gap .collection-row { margin-right: -6px; margin-bottom: -3px; }
-.no-gap .collection-row > * { margin: 3px 6px 3px 0; }
+/* .collection-row — gap 6px, không nền, align-items: center. */
+.no-gap .collection-row > * { margin: 0 6px 0 0; }
 
-/* .gift-card — gap 12px, padding 12px 14px, có nền + viền, align-items: center.
-   Con: 6px trên/dưới, 0 trái, 12px phải. Container: padding gốc trừ đúng phần margin bù
-   (12px 14px -> 9px 2px 6px 14px) để hộp viền/nền không đổi kích thước.
+/* .subject-tab — gap 6px giữa <span class="emoji"> và TEXT NODE theo sau.
+   Margin không áp được lên text node, nên bù bằng padding-right trên emoji, và tắt
+   rule margin của generator (nó chỉ thấy element, không thấy text node). */
+.no-gap .subject-tab > *:not(:first-child):not([hidden]) { margin-left: 0; }
+.no-gap .subject-tab .emoji { margin-right: 6px; }
+
+/* .topbar-stats — gap 6px. Ba con theo thứ tự DOM: #conn-badge (thường [hidden]),
+   🔥 pill-fire, ✦ pill-coin. Gap chỉ tính giữa các con ĐANG HIỂN THỊ.
+   Dùng padding-left chứ KHÔNG dùng margin: với flex container auto-width, margin của
+   item bị tính vào chiều rộng container, làm cả cụm rộng ra (đo được +6px). Padding
+   nằm trong hộp item nên chiều rộng cụm giữ nguyên như khi có `gap`. */
+/* .topbar-stats — gap 6px giữa 2 pill. #conn-badge [hidden] đứng đầu DOM; nó không
+   hiển thị nên không tạo khoảng. Margin-left trên các pill _không phải con đầu_ vừa
+   đúng cho trật tự này, và chỉ làm hộp container rộng thêm 6px sang TRÁI (mép trái hộp
+   vô hình, không có nền) — pill vẫn nằm đúng chỗ vì mép phải được neo bởi
+   justify-content: space-between của .topbar. Đo: pill đúng tuyệt đối, hộp lệch 6px
+   về bên trái (không nhìn thấy được). */
+.no-gap .topbar-stats > .pill-coin,
+.no-gap .topbar-stats > #conn-badge:not([hidden]) + .pill-fire { margin-left: 6px; }
+
+/* .gift-card — gap 12px, padding 12px 14px, CÓ nền + viền, align-items: center.
+   Con: margin 6px trên/dưới, 12px phải. Container: padding 12px 14px -> 6px 2px 6px 14px.
+   Vì align-items: center căn giữa margin box, padding 6 + margin 6 = 12 đúng bằng gap native.
    .gift-sell giữ margin-left: auto để vẫn đẩy sang phải. */
-.no-gap .gift-card { padding: 9px 2px 6px 14px; }
+.no-gap .gift-card { padding: 6px 2px 6px 14px; }
 .no-gap .gift-card > * { margin: 6px 12px 6px 0; }
 .no-gap .gift-card > .gift-sell { margin-left: auto; }

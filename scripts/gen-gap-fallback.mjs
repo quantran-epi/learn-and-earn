@@ -100,7 +100,11 @@ for (const r of found) {
   if (!props.length) continue;
 
   nFlex++;
-  emit(`.no-gap ${sel} > *:not(:first-child) { ${props.join('; ')}; }`, r.media);
+  // Hai điều kiện, vì [hidden] vẫn là sibling trong cây:
+  //   :not(:first-child) -> không bao giờ đụng con đầu tiên của DOM
+  //   :not([hidden])     -> bản thân con đang hiển thị
+  // Cặp này xử được ca badge mất kết nối đứng đầu (hidden) mà pill thật vẫn là "thứ hai".
+  emit(`.no-gap ${sel} > *:not(:first-child):not([hidden]) { ${props.join('; ')}; }`, r.media);
 }
 
 const out = `/* SINH TỰ ĐỘNG bởi scripts/gen-gap-fallback.mjs — đừng sửa tay.
