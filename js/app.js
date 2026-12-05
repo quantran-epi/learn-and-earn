@@ -64,6 +64,8 @@ window.addEventListener('appinstalled', () => { installedPWA = true; deferredPro
 
 function show(name) {
   view.name = name;
+  // Vào màn Quà mà dữ liệu cũ hơn 5s thì nạp lại ngay, đừng để giá cũ tới 15s.
+  if ((name === 'rewards' || name === 'promos') && Date.now() - shopFetchedAt > 5000) refreshShop().catch(() => {});
   if (location.hash !== `#${name}`) history.replaceState(null, '', `#${name}`);
   screens.forEach((s) => {
     const el = $(`#screen-${s}`);
@@ -1127,13 +1129,13 @@ function pulseReward(id) {
 }
 
 // Mở màn Quà rồi chỉ tới món của chương trình. Nhiều món thì chỉ tới món đầu.
-function openPromotion(promo) {
+async function openPromotion(promo) {
   show('rewards');
+  // Vào màn Quà ngay (không bắt user chờ), nhưng nạp giá mới song song rồi vẽ lại + cuộn.
+  await refreshShop();
   const ids = (promo && promo.ids) || [];
   if (!ids.length) return;
-  const target = ids[0];
-  // Chờ renderRewards vẽ xong thẻ rồi mới cuộn; render là đồng bộ nên 1 vòng là đủ.
-  setTimeout(() => pulseReward(target), 60);
+  setTimeout(() => pulseReward(ids[0]), 60);
 }
 
 // Nút nổi: 1 chương trình -> % + đếm ngược; nhiều -> số lượng.
@@ -1289,6 +1291,7 @@ function renderPromos() {
 }
 
 function openPromosScreen() {
+  refreshShop().catch(() => {});
   if (!screens.includes('promos')) return;
   show('promos');
 }
@@ -1322,9 +1325,9 @@ function promoStrip() {
 
 function bindPromoLinks() {
   const a = $('#promo-home-open');
-  if (a) a.addEventListener('click', () => show('promos'));
+  if (a) a.addEventListener('click', () => { refreshShop().catch(() => {}); show('promos'); });
   const b = $('#promo-strip-open');
-  if (b) b.addEventListener('click', () => show('promos'));
+  if (b) b.addEventListener('click', () => { refreshShop().catch(() => {}); show('promos'); });
 }
 
 function renderRewards() {
@@ -1987,6 +1990,31 @@ loadState().then(async () => {
 setInterval(() => hydrate().catch(() => {}), 5 * 60 * 1000);
 // Trạng thái kết nối cập nhật gần realtime: ping nhẹ mỗi 15s. Ping cũng bắt configV —
 // admin sửa quà/tỉ lệ thì app tự nạp lại ngay thay vì chờ 5 phút.
+// ===== Nạp lại danh mục quà ngay (không chờ ping 15s) =====
+// Popup và giá cùng đến từ 1 lần ping, nên bấm thông báo rồi mở Quà ngay có thể thấy giá
+// cũ tới 15s. refreshShop() gọi 1 request `state`, ghi giá mới vào state rồi vẽ lại.
+let shopFetchedAt = 0;
+let refreshing = null;
+async function refreshShop() {
+  if (!getState().endpoint || !getState().token) return;
+  if (refreshing) return refreshing;            // gộp nhiều lời gọi cùng lúc
+  refreshing = (async () => {
+    try {
+      const data = await api('state');
+      if (Array.isArray(data.rewards)) getState().rewards = data.rewards;
+      if (Array.isArray(data.promotions)) getState().promotions = data.promotions;
+      if (data.promo !== undefined) getState().promo = data.promo && data.promo.endsAt > Date.now() ? data.promo : null;
+      if (data.promoNew) getState().promoNew = data.promoNew;
+      shopFetchedAt = Date.now();
+      await saveState();
+      if (['rewards', 'home', 'promos', 'gifts'].includes(view.name)) render();
+      else paintPromoFab();
+    } catch { /* mất mạng: ping hoặc lần mở sau sẽ bù */ }
+    finally { refreshing = null; }
+  })();
+  return refreshing;
+}
+
 let polling = false;
 async function pollConn() {
   if (polling || !getState().endpoint || !getState().token || navigator.onLine === false) return;
@@ -2015,7 +2043,7 @@ async function pollConn() {
     const promoNow = ping.promo && ping.promo.endsAt > Date.now() ? ping.promo : null;
     const promoChanged = (promoNow?.id || '') !== (getState().promo?.id || '');
     if (promoChanged) { getState().promo = promoNow; paintPromoFab(); }
-    if (ping.promoNew) { getState().promoNew = ping.promoNew; getState().promo = promoNow; checkPromoNews().catch(() => {}); }
+    if (ping.promoNew) { getState().promoNew = ping.promoNew; getState().promo = promoNow; refreshShop().catch(() => {}); checkPromoNews().catch(() => {}); }
     // Giá đổi (chương trình mới/hết hạn) -> vẽ lại màn đang mở ngay, không cần F5.
     if (rewardsChanged || promoChanged) {
       saveState();
