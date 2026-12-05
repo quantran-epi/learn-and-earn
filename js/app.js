@@ -2002,11 +2002,25 @@ async function pollConn() {
     else if (seenV && ping.shopV && ping.shopV !== seenV) hydrate().catch(() => {});
     getState().shopVSeen = ping.shopV || seenV;
     if (ping.configV) getState().configV = ping.configV;
+    // Danh mục quà server đã tính sẵn giá sau khuyến mãi. Ping trả kèm `rewards` — phải
+    // gán vào state, nếu không popup hiện mà giá vẫn là bản cũ cho tới khi mở lại app.
+    let rewardsChanged = false;
+    if (Array.isArray(ping.rewards)) {
+      const before = JSON.stringify((getState().rewards || []).map((r) => [r.id, r.cost]));
+      const after = JSON.stringify(ping.rewards.map((r) => [r.id, r.cost]));
+      if (before !== after) { getState().rewards = ping.rewards; rewardsChanged = true; }
+    }
+    if (Array.isArray(ping.promotions)) getState().promotions = ping.promotions;
     // Khuyến mãi admin vừa bật: cập nhật trong RAM để nút nổi hiện ngay, rồi bật popup.
     const promoNow = ping.promo && ping.promo.endsAt > Date.now() ? ping.promo : null;
     const promoChanged = (promoNow?.id || '') !== (getState().promo?.id || '');
     if (promoChanged) { getState().promo = promoNow; paintPromoFab(); }
     if (ping.promoNew) { getState().promoNew = ping.promoNew; getState().promo = promoNow; checkPromoNews().catch(() => {}); }
+    // Giá đổi (chương trình mới/hết hạn) -> vẽ lại màn đang mở ngay, không cần F5.
+    if (rewardsChanged || promoChanged) {
+      saveState();
+      if (['rewards', 'home', 'promos', 'gifts'].includes(view.name)) render();
+    }
   } catch { /* api() đã bật badge mất kết nối */ }
   finally { polling = false; }
 }

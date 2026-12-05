@@ -1,6 +1,6 @@
 // Kiểm tra nhanh mấy chỗ logic thuần vừa sửa. Chạy: node scripts/check-ui-logic.mjs
 import assert from 'node:assert/strict';
-const { activePromo } = await import('./local-state.mjs');
+const { activePromo, effectiveRewards } = await import('./local-state.mjs');
 
 // Khuyến mãi: hết hạn / tắt phải trả null để popup + nút nổi tự ẩn.
 const now = Date.now();
@@ -10,6 +10,22 @@ assert.equal(activePromo({ promo: null }, now), null, 'không promo -> null');
 const p = activePromo({ promo: { percent: 15, endsAt: now + 3600e3, startedAt: 999 } }, now);
 assert.equal(p.id, '999', 'id đợt lấy từ startedAt');
 assert.equal(p.percent, 15);
+
+// Ping mang giá đã giảm: danh mục server trả về phải có originalCost, và phải quay lại
+// giá gốc khi chương trình hết hạn — đây là dữ liệu app dùng để vẽ lại màn Quà.
+const cfg = { rewards: [], rate: 1, promotions: [] };
+cfg.rewards = [{ id: 'x1', icon: '🎁', name: 'X1', cost: 1000 }, { id: 'x2', icon: '🎁', name: 'X2', cost: 2000 }];
+const t0 = Date.now();
+cfg.promotions = [{ id: 'p1', percent: 50, startsAt: t0, endsAt: t0 + 60_000, ids: ['x1'], scope: 'pick', createdBy: '', historyAt: 0 }];
+const discounted = effectiveRewards(cfg).find((r) => r.id === 'x1');
+assert.equal(discounted.cost, 500, 'giá sau khuyến mãi');
+assert.equal(discounted.originalCost, 1000, 'originalCost có trong payload để vẽ gạch ngang');
+assert.equal(effectiveRewards(cfg).find((r) => r.id === 'x2').originalCost, undefined, 'món ngoài phạm vi không bị gạch');
+// Hết hạn -> payload trả giá gốc, không còn originalCost.
+cfg.promotions = [{ ...cfg.promotions[0], endsAt: t0 - 1 }];
+const restored = effectiveRewards(cfg).find((r) => r.id === 'x1');
+assert.equal(restored.cost, 1000, 'hết hạn -> về giá gốc');
+assert.equal(restored.originalCost, undefined, 'hết hạn -> không còn gạch ngang');
 
 // Đếm ngược: copy từ JS chạy trong app (giữ cùng công thức).
 const promoCountdown = (endsAt, at = Date.now()) => {
