@@ -321,6 +321,58 @@
     }, function () {});
   }
 
+  // ---------- Bài làm: lịch sử từng lượt + câu đã chọn ----------
+  var lessons = null;
+  var lessonUser = '';
+  var SUBJECT_LABEL = { math: 'Toán', physics: 'Vật lý', english: 'Tiếng Anh' };
+  var MODE_LABEL = { complete: 'Luyện bài', exam: 'Thử thách', boss: 'Boss chương' };
+
+  function renderLessons() {
+    if (!lessons) return;
+    var s = lessons.summary || {};
+    $('l-sum').textContent = lessons.entries.length + ' lượt · ' + (s.answers || 0) + ' câu · đúng ' + (s.accuracy || 0) + '%'
+      + (lessons.userId ? ' · user ' + lessons.userId : ' · ' + (s.users || 0) + ' user');
+    var top = [];
+    if ((s.wrong || []).length) {
+      top.push('<div class="lesson-block"><div class="lesson-head">Câu hay sai nhất</div>'
+        + s.wrong.map(function (q) {
+          return '<div class="lesson-q"><span class="lesson-q-main">' + esc(q.q || q.id) + '</span><span class="lesson-q-tag">' + q.wrong + ' lần sai</span></div>';
+        }).join('') + '</div>');
+    }
+    $('l-top').innerHTML = top.join('');
+    $('l-top').hidden = !top.length;
+    $('l-list').innerHTML = lessons.entries.map(function (e) {
+      var pct = e.total ? Math.round((e.correct / e.total) * 100) : 0;
+      var rows = (e.items || []).map(function (it) {
+        return '<div class="lesson-q ' + (it.ok ? 'is-ok' : 'is-bad') + '">'
+          + '<span class="lesson-q-main">' + esc(it.q || it.id) + '</span>'
+          + '<span class="lesson-q-tag">' + (it.ok ? '✓' : '✗') + ' chọn ' + 'ABCD'[it.picked] + ' · đáp án ' + 'ABCD'[it.answer] + '</span></div>';
+      }).join('');
+      return '<li class="item item-static lesson-item"><div class="item-main">'
+        + '<div class="lesson-title"><b>' + esc(MODE_LABEL[e.mode] || e.mode) + '</b> · ' + esc(SUBJECT_LABEL[e.subject] || e.subject) + (e.stepTitle ? ' · ' + esc(e.stepTitle) : '') + '</div>'
+        + '<div class="item-sub">' + esc(e.userId) + ' · ' + fmtTime(e.at) + ' · ' + e.correct + '/' + e.total + ' (' + pct + '%) · +' + (e.gained || 0) + '✦</div>'
+        + (rows ? '<details class="lesson-details"><summary>' + (e.items || []).length + ' câu</summary>' + rows + '</details>' : '')
+        + '</div></li>';
+    }).join('') || '<li><p class="muted">Chưa có lượt làm bài nào.</p></li>';
+  }
+
+  var lessonTimer = 0;
+  function loadLessons() {
+    clearTimeout(lessonTimer);
+    return api('lessons?user=' + encodeURIComponent(lessonUser) + '&limit=100').then(function (r) {
+      if (!r.body.ok) return;
+      lessons = r.body;
+      renderLessons();
+    }, function () {});
+  }
+
+  $('l-user').oninput = function () {
+    lessonUser = this.value.trim();
+    clearTimeout(lessonTimer);
+    // Gõ tới đâu tải tới đó, gộp 300ms để không bắn request mỗi phím.
+    lessonTimer = setTimeout(loadLessons, 300);
+  };
+
   // ---------- Backup ----------
   var EVERY_LABEL = { 15: '15 phút', 30: '30 phút', 60: '1 giờ', 180: '3 giờ', 360: '6 giờ', 720: '12 giờ', 1440: '1 ngày' };
   function renderBackup() {
@@ -360,8 +412,9 @@
   Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
     b.onclick = function () {
       Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (x) { x.className = x === b ? 'on' : ''; });
-      ['rewards', 'promo', 'users', 'backup', 'activity'].forEach(function (t) { $('tab-' + t).hidden = t !== b.dataset.tab; });
+      ['rewards', 'promo', 'users', 'backup', 'activity', 'lessons'].forEach(function (t) { $('tab-' + t).hidden = t !== b.dataset.tab; });
       if (b.dataset.tab === 'activity') loadActivity();
+      if (b.dataset.tab === 'lessons') loadLessons();
     };
   });
 
@@ -376,6 +429,7 @@
       renderUsers();
       renderBackup();
       if (view()) loadActivity();
+      if (view() === 'lessons') loadLessons();
     });
   }
 

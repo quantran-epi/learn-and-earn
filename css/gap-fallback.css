@@ -30,6 +30,7 @@
 .no-gap .settings-row > *:not(:first-child):not([hidden]) { margin-left: 12px; }
 .no-gap .nav-item > *:not(:first-child):not([hidden]) { margin-top: 1px; }
 .no-gap .install-banner > *:not(:first-child):not([hidden]) { margin-left: 10px; }
+.collection-chapters { grid-row-gap: 0; grid-column-gap: 16px; }
 .no-gap .reward-modal > *:not(:first-child):not([hidden]) { margin-top: 4px; }
 .no-gap .reward-stage > *:not(:first-child):not([hidden]) { margin-top: 6px; }
 .no-gap .btn.is-loading > *:not(:first-child):not([hidden]) { margin-left: 8px; }
@@ -77,3 +78,4 @@
 .promo-rows { grid-gap: 10px; }
 .no-gap .promo-row > *:not(:first-child):not([hidden]) { margin-left: 12px; }
 .no-gap .promo-row-main > *:not(:first-child):not([hidden]) { margin-top: 2px; }
+@media (min-width: 1200px) { .collection-chapters { grid-row-gap: 0; grid-column-gap: 16px; } }

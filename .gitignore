@@ -36,3 +36,5 @@ shots/
 
 # Symlink trỏ ra ngoài repo (gãy trên CI, làm vỡ upload-pages-artifact)
 .claude/skills/coordinator-tele
+scripts/lessons.jsonl
+scripts/lessons.jsonl.1

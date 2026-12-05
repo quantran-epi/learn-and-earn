@@ -37,6 +37,8 @@ function gradeAnswers(subject, answers, expectedIds = null) {
   let maxStreak = 0;
   let run = 0;
   let fixedExam = false;
+  // Chi tiết từng câu để ghi nhật ký cho admin: câu nào, chọn gì, đúng không.
+  const items = [];
   for (const [id, value] of entries) {
     const found = QUESTION_INDEX.get(String(id));
     if (!found || found.subject !== subject || typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value >= found.q.options.length) {
@@ -44,9 +46,11 @@ function gradeAnswers(subject, answers, expectedIds = null) {
     }
     total++;
     if (found.fixedExam) fixedExam = true;
-    if (value === found.q.answer) { correct++; run++; maxStreak = Math.max(maxStreak, run); } else run = 0;
+    const ok = value === found.q.answer;
+    if (ok) { correct++; run++; maxStreak = Math.max(maxStreak, run); } else run = 0;
+    items.push({ id: String(id), q: clean(found.q.q, 160), picked: value, answer: found.q.answer, ok });
   }
-  return { correct, total, maxStreak, fixedExam };
+  return { correct, total, maxStreak, fixedExam, items };
 }
 const setKey = (ids) => [...ids].sort().join(',');
 export const EMPTY_STATE = () => ({
@@ -374,6 +378,8 @@ export function applyAction(data, userId, action, actionId) {
   }
   const state = readState(data, userId);
   const a = action || {};
+  let items = [];     // chi tiết đáp án của lượt làm bài này (chỉ để ghi nhật ký)
+  let attempt = null; // dòng nhật ký lượt làm bài (admin trace), null nếu không phải lượt làm bài
   let gained = 0;
   let limited = false;
   let correct = 0;
@@ -391,10 +397,12 @@ export function applyAction(data, userId, action, actionId) {
     let expectedIds = null;
     let issuedKey = null;
     let bossChapter = null;
+    let stepTitle = '';
     if (a.type === 'complete') {
       const step = STEPS[subject].find((s) => s.id === clean(a.stepId, 60));
       if (!step) throw new Error('Bài học không hợp lệ');
       expectedIds = step.questions.map((q) => q.id);
+      stepTitle = clean(step.title, 80);
     } else if (a.type === 'boss') {
       const idx = Number(a.chapterIdx);
       const chapters = chaptersOf(STEPS[subject]);
@@ -413,7 +421,7 @@ export function applyAction(data, userId, action, actionId) {
       expectedIds = fixed ? fixed.questions.map((q) => q.id) : issued.ids;
       issuedKey = issued ? issued.key : null;
     }
-    ({ correct, total, maxStreak, fixedExam } = gradeAnswers(subject, a.answers, expectedIds));
+    ({ correct, total, maxStreak, fixedExam, items } = gradeAnswers(subject, a.answers, expectedIds));
     if (issuedKey && !state.usedExamSets.includes(issuedKey)) state.usedExamSets = [...state.usedExamSets, issuedKey].slice(-200);
     const pct = Math.round((correct / total) * 100);
     const stars = pct >= 90 ? 3 : pct >= 60 ? 2 : pct > 0 ? 1 : 0;
@@ -499,6 +507,13 @@ export function applyAction(data, userId, action, actionId) {
       gained = candidate;
       state.xp = num(state.xp) + gained;
     } else if (candidate > 0) limited = true;
+    // Nhật ký cho admin: một dòng/lượt, kèm từng câu đã chọn. Server ghi ra file riêng.
+    attempt = {
+      at: Date.now(), userId, mode: a.type, subject,
+      stepId: a.type === 'complete' ? clean(a.stepId, 60) : '',
+      stepTitle: a.type === 'boss' ? `Boss chương ${Number(a.chapterIdx) + 1}` : stepTitle,
+      correct, total, maxStreak, gained, items,
+    };
   } else if (a.type === 'claimSet') {
     // Đổi thưởng bộ: tiêu 1 bản mỗi loại thẻ trong bộ. Bản trùng còn lại dùng cho lần sau.
     const themeId = clean(a.setId, 40);
@@ -636,7 +651,7 @@ export function applyAction(data, userId, action, actionId) {
   // Lưu cả kết quả phụ trong idem: nếu client gửi lại (mất mạng) thì vẫn hiện đúng
   // boss/card/hộp thay vì "boss thua" oan.
   if (idemKey) data.idem[idemKey] = { at: Date.now(), gained, limited, correct, total, maxStreak, combo, opened, boss, card, lifeBox, missions };
-  return { duplicate: false, gained, limited, correct, total, maxStreak, combo, opened, boss, card, lifeBox, missions, state: stateForClient(state, userId) };
+  return { duplicate: false, gained, limited, correct, total, maxStreak, combo, opened, boss, card, lifeBox, missions, attempt, state: stateForClient(state, userId) };
 }
 
 // Admin sửa quà qua bot: chỉ đổi tên/giá/icon, giữ nguyên id và lịch sử đơn.

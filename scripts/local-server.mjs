@@ -11,6 +11,7 @@ import { REWARD_PRESETS } from '../js/rewards.js';
 import { createAdmin } from './admin-api.mjs';
 import { createBackup } from './backup.mjs';
 import { createPresence } from './presence.mjs';
+import { createLessonLog } from './lesson-log.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const contentDir = join(here, '..', 'content');
@@ -730,8 +731,11 @@ const sendJson = (res, body, status, origin) => {  res.writeHead(status, { ...co
 const backup = createBackup({ data, save, sendDocument, dir: join(here, '..', 'backups') });
 // Presence: file riêng, ghi gộp 30s, KHÔNG vào data.json và KHÔNG vào backup Telegram.
 const presence = createPresence(join(here, 'presence.json'));
+// Lịch sử làm bài (đáp án từng câu) cho admin trace: JSONL riêng, nối thêm 1 dòng/lượt.
+// Không vào data.json (file đó backup lên Telegram, thêm vào là phình nhanh).
+const lessonLog = createLessonLog(process.env.LESSON_LOG || join(here, 'lessons.jsonl'));
 // Trang quản trị dùng chung send/readState/activePromo. Mã OTP gửi qua chính bot này.
-const admin = createAdmin({ data, save, send, readState, activePromo, adminDir: join(here, '..', 'admin'), backup, presence });
+const admin = createAdmin({ data, save, send, readState, activePromo, adminDir: join(here, '..', 'admin'), backup, presence, lessonLog });
 
 // Server chỉ nghe 127.0.0.1 nên request vào chỉ có thể từ Funnel; Funnel gắn IP thật vào x-forwarded-for.
 // Funnel append IP thật vào cuối XFF, nên lấy phần tử cuối — phần đầu do client tự đặt (giả mạo được).
@@ -919,6 +923,7 @@ createServer(async (req, res) => {
   if (type === 'action') {
     try {
       const out = applyAction(data, userId, body.action, clean(body.actionId, 80));
+      if (out.attempt) lessonLog.add(out.attempt);
       save();
       if (body.action?.type === 'buy' && !out.duplicate) {
         const order = out.state.redemptions.at(-1);
@@ -926,7 +931,8 @@ createServer(async (req, res) => {
         if (order) await send(`🎁 Đổi quà mới\nUser: ${userId}\nQuà: ${order.icon || '🎁'} ${order.name}\nGiá: ${order.cost}✦${boxNote}\nMã đơn: ${order.rid}\nCòn lại: ${out.state.xp}✦`, orderButtons([{ ...order, userId }])).catch(() => {});
       }
       const fresh = readState(data, userId);
-      return sendJson(res, { ok: true, ...out, rewards: clientRewards(config, userId, fresh), rate: config.rate, ...promoFields(fresh, config), ...shopFields(fresh, config) }, 200, origin);
+      const { attempt: _logged, ...clientOut } = out;   // attempt chỉ dành cho nhật ký, không trả về app
+      return sendJson(res, { ok: true, ...clientOut, rewards: clientRewards(config, userId, fresh), rate: config.rate, ...promoFields(fresh, config), ...shopFields(fresh, config) }, 200, origin);
     } catch (err) { return sendJson(res, { ok: false, error: err.message }, 400, origin); }
   }
   return sendJson(res, { ok: false, error: 'invalid payload' }, 400, origin);

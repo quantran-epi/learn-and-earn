@@ -5,6 +5,7 @@ import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { applyRewardEdit, promotionsOf, activePromo, promoConflict, runningPromotions } from './local-state.mjs';
+import { summarize } from './lesson-log.mjs';
 
 const SESSION_MS = 12 * 3600_000;
 const OTP_MS = 5 * 60_000;
@@ -47,7 +48,7 @@ const cookieOf = (req, name) => {
   return '';
 };
 
-export function createAdmin({ data, save, send, readState, activePromo, adminDir, backup, presence }) {
+export function createAdmin({ data, save, send, readState, activePromo, adminDir, backup, presence, lessonLog }) {
   const sessions = new Map();  // sid -> { at, csrf }
   const ips = new Map();       // ip -> { n, first, until }
   let otp = null;              // { code, at } — chỉ một mã sống tại một thời điểm
@@ -127,6 +128,13 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       // User chưa từng ping lần nào vẫn phải hiện (offline, chưa có phiên).
       for (const id of known) if (!seen.has(id)) list.push({ userId: id, online: false, lastPingAt: 0, todayMinutes: 0, sessions: [] });
       return json(res, { ok: true, users: list, now: Date.now() });
+    }
+    if (route === 'lessons') {
+      // Lịch sử làm bài user: file JSONL riêng, không đọc/ghi data.json.
+      const userId = String(url.searchParams.get('user') || '').slice(0, 40);
+      const limit = Math.min(300, Math.max(1, Number(url.searchParams.get('limit')) || 100));
+      const entries = lessonLog ? lessonLog.recent({ userId, limit }) : [];
+      return json(res, { ok: true, entries, summary: summarize(entries), userId, limit, now: Date.now() });
     }
     if (route === 'state') {
       const now = Date.now();

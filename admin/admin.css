@@ -43,7 +43,7 @@ input:focus-visible, select:focus-visible { outline: 3px solid var(--pink); outl
   background: var(--card); border: 1px solid var(--line); color: var(--ink-soft);
 }
 .tabs button.on { background: var(--purple); border-color: var(--purple); color: #fff; }
-@media (min-width: 520px) { .tabs { grid-template-columns: repeat(5, 1fr); } }
+@media (min-width: 600px) { .tabs { grid-template-columns: repeat(6, 1fr); } }
 
 .card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .card label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
@@ -105,3 +105,18 @@ details.card[open] summary { margin-bottom: 10px; }
 .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; background: #C7C3D6; }
 .dot.on { background: #2EC4A6; box-shadow: 0 0 0 3px rgba(46,196,166,.22); }
 .session-row { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--ink-soft); padding: 4px 0; border-top: 1px dashed var(--line); }
+
+/* Tab Bài làm: mỗi lượt là 1 thẻ, chi tiết từng câu gập trong <details>. */
+.lesson-item .item-main { display: block; }
+.lesson-title { font-weight: 700; font-size: 13.5px; }
+.lesson-item .item-sub { display: block; margin-top: 2px; }
+.lesson-details { margin-top: 8px; }
+.lesson-details summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--purple-dark); }
+.lesson-q { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px dashed var(--line); font-size: 12px; }
+.lesson-q-main { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
+.lesson-q-tag { flex: 0 0 auto; white-space: nowrap; font-weight: 800; font-size: 11px; }
+.lesson-q.is-ok .lesson-q-tag { color: #16794A; }
+.lesson-q.is-bad .lesson-q-tag { color: #D64545; }
+.lesson-block { display: grid; gap: 2px; }
+.lesson-block + .lesson-block { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+.lesson-head { font-size: 11px; font-weight: 800; letter-spacing: .06em; color: var(--ink-soft); text-transform: uppercase; }
