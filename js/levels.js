@@ -2,12 +2,12 @@
 // Dùng chung cho app (khoá hiển thị) và server local (chặn đổi quà) nên không lệch nhau.
 // Mốc ngày trùng với mốc mở quà max của hộp bí ẩn (90 ngày) để hai hệ không đá nhau.
 export const LEVELS = [
-  { lv: 1, emoji: '🌱', name: 'Mầm xanh', days: 0, maxCost: 400 },
+  { lv: 1, emoji: '🌱', name: 'Mầm xanh', days: 0, maxCost: 300 },
   { lv: 2, emoji: '🐣', name: 'Tập tành', days: 7, maxCost: 800 },
-  { lv: 3, emoji: '⚡', name: 'Chăm chỉ', days: 21, maxCost: 1500 },
-  { lv: 4, emoji: '🌟', name: 'Siêu sao', days: 45, maxCost: 3050 },
-  { lv: 5, emoji: '🏅', name: 'Cao thủ', days: 60, maxCost: 9950 },
-  { lv: 6, emoji: '👑', name: 'Huyền thoại', days: 90, maxCost: 12600 },
+  { lv: 3, emoji: '⚡', name: 'Chăm chỉ', days: 21, maxCost: 2350 },
+  { lv: 4, emoji: '🌟', name: 'Siêu sao', days: 45, maxCost: 5000 },
+  { lv: 5, emoji: '🏅', name: 'Cao thủ', days: 60, maxCost: 16400 },
+  { lv: 6, emoji: '👑', name: 'Huyền thoại', days: 90, maxCost: 20760 },
 ];
 
 export function levelFor(activeDays = 0, streak = 0) {

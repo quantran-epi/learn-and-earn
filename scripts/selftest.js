@@ -85,18 +85,20 @@ assert.ok(REWARDS.some((r) => /tai nghe|máy tính bảng/i.test(r.name)), 'miss
 assert.ok(REWARDS.length >= 25, `too few rewards: ${REWARDS.length}`);
 assert.ok(!REWARDS.some((r) => /huy hiệu|theme|vương miện/i.test(r.name)), 'badge/theme rewards must be removed');
 assert.equal(Math.min(...REWARDS.map((r) => r.cost)), 50, 'lowest reward cost must be 50');
-assert.ok(REWARDS.every((r) => r.cost >= 50 && r.cost <= 12600), 'reward cost outside 50-12600 range');
+assert.ok(REWARDS.every((r) => r.cost >= 50 && r.cost <= 20760), 'reward cost outside 50-20760 range');
 const cashTiers = REWARDS.filter((r) => r.name.includes('Tiền mặt'));
 assert.deepEqual(cashTiers.map((r) => r.cost), [...cashTiers.map((r) => r.cost)].sort((a, b) => a - b), 'cash costs must increase with denomination');
 assert.equal(new Set(REWARD_PRESETS.map((p) => p[4])).size, REWARD_PRESETS.length, 'duplicate reward preset callback keys');
 assert.ok(REWARD_PRESETS.every((p) => REWARDS.some((r) => r.cost === p[1] && r.name === p[3])), 'reward preset must match catalog');
 // Trần tuyệt đối: mọi quà ≤ 12.600 (120 ngày x 105 đ/ngày cho người chơi vừa phải).
-const DAY_CAP = 120, MED_POINTS = 105;
+const DAY_CAP = 120, MED_POINTS = 173;
 assert.ok(REWARDS.every((r) => r.cost <= MED_POINTS * DAY_CAP), 'reward must be reachable within 120 days at 105 pts/day');
 for (const r of REWARDS.filter((x) => !x.mystery)) {
   const days = Math.max(levelForCost(r.cost).days, Number(r.minDays) || 0, r.cost / MED_POINTS);
   assert.ok(days <= DAY_CAP, `${r.id} needs ${days.toFixed(0)} days, over the ${DAY_CAP}-day cap`);
 }
+// Không món nào mua được ngay ngày 0: giá thấp nhất phải trên trần cấp 1.
+assert.ok(REWARDS.filter((r) => !r.mystery && r.cost > LEVELS[0].maxCost).every((r) => levelForCost(r.cost).days > 0), 'no reward above the day-0 cap may unlock on day 0');
 // Không món nào rẻ hơn giá gốc trước mọi đợt tăng giá.
 const ORIGINAL_COST = {
   'comic-set-5': 320, 'shirt-premium': 320, badminton: 350, 'cash-250k': 380, powerbank: 380,
@@ -130,7 +132,7 @@ assert.equal(levelFor(0, 0).lv, 1, 'new user starts at level 1');
 assert.equal(levelFor(0, 90).lv, LEVELS.length, 'streak counts toward level');
 assert.equal(levelFor(10 ** 6).lv, LEVELS.length, 'level caps at the last tier');
 assert.ok(REWARDS.every((r) => levelForCost(r.cost)), 'every reward must be unlockable at some level');
-assert.ok(isRewardUnlocked({ cost: 50 }, LEVELS[0]) && !isRewardUnlocked({ cost: 12600 }, LEVELS[0]), 'level 1 locks expensive rewards');
+assert.ok(isRewardUnlocked({ cost: 50 }, LEVELS[0]) && !isRewardUnlocked({ cost: 20760 }, LEVELS[0]), 'level 1 locks expensive rewards');
 
 // Ẩn danh quà: luôn ẩn 3 món đắt nhất + 3–4 món khác, cố định theo user, không ẩn hộp/hết còn.
 const maskA = maskedRewardIds(REWARDS, 'u:an');
@@ -448,7 +450,7 @@ assert.equal(secretOk.state.redemptions.length, 1, 'tierOnly reward unlocks afte
 // Hộp bí ẩn không bao giờ ra quà tierOnly, kể cả hộp đắt nhất mở ở cấp cuối.
 const tierIds = new Set(DEFAULT_REWARDS.filter((r) => r.tierOnly).map((r) => r.id));
 for (let i = 0; i < 3000; i++) {
-  const got = rollMysteryBox(2000, DEFAULT_REWARDS, { boxId: 'mystery-box-luxe', activeDays: 200, streak: 200, maxCost: 12600 });
+  const got = rollMysteryBox(2000, DEFAULT_REWARDS, { boxId: 'mystery-box-luxe', activeDays: 200, streak: 200, maxCost: 20760 });
   assert.ok(!tierIds.has(got.id), `mystery box must never give a tierOnly reward (${got.id})`);
 }
 

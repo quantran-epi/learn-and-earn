@@ -26,9 +26,9 @@ export function diligenceStage(activeDays = 0, streak = 0) {
 // bigChance    : xác suất nhánh quà lớn (giữa capRatio và maxRatio)
 // Tên hộp đặt kiểu "gacha" cho vui: háo hức, đoán được độ xịn.
 export const MYSTERY_BOXES = [
-  { id: 'mystery-box', icon: '🎁', name: 'Hộp Bất Ngờ', cost: 400, floorRatio: 0.55, capRatio: 1.6, maxRatio: 2.7, bigChance: 0.02 },
-  { id: 'mystery-box-plus', icon: '🎊', name: 'Hộp Xịn Xò', cost: 1100, floorRatio: 0.6, capRatio: 1.35, maxRatio: 6, bigChance: 0.01 },
-  { id: 'mystery-box-luxe', icon: '💝', name: 'Hộp Đổi Đời', cost: 1500, floorRatio: 0.68, capRatio: 1.32, maxRatio: 4.5, bigChance: 0.012 },
+  { id: 'mystery-box', icon: '🎁', name: 'Hộp Bất Ngờ', cost: 300, floorRatio: 0.55, capRatio: 1.6, maxRatio: 2.7, bigChance: 0.02 },
+  { id: 'mystery-box-plus', icon: '🎊', name: 'Hộp Xịn Xò', cost: 800, floorRatio: 0.6, capRatio: 1.35, maxRatio: 6, bigChance: 0.01 },
+  { id: 'mystery-box-luxe', icon: '💝', name: 'Hộp Đổi Đời', cost: 1700, floorRatio: 0.68, capRatio: 1.32, maxRatio: 4.5, bigChance: 0.012 },
 ];
 
 // Quà cao cấp (>= ngưỡng) không bao giờ ra từ hộp — chỉ đổi trực tiếp bằng điểm thật.

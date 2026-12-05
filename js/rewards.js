@@ -24,8 +24,8 @@ const CATALOG = [
   { id: 'cash-50k', icon: '💎', name: 'Tiền mặt 100.000đ', cost: 160 },
   { id: 'cash-100k', icon: '💠', name: 'Tiền mặt 200.000đ', cost: 300 },
   { id: 'cash-250k', icon: '💍', name: 'Tiền mặt 250.000đ', cost: 380 },
-  { id: 'cash-500k', icon: '👑', name: 'Tiền mặt 500.000đ', cost: 3050 },
-  { id: 'cash-1500k', icon: '🏆', name: 'Tiền mặt 1.500.000đ', cost: 9950, tierOnly: true, minDays: 90 },
+  { id: 'cash-500k', icon: '👑', name: 'Tiền mặt 500.000đ', cost: 5000 },
+  { id: 'cash-1500k', icon: '🏆', name: 'Tiền mặt 1.500.000đ', cost: 16400, tierOnly: true, minDays: 90 },
 
   // Đồ dễ thương & sưu tầm nhỏ.
   { id: 'sticker-pack', icon: '🎨', name: 'Bộ sticker trang trí', cost: 60 },
@@ -73,20 +73,20 @@ const CATALOG = [
   { id: 'rubik', icon: '🧊', name: 'Rubik 3x3', cost: 90 },
   { id: 'yoga-mat', icon: '🧘', name: 'Thảm tập tại nhà', cost: 150 },
   { id: 'badminton', icon: '🏸', name: 'Vợt cầu lông', cost: 350 },
-  { id: 'bicycle', icon: '🚲', name: 'Xe đạp đi học', cost: 3050 },
+  { id: 'bicycle', icon: '🚲', name: 'Xe đạp đi học', cost: 5000 },
 
   // Đồ chơi & sưu tầm.
   { id: 'puzzle-500', icon: '🧩', name: 'Tranh ghép 500 mảnh', cost: 100 },
   { id: 'board-game', icon: '🎲', name: 'Board game gia đình', cost: 180 },
   { id: 'trading-cards', icon: '🃏', name: 'Bộ bài sưu tầm', cost: 250 },
-  { id: 'lego-set', icon: '🧱', name: 'Bộ xếp hình Lego', cost: 420 },
+  { id: 'lego-set', icon: '🧱', name: 'Bộ xếp hình Lego', cost: 550 },
 
   // Âm nhạc & sáng tạo.
-  { id: 'ukelele', icon: '🎸', name: 'Ukulele tập chơi', cost: 450 },
-  { id: 'art-pro-set', icon: '🖌️', name: 'Bộ màu nước chuyên nghiệp', cost: 1150 },
+  { id: 'ukelele', icon: '🎸', name: 'Ukulele tập chơi', cost: 550 },
+  { id: 'art-pro-set', icon: '🖌️', name: 'Bộ màu nước chuyên nghiệp', cost: 1600 },
 
   // Công nghệ phổ thông.
-  { id: 'mini-camera', icon: '📷', name: 'Máy ảnh in ảnh mini', cost: 450 },
+  { id: 'mini-camera', icon: '📷', name: 'Máy ảnh in ảnh mini', cost: 550 },
   { id: 'mouse-wireless', icon: '🖱️', name: 'Chuột máy tính không dây', cost: 250 },
   { id: 'headphones', icon: '🎼', name: 'Tai nghe có dây', cost: 300 },
   { id: 'powerbank', icon: '🔋', name: 'Pin dự phòng 10.000mAh', cost: 380 },
@@ -94,20 +94,20 @@ const CATALOG = [
   { id: 'usb-mic', icon: '🎙️', name: 'Micro thu âm USB', cost: 620 },
   { id: 'earbuds', icon: '🎵', name: 'Tai nghe nhét tai', cost: 700 },
   { id: 'keyboard-mini', icon: '⌨️', name: 'Bàn phím cơ mini', cost: 800 },
-  { id: 'wireless-mouse', icon: '🖲️', name: 'Chuột không dây cao cấp', cost: 900 },
-  { id: 'mini-projector', icon: '📽️', name: 'Máy chiếu mini', cost: 9950 },
-  { id: 'bluetooth-headset', icon: '🎧', name: 'Tai nghe chụp tai', cost: 1500 },
-  { id: 'smartwatch', icon: '⌚', name: 'Đồng hồ thông minh', cost: 4050 },
-  { id: 'tablet', icon: '📲', name: 'Máy tính bảng', cost: 11600, tierOnly: true, minDays: 105 },
-  { id: 'phone', icon: '📱', name: 'Điện thoại Samsung', cost: 12600, tierOnly: true, minDays: 120 },
+  { id: 'wireless-mouse', icon: '🖲️', name: 'Chuột không dây cao cấp', cost: 1600 },
+  { id: 'mini-projector', icon: '📽️', name: 'Máy chiếu mini', cost: 16400 },
+  { id: 'bluetooth-headset', icon: '🎧', name: 'Tai nghe chụp tai', cost: 2350 },
+  { id: 'smartwatch', icon: '⌚', name: 'Đồng hồ thông minh', cost: 6700 },
+  { id: 'tablet', icon: '📲', name: 'Máy tính bảng', cost: 19100, tierOnly: true, minDays: 105 },
+  { id: 'phone', icon: '📱', name: 'Điện thoại Samsung', cost: 20760, tierOnly: true, minDays: 120 },
   // Quà tầm trung–cao (lấp khoảng giá để hộp lớn không dồn vào một món).
-  { id: 'blanket-set', icon: '🛏️', name: 'Bộ chăn gối dễ thương', cost: 1300 },
-  { id: 'desk-fan', icon: '🌀', name: 'Quạt mini để bàn', cost: 3050 },
-  { id: 'fashion-watch', icon: '🕰️', name: 'Đồng hồ thời trang', cost: 3050 },
+  { id: 'blanket-set', icon: '🛏️', name: 'Bộ chăn gối dễ thương', cost: 1600 },
+  { id: 'desk-fan', icon: '🌀', name: 'Quạt mini để bàn', cost: 5000 },
+  { id: 'fashion-watch', icon: '🕰️', name: 'Đồng hồ thời trang', cost: 5000 },
   { id: 'cotton-blanket', icon: '🧣', name: 'Khăn quàng mùa đông', cost: 400 },
-  { id: 'study-chair', icon: '🪑', name: 'Ghế tựa học tập', cost: 3050 },
-  { id: 'study-desk', icon: '🗄️', name: 'Kệ sách mini', cost: 4050 },
-  { id: 'concert-ticket', icon: '🎤', name: 'Vé concert âm nhạc', cost: 9950, tierOnly: true, minDays: 90 },
+  { id: 'study-chair', icon: '🪑', name: 'Ghế tựa học tập', cost: 5000 },
+  { id: 'study-desk', icon: '🗄️', name: 'Kệ sách mini', cost: 6700 },
+  { id: 'concert-ticket', icon: '🎤', name: 'Vé concert âm nhạc', cost: 16400, tierOnly: true, minDays: 90 },
 ];
 
 // Hộp quà bí ẩn: xem js/mystery-box.js cho logic quay và các mức hộp.
@@ -152,9 +152,9 @@ export const REWARD_PRESETS = [
   ['🧸 200', 200, '🧸', 'Gấu bông ôm', 'p16'],
   ['🏸 350', 350, '🏸', 'Vợt cầu lông', 'p17'],
   ['🎼 300', 300, '🎼', 'Tai nghe có dây', 'p18'],
-  ['📷 450', 450, '📷', 'Máy ảnh in ảnh mini', 'p20'],
-  ['👑 3050', 3050, '👑', 'Tiền mặt 500.000đ', 'p21'],
-  ['👑 9950', 9950, '👑', 'Tiền mặt 1.500.000đ', 'p22'],
-  ['⌚ 4050', 4050, '⌚', 'Đồng hồ thông minh', 'p23'],
-  ['📱 12600', 12600, '📱', 'Điện thoại Samsung', 'p24'],
+  ['📷 550', 550, '📷', 'Máy ảnh in ảnh mini', 'p20'],
+  ['👑 5000', 5000, '👑', 'Tiền mặt 500.000đ', 'p21'],
+  ['👑 16400', 16400, '👑', 'Tiền mặt 1.500.000đ', 'p22'],
+  ['⌚ 6700', 6700, '⌚', 'Đồng hồ thông minh', 'p23'],
+  ['📱 20760', 20760, '📱', 'Điện thoại Samsung', 'p24'],
 ];
