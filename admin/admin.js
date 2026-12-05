@@ -348,10 +348,17 @@
 
   function loadOrders() {
     return api('orders').then(function (r) {
-      if (!r.body.ok) return;
+      if (!r.body.ok) {
+        // Không im lặng để trắng: nói rõ vì sao (thường là server chạy bản cũ -> 404).
+        $('o-sum').textContent = r.status === 404 ? 'Server đang chạy bản cũ — khởi động lại server rồi tải lại trang.' : '';
+        $('o-list').innerHTML = '<li><p class="muted">' + esc(r.body.error || 'Chưa tải được đơn quà') + '</p></li>';
+        return;
+      }
       orders = r.body.orders;
       renderOrders();
-    }, function () {});
+    }, function () {
+      $('o-sum').textContent = 'Mất kết nối tới server';
+    });
   }
 
   $('o-list').onclick = function (e) {
