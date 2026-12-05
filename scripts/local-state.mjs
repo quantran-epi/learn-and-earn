@@ -678,6 +678,20 @@ export function applyRewardEdit(config, id, field, rawValue) {
   return r;
 }
 
+// Cộng/trừ điểm tay (admin). Số âm để trừ; chặn 1.000.000 mỗi lần như bot /give.
+// Có `note` thì tạo thông báo tặng điểm (chỉ khi thực sự cộng được).
+export function givePoints(state, amount, note = '') {
+  const value = Math.round(Number(amount));
+  if (!Number.isFinite(value) || value === 0) throw new Error('Số điểm phải là số khác 0');
+  if (Math.abs(value) > 1e6) throw new Error('Tối đa 1.000.000 điểm mỗi lần');
+  const before = num(state.xp);
+  const next = Math.max(0, Math.min(1e7, before + value));
+  state.xp = next;
+  let gift = null;
+  if (note && next > before) gift = giftPoints(state, next - before, note);
+  return { before, after: next, gained: next - before, gift };
+}
+
 // Admin quản lý câu khích lệ: thêm/sửa/xoá. Giữ tối thiểu 1 câu để app luôn có gì hiện.
 export function applyCheerEdit(config, op, index, text = '') {
   config.cheers = Array.isArray(config.cheers) && config.cheers.length ? config.cheers : [...DEFAULT_CHEERS];

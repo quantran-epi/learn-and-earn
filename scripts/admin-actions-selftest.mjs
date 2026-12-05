@@ -1,0 +1,121 @@
+// Các route admin mới (đơn quà, tặng điểm, câu khích lệ, tỉ lệ, làm mới shop, seed, reset,
+// thêm quà) + version.json sinh đúng. Chạy: node scripts/admin-actions-selftest.mjs
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { createAdmin } from './admin-api.mjs';
+import { activePromo, newData, readState } from './local-state.mjs';
+
+const data = newData();
+const sent = [];
+const admin = createAdmin({
+  data, save: () => {}, send: async (t) => { sent.push(t); }, readState, activePromo,
+  adminDir: new URL('../admin', import.meta.url).pathname, backup: null, presence: null, lessonLog: null,
+});
+const mkRes = () => { const o = { status: 0, headers: {}, body: '' }; return { o, writeHead(s, h) { o.status = s; Object.assign(o.headers, h || {}); return this; }, end(c) { o.body = c == null ? '' : String(c); } }; };
+const XFF = { 'x-forwarded-for': '203.0.113.11', 'x-forwarded-proto': 'https' };
+const post = async (url, body, headers = XFF) => { const res = mkRes(); await admin.post({ method: 'POST', url, headers, socket: {}, on() {}, destroy() {} }, res, new URL(url, 'http://x'), body); return res; };
+const get = (url, headers) => { const res = mkRes(); admin.get({ method: 'GET', url, headers, socket: {}, on() {}, destroy() {} }, res, new URL(url, 'http://x')); return res; };
+const J = (r) => { try { return JSON.parse(r.o.body); } catch { return null; } };
+
+// Đăng nhập lấy CSRF.
+await post('/admin/api/otp', {});
+const code = sent[0].match(/(\d{6})/)[1];
+const ok = await post('/admin/api/login', { code });
+const csrf = ok.o.headers['Set-Cookie'].split(';')[0];
+const auth = { ...XFF, cookie: csrf, 'x-admin-token': JSON.parse(ok.o.body).csrf };
+const call = (url) => post(url, {}, auth);
+
+// Chưa đăng nhập: 404, không lộ route.
+assert.equal((await post('/admin/api/give', { userId: 'u:xxx', amount: 5 })).o.status, 404);
+
+// --- Tặng điểm: cộng, trừ, chặn 0 và quá 1e6, có lời nhắn thì tạo gift ---
+data.users['u:aaa'] = readState(data, 'u:aaa');
+let r = J(await post('/admin/api/give', { userId: 'u:aaa', amount: 120, note: 'Học giỏi!' }, auth));
+assert.equal(r.ok, true);
+assert.equal(r.xp, 120);
+assert.ok(r.gift && r.gift.note === 'Học giỏi!', 'có lời nhắn -> tạo thông báo');
+r = J(await post('/admin/api/give', { userId: 'u:aaa', amount: -20 }, auth));
+assert.equal(r.xp, 100);
+assert.equal(J(await post('/admin/api/give', { userId: 'u:aaa', amount: 0 }, auth)).ok, false);
+assert.equal(J(await post('/admin/api/give', { userId: 'u:aaa', amount: 2e6 }, auth)).ok, false);
+assert.equal(J(await post('/admin/api/give', { userId: 'u:khong-co', amount: 5 }, auth)).ok, false, 'user chưa tồn tại');
+assert.equal(readState(data, 'u:aaa').xp, 100, 'điểm ghi vào state');
+
+// --- Đơn quà: liệt kê + đánh dấu đã gửi, bán lại thì chặn ---
+const st = readState(data, 'u:aaa');
+st.redemptions = [
+  { rid: 'o1', name: 'Trà sữa', icon: '🧋', cost: 50, at: 2, fulfilled: false },
+  { rid: 'o2', name: 'Bánh', icon: '🥐', cost: 60, at: 1, fulfilled: true, fulfilledAt: 3 },
+  { rid: 'o3', name: 'Bút', icon: '🖊', cost: 10, at: 0, sold: true },
+];
+data.users['u:aaa'] = st;
+const list = J(get('/admin/api/orders', { ...XFF, cookie: csrf }));
+assert.equal(list.orders.length, 3);
+assert.equal(list.orders[0].rid, 'o1', 'mới nhất trước');
+assert.equal(J(await post('/admin/api/orders', { userId: 'u:aaa', rid: 'o1' }, auth)).ok, true);
+assert.equal(readState(data, 'u:aaa').redemptions.find((o) => o.rid === 'o1').fulfilled, true);
+assert.equal(J(await post('/admin/api/orders', { userId: 'u:aaa', rid: 'o3' }, auth)).ok, false, 'đơn đã bán không gửi');
+
+// --- Câu khích lệ: add / edit / del ---
+const c0 = data.config.cheers.length;
+r = J(await post('/admin/api/cheer', { op: 'add', text: 'Cố lên nhé!' }, auth));
+assert.equal(r.cheers.length, c0 + 1);
+r = J(await post('/admin/api/cheer', { op: 'edit', index: 0, text: 'Câu mới' }, auth));
+assert.equal(r.cheers[0], 'Câu mới');
+r = J(await post('/admin/api/cheer', { op: 'del', index: 0 }, auth));
+assert.equal(r.cheers.length, c0);
+assert.equal(J(await post('/admin/api/cheer', { op: 'del', index: 0 }, auth)).ok, true);
+
+// --- Tỉ lệ: 0.1–10 ---
+assert.equal(J(await post('/admin/api/rate', { rate: 2.5 }, auth)).ok, true);
+assert.equal(data.config.rate, 2.5);
+assert.equal(J(await post('/admin/api/rate', { rate: 0.05 }, auth)).ok, false);
+
+// --- Làm mới shop: tăng shopV + configV ---
+const sv = data.config.shopV, cv = data.config.configV;
+r = J(await post('/admin/api/shop-refresh', {}, auth));
+assert.equal(r.shopV, sv + 1);
+assert.equal(data.config.configV, cv + 1);
+
+// --- Seed: mức 2 tạo dữ liệu, chặn ghi đè khi chưa force ---
+r = J(await post('/admin/api/seed', { userId: 'u:seed1x', level: 2 }, auth));
+assert.equal(r.ok, true);
+assert.ok(r.lessons > 0 && r.xp > 0);
+assert.equal(J(await post('/admin/api/seed', { userId: 'u:seed1x', level: 2 }, auth)).ok, false);
+assert.equal(J(await post('/admin/api/seed', { userId: 'u:seed1x', level: 2, force: true }, auth)).ok, true);
+
+// --- Thêm quà: giá hợp lệ, chặn trùng tên, có shopNewIds ---
+r = J(await post('/admin/api/reward-add', { icon: '🍰', name: 'Bánh kem test', cost: 120 }, auth));
+assert.equal(r.ok, true);
+assert.ok(data.config.rewards.some((x) => x.name === 'Bánh kem test'));
+assert.ok(data.config.shopNewIds.includes(r.reward.id));
+assert.equal(J(await post('/admin/api/reward-add', { icon: '🍰', name: 'Bánh kem test', cost: 120 }, auth)).ok, false, 'trùng tên');
+assert.equal(J(await post('/admin/api/reward-add', { icon: '🍰', name: 'X', cost: 0 }, auth)).ok, false);
+
+// --- Reset: chỉ config, user còn nguyên ---
+const xpBefore = readState(data, 'u:aaa').xp;
+assert.equal(J(await post('/admin/api/reset', {}, auth)).ok, true);
+assert.equal(data.config.rate, 1);
+assert.equal(readState(data, 'u:aaa').xp, xpBefore, 'reset không đụng điểm user');
+
+// --- version.json: stamp idempotent, cùng hash cho sw.js và version.json ---
+const root = new URL('..', import.meta.url).pathname;
+const swBefore = readFileSync(`${root}sw.js`, 'utf8');
+const verBefore = readFileSync(`${root}version.json`, 'utf8');
+try {
+  execFileSync('node', [`${root}scripts/stamp-sw.mjs`]);
+  const v1 = JSON.parse(readFileSync(`${root}version.json`, 'utf8')).version;
+  execFileSync('node', [`${root}scripts/stamp-sw.mjs`]);
+  const v2 = JSON.parse(readFileSync(`${root}version.json`, 'utf8')).version;
+  assert.equal(v1, v2, 'stamp phải idempotent');
+  assert.match(v1, /^len10-quest-[0-9a-f]{10}$/);
+  assert.match(readFileSync(`${root}sw.js`, 'utf8'), new RegExp(`const CACHE = '${v1}';`), 'sw.js và version.json cùng bản');
+} finally {
+  writeFileSync(`${root}sw.js`, swBefore);
+  writeFileSync(`${root}version.json`, verBefore);
+}
+
+console.log('OK — admin mới: tặng điểm, đơn quà, câu khích lệ, tỉ lệ, làm mới shop, seed, thêm quà, reset; stamp version idempotent');

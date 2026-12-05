@@ -2062,6 +2062,40 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }
 
+// ===== Bản mới: tự phát hiện và tải lại =====
+// version.json do scripts/stamp-sw.mjs sinh từ hash nội dung file shell, nên đổi bất kỳ
+// CSS/JS nào là số này đổi. Mở app mà thấy khác bản đã lưu: xoá cache SW + tải lại một lần.
+// Nhờ vậy user không phải xoá dữ liệu trang hay cài lại app khi có bản mới.
+// 'appver:reloaded' chặn vòng lặp: tải lại đúng 1 lần cho mỗi version.
+const APPVER_KEY = 'appver:v1';
+const APPVER_RELOADED = 'appver:reloaded';
+async function checkAppVersion() {
+  let res;
+  try { res = await fetch(`./version.json?_=${Date.now()}`, { cache: 'no-store' }); } catch { return; }
+  if (!res.ok) return;
+  const next = String((await res.json().catch(() => ({})))?.version || '');
+  if (!next) return;
+  let saved = '';
+  try { saved = localStorage.getItem(APPVER_KEY) || ''; } catch { return; }
+  try { localStorage.setItem(APPVER_KEY, next); } catch { /* storage bị chặn: bỏ qua */ }
+  // Lần đầu mở trên máy này thì chỉ ghi nhận, không tải lại.
+  if (!saved || saved === next) return;
+  let reloadedFor = '';
+  try { reloadedFor = sessionStorage.getItem(APPVER_RELOADED) || ''; } catch { /* bỏ qua */ }
+  if (reloadedFor === next) return;
+  try { sessionStorage.setItem(APPVER_RELOADED, next); } catch { /* bỏ qua */ }
+  try {
+    if (globalThis.caches) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    }
+  } catch { /* không xoá được thì cứ tải lại, SW mới sẽ tự thay */ }
+  location.reload();
+}
+window.addEventListener('load', () => { checkAppVersion(); });
+// Quay lại app (PWA hay tab cũ) cũng kiểm tra — bản deploy mới lên là thấy ngay.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkAppVersion(); });
+
 // Self-check: every question has a valid answer index and four options.
 (function selfCheck() {
   for (const [subject, steps] of Object.entries({ math: getSteps('math'), physics: getSteps('physics'), english: getSteps('english') })) {

@@ -4,8 +4,11 @@
 import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyRewardEdit, promotionsOf, activePromo, promoConflict, runningPromotions } from './local-state.mjs';
+import { applyCheerEdit, applyRewardEdit, activeCheers, givePoints, newData, promotionsOf, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState } from './local-state.mjs';
 import { summarize } from './lesson-log.mjs';
+
+// Cùng quy ước id user với app: số Telegram hoặc "u:<tên>".
+const USER_RE = /^(\d{5,20}|u:[a-z0-9_]{3,20})$/;
 
 const SESSION_MS = 12 * 3600_000;
 const OTP_MS = 5 * 60_000;
@@ -136,6 +139,18 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       const entries = lessonLog ? lessonLog.recent({ userId, limit }) : [];
       return json(res, { ok: true, entries, summary: summarize(entries), userId, limit, now: Date.now() });
     }
+    if (route === 'orders') {
+      // Mọi đơn quà, mới nhất trước — cùng dữ liệu bot /pending và /orders.
+      const orders = [];
+      for (const [id, u] of Object.entries(data.users || {})) {
+        for (const r of (Array.isArray(u?.redemptions) ? u.redemptions : [])) {
+          if (!r || typeof r !== 'object') continue;
+          orders.push({ userId: id, rid: r.rid, name: r.name || '', icon: r.icon || '🎁', cost: Number(r.cost) || 0, at: Number(r.at) || 0, fulfilled: !!r.fulfilled, fulfilledAt: Number(r.fulfilledAt) || 0, sold: !!r.sold, refund: Number(r.refund) || 0, boxCost: Number(r.boxCost) || 0 });
+        }
+      }
+      orders.sort((a, b) => b.at - a.at);
+      return json(res, { ok: true, orders, now: Date.now() });
+    }
     if (route === 'state') {
       const now = Date.now();
       const rewards = (data.config.rewards || []).map((r) => ({ id: r.id, icon: r.icon, name: r.name, cost: r.cost, minDays: r.minDays || 0, tierOnly: !!r.tierOnly }));
@@ -153,7 +168,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
         state: p.endsAt <= now ? 'expired' : 'running',
         rewardNames: p.scope === 'all' ? [] : p.ids.slice(0, 4).map((id) => (data.config.rewards || []).find((r) => r.id === id)?.name || id),
       })).sort((a, b) => b.endsAt - a.endsAt);
-      return json(res, { ok: true, rewards, users, rate: data.config.rate, promo: activePromo(data.config), promotions, configV: data.config.configV, shopV: data.config.shopV, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null } });
+      return json(res, { ok: true, rewards, users, rate: data.config.rate, cheers: activeCheers(data.config), promo: activePromo(data.config), promotions, configV: data.config.configV, shopV: data.config.shopV, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null } });
     }
     return denied(res);
   }
@@ -328,6 +343,105 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
         return json(res, { ok: true, last: data.config.lastBackup });
       }
       return json(res, { ok: false, error: 'Thiếu tham số' }, 400);
+    }
+
+    if (route === 'reward-add') {
+      // Thêm quà mới — cùng luật với bot /addreward: không trùng tên, giá 1–50000.
+      const icon = String(body?.icon || '').trim() || '🎁';
+      const name = String(body?.name || '').trim().slice(0, 40);
+      const cost = Math.round(Number(body?.cost));
+      if (!name) return json(res, { ok: false, error: 'Tên quà không được để trống' }, 400);
+      if (!Number.isFinite(cost) || cost < 1 || cost > 50000) return json(res, { ok: false, error: 'Giá phải từ 1 đến 50000 ✦' }, 400);
+      if ((data.config.rewards || []).some((r) => r.name.toLowerCase() === name.toLowerCase())) return json(res, { ok: false, error: `Đã có quà tên "${name}"` }, 400);
+      const item = { id: `bot-${Date.now()}`, icon, name, cost };
+      data.config.rewards.push(item);
+      data.config.rewards.sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
+      data.config.configV = (Number(data.config.configV) || 0) + 1;
+      data.config.shopV = (Number(data.config.shopV) || 1) + 1;
+      data.config.shopNewIds = [...(data.config.shopNewIds || []), item.id].slice(-40);
+      log('reward-add', null, { id: item.id, name, cost }, { ip });
+      return json(res, { ok: true, reward: item });
+    }
+
+    if (route === 'orders') {
+      // Đánh dấu đơn đã gửi — cùng hành vi bot /done.
+      const uid = String(body?.userId || '');
+      const rid = String(body?.rid || '');
+      if (!USER_RE.test(uid) || !rid) return json(res, { ok: false, error: 'Thiếu user hoặc mã đơn' }, 400);
+      const st = readState(data, uid);
+      const order = (st.redemptions || []).find((r) => r && r.rid === rid);
+      if (!order) return json(res, { ok: false, error: 'Không thấy đơn này' }, 400);
+      if (order.sold) return json(res, { ok: false, error: 'User đã bán lại đơn này — không gửi nữa' }, 400);
+      if (order.fulfilled) return json(res, { ok: true, already: true });
+      order.fulfilled = true;
+      order.fulfilledAt = Date.now();
+      writeState(data, uid, st);
+      data.admin.log.push({ at: Date.now(), action: 'order-done', userId: uid, rid, ip });
+      if (data.admin.log.length > LOG_MAX) data.admin.log = data.admin.log.slice(-LOG_MAX);
+      save();
+      return json(res, { ok: true });
+    }
+
+    if (route === 'give') {
+      // Cộng/trừ điểm + tặng kèm lời nhắn — cùng hành vi bot /give, /gift.
+      const uid = String(body?.userId || '');
+      if (!USER_RE.test(uid)) return json(res, { ok: false, error: 'User không hợp lệ' }, 400);
+      if (!data.users[uid]) return json(res, { ok: false, error: 'User chưa đăng nhập app lần nào' }, 400);
+      const st = readState(data, uid);
+      let out;
+      try { out = givePoints(st, body?.amount, String(body?.note || '').trim().slice(0, 120)); }
+      catch (err) { return json(res, { ok: false, error: err.message }, 400); }
+      writeState(data, uid, st);
+      data.admin.log.push({ at: Date.now(), action: 'give', userId: uid, amount: out.gained, note: String(body?.note || '').slice(0, 120), ip });
+      if (data.admin.log.length > LOG_MAX) data.admin.log = data.admin.log.slice(-LOG_MAX);
+      save();
+      return json(res, { ok: true, gained: out.gained, xp: out.after, gift: out.gift });
+    }
+
+    if (route === 'cheer') {
+      // Câu khích lệ: add | edit | del — dùng đúng applyCheerEdit mà bot gọi.
+      try { applyCheerEdit(data.config, String(body?.op || ''), body?.index, String(body?.text || '')); }
+      catch (err) { return json(res, { ok: false, error: err.message }, 400); }
+      save();
+      return json(res, { ok: true, cheers: activeCheers(data.config) });
+    }
+
+    if (route === 'rate') {
+      const rate = Number(body?.rate);
+      if (!Number.isFinite(rate) || rate < 0.1 || rate > 10) return json(res, { ok: false, error: 'Tỉ lệ phải từ 0.1 đến 10' }, 400);
+      data.config.rate = rate;
+      data.config.configV = (Number(data.config.configV) || 0) + 1;
+      log('rate', null, { rate }, { ip });
+      return json(res, { ok: true, rate });
+    }
+
+    if (route === 'shop-refresh') {
+      // Làm mới danh mục quà cho mọi user: bump shopV + configV như bot /refreshshop.
+      data.config.configV = (Number(data.config.configV) || 0) + 1;
+      data.config.shopV = (Number(data.config.shopV) || 1) + 1;
+      data.config.shopNewIds = [];
+      log('shop-refresh', null, { shopV: data.config.shopV }, { ip });
+      return json(res, { ok: true, shopV: data.config.shopV });
+    }
+
+    if (route === 'seed') {
+      // Seed user test: 1 giàu điểm chưa học · 2 gần đủ · 3 đủ hết (như bot /seed).
+      const uid = String(body?.userId || '');
+      const level = Number(body?.level) || 2;
+      if (!USER_RE.test(uid)) return json(res, { ok: false, error: 'Dùng id dạng 123456789 hoặc u:ten' }, 400);
+      if (![1, 2, 3].includes(level)) return json(res, { ok: false, error: 'Mức seed là 1, 2 hoặc 3' }, 400);
+      if (data.users[uid] && !body?.force) return json(res, { ok: false, error: 'User đã có dữ liệu — xác nhận ghi đè', exists: true }, 400);
+      const st = seedUser(data, uid, level);
+      save();
+      return json(res, { ok: true, userId: uid, xp: st.xp, streak: st.streak, lessons: Object.keys(st.progress || {}).length, cards: Object.keys(st.cardCopies || {}).length, orders: (st.redemptions || []).length });
+    }
+
+    if (route === 'reset') {
+      // Chỉ đặt lại CẤU HÌNH (quà, tỉ lệ, khuyến mãi, câu khích lệ) như bot /reset.
+      // Không đụng data.users: điểm và tiến trình của user phải còn.
+      data.config = newData().config;
+      save();
+      return json(res, { ok: true });
     }
 
     return denied(res);

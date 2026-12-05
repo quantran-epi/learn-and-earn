@@ -41,7 +41,9 @@ jobs:
             exit 1
           }
       # Ghi version cache theo hash nội dung, để bản deploy đổi asset là cache key đổi.
-      - name: Stamp service worker cache version
+      # Sinh luôn version.json: app đọc file này khi mở, khác bản đã lưu thì purge cache
+      # và tự reload — user không phải xoá dữ liệu trang hay cài lại app.
+      - name: Stamp service worker + version
         run: node scripts/stamp-sw.mjs
       # upload-pages-artifact KHÔNG đọc .gitignore: bỏ node_modules sau khi build xong,
       # kẻo cả 9MB binary esbuild bị đẩy lên Pages.

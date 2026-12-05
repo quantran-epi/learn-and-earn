@@ -4,6 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#F7F6FB">
+  <!-- Chrome Android cũ (WebView/Chrome < 88 trên máy Android 5–6) không đọc đủ
+       display:standalone trong manifest, vẫn hiện thanh URL khi "Thêm vào màn hình chính".
+       Hai meta dưới là đường cũ nó hiểu. Máy mới bỏ qua, manifest vẫn là nguồn chính. -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Learn and Earn">
   <meta name="description" content="Learn and Earn — học mà chơi: lộ trình Toán, Vật lý, Tiếng Anh, tích điểm đổi quà thật.">
   <title>Learn and Earn — học chơi, có quà</title>
   <link rel="manifest" href="./manifest.webmanifest">

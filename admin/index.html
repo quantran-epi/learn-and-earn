@@ -32,8 +32,10 @@
     <nav class="tabs">
       <button data-tab="rewards" class="on">Quà</button>
       <button data-tab="promo">Giảm giá</button>
+      <button data-tab="orders">Đơn quà</button>
       <button data-tab="users">Users</button>
       <button data-tab="lessons">Bài làm</button>
+      <button data-tab="config">Cấu hình</button>
       <button data-tab="backup">Backup</button>
       <button data-tab="activity">Hoạt động</button>
     </nav>
@@ -45,6 +47,39 @@
       </div>
       <p id="rw-sum" class="muted sm"></p>
       <ul id="rw-list" class="list"></ul>
+      <button id="rw-add" class="btn btn-block" style="margin-top:10px">+ Thêm quà</button>
+    </div>
+
+    <div id="tab-orders" hidden>
+      <p id="o-sum" class="muted sm"></p>
+      <ul id="o-list" class="list"></ul>
+    </div>
+
+    <div id="tab-config" hidden>
+      <div class="card">
+        <div class="field"><span>Tỉ lệ điểm (0.1–10)</span><input id="c-rate" type="number" min="0.1" max="10" step="0.1" inputmode="decimal"></div>
+        <p class="muted sm">Áp cho mọi lượt cộng điểm. Bot: /setrate</p>
+        <button id="c-rate-save" class="btn btn-block">Lưu tỉ lệ</button>
+      </div>
+      <div class="card">
+        <h3>Câu khích lệ</h3>
+        <p class="muted sm">Hiện khi điểm danh hoặc được tặng điểm. Bot: /cheers</p>
+        <ul id="c-cheers" class="list"></ul>
+        <div class="field"><span>Câu mới (tối đa 160 ký tự)</span><input id="c-cheer-new" maxlength="160"></div>
+        <button id="c-cheer-add" class="btn btn-block">+ Thêm câu</button>
+      </div>
+      <div class="card">
+        <h3>Thao tác nhanh</h3>
+        <p class="muted sm">Giống các nút trên bot Telegram.</p>
+        <button id="c-shop" class="btn btn-block">🚀 Làm mới danh mục quà cho mọi user</button>
+        <div class="field"><span>Seed user test (id + mức 1/2/3)</span><input id="c-seed-id" placeholder="123456789 hoặc u:ten" autocomplete="off"></div>
+        <div class="row">
+          <select id="c-seed-level" aria-label="Mức seed"><option value="1">1 · giàu điểm, chưa học</option><option value="2" selected>2 · gần đủ</option><option value="3">3 · đủ hết</option></select>
+          <button id="c-seed" class="btn btn-sm">Seed</button>
+        </div>
+        <button id="c-reset" class="btn btn-ghost btn-block danger" style="margin-top:12px">↺ Đặt lại cấu hình về mặc định</button>
+        <p class="muted sm">Chỉ đặt lại quà/tỉ lệ/khuyến mãi/câu khích lệ. Điểm và tiến trình của user giữ nguyên. Bot: /reset</p>
+      </div>
     </div>
 
     <div id="tab-promo" hidden>
@@ -131,6 +166,33 @@
     <button id="c-no" class="btn btn-ghost">Huỷ</button>
     <button id="c-yes" class="btn">Xoá hẳn</button>
   </div>
+</dialog>
+
+<!-- Thêm quà (như bot /addreward) -->
+<dialog id="d-add" class="sheet">
+  <form method="dialog" class="sheet-head">
+    <h3>Thêm quà</h3>
+    <button class="icon-btn" value="close" aria-label="Đóng">✕</button>
+  </form>
+  <div class="field"><span>Icon (1 emoji)</span><input id="a-icon" maxlength="8" value="🎁"></div>
+  <div class="field"><span>Tên quà</span><input id="a-name" maxlength="40" placeholder="vd: Ly trà sữa"></div>
+  <div class="field"><span>Giá (✦)</span><input id="a-cost" type="number" min="1" max="50000" step="50" value="150" inputmode="numeric"></div>
+  <p id="a-msg" class="msg" role="status"></p>
+  <button id="a-save" class="btn btn-block">Thêm quà</button>
+</dialog>
+
+<!-- Tặng / trừ điểm (như bot /give, /gift) -->
+<dialog id="d-give" class="sheet">
+  <form method="dialog" class="sheet-head">
+    <h3 id="g-title">Tặng điểm</h3>
+    <button class="icon-btn" value="close" aria-label="Đóng">✕</button>
+  </form>
+  <p id="g-meta" class="muted sm"></p>
+  <div class="field"><span>Điểm (số âm để trừ, tối đa 1.000.000)</span><input id="g-amount" type="number" step="1" value="50" inputmode="numeric"></div>
+  <div class="field"><span>Lời nhắn (không bắt buộc)</span><input id="g-note" maxlength="120" placeholder="vd: Học giỏi lắm!"></div>
+  <p class="muted sm">Có lời nhắn thì user thấy thông báo tặng điểm khi mở app.</p>
+  <p id="g-msg" class="msg" role="status"></p>
+  <button id="g-save" class="btn btn-block">Cộng điểm</button>
 </dialog>
 
 <script src="/admin/admin.js"></script>

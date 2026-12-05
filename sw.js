@@ -8,7 +8,7 @@
 const CACHE = 'len10-quest-dev';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/style.css', './css/gap-fallback.css', './css/legacy-fixes.css',
-  './js/app.js', './js/app.legacy.js', './js/exam.js', './js/content.js', './js/rewards.js', './js/mystery-box.js', './js/levels.js', './js/progress.js', './js/vendor/canvas-confetti.js', './js/content-math.js', './js/content-physics.js', './js/content-english.js', './js/content-math-extra.js', './js/content-physics-extra.js', './js/content-english-extra.js', './js/content-extra.js', './js/content-expansion.js', './js/content-source.js', './js/db.js', './js/store.js',
+  './js/app.js', './js/app.legacy.js', './js/exam.js', './js/content.js', './js/rewards.js', './js/mystery-box.js', './js/levels.js', './js/progress.js', './js/vendor/canvas-confetti.js', './js/content-math.js', './js/content-physics.js', './js/content-english.js', './js/content-math-extra.js', './js/content-physics-extra.js', './js/content-english-extra.js', './js/content-extra.js', './js/content-expansion.js', './js/content-source.js', './js/db.js', './js/store.js', './version.json',
 ];
 const STATIC = ['./icon-192.png', './icon-512.png'];
 
@@ -39,6 +39,16 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Asset: cache-first. Cache key đổi khi asset đổi nên đây không phải chỗ kẹt bản cũ.
+  // Riêng version.json: network-first, PHẢI thấy bản mới ngay — đây là tín hiệu duy nhất
+  // để app biết đã có bản deploy mới. Cache nó rồi thì app kẹt bản cũ mãi.
+  if (url.pathname.endsWith('/version.json')) {
+    event.respondWith(fetch(req).then((res) => {
+      if (res.ok) caches.open(CACHE).then((cache) => cache.put(req, res.clone()));
+      return res;
+    }).catch(() => caches.match(req).then((cached) => cached || Response.error())));
+    return;
+  }
+
   event.respondWith(caches.match(req).then((cached) => cached || fetch(req).then((res) => {
     if (res.ok) caches.open(CACHE).then((cache) => cache.put(req, res.clone()));
     return res;
