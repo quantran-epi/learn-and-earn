@@ -27,8 +27,8 @@ export function diligenceStage(activeDays = 0, streak = 0) {
 // Tên hộp đặt kiểu "gacha" cho vui: háo hức, đoán được độ xịn.
 export const MYSTERY_BOXES = [
   { id: 'mystery-box', icon: '🎁', name: 'Hộp Bất Ngờ', cost: 300, floorRatio: 0.55, capRatio: 1.6, maxRatio: 2.7, bigChance: 0.02 },
-  { id: 'mystery-box-plus', icon: '🎊', name: 'Hộp Xịn Xò', cost: 1000, floorRatio: 0.6, capRatio: 1.35, maxRatio: 6, bigChance: 0.01 },
-  { id: 'mystery-box-luxe', icon: '💝', name: 'Hộp Đổi Đời', cost: 2000, floorRatio: 0.68, capRatio: 1.32, maxRatio: 4.5, bigChance: 0.012 },
+  { id: 'mystery-box-plus', icon: '🎊', name: 'Hộp Xịn Xò', cost: 1200, floorRatio: 0.6, capRatio: 1.35, maxRatio: 6, bigChance: 0.01 },
+  { id: 'mystery-box-luxe', icon: '💝', name: 'Hộp Đổi Đời', cost: 4000, floorRatio: 0.68, capRatio: 1.32, maxRatio: 4.5, bigChance: 0.012 },
 ];
 
 // Quà cao cấp (>= ngưỡng) không bao giờ ra từ hộp — chỉ đổi trực tiếp bằng điểm thật.

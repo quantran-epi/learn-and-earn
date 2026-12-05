@@ -85,7 +85,7 @@ assert.ok(REWARDS.some((r) => /tai nghe|máy tính bảng/i.test(r.name)), 'miss
 assert.ok(REWARDS.length >= 25, `too few rewards: ${REWARDS.length}`);
 assert.ok(!REWARDS.some((r) => /huy hiệu|theme|vương miện/i.test(r.name)), 'badge/theme rewards must be removed');
 assert.equal(Math.min(...REWARDS.map((r) => r.cost)), 50, 'lowest reward cost must be 50');
-assert.ok(REWARDS.every((r) => r.cost >= 50 && r.cost <= 9000), 'reward cost outside 50-9000 range');
+assert.ok(REWARDS.every((r) => r.cost >= 50 && r.cost <= 10000), 'reward cost outside 50-10000 range');
 const cashTiers = REWARDS.filter((r) => r.name.includes('Tiền mặt'));
 assert.deepEqual(cashTiers.map((r) => r.cost), [...cashTiers.map((r) => r.cost)].sort((a, b) => a - b), 'cash costs must increase with denomination');
 assert.equal(new Set(REWARD_PRESETS.map((p) => p[4])).size, REWARD_PRESETS.length, 'duplicate reward preset callback keys');
@@ -101,7 +101,7 @@ assert.equal(levelFor(0, 0).lv, 1, 'new user starts at level 1');
 assert.equal(levelFor(0, 90).lv, LEVELS.length, 'streak counts toward level');
 assert.equal(levelFor(10 ** 6).lv, LEVELS.length, 'level caps at the last tier');
 assert.ok(REWARDS.every((r) => levelForCost(r.cost)), 'every reward must be unlockable at some level');
-assert.ok(isRewardUnlocked({ cost: 50 }, LEVELS[0]) && !isRewardUnlocked({ cost: 9000 }, LEVELS[0]), 'level 1 locks expensive rewards');
+assert.ok(isRewardUnlocked({ cost: 50 }, LEVELS[0]) && !isRewardUnlocked({ cost: 10000 }, LEVELS[0]), 'level 1 locks expensive rewards');
 
 // Ẩn danh quà: luôn ẩn 3 món đắt nhất + 3–4 món khác, cố định theo user, không ẩn hộp/hết còn.
 const maskA = maskedRewardIds(REWARDS, 'u:an');
@@ -412,7 +412,7 @@ assert.equal(secretOk.state.redemptions.length, 1, 'tierOnly reward unlocks afte
 // Hộp bí ẩn không bao giờ ra quà tierOnly, kể cả hộp đắt nhất mở ở cấp cuối.
 const tierIds = new Set(DEFAULT_REWARDS.filter((r) => r.tierOnly).map((r) => r.id));
 for (let i = 0; i < 3000; i++) {
-  const got = rollMysteryBox(2000, DEFAULT_REWARDS, { boxId: 'mystery-box-luxe', activeDays: 200, streak: 200, maxCost: 9000 });
+  const got = rollMysteryBox(3600, DEFAULT_REWARDS, { boxId: 'mystery-box-luxe', activeDays: 200, streak: 200, maxCost: 9600 });
   assert.ok(!tierIds.has(got.id), `mystery box must never give a tierOnly reward (${got.id})`);
 }
 
