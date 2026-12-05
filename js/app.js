@@ -2029,7 +2029,12 @@ async function pollConn() {
     if (ping.shopNew) { getState().shopVSeen = ping.shopV || seenV; hydrate().catch(() => {}); }
     else if (seenV && ping.shopV && ping.shopV !== seenV) hydrate().catch(() => {});
     getState().shopVSeen = ping.shopV || seenV;
-    if (ping.configV) getState().configV = ping.configV;
+    // configV đổi (admin duyệt đơn, sửa quà, đổi tỉ lệ...) -> nạp lại ngay. Trước đây chỉ
+    // ghi số rồi chờ hydrate 5 phút, nên admin bấm "đã gửi" mà giỏ quà user vẫn "đang tới".
+    if (ping.configV && ping.configV !== getState().configV) {
+      getState().configV = ping.configV;
+      hydrate().catch(() => {});
+    }
     // Danh mục quà server đã tính sẵn giá sau khuyến mãi. Ping trả kèm `rewards` — phải
     // gán vào state, nếu không popup hiện mà giá vẫn là bản cũ cho tới khi mở lại app.
     let rewardsChanged = false;

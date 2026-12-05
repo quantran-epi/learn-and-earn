@@ -376,6 +376,9 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       order.fulfilled = true;
       order.fulfilledAt = Date.now();
       writeState(data, uid, st);
+      // Đơn nằm trong state user, không trong ping. Bump configV để app thấy ngay ở lần
+      // ping kế tiếp (15s) và tự hydrate lại giỏ quà, thay vì đợi 5 phút.
+      data.config.configV = (Number(data.config.configV) || 0) + 1;
       data.admin.log.push({ at: Date.now(), action: 'order-done', userId: uid, rid, ip });
       if (data.admin.log.length > LOG_MAX) data.admin.log = data.admin.log.slice(-LOG_MAX);
       save();
