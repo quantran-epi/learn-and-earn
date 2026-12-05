@@ -14,7 +14,7 @@ const MYSTERY_HINTS = {
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const screens = ['home', 'lesson', 'practice', 'exam', 'missions', 'rewards', 'gifts', 'collection', 'profile'];
+const screens = ['home', 'lesson', 'practice', 'exam', 'missions', 'rewards', 'promos', 'gifts', 'collection', 'profile'];
 const GRADE_NAMES = { grade9: 'Lớp 9', grade8: 'Lớp 8', grade7: 'Lớp 7', grade6: 'Lớp 6', grade10: 'Lớp 10' };
 let aiSeq = 0;
 const actionId = () => globalThis.crypto?.randomUUID?.() || `a-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -564,6 +564,7 @@ function renderHome() {
       <div class="hero-progress"><div class="track"><div class="fill" style="width:${Math.min(100, (done / goal) * 100)}%"></div></div><b>${Math.min(done, goal)}/${goal}</b></div>
       <button class="btn btn-light" id="hero-cta" type="button">${done >= goal ? '⚡ Học thêm cho đã' : `▶ Vào bài: ${esc(next.title)}`}</button>
     </div>
+    ${promoHomeCard()}
     ${homeMissionsCard(s)}
     ${homeCollectionCard(s)}
     <div class="section-head"><div><h2>Đường đi của bạn</h2><p>Từ dễ tới khó, mỗi ngày một bước · ${doneCount}/${list.length} bài xong</p></div></div>
@@ -618,6 +619,7 @@ function renderHome() {
     const questions = pool.slice(0, Math.min(8, pool.length));
     startQuiz(questions, 'boss', null, `Boss chương ${Number(b.dataset.boss) + 1}`, Number(b.dataset.boss));
   }; });
+  bindPromoLinks();
 }
 
 function openStep(subject, stepId) {
@@ -1080,13 +1082,66 @@ function promoCountdown(endsAt, now = Date.now()) {
   return `${p2(m)}:${p2(sec)}`;
 }
 
-// Nút nổi khuyến mãi: chỉ hiện khi promo còn hiệu lực, tự ẩn khi hết hạn (không để lại "đã kết thúc").
+// ===== Chương trình khuyến mãi (nhiều chương trình song song) =====
+// Danh sách đang chạy, lọc hạn ngay tại máy để countdown tự tắt đúng giây.
+function runningPromos() {
+  const s = getState();
+  const now = Date.now();
+  const list = Array.isArray(s.promotions) ? s.promotions : [];
+  return list.filter((p) => p && p.percent > 0 && p.endsAt > now).sort((a, b) => b.endsAt - a.endsAt);
+}
+
+// Cuộn mượt: Chrome 51 không có scrollIntoView({behavior:'smooth'}). Tự nội suy bằng
+// requestAnimationFrame; máy tắt hiệu ứng chuyển động thì nhảy thẳng.
+function smoothScrollTo(top) {
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || typeof requestAnimationFrame !== 'function') { window.scrollTo(0, top); return; }
+  const startY = window.pageYOffset || document.documentElement.scrollTop || 0;
+  const dist = top - startY;
+  const dur = Math.min(700, Math.max(260, Math.abs(dist) * 0.5));
+  const t0 = Date.now();
+  const ease = (t) => (t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t);
+  const step = () => {
+    const t = Math.min(1, (Date.now() - t0) / dur);
+    window.scrollTo(0, Math.round(startY + dist * ease(t)));
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// Nhấp nháy 1 món 3 lần (zoom in/out). Dùng class + transition, không Web Animations API.
+function pulseReward(id) {
+  const el = document.querySelector(`.reward-card[data-reward-id="${String(id).replace(/"/g, '')}"]`);
+  if (!el) return;
+  const top = el.getBoundingClientRect().top + (window.pageYOffset || 0) - 90;
+  smoothScrollTo(Math.max(0, top));
+  setTimeout(() => {
+    el.classList.add('is-pulsing');
+    let n = 0;
+    const tick = setInterval(() => {
+      n++;
+      el.classList.toggle('is-pulse-on');
+      if (n >= 6) { clearInterval(tick); el.classList.remove('is-pulsing', 'is-pulse-on'); }
+    }, 320);
+  }, 620);
+}
+
+// Mở màn Quà rồi chỉ tới món của chương trình. Nhiều món thì chỉ tới món đầu.
+function openPromotion(promo) {
+  show('rewards');
+  const ids = (promo && promo.ids) || [];
+  if (!ids.length) return;
+  const target = ids[0];
+  // Chờ renderRewards vẽ xong thẻ rồi mới cuộn; render là đồng bộ nên 1 vòng là đủ.
+  setTimeout(() => pulseReward(target), 60);
+}
+
+// Nút nổi: 1 chương trình -> % + đếm ngược; nhiều -> số lượng.
 let promoTick = 0;
 function paintPromoFab() {
-  const s = getState();
-  const promo = s.promo && s.promo.endsAt > Date.now() ? s.promo : null;
+  const running = runningPromos();
   let el = $('#promo-fab');
-  if (!promo) {
+  if (!running.length) {
     if (el) el.remove();
     clearInterval(promoTick); promoTick = 0;
     return;
@@ -1094,11 +1149,18 @@ function paintPromoFab() {
   if (!el) {
     el = document.createElement('button');
     el.id = 'promo-fab'; el.className = 'promo-fab'; el.type = 'button';
-    el.addEventListener('click', () => show('rewards'));
+    el.addEventListener('click', () => openPromosScreen());
     document.body.appendChild(el);
   }
-  el.innerHTML = `<span class="promo-fab-icon" aria-hidden="true">🏷️</span><span class="promo-fab-body"><b>−${promo.percent}%</b><small>${promoCountdown(promo.endsAt)}</small></span>`;
-  el.setAttribute('aria-label', `Khuyến mãi giảm ${promo.percent}%, còn ${promoCountdown(promo.endsAt)}`);
+  if (running.length === 1) {
+    const p = running[0];
+    const left = promoCountdown(p.endsAt);
+    el.innerHTML = `<span class="promo-fab-icon" aria-hidden="true">🏷️</span><span class="promo-fab-body"><b>−${p.percent}%</b><small>${left}</small></span>`;
+    el.setAttribute('aria-label', `Khuyến mãi giảm ${p.percent}%, còn ${left}`);
+  } else {
+    el.innerHTML = `<span class="promo-fab-icon" aria-hidden="true">🏷️</span><span class="promo-fab-body"><b>${running.length} ưu đãi</b><small>xem ngay</small></span>`;
+    el.setAttribute('aria-label', `Đang có ${running.length} chương trình khuyến mãi`);
+  }
   if (!promoTick) promoTick = setInterval(paintPromoFab, 1000);
 }
 
@@ -1106,10 +1168,11 @@ function promoDialog(promo) {
   return new Promise((resolve) => {
     const dlg = document.createElement('dialog');
     dlg.className = 'confirm-modal promo-modal';
+    const pick = promo.scope === 'pick' || (promo.ids && promo.ids.length);
     dlg.innerHTML = `
       <div class="confirm-ico">🏷️</div>
       <h3 class="confirm-title">Đang có ưu đãi −${esc(promo.percent)}%!</h3>
-      <p class="confirm-body">${promo.ids?.length ? `${promo.ids.length} món quà đang` : 'Toàn bộ quà trong cửa hàng đang'} giảm ${esc(promo.percent)}%. Còn <b id="promo-dlg-left"></b> — tranh thủ đổi món bạn thích nhé!</p>
+      <p class="confirm-body">${pick ? `${(promo.ids || []).length} món quà đang` : 'Toàn bộ quà trong cửa hàng đang'} giảm ${esc(promo.percent)}%. Còn <b id="promo-dlg-left"></b> — tranh thủ đổi món bạn thích nhé!</p>
       <div class="confirm-actions">
         <button class="btn btn-ghost" type="button" data-act="cancel">Để sau</button>
         <button class="btn" type="button" data-act="ok">Xem quà ngay</button>
@@ -1129,17 +1192,139 @@ function promoDialog(promo) {
   });
 }
 
-// Khuyến mãi mới (mỗi đợt 1 lần/user, server giữ promoSeenId): bật popup, đánh dấu đã xem.
+// Chương trình mới: mỗi chương trình 1 lần/user (server giữ promoSeenIds).
 async function checkPromoNews() {
   const s = getState();
   const promo = s.promoNew;
-  if (!promo || !promo.id || s.promoSeenId === promo.id) return;
-  s.promoSeenId = promo.id;
+  if (!promo || !promo.id) return;
+  const seen = Array.isArray(s.promoSeenIds) ? s.promoSeenIds : [];
+  if (seen.includes(promo.id)) return;
+  s.promoSeenIds = [...seen, promo.id].slice(-50);
   s.promoNew = null;
   saveState();
   api('action', { action: { type: 'ackPromo', promoId: promo.id }, actionId: actionId() }).catch(() => {});
   const go = await promoDialog(promo);
-  if (go) show('rewards');
+  if (go) openPromotion(promo);
+}
+
+// Sắp hết hạn: báo khi còn 30% thời lượng (1 giờ -> còn 18 phút). Mỗi chương trình 1 lần/user.
+const promoExpiryTimer = { id: 0 };
+function checkPromoExpiry() {
+  const s = getState();
+  const seen = Array.isArray(s.promoExpirySeen) ? s.promoExpirySeen : [];
+  const now = Date.now();
+  const due = runningPromos().find((p) => {
+    if (seen.includes(p.id)) return false;
+    const span = p.endsAt - (p.startsAt || 0);
+    if (!(span > 0)) return false;
+    const mark = p.endsAt - 0.3 * span;
+    return now >= mark;
+  });
+  if (!due) return;
+  s.promoExpirySeen = [...seen, due.id].slice(-50);
+  saveState();
+  api('action', { action: { type: 'ackPromoExpiring', promoId: due.id }, actionId: actionId() }).catch(() => {});
+  promoExpiryDialog(due);
+}
+
+function promoExpiryDialog(promo) {
+  const dlg = document.createElement('dialog');
+  dlg.className = 'confirm-modal promo-modal';
+  dlg.innerHTML = `
+    <div class="confirm-ico">⏳</div>
+    <h3 class="confirm-title">Ưu đãi sắp hết!</h3>
+    <p class="confirm-body">Chương trình giảm ${esc(promo.percent)}% chỉ còn <b id="exp-left"></b>. Đừng bỏ lỡ nhé!</p>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost" type="button" data-act="close">Đã hiểu</button>
+      <button class="btn" type="button" data-act="ok">Xem quà</button>
+    </div>`;
+  const left = dlg.querySelector('#exp-left');
+  left.textContent = promoCountdown(promo.endsAt);
+  const tick = setInterval(() => { left.textContent = promoCountdown(promo.endsAt); }, 1000);
+  const done = (go) => { clearInterval(tick); dlg.close(); dlg.remove(); if (go) openPromotion(promo); };
+  dlg.addEventListener('click', (e) => {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (act === 'ok') done(true);
+    else if (act === 'close' || e.target === dlg) done(false);
+  });
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); done(false); });
+  document.body.appendChild(dlg);
+  dlg.showModal();
+}
+
+// Trang chi tiết các chương trình đang chạy (từ section ở màn Quà).
+function renderPromos() {
+  const list = runningPromos();
+  const s = getState();
+  const rows = list.map((p) => {
+    const pick = p.scope === 'pick' && p.ids && p.ids.length;
+    const names = pick ? p.ids.slice(0, 4).map((id) => {
+      const r = (s.rewards || []).find((x) => x.id === id);
+      return r ? r.name : id;
+    }).join(', ') + (p.ids.length > 4 ? '…' : '') : 'Toàn bộ quà';
+    return `<div class="promo-row" data-promo="${esc(p.id)}">
+      <div class="promo-row-pct">−${p.percent}%</div>
+      <div class="promo-row-main"><b>${esc(names)}</b><small class="muted">Bắt đầu ${new Date(p.startsAt || 0).toLocaleString('vi-VN')}</small></div>
+      <div class="promo-row-left" data-ends="${p.endsAt}">${promoCountdown(p.endsAt)}</div>
+    </div>`;
+  }).join('') || '<p class="muted">Hiện không có chương trình nào.</p>';
+  $('#screen-promos').innerHTML = `
+    <div class="section-head"><div><h2>Ưu đãi đang chạy</h2><p>Cập nhật ngay khi có chương trình mới.</p></div></div>
+    <div class="promo-rows" id="promo-rows">${rows}</div>`;
+  list.forEach((p) => {
+    const row = document.querySelector(`.promo-row[data-promo="${p.id}"]`);
+    if (row) row.addEventListener('click', () => openPromotion(p));
+  });
+  // Countdown realtime, chỉ cập nhật chữ.
+  if (promoExpiryTimer.id) clearInterval(promoExpiryTimer.id);
+  promoExpiryTimer.id = setInterval(() => {
+    if (view.name !== 'promos') { clearInterval(promoExpiryTimer.id); promoExpiryTimer.id = 0; return; }
+    const now = Date.now();
+    document.querySelectorAll('#promo-rows .promo-row-left').forEach((el) => {
+      const ends = Number(el.getAttribute('data-ends')) || 0;
+      el.textContent = promoCountdown(ends);
+      if (ends <= now) renderPromos();
+    });
+  }, 1000);
+}
+
+function openPromosScreen() {
+  if (!screens.includes('promos')) return;
+  show('promos');
+}
+
+
+// Section quảng bá chương trình: homepage (to, mời bấm) và màn Quà (gọn, mở trang chi tiết).
+function promoHomeCard() {
+  const list = runningPromos();
+  if (!list.length) return '';
+  const first = list[0];
+  const more = list.length > 1 ? ` và ${list.length - 1} chương trình khác` : '';
+  return `<button class="promo-hero" type="button" id="promo-home-open">
+    <span class="promo-hero-icon" aria-hidden="true">🏷️</span>
+    <span class="promo-hero-body">
+      <b>${list.length === 1 ? `Giảm ${first.percent}%${first.scope === 'pick' ? ' món chọn lọc' : ' toàn bộ quà'}` : `${list.length} chương trình ưu đãi`}</b>
+      <small>Còn <span class="promo-hero-left" data-ends="${first.endsAt}">${promoCountdown(first.endsAt)}</span>${more}</small>
+    </span>
+    <span class="promo-hero-cta">Xem →</span>
+  </button>`;
+}
+
+function promoStrip() {
+  const list = runningPromos();
+  if (!list.length) return '';
+  return `<button class="promo-strip" type="button" id="promo-strip-open">
+    <span>🏷️</span>
+    <span class="promo-strip-main"><b>${list.length} chương trình khuyến mãi</b><small>Xem chi tiết và đếm ngược</small></span>
+    <span class="promo-strip-cta">›</span>
+  </button>`;
+}
+
+function bindPromoLinks() {
+  const a = $('#promo-home-open');
+  if (a) a.addEventListener('click', () => show('promos'));
+  const b = $('#promo-strip-open');
+  if (b) b.addEventListener('click', () => show('promos'));
 }
 
 function renderRewards() {
@@ -1175,7 +1360,7 @@ function renderRewards() {
       </div>`;
     })()}
     <div class="card" style="margin-bottom:12px"><small class="muted"><b>Cách kiếm điểm:</b> học xong một bài là có điểm ngay, làm đề thử thách thì mỗi câu đúng cũng có điểm. Mỗi môn được cộng điểm hai lượt mỗi ngày, ngày nào cũng học thì điểm cứ tăng đều.<br><b>Chọn quà:</b> ví có bao nhiêu điểm thì đổi được món tương ứng. Món nhỏ chỉ 50 ✦, học vài buổi là chạm tay. Quà càng xịn càng cần chăm chỉ — quà đắt sẽ mở khoá dần khi bạn lên cấp. Phần thưởng xứng đáng cho người kiên trì.</small></div>
-    ${s.promo ? `<div class="card promo-banner" style="margin-bottom:12px"><b>🏷️ Đang có ưu đãi: giảm ${esc(s.promo.percent)}% cho ${s.promo.ids?.length ? `${s.promo.ids.length} món chọn lọc` : 'mọi món quà'}</b><small class="muted">Nhanh tay kẻo lỡ, ưu đãi kết thúc lúc ${new Date(s.promo.endsAt).toLocaleString('vi-VN')}</small></div>` : ''}
+    ${promoStrip()}
     ${list.length ? `<div class="reward-grid">${list.map((r) => {
       const pending = pendingCount[r.id] || 0;
       const cost = Number(r.cost) || 0;
@@ -1206,9 +1391,10 @@ function renderRewards() {
       const hint = hidden
         ? `<span class="tiny muted">🔒 Mở ở Cấp ${gate.level.lv} ${gate.level.emoji} · từ ${gate.minDays || gate.level.days} ngày học chăm${(gate.minDays || gate.level.days) > days ? ` (bạn có ${days})` : ''}</span>`
         : r.mystery ? `<span class="tiny muted">${esc(MYSTERY_HINTS[r.id] || 'Mở ra là biết — có thể trúng quà xịn!')}</span>` : '';
-      return `<div class="reward-card ${pending ? 'is-owned' : ''} ${!unlocked ? 'is-locked' : ''} ${r.mystery ? 'is-mystery' : ''} ${hot ? 'is-hot' : ''} ${special ? 'is-special' : ''} ${hidden ? 'is-secret' : ''}"${r.mystery ? ` data-box="${esc(r.id)}"` : ''}>${ribbon}<span class="reward-icon">${icon}</span><b>${name}</b><span class="cost">${cost} ✦</span>${hint}${r.originalCost ? `<span class="tiny muted"><s>${r.originalCost} ✦</s> · giảm ${s.promo?.percent || ''}%</span>` : ''}${pending ? `<span class="tiny muted">⏳ Đang trên đường tới</span>` : ''}${btn}</div>`;
+      return `<div class="reward-card ${pending ? 'is-owned' : ''} ${!unlocked ? 'is-locked' : ''} ${r.mystery ? 'is-mystery' : ''} ${hot ? 'is-hot' : ''} ${special ? 'is-special' : ''} ${hidden ? 'is-secret' : ''}"${r.mystery ? ` data-box="${esc(r.id)}"` : ''} data-reward-id="${esc(r.id)}">${ribbon}<span class="reward-icon">${icon}</span><b>${name}</b><span class="cost">${cost} ✦</span>${hint}${r.originalCost ? `<span class="tiny muted"><s>${r.originalCost} ✦</s></span>` : ''}${pending ? `<span class="tiny muted">⏳ Đang trên đường tới</span>` : ''}${btn}</div>`;
     }).join('')}</div>` : '<div class="card muted">Quà đang được chuẩn bị. Ghé lại xíu nữa nhé!</div>'}`;
   if ($('#open-gifts')) $('#open-gifts').onclick = () => show('gifts');
+  bindPromoLinks();
   document.querySelectorAll('[data-locked]').forEach((b) => { b.onclick = () => {
     const r = s.rewards.find((x) => x.id === b.dataset.locked);
     const gate = rewardGate(r || {});
@@ -1756,8 +1942,9 @@ async function hydrate() {
 
 function render() {
   renderStats();
-  ({ home: renderHome, lesson: renderLesson, practice: renderPractice, exam: renderExam, missions: renderMissions, rewards: renderRewards, gifts: renderGifts, collection: renderCollection, profile: renderProfile }[view.name] || renderHome)();
+  ({ home: renderHome, lesson: renderLesson, practice: renderPractice, exam: renderExam, missions: renderMissions, rewards: renderRewards, promos: renderPromos, gifts: renderGifts, collection: renderCollection, profile: renderProfile }[view.name] || renderHome)();
   paintPromoFab();
+  checkPromoExpiry();
 }
 
 document.querySelectorAll('.nav-item').forEach((b) => {

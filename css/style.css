@@ -1471,3 +1471,43 @@ html:has(#splash) { overflow: hidden; }
   .splash-bar span { width: 60%; transform: translateX(30%); }
   .splash-motes { display: none; }
 }
+
+/* ===== Chương trình khuyến mãi (nhiều chương trình song song) ===== */
+.promo-hero {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  margin: 12px 0; padding: 14px 16px; border: 0; border-radius: var(--radius); cursor: pointer;
+  background: linear-gradient(135deg, #FF9558, #FF6B9D); color: #fff;
+  box-shadow: 0 12px 28px rgba(255, 107, 157, .38), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.promo-hero:active { transform: scale(.995); }
+.promo-hero-icon { font-size: 26px; flex: 0 0 auto; }
+.promo-hero-body { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.promo-hero-body b { font-size: 15px; font-weight: 800; }
+.promo-hero-body small { font-size: 12px; font-weight: 600; opacity: .95; font-variant-numeric: tabular-nums; }
+.promo-hero-cta { flex: 0 0 auto; font-weight: 800; font-size: 13px; background: rgba(255,255,255,.22); padding: 8px 12px; border-radius: 999px; }
+
+.promo-strip {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  margin: 0 0 12px; padding: 12px 14px; border: 1px solid #F0C36B; border-radius: 16px;
+  background: #FFF3D6; color: var(--ink); cursor: pointer;
+}
+.promo-strip:active { transform: scale(.995); }
+.promo-strip-main { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; font-size: 14px; }
+.promo-strip-main small { font-size: 12px; color: var(--ink-soft); }
+.promo-strip-cta { font-size: 20px; font-weight: 800; color: #A76E05; }
+
+.promo-rows { display: grid; gap: 10px; }
+.promo-row {
+  display: flex; align-items: center; gap: 12px; padding: 14px; cursor: pointer;
+  background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
+}
+.promo-row:active { transform: scale(.995); }
+.promo-row-pct { flex: 0 0 auto; font-weight: 800; font-size: 16px; color: #fff; background: linear-gradient(135deg, #FF9558, #FF6B9D); padding: 8px 10px; border-radius: 12px; }
+.promo-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.promo-row-main small { font-size: 12px; }
+.promo-row-left { flex: 0 0 auto; font-weight: 800; font-variant-numeric: tabular-nums; color: #A76E05; font-size: 13px; }
+
+/* Nhấp nháy 3 lần khi được đưa tới món đang giảm. */
+.reward-card.is-pulsing { transition: transform .3s ease, box-shadow .3s ease; }
+.reward-card.is-pulse-on { transform: scale(1.06); box-shadow: 0 0 0 3px #FFC95C, 0 14px 30px rgba(255, 180, 60, .45); }
+@media (prefers-reduced-motion: reduce) { .reward-card.is-pulsing { transition: none; } }

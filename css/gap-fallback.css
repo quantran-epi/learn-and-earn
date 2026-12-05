@@ -70,3 +70,10 @@
 .no-gap .card-award > *:not(:first-child):not([hidden]) { margin-left: 12px; }
 .no-gap .card-award div > *:not(:first-child):not([hidden]) { margin-top: 2px; }
 .no-gap .splash-inner > *:not(:first-child):not([hidden]) { margin-top: 14px; }
+.no-gap .promo-hero > *:not(:first-child):not([hidden]) { margin-left: 12px; }
+.no-gap .promo-hero-body > *:not(:first-child):not([hidden]) { margin-top: 2px; }
+.no-gap .promo-strip > *:not(:first-child):not([hidden]) { margin-left: 10px; }
+.no-gap .promo-strip-main > *:not(:first-child):not([hidden]) { margin-top: 1px; }
+.promo-rows { grid-gap: 10px; }
+.no-gap .promo-row > *:not(:first-child):not([hidden]) { margin-left: 12px; }
+.no-gap .promo-row-main > *:not(:first-child):not([hidden]) { margin-top: 2px; }

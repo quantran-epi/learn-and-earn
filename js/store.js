@@ -12,6 +12,7 @@ const defaultState = () => ({
   lastSync: 0,
   rewards: [],      // mirror cấu hình từ server
   promo: null,
+  promotions: [],   // danh sách chương trình khuyến mãi đang chạy
   rate: 1,
   xp: 0,            // mirror từ server, không phải nguồn thật
   streak: 0,
@@ -80,6 +81,11 @@ export function applyServer(data) {
   if (Array.isArray(server.history)) state.history = server.history;
   if (Array.isArray(data.rewards)) state.rewards = data.rewards; // danh mục quà
   state.promo = data.promo && data.promo.endsAt > Date.now() ? data.promo : null;
+  // Danh sách chương trình (mô hình mới). Bản app cũ chỉ biết promo -> dẫn xuất 1 phần tử.
+  if (Array.isArray(data.promotions)) state.promotions = data.promotions;
+  else state.promotions = data.promo && data.promo.endsAt > Date.now()
+    ? [{ ...data.promo, scope: data.promo.ids && data.promo.ids.length ? 'pick' : 'all', startsAt: 0 }]
+    : [];
   state.promoNew = data.promoNew && data.promoNew.endsAt > Date.now() ? data.promoNew : null;
   if (typeof data.rate === 'number') state.rate = data.rate;
   if (typeof data.configV === 'string' && data.configV) state.configV = data.configV;
