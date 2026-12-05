@@ -337,6 +337,32 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 .install-banner .btn { padding: 8px 12px; white-space: nowrap; }
 .install-banner .icon-btn { width: 32px; height: 32px; flex: 0 0 auto; }
 
+/* Màn hình rất hẹp (≤360px: OPPO A37, iPhone SE 1): chữ và nút đang chiếm quá nhiều
+   chỗ nên mỗi hàng chỉ còn 1 nút. Thu nhẹ icon + padding, KHÔNG hạ vùng chạm dưới 44px. */
+@media (max-width: 360px) {
+  body { font-size: 14px; }
+  main { padding: 8px 12px 24px; }
+  .topbar { padding: 10px 12px 8px; }
+  .hero-quest { padding: 16px 16px 14px; border-radius: 22px; }
+  .hero-quest h1 { font-size: 23px; }
+  .hero-quest p { font-size: 12.5px; }
+  .step { grid-template-columns: 42px 1fr; }
+  .step-dot { width: 42px; height: 42px; border-radius: 14px; font-size: 18px; }
+  .step-card { padding: 10px 12px; }
+  .step-card .title { font-size: 13.5px; }
+  .nav-item span { font-size: 18px; }
+  .nav-item small { font-size: 9px; }
+  .card { padding: 14px; border-radius: 16px; }
+  .choice { min-height: 52px; padding: 8px 12px; }
+  .choice .letter { width: 26px; height: 26px; }
+  .reward-grid { gap: 8px; }
+  .reward-card { padding: 12px; }
+  .reward-card .reward-icon { font-size: 30px; }
+  .missions-title, .gifts-link-main b { font-size: 14px; }
+  .life-box { padding: 14px; border-radius: 20px; }
+  .life-box-ico { width: 52px; height: 52px; font-size: 28px; }
+}
+
 @media (min-width: 640px) {
   .topbar { padding-inline: 24px; }
   main { padding-inline: 24px; }
