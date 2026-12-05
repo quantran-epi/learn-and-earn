@@ -544,6 +544,13 @@ export function applyAction(data, userId, action, actionId) {
     state.rewardNewV = /^\d+$/.test(seen) ? seen : String(config.shopV || '');
   } else throw new Error('Hành động không hợp lệ');
   writeState(data, userId, state);
+  // Nhật ký thu nhập để đo điểm thật/ngày về sau. Chỉ ghi dòng CÓ cộng điểm; nếu không thì
+  // mỗi lần ping/ack cũng đẻ một dòng và file phình vô ích. Cắt còn 20k dòng (~1 năm).
+  if (gained > 0) {
+    data.xpLog ||= [];
+    data.xpLog.push({ userId, type: String(a.type || '').slice(0, 20), gained, at: Date.now() });
+    if (data.xpLog.length > 20000) data.xpLog = data.xpLog.slice(-20000);
+  }
   const missions = missionsFor(state.daily.date, userId).map((m) => ({ ...m, progress: missionProgress(m, state.daily.counters), claimed: state.daily.claimed.includes(m.id) }));
   // Lưu cả kết quả phụ trong idem: nếu client gửi lại (mất mạng) thì vẫn hiện đúng
   // boss/card/hộp thay vì "boss thua" oan.

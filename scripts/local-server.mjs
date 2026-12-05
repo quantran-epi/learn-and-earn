@@ -757,7 +757,13 @@ createServer(async (req, res) => {
   if (type === 'state') {
     const state = readState(data, userId);
     const visitGain = claimDailyVisit(state);   // 5 điểm/lần vào app đầu tiên trong ngày
-    if (visitGain) { writeState(data, userId, state); save(); }
+    if (visitGain) {
+      writeState(data, userId, state);
+      data.xpLog ||= [];
+      data.xpLog.push({ userId, type: 'visit', gained: visitGain, at: Date.now() });
+      if (data.xpLog.length > 20000) data.xpLog = data.xpLog.slice(-20000);
+      save();
+    }
     const gifts = (state.gifts || []).filter((g) => g && !g.seen);
     return sendJson(res, { ok: true, state: stateForClient(state, userId), dailyVisit: visitGain, gifts, cheers: activeCheers(config), rewards: clientRewards(config, userId, state), rate: config.rate, ...promoFields(state, config), configV: String(config.configV), ...shopFields(state, config) }, 200, origin);
   }
