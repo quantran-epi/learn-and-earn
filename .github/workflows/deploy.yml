@@ -45,8 +45,10 @@ jobs:
         run: node scripts/stamp-sw.mjs
       # upload-pages-artifact KHÔNG đọc .gitignore: bỏ node_modules sau khi build xong,
       # kẻo cả 9MB binary esbuild bị đẩy lên Pages.
+      # admin/ là trang quản trị của server local (đăng nhập OTP qua Telegram), KHÔNG được
+      # lên Pages: ở đó không có API, chỉ lộ thêm một form login cho người lạ dò.
       - name: Drop build-only files before upload
-        run: rm -rf node_modules
+        run: rm -rf node_modules admin
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
