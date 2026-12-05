@@ -7,7 +7,13 @@ const sent = [];
 const data = newData();
 const save = () => {};
 const send = async (text) => { sent.push(text); };
-const admin = createAdmin({ data, save, send, readState, activePromo, adminDir: new URL('../admin', import.meta.url).pathname });
+let backupCalls = 0;
+const backup = {
+  everyMin: () => data.config.backupEveryMin || 60,
+  setEveryMin: (v) => { if (![15, 30, 60, 180, 360, 720, 1440].includes(v)) return false; data.config.backupEveryMin = v; return true; },
+  run: async () => { backupCalls++; data.config.lastBackup = { at: Date.now(), size: 1234, ok: true, error: '' }; return { ok: true, name: 'backup-test.json' }; },
+};
+const admin = createAdmin({ data, save, send, readState, activePromo, adminDir: new URL('../admin', import.meta.url).pathname, backup });
 
 function mockReq({ method = 'GET', url = '/admin', headers = {} } = {}) {
   return { method, headers, socket: {}, on() {}, destroy() {} };
@@ -112,6 +118,32 @@ assert.equal(jsonOf((await post('/admin/api/promo', { percent: 0, hours: 24 }, {
 assert.equal(activePromo(data.config), null);
 assert.ok(data.admin.log.some((e) => e.action === 'promo-stop' && e.before && e.after === null));
 
+// --- Xoá quà ---
+// Hộp bí ẩn: chặn ở server, nêu rõ lý do.
+const boxDel = jsonOf((await post('/admin/api/delete', { id: 'mystery-box-luxe' }, { ...auth, 'x-admin-token': csrf })));
+assert.equal(boxDel.ok, false);
+assert.match(boxDel.error, /hộp bí ẩn/);
+// Món đã có người đổi: chặn.
+data.users['u:owner'] = { ...readState(data, 'u:owner'), rewards: ['comic-set-5'] };
+const ownedDel = jsonOf((await post('/admin/api/delete', { id: 'comic-set-5' }, { ...auth, 'x-admin-token': csrf })));
+assert.equal(ownedDel.ok, false);
+assert.match(ownedDel.error, /đã có người đổi/);
+assert.ok(data.config.rewards.some((r) => r.id === 'comic-set-5'), 'món có người sở hữu vẫn còn');
+// Món chưa ai đổi: xoá được, bump configV + shopV, ghi log {at, action:'delete', id, name, cost}.
+const freeId = 'badminton';
+const freeCost = data.config.rewards.find((r) => r.id === freeId).cost;
+const cv2 = data.config.configV, sv2 = data.config.shopV;
+const del = await post('/admin/api/delete', { id: freeId }, { ...auth, 'x-admin-token': csrf });
+assert.equal(del.out.status, 200);
+assert.ok(!data.config.rewards.some((r) => r.id === freeId), 'đã xoá khỏi danh mục');
+assert.equal(data.config.configV, cv2 + 1);
+assert.equal(data.config.shopV, sv2 + 1);
+assert.equal(data.config.rewardSrc[freeId], undefined, 'xoá cả baseline');
+const delLog = data.admin.log.filter((e) => e.action === 'delete').at(-1);
+assert.equal(delLog.id, freeId);
+assert.equal(delLog.cost, freeCost);
+assert.ok(delLog.at > 0 && delLog.name);
+
 // --- Users: chỉ đọc, có đơn gần nhất ---
 data.users['u:test'] = { ...readState(data, 'u:test'), xp: 777, streak: 4, activeDays: 9, redemptions: [{ name: 'Chuột', cost: 900, at: 1700000000000, fulfilled: true }] };
 const st = jsonOf(get('/admin/api/state', auth));
@@ -119,6 +151,15 @@ assert.equal(st.ok, true);
 assert.equal(st.users.find((u) => u.id === 'u:test').xp, 777);
 assert.equal(st.users.find((u) => u.id === 'u:test').lastOrder.name, 'Chuột');
 assert.ok(st.rewards.length > 20);
+
+// --- Backup: đổi tần suất + backup ngay ---
+assert.equal((await post('/admin/api/backup', { everyMin: 7 }, { ...auth, 'x-admin-token': csrf })).out.status, 400);
+assert.equal((await post('/admin/api/backup', { everyMin: 180 }, { ...auth, 'x-admin-token': csrf })).out.status, 200);
+assert.equal(data.config.backupEveryMin, 180);
+const nowRes = await post('/admin/api/backup', { now: true }, { ...auth, 'x-admin-token': csrf });
+assert.equal(nowRes.out.status, 200);
+assert.equal(backupCalls, 1);
+assert.equal(jsonOf(get('/admin/api/state', auth)).backup.everyMin, 180);
 
 // --- Logout huỷ session ---
 (await post('/admin/api/logout', {}, { ...auth, 'x-admin-token': csrf }));

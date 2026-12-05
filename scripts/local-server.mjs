@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, clientRewards, day, DEFAULT_REWARDS, effectiveRewards, formatUserReport, giftPoints, makeExam, EMPTY_STATE, newData, readState, seedUser, stateForClient, writeState } from './local-state.mjs';
 import { REWARD_PRESETS } from '../js/rewards.js';
 import { createAdmin } from './admin-api.mjs';
+import { createBackup } from './backup.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const contentDir = join(here, '..', 'content');
@@ -275,6 +276,17 @@ const send = async (text, markup) => {
   const payload = { chat_id: cfg.admin, text, disable_web_page_preview: true };
   if (markup) payload.reply_markup = markup;
   await tg('sendMessage', payload);
+};
+// Gửi file backup: multipart vì sendDocument nhận file. Chỉ dùng chat_id của admin.
+const sendDocument = async (file, caption) => {
+  const form = new FormData();
+  form.append('chat_id', cfg.admin);
+  form.append('caption', String(caption).slice(0, 900));
+  form.append('document', new Blob([readFileSync(file)]), file.split('/').pop());
+  const res = await fetch(`https://api.telegram.org/bot${cfg.token}/sendDocument`, { method: 'POST', body: form });
+  const out = await res.json().catch(() => ({}));
+  if (!out.ok) throw new Error(out.description || 'sendDocument failed');
+  return out.result;
 };
 
 const promoStatus = () => {  const p = activePromo(data.config);
@@ -672,8 +684,10 @@ async function askAi(prompt) {
 const sendJson = (res, body, status, origin) => {  res.writeHead(status, { ...corsFor(origin), 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(body));
 };
+// Backup data.json về Telegram theo định kỳ; bản local giữ 24 bản mới nhất.
+const backup = createBackup({ data, save, sendDocument, dir: join(here, '..', 'backups') });
 // Trang quản trị dùng chung send/readState/activePromo. Mã OTP gửi qua chính bot này.
-const admin = createAdmin({ data, save, send, readState, activePromo, adminDir: join(here, '..', 'admin') });
+const admin = createAdmin({ data, save, send, readState, activePromo, adminDir: join(here, '..', 'admin'), backup });
 
 // Server chỉ nghe 127.0.0.1 nên request vào chỉ có thể từ Funnel; Funnel gắn IP thật vào x-forwarded-for.
 // Funnel append IP thật vào cuối XFF, nên lấy phần tử cuối — phần đầu do client tự đặt (giả mạo được).

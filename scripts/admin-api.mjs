@@ -14,6 +14,7 @@ const IP_LOCK = 15 * 60_000;    // khoá 15 phút
 const OTP_WINDOW = 3600_000;    // tối đa 10 lần lấy mã / giờ (toàn hệ thống)
 const OTP_MAX = 10;
 const LOG_MAX = 500;
+const BACKUP_EVERY = [15, 30, 60, 180, 360, 720, 1440];
 
 const SEC_HEADERS = {
   'Cache-Control': 'no-store',
@@ -28,6 +29,8 @@ const FILES = {
   '': ['index.html', 'text/html; charset=utf-8'],
   'admin.js': ['admin.js', 'application/javascript; charset=utf-8'],
   'admin.css': ['admin.css', 'text/css; charset=utf-8'],
+  // Dùng lại đúng bảng màu/font/bo góc của app PWA thay vì chép ra bản thứ hai.
+  'app.css': [join('..', 'css', 'style.css'), 'text/css; charset=utf-8'],
 };
 
 const SID_RE = /^[0-9a-f]{64}$/;
@@ -44,7 +47,7 @@ const cookieOf = (req, name) => {
   return '';
 };
 
-export function createAdmin({ data, save, send, readState, activePromo, adminDir }) {
+export function createAdmin({ data, save, send, readState, activePromo, adminDir, backup }) {
   const sessions = new Map();  // sid -> { at, csrf }
   const ips = new Map();       // ip -> { n, first, until }
   let otp = null;              // { code, at } — chỉ một mã sống tại một thời điểm
@@ -127,7 +130,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
           lastOrder: last ? { name: last.name || '', cost: last.cost || 0, at: last.at || 0, fulfilled: !!last.fulfilled } : null,
         };
       }).sort((a, b) => b.xp - a.xp);
-      return json(res, { ok: true, rewards, users, rate: data.config.rate, promo: activePromo(data.config), configV: data.config.configV, shopV: data.config.shopV });
+      return json(res, { ok: true, rewards, users, rate: data.config.rate, promo: activePromo(data.config), configV: data.config.configV, shopV: data.config.shopV, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null } });
     }
     return denied(res);
   }
@@ -231,6 +234,46 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       data.config.configV = (Number(data.config.configV) || 0) + 1;
       log('promo-open', prev, { percent, hours, ids }, { ip });
       return json(res, { ok: true, promo: activePromo(data.config) });
+    }
+
+    if (route === 'delete') {
+      const id = String(body?.id || '');
+      const r = (data.config.rewards || []).find((x) => x.id === id);
+      if (!r) return json(res, { ok: false, error: 'Quà không tồn tại' }, 400);
+      // Hộp bí ẩn là cơ chế của app, không phải quà: xoá là hỏng luật quay.
+      if (String(id).startsWith('mystery-box') || (data.config.rewards || []).some((x) => x.boxId === id)) {
+        return json(res, { ok: false, error: 'Không xoá được hộp bí ẩn — đây là cơ chế của app' }, 400);
+      }
+      // Món đã có người đổi thì không xoá: lịch sử đơn của user phải còn đọc được.
+      const owner = Object.keys(data.users || {}).find((uid) => {
+        const st = readState(data, uid);
+        return (st.rewards || []).includes(id) || (st.redemptions || []).some((o) => o && o.rewardId === id);
+      });
+      if (owner) return json(res, { ok: false, error: `Món này đã có người đổi (${owner}), không xoá được` }, 400);
+      data.config.rewards = data.config.rewards.filter((x) => x.id !== id);
+      delete (data.config.rewardSrc || {})[id];
+      data.config.configV = (Number(data.config.configV) || 0) + 1;
+      data.config.shopV = (Number(data.config.shopV) || 1) + 1;
+      // Log phẳng đúng dạng {at, action:'delete', id, name, cost} để dễ truy vết.
+      data.admin.log.push({ at: Date.now(), action: 'delete', id, name: r.name, cost: r.cost, ip });
+      if (data.admin.log.length > LOG_MAX) data.admin.log = data.admin.log.slice(-LOG_MAX);
+      save();
+      return json(res, { ok: true });
+    }
+
+    if (route === 'backup') {
+      if (body?.everyMin !== undefined) {
+        if (!backup.setEveryMin(Number(body.everyMin))) return json(res, { ok: false, error: 'Tần suất không hợp lệ' }, 400);
+        log('backup-every', null, { everyMin: backup.everyMin() }, { ip });
+        return json(res, { ok: true, everyMin: backup.everyMin() });
+      }
+      if (body?.now) {
+        const out = await backup.run({ force: true });
+        log('backup-now', null, { ok: out.ok, size: data.config.lastBackup?.size, name: out.name }, { ip });
+        if (!out.ok) return json(res, { ok: false, error: out.error || 'Backup lỗi' }, 400);
+        return json(res, { ok: true, last: data.config.lastBackup });
+      }
+      return json(res, { ok: false, error: 'Thiếu tham số' }, 400);
     }
 
     return denied(res);

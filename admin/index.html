@@ -2,43 +2,49 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="robots" content="noindex,nofollow">
 <title>Quản trị</title>
+<!-- Không nạp Google Fonts: CSP của trang chỉ cho 'self'. App dùng font hệ thống khi
+     font chưa tải, nên trang trông vẫn cùng nhà mà không phải mở CSP ra ngoài. -->
+<link rel="stylesheet" href="/admin/app.css">
 <link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
-<main id="app">
-  <section id="login">
-    <h1>Quản trị</h1>
-    <p class="hint">Bấm <b>Lấy mã</b> rồi lấy mã 6 số trong Telegram của bot.</p>
-    <button id="btn-otp" class="primary">Lấy mã</button>
+<main class="app-shell">
+  <header class="topbar">
+    <span class="brand"><span class="brand-copy"><strong>Quản trị</strong><small>LEARN &amp; EARN</small></span></span>
+    <button id="btn-out" class="btn btn-ghost btn-sm" hidden>Thoát</button>
+  </header>
+
+  <section id="login" class="card">
+    <h2>Đăng nhập</h2>
+    <p class="muted">Bấm <b>Lấy mã</b>, rồi lấy mã 6 số trong Telegram của bot.</p>
+    <button id="btn-otp" class="btn btn-block">Lấy mã</button>
     <form id="f-login">
       <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" placeholder="Mã 6 số" aria-label="Mã 6 số">
-      <button type="submit" class="primary">Đăng nhập</button>
+      <button type="submit" class="btn btn-block">Đăng nhập</button>
     </form>
     <p id="msg" class="msg" role="status"></p>
   </section>
 
   <section id="panel" hidden>
-    <header class="bar">
-      <strong>Quản trị</strong>
-      <button id="btn-out" class="ghost">Thoát</button>
-    </header>
     <nav class="tabs">
       <button data-tab="rewards" class="on">Quà</button>
       <button data-tab="promo">Khuyến mãi</button>
       <button data-tab="users">Users</button>
+      <button data-tab="backup">Backup</button>
     </nav>
     <p id="note" class="msg" role="status"></p>
 
     <div id="tab-rewards">
-      <p id="rw-sum" class="hint"></p>
+      <input id="rw-search" type="search" placeholder="Tìm quà theo tên hoặc giá" aria-label="Tìm quà">
+      <p id="rw-sum" class="muted sm"></p>
       <ul id="rw-list" class="list"></ul>
     </div>
 
     <div id="tab-promo" hidden>
-      <p id="promo-now" class="hint"></p>
+      <p id="promo-now" class="muted sm"></p>
       <form id="f-promo" class="card">
         <label>Giảm
           <span class="row"><select id="p-percent">
@@ -59,17 +65,55 @@
           <label class="row"><input type="radio" name="scope" value="pick"> Chọn từng quà</label>
         </fieldset>
         <div id="p-pick" class="pick" hidden></div>
-        <button type="submit" class="primary">Bật khuyến mãi</button>
-        <button type="button" id="p-stop" class="danger">Tắt khuyến mãi</button>
+        <button type="submit" class="btn btn-block">Bật khuyến mãi</button>
+        <button type="button" id="p-stop" class="btn btn-ghost btn-block">Tắt khuyến mãi</button>
       </form>
     </div>
 
     <div id="tab-users" hidden>
-      <p id="u-sum" class="hint"></p>
+      <p id="u-sum" class="muted sm"></p>
       <ul id="u-list" class="list"></ul>
+    </div>
+
+    <div id="tab-backup" hidden>
+      <p id="b-last" class="muted sm"></p>
+      <div class="card">
+        <label>Tự động backup
+          <span class="row"><select id="b-every"></select></span>
+        </label>
+        <p class="muted sm">Chỉ gửi khi dữ liệu thay đổi. File gửi về Telegram của admin.</p>
+        <button id="b-now" class="btn btn-block">Backup ngay</button>
+      </div>
     </div>
   </section>
 </main>
+
+<!-- Chi tiết 1 món: sửa tên/icon/giá + xoá -->
+<dialog id="d-reward" class="sheet">
+  <form method="dialog" class="sheet-head">
+    <h3 id="d-title">Sửa quà</h3>
+    <button class="icon-btn" value="close" aria-label="Đóng">✕</button>
+  </form>
+  <p id="d-meta" class="muted sm"></p>
+  <div class="field"><span>Icon</span><input id="d-icon" maxlength="4"></div>
+  <div class="field"><span>Tên</span><input id="d-name" maxlength="40"></div>
+  <div class="field"><span>Giá (✦)</span><input id="d-cost" type="number" min="1" max="50000" step="50" inputmode="numeric"></div>
+  <p id="d-msg" class="msg" role="status"></p>
+  <button id="d-save" class="btn btn-block">Lưu</button>
+  <button id="d-del" class="btn btn-ghost btn-block danger">Xoá quà</button>
+</dialog>
+
+<!-- Xác nhận xoá -->
+<dialog id="d-confirm" class="confirm-modal">
+  <div class="confirm-ico">🗑</div>
+  <h3 class="confirm-title">Xoá quà?</h3>
+  <p class="confirm-body" id="c-body"></p>
+  <div class="confirm-actions">
+    <button id="c-no" class="btn btn-ghost">Huỷ</button>
+    <button id="c-yes" class="btn">Xoá hẳn</button>
+  </div>
+</dialog>
+
 <script src="/admin/admin.js"></script>
 </body>
 </html>

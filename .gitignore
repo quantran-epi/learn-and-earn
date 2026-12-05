@@ -17,6 +17,9 @@ scripts/data.json
 scripts/data.json.tmp
 scripts/data.json.bak-*
 
+# Backup gzip của data.json (chứa dữ liệu user, giữ tại máy, không commit)
+backups/
+
 # Harness review UI tạm thời (không thuộc app)
 _review.html
 _review-seed.js

@@ -1,96 +1,72 @@
-:root {
-  --bg: #0f1220;
-  --card: #191d2f;
-  --line: #2a3049;
-  --text: #e8eaf4;
-  --muted: #9aa2bd;
-  --accent: #5a7dff;
-  --ok: #35c07d;
-  --bad: #ff6b6b;
-  --gold: #ffcf70;
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; }
-body {
-  background: var(--bg);
-  color: var(--text);
-  font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  padding: 12px;
-  -webkit-text-size-adjust: 100%;
-}
-main { max-width: 640px; margin: 0 auto; }
-h1 { font-size: 20px; margin: 8px 0 12px; }
-.hint { color: var(--muted); font-size: 14px; margin: 6px 0 14px; }
-.msg { min-height: 20px; font-size: 14px; color: var(--ok); }
-.msg.bad { color: var(--bad); }
+/* Chỉ bố cục riêng của trang quản trị. Màu/font/bo góc lấy từ /admin/app.css
+   (chính css/style.css của app) để hai bên trông cùng một nhà. */
+.app-shell { padding: 0 16px 40px; }
+.topbar { padding: 12px 0 10px; }
+.btn-sm { min-height: 38px; padding: 0 14px; font-size: 13px; }
+.muted { color: var(--ink-soft); margin: 8px 0; }
+/* app.css đặt .btn { display: inline-flex } — mạnh hơn [hidden] của trình duyệt. */
 [hidden] { display: none !important; }
+.sm { font-size: 13px; }
+.msg { min-height: 20px; font-size: 13px; font-weight: 600; color: var(--mint); margin: 8px 0 0; }
+.msg.bad { color: #D64545; }
 
-button {
-  font: inherit;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--text);
-  padding: 11px 14px;
-  min-height: 44px;
-  cursor: pointer;
+#login { display: grid; gap: 12px; margin-top: 8px; }
+#login h2 { margin: 0; }
+#f-login { display: grid; gap: 10px; }
+#code { font-size: 24px; letter-spacing: 8px; text-align: center; font-variant-numeric: tabular-nums; }
+input[type=search], input[type=number], input[type=text], #d-name, #d-icon, select {
+  width: 100%; min-height: 46px; padding: 0 14px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink);
 }
-button:active { transform: scale(.99); }
-button:disabled { opacity: .5; cursor: default; }
-.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-.danger { background: transparent; border-color: var(--bad); color: var(--bad); }
-.ghost { background: transparent; }
-.sm { min-height: 38px; padding: 7px 10px; font-size: 14px; }
+input:focus-visible, select:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
 
-input, select {
-  font: inherit;
-  background: #0c0f1b;
-  color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 10px 12px;
-  min-height: 44px;
-  min-width: 0;
+.tabs { display: flex; gap: 8px; margin: 4px 0 12px; }
+.tabs button {
+  flex: 1; min-height: 44px; border-radius: 14px; font-weight: 700; font-size: 14px;
+  background: var(--card); border: 1px solid var(--line); color: var(--ink-soft);
 }
-input:focus, select:focus, button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
+.tabs button.on { background: var(--purple); border-color: var(--purple); color: #fff; }
 
-#f-login { display: grid; gap: 10px; margin-top: 6px; }
-#code {
-  font-size: 26px;
-  letter-spacing: 8px;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-.bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-.tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-.tabs button { flex: 1; }
-.tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 12px; }
-.card label { display: grid; gap: 6px; color: var(--muted); font-size: 14px; }
-.card label span.row { display: flex; align-items: center; gap: 8px; color: var(--text); }
+.card { display: grid; gap: 12px; }
+.card label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+.card label.row, .row { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); }
+.card label span.row { color: var(--ink); }
 .card label span.row select { flex: 1; }
-.card label.row { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 15px; }
-.card fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0; display: grid; gap: 8px; }
-.card legend { color: var(--muted); font-size: 13px; padding: 0 6px; }
-.pick { max-height: 40vh; overflow-y: auto; display: grid; gap: 2px; border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
-input[type=radio], input[type=checkbox] { min-height: 0; width: 20px; height: 20px; accent-color: var(--accent); }
+.card fieldset { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin: 0; display: grid; gap: 8px; }
+.card legend { font-size: 12px; font-weight: 700; color: var(--ink-soft); padding: 0 6px; }
+input[type=radio], input[type=checkbox] { width: 20px; height: 20px; min-height: 0; accent-color: var(--purple); }
+.pick { max-height: 42vh; overflow-y: auto; display: grid; gap: 4px; border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
 
-.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
-.item.live { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(255, 207, 112, .25) inset; }
-.item-head { font-weight: 600; display: grid; gap: 2px; margin-bottom: 8px; word-break: break-word; }
-.item-head small, .last { display: block; color: var(--muted); font-weight: 400; font-size: 13px; }
-.item-edit { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.item-edit input[type=number] { width: 110px; }
-.item-edit input.icon { width: 72px; text-align: center; }
-.item-edit input.grow { flex: 1 1 160px; }
-
-@media (min-width: 600px) {
-  body { padding: 24px; }
-  .list { grid-template-columns: 1fr; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.item {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+  padding: 12px 14px; min-height: 60px; box-shadow: var(--shadow);
 }
+.item:active { transform: scale(.995); }
+.item-ico { font-size: 24px; flex: 0 0 auto; }
+.item-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.item-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-sub { font-size: 12px; color: var(--ink-soft); }
+.item-cost { flex: 0 0 auto; font-weight: 800; color: #A76E05; font-variant-numeric: tabular-nums; }
+.item.live { border-color: var(--gold); background: #FFFCF2; }
+.item-static { box-shadow: none; }
+
+/* Sheet chi tiết: dính đáy trên điện thoại, giữa màn trên desktop. */
+dialog.sheet {
+  width: min(420px, calc(100vw - 24px)); margin: auto; border: 0; border-radius: 24px;
+  padding: 18px; color: var(--ink); background: var(--card);
+  box-shadow: 0 30px 70px rgba(40,28,90,.35); display: grid; gap: 12px;
+}
+dialog.sheet::backdrop, dialog.confirm-modal::backdrop { background: rgba(24,16,52,.5); }
+/* Trình duyệt không biết <dialog> sẽ hiện nó như khối thường -> luôn ẩn, chỉ hiện khi mở. */
+dialog.sheet, dialog.confirm-modal { display: none; }
+dialog.sheet[open], dialog.confirm-modal[open] { display: grid; }
+dialog.confirm-modal[open] { display: block; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sheet-head h3 { margin: 0; }
+.field { display: grid; gap: 6px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+.danger { color: #D64545; }
+#d-meta { margin: 0; }
+
+@media (min-width: 620px) { .app-shell { padding: 0 20px 40px; } }

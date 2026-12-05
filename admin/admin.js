@@ -1,18 +1,25 @@
-// Trang quản trị: không framework, không build. Toàn bộ dữ liệu lấy từ /admin/api/*.
+// Trang quản trị: không framework, không build. Dữ liệu lấy từ /admin/api/*.
 // CSRF: mọi POST gửi kèm header X-Admin-Token (server trả token sau khi đăng nhập).
 (function () {
   'use strict';
   var csrf = '';
   var state = null;
+  var filter = '';
+  var editing = null;
   var $ = function (id) { return document.getElementById(id); };
-  var msgTimer = 0;
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
 
+  var noteTimer = 0;
   function note(text, bad) {
     var el = $('note');
     el.textContent = text || '';
     el.className = 'msg' + (bad ? ' bad' : '');
-    clearTimeout(msgTimer);
-    if (text) msgTimer = setTimeout(function () { el.textContent = ''; }, 4000);
+    clearTimeout(noteTimer);
+    if (text) noteTimer = setTimeout(function () { el.textContent = ''; }, 4000);
   }
 
   function api(path, body) {
@@ -26,12 +33,17 @@
       return r.json().catch(function () { return { ok: false, error: 'Lỗi máy chủ' }; }).then(function (j) {
         return { status: r.status, body: j };
       });
-    });
+    }, function () { return { status: 0, body: { ok: false, error: 'Mất kết nối' } }; });
   }
+
+  // Safari cũ không có showModal/close trên <dialog>: lùi về thuộc tính open.
+  function openDlg(d) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+  function closeDlg(d) { if (d.close) d.close(); else d.removeAttribute('open'); }
 
   function show(logged) {
     $('login').hidden = logged;
     $('panel').hidden = !logged;
+    $('btn-out').hidden = !logged;
   }
 
   function fmtTime(ts) {
@@ -43,93 +55,148 @@
   $('btn-otp').onclick = function () {
     var b = this;
     b.disabled = true;
+    $('msg').className = 'msg';
     $('msg').textContent = 'Đang gửi mã…';
     api('otp', {}).then(function (r) {
       b.disabled = false;
-      if (r.body.ok) $('msg').textContent = 'Đã gửi mã vào Telegram. Mã hết hạn sau 5 phút.';
-      else { $('msg').textContent = 'Chưa gửi được. Thử lại sau ít phút.'; b.disabled = true; setTimeout(function () { b.disabled = false; }, 60000); }
+      if (r.body.ok) { $('msg').textContent = 'Đã gửi mã vào Telegram. Mã hết hạn sau 5 phút.'; $('code').focus(); }
+      else {
+        $('msg').className = 'msg bad';
+        $('msg').textContent = 'Chưa gửi được. Thử lại sau ít phút.';
+        b.disabled = true;
+        setTimeout(function () { b.disabled = false; }, 60000);
+      }
     });
   };
 
   $('f-login').onsubmit = function (e) {
     e.preventDefault();
     var code = $('code').value.replace(/\D/g, '');
-    var b = this.querySelector('button');
+    var b = this.querySelector('button[type=submit]');
     b.disabled = true;
+    $('msg').className = 'msg';
     $('msg').textContent = '';
     api('login', { code: code }).then(function (r) {
       b.disabled = false;
       if (r.body.ok) { csrf = r.body.csrf; $('code').value = ''; enter(); }
-      else $('msg').textContent = 'Sai mã';
+      else { $('msg').className = 'msg bad'; $('msg').textContent = 'Sai mã'; }
     });
   };
 
   $('btn-out').onclick = function () {
-    api('logout', {}).finally(function () { csrf = ''; state = null; show(false); });
+    api('logout', {}).then(function () { csrf = ''; state = null; show(false); }, function () { csrf = ''; state = null; show(false); });
   };
 
-  // ---------- Quà ----------
+  // ---------- Quà: danh sách gọn, bấm mở chi tiết ----------
+  function visibleRewards() {
+    var q = filter.trim().toLowerCase();
+    if (!q) return state.rewards;
+    return state.rewards.filter(function (r) {
+      return r.name.toLowerCase().indexOf(q) >= 0 || String(r.cost).indexOf(q) >= 0 || r.id.indexOf(q) >= 0;
+    });
+  }
+
   function renderRewards() {
     var list = $('rw-list');
-    list.innerHTML = '';
     var promo = state.promo;
-    $('rw-sum').textContent = state.rewards.length + ' món · tỉ lệ ' + state.rate + '✦' + (promo ? ' · đang giảm ' + promo.percent + '%' : '');
-    state.rewards.forEach(function (r) {
-      var li = document.createElement('li');
+    var items = visibleRewards();
+    $('rw-sum').textContent = items.length === state.rewards.length
+      ? state.rewards.length + ' món'
+      : items.length + '/' + state.rewards.length + ' món khớp';
+    var html = items.map(function (r) {
       var live = promo && (!promo.ids.length || promo.ids.indexOf(r.id) >= 0);
-      li.className = 'item' + (live ? ' live' : '');
-
-      var head = document.createElement('div');
-      head.className = 'item-head';
-      head.textContent = r.icon + ' ' + r.name;
-      var meta = document.createElement('small');
-      meta.textContent = r.id + (r.minDays ? ' · khoá ' + r.minDays + ' ngày' : '') + (r.tierOnly ? ' · quà cao cấp' : '');
-      head.appendChild(meta);
-
-      var field = document.createElement('div');
-      field.className = 'item-edit';
-      var cost = document.createElement('input');
-      cost.type = 'number'; cost.min = '1'; cost.max = '50000'; cost.step = '50';
-      cost.value = r.cost; cost.setAttribute('aria-label', 'Giá của ' + r.name);
-      var saveBtn = document.createElement('button');
-      saveBtn.textContent = 'Lưu giá';
-      saveBtn.className = 'primary sm';
-      saveBtn.onclick = function () { saveField(r, 'cost', cost.value, saveBtn); };
-
-      var icon = document.createElement('input');
-      icon.value = r.icon; icon.maxLength = 4; icon.className = 'icon';
-      icon.setAttribute('aria-label', 'Icon của ' + r.name);
-      var iconBtn = document.createElement('button');
-      iconBtn.textContent = 'Lưu icon';
-      iconBtn.className = 'ghost sm';
-      iconBtn.onclick = function () { saveField(r, 'icon', icon.value, iconBtn); };
-
-      var name = document.createElement('input');
-      name.value = r.name; name.maxLength = 40; name.className = 'grow';
-      name.setAttribute('aria-label', 'Tên của ' + r.name);
-      var nameBtn = document.createElement('button');
-      nameBtn.textContent = 'Lưu tên';
-      nameBtn.className = 'ghost sm';
-      nameBtn.onclick = function () { saveField(r, 'name', name.value, nameBtn); };
-
-      field.appendChild(cost); field.appendChild(saveBtn);
-      field.appendChild(icon); field.appendChild(iconBtn);
-      field.appendChild(name); field.appendChild(nameBtn);
-
-      li.appendChild(head); li.appendChild(field);
-      list.appendChild(li);
+      var sub = r.minDays ? 'khoá ' + r.minDays + ' ngày' : '';
+      if (r.tierOnly) sub += (sub ? ' · ' : '') + 'quà cao cấp';
+      return '<li><button class="item' + (live ? ' live' : '') + '" data-id="' + esc(r.id) + '">'
+        + '<span class="item-ico">' + esc(r.icon) + '</span>'
+        + '<span class="item-main"><span class="item-name">' + esc(r.name) + '</span>'
+        + (sub ? '<span class="item-sub">' + esc(sub) + '</span>' : '') + '</span>'
+        + '<span class="item-cost">' + r.cost + '✦</span></button></li>';
     });
+    list.innerHTML = html.join('') || '<li><p class="muted">Không có món nào khớp.</p></li>';
   }
 
-  function saveField(r, fieldName, value, btn) {
-    btn.disabled = true;
-    api('reward', { id: r.id, field: fieldName, value: value }).then(function (res) {
-      btn.disabled = false;
-      if (!res.body.ok) return note(res.body.error || 'Chưa lưu được', true);
-      note('Đã lưu ' + (res.body.reward.icon + ' ' + res.body.reward.name) + ' — ' + res.body.reward.cost + '✦');
+  $('rw-list').onclick = function (e) {
+    var btn = e.target.closest('button[data-id]');
+    if (!btn) return;
+    var r = state.rewards.find(function (x) { return x.id === btn.getAttribute('data-id'); });
+    if (r) openReward(r);
+  };
+
+  $('rw-search').oninput = function () {
+    filter = this.value;
+    renderRewards();
+  };
+
+  function openReward(r) {
+    editing = r;
+    $('d-title').textContent = r.name;
+    $('d-meta').textContent = r.id + (r.minDays ? ' · khoá ' + r.minDays + ' ngày' : '') + (r.tierOnly ? ' · quà cao cấp' : '');
+    $('d-icon').value = r.icon;
+    $('d-name').value = r.name;
+    $('d-cost').value = r.cost;
+    $('d-msg').className = 'msg';
+    $('d-msg').textContent = '';
+    openDlg($('d-reward'));
+  }
+
+  $('d-save').onclick = function () {
+    if (!editing) return;
+    var r = editing;
+    var jobs = [];
+    if ($('d-icon').value !== r.icon) jobs.push(['icon', $('d-icon').value]);
+    if ($('d-name').value !== r.name) jobs.push(['name', $('d-name').value]);
+    if (Number($('d-cost').value) !== r.cost) jobs.push(['cost', $('d-cost').value]);
+    if (!jobs.length) { closeDlg($('d-reward')); return; }
+    this.disabled = true;
+    var self = this;
+    var fail = null;
+    var chain = Promise.resolve();
+    jobs.forEach(function (job) {
+      chain = chain.then(function () {
+        if (fail) return;
+        return api('reward', { id: r.id, field: job[0], value: job[1] }).then(function (res) {
+          if (!res.body.ok) fail = res.body.error || 'Chưa lưu được';
+        });
+      });
+    });
+    chain.then(function () {
+      self.disabled = false;
+      if (fail) { $('d-msg').className = 'msg bad'; $('d-msg').textContent = fail; return; }
+      closeDlg($('d-reward'));
+      note('Đã lưu');
       load();
     });
-  }
+  };
+
+  $('d-del').onclick = function () {
+    if (!editing) return;
+    var r = editing;
+    $('c-body').innerHTML = 'Xoá hẳn <b>' + esc(r.icon + ' ' + r.name) + '</b> khỏi cửa hàng?'
+      + (r.tierOnly ? '<br><small>Đây là quà cao cấp / hộp đặc biệt.</small>' : '');
+    openDlg($('d-confirm'));
+  };
+
+  $('c-no').onclick = function () { closeDlg($('d-confirm')); };
+
+  $('c-yes').onclick = function () {
+    if (!editing) return;
+    var r = editing;
+    this.disabled = true;
+    var self = this;
+    api('delete', { id: r.id }).then(function (res) {
+      self.disabled = false;
+      closeDlg($('d-confirm'));
+      if (!res.body.ok) {
+        $('d-msg').className = 'msg bad';
+        $('d-msg').textContent = res.body.error || 'Chưa xoá được';
+        return;
+      }
+      closeDlg($('d-reward'));
+      note('Đã xoá ' + r.name);
+      load();
+    });
+  };
 
   // ---------- Khuyến mãi ----------
   function renderPromo() {
@@ -139,17 +206,11 @@
       : 'Không có khuyến mãi nào đang chạy.';
 
     var box = $('p-pick');
-    box.innerHTML = '';
-    state.rewards.forEach(function (r) {
-      var lb = document.createElement('label');
-      lb.className = 'row';
-      var cb = document.createElement('input');
-      cb.type = 'checkbox'; cb.value = r.id;
-      if (p && (!p.ids.length || p.ids.indexOf(r.id) >= 0)) cb.checked = true;
-      lb.appendChild(cb);
-      lb.appendChild(document.createTextNode(' ' + r.icon + ' ' + r.name + ' · ' + r.cost + '✦'));
-      box.appendChild(lb);
-    });
+    box.innerHTML = state.rewards.map(function (r) {
+      var on = p && (!p.ids.length || p.ids.indexOf(r.id) >= 0);
+      return '<label class="row"><input type="checkbox" value="' + esc(r.id) + '"' + (on ? ' checked' : '') + '> '
+        + esc(r.icon + ' ' + r.name + ' · ' + r.cost + '✦') + '</label>';
+    }).join('');
     box.hidden = document.querySelector('input[name=scope]:checked').value !== 'pick';
   }
 
@@ -164,11 +225,10 @@
       ? Array.prototype.map.call($('p-pick').querySelectorAll('input:checked'), function (cb) { return cb.value; })
       : [];
     if (scope === 'pick' && !ids.length) return note('Chọn ít nhất một món, hoặc chọn "Toàn bộ quà".', true);
-    var body = { percent: Number($('p-percent').value), hours: Number($('p-hours').value), ids: ids };
-    this.querySelector('.primary').disabled = true;
-    var form = this;
-    api('promo', body).then(function (res) {
-      form.querySelector('.primary').disabled = false;
+    var btn = this.querySelector('button[type=submit]');
+    btn.disabled = true;
+    api('promo', { percent: Number($('p-percent').value), hours: Number($('p-hours').value), ids: ids }).then(function (res) {
+      btn.disabled = false;
       if (!res.body.ok) return note(res.body.error || 'Chưa bật được', true);
       note('Đã bật khuyến mãi');
       load();
@@ -181,48 +241,69 @@
 
   // ---------- Users ----------
   function renderUsers() {
-    var list = $('u-list');
-    list.innerHTML = '';
     $('u-sum').textContent = state.users.length + ' user';
-    state.users.forEach(function (u) {
-      var li = document.createElement('li');
-      li.className = 'item';
-      var head = document.createElement('div');
-      head.className = 'item-head';
-      head.textContent = u.id;
-      var meta = document.createElement('small');
-      meta.textContent = u.xp + '✦ · ' + u.streak + ' ngày streak · ' + u.activeDays + ' ngày active';
-      var last = document.createElement('small');
-      last.className = 'last';
-      last.textContent = u.lastOrder
-        ? 'Đơn gần nhất: ' + (u.lastOrder.name || 'Quà') + ' · ' + u.lastOrder.cost + '✦ · ' + fmtTime(u.lastOrder.at) + (u.lastOrder.fulfilled ? ' · đã gửi' : ' · chờ gửi')
+    $('u-list').innerHTML = state.users.map(function (u) {
+      var last = u.lastOrder
+        ? 'Đơn gần nhất: ' + esc(u.lastOrder.name || 'Quà') + ' · ' + u.lastOrder.cost + '✦ · ' + fmtTime(u.lastOrder.at) + (u.lastOrder.fulfilled ? ' · đã gửi' : ' · chờ gửi')
         : 'Chưa đổi quà';
-      head.appendChild(meta);
-      li.appendChild(head);
-      li.appendChild(last);
-      list.appendChild(li);
-    });
+      return '<li class="item item-static"><span class="item-main">'
+        + '<span class="item-name">' + esc(u.id) + '</span>'
+        + '<span class="item-sub">' + u.xp + '✦ · ' + u.streak + ' ngày streak · ' + u.activeDays + ' ngày active</span>'
+        + '<span class="item-sub">' + last + '</span></span></li>';
+    }).join('');
   }
+
+  // ---------- Backup ----------
+  var EVERY_LABEL = { 15: '15 phút', 30: '30 phút', 60: '1 giờ', 180: '3 giờ', 360: '6 giờ', 720: '12 giờ', 1440: '1 ngày' };
+  function renderBackup() {
+    var b = state.backup || {};
+    var sel = $('b-every');
+    sel.innerHTML = (b.every || []).map(function (m) {
+      return '<option value="' + m + '"' + (m === b.everyMin ? ' selected' : '') + '>' + (EVERY_LABEL[m] || m + ' phút') + '</option>';
+    }).join('');
+    var last = b.last;
+    $('b-last').textContent = !last
+      ? 'Chưa có lần backup nào.'
+      : (last.ok ? 'Lần gần nhất: ' + fmtTime(last.at) + ' · ' + Math.round((last.size || 0) / 1024) + 'KB' : 'Lần gần nhất lỗi: ' + (last.error || 'không rõ') + ' · ' + fmtTime(last.at));
+  }
+
+  $('b-every').onchange = function () {
+    var v = Number(this.value);
+    api('backup', { everyMin: v }).then(function (res) {
+      if (!res.body.ok) return note(res.body.error || 'Chưa đổi được', true);
+      note('Đã đổi tần suất backup');
+      load();
+    });
+  };
+
+  $('b-now').onclick = function () {
+    var b = this;
+    b.disabled = true;
+    note('Đang gửi backup…');
+    api('backup', { now: true }).then(function (res) {
+      b.disabled = false;
+      if (!res.body.ok) return note(res.body.error || 'Backup lỗi', true);
+      note('Đã gửi backup');
+      load();
+    });
+  };
 
   // ---------- Tab ----------
   Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
     b.onclick = function () {
       Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (x) { x.className = x === b ? 'on' : ''; });
-      ['rewards', 'promo', 'users'].forEach(function (t) { $('tab-' + t).hidden = t !== b.dataset.tab; });
+      ['rewards', 'promo', 'users', 'backup'].forEach(function (t) { $('tab-' + t).hidden = t !== b.dataset.tab; });
     };
   });
-
-  function render() {
-    renderRewards();
-    renderPromo();
-    renderUsers();
-  }
 
   function load() {
     return api('state').then(function (r) {
       if (!r.body.ok) return show(false);
       state = r.body;
-      render();
+      renderRewards();
+      renderPromo();
+      renderUsers();
+      renderBackup();
     });
   }
 
@@ -231,10 +312,8 @@
     load();
   }
 
-  // Vào trang: đã có session hợp lệ thì vào thẳng, chưa thì hiện form đăng nhập.
-  document.addEventListener('DOMContentLoaded', function () {
-    api('me').then(function (r) {
-      if (r.body.ok) { csrf = r.body.csrf; enter(); }
-    });
+  show(false);
+  api('me').then(function (r) {
+    if (r.body.ok) { csrf = r.body.csrf; enter(); }
   });
 })();
