@@ -86,5 +86,8 @@ export function createBackup({ data, save, configPath, sendDocument, dir }) {
   }
 
   schedule();
+  // Lần đầu chạy (chưa từng backup) thì gửi sớm một bản để có ngay bản sao lưu,
+  // không phải chờ hết một chu kỳ. Sau khi có lastBackup thì thôi.
+  if (!data.config.lastBackup) setTimeout(() => { run().catch(() => {}); }, 60_000).unref();
   return { run, schedule, setEveryMin, everyMin };
 }
