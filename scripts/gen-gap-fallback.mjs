@@ -37,6 +37,11 @@ const seen = new Set();
 const rows = [];
 let nFlex = 0;
 let nGrid = 0;
+let nWrapped = 0;
+// Container flex-wrap do người viết tay ở css/legacy-fixes.css. Thêm tên class vào đây
+// khi thêm container wrap mới, kèm rule bù tương ứng.
+const handledWrapped = ['.collection-row', '.gift-card'];
+const missingWrapped = [];
 
 const emit = (rule, media) => {
   const key = (media ? `@media ${media} ` : '') + rule;
@@ -76,6 +81,16 @@ for (const r of found) {
 
   const column = /column/.test(decl(r.body, 'flex-direction') || '');
   const wrapped = /wrap/.test(decl(r.body, 'flex-wrap') || '');
+  if (wrapped) {
+    // Không tự sinh cho flex-wrap: margin-left sẽ đẩy lệch item đầu mỗi dòng.
+    // Container wrap phải được viết tay trong css/legacy-fixes.css.
+    if (!handledWrapped.some((h) => sel.includes(h))) {
+      missingWrapped.push(sel);
+      continue;
+    }
+    nWrapped++;
+    continue;
+  }
   const props = [];
   if (column) {
     if (rowGap !== '0') props.push(`margin-top: ${rowGap}`);
@@ -85,11 +100,7 @@ for (const r of found) {
   if (!props.length) continue;
 
   nFlex++;
-  emit(
-    `.no-gap ${sel} > *:not(:first-child) { ${props.join('; ')}; }` +
-      (wrapped ? ' /* flex-wrap: lề trái có thể lệch */' : ''),
-    r.media,
-  );
+  emit(`.no-gap ${sel} > *:not(:first-child) { ${props.join('; ')}; }`, r.media);
 }
 
 const out = `/* SINH TỰ ĐỘNG bởi scripts/gen-gap-fallback.mjs — đừng sửa tay.
@@ -99,4 +110,8 @@ const out = `/* SINH TỰ ĐỘNG bởi scripts/gen-gap-fallback.mjs — đừng
 ${rows.join('\n')}
 `;
 writeFileSync(`${root}css/gap-fallback.css`, out);
-console.log(`css/gap-fallback.css: ${rows.length} rule (flex ${nFlex}, grid ${nGrid})`);
+console.log(`css/gap-fallback.css: ${rows.length} rule (flex ${nFlex}, grid ${nGrid}, wrap viết tay ${nWrapped})`);
+if (missingWrapped.length) {
+  console.error(`\nFAIL: flex-wrap container chưa có bù tay trong css/legacy-fixes.css:\n  ${missingWrapped.join('\n  ')}`);
+  process.exit(1);
+}

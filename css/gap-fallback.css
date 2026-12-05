@@ -46,7 +46,6 @@
 .no-gap .mission > *:not(:first-child) { margin-left: 10px; }
 .no-gap .mission-main > *:not(:first-child) { margin-top: 5px; }
 .no-gap .collection-card > *:not(:first-child) { margin-top: 10px; }
-.no-gap .collection-row > *:not(:first-child) { margin-left: 6px; } /* flex-wrap: lề trái có thể lệch */
 .no-gap .collection-tally > *:not(:first-child) { margin-left: 14px; }
 .no-gap .tier-table > *:not(:first-child) { margin-top: 6px; }
 .tier-row { grid-gap: 10px; }
@@ -54,7 +53,6 @@
 .no-gap .gifts-link > *:not(:first-child) { margin-left: 12px; }
 .no-gap .gifts-link-main > *:not(:first-child) { margin-top: 1px; }
 .gift-grid { grid-gap: 10px; }
-.no-gap .gift-card > *:not(:first-child) { margin-left: 12px; } /* flex-wrap: lề trái có thể lệch */
 .no-gap .gift-info > *:not(:first-child) { margin-top: 4px; }
 .no-gap .missions-teaser > *:not(:first-child) { margin-top: 10px; }
 .no-gap .missions-group-title > *:not(:first-child) { margin-left: 4px; }

@@ -1,0 +1,23 @@
+/* Bù tay cho các container flex-wrap — WebView cũ (Chrome <84) không có `gap` của flex.
+   SINH TỰ ĐỘNG KHÔNG LÀM ĐƯỢC cho flex-wrap: `margin-left` cho con thứ 2 trở đi đẩy lệch
+   item ĐẦU MỖI DÒNG, và đè mất `margin-left: auto`. Nên viết tay, mỗi container một rule,
+   đã đo bằng _gaptest / Chrome DevTools: khớp `gap` native 0.00px ở mọi item.
+
+   Quy tắc dùng: margin PHẢI đối xứng trên/dưới, vì `align-items: center` căn theo margin box.
+   Lề phải/dưới dư được triệt bằng margin âm của container (nếu không có nền) hoặc bằng
+   cách giảm padding tương ứng (nếu có nền/viền, không được nới hộp).
+
+   Chỉ áp dụng khi <html class="no-gap"> — JS đo hỗ trợ thật rồi mới đặt class. */
+
+/* .collection-row — gap 6px, không nền, align-items: center.
+   Con: 3px trên/dưới (đối xứng), 0 trái, 6px phải. Container: bù -6px phải, -3px dưới. */
+.no-gap .collection-row { margin-right: -6px; margin-bottom: -3px; }
+.no-gap .collection-row > * { margin: 3px 6px 3px 0; }
+
+/* .gift-card — gap 12px, padding 12px 14px, có nền + viền, align-items: center.
+   Con: 6px trên/dưới, 0 trái, 12px phải. Container: padding gốc trừ đúng phần margin bù
+   (12px 14px -> 9px 2px 6px 14px) để hộp viền/nền không đổi kích thước.
+   .gift-sell giữ margin-left: auto để vẫn đẩy sang phải. */
+.no-gap .gift-card { padding: 9px 2px 6px 14px; }
+.no-gap .gift-card > * { margin: 6px 12px 6px 0; }
+.no-gap .gift-card > .gift-sell { margin-left: auto; }
