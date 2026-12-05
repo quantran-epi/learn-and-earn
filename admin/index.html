@@ -31,14 +31,16 @@
   <section id="panel" hidden>
     <nav class="tabs">
       <button data-tab="rewards" class="on">Quà</button>
-      <button data-tab="promo">Khuyến mãi</button>
+      <button data-tab="promo">Giảm giá</button>
       <button data-tab="users">Users</button>
       <button data-tab="backup">Backup</button>
     </nav>
     <p id="note" class="msg" role="status"></p>
 
     <div id="tab-rewards">
-      <input id="rw-search" type="search" placeholder="Tìm quà theo tên hoặc giá" aria-label="Tìm quà">
+      <div class="rw-search-wrap">
+        <input id="rw-search" type="search" placeholder="Tìm quà theo tên hoặc giá" aria-label="Tìm quà">
+      </div>
       <p id="rw-sum" class="muted sm"></p>
       <ul id="rw-list" class="list"></ul>
     </div>

@@ -312,6 +312,11 @@
     load();
   }
 
+  // Đổ bóng dưới topbar khi đã cuộn, để tách khỏi danh sách trôi bên dưới.
+  var onScroll = function () { document.body.classList.toggle('page-scrolled', window.scrollY > 8); };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
   show(false);
   api('me').then(function (r) {
     if (r.body.ok) { csrf = r.body.csrf; enter(); }
