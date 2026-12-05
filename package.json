@@ -1,0 +1,14 @@
+{
+  "name": "learn-and-earn",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gen:gap": "node scripts/gen-gap-fallback.mjs",
+    "build:legacy": "node scripts/build-legacy.mjs",
+    "build": "npm run gen:gap && npm run build:legacy",
+    "test": "node scripts/selftest.js && node scripts/check-ui-logic.mjs && node scripts/legacy/polytest.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10"
+  }
+}

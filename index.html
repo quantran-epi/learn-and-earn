@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/gap-fallback.css">
 </head>
 <body>
   <div id="splash" class="splash" role="status" aria-live="polite" aria-label="Đang tải ứng dụng">
@@ -43,6 +44,24 @@
     </div>
     <p class="splash-foot" aria-hidden="true">Lớp 9 · 2026</p>
   </div>
+  <!-- Đặt class TƯƠNG THÍCH ngay sau splash, trước khi app vẽ nội dung. Chỉ bật fallback
+       khi trình duyệt THIẾU tính năng; máy mới không đặt class nên không bao giờ áp dụng. -->
+  <script>
+    (function (d) {
+      var s = d.documentElement;
+      var sup = window.CSS && CSS.supports;
+      // CSS.supports('gap') đôi khi nói dối trên Android (hiểu gap của grid, không hiểu flex),
+      // nên đo thật: hai ô 5px + gap 10px thì mép phải ô đầu phải ≤ 15px.
+      var probe = d.createElement('div');
+      probe.style.cssText = 'display:flex;gap:10px;position:absolute;left:-9999px;top:0;visibility:hidden';
+      probe.innerHTML = '<i style="width:5px;height:1px;display:block"></i><i style="width:5px;height:1px;display:block"></i>';
+      s.appendChild(probe);
+      var a = probe.children[0], b = probe.children[1];
+      var ok = !!(a && b) && b.offsetLeft - (a.offsetLeft + a.offsetWidth) >= 9;
+      s.removeChild(probe);
+      if (!ok || !sup) s.className += ' no-gap';
+    })(document);
+  </script>
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="#home" aria-label="Learn and Earn, về màn hình chính">
@@ -123,5 +142,21 @@
   </div>
   <script src="./js/vendor/canvas-confetti.js"></script>
   <script type="module" src="./js/app.js"></script>
+  <!-- WebView cũ không hiểu type="module" nên bỏ qua dòng trên; trình duyệt hiện đại hiểu
+       `nomodule` nên bỏ qua dòng dưới. Hai đường độc lập, không bao giờ chạy cùng lúc. -->
+  <script nomodule src="./js/app.legacy.js"></script>
+  <!-- Chốt an toàn: nếu cả hai bundle đều lỗi (thiết bị quá cũ / JS tắt) thì đừng để
+       người dùng nhìn màn tối mãi. Không ẩn splash mà chuyển sang trạng thái báo lỗi có
+       hướng dẫn — nền tối + chữ còn đọc được, ẩn đi thì trắng trơn. -->
+  <script>
+    setTimeout(function () {
+      var el = document.getElementById('splash');
+      if (!el || el.classList.contains('is-hiding') || el.classList.contains('is-failed')) return;
+      el.className += ' is-failed';
+      var t = document.getElementById('splash-text');
+      if (t) t.textContent = 'Thiết bị này chưa mở được ứng dụng. Hãy cập nhật Chrome, hoặc bấm để thử lại.';
+      el.onclick = function () { location.reload(); };
+    }, 6000);
+  </script>
 </body>
 </html>

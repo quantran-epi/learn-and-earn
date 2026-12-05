@@ -7,8 +7,8 @@
 // bản deploy luôn có hash. Đổi asset = đổi cache key = SW mới cài, cache cũ bị xoá.
 const CACHE = 'len10-quest-dev';
 const SHELL = [
-  './', './index.html', './manifest.webmanifest', './css/style.css',
-  './js/app.js', './js/exam.js', './js/content.js', './js/rewards.js', './js/mystery-box.js', './js/levels.js', './js/progress.js', './js/vendor/canvas-confetti.js', './js/content-math.js', './js/content-physics.js', './js/content-english.js', './js/content-math-extra.js', './js/content-physics-extra.js', './js/content-english-extra.js', './js/content-extra.js', './js/content-expansion.js', './js/content-source.js', './js/db.js', './js/store.js',
+  './', './index.html', './manifest.webmanifest', './css/style.css', './css/gap-fallback.css',
+  './js/app.js', './js/app.legacy.js', './js/exam.js', './js/content.js', './js/rewards.js', './js/mystery-box.js', './js/levels.js', './js/progress.js', './js/vendor/canvas-confetti.js', './js/content-math.js', './js/content-physics.js', './js/content-english.js', './js/content-math-extra.js', './js/content-physics-extra.js', './js/content-english-extra.js', './js/content-extra.js', './js/content-expansion.js', './js/content-source.js', './js/db.js', './js/store.js',
 ];
 const STATIC = ['./icon-192.png', './icon-512.png'];
 

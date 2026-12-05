@@ -27,9 +27,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Install build tools
+        run: npm ci --no-audit --no-fund
+      # Sinh lại 2 thứ phái sinh rồi mới stamp: bundle cho WebView cũ và fallback gap.
+      - name: Build legacy bundle + gap fallback
+        run: npm run build
+      - name: Test
+        run: npm test
+      - name: Fail if generated files are stale
+        run: |
+          git diff --exit-code css/gap-fallback.css js/app.legacy.js || {
+            echo "::error::Generated files changed during build. Run 'npm run build' and commit."
+            exit 1
+          }
       # Ghi version cache theo hash nội dung, để bản deploy đổi asset là cache key đổi.
       - name: Stamp service worker cache version
         run: node scripts/stamp-sw.mjs
+      # upload-pages-artifact KHÔNG đọc .gitignore: bỏ node_modules sau khi build xong,
+      # kẻo cả 9MB binary esbuild bị đẩy lên Pages.
+      - name: Drop build-only files before upload
+        run: rm -rf node_modules
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

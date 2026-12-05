@@ -40,11 +40,12 @@ small { font-size: 12px; }
   position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; justify-content: space-between;
   gap: 10px; padding: 12px 18px 10px;
+  background: rgba(247, 246, 251, .92);
   background: color-mix(in srgb, var(--bg) 92%, transparent);
   backdrop-filter: blur(12px);
 }
 .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; }
-.brand-mark { display: grid; place-items: center; }
+.brand-mark { display: grid; align-items: center; justify-items: center; place-items: center; }
 .brand-copy { display: flex; flex-direction: column; line-height: 1; }
 .brand-copy strong { font: 800 19px/1 "Baloo 2", sans-serif; }
 .brand-copy small { color: var(--purple); font: 700 10px/1.4 "Baloo 2", sans-serif; letter-spacing: .16em; }
@@ -61,10 +62,14 @@ button.pill {
   border: 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer;
   position: relative; -webkit-tap-highlight-color: transparent;
 }
-button.pill::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; height: 44px; }
+button.pill::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; transform: translate(0, -50%); height: 44px; }
 button.pill:active { transform: scale(.96); }
+button.pill-fire:focus { outline: 2px solid #C05D28; outline-offset: 2px; }
 button.pill-fire:focus-visible { outline: 2px solid #C05D28; outline-offset: 2px; }
+button.pill-fire:focus:not(:focus-visible) { outline: none; }
+button.pill-coin:focus { outline: 2px solid #A76E05; outline-offset: 2px; }
 button.pill-coin:focus-visible { outline: 2px solid #A76E05; outline-offset: 2px; }
+button.pill-coin:focus:not(:focus-visible) { outline: none; }
 
 /* Modal giải thích chuỗi ngày. Header là flex để X không bao giờ đè tiêu đề
    ở màn hẹp, không phải đặt absolute. */
@@ -91,7 +96,7 @@ button.pill-coin:focus-visible { outline: 2px solid #A76E05; outline-offset: 2px
 main { padding: 8px 16px 24px; outline: none; }
 .screen[hidden] { display: none; }
 
-.section-head { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin: 12px 0 14px; }
+.section-head { display: flex; align-items: flex-end; align-items: end; justify-content: space-between; gap: 12px; margin: 12px 0 14px; }
 .section-head p { color: var(--ink-soft); font-size: 13px; margin-top: 2px; }
 .muted { color: var(--ink-soft); }
 .tiny { font-size: 11px; }
@@ -121,8 +126,20 @@ main { padding: 8px 16px 24px; outline: none; }
   transition: transform .12s ease, filter .12s ease;
 }
 .btn:active { transform: scale(.97); }
+
+/* :focus-visible có từ Chrome 86. Pattern tương thích xuôi:
+   1) :focus -> máy cũ có viền.
+   2) :focus:not(:focus-visible) -> máy mới tắt viền khi bấm chuột; máy cũ không hiểu
+      :focus-visible nên bỏ cả rule và giữ viền. Máy mới ra y hệt trước đây. */
 .btn:focus-visible, .nav-item:focus-visible, .subject-tab:focus-visible, .choice:focus-visible, .step-dot:focus-visible, .icon-btn:focus-visible {
   outline: 3px solid var(--pink); outline-offset: 2px;
+}
+.btn:focus, .nav-item:focus, .subject-tab:focus, .choice:focus, .step-dot:focus, .icon-btn:focus {
+  outline: 3px solid var(--pink); outline-offset: 2px;
+}
+.btn:focus:not(:focus-visible), .nav-item:focus:not(:focus-visible), .subject-tab:focus:not(:focus-visible),
+.choice:focus:not(:focus-visible), .step-dot:focus:not(:focus-visible), .icon-btn:focus:not(:focus-visible) {
+  outline: none;
 }
 .btn-light { background: #fff; color: var(--purple-dark); }
 .btn-ghost { background: var(--line); color: var(--ink); }
@@ -150,7 +167,7 @@ main { padding: 8px 16px 24px; outline: none; }
 }
 .step[disabled] { opacity: .55; cursor: not-allowed; }
 .step-dot {
-  position: relative; z-index: 1; display: grid; place-items: center;
+  position: relative; z-index: 1; display: grid; align-items: center; justify-items: center; place-items: center;
   width: 50px; height: 50px; border-radius: 17px; background: #fff; border: 2px solid var(--line);
   font-size: 21px;
 }
@@ -171,7 +188,7 @@ main { padding: 8px 16px 24px; outline: none; }
 .step.is-collected .step-dot { border-color: #F2C860; box-shadow: 0 0 0 4px rgba(242,200,96,.22); }
 .step.is-collected.is-done .step-dot { background: #F5B93D; border-color: #F5B93D; }
 .card-badge {
-  display: inline-grid; place-items: center; margin-left: 6px; font-size: 12px; vertical-align: middle;
+  display: inline-grid; align-items: center; justify-items: center; place-items: center; margin-left: 6px; font-size: 12px; vertical-align: middle;
   width: 20px; height: 20px; border-radius: 7px; background: #FFF0C7; border: 1px solid #F2C860;
 }
 .badge-level { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: #F1EEFC; color: var(--purple-dark); }
@@ -183,7 +200,7 @@ main { padding: 8px 16px 24px; outline: none; }
 .promo-banner { background: #FFF3D6; border-color: #F0C36B; }
 .promo-banner b { display: block; color: #8A5A00; margin-bottom: 4px; }
 .lesson-header { display: flex; align-items: center; gap: 10px; margin: 8px 0 14px; }
-.icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: #fff; border: 1px solid var(--line); font-size: 18px; }
+.icon-btn { width: 40px; height: 40px; display: grid; align-items: center; justify-items: center; place-items: center; border-radius: 12px; background: #fff; border: 1px solid var(--line); font-size: 18px; }
 .lesson-card h2 { margin-bottom: 8px; }
 .key-idea { border-left: 4px solid var(--mint); background: #EAF9F5; border-radius: 0 14px 14px 0; padding: 12px 14px; margin: 14px 0; }
 .key-idea b { color: #177F6B; }
@@ -208,7 +225,7 @@ main { padding: 8px 16px 24px; outline: none; }
 .ai-answer li { margin: 4px 0; }
 .ai-answer h3 { font-size: 16px; margin: 10px 0 6px; }
 .ai-answer code { background: #E7E2F6; border-radius: 6px; padding: 1px 5px; font-size: 13px; }
-.ai-modal { position: fixed; z-index: 60; inset: 0; background: rgba(40,35,65,.45); display: grid; place-items: end center; }
+.ai-modal { position: fixed; z-index: 60; top: 0; right: 0; bottom: 0; left: 0; background: rgba(40,35,65,.45); display: grid; align-items: flex-end; align-items: end; justify-items: center; place-items: end center; }
 .ai-modal[hidden] { display: none; }
 .ai-sheet { width: 100%; max-width: 640px; max-height: 86vh; overflow: auto; background: var(--card); border-radius: 24px 24px 0 0; padding: 18px 16px calc(20px + var(--safe-bottom)); box-shadow: var(--shadow); }
 .choices { display: grid; gap: 10px; }
@@ -217,7 +234,7 @@ main { padding: 8px 16px 24px; outline: none; }
   min-height: 56px; padding: 10px 14px; border-radius: 16px;
   background: #fff; border: 2px solid var(--line); font-weight: 600;
 }
-.choice .letter { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: #F1EEFC; color: var(--purple-dark); font-size: 13px; }
+.choice .letter { flex: none; width: 30px; height: 30px; display: grid; align-items: center; justify-items: center; place-items: center; border-radius: 9px; background: #F1EEFC; color: var(--purple-dark); font-size: 13px; }
 .choice.is-selected { border-color: var(--purple); background: #F7F5FF; }
 .choice.is-correct { border-color: var(--mint); background: #EAF9F5; }
 .choice.is-wrong { border-color: var(--pink); background: #FFEFF3; }
@@ -249,7 +266,7 @@ main { padding: 8px 16px 24px; outline: none; }
 }
 
 /* Canvas confetti dùng chung cho màn kết quả (modal quà có canvas riêng). */
-.fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
+.fx-canvas { position: fixed; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
 
 /* ---- Nút nổi khuyến mãi: icon + đếm ngược, tự ẩn khi hết hạn (js gỡ khỏi DOM) ---- */
 /* Neo góc phải để không đè toast/banner cài app (đều canh giữa, thấp). */
@@ -338,9 +355,12 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
   --tier-1: #C4B5FD;
   --tier-2: #8B7CF6;
   --tier-glow: rgba(167, 139, 250, .5);
-  position: fixed; z-index: 70; inset: 0; overflow: hidden;
+  position: fixed; z-index: 70; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 4px; padding: 24px 20px calc(24px + var(--safe-bottom));
+  background:
+    radial-gradient(120% 80% at 50% 8%, rgba(139, 124, 246, .32) 0%, transparent 58%),
+    radial-gradient(circle at 50% 44%, rgba(42, 30, 92, .58) 0%, rgba(19, 14, 38, .78) 58%, rgba(8, 6, 18, .88) 100%);
   background:
     radial-gradient(120% 80% at 50% 8%, color-mix(in srgb, var(--tier-2) 32%, transparent) 0%, transparent 58%),
     radial-gradient(circle at 50% 44%, rgba(42, 30, 92, .58) 0%, rgba(19, 14, 38, .78) 58%, rgba(8, 6, 18, .88) 100%);
@@ -361,11 +381,12 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 .reward-modal[data-tier="epic"]   { --tier-1: #FFE08A; --tier-2: #FF9558; --tier-glow: rgba(255, 176, 88, .62); }
 .reward-modal[data-tier="legend"] { --tier-1: #FFF0A8; --tier-2: #FF9BC0; --tier-glow: rgba(255, 158, 150, .72); }
 
-.rm-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.rm-canvas { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
 
 /* Quầng màu trôi phía sau, tạo chiều sâu thay vì nền phẳng. */
-.rm-aurora { position: absolute; inset: -25%; pointer-events: none; filter: blur(54px); opacity: .42; }
+.rm-aurora { position: absolute; top: -25%; right: -25%; bottom: -25%; left: -25%; pointer-events: none; filter: blur(54px); opacity: .42; }
 .rm-aurora::before, .rm-aurora::after {
+  content: ""; position: absolute; width: 56%; height: 0; padding-top: 56%; box-sizing: content-box; border-radius: 50%;
   content: ""; position: absolute; width: 56%; aspect-ratio: 1; border-radius: 50%;
 }
 .rm-aurora::before {
@@ -394,17 +415,17 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 
 /* ---- Hộp quà 3D ---- */
 .reward-burst {
-  position: relative; display: grid; place-items: center;
+  position: relative; display: grid; align-items: center; justify-items: center; place-items: center;
   width: 300px; height: 310px;
   transform-style: preserve-3d;
 }
 
 /* Mặt sàn + bóng đổ neo hộp vào không gian. */
 .burst-floor {
-  position: absolute; left: 50%; top: 78%; translate: -50% -50%;
+  position: absolute; left: 50%; top: 78%;
   width: 210px; height: 74px; border-radius: 50%; pointer-events: none;
   background: radial-gradient(ellipse at center, rgba(0, 0, 0, .6), transparent 70%);
-  filter: blur(10px); transform: rotateX(72deg);
+  filter: blur(10px); transform: translate(-50%, -50%) rotateX(72deg);
 }
 .reward-stage.is-shaking .burst-floor { animation: rm-floor .54s ease-in-out infinite; }
 
@@ -425,7 +446,7 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 .reward-stage.is-shaking .gift3d { animation: rm-gift-wobble .5s ease-in-out infinite; }
 
 .gift-body, .gift-lid { position: absolute; transform-style: preserve-3d; }
-.gift-body { inset: 0; }
+.gift-body { top: 0; right: 0; bottom: 0; left: 0; }
 .gift-lid {
   left: -10px; bottom: 100%; width: calc(var(--w) + 20px); height: 36px;
   transform-origin: 50% 100%;
@@ -434,7 +455,7 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 
 /* Mặt giấy: mỗi mặt canh giữa khối của nó. */
 .gift-body .fl, .gift-lid .fl {
-  position: absolute; inset: 0; margin: auto; display: block;
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; margin: auto; display: block;
   background: linear-gradient(168deg, var(--paper-hi), var(--paper-mid) 58%, var(--paper-lo));
   box-shadow: inset 0 0 30px rgba(60, 0, 30, .22), inset 0 1px 0 rgba(255, 255, 255, .35);
   backface-visibility: hidden;
@@ -489,7 +510,7 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 
 /* Vệt sáng chạy trên mặt trước. */
 .gift-shine {
-  position: absolute; inset: 0; pointer-events: none; border-radius: 3px;
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; border-radius: 3px;
   background: linear-gradient(112deg, transparent 36%, rgba(255, 255, 255, .46) 47%, transparent 58%);
   background-size: 260% 100%; transform: translateZ(calc(var(--d) / 2 + .5px));
   animation: rm-shine 2.8s ease-in-out infinite;
@@ -503,7 +524,7 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 
 /* Quầng + tia chỉ bung sau khi nắp mở. */
 .burst-glow, .burst-halo, .burst-ring {
-  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   border-radius: 50%; pointer-events: none;
 }
 .burst-glow {
@@ -519,7 +540,7 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 }
 .reward-stage.is-revealing .burst-halo { animation: rm-spin 3s linear infinite, rm-halo-pop 1.4s ease-out forwards; }
 .burst-rays {
-  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: 560px; height: 560px; border-radius: 50%; pointer-events: none; opacity: 0;
   background: repeating-conic-gradient(from 0deg, var(--tier-1) 0deg 3.5deg, transparent 3.5deg 15deg);
   -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 8%, rgba(0,0,0,.5) 34%, transparent 64%);
@@ -536,8 +557,8 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 
 /* Món quà thật: ẩn trong hộp, bay ra phía người xem khi nắp mở. */
 .burst-icon {
-  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
-  display: grid; place-items: center; z-index: 3;
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: grid; align-items: center; justify-items: center; place-items: center; z-index: 3;
   width: 148px; height: 148px; border-radius: 50%;
   font-size: 84px; line-height: 1; opacity: 0;
   background:
@@ -562,7 +583,7 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 
 /* ---- Khối chữ ---- */
 .reward-copy::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: inherit; pointer-events: none;
   background: linear-gradient(105deg, transparent 34%, rgba(255,255,255,.22) 47%, rgba(255,255,255,.03) 54%, transparent 66%);
   background-size: 260% 100%; background-position: 130% 0;
   animation: rm-sheen 1.4s ease-out .5s 1 both;
@@ -579,7 +600,9 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 .reward-modal-eyebrow {
   display: inline-block; padding: 4px 12px; border-radius: 999px;
   font-size: 10.5px; letter-spacing: .18em; font-weight: 800; color: var(--tier-1);
+  background: rgba(0, 0, 0, .4);
   background: color-mix(in srgb, var(--tier-1) 20%, rgba(0,0,0,.4));
+  border: 1px solid rgba(196, 181, 253, .5);
   border: 1px solid color-mix(in srgb, var(--tier-1) 50%, transparent);
 }
 .reward-copy h2 {
@@ -604,18 +627,18 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
   from { transform: translate3d(-5%, -4%, 0) scale(.9); }
   to   { transform: translate3d(6%, 5%, 0) scale(1.18); }
 }
-@keyframes rm-spin { to { rotate: 360deg; } }
-@keyframes rm-halo-pop { 0% { opacity: .6; } 40% { opacity: 1; } 100% { opacity: 0; scale: 2.2; } }
+@keyframes rm-spin { to { transform: rotate(360deg); } }
+@keyframes rm-halo-pop { 0% { opacity: .6; } 40% { opacity: 1; } 100% { opacity: 0; transform: scale(2.2); } }
 @keyframes rm-glow-burst {
-  0%   { scale: 1; opacity: .9; }
-  30%  { scale: 1.5; opacity: 1; }
-  100% { scale: 1.25; opacity: .5; }
+  0%   { transform: scale(1); opacity: .9; }
+  30%  { transform: scale(1.5); opacity: 1; }
+  100% { transform: scale(1.25); opacity: .5; }
 }
 @keyframes rm-rays-out {
-  0%   { opacity: 0; scale: .3; rotate: -14deg; }
+  0%   { opacity: 0; transform: rotate(-14deg) scale(.3); }
   18%  { opacity: .42; }
   55%  { opacity: .26; }
-  100% { opacity: 0; scale: 1.18; rotate: 30deg; }
+  100% { opacity: 0; transform: rotate(30deg) scale(1.18); }
 }
 /* Rung NHẸ quanh tư thế nghỉ — giữ đúng translateZ để hộp không giật vị trí. */
 @keyframes rm-gift-wobble {
@@ -644,7 +667,7 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
   0%, 100% { transform: rotateX(72deg) scaleX(1); opacity: .8; }
   50% { transform: rotateX(72deg) scaleX(.86); opacity: 1; }
 }
-@keyframes rm-ring { 0% { scale: .4; opacity: .9; } 100% { scale: 2.8; opacity: 0; } }
+@keyframes rm-ring { 0% { transform: scale(.4); opacity: .9; } 100% { transform: scale(2.8); opacity: 0; } }
 @keyframes rm-spark {
   0%   { opacity: 0; transform: translate(0, 0) scale(.3); }
   15%  { opacity: 1; }
@@ -729,7 +752,7 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 /* Badge vắt chéo 3D — băng dán nổi, có sống và bóng đổ. */
 .reward-ribbon {
   position: absolute; top: 15px; right: -34px; z-index: 4;
-  width: 140px; padding: 4px 0; rotate: 38deg;
+  width: 140px; padding: 4px 0; transform: rotate(38deg);
   text-align: center; font-size: 9.5px; font-weight: 800; letter-spacing: .16em;
   color: #fff;
   background: linear-gradient(180deg, #FFFFFF22 0%, transparent 42%),
@@ -744,7 +767,7 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 }
 /* Sống gấp hai mép băng để trông dày, không phải dải phẳng. */
 .reward-ribbon::before {
-  content: ""; position: absolute; inset: 0;
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0;
   background: linear-gradient(90deg,
     rgba(0,0,0,.22) 0 4px, transparent 4px calc(100% - 4px), rgba(0,0,0,.22) calc(100% - 4px));
   pointer-events: none;
@@ -786,8 +809,19 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 /* Vệt bóng sáng: phủ hết chiều rộng card, chạy hết lượt rồi lặp. */
 .reward-card.is-special { overflow: hidden; }
 .reward-card.is-special::before {
-  content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 5; pointer-events: none;
   border-radius: inherit;
+  background: linear-gradient(105deg,
+    rgba(255,255,255,0) 0%,
+    rgba(255,255,255,.04) 26%,
+    rgba(255,255,255,.42) 40%,
+    rgba(255,255,255,.6) 46%,
+    #FFE9A8 50%,
+    rgba(255,255,255,.6) 54%,
+    rgba(255,255,255,.42) 60%,
+    rgba(255,255,255,.04) 74%,
+    rgba(255,255,255,0) 100%);
+  /* keep the per-card --shine hue on browsers that support color-mix */
   background: linear-gradient(105deg,
     rgba(255,255,255,0) 0%,
     rgba(255,255,255,.04) 26%,
@@ -829,7 +863,7 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 .level-head { display: flex; align-items: center; gap: 12px; }
 .level-head > div { display: flex; flex-direction: column; gap: 2px; }
 .level-badge {
-  flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px;
+  flex: none; display: grid; align-items: center; justify-items: center; place-items: center; width: 46px; height: 46px; border-radius: 15px;
   font-size: 26px; background: linear-gradient(145deg, #FFF3D6, #FFE1A8);
   box-shadow: 0 6px 16px rgba(255, 180, 60, .3);
 }
@@ -837,7 +871,7 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 .level-track .fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--mint), var(--purple)); transition: width .4s ease; }
 .level-tiers { display: flex; justify-content: space-between; gap: 4px; }
 .level-pip {
-  flex: 1; display: grid; place-items: center; min-height: 34px; border-radius: 10px;
+  flex: 1; display: grid; align-items: center; justify-items: center; place-items: center; min-height: 34px; border-radius: 10px;
   font-size: 17px; background: #F3F1FA; filter: grayscale(1); opacity: .45;
 }
 .level-pip.is-on { background: #FFF3D6; filter: none; opacity: 1; box-shadow: 0 2px 8px rgba(255, 180, 60, .22); }
@@ -860,7 +894,7 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 .chapter-head { display: flex; align-items: center; gap: 8px; margin: 16px 0 4px; }
 .chapter-head:first-child { margin-top: 2px; }
 .chapter-badge {
-  display: grid; place-items: center; min-width: 46px; height: 26px; padding: 0 8px;
+  display: grid; align-items: center; justify-items: center; place-items: center; min-width: 46px; height: 26px; padding: 0 8px;
   border-radius: 99px; font-size: 11px; font-weight: 800; letter-spacing: .03em;
   background: linear-gradient(145deg, #EDE9FB, #DAD1F7); color: var(--purple-dark);
   box-shadow: 0 2px 6px rgba(108,92,231,.16);
@@ -933,7 +967,7 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 .collection-head { display: flex; align-items: center; justify-content: space-between; }.collection-count { font-size: 13px; font-weight: 800; color: var(--purple-dark); }
 .collection-row { display: flex; flex-wrap: wrap; gap: 6px; min-height: 34px; align-items: center; }
 .mini-card {
-  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; font-size: 18px;
+  display: grid; align-items: center; justify-items: center; place-items: center; width: 34px; height: 34px; border-radius: 10px; font-size: 18px;
   background: #F3F1FA; box-shadow: inset 0 -2px 0 rgba(0,0,0,.06);
 }
 .mini-card.gold { background: linear-gradient(145deg, #FFF3D6, #FFCC55); box-shadow: 0 3px 8px rgba(255,180,60,.4); }
@@ -977,6 +1011,7 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 
 /* ===== Modal xác nhận (đổi quà / bán lại) ===== */
 dialog.confirm-modal {
+  width: calc(100vw - 40px);
   width: min(360px, calc(100vw - 40px)); margin: auto; border: 0; border-radius: 24px; padding: 26px 22px 20px;
   text-align: center; color: var(--ink); overflow: visible;
   background: var(--card); box-shadow: 0 30px 70px rgba(40,28,90,.35);
@@ -985,7 +1020,7 @@ dialog.confirm-modal {
 dialog.confirm-modal::backdrop { background: rgba(24,16,52,.5); backdrop-filter: blur(4px); }
 @keyframes confirm-in { from { transform: scale(.86) translateY(10px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
 .confirm-ico {
-  width: 72px; height: 72px; margin: 0 auto 12px; display: grid; place-items: center; font-size: 38px;
+  width: 72px; height: 72px; margin: 0 auto 12px; display: grid; align-items: center; justify-items: center; place-items: center; font-size: 38px;
   border-radius: 22px; background: linear-gradient(150deg, #FFF3D6, #FFDFA0);
   box-shadow: 0 10px 24px rgba(255,180,60,.35), inset 0 -4px 0 rgba(0,0,0,.05);
 }
@@ -1010,7 +1045,7 @@ dialog.confirm-modal::backdrop { background: rgba(24,16,52,.5); backdrop-filter:
   margin: 12px 0; padding: 14px 16px; cursor: pointer;
 }
 .gifts-link-ico {
-  display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 auto; font-size: 24px;
+  display: grid; align-items: center; justify-items: center; place-items: center; width: 44px; height: 44px; flex: 0 0 auto; font-size: 24px;
   border-radius: 14px; background: linear-gradient(150deg, #FFF3D6, #FFDFA0);
   box-shadow: 0 6px 14px rgba(255,180,60,.28);
 }
@@ -1025,7 +1060,7 @@ dialog.confirm-modal::backdrop { background: rgba(24,16,52,.5); backdrop-filter:
 }
 .gift-card.is-sold { opacity: .68; }
 .gift-icon {
-  display: grid; place-items: center; width: 48px; height: 48px; flex: 0 0 auto; font-size: 26px;
+  display: grid; align-items: center; justify-items: center; place-items: center; width: 48px; height: 48px; flex: 0 0 auto; font-size: 26px;
   border-radius: 14px; background: #F6F4FC;
 }
 .gift-info { flex: 1 1 130px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
@@ -1066,7 +1101,7 @@ dialog.confirm-modal::backdrop { background: rgba(24,16,52,.5); backdrop-filter:
 .rarity-guide-title { font-weight: 800; font-size: 14px; margin-bottom: 10px; }
 .rarity-rows { display: flex; flex-direction: column; gap: 8px; }
 .rarity-row { display: flex; align-items: center; gap: 10px; font-size: 13px; }
-.rarity-medal { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; font-size: 18px; flex: 0 0 auto; }
+.rarity-medal { display: grid; align-items: center; justify-items: center; place-items: center; width: 34px; height: 34px; border-radius: 10px; font-size: 18px; flex: 0 0 auto; }
 .rarity-medal.gold { background: linear-gradient(145deg,#FFF3D6,#FFCC55); box-shadow: 0 3px 8px rgba(255,180,60,.4); }
 .rarity-medal.silver { background: linear-gradient(145deg,#F3F6FA,#CBD5E1); }
 .rarity-medal.bronze { background: linear-gradient(145deg,#FBE8D7,#E8B48A); }
@@ -1102,7 +1137,7 @@ dialog.confirm-modal::backdrop { background: rgba(24,16,52,.5); backdrop-filter:
   box-shadow: 0 16px 40px rgba(242,200,96,.42), 0 0 0 4px rgba(255,209,102,.22);
 }
 .life-box-glow {
-  position: absolute; inset: -40%; pointer-events: none; opacity: 0;
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; opacity: 0;
   background: conic-gradient(from 0deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,.85) 40deg, rgba(255,255,255,0) 80deg);
   animation: lifeSpin 6s linear infinite;
 }
@@ -1110,7 +1145,7 @@ dialog.confirm-modal::backdrop { background: rgba(24,16,52,.5); backdrop-filter:
 @keyframes lifeSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .life-box-glow { animation: none; } }
 .life-box-ico {
-  position: relative; display: grid; place-items: center; width: 62px; height: 62px; font-size: 34px;
+  position: relative; display: grid; align-items: center; justify-items: center; place-items: center; width: 62px; height: 62px; font-size: 34px;
   border-radius: 20px; background: #fff; box-shadow: 0 6px 16px rgba(108,92,231,.18);
 }
 .life-box.is-ready .life-box-ico { animation: lifeBob 2.4s ease-in-out infinite; box-shadow: 0 8px 22px rgba(242,150,30,.35); }
@@ -1178,7 +1213,7 @@ dialog.confirm-modal::backdrop { background: rgba(24,16,52,.5); backdrop-filter:
   --sp-glow: rgba(150, 126, 255, .85);
   --sp-warm: rgba(255, 186, 112, .34);
   --sp-line: rgba(255, 255, 255, .10);
-  position: fixed; inset: 0; z-index: 90; display: grid; place-items: center;
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 90; display: grid; align-items: center; justify-items: center; place-items: center;
   overflow: hidden; color: var(--sp-fg);
   background:
     radial-gradient(78% 52% at 50% 50%, #3B3475 0%, #2D2856 40%, transparent 78%),
@@ -1188,11 +1223,14 @@ dialog.confirm-modal::backdrop { background: rgba(24,16,52,.5); backdrop-filter:
 }
 html:has(#splash) { overflow: hidden; }
 .splash.is-hiding { opacity: 0; visibility: hidden; pointer-events: none; }
+/* Không bundle nào chạy nổi (thiết bị quá cũ / JS tắt): giữ nền, đổi chữ thành hướng dẫn. */
+.splash.is-failed { cursor: pointer; }
+.splash.is-failed #splash-text { color: #FFD98A; font-weight: 700; max-width: 260px; line-height: 1.5; }
 .splash.is-hiding .splash-inner { transform: translateY(-10px) scale(.99); opacity: 0; }
 .splash.is-hiding .splash-sky { transform: scale(1.04); opacity: .4; }
 
 /* Nền: glow hẹp trên đỉnh + lưới 1px mờ dần ra mép (mask ellipse) + hạt nhiễu. */
-.splash-sky { position: absolute; inset: 0; pointer-events: none; transition: transform .6s ease, opacity .6s ease; }
+.splash-sky { position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; transition: transform .6s ease, opacity .6s ease; }
 /* Hai đám sáng trôi chậm ngược chiều nhau — nền "sống" mà không tăng độ sáng tĩnh.
    Chỉ transform + opacity để máy yếu vẫn mượt. */
 .splash-sky::before, .splash-sky::after {
@@ -1200,11 +1238,13 @@ html:has(#splash) { overflow: hidden; }
   filter: blur(60px); will-change: transform;
 }
 .splash-sky::before {
+  left: -18%; top: 8%; width: 62%; height: 0; padding-top: 62%; box-sizing: content-box;
   left: -18%; top: 8%; width: 62%; aspect-ratio: 1;
   background: radial-gradient(closest-side, rgba(150, 126, 255, .55), transparent 70%);
   animation: splashDriftA 17s ease-in-out infinite alternate;
 }
 .splash-sky::after {
+  right: -20%; bottom: -6%; width: 70%; height: 0; padding-top: 70%; box-sizing: content-box;
   right: -20%; bottom: -6%; width: 70%; aspect-ratio: 1;
   background: radial-gradient(closest-side, rgba(94, 200, 255, .34), transparent 70%);
   animation: splashDriftB 23s ease-in-out infinite alternate;
@@ -1218,7 +1258,8 @@ html:has(#splash) { overflow: hidden; }
   to   { transform: translate3d(-16%, -8%, 0) scale(.94); }
 }
 .splash-glow {
-  position: absolute; left: 50%; top: -30%; translate: -50% 0;
+  position: absolute; left: 50%; top: -30%; transform: translate(-50%, 0);
+  width: 175vw; height: 115vh;
   width: min(1300px, 175vw); height: min(880px, 115vh);
   background:
     radial-gradient(closest-side at 50% 46%, var(--sp-glow), transparent 66%),
@@ -1229,7 +1270,7 @@ html:has(#splash) { overflow: hidden; }
 }
 /* Vệt highlight chéo mảnh chạy qua nền — điểm nhấn sáng, không phải hạt lấm tấm. */
 .splash-sheen {
-  position: absolute; inset: -20% -40%;
+  position: absolute; top: -20%; right: -40%; bottom: -20%; left: -40%;
   background: linear-gradient(104deg, transparent 38%, rgba(255, 255, 255, .10) 47%, rgba(255, 255, 255, .035) 52%, transparent 62%);
   animation: splashSheen 7.5s cubic-bezier(.45, .05, .55, .95) infinite;
 }
@@ -1240,7 +1281,7 @@ html:has(#splash) { overflow: hidden; }
   100% { transform: translateX(46%); opacity: 0; }
 }
 .splash-grid {
-  position: absolute; inset: 0;
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0;
   background-image:
     linear-gradient(var(--sp-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--sp-line) 1px, transparent 1px);
@@ -1252,7 +1293,7 @@ html:has(#splash) { overflow: hidden; }
 }
 /* Nhiễu hạt bằng SVG feTurbulence — rẻ hơn ảnh, không cần asset. */
 .splash-grain {
-  position: absolute; inset: -20%; opacity: .045; mix-blend-mode: screen;
+  position: absolute; top: -20%; right: -20%; bottom: -20%; left: -20%; opacity: .045; mix-blend-mode: screen;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   animation: splashGrainShift 1.2s steps(3) infinite;
 }
@@ -1267,8 +1308,9 @@ html:has(#splash) { overflow: hidden; }
 
 /* Quầng sáng tụ ở đúng chỗ khối chữ: tách center khỏi nền thay vì để nó chìm. */
 .splash-inner::after {
-  content: ''; position: absolute; z-index: -2; left: 50%; top: 50%; translate: -50% -50%;
-  width: min(640px, 142vw); height: min(600px, 126vw); border-radius: 50%; pointer-events: none;
+  content: ''; position: absolute; z-index: -2; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 142vw; height: 126vw; border-radius: 50%; pointer-events: none;
+  width: min(640px, 142vw); height: min(600px, 126vw);
   background: radial-gradient(closest-side, rgba(176, 158, 255, .70), rgba(122, 98, 232, .40) 50%, transparent 78%);
   filter: blur(18px);
 }
@@ -1293,7 +1335,7 @@ html:has(#splash) { overflow: hidden; }
 }
 
 .splash-mark {
-  position: relative; display: grid; place-items: center;
+  position: relative; display: grid; align-items: center; justify-items: center; place-items: center;
   width: 90px; height: 90px; color: #FFD98A;
   filter: drop-shadow(0 0 18px rgba(255, 210, 130, .55)) drop-shadow(0 0 44px rgba(150, 125, 255, .65));
   /* Giữ hiệu ứng trồi lúc vào (từ .splash-inner > *), rồi mới bập bềnh lặp. */
@@ -1312,7 +1354,7 @@ html:has(#splash) { overflow: hidden; }
 }
 /* Quầng sáng trắng-tím phía sau ngôi sao — điểm nhấn chính của màn. */
 .splash-mark::before {
-  content: ''; position: absolute; inset: -26px; border-radius: 50%; z-index: -1;
+  content: ''; position: absolute; top: -26px; right: -26px; bottom: -26px; left: -26px; border-radius: 50%; z-index: -1;
   background: radial-gradient(closest-side, rgba(255, 255, 255, .62), rgba(198, 176, 255, .42) 38%, rgba(150, 120, 255, .16) 62%, transparent 80%);
   animation: splashHalo 3.4s ease-in-out infinite;
 }
@@ -1321,7 +1363,7 @@ html:has(#splash) { overflow: hidden; }
 
 /* Thẻ kính mờ quanh khối chữ — bám cảm giác "card" của openidea. */
 .splash-inner::before {
-  content: ''; position: absolute; inset: -28px -34px; z-index: -1;
+  content: ''; position: absolute; top: -28px; right: -34px; bottom: -28px; left: -34px; z-index: -1;
   border-radius: 30px; border: 1px solid rgba(255, 255, 255, .30);
   background: linear-gradient(180deg, rgba(46, 38, 100, .94), rgba(18, 15, 42, .92));
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
@@ -1336,6 +1378,7 @@ html:has(#splash) { overflow: hidden; }
 /* Tiêu đề lớn, tracking âm, nửa sau là gradient accent — chữ trồi + sáng dần. */
 .splash-title {
   margin: 2px 0 0; font-family: 'Baloo 2', 'Be Vietnam Pro', sans-serif;
+  font-size: 40px;
   font-size: clamp(34px, 9vw, 46px); line-height: 1.04; letter-spacing: -.035em; font-weight: 700;
   color: var(--sp-fg);
   text-shadow: 0 0 28px rgba(255, 255, 255, .22);
@@ -1361,14 +1404,14 @@ html:has(#splash) { overflow: hidden; }
 
 .splash-text { font-size: 13px; font-weight: 500; color: #D3D7EA; margin-top: 2px; min-height: 1.3em; }
 .splash-foot {
-  position: absolute; left: 50%; bottom: calc(26px + var(--safe-bottom)); translate: -50% 0;
+  position: absolute; left: 50%; bottom: calc(26px + var(--safe-bottom)); transform: translate(-50%, 0);
   font-size: 11px; letter-spacing: .18em; text-transform: uppercase; opacity: .72;
   color: #C6CADF; white-space: nowrap;
   animation: splashRise .9s cubic-bezier(.2, .7, .2, 1) .4s both;
 }
 
 /* Hạt sáng bay lên. Vị trí/nhịp đặt qua biến --mx/--md/--mdl, chỉ translate + opacity. */
-.splash-motes { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.splash-motes { position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; overflow: hidden; }
 .splash-motes i {
   position: absolute; bottom: -6px; left: var(--mx, 50%); width: 3px; height: 3px; border-radius: 50%;
   background: var(--mc, #CFC3FF); opacity: 0;
