@@ -2,8 +2,7 @@
    Nguồn: css/style.css. Chạy lại: npm run gen:gap
    Chỉ áp dụng khi <html class="no-gap"> (JS đo flex-gap không hỗ trợ).
    Grid dùng grid-gap/grid-row-gap (tên cũ Chrome 57 hiểu), không cần .no-gap. */
-.no-gap .topbar > *:not(:first-child):not([hidden]) { margin-left: 10px; }
-.no-gap .brand > *:not(:first-child):not([hidden]) { margin-left: 8px; }
+.no-gap .topbar > *:not(:first-child):not([hidden]) { margin-left: 12px; }
 .no-gap .topbar-stats > *:not(:first-child):not([hidden]) { margin-left: 6px; }
 .no-gap .pill > *:not(:first-child):not([hidden]) { margin-left: 5px; }
 .no-gap .subject-menu > *:not(:first-child):not([hidden]) { margin-top: 4px; }
