@@ -26,10 +26,10 @@
 <body>
   <div id="splash" class="splash" role="status" aria-live="polite" aria-label="Đang tải ứng dụng">
     <div class="splash-sky" aria-hidden="true">
-      <div class="splash-glow"></div>
+      <div class="splash-cloud cl1"></div>
+      <div class="splash-cloud cl2"></div>
+      <div class="splash-cloud cl3"></div>
       <div class="splash-sheen"></div>
-      <div class="splash-grid"></div>
-      <div class="splash-grain"></div>
       <div class="splash-motes" aria-hidden="true">
         <i style="--mx:8%;--md:11s;--mdl:0s;--mo:.7"></i>
         <i style="--mx:19%;--md:9s;--mdl:2.4s;--mo:.5;--mc:#FFD98A"></i>
@@ -42,8 +42,33 @@
       </div>
     </div>
     <div class="splash-inner">
-      <div class="splash-mark" aria-hidden="true">
-        <svg viewBox="0 0 40 40" width="64" height="64"><path d="M20 5l4.1 9.3 10.1.9-7.7 6.6 2.4 9.9L20 26.4l-8.9 5.3 2.4-9.9-7.7-6.6 10.1-.9z" fill="currentColor"/></svg>
+      <!-- Hộp quà 3D: cùng khối 6 mặt với modal đổi quà (js tạo nội dung gift3d), nên
+           splash và lúc mở quà nhìn cùng một chuẩn. -->
+      <div class="splash-scene" aria-hidden="true">
+        <div class="splash-halo"></div>
+        <div class="splash-floor"></div>
+        <div class="splash-beam"></div>
+        <div class="splash-burst"></div>
+        <span class="splash-spark s1"></span>
+        <span class="splash-spark s2"></span>
+        <span class="splash-spark s3"></span>
+        <span class="splash-spark s4"></span>
+        <span class="splash-spark s5"></span>
+        <div class="splash-gift">
+          <div class="splash-gift-spin">
+            <div class="gift3d">
+              <div class="gift-lid">
+                <span class="fl to"></span><span class="fl fr"></span><span class="fl ba"></span>
+                <span class="fl le"></span><span class="fl ri"></span><span class="fl bo"></span>
+              </div>
+              <div class="gift-body">
+                <span class="fl to"></span><span class="fl fr"></span><span class="fl ba"></span>
+                <span class="fl le"></span><span class="fl ri"></span><span class="fl bo"></span>
+              </div>
+              <span class="gift-shine"></span>
+            </div>
+          </div>
+        </div>
       </div>
       <h1 class="splash-title">Learn <span class="splash-title-accent">and Earn</span></h1>
       <p class="splash-tag">Học là vui · có điểm có quà</p>
@@ -80,8 +105,16 @@
       </a>
       <div class="topbar-stats">
         <span class="pill pill-warn" id="conn-badge" role="status" aria-live="polite" title="Không kết nối được server — điểm chưa được lưu" hidden>⚠ Mất kết nối</span>
+        <!-- Một chỗ duy nhất để đổi môn. Mọi màn (lộ trình, luyện, thử thách, bộ sưu
+             tập) đi theo môn này, nên user không phải nhớ đang chọn môn ở đâu. -->
+        <button class="pill pill-subject" id="subject-pill" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="subject-menu" aria-label="Môn đang học: Toán. Bấm để đổi môn"><span aria-hidden="true" id="stat-subject-emoji">🧮</span><b id="stat-subject">Toán</b><span class="pill-chevron" aria-hidden="true"></span></button>
         <button class="pill pill-fire" id="streak-pill" type="button" aria-haspopup="dialog" aria-label="Chuỗi ngày học: bấm để xem giải thích"><span aria-hidden="true">🔥</span><b id="stat-streak">0</b></button>
         <button class="pill pill-coin" id="xp-pill" type="button" title="Điểm tích lũy" aria-haspopup="dialog" aria-label="Điểm tích lũy: bấm để xem cách kiếm điểm"><span aria-hidden="true">✦</span><b id="stat-xp">0</b></button>
+      </div>
+      <div class="subject-menu" id="subject-menu" role="menu" aria-label="Chọn môn học" hidden>
+        <button class="subject-menu-item" type="button" role="menuitemradio" data-pick-subject="math"><span class="smi-emoji" aria-hidden="true">🧮</span><span class="smi-copy"><b>Toán</b><small>Đại số & hình học</small></span><span class="smi-check" aria-hidden="true">✓</span></button>
+        <button class="subject-menu-item" type="button" role="menuitemradio" data-pick-subject="physics"><span class="smi-emoji" aria-hidden="true">⚡</span><span class="smi-copy"><b>Vật lý</b><small>Cơ học, điện học</small></span><span class="smi-check" aria-hidden="true">✓</span></button>
+        <button class="subject-menu-item" type="button" role="menuitemradio" data-pick-subject="english"><span class="smi-emoji" aria-hidden="true">🔤</span><span class="smi-copy"><b>Tiếng Anh</b><small>Từ vựng & ngữ pháp</small></span><span class="smi-check" aria-hidden="true">✓</span></button>
       </div>
     </header>
 

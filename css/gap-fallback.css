@@ -6,6 +6,11 @@
 .no-gap .brand > *:not(:first-child):not([hidden]) { margin-left: 8px; }
 .no-gap .topbar-stats > *:not(:first-child):not([hidden]) { margin-left: 6px; }
 .no-gap .pill > *:not(:first-child):not([hidden]) { margin-left: 5px; }
+.no-gap .subject-menu > *:not(:first-child):not([hidden]) { margin-top: 4px; }
+.no-gap .subject-menu-item > *:not(:first-child):not([hidden]) { margin-left: 10px; }
+.no-gap .smi-copy > *:not(:first-child):not([hidden]) { margin-top: 1px; }
+.no-gap .subject-echo > *:not(:first-child):not([hidden]) { margin-left: 10px; }
+.no-gap .subject-echo .se-copy > *:not(:first-child):not([hidden]) { margin-top: 1px; }
 .no-gap .streak-help-head > *:not(:first-child):not([hidden]) { margin-left: 8px; }
 .no-gap .section-head > *:not(:first-child):not([hidden]) { margin-left: 12px; }
 .no-gap .hero-progress > *:not(:first-child):not([hidden]) { margin-left: 10px; }
@@ -70,7 +75,8 @@
 .set-grid { grid-gap: 8px; }
 .no-gap .card-award > *:not(:first-child):not([hidden]) { margin-left: 12px; }
 .no-gap .card-award div > *:not(:first-child):not([hidden]) { margin-top: 2px; }
-.no-gap .splash-inner > *:not(:first-child):not([hidden]) { margin-top: 14px; }
+.no-gap .splash-inner > *:not(:first-child):not([hidden]) { margin-top: 10px; }
+.no-gap .tour-actions > *:not(:first-child):not([hidden]) { margin-left: 10px; }
 .no-gap .promo-hero > *:not(:first-child):not([hidden]) { margin-left: 12px; }
 .no-gap .promo-hero-body > *:not(:first-child):not([hidden]) { margin-top: 2px; }
 .no-gap .promo-strip > *:not(:first-child):not([hidden]) { margin-left: 10px; }

@@ -3,6 +3,7 @@ import { loadContentCache, syncContent, getSteps, getGrades } from './content-so
 import { getState, loadState, saveState, subscribe, applyServer } from './store.js';
 import { levelFor, nextLevel, isRewardUnlocked, rewardGate, daysFor, LEVELS, maskedRewardIds } from './levels.js';
 import { chaptersOf, chapterKey, missionsFor, missionProgress, rankOfLevel, collectionOf, CARD_RANKS, CARD_RANK_ORDER, SET_THEMES, LIFE_BOX, periodMissions } from './progress.js';
+import { startTour, tourSeen } from './tour.js';
 
 
 // Gợi ý ngắn cho từng mức hộp, hiển thị dưới tên.
@@ -195,6 +196,47 @@ function renderStats() {
   // Screen reader đọc đủ nghĩa thay vì "ngọn lửa 12".
   $('#streak-pill')?.setAttribute('aria-label', `Chuỗi ngày học ${s.streak}. Bấm để xem giải thích`);
   $('#xp-pill')?.setAttribute('aria-label', `Điểm tích lũy ${s.xp}. Bấm để xem cách kiếm điểm`);
+  const sub = SUBJECTS[view.subject] || SUBJECTS.math;
+  const emoji = $('#stat-subject-emoji');
+  const name = $('#stat-subject');
+  if (emoji) emoji.textContent = sub.emoji;
+  if (name) name.textContent = sub.name;
+  $('#subject-pill')?.setAttribute('aria-label', `Môn đang học: ${sub.name}. Bấm để đổi môn`);
+  document.querySelectorAll('[data-pick-subject]').forEach((b) => {
+    b.setAttribute('aria-checked', b.dataset.pickSubject === view.subject ? 'true' : 'false');
+  });
+}
+
+// Đổi môn ở MỘT chỗ cho cả app. Mọi màn đang mở được vẽ lại ngay, và môn của màn
+// Thử thách cũng đi theo — trước đây nó giữ môn riêng nên user tưởng nút đổi môn hỏng.
+function pickSubject(key) {
+  if (!SUBJECTS[key]) return;
+  view.subject = key;
+  view.examSubject = key;
+  view.quiz = null;
+  closeSubjectMenu();
+  renderStats();
+  render();
+}
+
+function subjectMenuOpen() { return $('#subject-menu') && !$('#subject-menu').hidden; }
+function closeSubjectMenu() {
+  const menu = $('#subject-menu');
+  const pill = $('#subject-pill');
+  if (!menu || menu.hidden) return;
+  menu.hidden = true;
+  pill?.setAttribute('aria-expanded', 'false');
+  document.body.classList.remove('subject-menu-open');
+}
+function toggleSubjectMenu() {
+  const menu = $('#subject-menu');
+  if (!menu) return;
+  if (!menu.hidden) { closeSubjectMenu(); return; }
+  menu.hidden = false;
+  $('#subject-pill')?.setAttribute('aria-expanded', 'true');
+  document.body.classList.add('subject-menu-open');
+  renderStats();
+  menu.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
 }
 
 // Modal giải thích dùng chung cho hai pill trên topbar (🔥 chuỗi ngày, ✦ điểm).
@@ -484,14 +526,14 @@ function renderCollection() {
         ${s.lifeBoxClaimed ? '✅ Đã mở' : allReady ? '🎉 Mở hộp đổi đời' : '🔒 Chưa đủ 6 bộ'}
       </button>
     </div>
-    <div class="subject-tabs" aria-label="Chọn môn xem thẻ rơi">${Object.entries(SUBJECTS).map(([key, val]) => `<button class="subject-tab" type="button" data-col-subject="${key}" aria-pressed="${key === view.subject}"><span class="emoji">${val.emoji}</span>${val.name}</button>`).join('')}</div>
+    <div class="card subject-echo"><span class="se-emoji" aria-hidden="true">${SUBJECTS[view.subject].emoji}</span><span class="se-copy"><b>Thẻ của môn ${esc(SUBJECTS[view.subject].name)}</b><small>Đổi môn ở nút trên cùng bên phải</small></span><button class="btn btn-ghost" id="col-change-subject" type="button">Đổi</button></div>
     <div class="card lesson-card-list">${getSteps(view.subject, view.grade).map((st) => {
       const rank = rankOfLevel(st.level);
       const rm = rankMeta[rank];
       const themed = themesInRank(rank).map((t) => `${t.icon} ${t.title}`).join(' / ');
       return `<button class="step" type="button" data-collect-step="${esc(st.id)}"><span class="step-dot">${rm.icon}</span><span class="step-card"><span class="row"><span class="title">${esc(st.title)}</span><span class="badge-level">${orderInList(view.subject, st.id)}</span></span><span class="desc">bài ${rm.label} · rơi thẻ ${themed}</span></span></button>`;
     }).join('')}</div>`;
-  document.querySelectorAll('[data-col-subject]').forEach((b) => { b.onclick = () => { view.subject = b.dataset.colSubject; render(); }; });
+  if ($('#col-change-subject')) $('#col-change-subject').onclick = (e) => { e.stopPropagation(); toggleSubjectMenu(); };
   document.querySelectorAll('[data-collect-step]').forEach((b) => { b.onclick = () => openStep(view.subject, b.dataset.collectStep); });
   document.querySelectorAll('[data-card]').forEach((b) => { b.onclick = () => {
     const [themeId, slot] = b.dataset.card.split(':');
@@ -569,13 +611,10 @@ function renderHome() {
     ${promoHomeCard()}
     ${homeMissionsCard(s)}
     ${homeCollectionCard(s)}
-    <div class="section-head"><div><h2>Đường đi của bạn</h2><p>Từ dễ tới khó, mỗi ngày một bước · ${doneCount}/${list.length} bài xong</p></div></div>
-    <div class="subject-tabs" aria-label="Chọn cấp học">
+    <div class="section-head"><div><h2>Đường đi của bạn</h2><p>Môn ${esc(SUBJECTS[subject].name)} · từ dễ tới khó, mỗi ngày một bước · ${doneCount}/${list.length} bài xong</p></div></div>
+    ${getGrades().length > 1 ? `<div class="subject-tabs" aria-label="Chọn cấp học">
       ${getGrades().map((g) => `<button class="subject-tab" type="button" data-grade="${g}" aria-pressed="${g === view.grade}">${esc(GRADE_NAMES[g] || g)}</button>`).join('')}
-    </div>
-    <div class="subject-tabs" aria-label="Chọn môn">
-      ${Object.entries(SUBJECTS).map(([key, val]) => `<button class="subject-tab" type="button" data-subject="${key}" aria-pressed="${key === subject}"><span class="emoji">${val.emoji}</span>${val.name}</button>`).join('')}
-    </div>
+    </div>` : ''}
     <div class="path" id="path">
       ${chapters.map((ch) => {
         const ck = chapterKey(subject, ch.idx);
@@ -612,7 +651,6 @@ function renderHome() {
   if ($('#open-missions')) $('#open-missions').onclick = () => show('missions');
   if ($('#open-collection')) $('#open-collection').onclick = () => show('collection');
   document.querySelectorAll('[data-grade]').forEach((b) => { b.onclick = () => { view.grade = b.dataset.grade; view.quiz = null; render(); }; });
-  document.querySelectorAll('[data-subject]').forEach((b) => { b.onclick = () => { view.subject = b.dataset.subject; render(); }; });
   document.querySelectorAll('[data-step]').forEach((b) => { b.onclick = () => openStep(subject, b.dataset.step); });
   document.querySelectorAll('[data-boss]').forEach((b) => { b.onclick = () => {
     const ch = chapters[Number(b.dataset.boss)];
@@ -880,14 +918,13 @@ function renderExam() {
   const extraExams = EXTRA_EXAMS.filter((e) => e.subject === examSubject && Array.isArray(e.questions) && e.questions.length);
   $('#screen-exam').innerHTML = `
     <div class="section-head"><div><h2>Thử thách</h2><p>Thử sức với đề 10 câu ngẫu nhiên hoặc đề 15 câu có sẵn · mỗi câu đúng được 2 ✦. Làm nhiều cho quen tay, đây là đề luyện chứ không phải thi thật đâu nhé.</p></div></div>
-    <div class="subject-tabs" aria-label="Chọn môn thử thách">
-      ${Object.entries(SUBJECTS).map(([key, val]) => `<button class="subject-tab" type="button" data-exam-subject="${key}" aria-pressed="${key === examSubject}"><span class="emoji">${val.emoji}</span>${val.name}</button>`).join('')}
-    </div>
+    <div class="card subject-echo"><span class="se-emoji" aria-hidden="true">${SUBJECTS[examSubject].emoji}</span><span class="se-copy"><b>Đang thử thách môn ${esc(SUBJECTS[examSubject].name)}</b><small>Đổi môn ở nút trên cùng bên phải</small></span><button class="btn btn-ghost" id="exam-change-subject" type="button">Đổi</button></div>
     <div class="card"><h3>${SUBJECTS[examSubject].emoji} ${SUBJECTS[examSubject].name} · đề 10 câu, mỗi lần một khác</h3><p class="muted" style="margin:8px 0 14px">Câu hỏi rải đều các chuyên đề lớp 9, làm riết là thấy quen.</p><button class="btn btn-block" id="start-exam" type="button">Bắt đầu →</button><p class="tiny muted" style="margin-top:12px">Đề luyện trắc nghiệm ngắn để nhớ kiến thức nhanh và kiếm điểm — không phải đề kiểm tra thật.</p></div>
     ${extraExams.length ? `<div class="section-head" style="margin-top:22px"><div><h3>Đề có sẵn</h3><p>Làm đi làm lại thoải mái, mỗi lần một đề</p></div></div><div class="card">${extraExams.map((e) => `<button class="btn btn-ghost btn-block" type="button" data-extra-exam="${esc(e.id)}" style="margin-top:8px">${esc(e.emoji || '📝')} ${esc(e.title)} · ${e.questions.length} câu</button>`).join('')}</div>` : ''}
     <div class="section-head" style="margin-top:22px"><div><h3>Lần chơi gần đây</h3></div></div>
     <div class="history-list">${s.history.length ? s.history.slice(0, 8).map((h) => `<div class="history-row"><span>${SUBJECTS[h.subject]?.name || h.subject} · ${new Date(h.at).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}</span><b>${h.score}%</b></div>`).join('') : '<div class="card muted">Chưa thi lần nào. Bấm “Bắt đầu” để thử sức xem sao!</div>'}</div>`;
   document.querySelectorAll('[data-exam-subject]').forEach((b) => { b.onclick = () => { view.examSubject = b.dataset.examSubject; view.quiz = null; render(); }; });
+  if ($('#exam-change-subject')) $('#exam-change-subject').onclick = (e) => { e.stopPropagation(); toggleSubjectMenu(); };
   $('#start-exam').onclick = async () => {
     view.subject = examSubject; // bài thi chấm theo môn đang chọn ở đây
     const subject = examSubject;
@@ -1048,6 +1085,8 @@ function scheduleRegisterPrompt() {
   setTimeout(async () => {
     if (getState().token || getState().regPrompted) return;
     if (document.querySelector('dialog[open]')) return; // đang có modal khác thì bỏ qua lượt này
+    // Tour lần đầu đang chạy thì nhường lượt: hai lớp phủ chồng nhau là rối.
+    if (document.documentElement.classList.contains('tour-open')) { scheduleRegisterPrompt(); return; }
     const pick = await registerDialog();
     if (pick === 'register') {
       getState().regPrompted = true;
@@ -1956,6 +1995,14 @@ document.querySelectorAll('.nav-item').forEach((b) => {
     show(b.dataset.nav);
   });
 });
+
+// ---- Đổi môn: một nút ở topbar, một menu cho cả app ----
+if ($('#subject-pill')) $('#subject-pill').onclick = (e) => { e.stopPropagation(); toggleSubjectMenu(); };
+document.querySelectorAll('[data-pick-subject]').forEach((b) => { b.onclick = () => pickSubject(b.dataset.pickSubject); });
+// Bấm ra ngoài, Esc, hay chọn mục đều đóng menu.
+document.addEventListener('click', (e) => { if (subjectMenuOpen() && !e.target.closest('#subject-menu, #subject-pill')) closeSubjectMenu(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && subjectMenuOpen()) closeSubjectMenu(); });
+window.addEventListener('hashchange', () => closeSubjectMenu());
 window.addEventListener('hashchange', () => {
   const name = location.hash.slice(1);
   if (screens.includes(name) && name !== view.name) { view.quiz = null; show(name); }
@@ -1986,6 +2033,8 @@ loadState().then(async () => {
   await hydrate().catch(() => {});
   hideSplash();
   scheduleRegisterPrompt();
+  // Tour chạy trên UI thật, chỉ ở lần mở đầu tiên. Đợi splash trượt xong cho khỏi chồng hình.
+  if (!tourSeen()) setTimeout(() => startTour({ go: (name) => show(name) }), 520);
 });
 setInterval(() => hydrate().catch(() => {}), 5 * 60 * 1000);
 // Trạng thái kết nối cập nhật gần realtime: ping nhẹ mỗi 15s. Ping cũng bắt configV —
