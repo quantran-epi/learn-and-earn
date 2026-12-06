@@ -599,8 +599,13 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
    KHÔNG đặt filter/opacity trên .gift3d: filter tạo containing block làm phẳng 3D. */
 .gift3d {
   --w: 168px; --h: 132px; --d: 168px;
-  --paper-hi: #FF9DBF; --paper-mid: #F06A9C; --paper-lo: #C93470;
-  --ribbon-hi: #FFE79A; --ribbon-lo: #F2B93B;
+  /* Hộp quà đỏ như emoji 🎁: giấy đỏ tươi, nắp/sườn tối dần để đọc khối, ruy-băng
+     đỏ đậm hơn một tông và nơ đỏ xoắn hai bên. */
+  --paper-hi: #FF6A5E; --paper-mid: #E2392F; --paper-lo: #A11C16;
+  --ribbon-hi: #C2221A; --ribbon-lo: #6E0C07;
+  /* Màu riêng cho nơ, tách khỏi giấy để đổi phương án chỉ bằng biến. */
+  --bow-1: #FF9184; --bow-2: var(--paper-hi); --bow-3: var(--paper-mid);
+  --bow-shine: rgba(255, 255, 255, .78);
   position: absolute; left: 50%; top: 50%;
   width: var(--w); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
   transform-style: preserve-3d;
@@ -624,22 +629,28 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
   box-shadow: inset 0 0 30px rgba(60, 0, 30, .22), inset 0 1px 0 rgba(255, 255, 255, .35);
   backface-visibility: hidden;
 }
-/* Ruy-băng chỉ nằm trên mặt trước + sau (dọc) và mặt trên (chéo cả hai chiều). */
+/* Ruy-băng: sọc dọc giữa mặt trước/sau như emoji 🎁, và hai chiều trên mặt nắp. */
 .gift-body .fl.fr, .gift-body .fl.ba, .gift-lid .fl.fr, .gift-lid .fl.ba, .gift-lid .fl.to {
   background:
-    linear-gradient(90deg, transparent 41%, var(--ribbon-hi) 41%, var(--ribbon-lo) 59%, transparent 59%),
+    linear-gradient(90deg, transparent 38%, var(--ribbon-hi) 38%, var(--ribbon-lo) 62%, transparent 62%),
+    linear-gradient(168deg, var(--paper-hi), var(--paper-mid) 58%, var(--paper-lo));
+}
+/* Sọc dọc trên sườn trái/phải cũng phải có, nếu không hộp trông trơn từ góc nghiêng. */
+.gift-body .fl.ri, .gift-body .fl.le {
+  background:
+    linear-gradient(90deg, transparent 38%, var(--ribbon-hi) 38%, var(--ribbon-lo) 62%, transparent 62%),
     linear-gradient(168deg, var(--paper-hi), var(--paper-mid) 58%, var(--paper-lo));
 }
 .gift-lid .fl.to {
   background:
-    linear-gradient(0deg, transparent 41%, var(--ribbon-hi) 41%, var(--ribbon-lo) 59%, transparent 59%),
-    linear-gradient(90deg, transparent 41%, var(--ribbon-hi) 41%, var(--ribbon-lo) 59%, transparent 59%),
-    linear-gradient(168deg, #FFB4CD, var(--paper-hi) 58%, var(--paper-mid));
+    linear-gradient(0deg, transparent 38%, var(--ribbon-hi) 38%, var(--ribbon-lo) 62%, transparent 62%),
+    linear-gradient(90deg, transparent 38%, var(--ribbon-hi) 38%, var(--ribbon-lo) 62%, transparent 62%),
+    linear-gradient(168deg, #FF8C80, var(--paper-hi) 58%, var(--paper-mid));
 }
 .gift-body .fl.to {
   background:
-    linear-gradient(0deg, transparent 41%, var(--ribbon-hi) 41%, var(--ribbon-lo) 59%, transparent 59%),
-    linear-gradient(90deg, transparent 41%, var(--ribbon-hi) 41%, var(--ribbon-lo) 59%, transparent 59%),
+    linear-gradient(0deg, transparent 38%, var(--ribbon-hi) 38%, var(--ribbon-lo) 62%, transparent 62%),
+    linear-gradient(90deg, transparent 38%, var(--ribbon-hi) 38%, var(--ribbon-lo) 62%, transparent 62%),
     linear-gradient(168deg, var(--paper-hi), var(--paper-mid) 58%, var(--paper-lo));
 }
 
@@ -659,17 +670,34 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 .gift-lid .to { width: calc(var(--w) + 20px); height: calc(var(--d) + 20px); transform: rotateX(90deg) translateZ(18px); filter: brightness(1.16); }
 .gift-lid .bo { width: calc(var(--w) + 20px); height: calc(var(--d) + 20px); transform: rotateX(-90deg) translateZ(18px); filter: brightness(.55); }
 
-/* Nơ trên nắp: hai vòng ruy-băng bẹp, đặt trên mặt nắp. */
+/* Nơ: hai vòng ruy-băng dựng hai bên như nơ của emoji 🎁. Cỡ đặt qua --bow-* / --knot-*
+   để splash dùng lại đúng hình với cỡ nhỏ hơn. Toạ độ: đặt tâm nắp làm gốc (top:50%),
+   nâng lên mặt trên của nắp (rotateX 30deg + translateZ 20px), hai vòng lệch sang hai bên. */
 .gift-lid::before, .gift-lid::after {
-  content: ""; position: absolute; left: 50%; top: 0;
-  width: 62px; height: 34px; border-radius: 60% 40% 55% 45% / 60% 60% 40% 40%;
-  background: linear-gradient(150deg, var(--ribbon-hi), var(--ribbon-lo));
-  box-shadow: inset -3px -4px 10px rgba(120, 70, 0, .35), 0 2px 4px rgba(0, 0, 0, .2);
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: var(--bow-w, 74px); height: var(--bow-h, 50px);
+  border-radius: 78% 22% 72% 28% / 82% 70% 30% 18%;
+  /* Nơ sáng hơn hộp một bậc để đọc được khối trên nắp đỏ, như nơ của emoji 🎁. */
+  background:
+    radial-gradient(120% 90% at 26% 16%, var(--bow-shine), transparent 54%),
+    linear-gradient(150deg, var(--bow-1), var(--bow-2) 42%, var(--bow-3));
+  box-shadow:
+    inset -3px -5px 10px rgba(60, 4, 2, .34), inset 0 1px 0 rgba(255, 255, 255, .55),
+    0 3px 6px rgba(60, 4, 2, .38);
   transform-origin: 50% 100%;
-  transform: translate(-50%, calc(-100% + 6px)) translateZ(calc(var(--d) / 2 + 12px)) rotateZ(-18deg) rotateX(-64deg);
+  transform: translate(calc(-50% - var(--bow-shift, 34px)), -104%) rotateX(30deg) translateZ(20px) rotateZ(-16deg);
 }
 .gift-lid::after {
-  transform: translate(-50%, calc(-100% + 6px)) translateZ(calc(var(--d) / 2 + 12px)) rotateZ(18deg) rotateX(-64deg) scaleX(-1);
+  transform: translate(calc(-50% + var(--bow-shift, 34px)), -104%) rotateX(30deg) translateZ(20px) rotateZ(16deg) scaleX(-1);
+}
+/* Nút thắt giữa hai vòng nơ. */
+.gift-knot {
+  position: absolute; left: 50%; top: 50%; width: var(--knot-w, 26px); height: var(--knot-h, 22px);
+  margin-left: calc(var(--knot-w, 26px) / -2); border-radius: 7px; pointer-events: none;
+  background: linear-gradient(150deg, var(--bow-1), var(--bow-2) 50%, var(--bow-3));
+  box-shadow: inset -2px -3px 6px rgba(60, 4, 2, .32), inset 0 1px 0 rgba(255, 255, 255, .5), 0 2px 4px rgba(60, 4, 2, .34);
+  transform-origin: 50% 100%;
+  transform: translate(0, -104%) rotateX(30deg) translateZ(25px);
 }
 
 /* Vệt sáng chạy trên mặt trước. */
@@ -1467,7 +1495,7 @@ html:has(#splash) { overflow: hidden; }
 }
 .splash-inner > * { animation: sgRise .8s cubic-bezier(.2, .7, .2, 1) both; }
 .splash-scene { animation-delay: 0s; }
-.splash-title { animation-delay: .12s; }
+.splash-title { animation-delay: .12s; animation-duration: .9s; }
 .splash-tag { animation-delay: .2s; }
 .splash-bar { animation-delay: .28s; }
 .splash-text { animation-delay: .34s; }
@@ -1526,22 +1554,10 @@ html:has(#splash) { overflow: hidden; }
   from { transform: rotateY(-24deg); }
   to { transform: rotateY(336deg); }
 }
-/* Nơ trên nắp: hai vòng ruy-băng bẹp, đúng như nơ của hộp quà trong modal đổi quà.
-   Tách khỏi .gift-lid::before/::after vì modal đã dùng hai pseudo đó. */
-.splash .gift-lid::before, .splash .gift-lid::after {
-  content: ""; position: absolute; left: 50%; top: 0;
-  width: 46px; height: 25px; border-radius: 60% 40% 55% 45% / 60% 60% 40% 40%;
-  background: linear-gradient(150deg, #FFE79A, #F2B93B);
-  box-shadow: inset -2px -3px 7px rgba(120, 70, 0, .35), 0 2px 3px rgba(0, 0, 0, .18);
-  transform-origin: 50% 100%;
-  transform: translate(-50%, calc(-100% + 5px)) translateZ(calc(var(--d) / 2 + 8px)) rotateZ(-18deg) rotateX(-64deg);
-}
-.splash .gift-lid::after {
-  transform: translate(-50%, calc(-100% + 5px)) translateZ(calc(var(--d) / 2 + 8px)) rotateZ(18deg) rotateX(-64deg) scaleX(-1);
-}
 /* Dùng lại khối 6 mặt của modal quà (cùng một chuẩn hộp quà), chỉ đổi cỡ + hướng. */
 .splash .gift3d {
-  --w: 122px; --h: 96px; --d: 122px;
+  --w: 150px; --h: 118px; --d: 150px;
+  --bow-w: 78px; --bow-h: 52px; --bow-shift: 34px; --knot-w: 26px; --knot-h: 22px;
   transform: rotateX(-16deg);
 }
 /* Nắp mở định kỳ rồi đóng lại — nhịp khớp với quầng sáng. */
@@ -1606,12 +1622,22 @@ html:has(#splash) { overflow: hidden; }
 .splash-title {
   margin: 0; font-family: 'Baloo 2', 'Be Vietnam Pro', sans-serif;
   font-size: clamp(32px, 8.6vw, 44px); line-height: 1.04; letter-spacing: -.035em; font-weight: 800;
-  color: var(--sp-ink);
-  text-shadow: 0 2px 0 rgba(255, 255, 255, .8);
+  /* Không dùng mực đen gần đen nữa: tím sáng hơn để chữ "Learn" bớt nặng. */
+  color: #4A38A8;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, .85), 0 8px 22px rgba(94, 76, 200, .26);
 }
+/* "and Earn": gradient đậm vừa, đủ đọc như "Learn", có vệt sáng chạy qua (shimmer).
+   text-shadow giữ lại theo ý sếp — dùng quầng sáng nhẹ để không nhoè mép chữ. */
 .splash-title-accent {
-  background: linear-gradient(100deg, #6C5CE7 0%, #8B7CF6 34%, #B07CF0 60%, #FF7BA9 100%);
+  background: linear-gradient(100deg, #4B3BC4 0%, #6C5CE7 26%, #A447C9 48%, #E0447D 66%, #8B5CF6 86%, #4B3BC4 100%);
+  background-size: 260% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, .55), 0 8px 20px rgba(160, 80, 180, .30);
+  animation: sgTitleShimmer 6s linear infinite;
+}
+@keyframes sgTitleShimmer {
+  from { background-position: 0% 50%; }
+  to   { background-position: 260% 50%; }
 }
 .splash-tag { font-size: 12.5px; font-weight: 600; letter-spacing: .05em; color: var(--sp-ink-soft); }
 
@@ -1660,6 +1686,7 @@ html:has(#splash) { overflow: hidden; }
   .splash .gift-lid, .splash-burst, .splash-beam, .splash-spark, .splash-bar span, .splash-inner > *, .splash-foot,
   .splash-motes i { animation: none; }
   .splash-inner > *, .splash-foot { opacity: 1; }
+  .splash-title-accent { animation: none; background-position: 40% 50%; }
   .splash-bar span { width: 60%; transform: translateX(30%); }
   .splash-burst { opacity: 0; }
   .splash-spark { opacity: .8; }
