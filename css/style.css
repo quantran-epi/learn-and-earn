@@ -599,12 +599,11 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
    KHÔNG đặt filter/opacity trên .gift3d: filter tạo containing block làm phẳng 3D. */
 .gift3d {
   --w: 168px; --h: 132px; --d: 168px;
-  /* Hộp quà đỏ như emoji 🎁: giấy đỏ tươi, nắp/sườn tối dần để đọc khối, ruy-băng
-     đỏ đậm hơn một tông và nơ đỏ xoắn hai bên. */
-  --paper-hi: #FF6A5E; --paper-mid: #E2392F; --paper-lo: #A11C16;
-  --ribbon-hi: #C2221A; --ribbon-lo: #6E0C07;
-  /* Màu riêng cho nơ, tách khỏi giấy để đổi phương án chỉ bằng biến. */
-  --bow-1: #FF9184; --bow-2: var(--paper-hi); --bow-3: var(--paper-mid);
+  /* Hộp quà như emoji 🎁 — phương án B sếp chốt: đỏ tươi, ruy-băng VÀNG, nơ đỏ.
+     Màu nơ tách riêng để sau này đổi phương án chỉ sửa mấy biến này. */
+  --paper-hi: #FF5C50; --paper-mid: #DE2F26; --paper-lo: #96150F;
+  --ribbon-hi: #FFD45E; --ribbon-lo: #D99A12;
+  --bow-1: #FF8A7C; --bow-2: #F04236; --bow-3: #B31D14;
   --bow-shine: rgba(255, 255, 255, .78);
   position: absolute; left: 50%; top: 50%;
   width: var(--w); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
