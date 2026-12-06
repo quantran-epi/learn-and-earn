@@ -22,6 +22,27 @@
   <link rel="stylesheet" href="./css/style.css">
   <link rel="stylesheet" href="./css/gap-fallback.css">
   <link rel="stylesheet" href="./css/legacy-fixes.css">
+  <!-- Đo hệ số phóng chữ của máy (Android Settings -> Font size). Chrome nhân hệ số đó
+       vào MỌI font-size kể cả px, và CSS không tắt được (text-size-adjust chỉ lo
+       font-boosting). Đặt --fsc = 1/hệ số: mọi font-size trong app viết dạng
+       calc(Xpx * var(--fsc,1)) nên nhân ngược lại, ra đúng cỡ chuẩn trên mọi máy.
+       Hệ số đo bằng chiều cao một hộp inline-block 100px (line-height 1) — cao đúng
+       100px khi không phóng; Chrome phóng thì đọc được hệ số. Kẹp 0.62..1 để một phép
+       đo lỗi không làm chữ teo; máy không phóng thì không set gì, --fsc giữ 1. -->
+  <script>
+    (function (d) {
+      var s = d.documentElement;
+      var p = d.createElement('span');
+      p.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;display:inline-block;font-size:100px;line-height:1;white-space:nowrap';
+      p.textContent = 'Mg';
+      s.appendChild(p);
+      var h = p.getBoundingClientRect().height;
+      s.removeChild(p);
+      var k = (h > 0 && isFinite(h)) ? 100 / h : 1;
+      k = Math.max(0.62, Math.min(1, k));
+      if (k < 0.99) s.style.setProperty('--fsc', k.toFixed(3));
+    })(document);
+  </script>
 </head>
 <body>
   <div id="splash" class="splash" role="status" aria-live="polite" aria-label="Đang tải ứng dụng">

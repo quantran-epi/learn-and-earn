@@ -35,6 +35,11 @@
 .no-gap .topbar-stats > .pill-coin,
 .no-gap .topbar-stats > #conn-badge:not([hidden]) + .pill-fire { margin-left: 6px; }
 
+/* .topbar — column-gap 8px, row-gap 6px, flex-wrap (để máy phóng cỡ chữ lớn thì cụm
+   chỉ số xuống dòng thay vì tràn). Margin đối xứng 3px trên/dưới + 8px trái; .subject-menu
+   là position:absolute nên không phải flex item, margin của nó không ảnh hưởng. */
+.no-gap .topbar > *:not(:first-child):not([hidden]) { margin: 3px 0 3px 8px; }
+
 /* .gift-card — gap 12px, padding 12px 14px, CÓ nền + viền, align-items: center.
    Con: margin 6px trên/dưới, 12px phải. Container: padding 12px 14px -> 6px 2px 6px 14px.
    Vì align-items: center căn giữa margin box, padding 6 + margin 6 = 12 đúng bằng gap native.
