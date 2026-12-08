@@ -234,7 +234,7 @@ window.VUNG_REGIONS = {
   },
   v4: {
     id: 'v4', name: 'Mắt Biển',
-    tagline: 'Đảo ngọc, đảo tỏi, vịnh san hô, hang đá cổ — chạm địa danh để giải đố',
+    tagline: 'Đảo ngọc, đảo tỏi, vịnh san hô, đảo rùa — chạm địa danh để giải đố',
     scenery: 'mat-bien',   // js/vung1.js dựng cảnh đảo đá, rạn san hô, sóng biển, hải âu
     landmarks: [
 

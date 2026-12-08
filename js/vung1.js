@@ -1593,12 +1593,13 @@ function buildLySon(){
   const g = new THREE.Group();
   const crater = new THREE.MeshLambertMaterial({color:0x6B5240, flatShading:true});
   // 5 khối núi lửa: vành tròn thấp, đỉnh hơi lõm (torus + nón cụt)
-  [[0, 0, 1.15, 1.85], [-1.6, 0.7, 0.72, 1.05], [1.4, 0.9, 0.6, 0.9],
+  [[0, 0, 1.35, 2.55], [-1.6, 0.7, 0.8, 1.5], [1.4, 0.9, 0.66, 1.25],
    [-0.7, -1.5, 0.5, 0.78], [1.1, -1.3, 0.42, 0.66]].forEach(([x, z, r, h], i)=>{
-    const cone = new THREE.Mesh(new THREE.CylinderGeometry(r*0.42, r, h, 12, 1, true), crater);
+    // Đóng đáy trên: để hở thì nhìn từ trên xuống thành cái đĩa nâu trôi trên cát.
+    const cone = new THREE.Mesh(new THREE.CylinderGeometry(r*0.42, r, h, 12, 2, false), crater);
     cone.position.set(x, h/2, z); cone.castShadow = true; cone.receiveShadow = true; g.add(cone);
     if (i === 0){   // miệng núi: vành + lòng tối
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(r*0.44, 0.13, 6, 14), crater);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(r*0.44, 0.20, 6, 16), new THREE.MeshLambertMaterial({color:0x8A5A3E, flatShading:true}));
       rim.rotation.x = Math.PI/2; rim.position.set(x, h, z); g.add(rim);
       const hole = new THREE.Mesh(new THREE.CircleGeometry(r*0.36, 12), new THREE.MeshBasicMaterial({color:0x241A15}));
       hole.rotation.x = -Math.PI/2; hole.position.set(x, h - 0.04, z); g.add(hole);
@@ -1913,7 +1914,7 @@ const THEME = {
   // Vùng 3 đất thép: cỏ khô vàng úa, đất đỏ bazan, tre/rừng thấp sẫm.
   v3: { grass:0x9C9A62, dirt:0x8A5B3C, tree:0x3F5E36, treeH:1.6, treeN:60 },
   // Vùng 4 biển đảo: cỏ cát vàng xám, đất cát nâu nhạt, dừa xanh thấp, ít cây để lộ nước.
-  v4: { grass:0xC9BE94, dirt:0xA8956E, tree:0x2F6B4E, treeH:1.2, treeN:26 },
+  v4: { grass:0x7FAE85, dirt:0xD9C79C, tree:0x2F6B4E, treeH:1.2, treeN:26 },
 };
 const TH = THEME[REGION.id] || THEME.v1;
 
