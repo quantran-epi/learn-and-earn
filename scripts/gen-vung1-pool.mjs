@@ -29,6 +29,11 @@ const PLAN = {
   v3dongloc: { sub: 'english', pieces: 5 },
   v3longbien: { sub: 'physics', pieces: 6 },
   v3pacbo: { sub: 'math', pieces: 5 },
+  v4culaocham: { sub: 'math', pieces: 6 },
+  v4condao: { sub: 'physics', pieces: 5 },
+  v4lyson: { sub: 'math', pieces: 5 },
+  v4phuquoc: { sub: 'physics', pieces: 6 },
+  v4nhathang: { sub: 'english', pieces: 5 },
 };
 const POOL_SIZE = 24;   // 3–5 bộ khác nhau mỗi địa danh: chơi lại không gặp lại bộ cũ
 

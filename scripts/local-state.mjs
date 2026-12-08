@@ -89,6 +89,7 @@ export const REGION_PIECES = {
   sondoong: 8, sapa: 7, thanhho: 6, ghenh: 5, babie: 6, bautrang: 5,
   v2dongvan: 7, v2mapileng: 6, v2lungcu: 5, v2vuong: 6, v2saphin: 5,
   v3cuchi: 6, v3quangtri: 5, v3dongloc: 5, v3longbien: 6, v3pacbo: 5,
+  v4culaocham: 6, v4condao: 5, v4lyson: 5, v4phuquoc: 6, v4nhathang: 5,
 };
 export { regionOf };
 export const REGION_STORY = 30;

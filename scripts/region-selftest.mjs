@@ -184,3 +184,47 @@ console.log('OK — region: ngưỡng 70%, xoay bộ câu theo seed+lượt, ch�
 }
 
 console.log('OK — mảnh ghép: 1 mảnh/địa danh, +200/vùng, +1000 đủ mọi vùng, idempotent');
+
+// 13) Vùng 4 (Mắt Biển): id v4* thuộc vùng 4; mở v1..v3 KHÔNG mở v4; pool khớp số mảnh.
+{
+  const { REGION_PIECES } = await import('./local-state.mjs');
+  const d7 = newData();
+  const u7 = 'u:v4';
+  d7.users[u7] = readState(d7, u7);
+  d7.users[u7].events = { treasure_land: { on: Date.now(), data: { regions: { v1: Date.now(), v2: Date.now(), v3: Date.now() } } } };
+  assert.equal(regionOf('v4culaocham'), 'v4');
+  assert.equal(regionOf('v4nhathang'), 'v4');
+  assert.throws(() => applyAction(d7, u7, { type: 'region', kind: 'story', landmarkId: 'v4lyson', answers: {} }, 'd1'), /Vùng này chưa mở/, 'chưa mở v4 thì chặn');
+  assert.throws(() => applyAction(d7, u7, { type: 'region', kind: 'painting', landmarkId: 'v4lyson' }, 'd2'), /Vùng này chưa mở/, 'chặn cả bức tranh');
+  d7.users[u7].events.treasure_land.data.regions.v4 = Date.now();
+  for (const id of ['v4culaocham', 'v4condao', 'v4lyson', 'v4phuquoc', 'v4nhathang']) {
+    assert.ok(VUNG1_POOL[id], `${id} có pool`);
+    assert.equal(VUNG1_POOL[id].pieces, REGION_PIECES[id], `${id} khớp số mảnh`);
+    assert.ok(VUNG1_POOL[id].qs.length >= 16, `${id} đủ câu để xoay vòng`);
+    const rr = applyAction(d7, u7, { type: 'region', kind: 'story', landmarkId: id, answers: answersFor(regionSet(u7, id, 0), 0) }, `e-${id}`);
+    assert.equal(rr.passed, true, `${id} chấm được khi mở v4`);
+    assert.ok(rr.gained >= 30, `${id} cộng ít nhất 30 (địa danh cuối vùng cộng thêm 200)`);
+    assert.equal(applyAction(d7, u7, { type: 'region', kind: 'painting', landmarkId: id }, `f-${id}`).gained, 20);
+  }
+  const v4data = readState(d7, u7).events.treasure_land.data;
+  assert.equal(v4data.pieces.v4.length, 5, 'vùng 4 rơi đủ 5 mảnh');
+  assert.ok(v4data.storyDone.v4, 'đủ bộ vùng 4 → mở câu chuyện đặc biệt');
+  assert.equal(v4data.allStoryDone, undefined, 'mới 4 vùng thì chưa thưởng 1000');
+}
+// 14) Dữ liệu vùng 4 phải có trong js/vung-data.js, đúng id + số mảnh + môn.
+{
+  const { REGION_PIECES: RP } = await import('./local-state.mjs');
+  const src = (await import('node:fs')).readFileSync(new URL('../js/vung-data.js', import.meta.url), 'utf8');
+  const m = src.match(/v4: \{[\s\S]*?\n  \},/);
+  assert.ok(m, 'js/vung-data.js có khối v4');
+  for (const id of ['v4culaocham', 'v4condao', 'v4lyson', 'v4phuquoc', 'v4nhathang']) {
+    const at = m[0].indexOf(`id:'${id}'`);
+    assert.ok(at > -1, `${id} có trong dữ liệu vùng 4`);
+    const next = m[0].indexOf(`id:'v4`, at + 4);
+    const block = m[0].slice(at, next > -1 ? next : m[0].length);
+    assert.ok(block.includes(`pieces:${RP[id]},`), `${id} khai đúng số mảnh`);
+    assert.ok(/sub:'(math|physics|english)'/.test(block), `${id} khai đúng môn`);
+  }
+}
+
+console.log('OK — vùng 4: chặn khi chưa mở, chấm +30/+20, pool khớp, đủ 5 mảnh → chuyện vùng');

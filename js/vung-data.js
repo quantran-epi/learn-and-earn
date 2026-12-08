@@ -232,6 +232,65 @@ window.VUNG_REGIONS = {
 
     ],
   },
+  v4: {
+    id: 'v4', name: 'Mắt Biển',
+    tagline: 'Đảo ngọc, đảo tỏi, vịnh san hô, hang đá cổ — chạm địa danh để giải đố',
+    scenery: 'mat-bien',   // js/vung1.js dựng cảnh đảo đá, rạn san hô, sóng biển, hải âu
+    landmarks: [
+
+{
+  id:'v4culaocham', name:'Cù Lao Chàm', style:'HOANG SƠ', accent:'#6FE3D0',
+  x:-11, z:-8.5, pad:5.2, pieces:6, sub:'math',
+  subLabel:'TOÁN', subIcon:'📐',
+  secret:'Cụm <b>8 hòn đảo</b> ngoài khơi, cách bờ biển Cửa Đại <b>18 km</b>; Hòn Lao lớn nhất rộng <b>13,82 km²</b>, đỉnh cao <b>517 m</b>. Khu bảo tồn thiên nhiên thành lập <b>tháng 10/2003</b>, là một trong 15 khu bảo tồn biển của Việt Nam. Ngày <b>29/5/2009</b>, tại phiên họp thứ 21 ở đảo Jeju (Hàn Quốc), nơi đây được UNESCO công nhận là <b>Khu dự trữ sinh quyển thế giới</b>. Đảo là phần kéo dài của khối granit Bạch Mã – Hải Vân – Sơn Trà, tuổi Trias sớm, và còn dấu của văn hoá Sa Huỳnh, Chăm Pa.',
+  src:'vi.wikipedia.org/wiki/Cù_Lao_Chàm',
+  reward:'Set vòng tay dễ thương (170đ)',
+  paintingNote:'Bức tranh vẽ tám hòn đảo lúc thuỷ triều rút, rạn san hô ven Hòn Lao còn phơi đá.',
+  treasure:{ic:'🐚', txt:'<b>+30 điểm</b> và một set vòng tay'},
+  qs:[]},
+{
+  id:'v4condao', name:'Côn Đảo', style:'THIÊNG LIÊNG', accent:'#8FC8FF',
+  x:11, z:-8.5, pad:5.2, pieces:5, sub:'physics',
+  subLabel:'VẬT LÝ', subIcon:'⚡',
+  secret:'Quần đảo <b>16 hòn đảo</b>, tổng diện tích <b>75,79 km²</b>; đảo Côn Sơn lớn nhất rộng <b>51,52 km²</b>, đỉnh núi Thánh Giá cao <b>577 m</b>. Vườn quốc gia Côn Đảo thành lập năm <b>1993</b>, gồm <b>6.000 ha</b> rừng và <b>14.000 ha</b> mặt nước, phủ 14 đảo. Đây là nơi có <b>nhiều rùa biển nhất Việt Nam</b> và quần thể <b>dugong</b> duy nhất còn sống cùng các thảm cỏ biển. Vùng biển ghi nhận <b>1.383 loài</b>, trong đó <b>219 loài san hô</b>, độ phủ san hô trung bình <b>42,6%</b>.',
+  src:'vi.wikipedia.org/wiki/Côn_Đảo',
+  reward:'Áo thun tuỳ chọn (180đ)',
+  paintingNote:'Bức tranh vẽ bãi cát đêm, rùa mẹ lên đẻ trứng dưới chân núi Thánh Giá.',
+  treasure:{ic:'🐢', txt:'<b>+30 điểm</b> và một chiếc áo thun'},
+  qs:[]},
+{
+  id:'v4lyson', name:'Lý Sơn', style:'LỬA NÚI', accent:'#FFB86B',
+  x:0, z:2.5, pad:4.6, pieces:5, sub:'math',
+  subLabel:'TOÁN', subIcon:'📐',
+  secret:'Đảo rộng <b>10,40 km²</b>, dân số <b>25.639 người</b> (31/12/2024) — mật độ <b>2.465 người/km²</b>, dày nhất trong các đảo của bài. Cách cảng Sa Kỳ khoảng <b>15 hải lý</b>. Đây là tàn dư của một ngọn núi lửa với <b>5 miệng núi / núi đá</b>, hình thành cách nay <b>25–30 triệu năm</b>; đất bazan núi lửa ở phía nam và nước ngọt chủ yếu giữ trong năm khối núi ấy. Người dân sống bằng nghề cá và trồng <b>tỏi, hành</b> — đảo được gọi là <b>“vương quốc tỏi”</b>.',
+  src:'vi.wikipedia.org/wiki/Lý_Sơn',
+  reward:'Bộ 3 cuốn truyện tranh (210đ)',
+  paintingNote:'Bức tranh vẽ miệng núi lửa đã ngủ, ruộng tỏi xếp hàng trên đất bazan.',
+  treasure:{ic:'🧄', txt:'<b>+30 điểm</b> và bộ 3 cuốn truyện tranh'},
+  qs:[]},
+{
+  id:'v4phuquoc', name:'Phú Quốc', style:'NGỌC BIẾC', accent:'#FFD98A',
+  x:-10.5, z:12, pad:5.2, pieces:6, sub:'physics',
+  subLabel:'VẬT LÝ', subIcon:'⚡',
+  secret:'Đảo rộng <b>580 km²</b>, dài <b>49 km</b> — đảo lớn nhất trong vùng biển này; cả vùng có <b>22 hòn đảo</b> lớn nhỏ và <b>99 ngọn núi đồi</b>. Eo biển ngăn cụm An Thới với mũi nam đảo sâu <b>hơn 60 m</b>. Cách Rạch Giá <b>120 km</b>, cách Hà Tiên <b>45 km</b>. Năm <b>2006</b>, khu dự trữ sinh quyển ven biển và biển đảo Kiên Giang (gồm vùng này) được công nhận là <b>khu dự trữ sinh quyển thế giới</b>.',
+  src:'vi.wikipedia.org/wiki/Phú_Quốc',
+  reward:'Balo đi học (240đ)',
+  paintingNote:'Bức tranh vẽ bãi Sao lúc chiều muộn, cát trắng chạy dài tới mũi nam.',
+  treasure:{ic:'🌴', txt:'<b>+30 điểm</b> và một chiếc balo đi học'},
+  qs:[]},
+{
+  id:'v4nhathang', name:'Vịnh Nha Trang', style:'TRONG XANH', accent:'#7FE3FF',
+  x:10.5, z:12, pad:5.2, pieces:5, sub:'english',
+  subLabel:'TIẾNG ANH', subIcon:'🔤',
+  secret:'Vịnh rộng <b>24.965 ha</b> (249,65 km²): <b>21.185 ha</b> mặt biển và <b>3.780 ha</b> đảo — lớn thứ hai Khánh Hoà sau Vịnh Vân Phong. Trong vịnh có <b>19 hòn đảo</b>, lớn nhất Hòn Tre <b>3.250 ha</b>, nhỏ nhất Hòn Nọc <b>4 ha</b>. Năm <b>2003</b>, vịnh trở thành thành viên thứ <b>29</b> của Câu lạc bộ những vịnh đẹp nhất thế giới (không phải danh hiệu UNESCO). Khu bảo tồn biển rộng <b>trên 16.000 ha</b>, phủ <b>9 đảo</b>; vịnh có <b>trên 350 loài san hô</b> và <b>528 loài cá rạn</b>.',
+  src:'vi.wikipedia.org/wiki/Vịnh_Nha_Trang',
+  reward:'Tai nghe có dây (300đ)',
+  paintingNote:'Bức tranh vẽ vịnh lúc nắng sớm, mười chín hòn đảo in bóng xuống mặt nước xanh.',
+  treasure:{ic:'🐠', txt:'<b>+30 điểm</b> và một chiếc tai nghe'},
+  qs:[]},
+
+    ],
+  },
 };
 // Bản 2D cũ đọc VUNG1_DATA: giữ trỏ tới vùng 1 để không phải sửa từng máy.
 window.VUNG1_DATA = window.VUNG_REGIONS.v1.landmarks;

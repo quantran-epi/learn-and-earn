@@ -1914,7 +1914,7 @@ const REGIONS = [
   { id: 'v1', emoji: '🏞️', name: 'Đất Việt Huyền Ký', desc: 'Sáu địa danh kỳ lạ của Việt Nam: hang động lớn nhất hành tinh, bãi đá cổ chưa ai giải mã, thành đá xây trong ba tháng…', done: '6 địa danh · 6 bức tranh' },
   { id: 'v2', emoji: '🪨', name: 'Đá Nghìn Năm', desc: 'Năm địa danh trên cao nguyên đá Hà Giang: cao nguyên karst trăm triệu năm, con đèo đục bằng tay, cột cờ cực Bắc, dinh thự đá xanh và bãi đá mặt trăng.', done: '5 địa danh · 5 bức tranh' },
   { id: 'v3', emoji: '⚙️', name: 'Đất Thép', desc: 'Năm địa danh của lịch sử kháng chiến: địa đạo ba tầng dưới đất Củ Chi, thành cổ bị san phẳng, ngã ba đường nơi mười cô gái nằm lại, cầu thép trăm tuổi và hang núi đầu nguồn.', done: '5 địa danh · 5 bức tranh' },
-  { id: 'v4', emoji: '🌊', name: 'Mắt Biển' },
+  { id: 'v4', emoji: '🌊', name: 'Mắt Biển', desc: 'Năm địa danh của biển đảo Việt Nam: cụm đảo granit được UNESCO công nhận, quần đảo rùa biển thiêng liêng, đảo tỏi trên miệng núi lửa ngủ, đảo ngọc lớn nhất vùng biển này và vịnh san hô đẹp nhất thế giới.', done: '5 địa danh · 5 bức tranh' },
   { id: 'v5', emoji: '🏯', name: 'Non Nước' },
   { id: 'v6', emoji: '🌍', name: 'Thế Giới' },
 ];
@@ -1923,6 +1923,7 @@ const REGION_LANDMARKS = {
   v1: ['sondoong', 'sapa', 'thanhho', 'ghenh', 'babie', 'bautrang'],
   v2: ['v2dongvan', 'v2mapileng', 'v2lungcu', 'v2vuong', 'v2saphin'],
   v3: ['v3cuchi', 'v3quangtri', 'v3dongloc', 'v3longbien', 'v3pacbo'],
+  v4: ['v4culaocham', 'v4condao', 'v4lyson', 'v4phuquoc', 'v4nhathang'],
 };
 const landmarksOf = (id) => (window.VUNG_REGIONS?.[id]?.landmarks || REGION_LANDMARKS[id] || []).map((x) => x.id || x);
 // Vùng đã hoàn thành chưa (mọi địa danh đã nhận cả câu chuyện lẫn bức tranh).

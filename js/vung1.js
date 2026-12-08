@@ -471,6 +471,66 @@ function drawPainting(cv, L){
     // vũng nước trong hang
     c.fillStyle = '#2F6E72';
     c.beginPath(); c.ellipse(W*0.28,H*0.82,W*0.09,H*0.025,0,0,6.28); c.fill();
+  } else if (L.id==='v4culaocham' || L.id==='v4condao' || L.id==='v4lyson' || L.id==='v4phuquoc' || L.id==='v4nhathang'){
+    // Vùng 4: biển trời chuyển màu + các đảo in bóng, mỗi địa danh một nét riêng.
+    const sea = c.createLinearGradient(0,0,0,H);
+    if (L.id==='v4condao'){ sea.addColorStop(0,'#12203A'); sea.addColorStop(.55,'#24405E'); sea.addColorStop(1,'#0E2A38'); }
+    else if (L.id==='v4lyson'){ sea.addColorStop(0,'#5E3A2A'); sea.addColorStop(.5,'#B7784A'); sea.addColorStop(1,'#3E6172'); }
+    else if (L.id==='v4phuquoc'){ sea.addColorStop(0,'#2A4E7A'); sea.addColorStop(.45,'#8FC6D9'); sea.addColorStop(1,'#EFE3C4'); }
+    else if (L.id==='v4nhathang'){ sea.addColorStop(0,'#7FD2E8'); sea.addColorStop(.55,'#3E9FC4'); sea.addColorStop(1,'#14536E'); }
+    else { sea.addColorStop(0,'#2E6E86'); sea.addColorStop(.5,'#57A9B4'); sea.addColorStop(1,'#0F3F52'); }
+    c.fillStyle = sea; c.fillRect(0,0,W,H);
+    // đảo: khối xanh xám in trên đường chân trời, số lượng theo địa danh
+    const n = L.id==='v4ulaocham' ? 0 : (L.id==='v4nhathang' ? 9 : (L.id==='v4phuquoc' ? 4 : (L.id==='v4condao' ? 6 : 8)));
+    c.fillStyle = L.id==='v4lyson' ? '#4A3A2E' : '#2C4A4E';
+    for (let i=0;i<n;i++){
+      const x = W*(0.10 + i*(0.80/Math.max(1,n-1)));
+      const w = W*(0.10 + ((i*17)%7)/90), h = H*(0.10 + ((i*29)%9)/70);
+      c.beginPath(); c.moveTo(x - w, H*0.62);
+      c.quadraticCurveTo(x, H*0.62 - h, x + w, H*0.62);
+      c.closePath(); c.fill();
+    }
+    if (L.id==='v4lyson'){
+      // miệng núi lửa: vành cong + ruộng tỏi kẻ hàng
+      c.strokeStyle = '#F0C089'; c.lineWidth = Math.max(3, H*0.012);
+      c.beginPath(); c.ellipse(W*0.5, H*0.56, W*0.22, H*0.055, 0, 0, 6.28); c.stroke();
+      c.fillStyle='#2A1D18'; c.beginPath(); c.ellipse(W*0.5,H*0.56,W*0.18,H*0.04,0,0,6.28); c.fill();
+      for (let r=0;r<5;r++){
+        c.fillStyle = r%2 ? '#8A4F38' : '#5E9B4C';
+        c.fillRect(W*0.12, H*(0.72 + r*0.05), W*0.76, H*0.028);
+      }
+    } else {
+      // sóng: các vạch sáng mảnh, dày dần về phía trước
+      for (let r=0;r<9;r++){
+        const y = H*(0.66 + r*0.038);
+        c.strokeStyle = `rgba(230,250,255,${0.10 + r*0.045})`; c.lineWidth = Math.max(1.5, H*0.004);
+        c.beginPath();
+        for (let x=0;x<=W;x+=W/16) c.lineTo(x, y + Math.sin((x/W)*7 + r)*H*0.008);
+        c.stroke();
+      }
+      // bãi cát / rạn san hô ở mép trước
+      if (L.id==='v4phuquoc' || L.id==='v4condao'){
+        c.fillStyle = '#F2E7C8';
+        c.beginPath(); c.moveTo(0,H); c.lineTo(0,H*0.82);
+        c.quadraticCurveTo(W*0.5,H*0.72,W,H*0.86); c.lineTo(W,H); c.closePath(); c.fill();
+        if (L.id==='v4condao'){   // rùa biển trên cát
+          c.fillStyle='#3F5A3C';
+          c.beginPath(); c.ellipse(W*0.34,H*0.87,W*0.07,H*0.035,0,0,6.28); c.fill();
+          for (const dx of [-0.09,-0.06,0.06,0.09]){
+            c.beginPath(); c.ellipse(W*(0.34+dx),H*0.885,W*0.022,H*0.012,0,0,6.28); c.fill();
+          }
+          c.beginPath(); c.ellipse(W*0.34,H*0.845,W*0.016,H*0.014,0,0,6.28); c.fill();
+        }
+      } else {
+        // san hô: cụm chấm màu dưới mép nước
+        const coral = ['#F08A7A','#E9B26B','#C98AD9','#F2D06B'];
+        for (let i=0;i<26;i++){
+          c.fillStyle = coral[i%4];
+          const x = W*((i*37)%100)/100, y = H*(0.88 + ((i*53)%10)/160);
+          c.beginPath(); c.arc(x, y, H*(0.008 + ((i*13)%5)/260), 0, 6.28); c.fill();
+        }
+      }
+    }
   } else {
     // bàu trắng
     const sand=c.createLinearGradient(0,0,0,H); sand.addColorStop(0,'#6c86b8'); sand.addColorStop(1,'#e8dfc6');
@@ -1453,6 +1513,148 @@ function buildPacBo(){
   return g;
 }
 
+/* ---------- vùng 4 · Mắt Biển ---------- */
+// Hòn đảo đá chung: thân đá granit bazan + vài cây dừa. Dùng cho cả 5 địa danh
+// (Cù Lao Chàm, Côn Đảo, Lý Sơn, Phú Quốc, Vịnh Nha Trang) với tỉ lệ khác nhau.
+function islandRock(g, x, z, r, h, color = 0x6E7A78){
+  const rock = new THREE.MeshLambertMaterial({color, flatShading:true});
+  const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), rock);
+  m.position.set(x, h/2, z);
+  m.scale.set(1.15, h/(r*2), 1.0);
+  m.castShadow = true; m.receiveShadow = true; g.add(m);
+  return m;
+}
+function palm(g, x, z, h = 1.5){
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.075, h, 5), MAT.wood);
+  trunk.position.set(x, h/2 + 0.04, z); trunk.rotation.z = (Math.random()-0.5)*0.18;
+  trunk.castShadow = true; g.add(trunk);
+  const leaf = new THREE.MeshLambertMaterial({color:0x3E8A4E, flatShading:true});
+  for (let i=0;i<5;i++){
+    const a = (i/5)*6.283;
+    const f = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.75, 4), leaf);
+    f.position.set(x + Math.cos(a)*0.26, h + 0.2, z + Math.sin(a)*0.26);
+    f.rotation.set(Math.PI/2.6, 0, a); f.castShadow = true; g.add(f);
+  }
+}
+function boat(g, x, z, color = 0xE8E2D2){
+  const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.19, 0.95, 6, 1, false, 0, Math.PI),
+    new THREE.MeshLambertMaterial({color}));
+  hull.rotation.set(Math.PI/2, 0, Math.PI/2); hull.position.set(x, 0.12, z); g.add(hull);
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.7, 4), MAT.wood);
+  mast.position.set(x, 0.5, z); g.add(mast);
+  const sail = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.6), new THREE.MeshLambertMaterial({color:0xF2E8D0, side:THREE.DoubleSide}));
+  sail.position.set(x + 0.26, 0.62, z); g.add(sail);
+}
+// Cù Lao Chàm: cụm 8 đảo nhỏ, đảo lớn có đỉnh 517 m, rạn san hô nông ven bờ.
+function buildCuLaoCham(){
+  const g = new THREE.Group();
+  islandRock(g, 0, 0, 1.5, 3.2, 0x6B7C74);
+  [[-1.5, 0.9, 0.72, 1.1], [1.4, -0.7, 0.62, 0.9], [0.2, 1.6, 0.5, 0.7],
+   [-1.1, -1.5, 0.44, 0.6], [1.7, 1.1, 0.38, 0.5], [-1.9, -0.3, 0.3, 0.42],
+   [0.9, 2.2, 0.26, 0.36]].forEach(([x, z, r, h]) => islandRock(g, x, z, r, h, 0x74827C));
+  // rạn san hô: vòng đá mềm màu hồng/cam dưới mép nước
+  const coral = [0xF08A7A, 0xE9B26B, 0xC98AD9, 0xF2D06B].map(c=>new THREE.MeshLambertMaterial({color:c, flatShading:true}));
+  for (let i=0;i<22;i++){
+    const a = (i/22)*6.283, rr = 1.9 + Math.random()*1.1;
+    const c = new THREE.Mesh(new THREE.IcosahedronGeometry(0.10 + Math.random()*0.12, 0), coral[i%4]);
+    c.position.set(Math.cos(a)*rr, 0.10, Math.sin(a)*rr*0.9);
+    c.scale.set(1.3, 0.7, 1.2); g.add(c);
+  }
+  palm(g, -0.5, 0.6, 1.6); palm(g, 0.6, 0.3, 1.3); palm(g, 1.2, 1.3, 1.1);
+  boat(g, 2.4, -1.4);
+  return g;
+}
+// Côn Đảo: 16 đảo, đảo Côn Sơn lớn có núi Thánh Giá 577 m, bãi cát đêm cho rùa lên đẻ.
+function buildConDao(){
+  const g = new THREE.Group();
+  islandRock(g, 0, 0, 1.75, 4.4, 0x5F6E70);
+  [[-1.9, 1.0, 0.6, 0.9], [1.8, 0.6, 0.55, 0.8], [0.4, -1.9, 0.48, 0.66],
+   [-1.4, -1.6, 0.36, 0.5], [2.1, -1.2, 0.3, 0.44]].forEach(([x, z, r, h]) => islandRock(g, x, z, r, h, 0x67756F));
+  // bãi cát cong: cung phẳng màu kem phía đông nam
+  const beach = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.85, 24, 1, -0.9, 1.9), MAT.sand);
+  beach.rotation.x = -Math.PI/2; beach.position.set(0, 0.05, 0); g.add(beach);
+  // rùa biển: mai tròn + 4 chân chèo trên cát
+  const shell = new THREE.MeshLambertMaterial({color:0x4C6B4A});
+  const t = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 8, 0, 6.283, 0, 1.2), shell);
+  body.scale.set(1, 0.5, 1.15); t.add(body);
+  [[-0.3, 0.1], [0.3, 0.1], [-0.28, -0.24], [0.28, -0.24]].forEach(([dx, dz])=>{
+    const f = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), shell);
+    f.scale.set(1.4, 0.35, 0.8); f.position.set(dx, 0, dz); t.add(f);
+  });
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), shell);
+  head.position.set(0, 0.02, 0.30); t.add(head);
+  t.position.set(1.05, 0.08, 1.15); t.rotation.y = 0.6; g.add(t);
+  palm(g, -0.9, 0.9, 1.7); palm(g, -0.3, 1.2, 1.2);
+  return g;
+}
+// Lý Sơn: tàn dư núi lửa — 5 miệng núi tròn, đất bazan, ruộng tỏi xếp hàng.
+function buildLySon(){
+  const g = new THREE.Group();
+  const crater = new THREE.MeshLambertMaterial({color:0x6B5240, flatShading:true});
+  // 5 khối núi lửa: vành tròn thấp, đỉnh hơi lõm (torus + nón cụt)
+  [[0, 0, 1.15, 1.85], [-1.6, 0.7, 0.72, 1.05], [1.4, 0.9, 0.6, 0.9],
+   [-0.7, -1.5, 0.5, 0.78], [1.1, -1.3, 0.42, 0.66]].forEach(([x, z, r, h], i)=>{
+    const cone = new THREE.Mesh(new THREE.CylinderGeometry(r*0.42, r, h, 12, 1, true), crater);
+    cone.position.set(x, h/2, z); cone.castShadow = true; cone.receiveShadow = true; g.add(cone);
+    if (i === 0){   // miệng núi: vành + lòng tối
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(r*0.44, 0.13, 6, 14), crater);
+      rim.rotation.x = Math.PI/2; rim.position.set(x, h, z); g.add(rim);
+      const hole = new THREE.Mesh(new THREE.CircleGeometry(r*0.36, 12), new THREE.MeshBasicMaterial({color:0x241A15}));
+      hole.rotation.x = -Math.PI/2; hole.position.set(x, h - 0.04, z); g.add(hole);
+    }
+  });
+  // ruộng tỏi: các dải đất nâu đỏ phẳng xếp song song trên sườn nam
+  const soil = new THREE.MeshLambertMaterial({color:0x8A4F38});
+  const leaf = new THREE.MeshLambertMaterial({color:0x5E9B4C, flatShading:true});
+  for (let r=0;r<4;r++){
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(2.6 - r*0.3, 0.42), soil);
+    f.rotation.x = -Math.PI/2; f.position.set(0.1 + r*0.12, 0.04 + r*0.01, 1.35 + r*0.42);
+    g.add(f);
+    for (let i=0;i<9;i++){
+      const b = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.16, 4), leaf);
+      b.position.set(-1.1 + i*0.26 + r*0.1, 0.13 + r*0.01, 1.35 + r*0.42); g.add(b);
+    }
+  }
+  boat(g, 2.2, -0.6);
+  return g;
+}
+// Phú Quốc: đảo lớn dài 49 km, 99 núi đồi, bãi cát trắng dài, rừng dừa.
+function buildPhuQuoc(){
+  const g = new THREE.Group();
+  // dáng đảo dài theo trục bắc–nam: chuỗi khối đá xếp dọc thay vì một cục tròn
+  for (let i=0;i<5;i++){
+    const z = -1.9 + i*0.95;
+    islandRock(g, Math.sin(i*1.3)*0.55, z, 0.78 - Math.abs(i-2)*0.09, 1.5 + (i%2)*0.9 + (i===2?0.8:0), 0x63786A);
+  }
+  // bãi cát trắng dài phía tây: dải cong ôm mép nước
+  const beach = new THREE.Mesh(new THREE.RingGeometry(1.7, 2.45, 28, 1, -2.5, 2.4), MAT.sand);
+  beach.rotation.x = -Math.PI/2; beach.position.set(-0.2, 0.05, 0); g.add(beach);
+  // rừng dừa rải trên doi cát
+  palm(g, -1.5, -0.9, 1.7); palm(g, -1.7, 0.5, 1.4); palm(g, -1.2, 1.5, 1.5);
+  palm(g, 0.9, -1.6, 1.3); palm(g, 1.1, 0.6, 1.2); palm(g, 0.4, 1.9, 1.4);
+  boat(g, -2.3, 1.4, 0xE4DECB);
+  return g;
+}
+// Vịnh Nha Trang: 19 đảo trong vịnh, Hòn Tre lớn nhất, rạn san hô Hòn Mun.
+function buildNhaTrang(){
+  const g = new THREE.Group();
+  islandRock(g, -0.4, 0, 1.35, 2.6, 0x5E7C74);   // Hòn Tre
+  [[1.3, 1.0, 0.55, 0.8], [1.0, -1.3, 0.46, 0.66], [-1.7, 1.1, 0.4, 0.56],
+   [-1.5, -1.2, 0.34, 0.48], [0.1, 2.0, 0.28, 0.4], [2.0, -0.2, 0.24, 0.34]].forEach(([x, z, r, h]) => islandRock(g, x, z, r, h, 0x68867C));
+  // Hòn Mun: rạn san hô dày — cụm san hô nhiều màu dưới mép nước quanh đảo nhỏ phía đông
+  const coral = [0xF07A6B, 0xEEC06B, 0xB983DA, 0x6BE0C0].map(c=>new THREE.MeshLambertMaterial({color:c, flatShading:true}));
+  for (let i=0;i<26;i++){
+    const a = (i/26)*6.283, rr = 2.3 + Math.random()*1.0;
+    const c = new THREE.Mesh(new THREE.IcosahedronGeometry(0.09 + Math.random()*0.13, 0), coral[i%4]);
+    c.position.set(Math.cos(a)*rr, 0.09, Math.sin(a)*rr*0.85);
+    c.scale.set(1.4, 0.65, 1.2); g.add(c);
+  }
+  palm(g, -0.9, 0.6, 1.5); palm(g, 0.1, 0.9, 1.2);
+  boat(g, 2.4, 1.3, 0xEDE6D2);
+  return g;
+}
+
 /* núi đá vôi dùng chung: dáng tháp trụ, đỉnh vòm, cạnh lởm chởm */
 function makeKarstPeak(r, hScale, seed, pal){
   // profile (từ chân t=0 lên đỉnh t=1) → bán kính tương đối
@@ -1710,6 +1912,8 @@ const THEME = {
   v2: { grass:0x86977A, dirt:0x6B5B48, tree:0x2F4A38, treeH:1.35, treeN:70 },
   // Vùng 3 đất thép: cỏ khô vàng úa, đất đỏ bazan, tre/rừng thấp sẫm.
   v3: { grass:0x9C9A62, dirt:0x8A5B3C, tree:0x3F5E36, treeH:1.6, treeN:60 },
+  // Vùng 4 biển đảo: cỏ cát vàng xám, đất cát nâu nhạt, dừa xanh thấp, ít cây để lộ nước.
+  v4: { grass:0xC9BE94, dirt:0xA8956E, tree:0x2F6B4E, treeH:1.2, treeN:26 },
 };
 const TH = THEME[REGION.id] || THEME.v1;
 
@@ -1780,6 +1984,7 @@ function buildScenery(){
   if (kind === 'cao-nguyen-da') buildSceneryStone();
   else if (kind === 'dat-viet') buildSceneryViet();
   else if (kind === 'dat-thep') buildSceneryThep();
+  else if (kind === 'mat-bien') buildSceneryBien();
 }
 
 // Điểm (x,z) có cách xa mọi địa danh ít nhất m lần bán kính sân không.
@@ -2020,13 +2225,66 @@ function buildSceneryViet(){
   addMist([[-9, -19, 18], [11, -19, 16], [-18, 4, 14], [18, 6, 14], [0, 21, 20]], 0xEAF4FF, .24);
 }
 
+// Cảnh quan nền riêng của vùng 4 (biển đảo): mặt biển lớn ôm quanh, sóng nhấp nhô,
+// đảo đá xa, thuyền nhỏ, hải âu liệng trên mặt nước.
+function buildSceneryBien(){
+  // 1) mặt biển lớn phía ngoài vành đảo — tấm tròn xanh ngọc, hơi trong để thấy nền
+  const sea = new THREE.Mesh(new THREE.CircleGeometry(R_REG*1.9, 56),
+    new THREE.MeshPhongMaterial({color:0x1E6E8C, transparent:true, opacity:.86, shininess:170, specular:0xCFF6FF}));
+  sea.rotation.x = -Math.PI/2; sea.position.y = TOP_Y - 2.2; scene.add(sea);
+  // 2) đảo đá xa ngoài rìa: dáng thấp, xanh xám, chỉ để làm hậu cảnh
+  const far = new THREE.MeshLambertMaterial({color:0x536A63, flatShading:true});
+  for (let i=0;i<16;i++){
+    const a = (i/16)*6.283 + Math.random()*0.18;
+    const rr = R_REG*1.05 + Math.random()*R_REG*0.55;
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1.4 + Math.random()*1.9, 1), far);
+    m.position.set(Math.cos(a)*rr, TOP_Y - 2.1 + Math.random()*0.35, Math.sin(a)*rr);
+    m.scale.set(1.4, 0.55 + Math.random()*0.3, 1.2);
+    m.rotation.y = Math.random()*6.283; scene.add(m);
+  }
+  // 3) sóng: các vành mờ trôi vào bờ, nhấp nhô nhẹ
+  const waveMat = new THREE.MeshBasicMaterial({color:0xD8F2FF, transparent:true, opacity:.20, depthWrite:false, side:THREE.DoubleSide});
+  for (let i=0;i<7;i++){
+    const ring = new THREE.Mesh(new THREE.RingGeometry(2.4 + i*2.6, 2.75 + i*2.6, 64, 1), waveMat);
+    ring.rotation.x = -Math.PI/2;
+    ring.position.set(0, TOP_Y - 2.05 + i*0.02, 1);
+    scene.add(ring);
+    ANIM.push({o: ring, kind:'pulse', phase: i*0.9});
+  }
+  // 4) thuyền nhỏ thả ngoài khơi (dùng chung helper của địa danh)
+  [[-17, 12], [15, -16], [19, 9], [-12, -19]].forEach(([x, z], i)=>{
+    const b = new THREE.Group();
+    boat(b, 0, 0, i%2 ? 0xE1D9C4 : 0xEDE6D2);
+    b.position.set(x, TOP_Y - 2.05, z); b.rotation.y = i*1.4; b.scale.setScalar(1.5);
+    scene.add(b);
+  });
+  // 5) hải âu: chữ V mảnh, bay vòng chậm trên mặt biển
+  const gullMat = new THREE.MeshBasicMaterial({color:0xF4FAFF, side:THREE.DoubleSide});
+  for (let i=0;i<7;i++){
+    const gg = new THREE.Group();
+    for (const sgn of [-1, 1]){
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.13), gullMat);
+      w.position.set(sgn*0.24, 0, 0); w.rotation.z = sgn*0.42; gg.add(w);
+    }
+    const a = (i/7)*6.283, rr = 7 + Math.random()*9;
+    gg.position.set(Math.cos(a)*rr, TOP_Y + 4.5 + Math.random()*2.5, Math.sin(a)*rr);
+    gg.rotation.y = Math.random()*6.283;
+    scene.add(gg);
+    ANIM.push({o: gg, kind:'float', phase: i*1.3});   // 'float' có sẵn: nhấp nhô + xoay chậm
+  }
+  // 6) sương muối mỏng phủ mép biển
+  addMist([[-16, -16, 22], [16, -15, 20], [-19, 8, 18], [19, 10, 18], [0, 22, 24]], 0xE8F6FF, .22);
+}
+
 function buildLandmarks(){
   const makers = {sondoong:buildSonDoong, sapa:buildSapa, thanhho:buildThanhHo,
                   ghenh:buildGhenh, babie:buildBaBe, bautrang:buildBauTrang,
                   v2dongvan:buildDongVan, v2mapileng:buildMaPiLeng, v2lungcu:buildLungCu,
                   v2vuong:buildVuong, v2saphin:buildSaPhin,
                   v3cuchi:buildCuChi, v3quangtri:buildQuangTri, v3dongloc:buildDongLoc,
-                  v3longbien:buildLongBien, v3pacbo:buildPacBo};
+                  v3longbien:buildLongBien, v3pacbo:buildPacBo,
+                  v4culaocham:buildCuLaoCham, v4condao:buildConDao, v4lyson:buildLySon,
+                  v4phuquoc:buildPhuQuoc, v4nhathang:buildNhaTrang};
   LANDMARKS.forEach(L=>{
     const g = makers[L.id]();
     g.position.set(L.x, L.padY, L.z);
