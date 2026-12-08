@@ -109,7 +109,7 @@ assert.equal(regionSet(uid, 'v3pacbo', 0).length, VUNG1_POOL.v3pacbo.pieces, 'v�
 {
   const d4 = newData();
   d4.users['u:tol'] = readState(d4, 'u:tol');
-  d4.users['u:tol'].events = { treasure_land: { on: Date.now(), data: { all: true } } };
+  d4.users['u:tol'].events = { treasure_land: { on: Date.now(), data: { regions: { v1: Date.now() } } } };
   const t0 = regionSet('u:tol', 'sondoong', 0);
   const res1 = applyAction(d4, 'u:tol', { type: 'region', kind: 'story', landmarkId: 'sondoong', answers: answersFor(t0, t0.length) }, 't1');
   assert.equal(res1.passed, false, 'lượt 0 trượt');
