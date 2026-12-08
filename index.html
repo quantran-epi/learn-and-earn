@@ -13,6 +13,9 @@
   <meta name="apple-mobile-web-app-title" content="Learn and Earn">
   <meta name="description" content="Learn and Earn — học mà chơi: lộ trình Toán, Vật lý, Tiếng Anh, tích điểm đổi quà thật.">
   <title>Learn and Earn — học chơi, có quà</title>
+  <!-- Ba.js chỉ để OrbitControls import bare specifier "three". Không nạp gì ở đây:
+       trình duyệt chỉ đọc map này khi có module thật sự import, tức là lúc mở Bản đồ. -->
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -22,6 +25,7 @@
   <link rel="stylesheet" href="./css/style.css">
   <link rel="stylesheet" href="./css/gap-fallback.css">
   <link rel="stylesheet" href="./css/legacy-fixes.css">
+  <link rel="stylesheet" href="./css/vung1.css">
   <!-- Đo hệ số phóng chữ của máy (Android Settings -> Font size). Chrome nhân hệ số đó
        vào MỌI font-size kể cả px, và CSS không tắt được (text-size-adjust chỉ lo
        font-boosting). Đặt --fsc = 1/hệ số: mọi font-size trong app viết dạng
@@ -148,6 +152,55 @@
       <section id="screen-missions" class="screen" hidden aria-label="Nhiệm vụ"></section>
       <section id="screen-collection" class="screen" hidden aria-label="Bộ sưu tập thẻ"></section>
       <section id="screen-profile" class="screen" hidden aria-label="Cá nhân"></section>
+      <section id="screen-map" class="screen" hidden aria-label="Bản đồ vùng đất">
+        <div id="map-world" class="map-world"></div>
+        <div class="vung1-root" id="vung1-root" hidden>
+        <canvas id="v1-gl" class="v1-gl"></canvas>
+
+        <div class="ui">
+          <div class="top">
+            <button class="back" id="v1-back" aria-label="Quay lại">←</button>
+            <div><h2 class="ttl">Đất Việt Huyền Ký</h2><p class="sub">Kéo xoay · chụm 2 ngón zoom · chạm địa danh để giải đố</p></div>
+          </div>
+          <div class="locbar" id="v1-locbar"></div>
+          <div class="spacer"></div>
+          <div class="hint" id="v1-hint">Chạm vào một địa danh để mở bộ câu đố.</div>
+        </div>
+        <div class="zoomhint"><button id="v1-zin" aria-label="Phóng to">+</button><button id="v1-zout" aria-label="Thu nhỏ">−</button></div>
+        <div class="tip" id="v1-tip"></div>
+        <div style="position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse 80% 68% at 50% 44%,transparent 54%,rgba(4,6,14,.55) 100%)"></div>
+
+        <div class="sheet" id="v1-quest"><div class="card">
+          <span class="kick" id="v1-q-style">ĐỊA DANH</span>
+          <h3 id="v1-q-name">…</h3>
+          <p class="loc" id="v1-q-step">Câu 1/6</p>
+          <div class="pips" id="v1-q-pips"></div>
+          <p class="qtext" id="v1-q-text"></p>
+          <div class="opts" id="v1-q-opts"></div>
+          <div class="fb" id="v1-q-fb"></div>
+        </div></div>
+
+        <div class="sheet mid" id="v1-story"><div class="card">
+          <span class="kick" id="v1-s-kick">CÂU CHUYỆN</span>
+          <h3 id="v1-s-name"></h3>
+          <div class="story" id="v1-s-text"></div>
+          <div class="treasure"><span class="ic" id="v1-s-ic">🎁</span><span id="v1-s-trea"></span></div>
+          <button class="btn" id="v1-s-go">Ghép bức tranh</button>
+          <button class="btn ghost" id="v1-s-close" style="margin-top:8px">Để sau</button>
+        </div></div>
+
+        <div class="sheet mid" id="v1-paint"><div class="card">
+          <span class="kick">BỨC TRANH BÍ ẨN</span>
+          <h3 id="v1-p-name"></h3>
+          <div class="paint"><canvas id="v1-p-cv" width="600" height="360"></canvas></div>
+          <div class="story" id="v1-p-note"></div>
+          <div class="treasure"><span class="ic">🏆</span><span id="v1-p-trea"></span></div>
+          <button class="btn" id="v1-p-ok">Nhận quà đặc biệt</button>
+        </div></div>
+
+        <div class="loading" id="v1-loading"><div class="lw"><div class="ring"></div><p>Đang dựng vùng đất…</p></div></div>
+        </div>
+      </section>
     </main>
 
     <nav class="bottom-nav" aria-label="Điều hướng chính">
@@ -156,6 +209,7 @@
       <button class="nav-item" data-nav="exam" type="button"><span aria-hidden="true">📝</span><small>Thử thách</small></button>
       <button class="nav-item" data-nav="missions" type="button"><span aria-hidden="true">🎖️</span><small>Nhiệm vụ</small></button>
       <button class="nav-item" data-nav="rewards" type="button"><span aria-hidden="true">🎁</span><small>Đổi quà</small></button>
+      <button class="nav-item" data-nav="map" type="button"><span aria-hidden="true">🏞️</span><small>Bản đồ</small></button>
       <button class="nav-item" data-nav="profile" type="button"><span aria-hidden="true">🐣</span><small>Cá nhân</small></button>
     </nav>
   </div>

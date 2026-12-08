@@ -20,6 +20,7 @@ const defaultState = () => ({
   daily: { date: '', done: 0, goal: 3, scored: {}, counters: {}, claimed: [] },
   chapters: {},     // boss chương đã qua
   progress: {},
+  regions: {},      // tiến trình event vùng đất: { [landmarkId]: { story, painting } }
   owned: [],
   redemptions: [],
   history: [],
@@ -76,6 +77,7 @@ export function applyServer(data) {
   if (server.periods && typeof server.periods === 'object') state.periods = server.periods;
   if (Array.isArray(server.periodMissions)) state.periodMissions = server.periodMissions;
   if (server.progress && typeof server.progress === 'object') state.progress = server.progress;
+  if (server.regions && typeof server.regions === 'object') state.regions = server.regions;
   if (Array.isArray(server.rewards)) state.owned = server.rewards;
   if (Array.isArray(server.redemptions)) state.redemptions = server.redemptions;
   if (Array.isArray(server.history)) state.history = server.history;

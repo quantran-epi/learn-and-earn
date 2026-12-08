@@ -17,8 +17,10 @@ const DEFAULT_REWARDS = [
   { id: 'sticker-star', icon: '⭐', name: 'Huy hiệu Ngôi sao', cost: 60 },
   { id: 'sticker-rocket', icon: '🚀', name: 'Huy hiệu Tên lửa', cost: 100 },
 ];
-const EMPTY_STATE = () => ({ xp: 0, streak: 0, lastActiveDay: '', daily: { date: '', done: 0, goal: 3 }, progress: {}, rewards: [], redemptions: [], history: [] });
+const EMPTY_STATE = () => ({ xp: 0, streak: 0, lastActiveDay: '', daily: { date: '', done: 0, goal: 3 }, progress: {}, regions: {}, rewards: [], redemptions: [], history: [] });
 const SUBJECT_NAMES = { math: 'Toán', physics: 'Vật lý', english: 'Tiếng Anh' };
+// Event vùng đất: id địa danh là nguồn thật để chặn request tự chế.
+const REGION_V1 = { sondoong: 8, sapa: 7, thanhho: 6, ghenh: 5, babie: 6, bautrang: 5 };
 const day = (ts) => ts ? new Date(ts).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : '—';
 const vnToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
 const num = (v, max = 1e7) => Number.isFinite(v) && v >= 0 ? Math.min(v, max) : 0;
@@ -396,6 +398,21 @@ function applyAction(state, action, config) {
     state.daily.date = state.lastActiveDay;
     state.daily.done = num(state.daily.done) + 1;
     const gained = Math.round(num(a.correct, 100) * 2 * rate);
+    state.xp = num(state.xp) + gained;
+    return gained;
+  }
+  if (a.type === 'region') {
+    // Event vùng đất: 30đ câu chuyện + 20đ bức tranh cho mỗi địa danh (300đ/vùng).
+    // Khoá theo landmarkId+kind: gọi lại không cộng đôi, client không gửi điểm.
+    const id = clean(a.landmarkId, 40);
+    const kind = a.kind === 'painting' ? 'painting' : 'story';
+    if (!Object.hasOwn(REGION_V1, id)) throw new Error('Địa danh không hợp lệ');
+    touchDay(state);
+    state.regions = state.regions && typeof state.regions === 'object' ? state.regions : {};
+    const rec = state.regions[id] && typeof state.regions[id] === 'object' ? state.regions[id] : (state.regions[id] = {});
+    if (rec[kind]) return 0;
+    rec[kind] = Date.now();
+    const gained = Math.round((kind === 'painting' ? 20 : 30) * rate);
     state.xp = num(state.xp) + gained;
     return gained;
   }

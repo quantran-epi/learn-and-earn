@@ -15,7 +15,7 @@ const MYSTERY_HINTS = {
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const screens = ['home', 'lesson', 'practice', 'exam', 'missions', 'rewards', 'promos', 'gifts', 'collection', 'profile'];
+const screens = ['home', 'lesson', 'practice', 'exam', 'missions', 'rewards', 'promos', 'gifts', 'collection', 'profile', 'map'];
 const GRADE_NAMES = { grade9: 'Lớp 9', grade8: 'Lớp 8', grade7: 'Lớp 7', grade6: 'Lớp 6', grade10: 'Lớp 10' };
 let aiSeq = 0;
 const actionId = () => globalThis.crypto?.randomUUID?.() || `a-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -72,9 +72,13 @@ function show(name) {
     const el = $(`#screen-${s}`);
     el.hidden = s !== name;
     // Xoá DOM màn hình ẩn: tránh trùng id với quiz/list đang hiển thị.
-    if (s !== name) el.innerHTML = '';
+    // Màn 'map' giữ nguyên: dựng WebGL rất đắt, xoá là dựng lại từ đầu. Chỉ tắt vòng vẽ.
+    if (s !== name && s !== 'map') el.innerHTML = '';
   });
+  if (name !== 'map' && window.__vung1Handle) window.__vung1Handle.stop();
   document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('is-active', b.dataset.nav === name));
+  // Rời màn Bản đồ khi đang ở trong một vùng thì trả chrome về (nếu không sẽ kẹt full-screen).
+  if (name !== 'map') document.body.classList.remove('is-map');
   window.scrollTo({ top: 0, behavior: 'instant' });
   render();
 }
@@ -1851,6 +1855,111 @@ function renderProfile() {
   };
 }
 
+// ---- Bản đồ vùng đất (event) ----
+// Vùng đã mở hiện đủ; vùng chưa mở chỉ là khung khoá, KHÔNG lộ tên và hình.
+// Mở thêm vùng = thêm id vào OPEN_REGIONS (sau này chuyển sang config server).
+const REGIONS = [
+  { id: 'v1', emoji: '🏞️', name: 'Đất Việt Huyền Ký', desc: 'Sáu địa danh kỳ lạ của Việt Nam: hang động lớn nhất hành tinh, bãi đá cổ chưa ai giải mã, thành đá xây trong ba tháng…', done: '6 địa danh · 6 bức tranh · 300 điểm' },
+  { id: 'v2', emoji: '🪨', name: 'Đá Nghìn Năm' },
+  { id: 'v3', emoji: '⚙️', name: 'Đất Thép' },
+  { id: 'v4', emoji: '🌊', name: 'Mắt Biển' },
+  { id: 'v5', emoji: '🏯', name: 'Non Nước' },
+  { id: 'v6', emoji: '🌍', name: 'Thế Giới' },
+];
+const OPEN_REGIONS = ['v1'];
+
+function renderMap() {
+  const world = $('#map-world');
+  if (!world) return;
+  const host = $('#vung1-root');
+  // Đang xem bên trong một vùng thì không vẽ lại map tổng.
+  if (host && !host.hidden) { if (window.__vung1Handle) window.__vung1Handle.start(); return; }
+  world.innerHTML = `
+    <div class="section-head"><div><h2>Vùng đất báu vật</h2><p>Mỗi vùng là một bản đồ riêng, mỗi địa danh giấu một bí mật thật</p></div></div>
+    <div class="region-grid">${REGIONS.map((r) => {
+      const open = OPEN_REGIONS.includes(r.id);
+      if (!open) return `<div class="region-card is-locked" aria-label="Vùng chưa mở khoá"><span class="rc-emoji" aria-hidden="true">🔒</span><b>Chưa mở khoá</b><small>Hoàn thành vùng trước để mở</small></div>`;
+      return `<button class="region-card is-open" type="button" data-region="${r.id}"><span class="rc-emoji" aria-hidden="true">${r.emoji}</span><b>${esc(r.name)}</b><small>${esc(r.desc || '')}</small><span class="rc-meta">${esc(r.done || '')}</span></button>`;
+    }).join('')}</div>`;
+  world.querySelectorAll('[data-region="v1"]').forEach((b) => { b.onclick = openVung1; });
+}
+
+const hasModules = 'noModule' in document.createElement('script');
+
+function openVung1() {
+  const host = $('#vung1-root');
+  if (!host) return;
+  const s = getState();
+  window.__vung1Hooks = {
+    uid: s.userId || 'anon',
+    regions: s.regions || {},
+    back: leaveVung1,
+    // Server là nguồn thật: app chỉ gửi loại mốc, server tự tính điểm và chống cộng trùng.
+    award: async (kind, landmarkId) => {
+      const res = await api('action', { action: { type: 'region', kind, landmarkId }, actionId: actionId() });
+      applyServer(res);
+      stateRevision++;
+      await saveState();
+      renderStats();
+      if (window.__vung1Hooks) window.__vung1Hooks.regions = getState().regions || {};
+      return Number(res.gained) || 0;
+    },
+  };
+  $('#map-world').hidden = true;
+  host.hidden = false;
+  document.body.classList.add('is-map');
+  if (s.userId && s.token) hydrate().catch(() => {});   // đồng bộ tiến trình vùng đã có trên server
+  // three.js + vung1.js chỉ tải khi thật sự mở vùng, giữ app nhẹ.
+  if (window.__vung1Handle) { window.__vung1Handle.start(); return; }
+  if (window.__vung1LiteHandle) { window.__vung1LiteHandle.start(); return; }
+  if (!hasModules) { openVung1Lite(); return; }         // WebView cũ: không có thẻ module
+  window.__vung1Ready = false;
+  const tag = document.createElement('script');
+  tag.type = 'module';
+  tag.src = './js/vung1-boot.js';
+  tag.onerror = openVung1Lite;
+  document.head.appendChild(tag);
+  // Mạng chặn CDN / three.js không tải được: 8s thì chuyển bản nhẹ, không treo màn hình đen.
+  setTimeout(() => { if (!window.__vung1Ready) openVung1Lite(); }, 8000);
+}
+
+// Bản 2D dùng chung js/vung1-data.js với bản 3D, đố và câu chuyện y như nhau.
+let liteLoading = false;
+function openVung1Lite() {
+  const host = $('#vung1-root');
+  if (!host || window.__vung1Handle) return;
+  if (host.dataset.lite || liteLoading) return;
+  const loading = $('#v1-loading');
+  if (loading) loading.style.display = 'none';
+  const boot = () => {
+    if (window.mountVung1Lite) { window.__vung1LiteHandle = window.mountVung1Lite(host, window.__vung1Hooks); return; }
+    liteLoading = false;          // lần sau thử lại, đừng kẹt màn trắng
+    toast('Bản đồ chưa tải được trên máy này');
+    leaveVung1();
+  };
+  liteLoading = true;
+  const s1 = document.createElement('script');
+  s1.src = './js/vung1-data.js';
+  s1.onload = () => {
+    const s2 = document.createElement('script');
+    s2.src = './js/vung1-lite.js';
+    s2.onload = boot;
+    s2.onerror = boot;
+    document.head.appendChild(s2);
+  };
+  s1.onerror = boot;
+  document.head.appendChild(s1);
+}
+
+function leaveVung1() {
+  if (window.__vung1Handle) window.__vung1Handle.stop();
+  if (window.__vung1LiteHandle) window.__vung1LiteHandle.stop();
+  document.body.classList.remove('is-map');
+  const host = $('#vung1-root'), world = $('#map-world');
+  if (host) host.hidden = true;
+  if (world) { world.hidden = false; renderMap(); }
+}
+
 function sanitizeAiHtml(html) {
   const allowed = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'UL', 'OL', 'LI', 'CODE', 'H3']);
   let raw = String(html || '').replace(/<\s*\/?\s*(script|style|iframe|object|img|a)\b[^>]*>[\s\S]*?(<\s*\/\s*\1\s*>)?/gi, '');
@@ -1984,7 +2093,7 @@ async function hydrate() {
 
 function render() {
   renderStats();
-  ({ home: renderHome, lesson: renderLesson, practice: renderPractice, exam: renderExam, missions: renderMissions, rewards: renderRewards, promos: renderPromos, gifts: renderGifts, collection: renderCollection, profile: renderProfile }[view.name] || renderHome)();
+  ({ home: renderHome, lesson: renderLesson, practice: renderPractice, exam: renderExam, missions: renderMissions, rewards: renderRewards, promos: renderPromos, gifts: renderGifts, collection: renderCollection, profile: renderProfile, map: renderMap }[view.name] || renderHome)();
   paintPromoFab();
   checkPromoExpiry();
 }

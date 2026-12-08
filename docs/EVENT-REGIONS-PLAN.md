@@ -1,0 +1,199 @@
+# Event "Vùng đất báu vật" — kế hoạch + handoff
+
+Cập nhật: 2026-12-08. Đọc file này trước khi làm tiếp; mọi đường dẫn đều là đường dẫn thật trên đĩa.
+
+---
+
+## 1. Thiết kế sếp đã chốt
+
+- **Không có nhân vật, không có cốt truyện tuyến tính.** Người chơi khám phá các vùng đất, giải đố để nhặt báu vật.
+- Mỗi **vùng đất** có **một bản đồ 3D riêng**, trong đó có **5–8 địa danh**.
+- Mỗi **địa danh** có:
+  1. **Bộ câu đố 5–8 câu** — là câu hỏi Toán / Lý / Anh **lấy từ ngân hàng câu hỏi của chính app**, không phải câu đố về địa danh.
+  2. **Câu chuyện ẩn** — chỉ mở khi giải hết bộ đố. Phải là **sự thật kiểm chứng được**, có nguồn.
+  3. **Báu vật nhỏ** — điểm (+30) kèm một món quà shop.
+  4. **Bộ mảnh ghép** của riêng địa danh đó (5–8 mảnh). Ghép đủ → mở **bức tranh bí ẩn** của địa danh → **quà đặc biệt** và +20 điểm.
+- KHÔNG phải bộ sưu tập thẻ. Mảnh ghép gắn với địa danh, không dùng chung hệ thẻ hiện có.
+- Mỗi địa danh một phong cách: thơ mộng / hùng vĩ / hơi kinh dị / bí ẩn / kỳ ảo / khó tin.
+- **Event mở dần theo vùng**: map tổng chỉ hiện vùng đã mở; vùng chưa mở là khung khoá, **không lộ tên, không lộ hình**.
+- Làm từng vùng một. Vùng 1 trước.
+
+## 2. Luật thưởng (chốt)
+| Hạng mục | Điểm | Ghi chú |
+|---|---|---|
+| Mở câu chuyện địa danh | **+30** | mỗi địa danh 1 lần |
+| Ghép đủ tranh bí ẩn | **+20** | mỗi địa danh 1 lần |
+| Tổng 1 vùng (6 địa danh) | **300** | 6×30 + 6×20 |
+
+- Quà đặc biệt cuối mỗi địa danh: **vật phẩm shop < 2000 điểm**, không cộng XP.
+- Không có thưởng cấp vùng ngoài 300 điểm trên.
+- 300 điểm/vùng so với quà top hiện tại (điện thoại 20.760, tablet 19.100) ≈ 1,4%: không phá cân bằng. Nhiệm vụ định kỳ hiện cho 4.565 điểm nên event không lấn át.
+
+## 3. Dữ liệu & nguồn câu hỏi
+
+- Ngân hàng câu hỏi thật: `/tmp/lae-proto/bank.json` — **758 câu** (math 272, physics 257, english 229), trích từ `js/content-math.js`, `js/content-physics.js`, `js/content-english.js` + các file `-extra` bằng `extract.js` (eval object literal; regex thuần KHÔNG đủ vì file có template string nhiều dòng).
+- Mỗi câu: `{id, q, options[], answer(index), why}`. `answer` là index, khớp cách server chấm.
+- Bộ 37 câu đã gán cho vùng 1: `/tmp/lae-proto/qsets.json`.
+- **Nếu /tmp bị dọn**: chạy lại `node /tmp/lae-proto/extract.js` là có lại `bank.json`; script đọc trực tiếp từ `js/content-*.js` trong repo. Nội dung 37 câu của vùng 1 đã nằm trong `js/vung1.js` nên không mất.
+- Sinh lại khối dữ liệu địa danh: `/tmp/lae-proto/rebuild.js` (đừng patch tay bằng regex — đã 1 lần làm hỏng file).
+
+## 4. Sáu vùng đất
+
+| # | Tên vùng | Trạng thái |
+|---|---|---|
+| 1 | Đất Việt Huyền Ký | **đã dựng + đang tích hợp** |
+| 2 | Đá Nghìn Năm | nháp |
+| 3 | Đất Thép | nháp |
+| 4 | Mắt Biển | nháp |
+| 5 | Non Nước | nháp |
+| 6 | Thế Giới | nháp |
+
+### Vùng 1 — Đất Việt Huyền Ký (6 địa danh, 37 câu)
+
+| id | Địa danh | Phong cách | Môn | Mảnh ghép |
+|---|---|---|---|---|
+| `sondoong` | Hang Sơn Đoòng | HÙNG VĨ | Toán | 8 |
+| `sapa` | Bãi Đá Cổ Sa Pa | BÍ ẨN | Vật lý | 7 |
+| `thanhho` | Thành Nhà Hồ | KHÓ TIN | Toán | 6 |
+| `ghenh` | Gành Đá Đĩa | KỲ ẢO | Vật lý | 5 |
+| `babie` | Hồ Ba Bể | THƠ MỘNG | Tiếng Anh | 6 |
+| `bautrang` | Bàu Trắng | LẠ KỲ | Toán | 5 |
+
+Nguồn câu chuyện (đã kiểm): vi.wikipedia.org — Hang Sơn Đoòng, Bãi đá cổ Sa Pa, Thành nhà Hồ, Gành Đá Đĩa, Hồ Ba Bể, Bàu Trắng.
+
+### Vùng 2–6 — danh sách nháp, **phải research lại từng bí mật trước khi dựng**
+
+> Chỉ có tên địa danh là thật. Mọi "bí mật" phải tìm nguồn (Wikipedia / báo lớn / hồ sơ di sản), không được bịa.
+
+- **Vùng 2 · Đá Nghìn Năm** (địa chất): Vịnh Hạ Long, Động Phong Nha, Thác Bản Giốc, Cao nguyên đá Đồng Văn, Bãi đá sông Hồng.
+- **Vùng 3 · Đất Thép** (lịch sử kháng chiến): Địa đạo Củ Chi, Thành cổ Quảng Trị, Ngã ba Đồng Lộc, Cầu Long Biên, Hang Pác Bó.
+- **Vùng 4 · Mắt Biển** (biển đảo): Cù Lao Chàm, Côn Đảo, Lý Sơn, Phú Quốc, Vịnh Nha Trang.
+- **Vùng 5 · Non Nước** (di sản, tâm linh): Kinh thành Huế, Phố cổ Hội An, Thánh địa Mỹ Sơn, Chùa Một Cột, Hoàng thành Thăng Long.
+- **Vùng 6 · Thế Giới** (kỳ quan thế giới): Kim tự tháp Giza, Vạn Lý Trường Thành, Taj Mahal, Machu Picchu, Stonehenge, Grand Canyon.
+
+## 5. Cơ chế ẩn / mở khoá vùng
+
+- Map tổng = màn `#screen-map`, phần `#map-world`. Mỗi vùng một card.
+- Vùng đang mở: hiện tên + mô tả ngắn + nút "Khám phá".
+- Vùng chưa mở: card mờ, chỉ có 🔒 và chữ "Chưa mở khoá", **không có tên, không có ảnh, không có số địa danh**.
+- Danh sách vùng mở hiện là hằng **`OPEN_REGIONS` trong `js/app.js`**. Khi cần bật theo tiến độ/admin: chuyển sang `config.regions` trong KV (worker `readConfig`), app đọc qua `/state` như `rewards`.
+- Mở vùng kế tiếp khi: user ghép đủ 6 tranh của vùng trước **hoặc** admin bật tay. Chưa làm — hiện chỉ vùng 1 mở.
+
+## 6. Kiến trúc kỹ thuật (ĐÃ LÀM — đọc để hiểu, không phải làm lại)
+
+### 6.1 three.js: nạp lười, KHÔNG bundle
+
+- `index.html` có `<script type="importmap">` trỏ `three` + `three/addons/` tới jsDelivr `0.170.0`. Importmap không tải gì cả; nó chỉ để OrbitControls phân giải `import ... from 'three'`.
+- `js/vung1.js` tự `import()` three.js khi được mount.
+- **Ràng buộc:** `scripts/build-legacy.mjs` chặn mọi `import(` trong bundle legacy ⇒ `js/app.js` KHÔNG được chứa `import()`. Vì vậy app chèn `<script type="module" src="./js/vung1-boot.js">` bằng DOM. WebView cũ bỏ qua thẻ `type="module"` hoàn toàn.
+- **Thiếu importmap thì OrbitControls chết** với `Failed to resolve module specifier "three"` (đã gặp thật).
+
+### 6.2 File
+
+| File | Vai trò |
+|---|---|
+| `js/vung1-data.js` | **Nguồn duy nhất** 6 địa danh + 37 câu hỏi + 6 câu chuyện + nguồn. Script thường (không phải module), gán `window.VUNG1_DATA`. Dùng chung cho bản 3D và bản 2D. |
+| `js/vung1.js` | Bản 3D. `export function mountVung1(root, hooks)` → trả `{start, stop, back}`. Đọc `window.VUNG1_DATA`. |
+| `js/vung1-boot.js` | Cầu nối module: `import './vung1-data.js'` + `import { mountVung1 }`, đọc `window.__vung1Hooks`, mount vào `#vung1-root`, đặt `window.__vung1Handle` + `window.__vung1Ready`. |
+| `js/vung1-lite.js` | Bản 2D ES5 cho máy không chạy WebGL / không có module / CDN bị chặn. `window.mountVung1Lite(root, hooks)` → `{start, stop, back}`. |
+| `css/vung1.css` | Style bản đồ, sheet đố/truyện/tranh, `.region-*` cho map tổng, `.v1-lite` cho bản 2D, và `body.is-map` ẩn topbar/nav. |
+| `docs/EVENT-REGIONS-PLAN.md` | File này. |
+
+### 6.3 Tích hợp trong app (đã xong)
+
+`index.html`
+- `<script type="importmap">` trong `<head>`.
+- `<link rel="stylesheet" href="./css/vung1.css">`.
+- `#screen-map` chứa `#map-world` (map tổng) và `#vung1-root` (bản đồ vùng, `hidden`).
+- Nav có `data-nav="map"` "🏞️ Bản đồ".
+
+`js/app.js`
+- `screens` có `'map'`.
+- `show()`: **không** xoá `innerHTML` của `#screen-map` (dựng WebGL đắt); rời `'map'` thì `stop()` vòng vẽ + gỡ `body.is-map`.
+- `render()` → `renderMap()`: vẽ 6 card, vùng chưa mở chỉ là khung 🔒 (không tên, không ảnh).
+- `REGIONS` + `OPEN_REGIONS = ['v1']` là chỗ bật vùng.
+- `openVung1()`: đặt `window.__vung1Hooks = {uid, regions, back, award}` → nếu đã có handle thì `start()`; không có module → `openVung1Lite()`; còn lại chèn `vung1-boot.js`, 8s chưa `__vung1Ready` thì chuyển bản nhẹ.
+- `leaveVung1()`: `stop()`, gỡ `is-map`, hiện lại `#map-world`.
+- `openVung1Lite()`: nạp `vung1-data.js` → `vung1-lite.js` → mount; lỗi thì toast + về map (không kẹt màn trắng).
+
+`js/store.js`
+- `state.regions = {}` trong default state + `applyServer` copy `server.regions`.
+
+### 6.4 Server — action `region` (đã xong, cả 2 nơi)
+
+`scripts/local-state.mjs` (server thật đang chạy ở cổng 8787) và `worker/worker.js`:
+
+```js
+REGION_V1 = { sondoong:8, sapa:7, thanhho:6, ghenh:5, babie:6, bautrang:5 };
+// a.type === 'region'
+const id = clean(a.landmarkId, 40);
+const kind = a.kind === 'painting' ? 'painting' : 'story';
+if (!Object.hasOwn(REGION_V1, id)) throw new Error('Địa danh không hợp lệ');
+touchDay(state);
+const rec = state.regions[id] || (state.regions[id] = {});
+if (rec[kind]) return 0;              // đã nhận → không cộng lại
+rec[kind] = Date.now();
+gained = kind === 'painting' ? 20 : 30;   // nhân rate
+state.xp += gained;
+```
+
+- Client **không** gửi số điểm. Server tự khoá theo `landmarkId+kind` ⇒ tối đa 300/người/vùng.
+- Idempotent theo `actionId` sẵn có.
+- Đã test bằng Node: story 30 → lặp lại 0 → painting 20; cả vùng = **300**; id lạ bị chặn.
+
+### 6.5 Fallback máy cũ
+
+Ba đường dẫn tới bản 2D, đều đã test:
+1. `!('noModule' in script)` (WebView không hiểu module) → `openVung1Lite()` ngay.
+2. `<script type="module">` báo `onerror` → `openVung1Lite()`.
+3. 8 giây không có `window.__vung1Ready` (mạng chặn cdn.jsdelivr.net) → `openVung1Lite()`.
+
+Bản 2D dùng đúng `vung1-data.js`, đố + câu chuyện + cộng điểm y như bản 3D, chỉ không có 3D và không có tranh vẽ.
+
+### 6.6 Service worker
+
+- `SHELL` += `./css/vung1.css`, `./js/vung1.js`, `./js/vung1-boot.js`, `./js/vung1-data.js`, `./js/vung1-lite.js`.
+- **Không** thêm three.js (CDN).
+- Sau mọi lần đổi file shell: `node scripts/stamp-sw.mjs` (sinh `CACHE` theo hash + `version.json`).
+
+## 7. Trạng thái (2026-12-08) — vùng 1 ĐÃ TÍCH HỢP XONG, CHƯA COMMIT
+
+Đã test trên Chrome thật, phục vụ qua `python3 -m http.server 8901`:
+
+| Hạng mục | Kết quả |
+|---|---|
+| Map tổng 390 / 412 | 6 card, 1 mở + 5 khoá, **không lộ tên/ảnh vùng khoá**, tràn ngang 0 |
+| Vào vùng 1 (3D) | 6 địa danh, 209–215 draw call, 42k tam giác |
+| FPS 390×844 DPR2 | p50 13,3 ms · p95 13,8 ms (cổng 22 ms) |
+| FPS 412×915 | p50 15,4 ms · p95 16,4 ms |
+| Tràn ngang khi mở đố / truyện / tranh | 0 ở cả hai cỡ |
+| Giải 8 câu Sơn Đoòng → câu chuyện | mở đúng, có nguồn hiển thị |
+| Ghép tranh → nhận quà | hiện `+20 điểm · Bộ xếp hình Lego (550đ)` |
+| Cộng điểm qua server | `award()` gọi `action {type:'region'}` đúng; server 300/vùng; gọi lại 0 |
+| Rời màn → vòng vẽ | `frame` đứng yên (0 frame/700ms), quay lại thì chạy tiếp, KHÔNG dựng lại WebGL |
+| Bản 2D (giả lập boot lỗi) | hiện danh sách 6 địa danh, giải đố, mở truyện, cộng điểm đúng |
+| Bản 2D boot lỗi hoàn toàn | toast + về map tổng, không kẹt trắng |
+| `npm run build` + `npm test` | pass 8/8, `app.legacy.js` 509,2 KB, không còn `import(` |
+
+Chưa commit, chưa push (theo yêu cầu: không push tới khi test xong + health OK).
+
+## 8. Việc còn lại
+
+1. `npm test` + health check bot (`learn-earn-bot` skill) rồi commit theo **đường dẫn cụ thể**:
+   `css/vung1.css js/vung1.js js/vung1-boot.js js/vung1-data.js js/vung1-lite.js index.html js/app.js js/store.js js/app.legacy.js sw.js version.json scripts/local-state.mjs worker/worker.js docs/EVENT-REGIONS-PLAN.md`
+2. `admin/index.html` + `admin/admin.js` (bộ lọc user) — xong, đã duyệt ảnh, push riêng được.
+3. **Restart server local** để nạp `scripts/local-state.mjs` mới (action `region` mới có hiệu lực sau restart).
+4. **Deploy worker** `worker/worker.js` (nếu dùng lại Cloudflare thay server local) để action `region` chạy ở đó.
+5. Vùng 2–6: research bí mật thật trước, dựng theo đúng cấu trúc vùng 1.
+6. Mở khoá vùng theo tiến độ: hiện là hằng `OPEN_REGIONS`; bước sau chuyển sang `config.regions` trong KV trả qua `/state`.
+
+## 9. Bẫy đã gặp (đừng lặp lại)
+
+- `build-legacy.mjs` fail nếu `js/app.js` có `import(` → chèn thẻ `<script type="module">` bằng DOM.
+- `show()` xoá `innerHTML` màn không active → phải loại `'map'`, và phải gọi `stop()` khi rời.
+- Thiếu importmap → OrbitControls chết. Đã thêm.
+- `renderer.setAnimationLoop(null)` khi rời màn; `boot()` chạy bất đồng bộ nên có cờ `wantLoop` để không tự bật lại.
+- Màn Bản đồ `position:fixed` phủ lên topbar/nav → `body.is-map` ẩn chúng; nhớ gỡ class khi rời.
+- Mọi id trong vùng 1 đã prefix `v1-` (đã kiểm không trùng id với app).
+- Đừng patch khối `LANDMARKS` bằng regex (từng làm hỏng file); giờ khối đó nằm trong `js/vung1-data.js` và sinh bằng script.
+- Đừng chạy server test thứ 2 trùng bot token (Telegram `Conflict: terminated by other getUpdates`).

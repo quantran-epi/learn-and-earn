@@ -57,11 +57,19 @@ export const EMPTY_STATE = () => ({
   xp: 0, streak: 0, activeDays: 0, lastActiveDay: '', lastVisitDay: '', gifts: [],
   daily: { date: '', done: 0, goal: 3, scored: {}, counters: emptyCounters(), claimed: [] },
   progress: {}, chapters: {}, cardCopies: {}, spentCards: {}, lifeBoxClaimed: false, lastExamIds: {}, issuedExams: [], usedExamSets: [],
+  regions: {},
   rewards: [], redemptions: [], history: [],
   // Bộ đếm nhiệm vụ tuần/tháng: KHÔNG reset theo ngày, reset khi sang kỳ mới.
   periods: { weekKey: '', monthKey: '', week: emptyCounters(), month: emptyCounters(), claimedWeek: [], claimedMonth: [] },
 });
 export const DAILY_VISIT_XP = 5;
+// Event vùng đất: 6 địa danh mỗi vùng, 30đ câu chuyện + 20đ bức tranh = 300đ/vùng.
+// Danh sách id là nguồn thật để server chặn request tự chế.
+export const REGION_V1 = {
+  sondoong: 8, sapa: 7, thanhho: 6, ghenh: 5, babie: 6, bautrang: 5,
+};
+export const REGION_V1_STORY = 30;
+export const REGION_V1_PAINT = 20;
 const SUBJECT_NAMES = { math: 'Toán', physics: 'Vật lý', english: 'Tiếng Anh' };
 const clean = (s, n = 80) => String(s ?? '').slice(0, n);
 const num = (v, max = 1e7) => Number.isFinite(v) && v >= 0 ? Math.min(v, max) : 0;
@@ -213,6 +221,7 @@ export function readState(data, userId) {
   state.spentCards = isObj(state.spentCards) ? state.spentCards : {};
   state.cardCopies = isObj(state.cardCopies) ? state.cardCopies : {};
   state.lifeBoxClaimed = !!state.lifeBoxClaimed;
+  state.regions = isObj(state.regions) ? state.regions : {};
   // Bản danh mục quà user này đã được báo. Mỗi user báo đúng 1 lần/bản, không lặp.
   if (typeof state.rewardNewV !== 'string') state.rewardNewV = '';
   delete state.claimedSets; // mô hình cũ: đổi cả bộ một lần
@@ -613,6 +622,22 @@ export function applyAction(data, userId, action, actionId) {
     order.refund = refund;
     gained = refund;
     state.xp = Math.min(1e7, num(state.xp) + refund);
+  } else if (a.type === 'region') {
+    // Event vùng đất: mỗi địa danh đúng 1 lần câu chuyện (+30) và 1 lần bức tranh (+20).
+    // Server tự khoá theo landmarkId+kind nên gọi lại không cộng đôi; client không gửi điểm.
+    const id = clean(a.landmarkId, 40);
+    const kind = a.kind === 'painting' ? 'painting' : 'story';
+    const LM = REGION_V1[id];
+    if (!LM) throw new Error('Địa danh không hợp lệ');
+    touchDay(state);
+    state.regions = isObj(state.regions) ? state.regions : {};
+    const rec = isObj(state.regions[id]) ? state.regions[id] : (state.regions[id] = {});
+    if (rec[kind]) { gained = 0; }
+    else {
+      rec[kind] = Date.now();
+      gained = Math.round((kind === 'painting' ? REGION_V1_PAINT : REGION_V1_STORY) * rate);
+      state.xp = num(state.xp) + gained;
+    }
   } else if (a.type === 'ackGift') {
     const gid = clean(a.giftId, 60);
     const hit = (state.gifts || []).filter((x) => isObj(x) && (gid === '*' || x.id === gid));

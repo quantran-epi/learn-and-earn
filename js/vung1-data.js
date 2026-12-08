@@ -1,0 +1,102 @@
+// Dữ liệu 6 địa danh của vùng 1 — NGUỒN DUY NHẤT, dùng chung cho bản 3D (js/vung1.js)
+// và bản 2D cho máy cũ (js/vung1-lite.js). Script thường (không phải module) để máy cũ
+// nạp được; mọi thứ ở đây là dữ liệu tĩnh, không có code chạy.
+window.VUNG1_DATA = [
+{
+  id:'sondoong', name:'Hang Sơn Đoòng', style:'HÙNG VĨ', accent:'#7FE0FF',
+  x:-6.6, z:-14.6, pad:5.9, pieces:8, sub:'math',
+  subLabel:'TOÁN', subIcon:'📐',
+  secret:'Năm 1991, anh Hồ Khanh vào rừng trú mưa, tình cờ thấy cửa hang rồi <b>quên mất đường về</b>. Mười tám năm sau ông mới tìm lại được. Khi đoàn hang động Anh đo, hang dài ~9 km, có chỗ cao hơn 200 m — lọt cả toà nhà 40 tầng, lớn hơn hang Deer của Malaysia vốn giữ kỷ lục trước đó. Bên trong có sông ngầm 2,5 km và một khu rừng nguyên sinh mọc dưới hai giếng trời, dân địa phương gọi là <b>“vườn Adam”</b>.',
+  src:'vi.wikipedia.org/wiki/Hang_Sơn_Đoòng',
+  treasure:{ic:'💡', txt:'<b>+30 điểm</b> và 1 vé mở hộp bí ẩn'},
+  qs:[
+    {q:'Giải hệ {2x + y = 7; x − y = 2}. Tìm x.', a:['2','3','4','5'], i:1, why:'Từ x − y = 2 suy ra y = x − 2. Thay vào: 2x + x − 2 = 7 → 3x = 9 → x = 3.'},
+    {q:'Đường thẳng cách tâm 5, bán kính 4. Đường thẳng đó?', a:['cắt đường tròn','tiếp xúc','không cắt','nằm trong'], i:2, why:'Khoảng cách 5 > bán kính 4 nên không cắt.'},
+    {q:'Parabol y = −x² + 4x có bề lõm?', a:['Lên','Xuống','Ngang','Không xác định'], i:1, why:'a = −1 < 0 nên parabol lõm xuống.'},
+    {q:'Tích bốn số hạng 1; 2; 4; 8 bằng?', a:['15','16','32','64'], i:3, why:'1·2·4·8 = 64.'},
+    {q:'Phương trình 0x = 4 có bao nhiêu nghiệm?', a:['0','1','2','Vô số'], i:0, why:'0x luôn bằng 0, không thể bằng 4 nên vô nghiệm.'},
+    {q:'Giải phương trình √(3x − 2) = x − 2.', a:['x = 1','x = 2','x = 4','x = 6'], i:3, why:'Cần x ≥ 2. Bình phương: 3x − 2 = (x − 2)² → x = 1 hoặc 6; x = 1 bị loại, x = 6 thỏa mãn.'},
+    {q:'Trên đường tròn (O), góc nội tiếp chắn cung AB đo 130°. Góc đó bằng?', a:['50°','65°','130°','260°'], i:1, why:'Góc nội tiếp bằng nửa số đo cung: 130°/2 = 65°.'},
+    {q:'Điểm kiểm tra của 5 học sinh: 7; 8; 8; 9; 8. Điểm mốt là?', a:['7','8','9','8,5'], i:1, why:'Điểm 8 xuất hiện 3 lần, nhiều nhất → mốt là 8.'}
+  ],
+},
+{
+  id:'sapa', name:'Bãi Đá Cổ Sa Pa', style:'BÍ ẨN', accent:'#C7A8FF',
+  x:6.8, z:-14.8, pad:5, pieces:7, sub:'physics',
+  subLabel:'VẬT LÝ', subIcon:'⚡',
+  secret:'Hơn 200 khối đá khắc hình bậc thang, đường dẫn và vòng tròn như mặt trời, phát hiện năm 1925 nhưng <b>gần một thế kỷ sau vẫn chưa ai giải mã</b>. Người H’Mông gọi đó là “cuốn sách của tổ tiên”. Giả thuyết “người H’Mông khắc” bị loại vì họ chỉ đến Đông Dương khoảng thế kỷ 17–18, muộn hơn tuổi dự đoán của các hình. Năm 1997 Việt Nam trình UNESCO công nhận nhưng bị từ chối — và mưa vẫn đang bào mòn các hình khắc mỗi năm.',
+  src:'vi.wikipedia.org/wiki/Bãi_đá_cổ_Sa_Pa',
+  treasure:{ic:'🎨', txt:'<b>+30 điểm</b> và bộ sticker bí ẩn'},
+  qs:[
+    {q:'Đun 1 kg nước từ 20 °C lên 100 °C cần bao nhiêu nhiệt lượng? (c = 4200 J/(kg·K))', a:['84 000 J','336 000 J','42 000 J','4 200 J'], i:1, why:'Q = 1·4200·(100 − 20) = 336 000 J.'},
+    {q:'Vật liệu nào cách nhiệt tốt hơn?', a:['Đồng','Nhôm','Xốp','Sắt'], i:2, why:'Xốp chứa nhiều không khí nên dẫn nhiệt kém, dùng làm cách nhiệt.'},
+    {q:'Lực đàn hồi xuất hiện khi nào?', a:['Vật đứng yên','Vật bị biến dạng','Vật không có khối lượng','Vật ở chân không'], i:1, why:'Lò xo, dây chun bị biến dạng thì sinh lực đàn hồi.'},
+    {q:'Điện mặt trời chuyển hóa năng lượng gì thành điện năng?', a:['Quang năng','Nhiệt năng','Cơ năng','Hóa năng'], i:0, why:'Tấm pin quang điện hấp thụ ánh sáng và sinh điện trực tiếp.'},
+    {q:'Dây đồng giữ nguyên tiết diện nhưng dài gấp đôi. Điện trở thay đổi thế nào?', a:['Giảm còn một nửa','Tăng gấp đôi','Không thay đổi','Tăng gấp bốn'], i:1, why:'R tỉ lệ thuận với chiều dài L.'},
+    {q:'Giữ nguyên hợp lực, tăng khối lượng vật lên gấp đôi thì gia tốc?', a:['Tăng gấp đôi','Giảm còn một nửa','Không đổi','Tăng gấp bốn'], i:1, why:'a = F/m nên khi m tăng gấp đôi thì a giảm một nửa.'},
+    {q:'Đèn 12 V – 24 W sáng bình thường. Điện trở của đèn lúc đó là?', a:['2 Ω','6 Ω','12 Ω','24 Ω'], i:1, why:'R = U²/P = 144/24 = 6 Ω.'}
+  ],
+},
+{
+  id:'thanhho', name:'Thành Nhà Hồ', style:'KHÓ TIN', accent:'#FFC86B',
+  x:-6.8, z:-2.2, pad:5.2, pieces:6, sub:'math',
+  subLabel:'TOÁN', subIcon:'📐',
+  secret:'Bức thành đá khổng lồ dài gần 900 m mỗi cạnh được xây xong chỉ trong <b>khoảng 3 tháng</b> năm 1397. Đá nặng 10–16 tấn mỗi khối, khối lớn nhất 26,7 tấn, phiến cổng nam dài tới 7 m — xếp khít <b>không dùng một chút vữa nào</b>. Không một tài liệu nào ghi lại họ đã cắt, chở và nâng đá bằng cách gì. Đây là thành đá duy nhất còn nguyên kiểu này ở Đông Nam Á.',
+  src:'vi.wikipedia.org/wiki/Thành_nhà_Hồ',
+  treasure:{ic:'🔑', txt:'<b>+30 điểm</b> và móc khoá đá'},
+  qs:[
+    {q:'Hai đường thẳng song song thì hệ tương ứng có?', a:['1 nghiệm','vô số nghiệm','không nghiệm','2 nghiệm'], i:2, why:'Hai đường thẳng song song không cắt nhau nên hệ vô nghiệm.'},
+    {q:'Theo Viète, tổng nghiệm của 2x² − 6x + 3 = 0 là?', a:['3','−3','6','1,5'], i:0, why:'x₁ + x₂ = −b/a = 6/2 = 3.'},
+    {q:'Tịnh tiến theo vectơ (2; −1), điểm A(3; 5) thành?', a:['(5; 4)','(1; 6)','(5; 6)','(1; 4)'], i:0, why:'Cộng tọa độ: (3 + 2 ; 5 − 1) = (5; 4).'},
+    {q:'Giải (x + 1)/2 = (2x − 1)/3.', a:['x = 3','x = 4','x = 5','x = 6'], i:2, why:'Nhân chéo: 3(x + 1) = 2(2x − 1) → 3x + 3 = 4x − 2 → x = 5.'},
+    {q:'Tam thức 2x² − 3x + 5 có dấu gì với mọi x?', a:['Luôn dương','Luôn âm','Đổi dấu','Bằng 0 tại hai điểm'], i:0, why:'Δ = 9 − 40 < 0 và a = 2 > 0 nên tam thức luôn dương.'},
+    {q:'Hệ {3x + y = 10; x − y = 2} có nghiệm là?', a:['(2; 4)','(3; 1)','(4; 2)','(1; 3)'], i:1, why:'Cộng hai phương trình: 4x = 12 → x = 3, suy ra y = 1.'}
+  ],
+},
+{
+  id:'ghenh', name:'Gành Đá Đĩa', style:'KỲ ẢO', accent:'#5AE0C8',
+  x:6.8, z:-2, pad:5.4, pieces:5, sub:'physics',
+  subLabel:'VẬT LÝ', subIcon:'⚡',
+  secret:'Hàng nghìn cột bazan lục giác xếp lớp như chồng đĩa, do dung nham núi lửa nguội co lại nứt thành cột, rồi sóng biển bẻ ngang qua hàng triệu năm. Cả thế giới chỉ có vài nơi cùng dạng: Giant’s Causeway (Ireland), Fingal’s Cave (Scotland), Jusangjeolli (Hàn Quốc). Ngư dân kể đó là <b>“mâm cỗ của thần biển để lại”</b>; ngay rìa gành có miếu thờ Cá Ông dựng từ thời Tự Đức. Gành được công nhận di tích quốc gia đặc biệt năm 2020.',
+  src:'vi.wikipedia.org/wiki/Gành_Đá_Đĩa',
+  treasure:{ic:'🔖', txt:'<b>+30 điểm</b> và bộ bookmark'},
+  qs:[
+    {q:'Đơn vị đo cường độ dòng điện là?', a:['Vôn','Ampe','Ôm','Oát'], i:1, why:'Cường độ dòng điện đo bằng ampe (A).'},
+    {q:'(Nâng cao) Điện trở trong r càng lớn thì với cùng E và R, dòng điện?', a:['Càng lớn','Càng nhỏ','Không đổi','Bằng không'], i:1, why:'Tổng điện trở R + r tăng nên I giảm.'},
+    {q:'Để tăng dòng cảm ứng trong máy phát có thể?', a:['Quay chậm hơn','Tăng tốc độ quay','Giảm số vòng dây','Bỏ nam châm'], i:1, why:'Tốc độ quay lớn làm từ thông biến thiên nhanh hơn, sinh dòng lớn hơn.'},
+    {q:'Trong mạch nối tiếp, điện áp tổng bằng gì?', a:['Hiệu điện thế trên một điện trở','Tổng các điện áp thành phần','Hiệu các điện áp thành phần','Dòng điện nhân thời gian'], i:1, why:'Tổng độ giảm điện thế dọc mạch bằng điện áp nguồn.'},
+    {q:'Làm thế nào để tăng từ tính của nam châm điện?', a:['Giảm số vòng cuộn dây','Tăng dòng điện qua cuộn dây','Ngắt dòng điện qua cuộn','Thay dây đồng bằng dây nhựa'], i:1, why:'Từ trường tỉ lệ với số vòng dây và cường độ dòng điện.'}
+  ],
+},
+{
+  id:'babie', name:'Hồ Ba Bể', style:'THƠ MỘNG', accent:'#6FD6A0',
+  x:-6.4, z:11.2, pad:5.8, pieces:6, sub:'english',
+  subLabel:'TIẾNG ANH', subIcon:'🔤',
+  secret:'Truyền thuyết Tày kể một bà giao long hoá thành người ăn mày đi thử lòng dân làng trong ngày lễ; <b>chỉ một bà goá nghèo cho ăn</b>. Bà dặn rắc tro quanh nhà và cho hai vỏ trấu thành thuyền. Đêm đó lũ dâng, cả làng chìm thành ba hồ; hòn đảo giữa hồ mang tên <b>“Bà Góa”</b>. Thật ra hồ hình thành hơn 200 triệu năm trước, là hồ nước ngọt tự nhiên lớn nhất Việt Nam, dài 8 km, là vườn di sản ASEAN từ 2004.',
+  src:'vi.wikipedia.org/wiki/Hồ_Ba_Bể',
+  treasure:{ic:'🧋', txt:'<b>+30 điểm</b> và một ly trà sữa size L'},
+  qs:[
+    {q:'Từ boxes có âm -s đọc là?', a:['/s/','/z/','/ɪz/','/d/'], i:2, why:'Sau /s/, /z/, /tʃ/, /dʒ/ thì -s đọc /ɪz/: boxES.'},
+    {q:'My house is twice ___ yours.', a:['as big as','bigger','as big','more big'], i:0, why:'Gấp đôi → twice as big as.'},
+    {q:'The lights are on. She ___ be at home.', a:['must','must not','may','can not'], i:0, why:'Đèn sáng là bằng chứng mạnh → must be.'},
+    {q:'This exercise is ___ than the previous one.', a:['easy','easier','easiest','more easier'], i:1, why:'easy là tính từ ngắn → easier than; không viết more easier.'},
+    {q:'He works as a ___ in a large company.', a:['employ','employee','employment','employer'], i:1, why:'works as + danh từ chỉ người làm thuê → employee.'},
+    {q:'Our teacher asked us ___ quiet.', a:['be','to be','being','been'], i:1, why:'Mệnh lệnh gián tiếp → asked us to be quiet.'}
+  ],
+},
+{
+  id:'bautrang', name:'Bàu Trắng', style:'LẠ KỲ', accent:'#FFE07A',
+  x:6.8, z:11.4, pad:5.4, pieces:5, sub:'math',
+  subLabel:'TOÁN', subIcon:'📐',
+  secret:'Một hồ nước ngọt nằm giữa đồi cát trắng, bị đúng <b>một đồi cát chạy ngang chia đôi</b> thành Bàu Ông và Bàu Bà. Cách nhau một con đê cát mà nước khác hẳn: Bàu Bà rộng hơn, sâu tới 19 m mùa mưa, nước ngọt; Bàu Ông cạn hơn, nước không ngọt bằng. Người Chăm dựng đền thờ nữ thần Yana ở rìa hồ, tin thần mang nước cho người và thú rừng mùa khô.',
+  src:'vi.wikipedia.org/wiki/Bàu_Trắng',
+  treasure:{ic:'📸', txt:'<b>+30 điểm</b> và album ảnh polaroid'},
+  qs:[
+    {q:'Giá trị của √25 là bao nhiêu?', a:['4','5','±5','6,25'], i:1, why:'Ký hiệu √ chỉ căn không âm, nên √25 = 5 (−5 cũng là căn bậc hai của 25).'},
+    {q:'Giải √x + 2 = 5.', a:['3','7','9','25'], i:2, why:'√x = 3 → x = 9.'},
+    {q:'Tam giác ABC có b = c = 5 và góc A = 60°. Cạnh a bằng?', a:['5','6','8','10'], i:0, why:'a² = 25 + 25 − 2·5·5·0,5 = 25 → a = 5.'},
+    {q:'Phương trình nào vô nghiệm thực?', a:['x² − 3x + 2 = 0','x² + 2x + 1 = 0','x² + x + 2 = 0','x² − 4 = 0'], i:2, why:'Ở phương trình x² + x + 2 = 0, Δ = 1 − 8 = −7 < 0.'},
+    {q:'Dãy 3; 4; 4; 6; 6; 6; 8 có mốt là?', a:['3','4','6','8'], i:2, why:'Giá trị 6 xuất hiện 3 lần, nhiều nhất.'}
+  ],
+},
+];;
