@@ -1185,6 +1185,273 @@ function buildSaPhin(){
   return g;
 }
 
+/* ============================================================
+   VÙNG 3 · ĐẤT THÉP — 5 địa danh lịch sử kháng chiến
+   ============================================================ */
+// Địa đạo Củ Chi: gò đất có miệng hầm che lá, ụ thông hơi, ổ chiến đấu, hàng rào chông.
+function buildCuChi(){
+  const g = new THREE.Group();
+  const soil = new THREE.MeshLambertMaterial({color:0x8A6A45, flatShading:true});
+  const leaf = new THREE.MeshLambertMaterial({color:0x4E6B38, flatShading:true});
+  // gò đất chính
+  for (let i=0;i<7;i++){
+    const a = (i/7)*6.283, rr = 1.5 + (i%2)*0.7;
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.9 + (i%3)*0.25, 1), soil);
+    m.position.set(Math.cos(a)*rr, 0.25, Math.sin(a)*rr*0.85);
+    m.scale.set(1.1, 0.52, 1); m.rotation.y = a;
+    g.add(m);
+  }
+  // miệng hầm: nắp gỗ che lá, mở hé để thấy lối xuống tối
+  const hole = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.46), new THREE.MeshBasicMaterial({color:0x120E09}));
+  hole.rotation.x = -Math.PI/2; hole.rotation.z = 0.3; hole.position.set(0.15, 0.44, 0.55); g.add(hole);
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.07, 0.5), leaf);
+  lid.position.set(-0.05, 0.5, 0.42); lid.rotation.set(0.2, 0.55, 0.1); g.add(lid);
+  // ụ thông hơi: mấy ống tre nhô lên khỏi mặt đất, miệng đậy lá
+  for (let i=0;i<4;i++){
+    const a = 0.6 + i*1.5, rr = 1.4 + (i%2)*0.5;
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 0.34, 6),
+      new THREE.MeshLambertMaterial({color:0xA08A55}));
+    pipe.position.set(Math.cos(a)*rr, 0.42, Math.sin(a)*rr); g.add(pipe);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.12, 6), leaf);
+    cap.position.set(Math.cos(a)*rr, 0.62, Math.sin(a)*rr); g.add(cap);
+  }
+  // ổ chiến đấu nổi: vành đất đắp + khe ngắm
+  const nest = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.62, 0.34, 10, 1, true), soil);
+  nest.position.set(-1.55, 0.17, -0.5); g.add(nest);
+  const nestFloor = new THREE.Mesh(new THREE.CircleGeometry(0.5, 12), new THREE.MeshLambertMaterial({color:0x6E5638}));
+  nestFloor.rotation.x = -Math.PI/2; nestFloor.position.set(-1.55, 0.01, -0.5); g.add(nestFloor);
+  // hàng rào chông tre quanh gò
+  const spikeMat = new THREE.MeshLambertMaterial({color:0x9C8A5C});
+  for (let i=0;i<18;i++){
+    const a = (i/18)*6.283, rr = 2.9;
+    const s = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.42, 4), spikeMat);
+    s.position.set(Math.cos(a)*rr, 0.2, Math.sin(a)*rr*0.9);
+    s.rotation.z = (i%2 ? 1 : -1) * 0.5; s.rotation.y = -a;
+    g.add(s);
+  }
+  // vạt lá rải trên mặt đất (địa đạo bị che kín khi nhìn từ trên cao)
+  for (let i=0;i<10;i++){
+    const a = Math.random()*6.283, rr = 0.5 + Math.random()*1.5;
+    const p = new THREE.Mesh(new THREE.CircleGeometry(0.16 + Math.random()*0.12, 6),
+      new THREE.MeshBasicMaterial({color:0x5C7A3E, transparent:true, opacity:.75}));
+    p.rotation.x = -Math.PI/2; p.position.set(Math.cos(a)*rr, 0.44, Math.sin(a)*rr*0.9); g.add(p);
+  }
+  return g;
+}
+
+// Thành cổ Quảng Trị: tường gạch vuông, 4 cổng, 4 pháo đài góc, một đoạn tường đổ.
+function buildQuangTri(){
+  const g = new THREE.Group();
+  const brick = new THREE.MeshLambertMaterial({color:0x9A6A55});
+  const brickDark = new THREE.MeshLambertMaterial({color:0x74503F});
+  const S = 6.2, H = 1.3, T = 0.34;
+  // 4 cạnh tường, chừa lỗ cổng ở giữa mỗi cạnh; cạnh trước đổ một đoạn
+  const walls = [
+    {x:0, z:S/2, w:S, d:T, gate:true, broken:true},
+    {x:0, z:-S/2, w:S, d:T, gate:true},
+    {x:-S/2, z:0, w:T, d:S, gate:true},
+    {x:S/2, z:0, w:T, d:S, gate:true},
+  ];
+  walls.forEach((w, wi)=>{
+    const horiz = w.w > w.d;
+    const parts = w.broken ? [[-0.72, 0.5], [0.62, 0.42]] : [[-0.8, 0.42], [0.55, 0.32]];
+    parts.forEach(([off, frac], pi)=>{
+      const len = (horiz ? w.w : w.d) * frac;
+      const geo = horiz ? new THREE.BoxGeometry(len, H, T) : new THREE.BoxGeometry(T, H, len);
+      const m = new THREE.Mesh(geo, wi % 2 ? brickDark : brick);
+      const shift = (horiz ? w.w : w.d) * off;
+      m.position.set(w.x + (horiz ? shift : 0), H/2, w.z + (horiz ? 0 : shift));
+      if (w.broken && pi === 0) { m.scale.y = 0.62; m.rotation.z = horiz ? 0.06 : 0; }  // đoạn đổ
+      g.add(m);
+    });
+    // cổng vòm: hai trụ + vòm cong
+    if (w.gate){
+      const gateW = 1.05;
+      [-1, 1].forEach((sgn)=>{
+        const p = new THREE.Mesh(new THREE.BoxGeometry(0.26, H*1.15, 0.44), brickDark);
+        const off = sgn * gateW/2;
+        p.position.set(w.x + (horiz ? off : 0), H*0.575, w.z + (horiz ? 0 : off));
+        g.add(p);
+      });
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(gateW/2, 0.13, 6, 12, Math.PI),
+        new THREE.MeshLambertMaterial({color:0x8A5F4C}));
+      arch.position.set(w.x, H*1.12, w.z);
+      if (!horiz) arch.rotation.y = Math.PI/2;
+      g.add(arch);
+    }
+  });
+  // 4 pháo đài góc nhô ra: khối tháp thấp
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx, sz])=>{
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.78, H*1.25, 8), brick);
+    b.position.set(sx*S/2, H*0.62, sz*S/2); g.add(b);
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.1, 8), brickDark);
+    top.position.set(sx*S/2, H*1.26, sz*S/2); g.add(top);
+  });
+  // nền trong thành: đất nện + mấy mô gạch vụn
+  const yard = new THREE.Mesh(new THREE.PlaneGeometry(S - 0.8, S - 0.8),
+    new THREE.MeshLambertMaterial({color:0x7E6B52}));
+  yard.rotation.x = -Math.PI/2; yard.position.y = 0.02; g.add(yard);
+  for (let i=0;i<8;i++){
+    const a = Math.random()*6.283, rr = 0.6 + Math.random()*1.9;
+    const r = new THREE.Mesh(new THREE.IcosahedronGeometry(0.16 + Math.random()*0.16, 0), brickDark);
+    r.position.set(Math.cos(a)*rr, 0.12, Math.sin(a)*rr); r.scale.y = 0.6; g.add(r);
+  }
+  return g;
+}
+
+// Ngã ba Đồng Lộc: ba con đường toả ra, đài tưởng niệm, 10 ngôi mộ nhỏ, cột mốc km.
+function buildDongLoc(){
+  const g = new THREE.Group();
+  const road = new THREE.MeshLambertMaterial({color:0xB4A98F});
+  // ba nhánh đường từ tâm toả ra
+  [0.5, 2.6, 4.6].forEach((ang)=>{
+    const len = 3.4;
+    const seg = new THREE.Mesh(new THREE.BoxGeometry(len, 0.08, 0.72), road);
+    seg.position.set(Math.cos(ang)*len/2, 0.05, Math.sin(ang)*len/2);
+    seg.rotation.y = -ang; g.add(seg);
+  });
+  const hub = new THREE.Mesh(new THREE.CircleGeometry(0.85, 20), road);
+  hub.rotation.x = -Math.PI/2; hub.position.y = 0.07; g.add(hub);
+  // đài tưởng niệm: bệ đá + tháp cao vươn
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.2, 0.3, 10), new THREE.MeshLambertMaterial({color:0xC9C2B0}));
+  base.position.set(-1.6, 0.15, -1.5); g.add(base);
+  const tower = new THREE.Mesh(new THREE.BoxGeometry(0.5, 2.9, 0.5), new THREE.MeshLambertMaterial({color:0xDAD3C2}));
+  tower.position.set(-1.6, 1.75, -1.5); tower.rotation.y = 0.4; g.add(tower);
+  const crown = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.72, 4), new THREE.MeshLambertMaterial({color:0xE6E0D0}));
+  crown.position.set(-1.6, 3.5, -1.5); crown.rotation.y = 0.4 + Math.PI/4; g.add(crown);
+  // 10 ngôi mộ trắng xếp hàng, mỗi mộ một bia
+  const stone = new THREE.MeshLambertMaterial({color:0xEDE9DE});
+  for (let i=0;i<10;i++){
+    const x = -2.4 + (i % 5) * 0.62, z = 1.9 + Math.floor(i / 5) * 0.72;
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, 0.42), stone);
+    bed.position.set(x, 0.06, z); g.add(bed);
+    const stone2 = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.06), stone);
+    stone2.position.set(x, 0.24, z + 0.22); g.add(stone2);
+  }
+  // cột mốc / cột tín hiệu giao thông bên đường
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.5, 6), new THREE.MeshLambertMaterial({color:0xBFBAB0}));
+  pole.position.set(0.9, 0.75, 1.1); g.add(pole);
+  const sign = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.28, 0.05), new THREE.MeshLambertMaterial({color:0xE8D9A8}));
+  sign.position.set(0.9, 1.45, 1.1); g.add(sign);
+  // gò đất hai bên đường (đồi trọc Đồng Lộc)
+  const hill = new THREE.MeshLambertMaterial({color:0x8B7C55, flatShading:true});
+  [[-2.6, 2.4], [2.5, 2.2], [0.4, -2.6]].forEach(([x,z], i)=>{
+    const h = new THREE.Mesh(new THREE.IcosahedronGeometry(1.0 + i*0.15, 1), hill);
+    h.position.set(x, 0.18, z); h.scale.set(1.25, 0.42, 1.1); g.add(h);
+  });
+  return g;
+}
+
+// Cầu Long Biên: 19 nhịp dầm thép trên 20 trụ cao, đường sắt giữa, làn xe hai bên.
+function buildLongBien(){
+  const g = new THREE.Group();
+  const steel = new THREE.MeshLambertMaterial({color:0x6E7B84});
+  const steelDark = new THREE.MeshLambertMaterial({color:0x4E5A63});
+  const deckMat = new THREE.MeshLambertMaterial({color:0x9A958C});
+  const L = 8.4, SPANS = 7, span = L / SPANS;
+  // trụ cầu: cặp cột thép cao vượt mặt cầu
+  for (let i=0;i<=SPANS;i++){
+    const x = -L/2 + i*span;
+    [-0.52, 0.52].forEach((zz)=>{
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.1, 0.16), steelDark);
+      col.position.set(x, 1.05, zz); g.add(col);
+    });
+    // thanh giằng ngang đỉnh trụ
+    const tie = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 1.16), steel);
+    tie.position.set(x, 2.02, 0); g.add(tie);
+    for (let k=0;k<4;k++){
+      const br = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.62, 0.05), steel);
+      const sgn = k < 2 ? -1 : 1, off = (k % 2 ? 0.24 : -0.24);
+      br.position.set(x + off, 1.62, sgn * 0.52);
+      br.rotation.z = sgn * 0.62; br.rotation.x = off * 1.4;
+      g.add(br);
+    }
+  }
+  // dầm dọc hai bên + sàn cầu
+  [-0.52, 0.52].forEach((zz)=>{
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(L + 0.4, 0.14, 0.18), steel);
+    beam.position.set(0, 1.32, zz); g.add(beam);
+  });
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(L + 0.4, 0.08, 1.16), deckMat);
+  deck.position.y = 1.26; g.add(deck);
+  // đường ray: 2 thanh thép + tà vẹt
+  [-0.22, 0.22].forEach((xx)=>{
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(L + 0.3, 0.05, 0.05), steelDark);
+    rail.position.set(0, 1.34, xx); g.add(rail);
+  });
+  for (let i=0;i<22;i++){
+    const tie = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 0.6), new THREE.MeshLambertMaterial({color:0x6E5638}));
+    tie.position.set(-L/2 + 0.2 + i * (L - 0.4) / 21, 1.325, 0); g.add(tie);
+  }
+  // lan can hai mép
+  [-0.6, 0.6].forEach((zz)=>{
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(L + 0.4, 0.06, 0.05), steel);
+    rail.position.set(0, 1.62, zz); g.add(rail);
+    for (let i=0;i<16;i++){
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.34, 0.04), steel);
+      post.position.set(-L/2 + i * L / 15, 1.46, zz); g.add(post);
+    }
+  });
+  // mố cầu hai đầu: khối đá
+  [-1, 1].forEach((sgn)=>{
+    const ab = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.0, 1.3), new THREE.MeshLambertMaterial({color:0x8C887C}));
+    ab.position.set(sgn * (L/2 + 0.35), 0.5, 0); g.add(ab);
+  });
+  // mặt nước dưới cầu
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(L + 2.4, 3.4), MAT.water);
+  water.rotation.x = -Math.PI/2; water.position.set(0, 0.02, 0); g.add(water);
+  return g;
+}
+
+// Hang Pác Bó: vách núi đá có cửa hang, suối chảy ngầm ra, phiến đá kê làm bàn.
+function buildPacBo(){
+  const g = new THREE.Group();
+  const rock = new THREE.MeshLambertMaterial({color:0x6A7270, flatShading:true});
+  const rockDark = new THREE.MeshLambertMaterial({color:0x4A5250, flatShading:true});
+  // vách núi Các Mác: chồng tảng đá lớn dựng đứng
+  for (let i=0;i<7;i++){
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.85 + (i%3)*0.35, 0), rock);
+    m.position.set(-1.5 + i*0.62, 0.9 + (i%2)*0.7, -1.4 + (i%3)*0.2);
+    m.scale.set(1, 1.25, 0.85); m.rotation.set(i*0.3, i*0.7, i*0.2);
+    g.add(m);
+  }
+  // cửa hang: miệng tối khoét vào vách, viền đá lởm chởm
+  const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.62, 14), new THREE.MeshBasicMaterial({color:0x0C1010}));
+  mouth.position.set(0.4, 0.72, -1.05); g.add(mouth);
+  for (let i=0;i<8;i++){
+    const a = (i/8)*6.283;
+    const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22, 0), rockDark);
+    b.position.set(0.4 + Math.cos(a)*0.72, 0.72 + Math.sin(a)*0.62, -1.02);
+    g.add(b);
+  }
+  // suối Lê-nin: rãnh nước xanh chảy từ cửa hang ra trước
+  const streamPts = [[0.4, -0.7], [0.2, 0.2], [-0.3, 1.4], [-0.4, 2.6]];
+  for (let i=0;i<streamPts.length-1;i++){
+    const [x1,z1] = streamPts[i], [x2,z2] = streamPts[i+1];
+    const len = Math.hypot(x2-x1, z2-z1);
+    const seg = new THREE.Mesh(new THREE.PlaneGeometry(0.5, len + 0.16), MAT.water);
+    seg.rotation.x = -Math.PI/2; seg.rotation.z = -Math.atan2(x2-x1, z2-z1);
+    seg.position.set((x1+x2)/2, 0.06, (z1+z2)/2);
+    g.add(seg);
+  }
+  // phiến đá kê làm bàn nước cạnh suối
+  const table = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.14, 0.7), new THREE.MeshLambertMaterial({color:0x9AA0A0}));
+  table.position.set(1.15, 0.5, 0.55); table.rotation.y = 0.2; g.add(table);
+  [[-0.45,-0.25],[0.45,-0.25],[-0.45,0.25],[0.45,0.25]].forEach(([dx,dz])=>{
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.44, 5), rockDark);
+    leg.position.set(1.15 + dx, 0.22, 0.55 + dz); g.add(leg);
+  });
+  // mấy tảng đá quanh bờ suối + bụi rừng thấp
+  const bush = new THREE.MeshLambertMaterial({color:0x3E6B3A, flatShading:true});
+  for (let i=0;i<9;i++){
+    const a = Math.random()*6.283, rr = 1.4 + Math.random()*1.2;
+    const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.28 + Math.random()*0.3, 1), bush);
+    b.position.set(Math.cos(a)*rr, 0.24, Math.sin(a)*rr*0.9);
+    b.scale.set(1.2, 0.7, 1.1); g.add(b);
+  }
+  return g;
+}
+
 /* núi đá vôi dùng chung: dáng tháp trụ, đỉnh vòm, cạnh lởm chởm */
 function makeKarstPeak(r, hScale, seed, pal){
   // profile (từ chân t=0 lên đỉnh t=1) → bán kính tương đối
@@ -1438,6 +1705,8 @@ const THEME = {
   v1: { grass:0x6FA96B, dirt:0x6E5638, tree:0x3C7A4C, treeH:1.15, treeN:50 },
   // Vùng 2 cao nguyên đá: cỏ xám xanh úa, đất nâu đá, thông sẫm thấp.
   v2: { grass:0x86977A, dirt:0x6B5B48, tree:0x2F4A38, treeH:1.35, treeN:70 },
+  // Vùng 3 đất thép: cỏ khô vàng úa, đất đỏ bazan, tre/rừng thấp sẫm.
+  v3: { grass:0x9C9A62, dirt:0x8A5B3C, tree:0x3F5E36, treeH:1.6, treeN:60 },
 };
 const TH = THEME[REGION.id] || THEME.v1;
 
@@ -1507,6 +1776,7 @@ function buildScenery(){
   const kind = REGION_DATA && REGION_DATA.scenery;
   if (kind === 'cao-nguyen-da') buildSceneryStone();
   else if (kind === 'dat-viet') buildSceneryViet();
+  else if (kind === 'dat-thep') buildSceneryThep();
 }
 
 // Điểm (x,z) có cách xa mọi địa danh ít nhất m lần bán kính sân không.
@@ -1601,6 +1871,68 @@ function buildSceneryStone(){
   addMist([[-7, -17, 20], [9, -18, 17], [1, 20, 24], [-19, 6, 15], [19, 4, 15]], 0xE8F0FF, .32);
 }
 
+// Cảnh quan nền riêng của vùng 3 (đất thép, lịch sử kháng chiến): đồi trọc đất đỏ,
+// luỹ tre quanh làng, thửa ruộng khô, sương chiến khu phủ thấp.
+function buildSceneryThep(){
+  // 1) đồi trọc thấp, đất đỏ lẫn đá ong — dáng tròn bè, không nhọn như karst
+  const hillMat = new THREE.MeshLambertMaterial({color:0x8A6A46, flatShading:true});
+  const hillMat2 = new THREE.MeshLambertMaterial({color:0x9C8158, flatShading:true});
+  for (let i=0;i<22;i++){
+    const a = (i/22)*6.283 + Math.random()*0.2;
+    const rr = 15 + Math.random()*9;
+    const x = Math.cos(a)*rr, z = Math.sin(a)*rr*0.95 + 1;
+    if (!farFromPads(x, z, 1.2)) continue;
+    const h = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6 + Math.random()*1.8, 1), i%2 ? hillMat : hillMat2);
+    h.position.set(x, terrainH(x, z) + 0.3, z);
+    h.scale.set(1.3, 0.5 + Math.random()*0.35, 1.1);
+    h.rotation.y = Math.random()*6.283;
+    h.castShadow = true; h.receiveShadow = true;
+    scene.add(h);
+  }
+  // 2) luỹ tre: cụm thân tre thẳng, đốt vàng — nét làng quê vùng chiến sự
+  const bambooStalk = new THREE.MeshLambertMaterial({color:0x9AA85C});
+  const bambooLeaf = new THREE.MeshLambertMaterial({color:0x4C7A3A, flatShading:true});
+  [[-13,-6],[12,-9],[-15,8],[14,6]].forEach(([cx, cz])=>{
+    for (let i=0;i<9;i++){
+      const a = Math.random()*6.283, rr = Math.random()*1.5;
+      const x = cx + Math.cos(a)*rr, z = cz + Math.sin(a)*rr;
+      const h = 2.2 + Math.random()*1.6;
+      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, h, 5), bambooStalk);
+      st.position.set(x, terrainH(x, z) + h/2, z);
+      st.rotation.z = (Math.random()-0.5)*0.12;
+      st.castShadow = true; scene.add(st);
+      const crown = new THREE.Mesh(new THREE.ConeGeometry(0.55 + Math.random()*0.3, 0.9, 5), bambooLeaf);
+      crown.position.set(x, terrainH(x, z) + h + 0.3, z);
+      crown.castShadow = true; scene.add(crown);
+    }
+  });
+  // 3) thửa ruộng khô xếp bậc: các mảng phẳng vàng rơm trên sườn
+  const fieldMats = [0xC7B472, 0xB0A05F, 0xA1915A].map(c=>new THREE.MeshLambertMaterial({color:c}));
+  [[-8.5, 7.5], [8.5, 7.5], [-17, -3], [17, -1]].forEach(([cx, cz], fi)=>{
+    for (let i=0;i<3;i++){
+      const f = new THREE.Mesh(new THREE.PlaneGeometry(3.4 - i*0.4, 2.2 - i*0.3), fieldMats[(i+fi)%3]);
+      f.rotation.x = -Math.PI/2;
+      f.position.set(cx + i*0.3, terrainH(cx, cz) + 0.04 + i*0.02, cz - i*0.5);
+      f.receiveShadow = true; scene.add(f);
+    }
+  });
+  // 4) cọc rào / cột mốc đường mòn rải rác (đường hành quân)
+  const postMat = new THREE.MeshLambertMaterial({color:0xA8967A});
+  let put = 0;
+  for (let tries=0; tries<200 && put<26; tries++){
+    const a = Math.random()*6.283, rr = 4 + Math.random()*12;
+    const x = Math.cos(a)*rr, z = Math.sin(a)*rr*0.9 + 1;
+    if (!farFromPads(x, z, 1.05)) continue;
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.9 + Math.random()*0.4, 4), postMat);
+    const hh = p.geometry.parameters.height;
+    p.position.set(x, terrainH(x, z) + hh/2, z);
+    p.rotation.z = (Math.random()-0.5)*0.2;
+    p.castShadow = true; scene.add(p); put++;
+  }
+  // 5) sương chiến khu phủ thấp hai đầu bản đồ
+  addMist([[-12, -18, 20], [11, -18, 17], [-20, 6, 16], [20, 4, 15], [0, 22, 22]], 0xF2EEE0, .26);
+}
+
 // Mây/sương mờ: texture gradient tròn (tấm phẳng trơn nhìn ra hình chữ nhật, không ra sương).
 let MIST_TEX = null;
 function addMist(spots, tint, op){
@@ -1689,7 +2021,9 @@ function buildLandmarks(){
   const makers = {sondoong:buildSonDoong, sapa:buildSapa, thanhho:buildThanhHo,
                   ghenh:buildGhenh, babie:buildBaBe, bautrang:buildBauTrang,
                   v2dongvan:buildDongVan, v2mapileng:buildMaPiLeng, v2lungcu:buildLungCu,
-                  v2vuong:buildVuong, v2saphin:buildSaPhin};
+                  v2vuong:buildVuong, v2saphin:buildSaPhin,
+                  v3cuchi:buildCuChi, v3quangtri:buildQuangTri, v3dongloc:buildDongLoc,
+                  v3longbien:buildLongBien, v3pacbo:buildPacBo};
   LANDMARKS.forEach(L=>{
     const g = makers[L.id]();
     g.position.set(L.x, L.padY, L.z);

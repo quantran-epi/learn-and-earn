@@ -11,7 +11,7 @@ import { summarize } from './lesson-log.mjs';
 const USER_RE = /^(\d{5,20}|u:[a-z0-9_]{3,20})$/;
 // Vùng hợp lệ của từng loại event (dữ liệu vùng đất hiện chỉ có v1).
 // Vùng mở được theo từng loại event. Thêm vùng mới: thêm id ở đây (UI tự hiện, không sửa trang).
-const REGIONS_FOR_TYPE = { treasure_land: ['v1', 'v2'] };
+const REGIONS_FOR_TYPE = { treasure_land: ['v1', 'v2', 'v3'] };
 
 const SESSION_MS = 12 * 3600_000;
 const OTP_MS = 5 * 60_000;

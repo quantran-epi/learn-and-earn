@@ -24,6 +24,11 @@ const PLAN = {
   v2lungcu: { sub: 'math', pieces: 5 },
   v2vuong: { sub: 'physics', pieces: 6 },
   v2saphin: { sub: 'english', pieces: 5 },
+  v3cuchi: { sub: 'math', pieces: 6 },
+  v3quangtri: { sub: 'physics', pieces: 5 },
+  v3dongloc: { sub: 'english', pieces: 5 },
+  v3longbien: { sub: 'physics', pieces: 6 },
+  v3pacbo: { sub: 'math', pieces: 5 },
 };
 const POOL_SIZE = 24;   // 3–5 bộ khác nhau mỗi địa danh: chơi lại không gặp lại bộ cũ
 
@@ -107,7 +112,7 @@ export const VUNG1_POOL = {
 ${body('  ')}
 };
 ${PICKER}
-export const regionOf = (id) => (VUNG1_POOL[id] ? (String(id).startsWith('v2') ? 'v2' : 'v1') : '');
+export const regionOf = (id) => { const m = /^v(\\d)/.exec(String(id)); return VUNG1_POOL[id] ? (m ? 'v' + m[1] : 'v1') : ''; };
 export const regionSeed = (userId, id, tries) => \`\${userId}|\${id}|\${Math.max(0, Math.floor(Number(tries) || 0))}\`;
 export const regionSet = (userId, id, tries) => {
   const pool = VUNG1_POOL[id];

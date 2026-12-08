@@ -1913,7 +1913,7 @@ function renderProfile() {
 const REGIONS = [
   { id: 'v1', emoji: '🏞️', name: 'Đất Việt Huyền Ký', desc: 'Sáu địa danh kỳ lạ của Việt Nam: hang động lớn nhất hành tinh, bãi đá cổ chưa ai giải mã, thành đá xây trong ba tháng…', done: '6 địa danh · 6 bức tranh' },
   { id: 'v2', emoji: '🪨', name: 'Đá Nghìn Năm', desc: 'Năm địa danh trên cao nguyên đá Hà Giang: cao nguyên karst trăm triệu năm, con đèo đục bằng tay, cột cờ cực Bắc, dinh thự đá xanh và bãi đá mặt trăng.', done: '5 địa danh · 5 bức tranh' },
-  { id: 'v3', emoji: '⚙️', name: 'Đất Thép' },
+  { id: 'v3', emoji: '⚙️', name: 'Đất Thép', desc: 'Năm địa danh của lịch sử kháng chiến: địa đạo ba tầng dưới đất Củ Chi, thành cổ bị san phẳng, ngã ba đường nơi mười cô gái nằm lại, cầu thép trăm tuổi và hang núi đầu nguồn.', done: '5 địa danh · 5 bức tranh' },
   { id: 'v4', emoji: '🌊', name: 'Mắt Biển' },
   { id: 'v5', emoji: '🏯', name: 'Non Nước' },
   { id: 'v6', emoji: '🌍', name: 'Thế Giới' },
@@ -1922,18 +1922,13 @@ const REGIONS = [
 const REGION_LANDMARKS = {
   v1: ['sondoong', 'sapa', 'thanhho', 'ghenh', 'babie', 'bautrang'],
   v2: ['v2dongvan', 'v2mapileng', 'v2lungcu', 'v2vuong', 'v2saphin'],
+  v3: ['v3cuchi', 'v3quangtri', 'v3dongloc', 'v3longbien', 'v3pacbo'],
 };
 const landmarksOf = (id) => (window.VUNG_REGIONS?.[id]?.landmarks || REGION_LANDMARKS[id] || []).map((x) => x.id || x);
-// Vùng đã hoàn thành chưa (mọi địa danh đã nhận cả câu chuyện lẫn bức tranh).
-function regionDone(id) {
-  const rs = getState().regions || {};
-  const ids = landmarksOf(id);
-  return ids.length > 0 && ids.every((k) => rs[k] && rs[k].painting);
-}
-// Vùng chơi được: admin đã bật cho user này VÀ các vùng trước đã xong.
-function regionUnlocked(id, idx) {
-  if (!eventRegionOpen(id)) return false;
-  return idx === 0 || regionDone(REGIONS[idx - 1].id);
+// Vùng chơi được: server đã bật cho user này. Thứ tự mở là do admin quyết (nguồn sự thật
+// là state.events), client không tự đoán theo tiến độ nữa.
+function regionUnlocked(id) {
+  return eventRegionOpen(id) && landmarksOf(id).length > 0;
 }
 
 function renderMap() {
@@ -1946,14 +1941,14 @@ function renderMap() {
   if (host && !host.hidden) { if (window.__vung1Handle) window.__vung1Handle.start(); return; }
   world.innerHTML = `
     <div class="section-head"><div><h2>Vùng đất báu vật</h2><p>Mỗi vùng là một bản đồ riêng, mỗi địa danh giấu một bí mật thật</p></div></div>
-    <div class="region-grid">${REGIONS.map((r, idx) => {
-      if (regionUnlocked(r.id, idx)) {
+    <div class="region-grid">${REGIONS.map((r) => {
+      const ready = landmarksOf(r.id).length > 0;          // vùng đã có dữ liệu địa danh
+      if (!ready) return `<div class="region-card is-locked" aria-label="Vùng sắp mở"><span class="rc-emoji" aria-hidden="true">🔒</span><b>Chưa mở khoá</b><small>Vùng này đang được dựng</small></div>`;
+      if (regionUnlocked(r.id)) {
         return `<button class="region-card is-open" type="button" data-region="${r.id}"><span class="rc-emoji" aria-hidden="true">${r.emoji}</span><b>${esc(r.name)}</b><small>${esc(r.desc || '')}</small><span class="rc-meta">${esc(r.done || '')}</span></button>`;
       }
-      // 2 vùng cuối: ẩn cả tên lẫn hình, chỉ để khung khoá.
-      const hidden = idx >= REGIONS.length - 2;
-      if (hidden) return `<div class="region-card is-locked" aria-label="Vùng chưa mở khoá"><span class="rc-emoji" aria-hidden="true">🔒</span><b>Chưa mở khoá</b><small>Hoàn thành vùng trước để mở</small></div>`;
-      return `<button class="region-card is-locked is-off" type="button" disabled aria-disabled="true"><span class="rc-emoji" aria-hidden="true">${r.emoji}</span><b>${esc(r.name)}</b><small>Hoàn thành vùng trước để mở</small></button>`;
+      // Có dữ liệu nhưng admin chưa bật: vẫn thấy tên, chưa vào được.
+      return `<button class="region-card is-locked is-off" type="button" disabled aria-disabled="true"><span class="rc-emoji" aria-hidden="true">${r.emoji}</span><b>${esc(r.name)}</b><small>Admin chưa mở vùng này</small></button>`;
     }).join('')}</div>`;
   world.querySelectorAll('[data-region]').forEach((b) => { b.onclick = () => openVung1(b.dataset.region); });
 }

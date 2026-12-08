@@ -173,6 +173,65 @@ window.VUNG_REGIONS = {
 
     ],
   },
+  v3: {
+    id: 'v3', name: 'Đất Thép',
+    tagline: 'Địa đạo, thành cổ, ngã ba, cầu thép, hang núi — chạm địa danh để giải đố',
+    scenery: 'dat-thep',   // js/vung1.js dựng cảnh đồi đất đỏ, luỹ tre, ruộng lúa, sương chiến khu
+    landmarks: [
+
+{
+  id:'v3cuchi', name:'Địa đạo Củ Chi', style:'KHÓ TIN', accent:'#E0A05C',
+  x:-11, z:-8.5, pad:5.2, pieces:6, sub:'math',
+  subLabel:'TOÁN', subIcon:'📐',
+  secret:'Những đường hầm đầu tiên chỉ là đoạn ngắn, đào từ năm <b>1948</b> bởi quân dân hai xã Tân Phú Trung và Phước Vĩnh An. Đến <b>1961–1965</b> các xã phía bắc Củ Chi nối thành tuyến trục, rồi cả vùng thành một hệ thống <b>3 tầng</b>: tầng trên sâu ~3 m, tầng giữa 5–8 m, tầng dưới cùng sâu hơn <b>12 m</b>. Tổng chiều dài toàn tuyến trên <b>200 km</b>, tới 1965 đã đào khoảng 200 km và hiện còn khoảng <b>120 km</b> được bảo vệ. Tầng giữa chống được bom cỡ nhỏ, cả hệ thống chịu được đạn pháo và sức nặng xe tăng. Đây cũng là nơi xuất phát của nhiều mũi tiến công Tết Mậu Thân 1968 vào Sài Gòn.',
+  src:'vi.wikipedia.org/wiki/Địa_đạo_Củ_Chi',
+  reward:'Bộ vở + bút đẹp (90đ)',
+  paintingNote:'Bức tranh vẽ địa đạo lúc mới đào một tầng, miệng hầm còn che lá khô.',
+  treasure:{ic:'🕯️', txt:'<b>+30 điểm</b> và một bộ vở bút'},
+  qs:[]},
+{
+  id:'v3quangtri', name:'Thành cổ Quảng Trị', style:'BI TRÁNG', accent:'#D96A5E',
+  x:11, z:-8.5, pad:5.2, pieces:5, sub:'physics',
+  subLabel:'VẬT LÝ', subIcon:'⚡',
+  secret:'Thành được vua <b>Gia Long</b> cho dời đến xã Thạch Hãn năm <b>1809</b>, lúc đầu đắp bằng đất; đến năm <b>1837</b> vua Minh Mạng cho xây lại bằng gạch. Tường thành chu vi hơn <b>2.000 m</b>, cao hơn 4 m, chân dày hơn <b>12 m</b>, thành trổ <b>4 cửa</b> ở bốn phía và bốn góc là 4 pháo đài nhô hẳn ra ngoài. Năm 1972 nơi đây diễn ra trận <b>81 ngày đêm</b>, và tới nay toàn bộ thành cổ gần như bị san phẳng — chỉ còn <b>một cửa hướng Đông</b> tương đối nguyên hình. Thập niên 90 thành được tôn tạo: phục chế vài đoạn tường, làm lại 4 cổng, dựng đài tưởng niệm.',
+  src:'vi.wikipedia.org/wiki/Thành_cổ_Quảng_Trị',
+  reward:'Truyện tranh (1 cuốn) (80đ)',
+  paintingNote:'Bức tranh vẽ thành lúc tường gạch còn đủ bốn cửa, chưa có vết đạn pháo.',
+  treasure:{ic:'📕', txt:'<b>+30 điểm</b> và một cuốn truyện tranh'},
+  qs:[]},
+{
+  id:'v3dongloc', name:'Ngã ba Đồng Lộc', style:'XÚC ĐỘNG', accent:'#C9A8E8',
+  x:0, z:2.5, pad:4.6, pieces:5, sub:'english',
+  subLabel:'TIẾNG ANH', subIcon:'🔤',
+  secret:'Ngã ba nằm ở giao điểm <b>quốc lộ 15A và tỉnh lộ 2</b> Hà Tĩnh, đúng chỗ đường mòn Hồ Chí Minh xuyên qua dãy Trường Sơn — vì thế nó thành một trong những trọng yếu điểm bị ném bom nhiều nhất ác liệt nhất. Chiều <b>16 giờ ngày 24/7/1968</b>, một quả bom trúng hầm của tiểu đội thanh niên xung phong: <b>Tiểu đội 4</b> của chị <b>Võ Thị Tần</b> có 12 người, hai người vắng mặt (một đi lấy gỗ về làm hầm, một bị ốm), <b>10 người còn lại ra đường đều hy sinh</b> — người nhỏ tuổi nhất 17, lớn nhất 24. Năm 2013 khu di tích được xếp hạng Di tích quốc gia đặc biệt.',
+  src:'vi.wikipedia.org/wiki/Ngã_ba_Đồng_Lộc',
+  reward:'Bộ bookmark dễ thương (60đ)',
+  paintingNote:'Bức tranh vẽ ngã ba lúc con đường mòn còn in dấu bánh xe đạp thồ.',
+  treasure:{ic:'🔖', txt:'<b>+30 điểm</b> và bộ bookmark'},
+  qs:[]},
+{
+  id:'v3longbien', name:'Cầu Long Biên', style:'HOÀI NIỆM', accent:'#8FB8D9',
+  x:-10.5, z:12, pad:5.2, pieces:6, sub:'physics',
+  subLabel:'VẬT LÝ', subIcon:'⚡',
+  secret:'Lễ khởi công diễn ra <b>12/9/1898</b>, công trình hoàn thành sau đúng <b>3 năm 9 tháng</b>, do công ty <b>Daydé &amp; Pillé</b> thi công với hạng mục thầu 5.390.794 franc — thực chi lên tới <b>6.200.000 franc</b>. Cầu dài <b>2.290 m</b> qua sông cộng 896 m cầu dẫn, gồm <b>19 nhịp dầm thép</b> đặt trên <b>20 trụ cao hơn 40 m</b>; vật liệu gồm 30.000 m³ đá, 5.600 tấn thép cán, 137 tấn gang, 165 tấn sắt và 7 tấn chì, do hơn <b>3.000 công nhân bản xứ</b> cùng khoảng 40 kỹ sư, đốc công người Pháp làm. (Không phải cầu Eiffel: Gustave Eiffel đã rời công ty từ 1893.) Thời chiến cầu bị ném bom <b>10 lần</b>, hỏng 7 nhịp và 4 trụ lớn; năm 1972 bị đánh 4 lần, phá 1.500 m cầu.',
+  src:'vi.wikipedia.org/wiki/Cầu_Long_Biên',
+  reward:'Bút máy luyện chữ (110đ)',
+  paintingNote:'Bức tranh vẽ cầu lúc 19 nhịp còn nguyên, đoàn tàu vừa vào cầu.',
+  treasure:{ic:'🖋️', txt:'<b>+30 điểm</b> và một cây bút máy'},
+  qs:[]},
+{
+  id:'v3pacbo', name:'Hang Pác Bó', style:'THIÊNG LIÊNG', accent:'#7FD8B4',
+  x:10.5, z:12, pad:5.2, pieces:5, sub:'math',
+  subLabel:'TOÁN', subIcon:'📐',
+  secret:'Hang nằm ở bản Pác Bó, xã Trường Hà, tỉnh Cao Bằng, và là <b>km 0 của đường Hồ Chí Minh</b>. Tên <b>Cốc Bó</b> theo tiếng địa phương nghĩa là <b>“đầu nguồn”</b>; cửa hang có một con suối lớn chảy ngầm từ trong núi đá ra, nguồn ở phía bắc thuộc lãnh thổ Trung Quốc. Ngày <b>28/1/1941</b>, khi về nước, Hồ Chí Minh sống và làm việc trong hang này, đặt tên dòng suối trước cửa hang là <b>suối Lê-nin</b> và ngọn núi có hang là <b>núi Các Mác</b>. Năm 1979 hang bị nổ mìn phá hoại, nay đã được khôi phục một phần; khu di tích xếp hạng Di tích quốc gia đặc biệt ngày <b>10/5/2012</b>.',
+  src:'vi.wikipedia.org/wiki/Hang_Pác_Bó',
+  reward:'Bộ flashcard tự làm (80đ)',
+  paintingNote:'Bức tranh vẽ cửa hang lúc suối còn chảy sát phiến đá kê làm bàn.',
+  treasure:{ic:'🪨', txt:'<b>+30 điểm</b> và bộ flashcard'},
+  qs:[]},
+
+    ],
+  },
 };
 // Bản 2D cũ đọc VUNG1_DATA: giữ trỏ tới vùng 1 để không phải sửa từng máy.
 window.VUNG1_DATA = window.VUNG_REGIONS.v1.landmarks;

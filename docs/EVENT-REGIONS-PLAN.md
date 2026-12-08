@@ -41,12 +41,12 @@ Cập nhật: 2026-12-08. Đọc file này trước khi làm tiếp; mọi đư�
 
 | # | Tên vùng | Trạng thái |
 |---|---|---|
-| 1 | Đất Việt Huyền Ký | **đã dựng + đang tích hợp** |
-| 2 | Đá Nghìn Năm | nháp |
-| 3 | Đất Thép | nháp |
-| 4 | Mắt Biển | nháp |
-| 5 | Non Nước | nháp |
-| 6 | Thế Giới | nháp |
+| 1 | Đất Việt Huyền Ký | đã dựng, đã commit, lên prod |
+| 2 | Đá Nghìn Năm | đã dựng, đã commit, lên prod |
+| 3 | Đất Thép | đã dựng, đã commit, lên prod |
+| 4 | Mắt Biển | chưa có dữ liệu (chỉ tên) |
+| 5 | Non Nước | chưa có dữ liệu (chỉ tên) |
+| 6 | Thế Giới | chưa có dữ liệu (chỉ tên) |
 
 ### Vùng 1 — Đất Việt Huyền Ký (6 địa danh, 37 câu)
 
@@ -61,15 +61,39 @@ Cập nhật: 2026-12-08. Đọc file này trước khi làm tiếp; mọi đư�
 
 Nguồn câu chuyện (đã kiểm): vi.wikipedia.org — Hang Sơn Đoòng, Bãi đá cổ Sa Pa, Thành nhà Hồ, Gành Đá Đĩa, Hồ Ba Bể, Bàu Trắng.
 
-### Vùng 2–6 — danh sách nháp, **phải research lại từng bí mật trước khi dựng**
+### Vùng 2 — Đá Nghìn Năm (đã dựng; danh sách nháp cũ đã thay)
+
+| id | Địa danh | Phong cách | Môn | Mảnh ghép |
+|---|---|---|---|---|
+| `v2dongvan` | Cao nguyên đá Đồng Văn | HÙNG VĨ | Toán | 7 |
+| `v2mapileng` | Đèo Mã Pí Lèng | KHÓ TIN | Vật lý | 6 |
+| `v2lungcu` | Cột cờ Lũng Cú | THIÊNG LIÊNG | Toán | 5 |
+| `v2vuong` | Dinh thự họ Vương | BÍ ẨN | Vật lý | 6 |
+| `v2saphin` | Bãi đá Sà Phìn | KỲ ẢO | Tiếng Anh | 5 |
+
+### Vùng 3 — Đất Thép (đã dựng)
+
+| id | Địa danh | Phong cách | Môn | Mảnh ghép |
+|---|---|---|---|---|
+| `v3cuchi` | Địa đạo Củ Chi | KHÓ TIN | Toán | 6 |
+| `v3quangtri` | Thành cổ Quảng Trị | BI TRÁNG | Vật lý | 5 |
+| `v3dongloc` | Ngã ba Đồng Lộc | XÚC ĐỘNG | Tiếng Anh | 5 |
+| `v3longbien` | Cầu Long Biên | HOÀI NIỆM | Vật lý | 6 |
+| `v3pacbo` | Hang Pác Bó | THIÊNG LIÊNG | Toán | 5 |
+
+Nguồn bí mật vùng 3 (đã đối chiếu): vi.wikipedia.org — Địa đạo Củ Chi, Thành cổ Quảng Trị,
+Ngã ba Đồng Lộc, Cầu Long Biên, Hang Pác Bó. Mọi con số trong `secret` đều lấy từ câu gốc
+của bài; chỗ bài không có số liệu thì không viết (ví dụ số tấn bom ở Đồng Lộc).
+
+### Vùng 4–6 — danh sách nháp, **phải research lại từng bí mật trước khi dựng**
 
 > Chỉ có tên địa danh là thật. Mọi "bí mật" phải tìm nguồn (Wikipedia / báo lớn / hồ sơ di sản), không được bịa.
 
-- **Vùng 2 · Đá Nghìn Năm** (địa chất): Vịnh Hạ Long, Động Phong Nha, Thác Bản Giốc, Cao nguyên đá Đồng Văn, Bãi đá sông Hồng.
-- **Vùng 3 · Đất Thép** (lịch sử kháng chiến): Địa đạo Củ Chi, Thành cổ Quảng Trị, Ngã ba Đồng Lộc, Cầu Long Biên, Hang Pác Bó.
 - **Vùng 4 · Mắt Biển** (biển đảo): Cù Lao Chàm, Côn Đảo, Lý Sơn, Phú Quốc, Vịnh Nha Trang.
 - **Vùng 5 · Non Nước** (di sản, tâm linh): Kinh thành Huế, Phố cổ Hội An, Thánh địa Mỹ Sơn, Chùa Một Cột, Hoàng thành Thăng Long.
 - **Vùng 6 · Thế Giới** (kỳ quan thế giới): Kim tự tháp Giza, Vạn Lý Trường Thành, Taj Mahal, Machu Picchu, Stonehenge, Grand Canyon.
+
+> Vùng 2 và 3 đã dựng xong — danh sách thật ở hai bảng phía trên, không dùng danh sách nháp nữa.
 
 ## 5. Cơ chế ẩn / mở khoá vùng
 
@@ -174,7 +198,10 @@ Bản 2D dùng đúng `vung1-data.js`, đố + câu chuyện + cộng điểm y 
 - **Không** thêm three.js (CDN).
 - Sau mọi lần đổi file shell: `node scripts/stamp-sw.mjs` (sinh `CACHE` theo hash + `version.json`).
 
-## 7. Trạng thái (2026-12-08) — vùng 1 ĐÃ TÍCH HỢP XONG, CHƯA COMMIT
+## 7. Trạng thái (cập nhật 2026-12-08 tối) — vùng 1, 2, 3 ĐÃ COMMIT + ĐÃ LÊN PROD
+
+Ba vùng đã commit và deploy (hash local = hash prod cho `js/app.js`, `js/vung-data.js`,
+`js/vung1.js`, `js/vung1-pool.js`, `sw.js`, `version.json`). Bảng đo gốc của vùng 1:
 
 Đã test trên Chrome thật, phục vụ qua `python3 -m http.server 8901`:
 
@@ -193,7 +220,7 @@ Bản 2D dùng đúng `vung1-data.js`, đố + câu chuyện + cộng điểm y 
 | Bản 2D boot lỗi hoàn toàn | toast + về map tổng, không kẹt trắng |
 | `npm run build` + `npm test` | pass 8/8, `app.legacy.js` 509,2 KB, không còn `import(` |
 
-Chưa commit, chưa push (theo yêu cầu: không push tới khi test xong + health OK).
+`npm run build` + `npm test` pass. Ba vùng đã push và lên prod.
 
 ### 7.1 Sửa sau lỗi `ffc8a4e` (2026-12-08)
 
@@ -240,7 +267,7 @@ Chưa commit, chưa push (theo yêu cầu: không push tới khi test xong + hea
 | Trả lời 1 mạch + Tiếp | **xong**: chốt đáp án là khoá lựa chọn, hiện ✓/✗ + đáp án + giải thích + Hỏi AI + Tiếp |
 | Ngưỡng qua ải | **70%** (`passMark = ceil(n*0.7)`): 8→6, 7→5, 6→5, 5→4. Trượt: thông báo + Chơi lại, bộ câu mới |
 | Popup xác nhận vào địa danh | **xong**: `<dialog class="v1-confirm">` trong `.vung1-root` (3D), màn confirm riêng (2D) |
-| Danh sách vùng | **xong**: 6 vùng; vùng 2–4 hiện tên + disabled; vùng 5–6 chỉ 🔒. Mở dần theo vùng trước đã xong + admin bật |
+| Danh sách vùng | **xong**: 6 vùng; vùng 2–4 hiện tên + disabled; vùng 5–6 chỉ 🔒. ~~Mở dần theo vùng trước đã xong~~ → **đã đổi**: chỉ phụ thuộc admin bật (xem 7.4) |
 
 - Lỗi đã bắt khi test: reload giữa lượt làm bộ câu lệch server vì `tries` chỉ ở server →
   `mountVung1` đọc `hooks.tries` và `award` trả kèm `tries`; `finishRound` dùng số của server.
@@ -257,3 +284,19 @@ Chưa commit, chưa push (theo yêu cầu: không push tới khi test xong + hea
 | Admin | Tab **Event**: chọn loại (kèm số user đang bật) → chọn vùng (danh sách do server trả) → tick user → Bật/Tắt. Payload `{type, region?, userIds[], on}` |
 | Client | `eventOpen(type)`, `eventRegionOpen(id)`, popup `EVENT_NEWS[type]` — thêm loại = thêm 1 dòng bảng + 1 nhánh render |
 | Test | `region-selftest` (ngưỡng, xoay bộ, chống tự chế đáp án, idempotent, migrate), `admin-actions-selftest` (thiếu/loại lạ/vùng lạ bị chặn, bật 2 user, tắt hết vùng → bỏ loại), browser: popup + map + admin Event tab |
+
+### 7.4 Vùng 3 + đổi cổng mở vùng (2026-12-08 tối)
+
+| Việc | Trạng thái |
+|---|---|
+| Dữ liệu vùng 3 | `js/vung-data.js` → `VUNG_REGIONS.v3`, 5 địa danh, mỗi `secret` có `src` Wikipedia và chỉ dùng số liệu có trong câu gốc |
+| Pool vùng 3 | `scripts/gen-vung1-pool.mjs` PLAN += 5 id; sinh lại 2 file (24 câu/địa danh, 120 câu vùng 3) |
+| `regionOf` | bỏ nhánh `startsWith('v2')` → đọc tiền tố `vN` bằng regex, tự đúng cho v3..v6 |
+| Server | `REGION_PIECES` (local-state) và `REGION_PIECES`+`regionOfId` (worker) thêm 5 id vùng 3. Worker kiểm vùng theo `regionOfId(id)` thay vì `v2 ? v2 : v1` |
+| Admin | `REGIONS_FOR_TYPE.treasure_land = ['v1','v2','v3']` → tab Event tự hiện "Vùng 3" |
+| 3D | `js/vung1.js`: 5 hàm dựng (`buildCuChi`, `buildQuangTri`, `buildDongLoc`, `buildLongBien`, `buildPacBo`), theme `v3` (cỏ khô, đất đỏ, tre), cảnh nền `buildSceneryThep` |
+| Bản 2D | dùng chung `js/vung-data.js` + pool, không phải sửa `js/vung1-lite.js` |
+| **Cổng mở vùng** | **đổi**: `regionUnlocked` giờ chỉ = admin đã bật vùng đó VÀ vùng có dữ liệu địa danh. Bỏ điều kiện "phải xong vùng trước" để admin tự quyết thứ tự mở và mở nhiều vùng cùng lúc |
+| Card vùng | vùng chưa có dữ liệu (v4–v6) → 🔒 "Vùng này đang được dựng"; có dữ liệu nhưng admin chưa bật → hiện tên + "Admin chưa mở vùng này" (không bấm được) |
+| Test | `region-selftest` thêm case vùng 3 (chặn story+painting khi chưa mở, mở thì +30/+20, tắt event thì chặn) và test đối chiếu `REGION_PIECES` ↔ pool (không lệch số mảnh, không id mồ côi). `npm test` pass |
+| Trình duyệt | Chrome thật, server test riêng cổng 8902 + dữ liệu tạm: card vùng 3 mở, vào 3D 404 draw call / 16,1k tam giác, bấm Củ Chi → popup xác nhận → câu hỏi thật ("Giá trị của sin 30° là?"), tràn ngang 0 ở 390×844 |

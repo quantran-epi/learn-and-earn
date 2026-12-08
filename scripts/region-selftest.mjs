@@ -76,7 +76,35 @@ assert.equal(regionSet(uid, 'v2dongvan', 0).length, VUNG1_POOL.v2dongvan.pieces,
   assert.equal(r2.passed, true, 'mở vùng 2 thì chấm được địa danh vùng 2');
   assert.equal(r2.gained, 30);
 }
-// 9) Migrate mô hình cũ state.event = {v1} -> events.treasure_land, không mất dữ liệu.
+// 9) Vùng 3: id v3* thuộc vùng 3; vùng 2 mở KHÔNG mở luôn vùng 3; chặn cả 2 phía.
+assert.equal(regionOf('v3cuchi'), 'v3');
+assert.equal(regionSet(uid, 'v3pacbo', 0).length, VUNG1_POOL.v3pacbo.pieces, 'vùng 3 có bộ câu riêng');
+{
+  const d3 = newData();
+  d3.users['u:v3'] = readState(d3, 'u:v3');
+  d3.users['u:v3'].events = { treasure_land: { on: Date.now(), data: { regions: { v1: Date.now(), v2: Date.now() } } } };
+  const ids = regionSet('u:v3', 'v3dongloc', 0);
+  assert.throws(() => applyAction(d3, 'u:v3', { type: 'region', kind: 'story', landmarkId: 'v3dongloc', answers: {} }, 'c1'), /Vùng này chưa mở/);
+  assert.throws(() => applyAction(d3, 'u:v3', { type: 'region', kind: 'painting', landmarkId: 'v3dongloc' }, 'c2'), /Vùng này chưa mở/);
+  d3.users['u:v3'].events.treasure_land.data.regions.v3 = Date.now();
+  const r3 = applyAction(d3, 'u:v3', { type: 'region', kind: 'story', landmarkId: 'v3dongloc', answers: answersFor(ids, 0) }, 'c3');
+  assert.equal(r3.passed, true, 'mở vùng 3 thì chấm được địa danh vùng 3');
+  assert.equal(r3.gained, 30);
+  assert.equal(applyAction(d3, 'u:v3', { type: 'region', kind: 'painting', landmarkId: 'v3dongloc' }, 'c4').gained, 20);
+  d3.users['u:v3'].events = {};
+  assert.throws(() => applyAction(d3, 'u:v3', { type: 'region', kind: 'story', landmarkId: 'v3pacbo', answers: {} }, 'c5'), /chưa mở/);
+}
+// Mọi địa danh trong REGION_PIECES phải có bộ câu riêng, và mọi vùng trong dữ liệu phải
+// khớp số mảnh — bắt lỗi lệch giữa js/vung-data.js, pool và REGION_PIECES.
+{
+  const { REGION_PIECES } = await import('./local-state.mjs');
+  for (const [id, pieces] of Object.entries(REGION_PIECES)) {
+    assert.ok(VUNG1_POOL[id], `${id} thiếu trong pool`);
+    assert.equal(VUNG1_POOL[id].pieces, pieces, `${id} lệch số mảnh`);
+  }
+  for (const id of Object.keys(VUNG1_POOL)) assert.ok(REGION_PIECES[id], `${id} thiếu trong REGION_PIECES`);
+}
+// 10) Migrate mô hình cũ state.event = {v1} -> events.treasure_land, không mất dữ liệu.
 const legacyData = newData();
 legacyData.users['u:old'] = { event: { v1: 1234 }, xp: 0 };
 const migrated = readState(legacyData, 'u:old');

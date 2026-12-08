@@ -1,6 +1,7 @@
 # Vùng 2 · Đá Nghìn Năm — kế hoạch
 
-Trạng thái: **dữ liệu research xong, chờ duyệt kiến trúc để viết code**. Chưa sửa code.
+Trạng thái: **đã dựng xong, đã commit + lên prod** (2026-12-08). File này giữ làm bản ghi
+research/thiết kế; trạng thái thật của code xem `docs/EVENT-REGIONS-PLAN.md` mục 7.
 Nằm trong loại event `treasure_land`; mở bằng admin (chọn loại → chọn `v2` → tick user).
 
 ## 1. 5 địa danh
