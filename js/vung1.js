@@ -1,12 +1,13 @@
 // Vùng 1 · Đất Việt Huyền Ký — bản đồ WebGL + bộ đố + tranh bí ẩn.
 // Tách từ prototype /tmp/lae-proto/vung1.html. Nạp lười từ js/app.js (case 'map').
 // Ghi chú tích hợp: xem /tmp/lae-proto/HANDOFF-vung1.md
-// hooks: { award(kind, landmarkId) -> Promise<number>, back(), uid }
-// 'award' do app truyền vào; app gọi server để cộng điểm (server là nguồn thật).
+// hooks: { award(kind, landmarkId, answers) -> Promise<{gained, correct, total, passed}>, back(), uid, askAI(item) }
+// 'award' do app truyền vào; app gọi server để chấm + cộng điểm (server là nguồn thật).
 export function mountVung1(root, hooks = {}){
   const __root = root;
-  const award = typeof hooks.award === 'function' ? hooks.award : async () => 0;
+  const award = typeof hooks.award === 'function' ? hooks.award : async () => ({ gained: 0 });
   const onBack = typeof hooks.back === 'function' ? hooks.back : () => {};
+  const askAI = typeof hooks.askAI === 'function' ? hooks.askAI : null;
   // ---- toàn bộ prototype, $() trỏ trong root ----
 
 /* ============================================================
@@ -19,12 +20,16 @@ const REGION = { name:'Đất Việt Huyền Ký', total: LANDMARKS.length };
 
 /* trạng thái */
 const ST = {};
-LANDMARKS.forEach(L=>{ ST[L.id] = {i:0, solved:0, story:false, assembled:false}; });
+LANDMARKS.forEach(L=>{ ST[L.id] = {i:0, solved:0, story:false, assembled:false, tries:0, qs:[], ans:{}}; });
 // Tiến trình thật nằm trên server (state.regions[landmarkId] = {story, painting}).
 // Câu chuyện chỉ mở khi đã giải hết bộ đố → có story = đã giải đủ mảnh.
 {
   const saved = hooks.regions && typeof hooks.regions === 'object' ? hooks.regions : {};
+  const tries = hooks.tries && typeof hooks.tries === 'object' ? hooks.tries : {};
   LANDMARKS.forEach(L=>{
+    // Số lượt đã trượt phải lấy từ server, nếu không mở lại app sẽ rút bộ câu khác
+    // với bộ server chấm → "Bộ câu trả lời không khớp lượt chơi này".
+    ST[L.id].tries = Math.max(0, Math.floor(Number(tries[L.id]) || 0));
     const r = saved[L.id];
     if (!r || typeof r !== 'object') return;
     if (r.story){
@@ -37,7 +42,7 @@ LANDMARKS.forEach(L=>{ ST[L.id] = {i:0, solved:0, story:false, assembled:false};
 async function claim(kind, L){
   try {
     const got = await award(kind, L.id);
-    if (got > 0) toastReward(`+${got} điểm`);
+    if ((Number(got?.gained) || 0) > 0) toastReward(`+${got.gained} điểm`);
   } catch { /* mất mạng: lần sau vào lại server vẫn còn trạng thái, không cộng đôi */ }
 }
 
@@ -57,29 +62,69 @@ function renderBar(){
   const done = LANDMARKS.filter(L=>ST[L.id].assembled).length;
   $('hint').innerHTML = done < LANDMARKS.length
     ? `Giải hết bộ đố ở mỗi địa danh để mở <b>câu chuyện</b>, <b>báu vật</b> và <b>mảnh ghép</b>. Đã ghép tranh <b>${done}/${LANDMARKS.length}</b>.`
-    : `🎉 Đã ghép đủ <b>6 bức tranh</b>. Vùng đất hoàn thành — tối đa <b>300 điểm</b>/vùng.`;
+    : `🎉 Đã ghép đủ <b>6 bức tranh</b>. Vùng đất hoàn thành — phần thưởng cuối vùng đã mở.`;
 }
 
 /* ---------- bộ đố ---------- */
-let CUR = null;   // {L, s}
+let CUR = null;   // {L, s, qs, ans, k}
+const PASS = 0.7; // đạt ≥70% mới mở truyện — server dùng cùng ngưỡng
+const POOL = window.VUNG1_POOL || {};
+const pickIds = window.VUNG1_PICK || ((ids, n) => ids.slice(0, n));
+
+// Bộ câu của lượt này: rút bằng seed userId|địa danh|số lần thử. Cùng thuật toán với
+// server (scripts/vung1-pool.mjs) nên hai bên ra đúng một bộ, client không chọn được câu dễ.
+function setFor(L, tries){
+  const pool = POOL[L.id];
+  if (!pool) return L.qs;
+  return pickIds(pool.qs, pool.pieces, (hooks.uid || 'anon') + '|' + L.id + '|' + tries);
+}
 function enterLandmark(id){
   const L = LANDMARKS.find(x=>x.id===id), s = ST[id];
+  if (!L) return;
+  // Chưa xong thì hỏi trước đã: không bắt user vào rồi mới biết phải chơi.
+  if (s.story || s.assembled) { goLandmark(L, s); return; }
+  const dlg = document.createElement('dialog');
+  dlg.className = 'v1-confirm';
+  dlg.innerHTML = `<h3>${esc(L.name)}</h3>
+    <p>Bạn có muốn thử thách địa danh này không? Cần đúng <b>${Math.ceil(L.pieces*PASS)}/${L.pieces}</b> câu để mở bí mật.</p>
+    <div class="v1-confirm-actions">
+      <button class="btn ghost" type="button" data-act="no">Để sau</button>
+      <button class="btn" type="button" data-act="yes">Thử thách</button>
+    </div>`;
+  const done = (yes)=>{ dlg.close(); dlg.remove(); if (yes) goLandmark(L, s); };
+  dlg.addEventListener('click', (e)=>{
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (act === 'yes') done(true); else if (act === 'no' || e.target === dlg) done(false);
+  });
+  dlg.addEventListener('cancel', (e)=>{ e.preventDefault(); done(false); });
+  __root.appendChild(dlg);
+  if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open','');
+}
+function goLandmark(L, s){
   CUR = {L, s};
-  const isl = WORLD[id]; if (isl) flyTo(isl.x, isl.z, 12);
+  const isl = WORLD[L.id]; if (isl) flyTo(isl.x, isl.z, 12);
   if (s.assembled){ showStory(L, s, true); return; }
-  if (s.solved >= L.pieces){ showStory(L, s, false); return; }
+  if (s.solved >= L.pieces || s.story){ showStory(L, s, false); return; }
+  startRound(L, s);
+}
+// Một lượt chơi: rút bộ câu mới theo số lần đã trượt, xoá đáp án cũ.
+function startRound(L, s){
+  s.qs = setFor(L, s.tries || 0);
+  s.ans = {}; s.i = 0; s.solved = 0;
   renderQuest();
 }
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 function renderQuest(){
-  const {L, s} = CUR;
+  const {L, s} = CUR, q = s.qs[s.i];
+  const n = s.qs.length;
   $('q-style').textContent = `${L.subIcon} ${L.subLabel}`;
   $('q-style').style.background = `linear-gradient(180deg,${L.accent}CC,${L.accent})`;
   $('q-name').textContent = L.name;
-  $('q-step').textContent = `${L.subIcon} ${L.subLabel} · câu ${s.i+1}/${L.pieces}`;
-  $('q-pips').innerHTML = Array.from({length:L.pieces}, (_,k)=>`<i class="${k<s.solved?'on':''}"></i>`).join('');
-  const q = L.qs[s.i];
+  $('q-step').textContent = `${L.subIcon} ${L.subLabel} · câu ${s.i+1}/${n} · cần đúng ${Math.ceil(n*PASS)}`;
+  $('q-pips').innerHTML = Array.from({length:n}, (_,k)=>`<i class="${s.ans[s.qs[k].id]!==undefined ? (s.ans[s.qs[k].id]===s.qs[k].i?'on':'') : ''}"></i>`).join('');
   $('q-text').textContent = q.q;
   $('q-fb').textContent = ''; $('q-fb').className = 'fb';
+  $('q-foot').innerHTML = '';
   const box = $('q-opts');
   box.innerHTML = '';
   q.a.forEach((txt, k)=>{
@@ -90,44 +135,70 @@ function renderQuest(){
   });
   $('quest').classList.add('on');
 }
+// Chốt đáp án: hiện đúng/sai + đáp án + giải thích, kèm Hỏi AI và Tiếp. Không cho chọn lại.
 function answer(k, btn){
-  const {L, s} = CUR, q = L.qs[s.i];
+  const {L, s} = CUR, q = s.qs[s.i];
+  if (s.ans[q.id] !== undefined) return;
+  s.ans[q.id] = k;
+  const ok = k === q.i;
   const btns = $('q-opts').querySelectorAll('.opt');
   btns.forEach(b=> b.disabled = true);
-  if (k === q.i){
-    btn.classList.add('good'); s.solved++; s.i++;
-    renderBar();
-    $('q-pips').innerHTML = Array.from({length:L.pieces}, (_,n)=>`<i class="${n<s.solved?'on':''}"></i>`).join('');
-    $('q-fb').className = 'fb';
-    $('q-fb').innerHTML = `✓ Đúng. Mảnh ghép <b>${s.solved}/${L.pieces}</b> — ${q.why}`;
-    setTimeout(()=>{
-      if (s.solved >= L.pieces){ $('quest').classList.remove('on'); showStory(L, s, false); }
-      else renderQuest();
-    }, 1250);
-  } else {
-    btn.classList.add('bad');
-    btns[q.i].classList.add('good');
-    $('q-fb').className = 'fb bad';
-    $('q-fb').innerHTML = `✗ Chưa đúng. ${q.why}`;
-    setTimeout(()=>{ if (CUR===null) return; renderQuest(); }, 1700);
+  btn.classList.add(ok ? 'good' : 'bad');
+  if (!ok) btns[q.i].classList.add('good');
+  $('q-pips').innerHTML = Array.from({length:s.qs.length}, (_,n)=>`<i class="${s.ans[s.qs[n].id]!==undefined ? (s.ans[s.qs[n].id]===s.qs[n].i?'on':'') : ''}"></i>`).join('');
+  const fb = $('q-fb');
+  fb.className = 'fb' + (ok ? '' : ' bad');
+  fb.innerHTML = `<div class="v1-verdict${ok?'':' no'}">${ok ? '✓ Đúng rồi!' : '✗ Chưa đúng'}</div>` +
+    `<div class="v1-ans">Đáp án: <b>${esc(q.a[q.i])}</b> — ${esc(q.why)}</div>`;
+  const last = s.i >= s.qs.length - 1;
+  $('q-foot').innerHTML =
+    (askAI ? `<button class="btn ai" id="v1-q-ai" type="button">🤖 Hỏi AI</button>` : '') +
+    `<button class="btn" id="v1-q-next" type="button">${last ? 'Xem kết quả →' : 'Câu tiếp →'}</button>`;
+  if ($('q-ai')) $('q-ai').onclick = ()=> askAI({ q: q.q, options: q.a, answer: q.i, why: q.why, subject: L.sub });
+  $('q-next').onclick = ()=>{ s.i++; if (s.i >= s.qs.length) finishRound(); else renderQuest(); };
+}
+// Hết bộ: gửi cả lượt lên server chấm; đạt thì mở truyện, trượt thì cho chơi lại bộ mới.
+async function finishRound(){
+  const {L, s} = CUR;
+  $('quest').classList.remove('on');
+  let out = { gained: 0, correct: 0, total: s.qs.length, passed: false };
+  try { out = await award('story', L.id, s.ans) || out; }
+  catch (err){ tip(err.message || 'Không lưu được kết quả', 2600); return; }
+  const correct = Number(out.correct) || 0, total = Number(out.total) || s.qs.length;
+  if (out.passed || out.gained > 0){
+    s.solved = L.pieces; s.i = L.pieces; s.story = true;
+    renderBar(); refreshBadges();
+    showStory(L, s, false);
+    if (out.gained > 0) toastReward(`+${out.gained} điểm`);
+    return;
   }
+  // Trượt: nói rõ kết quả, không mở truyện, chơi lại sẽ là bộ câu khác.
+  s.tries = Number(out.tries ?? s.tries + 1);   // server đã tăng lượt; dùng số của server
+  $('s-kick').textContent = 'CHƯA ĐẠT';
+  $('s-name').textContent = L.name;
+  $('s-text').innerHTML = `Bạn đúng <b>${correct}/${total}</b> câu, cần <b>${Math.ceil(total*PASS)}</b> mới mở được bí mật. Lần sau bộ câu sẽ khác — cố lên nhé!`;
+  $('s-ic').textContent = '💪';
+  $('s-trea').innerHTML = 'Chưa có gì bị mất — bí mật vẫn ở đó chờ bạn.';
+  $('s-go').textContent = 'Chơi lại';
+  $('s-go').onclick = ()=>{ $('story').classList.remove('on'); s.tries = (s.tries || 0) + 1; startRound(L, s); };
+  $('s-close').onclick = ()=> $('story').classList.remove('on');
+  $('story').classList.add('on');
 }
 
 /* ---------- câu chuyện + báu vật ---------- */
 function showStory(L, s, already){
-  const first = !s.story;
   s.story = true;
   $('s-kick').textContent = already ? 'ĐÃ MỞ KHOÁ' : 'MỞ KHOÁ CÂU CHUYỆN';
   $('s-name').textContent = L.name;
   $('s-text').innerHTML = L.secret;
   if (L.src) $('s-text').innerHTML += `<div style="margin-top:9px;font-size:9.5px;color:#7E8AA6;letter-spacing:.02em">Nguồn: ${L.src}</div>`;
   $('s-ic').textContent = L.treasure.ic;
+  // Điểm câu chuyện do chính lượt đố đã được server chấm (finishRound) — ở đây chỉ hiện.
   $('s-trea').innerHTML = already ? 'Báu vật đã nhận.' : L.treasure.txt;
   $('s-go').textContent = s.assembled ? 'Xem bức tranh' : `Ghép bức tranh (${L.pieces}/${L.pieces})`;
   $('s-go').onclick = ()=> { $('story').classList.remove('on'); s.assembled ? openPaint(L, true) : openPaint(L, false); };
   $('s-close').onclick = ()=> $('story').classList.remove('on');
   $('story').classList.add('on');
-  if (first) claim('story', L);
 }
 
 /* ---------- bức tranh + quà đặc biệt ---------- */
@@ -960,8 +1031,12 @@ function boot(){
   renderer.domElement.addEventListener('pointerup', onTap);
   $('zin').onclick  = ()=> zoomBy(0.76);
   $('zout').onclick = ()=> zoomBy(1.30);
+  // Quay lại: luôn có đường ra khỏi khung đố / câu chuyện / tranh, không ai bị giữ lại.
+  const closeSheets = ()=> { $('quest').classList.remove('on'); $('story').classList.remove('on'); $('paint').classList.remove('on'); };
+  $('q-back').onclick = closeSheets;
+  $('p-back').onclick = closeSheets;
   $('back').onclick = ()=>{ $('story').classList.remove('on'); $('paint').classList.remove('on');
-    $('quest').classList.remove('on'); PROTO.view([0,40,54],[0,3.5,4]);
+    $('quest').classList.remove('on'); camHome();
     if (onBack) onBack(); };
   addEventListener('resize', ()=>{
     camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
@@ -1104,8 +1179,9 @@ function flyTo(x, z, dist){
   FLY = {from:{p:camera.position.clone(), t:controls.target.clone()},
          to, t0: performance.now(), dur: 700};
 }
-function zoomBy(k){
-  if (!controls) return;
+// Đưa camera về góc nhìn tổng (trước đây gọi PROTO.view, nay là hàm nội bộ).
+function camHome(){ if (!controls) return; camera.position.set(0,40,54); controls.target.set(0,3.5,4); controls.update(); }
+function zoomBy(k){  if (!controls) return;
   const dir = camera.position.clone().sub(controls.target);
   const nd = Math.min(controls.maxDistance, Math.max(controls.minDistance, dir.length()*k));
   dir.setLength(nd);
@@ -1135,19 +1211,19 @@ window.PROTO = {
   focus(id, dist=12){ const L = LANDMARKS.find(x=>x.id===id); flyTo(L.x, L.z, dist); },
   play(id, answers){   // giả lập giải hết bộ đố của 1 địa danh
     const L = LANDMARKS.find(x=>x.id===id);
-    L.qs.forEach(()=>{});
     ST[id].solved = L.pieces; ST[id].i = L.pieces;
     renderBar(); refreshBadges();
     return {solved: ST[id].solved};
   },
   open(id){ enterLandmark(id); },
+  round(id){ startRound(LANDMARKS.find(x=>x.id===id), ST[id]); return ST[id].qs.map(q=>q.id); },
   story(id){ const L=LANDMARKS.find(x=>x.id===id); showStory(L, ST[id], false); },
   paint(id){ const L=LANDMARKS.find(x=>x.id===id); openPaint(L, false); },
   assemble(id){ const L=LANDMARKS.find(x=>x.id===id); ST[id].assembled = true; renderBar(); refreshBadges();
     return LANDMARKS.filter(x=>ST[x.id].assembled).length; },
   state(){ return JSON.parse(JSON.stringify(ST)); },
   closeAll(){ ['quest','story','paint'].forEach(k=>$(k).classList.remove('on')); },
-  answerCorrect(){ const q = CUR.L.qs[CUR.s.i]; PROTO.pick(q.i); },
+  answerCorrect(){ const q = CUR.s.qs[CUR.s.i]; PROTO.pick(q.i); },
   pick(k){ const btns = $('q-opts').querySelectorAll('.opt'); if (btns[k]) btns[k].click(); },
 };
 function refreshBadges(){

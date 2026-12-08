@@ -22,6 +22,8 @@ const defaultState = () => ({
   progress: {},
   regions: {},      // tiến trình event vùng đất: { [landmarkId]: { story, painting } }
   event: {},        // server bật vùng nào cho user này: { v1: ts }. Rỗng = không có sự kiện.
+  eventSeen: [],    // id vùng đã báo popup — cùng cơ chế promoSeenIds (server giữ)
+  regionTry: {},    // số lượt đã trượt mỗi địa danh — quyết định bộ câu (server giữ)
   owned: [],
   redemptions: [],
   history: [],
@@ -81,6 +83,8 @@ export function applyServer(data) {
   if (server.regions && typeof server.regions === 'object') state.regions = server.regions;
   if (server.event && typeof server.event === 'object') state.event = server.event;
   else if (server.event === undefined && data.state) state.event = {};
+  if (Array.isArray(server.eventSeen)) state.eventSeen = server.eventSeen;
+  if (server.regionTry && typeof server.regionTry === 'object') state.regionTry = server.regionTry;
   if (Array.isArray(server.rewards)) state.owned = server.rewards;
   if (Array.isArray(server.redemptions)) state.redemptions = server.redemptions;
   if (Array.isArray(server.history)) state.history = server.history;

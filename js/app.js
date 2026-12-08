@@ -1243,6 +1243,27 @@ function promoDialog(promo) {
   });
 }
 
+// Sự kiện vùng đất vừa được admin bật: báo 1 lần/user, đúng kiểu popup chương trình.
+// Server giữ eventSeen; không có ack thì đổi máy vẫn báo lại — chấp nhận được.
+async function checkEventNews() {
+  const s = getState();
+  if (!eventOpen()) return;
+  const seen = Array.isArray(s.eventSeen) ? s.eventSeen : [];
+  if (seen.includes('v1')) return;
+  s.eventSeen = [...seen, 'v1'].slice(-20);
+  saveState();
+  api('action', { action: { type: 'ackEvent', eventId: 'v1' }, actionId: actionId() }).catch(() => {});
+  const go = await confirmDialog({
+    icon: '🏞️',
+    title: 'Sự kiện mới: Vùng đất báu vật!',
+    body: 'Sáu địa danh kỳ lạ đang mở. Giải đố để mở bí mật thật, nhặt báu vật và ghép tranh. Phần thưởng cuối vùng là bí mật — mở được mới biết.',
+    confirm: 'Khám phá ngay',
+    cancel: 'Để sau',
+    tone: 'event-modal',
+  });
+  if (go) show('map');
+}
+
 // Chương trình mới: mỗi chương trình 1 lần/user (server giữ promoSeenIds).
 async function checkPromoNews() {
   const s = getState();
@@ -1875,17 +1896,28 @@ function renderProfile() {
 }
 
 // ---- Bản đồ vùng đất (event) ----
-// Vùng đã mở hiện đủ; vùng chưa mở chỉ là khung khoá, KHÔNG lộ tên và hình.
-// Danh mục vùng để biết còn bao nhiêu khung khoá. Vùng nào ĐANG MỞ do server
-// quyết định theo từng user (state.event), client không tự bật.
+// Hiện ĐỦ 6 vùng. Vùng chưa mở thì disable, vẫn thấy tên; riêng 2 vùng cuối còn ẩn cả
+// tên + hình cho tới khi mở khoá. Mở khoá: admin bật (state.event) VÀ đã xong vùng trước.
 const REGIONS = [
-  { id: 'v1', emoji: '🏞️', name: 'Đất Việt Huyền Ký', desc: 'Sáu địa danh kỳ lạ của Việt Nam: hang động lớn nhất hành tinh, bãi đá cổ chưa ai giải mã, thành đá xây trong ba tháng…', done: '6 địa danh · 6 bức tranh · 300 điểm' },
+  { id: 'v1', emoji: '🏞️', name: 'Đất Việt Huyền Ký', desc: 'Sáu địa danh kỳ lạ của Việt Nam: hang động lớn nhất hành tinh, bãi đá cổ chưa ai giải mã, thành đá xây trong ba tháng…', done: '6 địa danh · 6 bức tranh' },
   { id: 'v2', emoji: '🪨', name: 'Đá Nghìn Năm' },
   { id: 'v3', emoji: '⚙️', name: 'Đất Thép' },
   { id: 'v4', emoji: '🌊', name: 'Mắt Biển' },
   { id: 'v5', emoji: '🏯', name: 'Non Nước' },
   { id: 'v6', emoji: '🌍', name: 'Thế Giới' },
 ];
+const REGION1_LANDMARKS = (window.VUNG1_DATA || []).map((L) => L.id);
+// Vùng đã hoàn thành chưa (mọi địa danh đã nhận cả câu chuyện lẫn bức tranh).
+function regionDone(id) {
+  const rs = getState().regions || {};
+  if (id === 'v1') return REGION1_LANDMARKS.length > 0 && REGION1_LANDMARKS.every((k) => rs[k] && rs[k].painting);
+  return !!(rs[id] && rs[id].done);
+}
+// Vùng chơi được: admin đã bật cho user này VÀ các vùng trước đã xong.
+function regionUnlocked(id, idx) {
+  if (!getState().event?.[id]) return false;
+  return idx === 0 || regionDone(REGIONS[idx - 1].id);
+}
 
 function renderMap() {
   const world = $('#map-world');
@@ -1897,14 +1929,17 @@ function renderMap() {
   if (host && !host.hidden) { if (window.__vung1Handle) window.__vung1Handle.start(); return; }
   world.innerHTML = `
     <div class="section-head"><div><h2>Vùng đất báu vật</h2><p>Mỗi vùng là một bản đồ riêng, mỗi địa danh giấu một bí mật thật</p></div></div>
-    <div class="region-grid">${REGIONS.map((r) => {
-      const isOpen = !!open[r.id];
-      if (!isOpen) return `<div class="region-card is-locked" aria-label="Vùng chưa mở khoá"><span class="rc-emoji" aria-hidden="true">🔒</span><b>Chưa mở khoá</b><small>Hoàn thành vùng trước để mở</small></div>`;
-      return `<button class="region-card is-open" type="button" data-region="${r.id}"><span class="rc-emoji" aria-hidden="true">${r.emoji}</span><b>${esc(r.name)}</b><small>${esc(r.desc || '')}</small><span class="rc-meta">${esc(r.done || '')}</span></button>`;
+    <div class="region-grid">${REGIONS.map((r, idx) => {
+      if (regionUnlocked(r.id, idx)) {
+        return `<button class="region-card is-open" type="button" data-region="${r.id}"><span class="rc-emoji" aria-hidden="true">${r.emoji}</span><b>${esc(r.name)}</b><small>${esc(r.desc || '')}</small><span class="rc-meta">${esc(r.done || '')}</span></button>`;
+      }
+      // 2 vùng cuối: ẩn cả tên lẫn hình, chỉ để khung khoá.
+      const hidden = idx >= REGIONS.length - 2;
+      if (hidden) return `<div class="region-card is-locked" aria-label="Vùng chưa mở khoá"><span class="rc-emoji" aria-hidden="true">🔒</span><b>Chưa mở khoá</b><small>Hoàn thành vùng trước để mở</small></div>`;
+      return `<button class="region-card is-locked is-off" type="button" disabled aria-disabled="true"><span class="rc-emoji" aria-hidden="true">${r.emoji}</span><b>${esc(r.name)}</b><small>Hoàn thành vùng trước để mở</small></button>`;
     }).join('')}</div>`;
   world.querySelectorAll('[data-region="v1"]').forEach((b) => { b.onclick = openVung1; });
 }
-
 const hasModules = 'noModule' in document.createElement('script');
 
 function openVung1() {
@@ -1915,16 +1950,22 @@ function openVung1() {
   window.__vung1Hooks = {
     uid: s.userId || 'anon',
     regions: s.regions || {},
+    tries: s.regionTry || {},
     back: leaveVung1,
-    // Server là nguồn thật: app chỉ gửi loại mốc, server tự tính điểm và chống cộng trùng.
-    award: async (kind, landmarkId) => {
-      const res = await api('action', { action: { type: 'region', kind, landmarkId }, actionId: actionId() });
+    // Hỏi AI: dùng đúng luồng của bộ đề thi, chỉ đổi môn theo địa danh.
+    askAI: (item) => askAI(item, item.subject),
+    // Server là nguồn thật: app gửi đáp án đã chọn, server tự rút lại bộ câu của lượt này
+    // rồi chấm (ngưỡng 70%). Client không gửi điểm và không quyết đúng/sai.
+    award: async (kind, landmarkId, answers) => {
+      const action = { type: 'region', kind, landmarkId };
+      if (answers) action.answers = answers;
+      const res = await api('action', { action, actionId: actionId() });
       applyServer(res);
       stateRevision++;
       await saveState();
       renderStats();
-      if (window.__vung1Hooks) window.__vung1Hooks.regions = getState().regions || {};
-      return Number(res.gained) || 0;
+      if (window.__vung1Hooks) { window.__vung1Hooks.regions = getState().regions || {}; window.__vung1Hooks.tries = getState().regionTry || {}; }
+      return { gained: Number(res.gained) || 0, correct: Number(res.correct) || 0, total: Number(res.total) || 0, passed: !!res.passed, tries: Number(getState().regionTry?.[landmarkId]) || 0 };
     },
   };
   $('#map-world').hidden = true;
@@ -1954,18 +1995,23 @@ function openVung1Lite() {
   const loading = $('#v1-loading');
   if (loading) loading.style.display = 'none';
   const boot = () => {
-    if (window.mountVung1Lite) { window.__vung1LiteHandle = window.mountVung1Lite(host, window.__vung1Hooks); return; }
-    liteLoading = false;          // lần sau thử lại, đừng kẹt màn trắng
+    if (window.mountVung1Lite) { window.__vung1LiteHandle = window.mountVung1Lite(host, window.__vung1Hooks); return; }    liteLoading = false;          // lần sau thử lại, đừng kẹt màn trắng
     toast('Bản đồ chưa tải được trên máy này');
     leaveVung1();
   };
   liteLoading = true;
   const s1 = document.createElement('script');
-  s1.src = './js/vung1-data.js';
+  s1.src = './js/vung1-pool.js';
   s1.onload = () => {
     const s2 = document.createElement('script');
-    s2.src = './js/vung1-lite.js';
-    s2.onload = boot;
+    s2.src = './js/vung1-data.js';
+    s2.onload = () => {
+      const s3 = document.createElement('script');
+      s3.src = './js/vung1-lite.js';
+      s3.onload = boot;
+      s3.onerror = boot;
+      document.head.appendChild(s3);
+    };
     s2.onerror = boot;
     document.head.appendChild(s2);
   };
@@ -2002,12 +2048,14 @@ function sanitizeAiHtml(html) {
   return String(html || '').replace(/\r/g, '').split('\n').filter((x) => x.trim()).map((x) => `<p>${esc(x)}</p>`).join('') || '<p class="muted">AI không trả về nội dung.</p>';
 }
 
-async function askAI(item) {
+// subjectOf: event vùng đất dùng môn của địa danh, không phải môn đang chọn ở topbar.
+async function askAI(item, subjectOf) {
   const modal = $('#ai-modal');
   const body = $('#ai-body');
   const seq = ++aiSeq;
+  const subject = subjectOf || view.subject;
   const prompt = [
-    `Môn ${SUBJECTS[view.subject]?.name || view.subject}, chương trình lớp 9.`,
+    `Môn ${SUBJECTS[subject]?.name || subject}, chương trình lớp 9.`,
     questionText(item, true),
     'Hãy giải thích cặn kẽ nhưng dễ hiểu: nêu kiến thức cần dùng, giải từng bước, nói rõ vì sao đáp án đúng và vì sao mỗi đáp án còn lại sai. Dùng tiếng Việt tự nhiên, câu đơn, từ ngữ lớp 9, không vượt chương trình.',
     'Trả lời bằng HTML ngắn gọn, chỉ dùng <p>, <strong>, <ul>, <li>, <code>. Không dùng thuộc tính, class, id, script, style, ảnh hoặc link. Tối đa 400 từ.',
@@ -2110,8 +2158,9 @@ async function hydrate() {
     // Nút nổi khuyến mãi vẽ ngay; popup khuyến mãi xếp sau popup quà mới để không chồng.
     paintPromoFab();
     const showPromo = () => checkPromoNews().catch(() => {});
-    if (data.dailyVisit || (data.gifts || []).length) setTimeout(() => { showNews(); setTimeout(showPromo, 600); }, 1200);
-    else { showNews(); setTimeout(showPromo, 600); }
+    const showEvent = () => checkEventNews().catch(() => {});
+    if (data.dailyVisit || (data.gifts || []).length) setTimeout(() => { showNews(); setTimeout(() => { showPromo(); showEvent(); }, 600); }, 1200);
+    else { showNews(); setTimeout(() => { showPromo(); showEvent(); }, 600); }
   } finally { busy = false; }
 }
 

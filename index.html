@@ -171,6 +171,7 @@
         <div style="position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse 80% 68% at 50% 44%,transparent 54%,rgba(4,6,14,.55) 100%)"></div>
 
         <div class="sheet" id="v1-quest"><div class="card">
+          <button class="btn ghost v1-qback" id="v1-q-back" type="button" aria-label="Quay lại bản đồ">← Quay lại</button>
           <span class="kick" id="v1-q-style">ĐỊA DANH</span>
           <h3 id="v1-q-name">…</h3>
           <p class="loc" id="v1-q-step">Câu 1/6</p>
@@ -178,6 +179,7 @@
           <p class="qtext" id="v1-q-text"></p>
           <div class="opts" id="v1-q-opts"></div>
           <div class="fb" id="v1-q-fb"></div>
+          <div class="v1-qfoot" id="v1-q-foot"></div>
         </div></div>
 
         <div class="sheet mid" id="v1-story"><div class="card">
@@ -186,9 +188,8 @@
           <div class="story" id="v1-s-text"></div>
           <div class="treasure"><span class="ic" id="v1-s-ic">🎁</span><span id="v1-s-trea"></span></div>
           <button class="btn" id="v1-s-go">Ghép bức tranh</button>
-          <button class="btn ghost" id="v1-s-close" style="margin-top:8px">Để sau</button>
+          <button class="btn ghost" id="v1-s-close" style="margin-top:8px">← Về bản đồ</button>
         </div></div>
-
         <div class="sheet mid" id="v1-paint"><div class="card">
           <span class="kick">BỨC TRANH BÍ ẨN</span>
           <h3 id="v1-p-name"></h3>
@@ -196,6 +197,7 @@
           <div class="story" id="v1-p-note"></div>
           <div class="treasure"><span class="ic">🏆</span><span id="v1-p-trea"></span></div>
           <button class="btn" id="v1-p-ok">Nhận quà đặc biệt</button>
+          <button class="btn ghost v1-pback" id="v1-p-back" type="button">← Về bản đồ</button>
         </div></div>
 
         <div class="loading" id="v1-loading"><div class="lw"><div class="ring"></div><p>Đang dựng vùng đất…</p></div></div>
@@ -255,6 +257,7 @@
     </div>
   </div>
   <script src="./js/vendor/canvas-confetti.js"></script>
+  <script src="./js/vung1-pool.js"></script>
   <script type="module" src="./js/app.js"></script>
   <!-- WebView cũ không hiểu type="module" nên bỏ qua dòng trên; trình duyệt hiện đại hiểu
        `nomodule` nên bỏ qua dòng dưới. Hai đường độc lập, không bao giờ chạy cùng lúc. -->

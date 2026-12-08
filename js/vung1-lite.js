@@ -12,12 +12,23 @@
     hooks = hooks || {};
     var award = typeof hooks.award === 'function' ? hooks.award : function () { return { then: function () {} }; };
     var onBack = typeof hooks.back === 'function' ? hooks.back : function () {};
+    var askAI = typeof hooks.askAI === 'function' ? hooks.askAI : null;
     var data = window.VUNG1_DATA || [];
+    var POOL = window.VUNG1_POOL || {};
+    var pickIds = window.VUNG1_PICK || function (ids, n) { return ids.slice(0, n); };
+    var PASS = 0.7;   // cùng ngưỡng với server + bản 3D
     var saved = hooks.regions || {};
-    var cur = null;      // { L, i, solved, story, assembled }
+    var cur = null;      // { L, s } — s giữ cả bộ câu của lượt: {i, qs, ans, tries}
     var box = document.createElement('div');
     box.className = 'v1-lite';
     root.appendChild(box);
+
+    // Bộ câu theo seed userId|địa danh|số lần thử — khớp scripts/vung1-pool.mjs.
+    function setFor(L, tries) {
+      var pool = POOL[L.id];
+      if (!pool) return L.qs;
+      return pickIds(pool.qs, pool.pieces, (hooks.uid || 'anon') + '|' + L.id + '|' + tries);
+    }
 
     function st(id) {
       var r = saved[id] || {};
@@ -37,7 +48,7 @@
       cur = null;
       var html = '<div class="lite-head"><button class="btn ghost" id="v1l-back" type="button">← Quay lại</button>' +
         '<h2>Đất Việt Huyền Ký</h2><p class="muted">Máy này chạy bản nhẹ: bản đồ 3D cần trình duyệt mới hơn.</p></div>' +
-        '<p class="muted">Đã ghép ' + doneCount() + '/' + data.length + ' bức tranh · tối đa 300 điểm/vùng</p>';
+        '<p class="muted">Đã ghép ' + doneCount() + '/' + data.length + ' bức tranh · phần thưởng cuối vùng là bí mật</p>';
       for (var k = 0; k < data.length; k++) {
         var L = data[k], s = st(L.id);
         html += '<button class="card lite-row" type="button" data-l="' + L.id + '">' +
@@ -59,15 +70,39 @@
       var L = find(id);
       if (!L) return;
       var s = st(id);
-      cur = { L: L, i: s.solved, solved: s.solved, story: s.story, assembled: s.assembled };
-      if (s.story) { story(); return; }
+      var tries = Number((hooks.tries || {})[id]) || 0;
+      cur = { L: L, s: { i: 0, qs: [], ans: {}, tries: tries, story: s.story, assembled: s.assembled } };
+      if (s.story || s.assembled) { story(); return; }
+      confirmStart();
+    }
+
+    // Hỏi trước khi vào: không bắt user vào rồi mới biết phải chơi.
+    function confirmStart() {
+      var L = cur.L;
+      box.innerHTML = '<div class="lite-head"><button class="btn ghost" id="v1l-back" type="button">← Danh sách</button>' +
+        '<h2>' + esc(L.name) + '</h2></div>' +
+        '<div class="card"><p>Bạn có muốn thử thách địa danh này không? Cần đúng <b>' +
+        Math.ceil(L.pieces * PASS) + '/' + L.pieces + '</b> câu để mở bí mật.</p></div>' +
+        '<button class="btn" type="button" id="v1l-yes">Thử thách</button>' +
+        '<button class="btn ghost" type="button" id="v1l-no">Để sau</button>';
+      document.getElementById('v1l-back').onclick = list;
+      document.getElementById('v1l-yes').onclick = startRound;
+      document.getElementById('v1l-no').onclick = list;
+    }
+
+    // Lượt chơi mới: rút bộ câu theo số lần đã trượt, xoá đáp án cũ.
+    function startRound() {
+      cur.s.qs = setFor(cur.L, cur.s.tries);
+      cur.s.ans = {};
+      cur.s.i = 0;
       quest();
     }
 
     function quest() {
-      var L = cur.L, q = L.qs[cur.i];
+      var L = cur.L, q = cur.s.qs[cur.s.i], n = cur.s.qs.length;
       var html = '<div class="lite-head"><button class="btn ghost" id="v1l-back" type="button">← Danh sách</button>' +
-        '<h2>' + esc(L.name) + '</h2><p class="muted">' + esc(L.subIcon) + ' ' + esc(L.subLabel) + ' · câu ' + (cur.i + 1) + '/' + L.pieces + '</p></div>' +
+        '<h2>' + esc(L.name) + '</h2><p class="muted">' + esc(L.subIcon) + ' ' + esc(L.subLabel) + ' · câu ' + (cur.s.i + 1) + '/' + n +
+        ' · cần đúng ' + Math.ceil(n * PASS) + '</p></div>' +
         '<div class="card"><p>' + esc(q.q) + '</p></div>';
       box.innerHTML = html;
       document.getElementById('v1l-back').onclick = list;
@@ -82,56 +117,83 @@
           wrap.appendChild(b);
         })(k);
       }
-      var fb = document.createElement('p');
-      fb.className = 'muted';
+      var fb = document.createElement('div');
+      fb.className = 'lite-fb';
       wrap.appendChild(fb);
       box._fb = fb;
     }
 
+    // Chốt đáp án: hiện đúng/sai + đáp án + giải thích + Hỏi AI, rồi mới sang câu sau.
     function answer(k, btn) {
-      var L = cur.L, q = L.qs[cur.i];
+      var q = cur.s.qs[cur.s.i];
+      if (cur.s.ans[q.id] !== undefined) return;
+      cur.s.ans[q.id] = k;
+      var ok = k === q.i;
       var btns = box.querySelectorAll('.lite-opt');
       for (var i = 0; i < btns.length; i++) btns[i].disabled = true;
-      if (k !== q.i) {
-        btn.className = 'btn ghost lite-opt is-bad';
-        btns[q.i].className = 'btn ghost lite-opt is-good';
-        box._fb.innerHTML = '✗ Chưa đúng. ' + esc(q.why);
-        setTimeout(function () { if (cur) quest(); }, 1700);
-        return;
+      btn.className = 'btn ghost lite-opt ' + (ok ? 'is-good' : 'is-bad');
+      if (!ok && btns[q.i]) btns[q.i].className = 'btn ghost lite-opt is-good';
+      box._fb.innerHTML = '<p class="lite-verdict' + (ok ? '' : ' no') + '">' + (ok ? '✓ Đúng rồi!' : '✗ Chưa đúng') + '</p>' +
+        '<p>Đáp án: <b>' + esc(q.a[q.i]) + '</b> — ' + esc(q.why) + '</p>';
+      var last = cur.s.i >= cur.s.qs.length - 1;
+      if (askAI) {
+        var ai = document.createElement('button');
+        ai.className = 'btn ghost';
+        ai.type = 'button';
+        ai.textContent = '🤖 Hỏi AI';
+        ai.onclick = function () { askAI({ q: q.q, options: q.a, answer: q.i, why: q.why, subject: cur.L.sub }); };
+        box._fb.appendChild(ai);
       }
-      btn.className = 'btn ghost lite-opt is-good';
-      cur.solved++; cur.i++;
-      box._fb.innerHTML = '✓ Đúng. Mảnh ghép ' + cur.solved + '/' + L.pieces + ' — ' + esc(q.why);
-      setTimeout(function () {
-        if (!cur) return;
-        if (cur.solved >= L.pieces) story(); else quest();
-      }, 1200);
+      var next = document.createElement('button');
+      next.className = 'btn';
+      next.type = 'button';
+      next.textContent = last ? 'Xem kết quả →' : 'Câu tiếp →';
+      next.onclick = function () { cur.s.i++; if (cur.s.i >= cur.s.qs.length) finish(); else quest(); };
+      box._fb.appendChild(next);
+    }
+
+    // Hết bộ: server chấm cả lượt; đạt → mở truyện, trượt → báo và cho chơi lại bộ mới.
+    function finish() {
+      var L = cur.L, s = cur.s;
+      award('story', L.id, s.ans).then(function (out) {
+        out = out || {};
+        var total = Number(out.total) || s.qs.length, correct = Number(out.correct) || 0;
+        if (out.passed || Number(out.gained) > 0) { s.story = true; story(); return; }
+        s.tries++;
+        box.innerHTML = '<div class="lite-head"><button class="btn ghost" id="v1l-back" type="button">← Danh sách</button>' +
+          '<h2>' + esc(L.name) + '</h2></div>' +
+          '<div class="card lite-story"><p>Bạn đúng <b>' + correct + '/' + total + '</b> câu, cần <b>' + Math.ceil(total * PASS) +
+          '</b> mới mở được bí mật. Lần sau bộ câu sẽ khác — cố lên nhé!</p></div>' +
+          '<button class="btn" type="button" id="v1l-again">Chơi lại</button>';
+        document.getElementById('v1l-back').onclick = list;
+        document.getElementById('v1l-again').onclick = startRound;
+      }, function (err) {
+        if (box._fb) box._fb.innerHTML = '<p>Không lưu được kết quả: ' + esc((err && err.message) || 'lỗi mạng') + '</p>';
+      });
     }
 
     function story() {
       var L = cur.L;
-      var first = !cur.story;
-      cur.story = true;
+      cur.s.story = true;
       var html = '<div class="lite-head"><button class="btn ghost" id="v1l-back" type="button">← Danh sách</button>' +
         '<h2>' + esc(L.name) + '</h2></div>' +
         '<div class="card lite-story">' + L.secret +
         (L.src ? '<div class="muted lite-src">Nguồn: ' + esc(L.src) + '</div>' : '') + '</div>' +
-        '<div class="card">' + (cur.assembled ? 'Quà đã nhận.' : L.treasure.txt) + '</div>';
+        '<div class="card">' + (cur.s.assembled ? 'Quà đã nhận.' : L.treasure.txt) + '</div>';
       box.innerHTML = html;
       document.getElementById('v1l-back').onclick = list;
       var go = document.createElement('button');
       go.className = 'btn';
       go.type = 'button';
-      go.textContent = cur.assembled ? 'Đã ghép tranh' : 'Ghép bức tranh (' + L.pieces + '/' + L.pieces + ')';
-      go.disabled = !!cur.assembled;
+      go.textContent = cur.s.assembled ? 'Đã ghép tranh' : 'Ghép bức tranh (' + L.pieces + '/' + L.pieces + ')';
+      go.disabled = !!cur.s.assembled;
       go.onclick = paint;
       box.appendChild(go);
-      if (first) award('story', L.id);
     }
 
     function paint() {
       var L = cur.L;
-      cur.assembled = true;
+      cur.s.assembled = true;
       box.innerHTML = '<div class="lite-head"><button class="btn ghost" id="v1l-back" type="button">← Danh sách</button>' +
         '<h2>' + esc(L.name) + '</h2><p class="muted">BỨC TRANH BÍ ẨN</p></div>' +
         '<div class="card lite-story">' + (L.paintingNote || '') + '</div>' +

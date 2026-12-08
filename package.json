@@ -6,7 +6,7 @@
     "gen:gap": "node scripts/gen-gap-fallback.mjs",
     "build:legacy": "node scripts/build-legacy.mjs",
     "build": "npm run gen:gap && npm run build:legacy",
-    "test": "node scripts/selftest.js && node scripts/admin-selftest.mjs && node scripts/backup-selftest.mjs && node scripts/presence-selftest.mjs && node scripts/lesson-log-selftest.mjs && node scripts/admin-actions-selftest.mjs && node scripts/check-ui-logic.mjs && node scripts/legacy/polytest.mjs"
+    "test": "node scripts/selftest.js && node scripts/admin-selftest.mjs && node scripts/backup-selftest.mjs && node scripts/presence-selftest.mjs && node scripts/lesson-log-selftest.mjs && node scripts/admin-actions-selftest.mjs && node scripts/region-selftest.mjs && node scripts/check-ui-logic.mjs && node scripts/legacy/polytest.mjs"
   },
   "devDependencies": {
     "esbuild": "0.25.10"

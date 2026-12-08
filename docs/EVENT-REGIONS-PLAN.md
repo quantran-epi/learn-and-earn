@@ -101,7 +101,9 @@ Nguồn câu chuyện (đã kiểm): vi.wikipedia.org — Hang Sơn Đoòng, Bã
 
 | File | Vai trò |
 |---|---|
-| `js/vung1-data.js` | **Nguồn duy nhất** 6 địa danh + 37 câu hỏi + 6 câu chuyện + nguồn. Script thường (không phải module), gán `window.VUNG1_DATA`. Dùng chung cho bản 3D và bản 2D. |
+| `js/vung1-data.js` | 6 địa danh: tên, toạ độ, câu chuyện + nguồn, tranh. Script thường, gán `window.VUNG1_DATA`. |
+| `js/vung1-pool.js` | **Sinh tự động** — 144 câu hỏi xoay vòng (24/địa danh) + hàm rút bộ theo seed. Chạy `node scripts/gen-vung1-pool.mjs`. |
+| `scripts/vung1-pool.mjs` | Bản server của pool trên, cùng generator sinh ra. Server chấm bằng đúng bộ này. |
 | `js/vung1.js` | Bản 3D. `export function mountVung1(root, hooks)` → trả `{start, stop, back}`. Đọc `window.VUNG1_DATA`. |
 | `js/vung1-boot.js` | Cầu nối module: `import './vung1-data.js'` + `import { mountVung1 }`, đọc `window.__vung1Hooks`, mount vào `#vung1-root`, đặt `window.__vung1Handle` + `window.__vung1Ready`. |
 | `js/vung1-lite.js` | Bản 2D ES5 cho máy không chạy WebGL / không có module / CDN bị chặn. `window.mountVung1Lite(root, hooks)` → `{start, stop, back}`. |
@@ -135,21 +137,20 @@ Nguồn câu chuyện (đã kiểm): vi.wikipedia.org — Hang Sơn Đoòng, Bã
 
 ```js
 REGION_V1 = { sondoong:8, sapa:7, thanhho:6, ghenh:5, babie:6, bautrang:5 };
-// a.type === 'region'
-const id = clean(a.landmarkId, 40);
-const kind = a.kind === 'painting' ? 'painting' : 'story';
-if (!Object.hasOwn(REGION_V1, id)) throw new Error('Địa danh không hợp lệ');
-touchDay(state);
-const rec = state.regions[id] || (state.regions[id] = {});
-if (rec[kind]) return 0;              // đã nhận → không cộng lại
-rec[kind] = Date.now();
-gained = kind === 'painting' ? 20 : 30;   // nhân rate
-state.xp += gained;
+// a.type === 'region', kind = 'story' | 'painting'
+// painting: +20, khoá landmarkId+'painting', không cần câu hỏi.
+// story  : client gửi a.answers = { câuId: chỉ số đáp án đã chọn }.
+//          Server rút LẠI ĐÚNG bộ câu của lượt này: regionSet(userId, id, state.regionTry[id]).
+//          Lệch bộ -> "Bộ câu trả lời không khớp lượt chơi này".
+//          correct >= passMark(total) (ceil 70%) -> rec.story = ts, +30;
+//          trượt -> regionTry[id]++ (lượt sau bộ câu khác), không cộng điểm.
 ```
 
-- Client **không** gửi số điểm. Server tự khoá theo `landmarkId+kind` ⇒ tối đa 300/người/vùng.
-- Idempotent theo `actionId` sẵn có.
-- Đã test bằng Node: story 30 → lặp lại 0 → painting 20; cả vùng = **300**; id lạ bị chặn.
+- Bộ câu sinh bằng `scripts/gen-vung1-pool.mjs` → `js/vung1-pool.js` (client) + `scripts/vung1-pool.mjs` (server).
+  **Hai file phải sinh cùng lúc**; thuật toán seed/shuffle nằm trong generator, đừng sửa tay 1 bên.
+- `worker/worker.js` KHÔNG có ngân hàng câu hỏi nên từ chối `kind:'story'` ("cần server local"), chỉ nhận painting.
+- Admin bật event: `POST /admin/api/event {userId|userIds[], on}` → `state.event.v1` + bump `configV`.
+- Thông báo mở event 1 lần/user: server giữ `state.eventSeen` (action `ackEvent`), app so `getState().eventSeen`.
 
 ### 6.5 Fallback máy cũ
 
@@ -220,3 +221,20 @@ Chưa commit, chưa push (theo yêu cầu: không push tới khi test xong + hea
 - Mọi id trong vùng 1 đã prefix `v1-` (đã kiểm không trùng id với app).
 - Đừng patch khối `LANDMARKS` bằng regex (từng làm hỏng file); giờ khối đó nằm trong `js/vung1-data.js` và sinh bằng script.
 - Đừng chạy server test thứ 2 trùng bot token (Telegram `Conflict: terminated by other getUpdates`).
+
+### 7.2 Sửa vòng 2 theo phản hồi sếp (2026-12-08, chưa push)
+
+| Việc | Trạng thái |
+|---|---|
+| Thông báo khi event mở | **xong**: popup `<dialog>` kiểu khuyến mãi, server giữ `eventSeen` + action `ackEvent`, mỗi user 1 lần |
+| Bộ câu xoay vòng | **xong**: pool 144 câu sinh từ `js/content-*.js`; seed `userId\|địa danh\|lượt`; client và server rút cùng bộ |
+| Nút Quay lại trong vùng + khung đố | **xong**: `#v1-q-back` (góc trên trái), `#v1-p-back`, nút back tổng |
+| Hỏi AI ngay tại câu | **xong**: `hooks.askAI` → `askAI(item, subject)` của app, môn theo địa danh |
+| Trả lời 1 mạch + Tiếp | **xong**: chốt đáp án là khoá lựa chọn, hiện ✓/✗ + đáp án + giải thích + Hỏi AI + Tiếp |
+| Ngưỡng qua ải | **70%** (`passMark = ceil(n*0.7)`): 8→6, 7→5, 6→5, 5→4. Trượt: thông báo + Chơi lại, bộ câu mới |
+| Popup xác nhận vào địa danh | **xong**: `<dialog class="v1-confirm">` trong `.vung1-root` (3D), màn confirm riêng (2D) |
+| Danh sách vùng | **xong**: 6 vùng; vùng 2–4 hiện tên + disabled; vùng 5–6 chỉ 🔒. Mở dần theo vùng trước đã xong + admin bật |
+
+- Lỗi đã bắt khi test: reload giữa lượt làm bộ câu lệch server vì `tries` chỉ ở server →
+  `mountVung1` đọc `hooks.tries` và `award` trả kèm `tries`; `finishRound` dùng số của server.
+- Test: `node scripts/region-selftest.mjs` (đã nằm trong `npm test`).
