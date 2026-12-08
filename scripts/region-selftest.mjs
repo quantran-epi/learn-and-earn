@@ -228,3 +228,61 @@ console.log('OK — mảnh ghép: 1 mảnh/địa danh, +200/vùng, +1000 đủ 
 }
 
 console.log('OK — vùng 4: chặn khi chưa mở, chấm +30/+20, pool khớp, đủ 5 mảnh → chuyện vùng');
+
+// 15) Quà thật của địa danh: mở bức tranh → đúng 1 đơn trong redemptions, mở lại vẫn 1.
+{
+  const { LANDMARK_GIFTS, applyAction: act, readState: rd, REGION_PIECES } = await import('./local-state.mjs');
+  const catalog = new Set((await import('../js/rewards.js')).DEFAULT_REWARDS.map((r) => r.id));
+  for (const [id, g] of Object.entries(LANDMARK_GIFTS)) {
+    assert.ok(REGION_PIECES[id], `${id} có quà nhưng không phải địa danh`);
+    assert.ok(catalog.has(g), `${id}: quà ${g} không có trong danh mục`);
+  }
+  assert.equal(Object.keys(LANDMARK_GIFTS).length, Object.keys(REGION_PIECES).length, 'mọi địa danh đều có quà');
+  // js/vung-data.js (khai báo hiển thị) phải khớp bản sao server.
+  const src = (await import('node:fs')).readFileSync(new URL('../js/vung-data.js', import.meta.url), 'utf8');
+  const g = {}; new Function('window', src)(g);
+  for (const lm of Object.values(g.VUNG_REGIONS).flatMap((r) => r.landmarks)) {
+    assert.equal(lm.gift, LANDMARK_GIFTS[lm.id], `${lm.id}: gift trong vung-data lệch server`);
+    assert.ok(lm.reward, `${lm.id} thiếu chuỗi quà hiển thị`);
+  }
+
+  const d = newData();
+  const u = 'u:gift';
+  d.users[u] = readState(d, u);
+  d.users[u].events = { treasure_land: { on: Date.now(), data: { regions: { v1: Date.now(), v2: Date.now(), v3: Date.now(), v4: Date.now() } } } };
+  const open = (id, key) => act(d, u, { type: 'region', kind: 'painting', landmarkId: id }, key);
+
+  const r1 = open('sondoong', 'g1');
+  assert.equal(r1.gained, 20, 'bức tranh vẫn cộng +20');
+  assert.equal(r1.gift?.rewardId, 'lego-set', 'trả quà về app để chạy hiệu ứng');
+  assert.equal(r1.gift?.rid, 'gift-sondoong');
+  let orders = rd(d, u).redemptions.filter((o) => o.landmarkId === 'sondoong');
+  assert.equal(orders.length, 1, 'mở bức tranh tạo đúng 1 đơn quà');
+  assert.equal(orders[0].rewardId, 'lego-set');
+  assert.equal(orders[0].cost, 0, 'quà đặc biệt không trừ điểm');
+  assert.equal(orders[0].fulfilled, false, 'chờ admin gửi');
+
+  const r2 = open('sondoong', 'g2');   // gọi lại (kể cả actionId khác)
+  assert.equal(r2.gained, 0, 'mở lại không cộng điểm');
+  assert.equal(r2.gift, null, 'mở lại không báo quà mới');
+  orders = rd(d, u).redemptions.filter((o) => o.landmarkId === 'sondoong');
+  assert.equal(orders.length, 1, 'mở lại không sinh đơn thứ 2');
+
+  // Đơn bị cắt khỏi giỏ (quá 200 đơn) thì lần mở lại tạo lại đúng rid — vẫn 1 đơn/địa danh.
+  const st = rd(d, u);
+  st.redemptions = st.redemptions.filter((o) => o.landmarkId !== 'sondoong');
+  st.regions.sondoong = { ...st.regions.sondoong, painting: 0 };   // coi như chưa mở
+  d.users[u] = st;
+  const r3 = open('sondoong', 'g3');
+  assert.equal(r3.gained, 20);
+  orders = rd(d, u).redemptions.filter((o) => o.landmarkId === 'sondoong');
+  assert.equal(orders.length, 1, 'đơn mất thì tạo lại đúng một đơn');
+  assert.equal(orders[0].rid, 'gift-sondoong', 'rid cố định theo địa danh');
+
+  // Mỗi địa danh một đơn riêng — không gộp, không nhân đôi khi chơi cả vùng.
+  for (const id of ['sapa', 'thanhho', 'ghenh', 'babie', 'bautrang']) open(id, `v1-${id}`);
+  orders = rd(d, u).redemptions;
+  assert.equal(orders.length, 6, 'vùng 1: 6 địa danh → 6 đơn');
+  assert.equal(new Set(orders.map((o) => o.rid)).size, 6, 'rid không trùng');
+}
+console.log('OK — quà thật: 1 đơn/địa danh, mở lại không nhân đôi, gift khớp vung-data');

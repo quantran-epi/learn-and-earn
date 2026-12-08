@@ -1,0 +1,29 @@
+# Nguồn ảnh địa danh
+
+Ảnh thật lấy từ Wikimedia Commons, license mở. File: `img/landmarks/<id>.jpg` (cạnh dài ≤1600px, ≤300KB).
+
+| id | Địa danh | Tác giả | License | Nguồn |
+|---|---|---|---|---|
+| sondoong | Hang Sơn Đoòng | Dave Bunnell, edited by Cart | CC BY-SA 4.0 ([deed](https://creativecommons.org/licenses/by-sa/4.0)) | [Commons](https://commons.wikimedia.org/wiki/File:Son_Doong_Cave_DB_(2)-edited.jpg) |
+| sapa | Bãi Đá Cổ Sa Pa | Viethavvh at vi.wikipedia | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Da_co_Sa_Pa.jpg) |
+| thanhho | Thành Nhà Hồ | Loi Nguyen Duc | CC BY 2.0 ([deed](https://creativecommons.org/licenses/by/2.0)) | [Commons](https://commons.wikimedia.org/wiki/File:Ho_dynasty%27s_citadel,_Vietnam.jpg) |
+| ghenh | Gành Đá Đĩa | Đông Hồ | CC BY-SA 2.0 ([deed](https://creativecommons.org/licenses/by-sa/2.0)) | [Commons](https://commons.wikimedia.org/wiki/File:G%C3%A0nh_%C4%90%C3%A1_%C4%90%C4%A9a_-_Ph%C3%BA_Y%C3%AAn.jpg) |
+| babie | Hồ Ba Bể | Pilip | CC BY-SA 2.0 ([deed](https://creativecommons.org/licenses/by-sa/2.0)) | [Commons](https://commons.wikimedia.org/wiki/File:Ba_Be_Lake_2.jpg) |
+| bautrang | Bàu Trắng | Hưng Hồ Bá | CC BY 2.0 ([deed](https://creativecommons.org/licenses/by/2.0)) | [Commons](https://commons.wikimedia.org/wiki/File:B%C3%A0u_Tr%E1%BA%AFng_(28680306740).jpg) |
+| v2dongvan | Cao nguyên đá Đồng Văn | NKSTTSSHNVN | CC BY-SA 4.0 ([deed](https://creativecommons.org/licenses/by-sa/4.0)) | [Commons](https://commons.wikimedia.org/wiki/File:Cao_nguy%C3%AAn_%C4%91%C3%A1_%C4%90%E1%BB%93ng_V%C4%83n_-_NKS.jpg) |
+| v2mapileng | Đèo Mã Pí Lèng | NKSTTSSHNVN | CC BY-SA 4.0 ([deed](https://creativecommons.org/licenses/by-sa/4.0)) | [Commons](https://commons.wikimedia.org/wiki/File:%C4%90%C3%A8o_M%C3%A3_P%C3%AD_L%C3%A8ng_2022.jpg) |
+| v2lungcu | Cột cờ Lũng Cú | Leminhel at Vietnamese Wikipedia | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:C%E1%BB%99t_c%E1%BB%9D_L%C5%A9ng_C%C3%BA.JPG) |
+| v2vuong | Dinh thự họ Vương | Khánh Hmoong | CC BY 2.0 ([deed](https://creativecommons.org/licenses/by/2.0)) | [Commons](https://commons.wikimedia.org/wiki/File:Dinh_th%E1%BB%B1_vua_M%C3%A8o_h%E1%BB%8D_V%C6%B0%C6%A1ng_-_Vuong%E2%80%99s_Palace,_%C4%90%E1%BB%93ng_V%C4%83n.jpg) |
+| v2saphin | Bãi đá Sà Phìn | NKSTTSSHNVN | CC BY-SA 4.0 ([deed](https://creativecommons.org/licenses/by-sa/4.0)) | [Commons](https://commons.wikimedia.org/wiki/File:B%C3%A3i_%C4%91%C3%A1_m%E1%BA%B7t_tr%C4%83ng_%C4%90%E1%BB%93ng_V%C4%83n_-_NKS.jpg) |
+| v3cuchi | Địa đạo Củ Chi | trungydang | CC BY 3.0 ([deed](https://creativecommons.org/licenses/by/3.0)) | [Commons](https://commons.wikimedia.org/wiki/File:C%E1%BB%A7_Chi,_Khu_%C4%91%E1%BB%8Ba_%C4%91%E1%BA%A1o_B%E1%BA%BFn_D%C6%B0%E1%BB%A3c,tphcmvn_-_panoramio.jpg) |
+| v3quangtri | Thành cổ Quảng Trị | Bùi Thụy Đào Nguyên | CC BY-SA 3.0 ([deed](https://creativecommons.org/licenses/by-sa/3.0)) | [Commons](https://commons.wikimedia.org/wiki/File:Th%C3%A0nh_c%E1%BB%95_Qu%E1%BA%A3ng_Tr%E1%BB%8B_4.jpg) |
+| v3dongloc | Ngã ba Đồng Lộc | Khoitran1957 | CC BY-SA 4.0 ([deed](https://creativecommons.org/licenses/by-sa/4.0)) | [Commons](https://commons.wikimedia.org/wiki/File:Nga_Ba_Dong_Loc.jpg) |
+| v3longbien | Cầu Long Biên | Tuabiht Rellahcs | CC BY 2.0 ([deed](https://creativecommons.org/licenses/by/2.0)) | [Commons](https://commons.wikimedia.org/wiki/File:Long_Bien_Bridge_3796092037_9c2b2a236a.jpg) |
+| v3pacbo | Hang Pác Bó | Tycho (shansov.net) | CC BY-SA 3.0 ([deed](https://creativecommons.org/licenses/by-sa/3.0)) | [Commons](https://commons.wikimedia.org/wiki/File:C%E1%BB%91c_B%C3%B3.jpg) |
+| v4culaocham | Cù Lao Chàm | Theguywithkpdomain | CC0 ([deed](http://creativecommons.org/publicdomain/zero/1.0/deed.en)) | [Commons](https://commons.wikimedia.org/wiki/File:A_seaside_shot_in_C%C3%B9_Lao_Ch%C3%A0m,_Qu%E1%BA%A3ng_Nam_province,_taken_in_July_2024.jpg) |
+| v4condao | Côn Đảo | Tycho (shansov.net) | CC BY-SA 3.0 ([deed](https://creativecommons.org/licenses/by-sa/3.0)) | [Commons](https://commons.wikimedia.org/wiki/File:C%C3%B4n_%C4%90%E1%BA%A3o_National_Park.jpg) |
+| v4lyson | Lý Sơn | minhphuc_99kdd | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Ly_Son_Islands_(14981477146).jpg) |
+| v4phuquoc | Phú Quốc | Trantuonglam | CC BY-SA 4.0 ([deed](https://creativecommons.org/licenses/by-sa/4.0)) | [Commons](https://commons.wikimedia.org/wiki/File:Bai-sao-phu-quoc-tuonglamphotos.jpg) |
+| v4nhathang | Vịnh Nha Trang | Dinh Ngoc Binh | CC BY-SA 3.0 ([deed](https://creativecommons.org/licenses/by-sa/3.0)) | [Commons](https://commons.wikimedia.org/wiki/File:V%E1%BB%8Bnh_Nha_Trang_-_panoramio.jpg) |
+
+License dùng: CC0, Public domain, CC BY 2.0/3.0, CC BY-SA 2.0/3.0/4.0. Ghi công bắt buộc với CC BY/CC BY-SA; giữ nguyên link tới trang file gốc.

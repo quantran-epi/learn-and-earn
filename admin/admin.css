@@ -131,3 +131,25 @@ details.card[open] summary { margin-bottom: 10px; }
 .ev-row input { flex: 0 0 auto; }
 .ev-row .item-name { white-space: normal; }
 #ev-type, #ev-region { width: 100%; margin-bottom: 6px; }
+
+/* Tab Event: bảng vùng × user. Mỗi ô là 1 nút bật/tắt, không có bước chọn. */
+.ev-grid { list-style: none; margin: 8px 0; padding: 0; overflow-x: auto; }
+.ev-grid-row { display: flex; align-items: stretch; gap: 4px; min-width: max-content; padding: 3px 0; }
+.ev-grid-head { position: sticky; top: 0; background: var(--bg); z-index: 2; }
+.ev-cell-name { flex: 0 0 132px; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 4px 6px; }
+.ev-cell-name small { font-size: 11px; opacity: .7; }
+.ev-cell-user { flex: 0 0 64px; display: flex; align-items: center; justify-content: center; }
+.ev-col, .ev-cell, .ev-test { width: 100%; min-height: 36px; border-radius: 8px; border: 1px solid rgba(255,255,255,.16);
+  background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.ev-col { font-size: 11px; padding: 4px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-cell.on, .ev-test.on { background: #2E7D4F; border-color: #2E7D4F; color: #fff; font-weight: 700; }
+.ev-cell:active, .ev-test:active, .ev-col:active { transform: scale(.96); }
+/* Desktop: bảng Event rộng hơn cột hẹp của app, canh giữa để không bị cắt mép. */
+@media (min-width: 720px) {
+  #tab-events .ev-grid { overflow-x: visible; }
+  #tab-events { max-width: 720px; }
+}
+/* Tab Event (công cụ push): tiêu đề bước + khoảng cách cho dễ đọc */
+.ev-h { margin: 16px 0 6px; font-size: 15px; }
+#tab-events .item { margin-bottom: 6px; }
+#ev-push:disabled { opacity: .6; }

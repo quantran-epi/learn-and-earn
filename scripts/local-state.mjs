@@ -92,6 +92,15 @@ export const REGION_PIECES = {
   v4culaocham: 6, v4condao: 5, v4lyson: 5, v4phuquoc: 6, v4nhathang: 5,
 };
 export { regionOf };
+// Quà thật của từng địa danh (id trong danh mục quà). Bản ghi hiển thị nằm ở
+// js/vung-data.js (`gift`), nhưng file đó là script trình duyệt nên server giữ bản sao;
+// region-selftest so khớp 2 bên để thêm/đổi quà không bị lệch.
+export const LANDMARK_GIFTS = {
+  sondoong: 'lego-set', sapa: 'earbuds', thanhho: 'mini-camera', ghenh: 'keyboard-mini', babie: 'art-pro-set', bautrang: 'speaker-mini',
+  v2dongvan: 'shirt-premium', v2mapileng: 'backpack', v2lungcu: 'jewelry-set', v2vuong: 'comic-choose', v2saphin: 'flashcard-set',
+  v3cuchi: 'notebook-set', v3quangtri: 'comic-vietnamese', v3dongloc: 'bookmark-set', v3longbien: 'fountain-pen', v3pacbo: 'flashcard-set',
+  v4culaocham: 'jewelry-set', v4condao: 'shirt-basic', v4lyson: 'comic-choose', v4phuquoc: 'backpack', v4nhathang: 'headphones',
+};
 export const REGION_STORY = 30;
 export const REGION_PAINT = 20;
 // Câu chuyện đặc biệt của vùng: đủ bộ mảnh ghép (mỗi địa danh rơi 1 mảnh) → +200 mỗi vùng,
@@ -430,7 +439,7 @@ export function applyAction(data, userId, action, actionId) {
     const prev = data.idem[idemKey];
     // Trả lại correct/total đã lưu để client không hiện 0% khi mạng đứt sau khi ghi thành công.
     // gained = 0: lần này không cộng thêm điểm.
-    return { duplicate: true, gained: 0, limited: !!prev.limited, correct: prev.correct ?? 0, total: prev.total ?? 0, maxStreak: prev.maxStreak ?? 0, combo: prev.combo ?? 1, opened: prev.opened ?? null, boss: prev.boss ?? null, card: prev.card ?? null, lifeBox: prev.lifeBox ?? null, passed: prev.passed ?? null, piece: prev.piece ?? null, bonus: prev.bonus ?? 0, missions: prev.missions, state: stateForClient(readState(data, userId), userId) };
+    return { duplicate: true, gained: 0, limited: !!prev.limited, correct: prev.correct ?? 0, total: prev.total ?? 0, maxStreak: prev.maxStreak ?? 0, combo: prev.combo ?? 1, opened: prev.opened ?? null, boss: prev.boss ?? null, card: prev.card ?? null, lifeBox: prev.lifeBox ?? null, passed: prev.passed ?? null, piece: prev.piece ?? null, bonus: prev.bonus ?? 0, gift: prev.gift ?? null, missions: prev.missions, state: stateForClient(readState(data, userId), userId) };
   }
   const state = readState(data, userId);
   const a = action || {};
@@ -450,6 +459,7 @@ export function applyAction(data, userId, action, actionId) {
   let passed = null; // event vùng đất: lượt chơi này có đạt ngưỡng không (null = không phải lượt đố)
   let piece = null;  // event vùng đất: mảnh ghép vừa rơi + đã mở chuyện vùng / đủ 6 vùng chưa
   let bonus = 0;     // điểm chuyện đặc biệt (+200 / +1000) để client biết mở hiệu ứng
+  let gift = null;   // event vùng đất: quà thật của địa danh vừa mở bức tranh
   if (a.type === 'complete' || a.type === 'exam' || a.type === 'boss') {
     const subject = clean(a.subject, 20);
     if (!SUBJECTS.includes(subject)) throw new Error('Môn không hợp lệ');
@@ -696,6 +706,23 @@ export function applyAction(data, userId, action, actionId) {
       rec.painting = Date.now();
       gained = Math.round(REGION_PAINT * rate);
       state.xp = num(state.xp) + gained;
+      // Quà thật của địa danh: ghi 1 đơn vào giỏ quà như buy/claim, admin gửi tay.
+      // Idempotent theo (user, địa danh): rid cố định + mốc rec.giftRid; mở lại không
+      // sinh đơn thứ 2. Nếu đơn cũ đã bị cắt khỏi giỏ (giữ 200 đơn gần nhất) thì tạo lại
+      // cùng rid để admin vẫn thấy đúng một đơn.
+      const giftId = LANDMARK_GIFTS[id];
+      const item = giftId ? (config.rewards || []).find((r) => r.id === giftId) : null;
+      if (item) {
+        const rid = `gift-${id}`;
+        if (!(state.redemptions || []).some((o) => isObj(o) && o.rid === rid)) {
+          rec.giftRid = rid;
+          state.redemptions = [...(state.redemptions || []), {
+            rid, rewardId: item.id, name: item.name || 'Quà', icon: item.icon || '🎁', cost: 0,
+            landmarkId: id, at: Date.now(), fulfilled: false, fulfilledAt: 0,
+          }].slice(-200);
+        }
+        gift = { rid, landmarkId: id, rewardId: item.id, name: item.name || 'Quà', icon: item.icon || '🎁' };
+      }
     } else {
       const tries = Math.max(0, Math.floor(Number(state.regionTry[id]) || 0));
       const picked = isObj(a.answers) ? a.answers : {};
@@ -789,8 +816,8 @@ export function applyAction(data, userId, action, actionId) {
   const missions = missionsFor(state.daily.date, userId).map((m) => ({ ...m, progress: missionProgress(m, state.daily.counters), claimed: state.daily.claimed.includes(m.id) }));
   // Lưu cả kết quả phụ trong idem: nếu client gửi lại (mất mạng) thì vẫn hiện đúng
   // boss/card/hộp thay vì "boss thua" oan.
-  if (idemKey) data.idem[idemKey] = { at: Date.now(), gained, limited, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, missions };
-  return { duplicate: false, gained, limited, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, missions, attempt, state: stateForClient(state, userId) };
+  if (idemKey) data.idem[idemKey] = { at: Date.now(), gained, limited, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, missions };
+  return { duplicate: false, gained, limited, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, missions, attempt, state: stateForClient(state, userId) };
 }
 
 // Admin sửa quà qua bot: chỉ đổi tên/giá/icon, giữ nguyên id và lịch sử đơn.

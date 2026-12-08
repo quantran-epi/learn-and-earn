@@ -4,7 +4,7 @@
 import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyCheerEdit, applyRewardEdit, activeCheers, givePoints, newData, promotionsOf, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState, EVENT_TYPES, isEventType } from './local-state.mjs';
+import { applyCheerEdit, applyRewardEdit, activeCheers, givePoints, newData, promotionsOf, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState, EVENT_TYPES, isEventType, REGION_PIECES, regionOf } from './local-state.mjs';
 import { summarize } from './lesson-log.mjs';
 
 // Cùng quy ước id user với app: số Telegram hoặc "u:<tên>".
@@ -12,6 +12,11 @@ const USER_RE = /^(\d{5,20}|u:[a-z0-9_]{3,20})$/;
 // Vùng hợp lệ của từng loại event (dữ liệu vùng đất hiện chỉ có v1).
 // Vùng mở được theo từng loại event. Thêm vùng mới: thêm id ở đây (UI tự hiện, không sửa trang).
 const REGIONS_FOR_TYPE = { treasure_land: ['v1', 'v2', 'v3', 'v4'] };
+// Tên hiển thị của từng vùng (admin chỉ là bản sao để đọc; nguồn thật là js/vung-data.js).
+const REGION_NAMES = { v1: 'Đất Việt Huyền Ký', v2: 'Đá Nghìn Năm', v3: 'Đất Thép', v4: 'Mắt Biển', v5: 'Non Nước', v6: 'Thế Giới' };
+// Vùng nào đã có dữ liệu địa danh: suy từ REGION_PIECES (id có tiền tố vN). Vùng đã liệt kê ở
+// REGIONS_FOR_TYPE nhưng chưa có dữ liệu thì admin vẫn bấm được nhưng user chưa chơi được.
+const regionHasData = (id) => Object.keys(REGION_PIECES).some((k) => (regionOf(k) || 'v1') === id);
 
 const SESSION_MS = 12 * 3600_000;
 const OTP_MS = 5 * 60_000;
@@ -165,20 +170,26 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
         const events = EVENT_TYPES.filter((t) => st.events && st.events[t.id] && st.events[t.id].on).map((t) => t.id);
         // Vùng đang mở của từng loại — admin thấy được từng user mở tới đâu.
         const regions = Object.fromEntries(events.map((t) => [t, Object.keys(st.events[t].data?.regions || {})]));
-        const test = events.some((t) => st.events[t].data?.test === true);
+        const all = events.some((t) => st.events[t].data?.all === true);
+        const test = all;   // giữ tên cũ cho chỗ khác; `all` là tên thật từ giờ
         return {
           id, xp: Number(st.xp) || 0, streak: Number(st.streak) || 0, activeDays: Number(st.activeDays) || 0,
-          events, regions, test,
+          events, regions, all, test,
           lastOrder: last ? { name: last.name || '', cost: last.cost || 0, at: last.at || 0, fulfilled: !!last.fulfilled } : null,
         };
       }).sort((a, b) => b.xp - a.xp);
       const eventTypes = EVENT_TYPES.map((t) => ({ ...t, users: users.filter((u) => u.events.includes(t.id)).length, regions: REGIONS_FOR_TYPE[t.id] || [] }));
+      // Ma trận vùng × user cho tab Event: 1 dòng = 1 vùng, mỗi user một ô bật/tắt.
+      const regions = (REGIONS_FOR_TYPE.treasure_land || []).map((id) => ({
+        id, name: REGION_NAMES[id] || id, hasData: regionHasData(id),
+        open: users.filter((u) => (u.regions.treasure_land || []).includes(id)).map((u) => u.id),
+      }));
       const promotions = promotionsOf(data.config).map((p) => ({
         ...p,
         state: p.endsAt <= now ? 'expired' : 'running',
         rewardNames: p.scope === 'all' ? [] : p.ids.slice(0, 4).map((id) => (data.config.rewards || []).find((r) => r.id === id)?.name || id),
       })).sort((a, b) => b.endsAt - a.endsAt);
-      return json(res, { ok: true, rewards, users, eventTypes, rate: data.config.rate, cheers: activeCheers(data.config), promo: activePromo(data.config), promotions, configV: data.config.configV, shopV: data.config.shopV, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null } });
+      return json(res, { ok: true, rewards, users, eventTypes, regions, rate: data.config.rate, cheers: activeCheers(data.config), promo: activePromo(data.config), promotions, configV: data.config.configV, shopV: data.config.shopV, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null } });
     }
     return denied(res);
   }
@@ -412,16 +423,63 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
     }
 
     if (route === 'event') {
-      // Bật/tắt MỘT LOẠI event cho danh sách user. Tắt = xoá loại đó, app không thấy gì nữa;
-      // điểm đã nhận giữ nguyên. Loại event nằm ở EVENT_TYPES — thêm loại mới không sửa route.
       const type = String(body?.type || '');
       if (!isEventType(type)) return json(res, { ok: false, error: 'Loại event không hợp lệ' }, 400);
+      const ids = Array.isArray(body?.userIds) ? body.userIds.map(String) : [String(body?.userId || '')];
+      // PUSH: bật event + mọi vùng hiện có cho user, rồi xoá dấu "đã xem popup" để lần mở app
+      // kế tiếp app hiện lại thông báo. Push khác bật/tắt ở chỗ có thông báo thật.
+      if (body?.push === true) {
+        const stamp = Date.now();
+        let changed = 0;
+        for (const uid of ids) {
+          if (!USER_RE.test(uid) || !data.users[uid]) continue;
+          const st = readState(data, uid);
+          st.events = st.events && typeof st.events === 'object' ? st.events : {};
+          const cur = st.events[type] && typeof st.events[type] === 'object' ? st.events[type] : { on: 0, data: {} };
+          cur.on = cur.on || stamp;
+          cur.data = cur.data && typeof cur.data === 'object' ? cur.data : {};
+          // User test: một cờ "all" là đủ, tự áp cho vùng/event thêm sau này.
+          if (body?.all === true) cur.data.all = true;
+          else if (type === 'treasure_land') {
+            cur.data.regions = cur.data.regions && typeof cur.data.regions === 'object' ? cur.data.regions : {};
+            for (const rg of REGIONS_FOR_TYPE[type] || []) cur.data.regions[rg] = cur.data.regions[rg] || stamp;
+          }
+          st.events[type] = cur;
+          // Push = báo lại: bỏ loại này khỏi danh sách "đã thấy" để popup hiện lại 1 lần.
+          if (Array.isArray(st.eventSeen)) st.eventSeen = st.eventSeen.filter((x) => x !== type);
+          writeState(data, uid, st);
+          changed++;
+        }
+        if (!changed) return json(res, { ok: false, error: 'Không có user hợp lệ' }, 400);
+        data.config.configV = (Number(data.config.configV) || 0) + 1;
+        data.admin.log.push({ at: stamp, action: 'event-push:' + type + (body?.all ? '/all' : ''), users: changed, ip });
+        if (data.admin.log.length > LOG_MAX) data.admin.log = data.admin.log.slice(-LOG_MAX);
+        save();
+        return json(res, { ok: true, pushed: changed, type, all: body?.all === true });
+      }
+      // Chỉ đổi cờ "user test", không đụng vùng nào đang mở.
+      if (body?.testOnly === true) {
+        const on = body?.test === true;
+        let changed = 0;
+        for (const uid of ids) {
+          if (!USER_RE.test(uid) || !data.users[uid]) continue;
+          const st = readState(data, uid);
+          const cur = st.events && st.events[type];
+          if (!cur || !cur.on) return json(res, { ok: false, error: 'Mở ít nhất một vùng cho user này trước' }, 400);
+          cur.data = cur.data && typeof cur.data === 'object' ? cur.data : {};
+          if (on) cur.data.test = true; else delete cur.data.test;
+          writeState(data, uid, st);
+          changed++;
+        }
+        if (!changed) return json(res, { ok: false, error: 'Không có user hợp lệ' }, 400);
+        save();
+        return json(res, { ok: true, changed, test: on });
+      }
       // Với "vùng đất": chọn vùng nào được mở. Mặc định v1. Danh sách vùng hợp lệ theo loại.
       const region = String(body?.region || 'v1');
       if (type === 'treasure_land' && !REGIONS_FOR_TYPE[type].includes(region)) {
         return json(res, { ok: false, error: 'Vùng không hợp lệ' }, 400);
       }
-      const ids = Array.isArray(body?.userIds) ? body.userIds.map(String) : [String(body?.userId || '')];
       const on = body?.on !== false;
       let changed = 0;
       for (const uid of ids) {

@@ -299,65 +299,63 @@
     }).join('');
   }
 
-  // ---------- Event: chọn LOẠI + chọn user + bật/tắt ----------
-  var evType = '', evRegion = 'v1';
+  // ---------- Event: bảng vùng × user, bật/tắt 1 click ----------
+  // Mỗi dòng = 1 vùng. Cột đầu là tên vùng + trạng thái; mỗi ô là 1 user (bấm để bật/tắt).
+  // Không còn bước "chọn loại → chọn vùng → tick user → bật": dữ liệu state.events giữ nguyên.
+  // ---------- Event: chọn sự kiện -> chọn user -> Push ----------
+  // Push = bật event (+ mọi vùng nếu là vùng đất) và xoá dấu "đã xem popup" để app hiện
+  // lại thông báo cho user. Khác bật/tắt thường ở chỗ có thông báo thật.
+  var evType = '';
+  var evPick = {};        // userId -> true
   function evTypes() { return state.eventTypes || []; }
-  function evTypeOf() { return evTypes().find(function (t) { return t.id === evType; }) || evTypes()[0] || null; }
   function renderEvents() {
     var types = evTypes();
-    if (!types.length) { $('ev-list').innerHTML = '<li class="muted sm">Chưa có loại sự kiện nào.</li>'; return; }
-    if (!evTypeOf()) evType = types[0].id;
-    $('ev-type').innerHTML = types.map(function (t) {
-      return '<option value="' + esc(t.id) + '"' + (t.id === evType ? ' selected' : '') + '>' + esc(t.name) + ' · ' + t.users + ' user đang bật</option>';
-    }).join('');
-    var t = evTypeOf();
-    $('ev-desc').textContent = t.desc || '';
-    var isLand = t.id === 'treasure_land';
-    $('ev-region').hidden = !isLand;
-    if (isLand) {
-      // Vùng lấy từ server (chỉ vùng đã có dữ liệu); thêm vùng mới không phải sửa trang này.
-      var regions = t.regions || ['v1'];
-      if (regions.indexOf(evRegion) < 0) evRegion = regions[0];
-      $('ev-region').innerHTML = regions.map(function (id) {
-        return '<option value="' + id + '"' + (id === evRegion ? ' selected' : '') + '>Vùng ' + id.slice(1) + '</option>';
-      }).join('');
-    }
-    $('ev-list').innerHTML = state.users.map(function (u) {
-      var on = (u.events || []).indexOf(t.id) >= 0;
-      var openRegions = ((u.regions || {})[t.id] || []).join(', ');
-      return '<li class="item ev-row"><input type="checkbox" data-ev-user="' + esc(u.id) + '"' + (on ? ' checked' : '') + ' aria-label="Chọn ' + esc(u.id) + '">'
-        + '<span class="item-main"><span class="item-name">' + esc(u.id) + (u.test ? ' · 🧪 test' : '') + '</span>'
-        + '<span class="item-sub">' + u.xp + '✦' + (on ? ' · đang bật ' + esc(t.name) : '')
-        + (openRegions ? ' · mở: ' + esc(openRegions) : '') + '</span></span></li>';
+    if (!evType && types.length) evType = types[0].id;
+    $('ev-types').innerHTML = types.map(function (t) {
+      return '<li class="item ev-row"><label style="display:flex;gap:8px;align-items:center;width:100%">'
+        + '<input type="radio" name="ev-type" value="' + esc(t.id) + '"' + (t.id === evType ? ' checked' : '') + '>'
+        + '<span class="item-main"><span class="item-name">' + esc(t.name) + '</span>'
+        + '<span class="item-sub">' + esc(t.desc || '') + '</span></span>'
+        + '<span class="item-cost">' + t.users + ' user</span></label></li>';
+    }).join('') || '<li class="muted sm">Chưa có loại sự kiện nào.</li>';
+    $('ev-types').querySelectorAll('input[name=ev-type]').forEach(function (r) {
+      r.onchange = function () { evType = this.value; };
+    });
+    $('ev-users').innerHTML = state.users.map(function (u) {
+      var on = (u.events || []).indexOf(evType) >= 0;
+      return '<li class="item ev-row"><label style="display:flex;gap:8px;align-items:center;width:100%">'
+        + '<input type="checkbox" data-ev-user="' + esc(u.id) + '"' + (evPick[u.id] ? ' checked' : '') + '>'
+        + '<span class="item-main"><span class="item-name">' + esc(u.id) + (u.all ? ' 🧪' : '') + '</span>'
+        + '<span class="item-sub">' + u.xp + '✦' + (on ? ' · đang bật' : ' · chưa bật') + '</span></span></label></li>';
     }).join('') || '<li class="muted sm">Chưa có user.</li>';
+    $('ev-users').querySelectorAll('[data-ev-user]').forEach(function (c) {
+      c.onchange = function () { evPick[c.getAttribute('data-ev-user')] = c.checked; };
+    });
   }
-
-  function evSelected() {
+  function evChecked() {
     return Array.prototype.map.call(document.querySelectorAll('[data-ev-user]'), function (c) { return c; })
       .filter(function (c) { return c.checked; })
       .map(function (c) { return c.getAttribute('data-ev-user'); });
   }
-  function evApply(on) {
-    var t = evTypeOf();
-    if (!t) return;
-    var ids = evSelected();
-    if (!ids.length) return note('Chọn ít nhất một user', true);
-    api('event', { type: t.id, region: evRegion, userIds: ids, on: on, test: $('ev-test') ? $('ev-test').checked : undefined }).then(function (res) {
-      if (!res.body.ok) return note(res.body.error || 'Chưa đổi được', true);
-      note((on ? 'Đã bật ' : 'Đã tắt ') + t.name + ' cho ' + res.body.changed + ' user · app thấy ở lần ping kế tiếp');
-      load();
-    }, function () { note('Lỗi mạng', true); });
-  }
-  if ($('ev-type')) $('ev-type').onchange = function () { evType = this.value; renderEvents(); };
-  if ($('ev-region')) $('ev-region').onchange = function () { evRegion = this.value; };
   if ($('ev-all')) $('ev-all').onclick = function () {
     var boxes = document.querySelectorAll('[data-ev-user]');
     var all = Array.prototype.every.call(boxes, function (c) { return c.checked; });
-    Array.prototype.forEach.call(boxes, function (c) { c.checked = !all; });
+    Array.prototype.forEach.call(boxes, function (c) { c.checked = !all; evPick[c.getAttribute('data-ev-user')] = c.checked; });
     this.textContent = all ? 'Chọn tất cả' : 'Bỏ chọn tất cả';
   };
-  if ($('ev-on')) $('ev-on').onclick = function () { evApply(true); };
-  if ($('ev-off')) $('ev-off').onclick = function () { evApply(false); };
+  if ($('ev-push')) $('ev-push').onclick = function () {
+    var ids = evChecked();
+    if (!ids.length) return note('Chọn ít nhất một user', true);
+    this.disabled = true;
+    var btn = this;
+    var all = $('ev-allflag') && $('ev-allflag').checked;
+    api('event', { type: evType, userIds: ids, push: true, all: all }).then(function (res) {
+      btn.disabled = false;
+      if (!res.body.ok) return note(res.body.error || 'Chưa push được', true);
+      note('Đã push tới ' + res.body.pushed + ' user · app thấy ở lần mở kế tiếp');
+      load();
+    }, function () { btn.disabled = false; note('Lỗi mạng', true); });
+  };
 
   var giving = null;
   $('u-list').onclick = function (e) {

@@ -204,6 +204,9 @@ function setConn(ok) {
 }
 const offlineNow = () => navigator.onLine === false || connOk === false;
 
+// Quà đang bán (mirror từ server) — dùng để hiện tên/icon quà thật của địa danh.
+const catalogReward = (id) => (id ? (getState().rewards || []).find((r) => r && r.id === id) || null : null);
+
 function renderStats() {
   const s = getState();
   $('#stat-xp').textContent = s.xp;
@@ -1647,7 +1650,7 @@ let closeCelebration = null;
 // Mở modal ngay khi bấm (trạng thái chờ), dữ liệu server về thì resolve để bật quà.
 // Nhờ vậy hộp quay/rung tức thì, không treo 1-2 giây chờ mạng.
 // cardDrop: thẻ vừa rơi từ bài học — dùng lại hiệu ứng mở hộp nhưng không hiện giá điểm.
-function celebrate({ opened, item, boxCost, xp, card, cardDrop, pending, mystery, daily, gift, forceTier, pointReward } = {}) {
+function celebrate({ opened, item, boxCost, xp, card, cardDrop, pending, mystery, daily, gift, forceTier, pointReward, eyebrow } = {}) {
   const modal = $('#reward-modal');
   if (!modal) {
     if (!pending) toast(`🎉 ${opened?.icon || item?.icon || '🎁'} ${opened?.name || item?.name || 'Quà'}!`);
@@ -1698,7 +1701,7 @@ function celebrate({ opened, item, boxCost, xp, card, cardDrop, pending, mystery
     stage.classList.remove('is-shaking', 'is-revealing');
     modal.dataset.tier = tier;
     const total = (gift?.amount || 0) + (daily || 0);
-    browEl.textContent = pointRewardVal ? 'THƯỞNG BỘ SƯU TẦM'
+    browEl.textContent = eyebrow || pointRewardVal ? (eyebrow || 'THƯỞNG BỘ SƯU TẦM')
       : gift ? (gift.note ? 'QUÀ TỪ ADMIN' : 'BẠN CÓ QUÀ MỚI!')
         : daily ? varied(DAILY_CELEBRATE)
           : wasOpened ? varied(OPEN_LINES[tier]) : varied(BUY_EYEBROWS);
@@ -2001,6 +2004,32 @@ function openVung1(region = 'v1') {
     regions: s.regions || {},
     tries: s.regionTry || {},
     back: leaveVung1,
+    // Hiệu ứng điểm/quà của event: dùng lại modal celebrate có sẵn (không tự vẽ hiệu ứng).
+    // Nhận 1 mốc hoặc cả lượt qua beats — cả lượt chỉ mở MỘT modal, cộng dồn điểm để
+    // không chồng 2 modal. Mảnh ghép chỉ báo toast (không phải điểm). 2.6s sau tự đóng.
+    reward: ({ kind, amount, gift, piece, beats } = {}) => {
+      const list = Array.isArray(beats) ? beats : [{ kind, amount, gift, piece }];
+      const drop = list.find((b) => b.piece);
+      if (drop) toast(`🧩 Mảnh ghép vùng: ${drop.piece.have}/${drop.piece.total}`);
+      const g = list.find((b) => b.gift)?.gift || null;
+      const pts = list.filter((b) => Number(b.amount) > 0);
+      const sum = pts.reduce((n, b) => n + (Number(b.amount) || 0), 0);
+      const tier = pts.some((b) => b.kind === 'all') ? 'all' : pts.some((b) => b.kind === 'special') ? 'special' : '';
+      if (!g && !sum) return;
+      const flow = celebrate({
+        pending: true,
+        forceTier: tier === 'all' ? 'legend' : tier === 'special' ? 'epic' : undefined,
+        eyebrow: g ? 'QUÀ ĐẶC BIỆT' : tier === 'all' ? 'TRỌN 6 VÙNG!' : tier === 'special' ? 'CÂU CHUYỆN ĐẶC BIỆT' : 'PHẦN THƯỞNG VÙNG ĐẤT',
+      });
+      setTimeout(() => flow.resolve({
+        opened: g ? { icon: g.icon, name: g.name, cost: 0 } : { icon: '✦', name: 'Điểm thưởng' },
+        item: g ? { icon: g.icon, name: g.name, cost: 0 } : undefined,
+        boxCost: 0,
+        xp: getState().xp,
+        pointReward: sum || undefined,
+      }), 240);
+      setTimeout(() => flow.close(), 2600);
+    },
     // Hỏi AI: dùng đúng luồng của bộ đề thi, chỉ đổi môn theo địa danh.
     askAI: (item) => askAI(item, item.subject),
     // Server là nguồn thật: app gửi đáp án đã chọn, server tự rút lại bộ câu của lượt này
@@ -2009,12 +2038,28 @@ function openVung1(region = 'v1') {
       const action = { type: 'region', kind, landmarkId };
       if (answers) action.answers = answers;
       const res = await api('action', { action, actionId: actionId() });
+      const piece = res.piece || null;   // mảnh ghép vừa rơi (null nếu không phải lượt mở truyện)
       applyServer(res);
       stateRevision++;
       await saveState();
       renderStats();
       if (window.__vung1Hooks) { window.__vung1Hooks.regions = getState().regions || {}; window.__vung1Hooks.tries = getState().regionTry || {}; }
-      return { gained: Number(res.gained) || 0, correct: Number(res.correct) || 0, total: Number(res.total) || 0, passed: !!res.passed, tries: Number(getState().regionTry?.[landmarkId]) || 0 };
+      // Hiệu ứng: gom các mốc của lượt này rồi chạy reward MỘT lần (modal không chồng nhau).
+      // Bản đồ chỉ gọi reward(); app giữ hiệu ứng để mọi mốc dùng đúng một kiểu.
+      const reward = window.__vung1Hooks?.reward;
+      if (reward) {
+        const beats = [];
+        // Mở tranh xong là quà; lỗi thì khoe icon quà khai sẵn ở vung-data (chỉ để hiển thị).
+        const showcase = Object.values(window.VUNG_REGIONS || {}).flatMap((r) => r.landmarks || []).find((l) => l.id === landmarkId);
+        const gift = res.gift || (kind === 'painting' ? catalogReward(showcase?.gift) : null);
+        if (gift) beats.push({ kind: 'gift', gift });
+        if (piece) beats.push({ kind: 'piece', piece });
+        // +200/+1000: hiện tổng điểm của lượt (gồm cả +30 vừa mở truyện) cho khớp ví.
+        if (res.bonus > 0) beats.push({ kind: res.piece?.allOpened ? 'all' : 'special', amount: Number(res.gained) || 0 });
+        else if (Number(res.gained) > 0) beats.push({ kind, amount: Number(res.gained) || 0, landmarkId });
+        reward({ kind: 'turn', beats });
+      }
+      return { gained: Number(res.gained) || 0, correct: Number(res.correct) || 0, total: Number(res.total) || 0, passed: !!res.passed, tries: Number(getState().regionTry?.[landmarkId]) || 0, gift: res.gift || null, bonus: Number(res.bonus) || 0, piece: res.piece || null };
     },
   };
   $('#map-world').hidden = true;

@@ -99,21 +99,19 @@
     </div>
 
     <div id="tab-events" hidden>
-      <p class="muted sm">Mỗi loại sự kiện bật riêng cho từng user. Thêm loại mới thì App tự thấy, không phải sửa trang này.</p>
-      <div class="rw-search-wrap">
-        <select id="ev-type" aria-label="Loại sự kiện"></select>
-        <select id="ev-region" aria-label="Vùng mở" hidden></select>
-      </div>
-      <p id="ev-desc" class="muted sm"></p>
+      <p class="muted sm">Chọn sự kiện, chọn người nhận, rồi bấm Push. User nhận được thông báo ngay lần mở app kế tiếp.</p>
+      <h3 class="ev-h">1. Chọn sự kiện</h3>
+      <ul id="ev-types" class="list"></ul>
+      <h3 class="ev-h">2. Chọn người nhận</h3>
       <div class="ev-actions">
         <button class="btn-sm" id="ev-all" type="button">Chọn tất cả</button>
-        <button class="btn-sm" id="ev-on" type="button">Bật cho user đã chọn</button>
-        <button class="btn-sm" id="ev-off" type="button">Tắt cho user đã chọn</button>
+        <label class="muted sm" style="display:flex;gap:6px;align-items:center;margin-left:auto">
+          <input type="checkbox" id="ev-allflag"> Kèm cờ user test (mở hết event + vùng)
+        </label>
       </div>
-      <label class="muted sm" style="display:flex;gap:8px;align-items:center;margin:6px 0">
-        <input type="checkbox" id="ev-test"> User test — mở hết vùng đã bật, không phải xong vùng trước
-      </label>
-      <ul id="ev-list" class="list"></ul>
+      <ul id="ev-users" class="list"></ul>
+      <button class="btn" id="ev-push" type="button" style="width:100%;margin-top:12px">Push tới user đã chọn</button>
+      <p id="ev-note" class="muted sm"></p>
     </div>
 
     <div id="tab-users" hidden>

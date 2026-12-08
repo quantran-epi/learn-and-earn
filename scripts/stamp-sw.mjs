@@ -46,13 +46,15 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   // Cảnh báo file phát hành chưa khai trong sw.js: chúng sẽ bị cache-first giữ bản cũ
   // vì hash không nhìn thấy. Thêm vào SHELL/STATIC khi thấy dòng WARN này.
   // Bỏ qua img/promo: ảnh marketing của landing page, không thuộc app shell.
+  // Bỏ qua img/landmarks: ~5MB ảnh địa danh, pre-cache lúc install sẽ nặng cho máy cũ;
+  // SW vẫn cache-first khi mở tranh lần đầu.
   const shipped = [];
   for (const dir of ['css', 'js', 'img']) {
     try {
       for (const e of readdirSync(`${root}${dir}`, { recursive: true, withFileTypes: true })) {
         if (!e.isFile()) continue;
         const rel = relative(root, join(e.parentPath, e.name)).split(sep).join('/');
-        if (rel.startsWith('img/promo/')) continue;
+        if (rel.startsWith('img/promo/') || rel.startsWith('img/landmarks/')) continue;
         shipped.push(rel);
       }
     } catch { /* thư mục không có thì bỏ qua */ }

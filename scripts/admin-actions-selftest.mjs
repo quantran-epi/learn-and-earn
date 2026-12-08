@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createAdmin } from './admin-api.mjs';
-import { activePromo, newData, readState } from './local-state.mjs';
+import { activePromo, newData, readState, applyAction, REGION_PIECES } from './local-state.mjs';
 
 const data = newData();
 const sent = [];
@@ -98,6 +98,7 @@ assert.equal(J(await post('/admin/api/reward-add', { icon: '🍰', name: 'X', co
 // --- Event: chọn LOẠI + vùng + nhiều user. Tắt hết vùng thì loại event tắt theo ---
 data.users['u:ev1'] = readState(data, 'u:ev1');
 data.users['u:ev2'] = readState(data, 'u:ev2');
+data.users['u:ev3'] = readState(data, 'u:ev3');
 // thiếu type -> chặn (không còn route một-loại-ẩn)
 assert.equal(J(await post('/admin/api/event', { userId: 'u:ev1', on: true }, auth)).ok, false, 'thiếu type -> chặn');
 assert.equal(J(await post('/admin/api/event', { type: 'khong_co', userId: 'u:ev1', on: true }, auth)).ok, false, 'loại lạ -> chặn');
@@ -120,17 +121,32 @@ const xpEv = readState(data, 'u:ev1').xp;
 assert.equal(J(await post('/admin/api/event', { type: 'treasure_land', userId: 'u:ev1', on: false }, auth)).ok, true);
 assert.equal(readState(data, 'u:ev1').xp, xpEv, 'tắt event không đụng điểm');
 
-// --- Cờ user test: bật kèm test=true -> state của user có data.test ---
-r = J(await post('/admin/api/event', { type: 'treasure_land', region: 'v2', userId: 'u:ev2', on: true, test: true }, auth));
+// --- Push: bật event + mọi vùng, xoá eventSeen để popup hiện lại ---
+data.users['u:ev2'].eventSeen = ['treasure_land'];
+r = J(await post('/admin/api/event', { type: 'treasure_land', userIds: ['u:ev2'], push: true }, auth));
 assert.equal(r.ok, true);
-assert.equal(readState(data, 'u:ev2').events.treasure_land.data.test, true, 'test=true -> có cờ');
-assert.equal(J(get('/admin/api/state', { ...XFF, cookie: csrf })).users.find((u) => u.id === 'u:ev2').test, true, 'admin thấy user test');
-assert.deepEqual(J(get('/admin/api/state', { ...XFF, cookie: csrf })).users.find((u) => u.id === 'u:ev2').regions.treasure_land.sort(), ['v1', 'v2'], 'admin thấy vùng đã mở');
-// tắt một vùng KHÔNG tước cờ (user còn vùng khác mở)
-J(await post('/admin/api/event', { type: 'treasure_land', region: 'v1', userId: 'u:ev2', on: false }, auth));
-assert.equal(readState(data, 'u:ev2').events.treasure_land.data.test, true, 'tắt 1 vùng giữ cờ test');
-J(await post('/admin/api/event', { type: 'treasure_land', region: 'v2', userId: 'u:ev2', on: true, test: false }, auth));
-assert.equal(readState(data, 'u:ev2').events.treasure_land.data.test, undefined, 'test=false -> bỏ cờ');
+assert.equal(r.pushed, 1);
+const pushedSt = readState(data, 'u:ev2').events.treasure_land;
+assert.ok(pushedSt.on, 'push bật event');
+assert.ok(pushedSt.data.regions.v1 && pushedSt.data.regions.v2, 'push mở mọi vùng đang khai báo');
+assert.deepEqual(readState(data, 'u:ev2').eventSeen, [], 'push xoá dấu đã xem -> popup hiện lại');
+// Push kèm all:true -> 1 cờ thay cho liệt kê vùng, tự áp vùng thêm sau này
+r = J(await post('/admin/api/event', { type: 'treasure_land', userIds: ['u:ev2'], push: true, all: true }, auth));
+assert.equal(r.ok, true);
+assert.equal(readState(data, 'u:ev2').events.treasure_land.data.all, true, 'all=true -> cờ all');
+assert.equal(J(get('/admin/api/state', { ...XFF, cookie: csrf })).users.find((u) => u.id === 'u:ev2').all, true, 'admin thấy user all');
+// Cờ all cho qua MỌI vùng ở server, kể cả vùng chưa có trong data.regions
+// cờ all cho qua cửa "vùng chưa mở": gọi story với đáp án rỗng phải báo lỗi SAI BỘ CÂU,
+// chứ không phải "Vùng này chưa mở" — chứng minh cửa vùng đã mở.
+assert.throws(() => applyAction(data, 'u:ev2', { type: 'region', kind: 'story', landmarkId: 'v3cuchi', answers: {} }, 'all1'),
+  /không khớp/, 'all=true -> qua cửa vùng, chỉ vướng bộ đáp án');
+assert.ok(REGION_PIECES.v3cuchi, 'v3 có dữ liệu để test');
+// User thường (không all) vẫn bị chặn vùng chưa mở
+data.users['u:norm'] = readState(data, 'u:norm');
+data.users['u:norm'].events = { treasure_land: { on: Date.now(), data: { regions: { v1: Date.now() } } } };
+assert.throws(() => applyAction(data, 'u:norm', { type: 'region', kind: 'story', landmarkId: 'v3cuchi', answers: {} }, 'n1'), /Vùng này chưa mở/, 'user thường giữ luật cũ');
+// Push user lạ -> chặn
+assert.equal(J(await post('/admin/api/event', { type: 'treasure_land', userIds: ['u:khong-co'], push: true }, auth)).ok, false, 'push user lạ -> chặn');
 
 // --- Reset: chỉ config, user còn nguyên ---
 const xpBefore = readState(data, 'u:aaa').xp;

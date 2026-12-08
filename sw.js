@@ -49,6 +49,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Ảnh địa danh: network-first rồi cache. Không pre-cache (5MB); thay ảnh cùng đường dẫn
+  // thì máy đã cài vẫn thấy bản mới thay vì kẹt cache-first vĩnh viễn.
+  if (url.pathname.includes('/img/landmarks/')) {
+    event.respondWith(fetch(req).then((res) => {
+      if (res.ok) caches.open(CACHE).then((cache) => cache.put(req, res.clone()));
+      return res;
+    }).catch(() => caches.match(req).then((cached) => cached || Response.error())));
+    return;
+  }
+
   event.respondWith(caches.match(req).then((cached) => cached || fetch(req).then((res) => {
     if (res.ok) caches.open(CACHE).then((cache) => cache.put(req, res.clone()));
     return res;

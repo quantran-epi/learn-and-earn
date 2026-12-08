@@ -18,8 +18,21 @@
   color:#fff;font-size:16px;cursor:pointer}
 .vung1-root .ttl{margin:0;font-size:17px;line-height:1.1;text-shadow:0 2px 10px rgba(0,0,0,.85)}
 .vung1-root .sub{margin:3px 0 0;font-size:11px;color:#B6C2DE;line-height:1.4;text-shadow:0 2px 8px rgba(0,0,0,.9)}
-.vung1-root .locbar{pointer-events:auto;display:flex;gap:6px;padding:9px 16px 0;overflow-x:auto;scrollbar-width:none}
+.vung1-root .locbar{pointer-events:auto;display:flex;gap:6px;padding:9px 34px 0 16px;overflow-x:auto;scrollbar-width:none;
+  scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+@media (max-width:520px){
+  /* Máy hẹp: thu chip để thường VỪA hết hàng, không cắt chữ; vẫn giữ cuộn cho máy hẹp hơn. */
+  .vung1-root .locbar{gap:5px;padding:9px 30px 0 12px}
+  .vung1-root .chip{font-size:10px;padding:4px 7px;gap:4px}
+  .vung1-root .chip b{font-size:9px}
+}
 .vung1-root .locbar::-webkit-scrollbar{display:none}
+.vung1-root .chip{scroll-snap-align:start}
+/* Dấu hiệu còn tab phía sau: gradient mép phải phủ LÊN hàng tab (không mask chính vùng cuộn,
+   mask đó bị cắt theo khung cuộn nên không thấy). Pointer-events none để vẫn chạm được tab. */
+.vung1-root .ui::after{content:"";position:fixed;right:0;top:38px;width:34px;height:34px;z-index:3;
+  pointer-events:none;background:linear-gradient(to right,rgba(10,13,28,0),rgba(10,13,28,.92))}
+@media (max-height:520px){ .vung1-root .ui::after{display:none} }
 .vung1-root .chip{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;
   font-size:10.5px;font-weight:600;color:#C6D0E6;background:rgba(10,14,30,.66);
   border:1px solid rgba(255,255,255,.13);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer}
@@ -37,6 +50,22 @@
   background:rgba(10,14,30,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   color:#EAF0FF;font-size:18px;font-weight:700;cursor:pointer;line-height:1}
 .vung1-root .zoomhint button:active{transform:scale(.94)}
+
+/* Tên địa danh trên bản đồ 3D: lớp DOM neo theo phép chiếu (js/vung1.js LOOP).
+   Vị trí do JS đặt bằng transform; ở đây chỉ lo hình thức + chặn chạm. */
+.vung1-root .v1-labels{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.vung1-root .v1-lbl{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:4px;
+  white-space:nowrap;will-change:transform}
+.vung1-root .v1-lbl-name{padding:4px 11px;border-radius:999px;
+  font:800 12.5px "Baloo 2","Be Vietnam Pro",sans-serif;color:#EEF3FF;
+  background:rgba(6,10,22,.9);border:1.5px solid var(--accent,#6FE3D0);
+  box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.vung1-root .v1-lbl-badge{padding:1px 8px;border-radius:999px;font:700 10.5px "Be Vietnam Pro",sans-serif;
+  color:#0f1d1a;background:var(--accent,#6FE3D0);box-shadow:0 4px 12px rgba(0,0,0,.4)}
+@media (max-width:480px){
+  .vung1-root .v1-lbl-name{font-size:11px;padding:3px 9px}
+  .vung1-root .v1-lbl-badge{font-size:9.5px}
+}
 
 .vung1-root .sheet{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;
   padding:16px;background:linear-gradient(180deg,rgba(4,5,14,.4),rgba(4,5,14,.92));

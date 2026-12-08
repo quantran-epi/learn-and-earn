@@ -414,7 +414,8 @@ function applyAction(state, action, config) {
     const kind = a.kind === 'painting' ? 'painting' : 'story';
     if (!Object.hasOwn(REGION_PIECES, id)) throw new Error('Địa danh không hợp lệ');
     if (!state.events || !state.events.treasure_land || !state.events.treasure_land.on) throw new Error('Sự kiện chưa mở cho tài khoản này');
-    if (!state.events.treasure_land.data || !state.events.treasure_land.data.regions || !state.events.treasure_land.data.regions[regionOfId(id)]) throw new Error('Vùng này chưa mở cho tài khoản này');
+    const tlData = state.events.treasure_land.data || {};
+    if (!tlData.all && !(tlData.regions || {})[regionOfId(id)]) throw new Error('Vùng này chưa mở cho tài khoản này');
     if (kind === 'story') throw new Error('Worker không chấm được bộ đố vùng đất — cần server local');
     touchDay(state);
     state.regions = state.regions && typeof state.regions === 'object' ? state.regions : {};

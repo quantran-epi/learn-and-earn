@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "check:photos": "node scripts/check-landmark-photos.mjs",
     "gen:gap": "node scripts/gen-gap-fallback.mjs",
     "build:legacy": "node scripts/build-legacy.mjs",
     "build": "npm run gen:gap && npm run build:legacy",
