@@ -67,7 +67,11 @@ window.addEventListener('appinstalled', () => { installedPWA = true; deferredPro
 // Loại mới chỉ cần thêm vào EVENT_NEWS (popup) + màn hình riêng; loại lạ không hiện gì.
 const eventOpen = (type = 'treasure_land') => !!getState().events?.[type]?.on;
 // Vùng nào thuộc loại "vùng đất" đang được bật cho user này.
-const eventRegionOpen = (id) => !!getState().events?.treasure_land?.data?.regions?.[id];
+// data.all = user test: mọi vùng coi như mở, kể cả vùng thêm sau này.
+const eventRegionOpen = (id) => {
+  const d = getState().events?.treasure_land?.data;
+  return !!d && (d.all === true || !!d.regions?.[id]);
+};
 
 function show(name) {
   if (name === 'map' && !eventOpen()) name = 'home';
@@ -1932,9 +1936,9 @@ function regionDone(id) {
   const ids = landmarksOf(id);
   return ids.length > 0 && ids.every((k) => rs[k] && rs[k].painting);
 }
-// User test do SERVER đánh dấu (`events.treasure_land.data.test`), không hardcode tên ở client:
-// admin bật vùng nào thì user test vào được vùng đó ngay, không phải xong vùng trước.
-const regionTester = () => getState().events?.treasure_land?.data?.test === true;
+// User test do SERVER đánh dấu (`events.treasure_land.data.all`), không hardcode tên ở client:
+// cờ này nghĩa là mọi event + mọi vùng đều mở, không phải xong vùng trước.
+const regionTester = () => getState().events?.treasure_land?.data?.all === true;
 // Vùng chơi được: server đã bật cho user này VÀ vùng đã có dữ liệu địa danh.
 // User thường giữ luật cũ: phải xong vùng trước mới tới vùng sau.
 function regionUnlocked(id, idx) {
