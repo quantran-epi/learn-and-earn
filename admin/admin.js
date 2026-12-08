@@ -285,38 +285,80 @@
 
   // ---------- Users: bấm để tặng điểm ----------
   function renderUsers() {
-    $('u-sum').textContent = state.users.length + ' user · bấm một user để tặng/trừ điểm · nút cạnh bên bật/tắt event vùng đất';
+    $('u-sum').textContent = state.users.length + ' user · bấm một user để tặng/trừ điểm · bật/tắt sự kiện ở tab Event';
     $('u-list').innerHTML = state.users.map(function (u) {
       var last = u.lastOrder
         ? 'Đơn gần nhất: ' + esc(u.lastOrder.name || 'Quà') + ' · ' + u.lastOrder.cost + '✦ · ' + fmtTime(u.lastOrder.at) + (u.lastOrder.fulfilled ? ' · đã gửi' : ' · chờ gửi')
         : 'Chưa đổi quà';
-      var ev = u.event
-        ? '<button class="btn-sm" data-event="' + esc(u.id) + '" data-on="0" type="button">Tắt event</button>'
-        : '<button class="btn-sm" data-event="' + esc(u.id) + '" data-on="1" type="button">Bật event</button>';
+      var ev = (u.events && u.events.length) ? ' · 🎪 ' + u.events.length + ' event' : '';
       return '<li class="user-row"><button class="item" data-user="' + esc(u.id) + '"><span class="item-main">'
-        + '<span class="item-name">' + esc(u.id) + (u.event ? ' · 🏞️ event' : '') + '</span>'
+        + '<span class="item-name">' + esc(u.id) + ev + '</span>'
         + '<span class="item-sub">' + u.xp + '✦ · ' + u.streak + ' ngày streak · ' + u.activeDays + ' ngày active</span>'
         + '<span class="item-sub">' + last + '</span></span>'
-        + '<span class="item-cost">+' + '✦</span></button>' + ev + '</li>';
+        + '<span class="item-cost">+' + '✦' + '</span></button></li>';
     }).join('');
   }
 
+  // ---------- Event: chọn LOẠI + chọn user + bật/tắt ----------
+  var evType = '', evRegion = 'v1';
+  function evTypes() { return state.eventTypes || []; }
+  function evTypeOf() { return evTypes().find(function (t) { return t.id === evType; }) || evTypes()[0] || null; }
+  function renderEvents() {
+    var types = evTypes();
+    if (!types.length) { $('ev-list').innerHTML = '<li class="muted sm">Chưa có loại sự kiện nào.</li>'; return; }
+    if (!evTypeOf()) evType = types[0].id;
+    $('ev-type').innerHTML = types.map(function (t) {
+      return '<option value="' + esc(t.id) + '"' + (t.id === evType ? ' selected' : '') + '>' + esc(t.name) + ' · ' + t.users + ' user đang bật</option>';
+    }).join('');
+    var t = evTypeOf();
+    $('ev-desc').textContent = t.desc || '';
+    var isLand = t.id === 'treasure_land';
+    $('ev-region').hidden = !isLand;
+    if (isLand) {
+      // Vùng lấy từ server (chỉ vùng đã có dữ liệu); thêm vùng mới không phải sửa trang này.
+      var regions = t.regions || ['v1'];
+      if (regions.indexOf(evRegion) < 0) evRegion = regions[0];
+      $('ev-region').innerHTML = regions.map(function (id) {
+        return '<option value="' + id + '"' + (id === evRegion ? ' selected' : '') + '>Vùng ' + id.slice(1) + '</option>';
+      }).join('');
+    }
+    $('ev-list').innerHTML = state.users.map(function (u) {
+      var on = (u.events || []).indexOf(t.id) >= 0;
+      return '<li class="item ev-row"><input type="checkbox" data-ev-user="' + esc(u.id) + '"' + (on ? ' checked' : '') + ' aria-label="Chọn ' + esc(u.id) + '">'
+        + '<span class="item-main"><span class="item-name">' + esc(u.id) + '</span>'
+        + '<span class="item-sub">' + u.xp + '✦' + (on ? ' · đang bật ' + esc(t.name) : '') + '</span></span></li>';
+    }).join('') || '<li class="muted sm">Chưa có user.</li>';
+  }
+
+  function evSelected() {
+    return Array.prototype.map.call(document.querySelectorAll('[data-ev-user]'), function (c) { return c; })
+      .filter(function (c) { return c.checked; })
+      .map(function (c) { return c.getAttribute('data-ev-user'); });
+  }
+  function evApply(on) {
+    var t = evTypeOf();
+    if (!t) return;
+    var ids = evSelected();
+    if (!ids.length) return note('Chọn ít nhất một user', true);
+    api('event', { type: t.id, region: evRegion, userIds: ids, on: on }).then(function (res) {
+      if (!res.body.ok) return note(res.body.error || 'Chưa đổi được', true);
+      note((on ? 'Đã bật ' : 'Đã tắt ') + t.name + ' cho ' + res.body.changed + ' user · app thấy ở lần ping kế tiếp');
+      load();
+    }, function () { note('Lỗi mạng', true); });
+  }
+  if ($('ev-type')) $('ev-type').onchange = function () { evType = this.value; renderEvents(); };
+  if ($('ev-region')) $('ev-region').onchange = function () { evRegion = this.value; };
+  if ($('ev-all')) $('ev-all').onclick = function () {
+    var boxes = document.querySelectorAll('[data-ev-user]');
+    var all = Array.prototype.every.call(boxes, function (c) { return c.checked; });
+    Array.prototype.forEach.call(boxes, function (c) { c.checked = !all; });
+    this.textContent = all ? 'Chọn tất cả' : 'Bỏ chọn tất cả';
+  };
+  if ($('ev-on')) $('ev-on').onclick = function () { evApply(true); };
+  if ($('ev-off')) $('ev-off').onclick = function () { evApply(false); };
+
   var giving = null;
   $('u-list').onclick = function (e) {
-    // Bật/tắt sự kiện vùng đất cho đúng user này.
-    var evBtn = e.target.closest('[data-event]');
-    if (evBtn) {
-      var uid = evBtn.getAttribute('data-event');
-      var on = evBtn.getAttribute('data-on') === '1';
-      evBtn.disabled = true;
-      api('event', { userId: uid, on: on }).then(function (res) {
-        evBtn.disabled = false;
-        if (!res.body.ok) return note(res.body.error || 'Chưa đổi được', true);
-        note((on ? 'Đã bật' : 'Đã tắt') + ' event cho ' + uid + ' · app thấy ở lần ping kế tiếp');
-        load();
-      }, function () { evBtn.disabled = false; note('Lỗi mạng', true); });
-      return;
-    }
     var btn = e.target.closest('[data-user]');
     if (!btn) return;
     var id = btn.getAttribute('data-user');
@@ -621,7 +663,7 @@
   Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
     b.onclick = function () {
       Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (x) { x.className = x === b ? 'on' : ''; });
-      ['rewards', 'promo', 'orders', 'users', 'backup', 'activity', 'lessons', 'config'].forEach(function (t) { $('tab-' + t).hidden = t !== b.dataset.tab; });
+      ['rewards', 'promo', 'orders', 'users', 'events', 'backup', 'activity', 'lessons', 'config'].forEach(function (t) { $('tab-' + t).hidden = t !== b.dataset.tab; });
       if (b.dataset.tab === 'activity') loadActivity();
       if (b.dataset.tab === 'lessons') loadLessons();
       if (b.dataset.tab === 'orders') loadOrders();
@@ -637,6 +679,7 @@
       renderRewards();
       renderPromo();
       renderUsers();
+      renderEvents();
       renderBackup();
       renderConfig();
       if (view()) loadActivity();

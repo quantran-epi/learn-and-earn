@@ -63,8 +63,11 @@ let lastTap = 0;
 document.addEventListener('touchend', (e) => { const now = Date.now(); if (now - lastTap < 300) e.preventDefault(); lastTap = now; }, { passive: false });
 window.addEventListener('appinstalled', () => { installedPWA = true; deferredPrompt = null; hideInstallBanner(true); });
 
-// Sự kiện vùng đất do server bật cho từng user. Không bật -> không có màn, không có nút.
-const eventOpen = () => !!getState().event?.v1;
+// Event do server bật theo TỪNG LOẠI cho từng user. Không bật -> không màn, không nút.
+// Loại mới chỉ cần thêm vào EVENT_NEWS (popup) + màn hình riêng; loại lạ không hiện gì.
+const eventOpen = (type = 'treasure_land') => !!getState().events?.[type]?.on;
+// Vùng nào thuộc loại "vùng đất" đang được bật cho user này.
+const eventRegionOpen = (id) => !!getState().events?.treasure_land?.data?.regions?.[id];
 
 function show(name) {
   if (name === 'map' && !eventOpen()) name = 'home';
@@ -1243,25 +1246,34 @@ function promoDialog(promo) {
   });
 }
 
-// Sự kiện vùng đất vừa được admin bật: báo 1 lần/user, đúng kiểu popup chương trình.
-// Server giữ eventSeen; không có ack thì đổi máy vẫn báo lại — chấp nhận được.
-async function checkEventNews() {
-  const s = getState();
-  if (!eventOpen()) return;
-  const seen = Array.isArray(s.eventSeen) ? s.eventSeen : [];
-  if (seen.includes('v1')) return;
-  s.eventSeen = [...seen, 'v1'].slice(-20);
-  saveState();
-  api('action', { action: { type: 'ackEvent', eventId: 'v1' }, actionId: actionId() }).catch(() => {});
-  const go = await confirmDialog({
+// Event vừa được admin bật: báo 1 lần/user, đúng kiểu popup chương trình.
+// Server giữ eventSeen (khoá "<loại>"); loại mới = thêm một dòng trong EVENT_NEWS.
+const EVENT_NEWS = {
+  treasure_land: {
     icon: '🏞️',
     title: 'Sự kiện mới: Vùng đất báu vật!',
     body: 'Sáu địa danh kỳ lạ đang mở. Giải đố để mở bí mật thật, nhặt báu vật và ghép tranh. Phần thưởng cuối vùng là bí mật — mở được mới biết.',
+    screen: 'map',
+  },
+};
+async function checkEventNews() {
+  const s = getState();
+  const seen = Array.isArray(s.eventSeen) ? s.eventSeen : [];
+  const type = Object.keys(EVENT_NEWS).find((t) => eventOpen(t) && !seen.includes(t));
+  if (!type) return;
+  const news = EVENT_NEWS[type];
+  s.eventSeen = [...seen, type].slice(-30);
+  saveState();
+  api('action', { action: { type: 'ackEvent', eventId: type }, actionId: actionId() }).catch(() => {});
+  const go = await confirmDialog({
+    icon: news.icon,
+    title: news.title,
+    body: news.body,
     confirm: 'Khám phá ngay',
     cancel: 'Để sau',
     tone: 'event-modal',
   });
-  if (go) show('map');
+  if (go) show(news.screen);
 }
 
 // Chương trình mới: mỗi chương trình 1 lần/user (server giữ promoSeenIds).
@@ -1915,14 +1927,14 @@ function regionDone(id) {
 }
 // Vùng chơi được: admin đã bật cho user này VÀ các vùng trước đã xong.
 function regionUnlocked(id, idx) {
-  if (!getState().event?.[id]) return false;
+  if (!eventRegionOpen(id)) return false;
   return idx === 0 || regionDone(REGIONS[idx - 1].id);
 }
 
 function renderMap() {
   const world = $('#map-world');
   if (!world) return;
-  const open = getState().event || {};
+  const open = getState().events?.treasure_land?.data?.regions || {};
   if (!open.v1) { world.innerHTML = ''; return; }   // event tắt: không để lại dấu gì
   const host = $('#vung1-root');
   // Đang xem bên trong một vùng thì không vẽ lại map tổng.

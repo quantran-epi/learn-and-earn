@@ -95,19 +95,29 @@ assert.ok(data.config.shopNewIds.includes(r.reward.id));
 assert.equal(J(await post('/admin/api/reward-add', { icon: '🍰', name: 'Bánh kem test', cost: 120 }, auth)).ok, false, 'trùng tên');
 assert.equal(J(await post('/admin/api/reward-add', { icon: '🍰', name: 'X', cost: 0 }, auth)).ok, false);
 
-// --- Event vùng đất: bật theo user, tắt thì mất, user không tồn tại bị bỏ qua ---
+// --- Event: chọn LOẠI + vùng + nhiều user. Tắt hết vùng thì loại event tắt theo ---
 data.users['u:ev1'] = readState(data, 'u:ev1');
-r = J(await post('/admin/api/event', { userId: 'u:ev1', on: true }, auth));
+data.users['u:ev2'] = readState(data, 'u:ev2');
+// thiếu type -> chặn (không còn route một-loại-ẩn)
+assert.equal(J(await post('/admin/api/event', { userId: 'u:ev1', on: true }, auth)).ok, false, 'thiếu type -> chặn');
+assert.equal(J(await post('/admin/api/event', { type: 'khong_co', userId: 'u:ev1', on: true }, auth)).ok, false, 'loại lạ -> chặn');
+assert.equal(J(await post('/admin/api/event', { type: 'treasure_land', region: 'v9', userId: 'u:ev1', on: true }, auth)).ok, false, 'vùng lạ -> chặn');
+r = J(await post('/admin/api/event', { type: 'treasure_land', region: 'v1', userIds: ['u:ev1', 'u:ev2'], on: true }, auth));
 assert.equal(r.ok, true);
-assert.ok(readState(data, 'u:ev1').event.v1, 'bật -> có dấu event');
-assert.equal(J(get('/admin/api/state', { ...XFF, cookie: csrf })).users.find((u) => u.id === 'u:ev1').event, true);
-r = J(await post('/admin/api/event', { userId: 'u:ev1', on: false }, auth));
+assert.equal(r.changed, 2, 'bật một lượt cho 2 user');
+const ev1 = readState(data, 'u:ev1').events.treasure_land;
+assert.ok(ev1.on && ev1.data.regions.v1, 'bật -> có loại + vùng');
+const stUsers = J(get('/admin/api/state', { ...XFF, cookie: csrf }));
+assert.deepEqual(stUsers.users.find((u) => u.id === 'u:ev1').events, ['treasure_land'], 'state trả loại đang bật');
+assert.equal(stUsers.eventTypes.find((t) => t.id === 'treasure_land').users, 2, 'đếm user đang bật');
+// tắt vùng duy nhất -> tắt cả loại
+r = J(await post('/admin/api/event', { type: 'treasure_land', region: 'v1', userId: 'u:ev1', on: false }, auth));
 assert.equal(r.ok, true);
-assert.equal(readState(data, 'u:ev1').event.v1, undefined, 'tắt -> xoá dấu');
-assert.equal(J(await post('/admin/api/event', { userId: 'u:khong-co', on: true }, auth)).ok, false, 'user lạ');
-r = J(await post('/admin/api/event', { userId: 'u:ev1', on: true }, auth));
+assert.equal(readState(data, 'u:ev1').events.treasure_land, undefined, 'tắt hết vùng -> bỏ loại event');
+assert.equal(J(await post('/admin/api/event', { type: 'treasure_land', userId: 'u:khong-co', on: true }, auth)).ok, false, 'user lạ');
+r = J(await post('/admin/api/event', { type: 'treasure_land', userId: 'u:ev1', on: true }, auth));
 const xpEv = readState(data, 'u:ev1').xp;
-assert.equal(J(await post('/admin/api/event', { userId: 'u:ev1', on: false }, auth)).ok, true);
+assert.equal(J(await post('/admin/api/event', { type: 'treasure_land', userId: 'u:ev1', on: false }, auth)).ok, true);
 assert.equal(readState(data, 'u:ev1').xp, xpEv, 'tắt event không đụng điểm');
 
 // --- Reset: chỉ config, user còn nguyên ---
@@ -133,4 +143,4 @@ try {
   writeFileSync(`${root}version.json`, verBefore);
 }
 
-console.log('OK — admin mới: tặng điểm, đơn quà, event vùng đất, câu khích lệ, tỉ lệ, làm mới shop, seed, thêm quà, reset; stamp version idempotent');
+console.log('OK — admin mới: tặng điểm, đơn quà, event theo loại + vùng, nhiều user, câu khích lệ, tỉ lệ, làm mới shop, seed, thêm quà, reset; stamp version idempotent');

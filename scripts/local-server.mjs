@@ -112,6 +112,15 @@ for (const u of Object.values(data.users || {})) {
   // Dedupe thông báo quà mới theo từng user. User cũ: coi như đã báo bản hiện tại.
   if (typeof u.rewardNewV !== 'string') u.rewardNewV = String(u.shopSeenV || data.config.shopV || 1);
 }
+// Migrate state.event (một loại ẩn) -> state.events (theo loại) và GHI XUỐNG ĐĨA: admin đọc
+// thẳng file nên chỉ migrate trong bộ nhớ là chưa đủ. readState đã lo phần chuyển đổi.
+let migratedEvents = false;
+for (const [uid, u] of Object.entries(data.users)) {
+  if (!u || typeof u !== 'object' || !u.event) continue;
+  writeState(data, uid, readState(data, uid));
+  migratedEvents = true;
+}
+if (migratedEvents) console.log('Đã migrate state.event -> state.events');
 data.users ||= {};
 data.logins ||= {};
 data.sessions ||= {};

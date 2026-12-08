@@ -10,7 +10,7 @@ for (const steps of Object.values(STEPS)) for (const s of steps) for (const q of
 const data = newData();
 const uid = 'u:region';
 data.users[uid] = readState(data, uid);
-data.users[uid].event = { v1: Date.now() };
+data.users[uid].events = { treasure_land: { on: Date.now(), data: { regions: { v1: Date.now() } } } };
 
 // Bộ câu của lượt 0 phải đúng bằng thứ server rút lại được từ seed.
 const set0 = regionSet(uid, 'sondoong', 0);
@@ -56,8 +56,16 @@ assert.equal(r.gained, 20);
 assert.equal(readState(data, uid).xp, before + 20);
 assert.equal(applyAction(data, uid, { type: 'region', kind: 'painting', landmarkId: 'sondoong' }, 'a6').gained, 0);
 // 6) Event tắt → chặn.
-data.users[uid].event = {};
+data.users[uid].events = {};
 assert.throws(() => applyAction(data, uid, { type: 'region', kind: 'story', landmarkId: 'sapa', answers: {} }, 'a7'), /chưa mở/);
 // 7) Ngưỡng làm tròn: 8 câu → 6, 7 → 5, 6 → 5, 5 → 4 (đúng 70%, không dễ hơn).
 assert.deepEqual([8, 7, 6, 5].map(passMark), [6, 5, 5, 4]);
+// 8) Migrate mô hình cũ state.event = {v1} -> events.treasure_land, không mất dữ liệu.
+const legacyData = newData();
+legacyData.users['u:old'] = { event: { v1: 1234 }, xp: 0 };
+const migrated = readState(legacyData, 'u:old');
+assert.equal(migrated.event, undefined, 'bỏ khoá cũ');
+assert.equal(migrated.events.treasure_land.on, 1234, 'giữ mốc bật');
+assert.equal(migrated.events.treasure_land.data.regions.v1, 1234, 'giữ vùng đã mở');
+
 console.log('OK — region: ngưỡng 70%, xoay bộ câu theo seed+lượt, chống gửi bộ đáp án tự chế, +30/+20 idempotent');

@@ -34,6 +34,7 @@
       <button data-tab="promo">Giảm giá</button>
       <button data-tab="orders">Đơn quà</button>
       <button data-tab="users">Users</button>
+      <button data-tab="events">Event</button>
       <button data-tab="lessons">Bài làm</button>
       <button data-tab="config">Cấu hình</button>
       <button data-tab="backup">Backup</button>
@@ -90,6 +91,21 @@
         <summary>Lịch sử chương trình đã kết thúc</summary>
         <ul id="p-history" class="list"></ul>
       </details>
+    </div>
+
+    <div id="tab-events" hidden>
+      <p class="muted sm">Mỗi loại sự kiện bật riêng cho từng user. Thêm loại mới thì App tự thấy, không phải sửa trang này.</p>
+      <div class="rw-search-wrap">
+        <select id="ev-type" aria-label="Loại sự kiện"></select>
+        <select id="ev-region" aria-label="Vùng mở" hidden></select>
+      </div>
+      <p id="ev-desc" class="muted sm"></p>
+      <div class="ev-actions">
+        <button class="btn-sm" id="ev-all" type="button">Chọn tất cả</button>
+        <button class="btn-sm" id="ev-on" type="button">Bật cho user đã chọn</button>
+        <button class="btn-sm" id="ev-off" type="button">Tắt cho user đã chọn</button>
+      </div>
+      <ul id="ev-list" class="list"></ul>
     </div>
 
     <div id="tab-users" hidden>

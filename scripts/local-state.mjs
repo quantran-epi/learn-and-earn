@@ -60,16 +60,29 @@ export const EMPTY_STATE = () => ({
   progress: {}, chapters: {}, cardCopies: {}, spentCards: {}, lifeBoxClaimed: false, lastExamIds: {}, issuedExams: [], usedExamSets: [],
   regions: {},
   regionTry: {},     // số lượt đã chơi mỗi địa danh — quyết định bộ câu (server rút, client không tự chọn)
-  // Sự kiện: { [regionId]: timestamp bật }. Rỗng = user không thấy event gì cả.
-  event: {},
-  eventSeen: [],     // id vùng user đã được báo mở — mỗi vùng chỉ báo 1 lần/user
+  // Sự kiện, TỔNG QUÁT theo loại: { [eventType]: { on: ts, data: {...} } }. Rỗng = user không thấy gì.
+  // Thêm loại event mới = thêm một khoá, không phải sửa schema.
+  events: {},
+  eventSeen: [],     // "<eventType>:<key>" user đã được báo mở — mỗi cái 1 lần/user
 
   rewards: [], redemptions: [], history: [],
   // Bộ đếm nhiệm vụ tuần/tháng: KHÔNG reset theo ngày, reset khi sang kỳ mới.
   periods: { weekKey: '', monthKey: '', week: emptyCounters(), month: emptyCounters(), claimedWeek: [], claimedMonth: [] },
 });
 export const DAILY_VISIT_XP = 5;
-// Event vùng đất: 6 địa danh mỗi vùng, 30đ câu chuyện + 20đ bức tranh = 300đ/vùng.
+// ---- LOẠI SỰ KIỆN ----
+// Một chỗ duy nhất khai báo các loại event. Thêm loại mới = thêm một dòng ở đây;
+// admin UI và client đọc danh sách này qua /state nên không phải sửa chỗ khác.
+export const EVENT_TYPES = [
+  {
+    id: 'treasure_land',
+    name: 'Vùng đất báu vật',
+    desc: 'Mỗi vùng đất là một bản đồ riêng với 5–8 địa danh; giải đố để mở bí mật thật, nhặt báu vật và ghép tranh.',
+    status: 'live',
+  },
+];
+export const isEventType = (id) => EVENT_TYPES.some((t) => t.id === id);
+// Event vùng đất: 6 địa danh mỗi vùng, 30đ câu chuyện + 20đ bức tranh.
 // Danh sách id là nguồn thật để server chặn request tự chế.
 export const REGION_V1 = {
   sondoong: 8, sapa: 7, thanhho: 6, ghenh: 5, babie: 6, bautrang: 5,
@@ -229,7 +242,22 @@ export function readState(data, userId) {
   state.lifeBoxClaimed = !!state.lifeBoxClaimed;
   state.regions = isObj(state.regions) ? state.regions : {};
   state.regionTry = isObj(state.regionTry) ? state.regionTry : {};
-  state.event = isObj(state.event) ? state.event : {};
+  state.events = isObj(state.events) ? state.events : {};
+  // Migrate mô hình cũ state.event = { v1: ts } sang state.events.treasure_land.
+  // User đang bật event không mất; chạy xong thì bỏ khoá cũ.
+  if (isObj(state.event)) {
+    const legacy = state.event;
+    if (legacy.v1 && !isObj(state.events.treasure_land)) {
+      state.events.treasure_land = { on: Number(legacy.v1) || Date.now(), data: { regions: { v1: Number(legacy.v1) || Date.now() } } };
+    }
+    delete state.event;
+  }
+  for (const [type, ev] of Object.entries(state.events)) {
+    if (!isEventType(type) || !isObj(ev)) { delete state.events[type]; continue; }
+    const on = Number(ev.on) || 0;
+    if (!on) { delete state.events[type]; continue; }   // tắt = không để lại vỏ rỗng
+    state.events[type] = { on, data: isObj(ev.data) ? ev.data : {} };
+  }
   if (!Array.isArray(state.eventSeen)) state.eventSeen = [];
   // Bản danh mục quà user này đã được báo. Mỗi user báo đúng 1 lần/bản, không lặp.
   if (typeof state.rewardNewV !== 'string') state.rewardNewV = '';
@@ -640,8 +668,8 @@ export function applyAction(data, userId, action, actionId) {
     const id = clean(a.landmarkId, 40);
     const kind = a.kind === 'painting' ? 'painting' : 'story';
     if (!REGION_V1[id]) throw new Error('Địa danh không hợp lệ');
-    // Event không phải tính năng thường trực: admin bật cho từng user (state.event.v1).
-    if (!isObj(state.event) || !state.event.v1) throw new Error('Sự kiện chưa mở cho tài khoản này');
+    // Event không phải tính năng thường trực: admin bật cho từng user (events.treasure_land.on).
+    if (!isObj(state.events?.treasure_land) || !state.events.treasure_land.on) throw new Error('Sự kiện chưa mở cho tài khoản này');
     touchDay(state);
     state.regions = isObj(state.regions) ? state.regions : {};
     state.regionTry = isObj(state.regionTry) ? state.regionTry : {};
@@ -697,9 +725,9 @@ export function applyAction(data, userId, action, actionId) {
       if (!seen.includes(id)) state.promoExpirySeen = [...seen, id].slice(-50);
     }
   } else if (a.type === 'ackEvent') {
-    // Đã báo mở sự kiện vùng này rồi — giữ mảng, không ghi đè lẫn nhau.
-    const id = clean(a.eventId, 20);
-    if (id && !state.eventSeen.includes(id)) state.eventSeen = [...state.eventSeen, id].slice(-20);
+    // Đã báo mở sự kiện này rồi — giữ mảng, không ghi đè lẫn nhau. Khoá "<loại>:<mục>".
+    const id = clean(a.eventId, 60);
+    if (id && !state.eventSeen.includes(id)) state.eventSeen = [...state.eventSeen, id].slice(-30);
   } else if (a.type === 'ackShop') {    // Đã xem thông báo "danh mục quà vừa cập nhật" — chỉ tắt popup, không đụng điểm.
     // Ghi bản user ĐÃ XEM (do client khai) chứ không phải bản hiện tại: nếu admin đổi quà
     // lần nữa trong lúc user đang mở app, lần đổi đó vẫn còn chờ báo.

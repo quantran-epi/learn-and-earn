@@ -4,11 +4,13 @@
 import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyCheerEdit, applyRewardEdit, activeCheers, givePoints, newData, promotionsOf, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState } from './local-state.mjs';
+import { applyCheerEdit, applyRewardEdit, activeCheers, givePoints, newData, promotionsOf, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState, EVENT_TYPES, isEventType } from './local-state.mjs';
 import { summarize } from './lesson-log.mjs';
 
 // Cùng quy ước id user với app: số Telegram hoặc "u:<tên>".
 const USER_RE = /^(\d{5,20}|u:[a-z0-9_]{3,20})$/;
+// Vùng hợp lệ của từng loại event (dữ liệu vùng đất hiện chỉ có v1).
+const REGIONS_FOR_TYPE = { treasure_land: ['v1'] };
 
 const SESSION_MS = 12 * 3600_000;
 const OTP_MS = 5 * 60_000;
@@ -158,18 +160,21 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
         const st = u && typeof u === 'object' ? u : {};
         const orders = Array.isArray(st.redemptions) ? st.redemptions : [];
         const last = orders.length ? orders[orders.length - 1] : null;
+        // events: loại nào user này đang bật (admin UI đọc để vẽ checkbox).
+        const events = EVENT_TYPES.filter((t) => st.events && st.events[t.id] && st.events[t.id].on).map((t) => t.id);
         return {
           id, xp: Number(st.xp) || 0, streak: Number(st.streak) || 0, activeDays: Number(st.activeDays) || 0,
-          event: !!(st.event && st.event.v1),
+          events,
           lastOrder: last ? { name: last.name || '', cost: last.cost || 0, at: last.at || 0, fulfilled: !!last.fulfilled } : null,
         };
       }).sort((a, b) => b.xp - a.xp);
+      const eventTypes = EVENT_TYPES.map((t) => ({ ...t, users: users.filter((u) => u.events.includes(t.id)).length, regions: REGIONS_FOR_TYPE[t.id] || [] }));
       const promotions = promotionsOf(data.config).map((p) => ({
         ...p,
         state: p.endsAt <= now ? 'expired' : 'running',
         rewardNames: p.scope === 'all' ? [] : p.ids.slice(0, 4).map((id) => (data.config.rewards || []).find((r) => r.id === id)?.name || id),
       })).sort((a, b) => b.endsAt - a.endsAt);
-      return json(res, { ok: true, rewards, users, rate: data.config.rate, cheers: activeCheers(data.config), promo: activePromo(data.config), promotions, configV: data.config.configV, shopV: data.config.shopV, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null } });
+      return json(res, { ok: true, rewards, users, eventTypes, rate: data.config.rate, cheers: activeCheers(data.config), promo: activePromo(data.config), promotions, configV: data.config.configV, shopV: data.config.shopV, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null } });
     }
     return denied(res);
   }
@@ -403,25 +408,46 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
     }
 
     if (route === 'event') {
-      // Bật/tắt sự kiện vùng đất cho từng user (hoặc cả danh sách). Tắt = xoá dấu,
-      // app không thấy gì nữa; điểm đã nhận giữ nguyên.
+      // Bật/tắt MỘT LOẠI event cho danh sách user. Tắt = xoá loại đó, app không thấy gì nữa;
+      // điểm đã nhận giữ nguyên. Loại event nằm ở EVENT_TYPES — thêm loại mới không sửa route.
+      const type = String(body?.type || '');
+      if (!isEventType(type)) return json(res, { ok: false, error: 'Loại event không hợp lệ' }, 400);
+      // Với "vùng đất": chọn vùng nào được mở. Mặc định v1. Danh sách vùng hợp lệ theo loại.
+      const region = String(body?.region || 'v1');
+      if (type === 'treasure_land' && !REGIONS_FOR_TYPE[type].includes(region)) {
+        return json(res, { ok: false, error: 'Vùng không hợp lệ' }, 400);
+      }
       const ids = Array.isArray(body?.userIds) ? body.userIds.map(String) : [String(body?.userId || '')];
       const on = body?.on !== false;
       let changed = 0;
       for (const uid of ids) {
         if (!USER_RE.test(uid) || !data.users[uid]) continue;
         const st = readState(data, uid);
-        st.event = st.event && typeof st.event === 'object' ? st.event : {};
-        if (on) { if (!st.event.v1) st.event.v1 = Date.now(); } else delete st.event.v1;
+        st.events = st.events && typeof st.events === 'object' ? st.events : {};
+        const cur = st.events[type] && typeof st.events[type] === 'object' ? st.events[type] : { on: 0, data: {} };
+        cur.data = cur.data && typeof cur.data === 'object' ? cur.data : {};
+        if (type === 'treasure_land') {
+          cur.data.regions = cur.data.regions && typeof cur.data.regions === 'object' ? cur.data.regions : {};
+          if (on) cur.data.regions[region] = cur.data.regions[region] || Date.now();
+          else {
+            delete cur.data.regions[region];
+            // Tắt hết vùng của loại này = tắt loại event.
+            if (!Object.keys(cur.data.regions).length) cur.on = 0;
+          }
+        }
+        if (on) cur.on = cur.on || Date.now();
+        // Tắt hết vùng rồi thì không để lại vỏ rỗng: xoá hẳn loại event.
+        if (cur.on) st.events[type] = cur;
+        else delete st.events[type];
         writeState(data, uid, st);
         changed++;
       }
       if (!changed) return json(res, { ok: false, error: 'Không có user hợp lệ' }, 400);
       data.config.configV = (Number(data.config.configV) || 0) + 1;  // app thấy ngay ở lần ping kế tiếp
-      data.admin.log.push({ at: Date.now(), action: on ? 'event-on' : 'event-off', users: changed, ip });
+      data.admin.log.push({ at: Date.now(), action: (on ? 'event-on:' : 'event-off:') + type + (type === 'treasure_land' ? '/' + region : ''), users: changed, ip });
       if (data.admin.log.length > LOG_MAX) data.admin.log = data.admin.log.slice(-LOG_MAX);
       save();
-      return json(res, { ok: true, changed, on });
+      return json(res, { ok: true, changed, on, type, region });
     }
 
     if (route === 'cheer') {

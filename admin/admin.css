@@ -124,3 +124,10 @@ details.card[open] summary { margin-bottom: 10px; }
 .lesson-block { display: grid; gap: 2px; }
 .lesson-block + .lesson-block { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
 .lesson-head { font-size: 11px; font-weight: 800; letter-spacing: .06em; color: var(--ink-soft); text-transform: uppercase; }
+/* Tab Event: chọn loại + chọn user. */
+.ev-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+.ev-actions .btn-sm { min-height: 40px; }
+.ev-row { cursor: pointer; }
+.ev-row input { flex: 0 0 auto; }
+.ev-row .item-name { white-space: normal; }
+#ev-type, #ev-region { width: 100%; margin-bottom: 6px; }
