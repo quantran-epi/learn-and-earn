@@ -58,6 +58,8 @@ export const EMPTY_STATE = () => ({
   daily: { date: '', done: 0, goal: 3, scored: {}, counters: emptyCounters(), claimed: [] },
   progress: {}, chapters: {}, cardCopies: {}, spentCards: {}, lifeBoxClaimed: false, lastExamIds: {}, issuedExams: [], usedExamSets: [],
   regions: {},
+  // Sự kiện: { [regionId]: timestamp bật }. Rỗng = user không thấy event gì cả.
+  event: {},
   rewards: [], redemptions: [], history: [],
   // Bộ đếm nhiệm vụ tuần/tháng: KHÔNG reset theo ngày, reset khi sang kỳ mới.
   periods: { weekKey: '', monthKey: '', week: emptyCounters(), month: emptyCounters(), claimedWeek: [], claimedMonth: [] },
@@ -222,6 +224,7 @@ export function readState(data, userId) {
   state.cardCopies = isObj(state.cardCopies) ? state.cardCopies : {};
   state.lifeBoxClaimed = !!state.lifeBoxClaimed;
   state.regions = isObj(state.regions) ? state.regions : {};
+  state.event = isObj(state.event) ? state.event : {};
   // Bản danh mục quà user này đã được báo. Mỗi user báo đúng 1 lần/bản, không lặp.
   if (typeof state.rewardNewV !== 'string') state.rewardNewV = '';
   delete state.claimedSets; // mô hình cũ: đổi cả bộ một lần
@@ -629,6 +632,8 @@ export function applyAction(data, userId, action, actionId) {
     const kind = a.kind === 'painting' ? 'painting' : 'story';
     const LM = REGION_V1[id];
     if (!LM) throw new Error('Địa danh không hợp lệ');
+    // Event không phải tính năng thường trực: admin bật cho từng user (state.event.v1).
+    if (!isObj(state.event) || !state.event.v1) throw new Error('Sự kiện chưa mở cho tài khoản này');
     touchDay(state);
     state.regions = isObj(state.regions) ? state.regions : {};
     const rec = isObj(state.regions[id]) ? state.regions[id] : (state.regions[id] = {});

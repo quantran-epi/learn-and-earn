@@ -11,7 +11,7 @@ export function createPresence(file) {
   try {
     if (existsSync(file)) {
       const raw = JSON.parse(readFileSync(file, 'utf8'));
-      if (raw && typeof raw === 'object') state = { lastSeen: raw.lastSeen || {}, sessions: Array.isArray(raw.sessions) ? raw.sessions : [], flushedAt: raw.flushedAt || 0 };
+      if (raw && typeof raw === 'object') state = { lastSeen: raw.lastSeen || {}, sessions: Array.isArray(raw.sessions) ? raw.sessions.filter((x) => x && typeof x === 'object') : [], flushedAt: raw.flushedAt || 0 };
     }
   } catch { /* file hỏng: bắt đầu lại, mất presence không ảnh hưởng điểm */ }
 

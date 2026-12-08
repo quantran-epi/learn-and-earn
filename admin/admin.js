@@ -285,21 +285,38 @@
 
   // ---------- Users: bấm để tặng điểm ----------
   function renderUsers() {
-    $('u-sum').textContent = state.users.length + ' user · bấm một user để tặng/trừ điểm';
+    $('u-sum').textContent = state.users.length + ' user · bấm một user để tặng/trừ điểm · nút cạnh bên bật/tắt event vùng đất';
     $('u-list').innerHTML = state.users.map(function (u) {
       var last = u.lastOrder
         ? 'Đơn gần nhất: ' + esc(u.lastOrder.name || 'Quà') + ' · ' + u.lastOrder.cost + '✦ · ' + fmtTime(u.lastOrder.at) + (u.lastOrder.fulfilled ? ' · đã gửi' : ' · chờ gửi')
         : 'Chưa đổi quà';
-      return '<li><button class="item" data-user="' + esc(u.id) + '"><span class="item-main">'
-        + '<span class="item-name">' + esc(u.id) + '</span>'
+      var ev = u.event
+        ? '<button class="btn-sm" data-event="' + esc(u.id) + '" data-on="0" type="button">Tắt event</button>'
+        : '<button class="btn-sm" data-event="' + esc(u.id) + '" data-on="1" type="button">Bật event</button>';
+      return '<li class="user-row"><button class="item" data-user="' + esc(u.id) + '"><span class="item-main">'
+        + '<span class="item-name">' + esc(u.id) + (u.event ? ' · 🏞️ event' : '') + '</span>'
         + '<span class="item-sub">' + u.xp + '✦ · ' + u.streak + ' ngày streak · ' + u.activeDays + ' ngày active</span>'
         + '<span class="item-sub">' + last + '</span></span>'
-        + '<span class="item-cost">+' + '✦</span></button></li>';
+        + '<span class="item-cost">+' + '✦</span></button>' + ev + '</li>';
     }).join('');
   }
 
   var giving = null;
   $('u-list').onclick = function (e) {
+    // Bật/tắt sự kiện vùng đất cho đúng user này.
+    var evBtn = e.target.closest('[data-event]');
+    if (evBtn) {
+      var uid = evBtn.getAttribute('data-event');
+      var on = evBtn.getAttribute('data-on') === '1';
+      evBtn.disabled = true;
+      api('event', { userId: uid, on: on }).then(function (res) {
+        evBtn.disabled = false;
+        if (!res.body.ok) return note(res.body.error || 'Chưa đổi được', true);
+        note((on ? 'Đã bật' : 'Đã tắt') + ' event cho ' + uid + ' · app thấy ở lần ping kế tiếp');
+        load();
+      }, function () { evBtn.disabled = false; note('Lỗi mạng', true); });
+      return;
+    }
     var btn = e.target.closest('[data-user]');
     if (!btn) return;
     var id = btn.getAttribute('data-user');

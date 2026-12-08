@@ -76,8 +76,17 @@ Nguồn câu chuyện (đã kiểm): vi.wikipedia.org — Hang Sơn Đoòng, Bã
 - Map tổng = màn `#screen-map`, phần `#map-world`. Mỗi vùng một card.
 - Vùng đang mở: hiện tên + mô tả ngắn + nút "Khám phá".
 - Vùng chưa mở: card mờ, chỉ có 🔒 và chữ "Chưa mở khoá", **không có tên, không có ảnh, không có số địa danh**.
-- Danh sách vùng mở hiện là hằng **`OPEN_REGIONS` trong `js/app.js`**. Khi cần bật theo tiến độ/admin: chuyển sang `config.regions` trong KV (worker `readConfig`), app đọc qua `/state` như `rewards`.
-- Mở vùng kế tiếp khi: user ghép đủ 6 tranh của vùng trước **hoặc** admin bật tay. Chưa làm — hiện chỉ vùng 1 mở.
+- **Event KHÔNG phải tính năng thường trực.** Không có menu/tab cố định. Chỉ user được admin bật mới thấy.
+- Nguồn sự thật: `state.event = { [regionId]: ts }` của **từng user** trên server. App đọc qua `/state` → `getState().event`.
+  - `event.v1` có → trang chủ hiện thẻ "Vùng đất báu vật đang mở", vào được `#screen-map`.
+  - `event.v1` không có → **không thẻ, không màn, không dấu vết**. `show('map')` tự đá về `home`, `#map` gõ tay cũng vậy.
+  - Admin tắt giữa chừng → lần hydrate/ping kế tiếp app tự `leaveVung1()` + về home.
+- Admin bật/tắt: tab **Users** → nút "Bật event"/"Tắt event" cạnh từng user → `POST /admin/api/event {userId, on}`
+  (nhận cả `userIds: []` để bật hàng loạt). Route bump `configV` nên app thấy ngay ở ping 15s.
+- Server chặn cả action: `applyAction` trả lỗi `Sự kiện chưa mở cho tài khoản này` nếu không có `state.event.v1`
+  (cả `scripts/local-state.mjs` lẫn `worker/worker.js`). Client không tự bật được.
+- Hết event: admin bấm Tắt. Điểm đã cộng giữ nguyên; `state.regions` giữ nguyên để bật lại là chơi tiếp.
+- Mở vùng kế tiếp: thêm id vào `state.event` (ví dụ `v2`) — cùng đường admin, chưa làm UI.
 
 ## 6. Kiến trúc kỹ thuật (ĐÃ LÀM — đọc để hiểu, không phải làm lại)
 
@@ -96,7 +105,7 @@ Nguồn câu chuyện (đã kiểm): vi.wikipedia.org — Hang Sơn Đoòng, Bã
 | `js/vung1.js` | Bản 3D. `export function mountVung1(root, hooks)` → trả `{start, stop, back}`. Đọc `window.VUNG1_DATA`. |
 | `js/vung1-boot.js` | Cầu nối module: `import './vung1-data.js'` + `import { mountVung1 }`, đọc `window.__vung1Hooks`, mount vào `#vung1-root`, đặt `window.__vung1Handle` + `window.__vung1Ready`. |
 | `js/vung1-lite.js` | Bản 2D ES5 cho máy không chạy WebGL / không có module / CDN bị chặn. `window.mountVung1Lite(root, hooks)` → `{start, stop, back}`. |
-| `css/vung1.css` | Style bản đồ, sheet đố/truyện/tranh, `.region-*` cho map tổng, `.v1-lite` cho bản 2D, và `body.is-map` ẩn topbar/nav. |
+| `css/vung1.css` | Style bản đồ, sheet đố/truyện/tranh, `.region-*` cho map tổng, `.v1-lite` cho bản 2D, và `body.is-map` ẩn topbar/nav. **MỌI selector phải nằm dưới `.vung1-root` / `.map-world` / `.region-*` / `.v1-lite` / `#screen-map` / `body.is-map`** — file nạp toàn cục, selector trần sẽ đè cả app. |
 | `docs/EVENT-REGIONS-PLAN.md` | File này. |
 
 ### 6.3 Tích hợp trong app (đã xong)
@@ -104,20 +113,21 @@ Nguồn câu chuyện (đã kiểm): vi.wikipedia.org — Hang Sơn Đoòng, Bã
 `index.html`
 - `<script type="importmap">` trong `<head>`.
 - `<link rel="stylesheet" href="./css/vung1.css">`.
-- `#screen-map` chứa `#map-world` (map tổng) và `#vung1-root` (bản đồ vùng, `hidden`).
-- Nav có `data-nav="map"` "🏞️ Bản đồ".
+- `#screen-map` chứa `#map-world` (map tổng) và `#vung1-root` (bản đồ vùng, `hidden`). **Không có nút nav.**
+  Chỉ vào được qua thẻ event ở trang chủ (chỉ hiện khi server đã bật cho user).
 
 `js/app.js`
 - `screens` có `'map'`.
 - `show()`: **không** xoá `innerHTML` của `#screen-map` (dựng WebGL đắt); rời `'map'` thì `stop()` vòng vẽ + gỡ `body.is-map`.
 - `render()` → `renderMap()`: vẽ 6 card, vùng chưa mở chỉ là khung 🔒 (không tên, không ảnh).
-- `REGIONS` + `OPEN_REGIONS = ['v1']` là chỗ bật vùng.
+- `eventOpen()` = `!!getState().event?.v1`. `renderMap` đọc `getState().event` (không còn hằng `OPEN_REGIONS`).
+- `eventHomeCard()` vẽ thẻ vào event ở trang chủ, chỉ khi `eventOpen()`.
 - `openVung1()`: đặt `window.__vung1Hooks = {uid, regions, back, award}` → nếu đã có handle thì `start()`; không có module → `openVung1Lite()`; còn lại chèn `vung1-boot.js`, 8s chưa `__vung1Ready` thì chuyển bản nhẹ.
 - `leaveVung1()`: `stop()`, gỡ `is-map`, hiện lại `#map-world`.
 - `openVung1Lite()`: nạp `vung1-data.js` → `vung1-lite.js` → mount; lỗi thì toast + về map (không kẹt màn trắng).
 
 `js/store.js`
-- `state.regions = {}` trong default state + `applyServer` copy `server.regions`.
+- `state.regions = {}` + `state.event = {}` trong default state; `applyServer` copy `server.regions` và `server.event`.
 
 ### 6.4 Server — action `region` (đã xong, cả 2 nơi)
 
@@ -177,6 +187,16 @@ Bản 2D dùng đúng `vung1-data.js`, đố + câu chuyện + cộng điểm y 
 
 Chưa commit, chưa push (theo yêu cầu: không push tới khi test xong + health OK).
 
+### 7.1 Sửa sau lỗi `ffc8a4e` (2026-12-08)
+
+| Việc | Trạng thái |
+|---|---|
+| CSS rò rỉ đè UI các màn khác | **đã sửa**: bọc toàn bộ dưới `.vung1-root`, bỏ `:root`/`*`/`h1..b` trần, đổi tên keyframes. Đo computed style 6 màn (home/practice/missions/rewards/profile/collection) ở 390 và 412 trước (worktree `ffc8a4e^`) và sau: **0 khác biệt**, tràn ngang 0 |
+| Bỏ menu/tab Bản đồ | **đã sửa**: xoá `data-nav="map"`; nav còn 6 mục |
+| Event do server bật theo user | **đã sửa**: `state.event`, admin route `event`, chặn action ở server (local + worker), app không thấy gì khi tắt |
+| Bản 2D cũng bị chặn như bản 3D | **đã sửa**: cùng `hooks.award` → server từ chối nếu event tắt |
+| Test | 3D mở/đóng, 2D fallback, award 30 → lặp 0, tắt event thì award báo lỗi + XP không đổi, `@map` gõ tay bị đá về home, admin tắt giữa chừng → tự về home. `npm test` pass |
+
 ## 8. Việc còn lại
 
 1. `npm test` + health check bot (`learn-earn-bot` skill) rồi commit theo **đường dẫn cụ thể**:
@@ -194,6 +214,9 @@ Chưa commit, chưa push (theo yêu cầu: không push tới khi test xong + hea
 - Thiếu importmap → OrbitControls chết. Đã thêm.
 - `renderer.setAnimationLoop(null)` khi rời màn; `boot()` chạy bất đồng bộ nên có cờ `wantLoop` để không tự bật lại.
 - Màn Bản đồ `position:fixed` phủ lên topbar/nav → `body.is-map` ẩn chúng; nhớ gỡ class khi rời.
+- **ĐÃ TỪNG VỠ UI CẢ APP (commit `ffc8a4e`)**: `css/vung1.css` để selector trần `:root{--gold…}`, `*`, `h1,h2,h3,b`, `.card`, `.btn`, `.chip`, `.story`, `.treasure`, `.loading`, `.tip`… File được `<link>` toàn cục nên chúng đè `css/style.css`: mọi `.card` thành nền tím đậm viền vàng, chữ đậm đổi font, token màu bị thay. Đã bọc hết dưới `.vung1-root`, đổi `@keyframes spin`→`v1spin`, `isup`→`v1isup`, token đổi thành biến cục bộ trên `.vung1-root`. Thêm scope mới thì kiểm bằng:
+  `grep -nE "^[^ \t/*@}][^{]*\{" css/vung1.css` — chỉ được ra `.vung1-root…`, `.map-world`, `.region-…`, `.v1-lite`, `#screen-map`, `body.is-map`, `@media`.
+- Event phải **server-quyết định theo user** (`state.event`), không dùng hằng client. Không có nút menu cho event.
 - Mọi id trong vùng 1 đã prefix `v1-` (đã kiểm không trùng id với app).
 - Đừng patch khối `LANDMARKS` bằng regex (từng làm hỏng file); giờ khối đó nằm trong `js/vung1-data.js` và sinh bằng script.
 - Đừng chạy server test thứ 2 trùng bot token (Telegram `Conflict: terminated by other getUpdates`).

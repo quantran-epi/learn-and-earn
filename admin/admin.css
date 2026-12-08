@@ -72,6 +72,10 @@ input[type=radio], input[type=checkbox] { width: 20px; height: 20px; min-height:
 .item-cost { flex: 0 1 auto; white-space: nowrap; font-weight: 800; color: #A76E05; font-variant-numeric: tabular-nums; }
 .item.live { border-color: var(--gold); background: #FFFCF2; }
 .item-static { box-shadow: none; }
+/* Hàng user: nút event nằm cạnh, không lẫn vào nút tặng điểm. */
+.user-row { display: flex; align-items: center; gap: 8px; }
+.user-row .item { flex: 1; min-width: 0; }
+.user-row .btn-sm { flex: 0 0 auto; white-space: nowrap; }
 
 /* Sheet chi tiết: dính đáy trên điện thoại, giữa màn trên desktop. */
 dialog.sheet {

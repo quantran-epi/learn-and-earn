@@ -17,7 +17,7 @@ const DEFAULT_REWARDS = [
   { id: 'sticker-star', icon: '⭐', name: 'Huy hiệu Ngôi sao', cost: 60 },
   { id: 'sticker-rocket', icon: '🚀', name: 'Huy hiệu Tên lửa', cost: 100 },
 ];
-const EMPTY_STATE = () => ({ xp: 0, streak: 0, lastActiveDay: '', daily: { date: '', done: 0, goal: 3 }, progress: {}, regions: {}, rewards: [], redemptions: [], history: [] });
+const EMPTY_STATE = () => ({ xp: 0, streak: 0, lastActiveDay: '', daily: { date: '', done: 0, goal: 3 }, progress: {}, regions: {}, event: {}, rewards: [], redemptions: [], history: [] });
 const SUBJECT_NAMES = { math: 'Toán', physics: 'Vật lý', english: 'Tiếng Anh' };
 // Event vùng đất: id địa danh là nguồn thật để chặn request tự chế.
 const REGION_V1 = { sondoong: 8, sapa: 7, thanhho: 6, ghenh: 5, babie: 6, bautrang: 5 };
@@ -407,6 +407,7 @@ function applyAction(state, action, config) {
     const id = clean(a.landmarkId, 40);
     const kind = a.kind === 'painting' ? 'painting' : 'story';
     if (!Object.hasOwn(REGION_V1, id)) throw new Error('Địa danh không hợp lệ');
+    if (!state.event || !state.event.v1) throw new Error('Sự kiện chưa mở cho tài khoản này');
     touchDay(state);
     state.regions = state.regions && typeof state.regions === 'object' ? state.regions : {};
     const rec = state.regions[id] && typeof state.regions[id] === 'object' ? state.regions[id] : (state.regions[id] = {});

@@ -63,7 +63,11 @@ let lastTap = 0;
 document.addEventListener('touchend', (e) => { const now = Date.now(); if (now - lastTap < 300) e.preventDefault(); lastTap = now; }, { passive: false });
 window.addEventListener('appinstalled', () => { installedPWA = true; deferredPrompt = null; hideInstallBanner(true); });
 
+// Sự kiện vùng đất do server bật cho từng user. Không bật -> không có màn, không có nút.
+const eventOpen = () => !!getState().event?.v1;
+
 function show(name) {
+  if (name === 'map' && !eventOpen()) name = 'home';
   view.name = name;
   // Vào màn Quà mà dữ liệu cũ hơn 5s thì nạp lại ngay, đừng để giá cũ tới 15s.
   if ((name === 'rewards' || name === 'promos') && Date.now() - shopFetchedAt > 5000) refreshShop().catch(() => {});
@@ -613,6 +617,7 @@ function renderHome() {
       <button class="btn btn-light" id="hero-cta" type="button">${done >= goal ? '⚡ Học thêm cho đã' : `▶ Vào bài: ${esc(next.title)}`}</button>
     </div>
     ${promoHomeCard()}
+    ${eventHomeCard()}
     ${homeMissionsCard(s)}
     ${homeCollectionCard(s)}
     <div class="section-head"><div><h2>Đường đi của bạn</h2><p>Môn ${esc(SUBJECTS[subject].name)} · từ dễ tới khó, mỗi ngày một bước · ${doneCount}/${list.length} bài xong</p></div></div>
@@ -652,6 +657,7 @@ function renderHome() {
     </div>
     <div class="card" style="margin-top:16px"><small class="muted">Bài học theo đúng chương trình lớp 9, cập nhật năm 2026. Không có mạng vẫn đọc bài bình thường. Mỗi môn được cộng điểm hai lượt mỗi ngày.</small></div>`;
   $('#hero-cta').onclick = () => openStep(subject, next.id);
+  if ($('#event-open')) $('#event-open').onclick = () => show('map');
   if ($('#open-missions')) $('#open-missions').onclick = () => show('missions');
   if ($('#open-collection')) $('#open-collection').onclick = () => show('collection');
   document.querySelectorAll('[data-grade]').forEach((b) => { b.onclick = () => { view.grade = b.dataset.grade; view.quiz = null; render(); }; });
@@ -1341,6 +1347,19 @@ function openPromosScreen() {
 
 
 // Section quảng bá chương trình: homepage (to, mời bấm) và màn Quà (gọn, mở trang chi tiết).
+// Chỉ hiện khi server đã bật sự kiện cho user này. Tắt là mất sạch, không để lại dấu.
+function eventHomeCard() {
+  if (!eventOpen()) return '';
+  return `<button class="promo-hero" type="button" id="event-open">
+    <span class="promo-hero-icon" aria-hidden="true">🏞️</span>
+    <span class="promo-hero-body">
+      <b>Vùng đất báu vật đang mở</b>
+      <small>Sự kiện có thời hạn · mỗi địa danh giấu một bí mật thật</small>
+    </span>
+    <span class="promo-hero-cta">Khám phá →</span>
+  </button>`;
+}
+
 function promoHomeCard() {
   const list = runningPromos();
   if (!list.length) return '';
@@ -1857,7 +1876,8 @@ function renderProfile() {
 
 // ---- Bản đồ vùng đất (event) ----
 // Vùng đã mở hiện đủ; vùng chưa mở chỉ là khung khoá, KHÔNG lộ tên và hình.
-// Mở thêm vùng = thêm id vào OPEN_REGIONS (sau này chuyển sang config server).
+// Danh mục vùng để biết còn bao nhiêu khung khoá. Vùng nào ĐANG MỞ do server
+// quyết định theo từng user (state.event), client không tự bật.
 const REGIONS = [
   { id: 'v1', emoji: '🏞️', name: 'Đất Việt Huyền Ký', desc: 'Sáu địa danh kỳ lạ của Việt Nam: hang động lớn nhất hành tinh, bãi đá cổ chưa ai giải mã, thành đá xây trong ba tháng…', done: '6 địa danh · 6 bức tranh · 300 điểm' },
   { id: 'v2', emoji: '🪨', name: 'Đá Nghìn Năm' },
@@ -1866,19 +1886,20 @@ const REGIONS = [
   { id: 'v5', emoji: '🏯', name: 'Non Nước' },
   { id: 'v6', emoji: '🌍', name: 'Thế Giới' },
 ];
-const OPEN_REGIONS = ['v1'];
 
 function renderMap() {
   const world = $('#map-world');
   if (!world) return;
+  const open = getState().event || {};
+  if (!open.v1) { world.innerHTML = ''; return; }   // event tắt: không để lại dấu gì
   const host = $('#vung1-root');
   // Đang xem bên trong một vùng thì không vẽ lại map tổng.
   if (host && !host.hidden) { if (window.__vung1Handle) window.__vung1Handle.start(); return; }
   world.innerHTML = `
     <div class="section-head"><div><h2>Vùng đất báu vật</h2><p>Mỗi vùng là một bản đồ riêng, mỗi địa danh giấu một bí mật thật</p></div></div>
     <div class="region-grid">${REGIONS.map((r) => {
-      const open = OPEN_REGIONS.includes(r.id);
-      if (!open) return `<div class="region-card is-locked" aria-label="Vùng chưa mở khoá"><span class="rc-emoji" aria-hidden="true">🔒</span><b>Chưa mở khoá</b><small>Hoàn thành vùng trước để mở</small></div>`;
+      const isOpen = !!open[r.id];
+      if (!isOpen) return `<div class="region-card is-locked" aria-label="Vùng chưa mở khoá"><span class="rc-emoji" aria-hidden="true">🔒</span><b>Chưa mở khoá</b><small>Hoàn thành vùng trước để mở</small></div>`;
       return `<button class="region-card is-open" type="button" data-region="${r.id}"><span class="rc-emoji" aria-hidden="true">${r.emoji}</span><b>${esc(r.name)}</b><small>${esc(r.desc || '')}</small><span class="rc-meta">${esc(r.done || '')}</span></button>`;
     }).join('')}</div>`;
   world.querySelectorAll('[data-region="v1"]').forEach((b) => { b.onclick = openVung1; });
@@ -1889,6 +1910,7 @@ const hasModules = 'noModule' in document.createElement('script');
 function openVung1() {
   const host = $('#vung1-root');
   if (!host) return;
+  if (!eventOpen()) { show('home'); return; }   // server chưa bật (hoặc vừa tắt)
   const s = getState();
   window.__vung1Hooks = {
     uid: s.userId || 'anon',
@@ -2076,6 +2098,8 @@ async function hydrate() {
     }
     if (rev !== stateRevision) return;
     applyServer(data);
+    // Admin tắt sự kiện giữa chừng: đẩy user đang xem bản đồ về trang chủ ngay.
+    if (view.name === 'map' && !eventOpen()) { leaveVung1(); show('home'); return; }
     getState().lastSync = Date.now();
     getState().shopHash = `${getState().shopV}|${getState().shopSeenV}`;
     await saveState();

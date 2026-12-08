@@ -1,92 +1,103 @@
+/* Style cho event "Vùng đất báu vật".
+   QUY TẮC: mọi selector phải nằm dưới .vung1-root (hoặc .map-world/.region-* ở map tổng).
+   File này được nạp toàn cục nên một selector trần như .card / .btn / h3 sẽ đè css/style.css
+   của cả app — đúng là lỗi đã xảy ra ở bản trước. */
 
-:root{--gold:#FFD45E;--teal:#5AE0C8;--violet:#A98BFF;--dim:#94A1C4;--rose:#FF7FA8}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-.vung1-root{position:fixed;inset:0;overflow:hidden;margin:0;height:100%;overflow:hidden;background:#0a0d1c;color:#EEF3FF;
+.vung1-root{
+  --gold:#FFD45E;--teal:#5AE0C8;--violet:#A98BFF;--dim:#94A1C4;--rose:#FF7FA8;
+  position:fixed;inset:0;overflow:hidden;margin:0;height:100%;
+  background:#0a0d1c;color:#EEF3FF;
   font-family:"Be Vietnam Pro",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-h1,h2,h3,b,.b{font-family:"Baloo 2",sans-serif;font-weight:800;letter-spacing:-.01em}
+.vung1-root *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.vung1-root h1,.vung1-root h2,.vung1-root h3,.vung1-root b,.vung1-root .b{font-family:"Baloo 2",sans-serif;font-weight:800;letter-spacing:-.01em}
 .vung1-root canvas.v1-gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.ui{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column}
-.top{pointer-events:auto;padding:14px 16px 0;display:flex;gap:10px;align-items:flex-start}
-.back{flex:0 0 auto;width:36px;height:36px;border-radius:11px;border:1px solid rgba(255,255,255,.14);
+.vung1-root .ui{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column}
+.vung1-root .top{pointer-events:auto;padding:14px 16px 0;display:flex;gap:10px;align-items:flex-start}
+.vung1-root .back{flex:0 0 auto;width:36px;height:36px;border-radius:11px;border:1px solid rgba(255,255,255,.14);
   background:rgba(10,14,30,.75);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   color:#fff;font-size:16px;cursor:pointer}
-.ttl{margin:0;font-size:17px;line-height:1.1;text-shadow:0 2px 10px rgba(0,0,0,.85)}
-.sub{margin:3px 0 0;font-size:11px;color:#B6C2DE;line-height:1.4;text-shadow:0 2px 8px rgba(0,0,0,.9)}
-.locbar{pointer-events:auto;display:flex;gap:6px;padding:9px 16px 0;overflow-x:auto;scrollbar-width:none}
-.locbar::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;
+.vung1-root .ttl{margin:0;font-size:17px;line-height:1.1;text-shadow:0 2px 10px rgba(0,0,0,.85)}
+.vung1-root .sub{margin:3px 0 0;font-size:11px;color:#B6C2DE;line-height:1.4;text-shadow:0 2px 8px rgba(0,0,0,.9)}
+.vung1-root .locbar{pointer-events:auto;display:flex;gap:6px;padding:9px 16px 0;overflow-x:auto;scrollbar-width:none}
+.vung1-root .locbar::-webkit-scrollbar{display:none}
+.vung1-root .chip{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;
   font-size:10.5px;font-weight:600;color:#C6D0E6;background:rgba(10,14,30,.66);
   border:1px solid rgba(255,255,255,.13);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer}
-.chip b{font-family:"Be Vietnam Pro";font-size:9.5px;color:#8F9DBB}
-.chip.done{color:#0f1d1a;background:linear-gradient(180deg,#A8F5E4,#4FD9BE);border-color:transparent}
-.chip.done b{color:#0f1d1a;opacity:.7}
-.spacer{flex:1}
-.hint{margin:0 14px 12px;padding:10px 12px;border-radius:13px;pointer-events:auto;
+.vung1-root .chip b{font-family:"Be Vietnam Pro",sans-serif;font-size:9.5px;color:#8F9DBB}
+.vung1-root .chip.done{color:#0f1d1a;background:linear-gradient(180deg,#A8F5E4,#4FD9BE);border-color:transparent}
+.vung1-root .chip.done b{color:#0f1d1a;opacity:.7}
+.vung1-root .spacer{flex:1}
+.vung1-root .hint{margin:0 14px 12px;padding:10px 12px;border-radius:13px;pointer-events:auto;
   background:rgba(8,12,26,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   border:1px solid rgba(255,255,255,.12);font-size:11px;line-height:1.45;color:#C6D0E6;
   box-shadow:0 8px 24px rgba(0,0,0,.5)}
-.hint b{color:var(--gold)}
-.zoomhint{position:fixed;right:14px;bottom:74px;display:flex;flex-direction:column;gap:6px;pointer-events:auto}
-.zoomhint button{width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.16);
+.vung1-root .hint b{color:var(--gold)}
+.vung1-root .zoomhint{position:fixed;right:14px;bottom:74px;display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+.vung1-root .zoomhint button{width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.16);
   background:rgba(10,14,30,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   color:#EAF0FF;font-size:18px;font-weight:700;cursor:pointer;line-height:1}
-.zoomhint button:active{transform:scale(.94)}
+.vung1-root .zoomhint button:active{transform:scale(.94)}
 
-.sheet{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;
+.vung1-root .sheet{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;
   padding:16px;background:linear-gradient(180deg,rgba(4,5,14,.4),rgba(4,5,14,.92));
   -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
-.sheet.on{display:flex}
-.sheet.mid{align-items:center}
-.card{width:min(94vw,382px);max-height:calc(100vh - 40px);overflow-y:auto;border-radius:24px;
+.vung1-root .sheet.on{display:flex}
+.vung1-root .sheet.mid{align-items:center}
+.vung1-root .card{width:min(94vw,382px);max-height:calc(100vh - 40px);overflow-y:auto;border-radius:24px;
   padding:18px 18px 16px;text-align:center;background:linear-gradient(170deg,#2b2450,#171230 58%,#100c22);
   border:1px solid rgba(255,212,94,.34);box-shadow:0 26px 70px rgba(0,0,0,.82),0 0 44px rgba(255,190,60,.12);
-  animation:isup .32s cubic-bezier(.2,.9,.25,1) both}
-@keyframes isup{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
-.kick{display:inline-block;padding:3px 11px;border-radius:999px;font-size:8.5px;letter-spacing:.16em;
+  animation:v1isup .32s cubic-bezier(.2,.9,.25,1) both}
+@keyframes v1isup{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.vung1-root .kick{display:inline-block;padding:3px 11px;border-radius:999px;font-size:8.5px;letter-spacing:.16em;
   font-weight:800;color:#0f1d1a;background:linear-gradient(180deg,#A8F5E4,#4FD9BE)}
-.card h3{margin:8px 0 2px;font-size:19px;line-height:1.2}
-.card .loc{margin:2px 0 0;font-size:10.5px;color:#8E86AB;font-weight:600;letter-spacing:.04em}
-.pips{display:flex;gap:5px;justify-content:center;margin:11px 0 4px;flex-wrap:wrap}
-.pips i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.16);transition:all .3s}
-.pips i.on{background:var(--gold);box-shadow:0 0 9px rgba(255,212,94,.7);transform:scale(1.15)}
-.qtext{margin:10px 0 0;font-size:13px;line-height:1.55;color:#E8E2F5;text-align:left}
-.opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.opt{padding:12px 13px;border-radius:13px;border:1px solid rgba(255,255,255,.2);
+.vung1-root .card h3{margin:8px 0 2px;font-size:19px;line-height:1.2}
+.vung1-root .card .loc{margin:2px 0 0;font-size:10.5px;color:#8E86AB;font-weight:600;letter-spacing:.04em}
+.vung1-root .pips{display:flex;gap:5px;justify-content:center;margin:11px 0 4px;flex-wrap:wrap}
+.vung1-root .pips i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.16);transition:all .3s}
+.vung1-root .pips i.on{background:var(--gold);box-shadow:0 0 9px rgba(255,212,94,.7);transform:scale(1.15)}
+.vung1-root .qtext{margin:10px 0 0;font-size:13px;line-height:1.55;color:#E8E2F5;text-align:left}
+.vung1-root .opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.vung1-root .opt{padding:12px 13px;border-radius:13px;border:1px solid rgba(255,255,255,.2);
   background:rgba(255,255,255,.055);color:#EEF3FF;font:inherit;font-size:12.5px;line-height:1.4;
   cursor:pointer;text-align:left;transition:all .18s}
-.opt:active{background:rgba(255,255,255,.16)}
-.opt.good{border-color:rgba(90,224,200,.9);background:rgba(90,224,200,.2)}
-.opt.bad{border-color:rgba(255,94,134,.9);background:rgba(255,94,134,.18)}
-.fb{margin-top:10px;font-size:11.5px;line-height:1.5;color:#A9EBDD;min-height:1px}
-.fb.bad{color:#FFB3C4}
-.story{margin:12px 0 0;padding:12px 13px;border-radius:14px;text-align:left;
+.vung1-root .opt:active{background:rgba(255,255,255,.16)}
+.vung1-root .opt.good{border-color:rgba(90,224,200,.9);background:rgba(90,224,200,.2)}
+.vung1-root .opt.bad{border-color:rgba(255,94,134,.9);background:rgba(255,94,134,.18)}
+.vung1-root .fb{margin-top:10px;font-size:11.5px;line-height:1.5;color:#A9EBDD;min-height:1px}
+.vung1-root .fb.bad{color:#FFB3C4}
+.vung1-root .story{margin:12px 0 0;padding:12px 13px;border-radius:14px;text-align:left;
   background:rgba(90,224,200,.08);border:1px solid rgba(90,224,200,.24);
   font-size:12px;line-height:1.6;color:#CBE9E2}
-.story b{color:#8FF3DE}
-.treasure{display:flex;align-items:center;gap:9px;margin-top:10px;padding:10px 12px;border-radius:13px;
+.vung1-root .story b{color:#8FF3DE}
+.vung1-root .treasure{display:flex;align-items:center;gap:9px;margin-top:10px;padding:10px 12px;border-radius:13px;
   background:rgba(255,212,94,.1);border:1px solid rgba(255,212,94,.32);text-align:left;font-size:11.5px;color:#FFE7AE}
-.treasure .ic{font-size:19px;line-height:1}
-.btn{margin-top:14px;padding:12px 26px;border:0;border-radius:999px;cursor:pointer;
+.vung1-root .treasure .ic{font-size:19px;line-height:1}
+.vung1-root .btn{margin-top:14px;padding:12px 26px;border:0;border-radius:999px;cursor:pointer;
   font-family:"Baloo 2",sans-serif;font-weight:800;font-size:14.5px;color:#0f1d1a;
   background:linear-gradient(180deg,#A8F5E4,#4FD9BE);box-shadow:0 8px 22px rgba(90,224,200,.35)}
-.btn.ghost{background:rgba(255,255,255,.1);color:#DCE5F8;box-shadow:none;border:1px solid rgba(255,255,255,.2)}
-.paint{width:100%;border-radius:14px;overflow:hidden;margin-top:10px;border:1px solid rgba(255,255,255,.18);
+.vung1-root .btn.ghost{background:rgba(255,255,255,.1);color:#DCE5F8;box-shadow:none;border:1px solid rgba(255,255,255,.2)}
+.vung1-root .paint{width:100%;border-radius:14px;overflow:hidden;margin-top:10px;border:1px solid rgba(255,255,255,.18);
   background:#0c1020}
-.paint canvas{display:block;width:100%;height:auto}
-.loading{position:fixed;inset:0;display:grid;place-items:center;background:#0a0d1c;z-index:30;transition:opacity .5s}
-.loading.gone{opacity:0;pointer-events:none}
-.loading .ring{width:52px;height:52px;border-radius:50%;border:3px solid rgba(90,224,200,.18);
-  border-top-color:var(--teal);animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.loading p{margin:16px 0 0;font-size:12px;color:#8FA0C4}
-.lw{display:flex;flex-direction:column;align-items:center}
-.tip{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:15;pointer-events:none;
+.vung1-root .paint canvas{display:block;width:100%;height:auto}
+.vung1-root .loading{position:fixed;inset:0;display:grid;place-items:center;background:#0a0d1c;z-index:30;transition:opacity .5s}
+.vung1-root .loading.gone{opacity:0;pointer-events:none}
+.vung1-root .loading .ring{width:52px;height:52px;border-radius:50%;border:3px solid rgba(90,224,200,.18);
+  border-top-color:var(--teal);animation:v1spin 1s linear infinite}
+@keyframes v1spin{to{transform:rotate(360deg)}}
+.vung1-root .loading p{margin:16px 0 0;font-size:12px;color:#8FA0C4}
+.vung1-root .lw{display:flex;flex-direction:column;align-items:center}
+.vung1-root .tip{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:15;pointer-events:none;
   padding:7px 13px;border-radius:999px;font-size:11px;color:#DCE5F8;
   background:rgba(8,12,26,.88);border:1px solid rgba(255,255,255,.14);
   opacity:0;transition:opacity .35s;white-space:nowrap}
-.tip.on{opacity:1}
+.vung1-root .tip.on{opacity:1}
 
-/* ============ Map tổng: danh sách vùng đất ============ */
+/* Nút back + tiêu đề vùng nằm dưới tai thỏ. */
+.vung1-root .top { padding-top: calc(14px + env(safe-area-inset-top, 0px)); }
+.vung1-root .hint { margin-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+
+/* ============ Map tổng: danh sách vùng đất (chỉ trong #screen-map) ============ */
+#screen-map{padding:0}
 .map-world{padding:4px 0 24px}
 .map-world[hidden]{display:none}
 .region-grid{display:grid;gap:12px;grid-template-columns:1fr}
@@ -104,15 +115,12 @@ h1,h2,h3,b,.b{font-family:"Baloo 2",sans-serif;font-weight:800;letter-spacing:-.
 .region-card.is-locked b{color:var(--ink-soft);font-size:13px;font-weight:600}
 .region-card.is-locked .rc-emoji{font-size:20px;opacity:.7}
 @media(min-width:560px){.region-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* Bản đồ 3D là position:fixed; khi màn #screen-map là màn đang hiện thì nó phủ toàn bộ. */
-#screen-map{padding:0}
-/* Màn Bản đồ là toàn màn hình: ẩn chrome của app, chỉ chừa nút back của vùng. */
+
+/* Bản đồ 3D là position:fixed; khi màn #screen-map là màn đang hiện thì nó phủ toàn bộ.
+   Màn Bản đồ là toàn màn hình: ẩn chrome của app, chỉ chừa nút back của vùng. */
 body.is-map .topbar, body.is-map .bottom-nav, body.is-map .promo-fab,
 body.is-map .install-banner { display: none !important; }
 body.is-map main { padding: 0 !important; }
-/* Nút back + tiêu đề vùng nằm dưới tai thỏ. */
-.vung1-root .top { padding-top: calc(14px + env(safe-area-inset-top, 0px)); }
-.vung1-root .hint { margin-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
 
 /* ============ Bản 2D cho máy cũ (js/vung1-lite.js) ============ */
 .v1-lite{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#141026;color:#EEF3FF;
@@ -134,4 +142,3 @@ body.is-map main { padding: 0 !important; }
 .v1-lite .lite-opt.is-bad{border-color:rgba(255,94,134,.9);background:rgba(255,94,134,.18)}
 .v1-lite .lite-story b{color:#8FF3DE}
 .v1-lite .lite-src{margin-top:9px;font-size:10px;color:#7E8AA6}
-body.is-map .v1-lite{position:fixed}

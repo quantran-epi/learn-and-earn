@@ -160,6 +160,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
         const last = orders.length ? orders[orders.length - 1] : null;
         return {
           id, xp: Number(st.xp) || 0, streak: Number(st.streak) || 0, activeDays: Number(st.activeDays) || 0,
+          event: !!(st.event && st.event.v1),
           lastOrder: last ? { name: last.name || '', cost: last.cost || 0, at: last.at || 0, fulfilled: !!last.fulfilled } : null,
         };
       }).sort((a, b) => b.xp - a.xp);
@@ -399,6 +400,28 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       if (data.admin.log.length > LOG_MAX) data.admin.log = data.admin.log.slice(-LOG_MAX);
       save();
       return json(res, { ok: true, gained: out.gained, xp: out.after, gift: out.gift });
+    }
+
+    if (route === 'event') {
+      // Bật/tắt sự kiện vùng đất cho từng user (hoặc cả danh sách). Tắt = xoá dấu,
+      // app không thấy gì nữa; điểm đã nhận giữ nguyên.
+      const ids = Array.isArray(body?.userIds) ? body.userIds.map(String) : [String(body?.userId || '')];
+      const on = body?.on !== false;
+      let changed = 0;
+      for (const uid of ids) {
+        if (!USER_RE.test(uid) || !data.users[uid]) continue;
+        const st = readState(data, uid);
+        st.event = st.event && typeof st.event === 'object' ? st.event : {};
+        if (on) { if (!st.event.v1) st.event.v1 = Date.now(); } else delete st.event.v1;
+        writeState(data, uid, st);
+        changed++;
+      }
+      if (!changed) return json(res, { ok: false, error: 'Không có user hợp lệ' }, 400);
+      data.config.configV = (Number(data.config.configV) || 0) + 1;  // app thấy ngay ở lần ping kế tiếp
+      data.admin.log.push({ at: Date.now(), action: on ? 'event-on' : 'event-off', users: changed, ip });
+      if (data.admin.log.length > LOG_MAX) data.admin.log = data.admin.log.slice(-LOG_MAX);
+      save();
+      return json(res, { ok: true, changed, on });
     }
 
     if (route === 'cheer') {

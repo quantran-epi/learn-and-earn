@@ -95,6 +95,21 @@ assert.ok(data.config.shopNewIds.includes(r.reward.id));
 assert.equal(J(await post('/admin/api/reward-add', { icon: '🍰', name: 'Bánh kem test', cost: 120 }, auth)).ok, false, 'trùng tên');
 assert.equal(J(await post('/admin/api/reward-add', { icon: '🍰', name: 'X', cost: 0 }, auth)).ok, false);
 
+// --- Event vùng đất: bật theo user, tắt thì mất, user không tồn tại bị bỏ qua ---
+data.users['u:ev1'] = readState(data, 'u:ev1');
+r = J(await post('/admin/api/event', { userId: 'u:ev1', on: true }, auth));
+assert.equal(r.ok, true);
+assert.ok(readState(data, 'u:ev1').event.v1, 'bật -> có dấu event');
+assert.equal(J(get('/admin/api/state', { ...XFF, cookie: csrf })).users.find((u) => u.id === 'u:ev1').event, true);
+r = J(await post('/admin/api/event', { userId: 'u:ev1', on: false }, auth));
+assert.equal(r.ok, true);
+assert.equal(readState(data, 'u:ev1').event.v1, undefined, 'tắt -> xoá dấu');
+assert.equal(J(await post('/admin/api/event', { userId: 'u:khong-co', on: true }, auth)).ok, false, 'user lạ');
+r = J(await post('/admin/api/event', { userId: 'u:ev1', on: true }, auth));
+const xpEv = readState(data, 'u:ev1').xp;
+assert.equal(J(await post('/admin/api/event', { userId: 'u:ev1', on: false }, auth)).ok, true);
+assert.equal(readState(data, 'u:ev1').xp, xpEv, 'tắt event không đụng điểm');
+
 // --- Reset: chỉ config, user còn nguyên ---
 const xpBefore = readState(data, 'u:aaa').xp;
 assert.equal(J(await post('/admin/api/reset', {}, auth)).ok, true);
@@ -118,4 +133,4 @@ try {
   writeFileSync(`${root}version.json`, verBefore);
 }
 
-console.log('OK — admin mới: tặng điểm, đơn quà, câu khích lệ, tỉ lệ, làm mới shop, seed, thêm quà, reset; stamp version idempotent');
+console.log('OK — admin mới: tặng điểm, đơn quà, event vùng đất, câu khích lệ, tỉ lệ, làm mới shop, seed, thêm quà, reset; stamp version idempotent');
