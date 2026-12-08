@@ -20,7 +20,8 @@ const DEFAULT_REWARDS = [
 const EMPTY_STATE = () => ({ xp: 0, streak: 0, lastActiveDay: '', daily: { date: '', done: 0, goal: 3 }, progress: {}, regions: {}, regionTry: {}, events: {}, rewards: [], redemptions: [], history: [] });
 const SUBJECT_NAMES = { math: 'Toán', physics: 'Vật lý', english: 'Tiếng Anh' };
 // Event vùng đất: id địa danh là nguồn thật để chặn request tự chế.
-const REGION_V1 = { sondoong: 8, sapa: 7, thanhho: 6, ghenh: 5, babie: 6, bautrang: 5 };
+// Chỉ để chặn id lạ; worker không có ngân hàng câu hỏi nên chấm story bị từ chối.
+const REGION_PIECES = { sondoong: 8, sapa: 7, thanhho: 6, ghenh: 5, babie: 6, bautrang: 5, v2dongvan: 7, v2mapileng: 6, v2lungcu: 5, v2vuong: 6, v2saphin: 5 };
 const day = (ts) => ts ? new Date(ts).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : '—';
 const vnToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
 const num = (v, max = 1e7) => Number.isFinite(v) && v >= 0 ? Math.min(v, max) : 0;
@@ -409,8 +410,9 @@ function applyAction(state, action, config) {
     // ai mở truyện bằng cách gọi thẳng.
     const id = clean(a.landmarkId, 40);
     const kind = a.kind === 'painting' ? 'painting' : 'story';
-    if (!Object.hasOwn(REGION_V1, id)) throw new Error('Địa danh không hợp lệ');
+    if (!Object.hasOwn(REGION_PIECES, id)) throw new Error('Địa danh không hợp lệ');
     if (!state.events || !state.events.treasure_land || !state.events.treasure_land.on) throw new Error('Sự kiện chưa mở cho tài khoản này');
+    if (!state.events.treasure_land.data || !state.events.treasure_land.data.regions || !state.events.treasure_land.data.regions[String(id).startsWith('v2') ? 'v2' : 'v1']) throw new Error('Vùng này chưa mở cho tài khoản này');
     if (kind === 'story') throw new Error('Worker không chấm được bộ đố vùng đất — cần server local');
     touchDay(state);
     state.regions = state.regions && typeof state.regions === 'object' ? state.regions : {};

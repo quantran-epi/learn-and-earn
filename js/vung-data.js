@@ -1,11 +1,18 @@
-// Dữ liệu 6 địa danh của vùng 1 — NGUỒN DUY NHẤT, dùng chung cho bản 3D (js/vung1.js)
-// và bản 2D cho máy cũ (js/vung1-lite.js). Script thường (không phải module) để máy cũ
-// nạp được; mọi thứ ở đây là dữ liệu tĩnh, không có code chạy.
-window.VUNG1_DATA = [
+// Dữ liệu các vùng đất của event "Vùng đất báu vật" — NGUỒN DUY NHẤT, dùng chung cho bản 3D
+// (js/vung1.js) và bản 2D cho máy cũ (js/vung1-lite.js). Script thường để máy cũ nạp được.
+// Thêm vùng mới: thêm một khoá dưới đây + khai mảnh ghép ở REGION_PIECES (scripts/local-state.mjs)
+// + viết hàm dựng hình trong js/vung1.js. KHÔNG phải đổi schema state.
+// Câu đố KHÔNG nằm ở đây: bộ xoay vòng do scripts/gen-vung1-pool.mjs sinh (qs chỉ là dự phòng).
+window.VUNG_REGIONS = {
+  v1: {
+    id: 'v1', name: 'Đất Việt Huyền Ký',
+    tagline: 'Kéo xoay · chụm 2 ngón zoom · chạm địa danh để giải đố',
+    landmarks: [
 {
   id:'sondoong', name:'Hang Sơn Đoòng', style:'HÙNG VĨ', accent:'#7FE0FF',
   x:-6.6, z:-14.6, pad:5.9, pieces:8, sub:'math',
   subLabel:'TOÁN', subIcon:'📐',
+  paintingNote:'Bức tranh vẽ hang lúc hai giếng trời cùng chiếu nắng xuống khu rừng non.',
   secret:'Năm 1991, anh Hồ Khanh vào rừng trú mưa, tình cờ thấy cửa hang rồi <b>quên mất đường về</b>. Mười tám năm sau ông mới tìm lại được. Khi đoàn hang động Anh đo, hang dài ~9 km, có chỗ cao hơn 200 m — lọt cả toà nhà 40 tầng, lớn hơn hang Deer của Malaysia vốn giữ kỷ lục trước đó. Bên trong có sông ngầm 2,5 km và một khu rừng nguyên sinh mọc dưới hai giếng trời, dân địa phương gọi là <b>“vườn Adam”</b>.',
   src:'vi.wikipedia.org/wiki/Hang_Sơn_Đoòng',
   treasure:{ic:'💡', txt:'<b>+30 điểm</b> và 1 vé mở hộp bí ẩn'},
@@ -24,6 +31,7 @@ window.VUNG1_DATA = [
   id:'sapa', name:'Bãi Đá Cổ Sa Pa', style:'BÍ ẨN', accent:'#C7A8FF',
   x:6.8, z:-14.8, pad:5, pieces:7, sub:'physics',
   subLabel:'VẬT LÝ', subIcon:'⚡',
+  paintingNote:'Bức tranh vẽ bãi đá khi những hình khắc còn rõ — trước khi mưa bào mòn thêm.',
   secret:'Hơn 200 khối đá khắc hình bậc thang, đường dẫn và vòng tròn như mặt trời, phát hiện năm 1925 nhưng <b>gần một thế kỷ sau vẫn chưa ai giải mã</b>. Người H’Mông gọi đó là “cuốn sách của tổ tiên”. Giả thuyết “người H’Mông khắc” bị loại vì họ chỉ đến Đông Dương khoảng thế kỷ 17–18, muộn hơn tuổi dự đoán của các hình. Năm 1997 Việt Nam trình UNESCO công nhận nhưng bị từ chối — và mưa vẫn đang bào mòn các hình khắc mỗi năm.',
   src:'vi.wikipedia.org/wiki/Bãi_đá_cổ_Sa_Pa',
   treasure:{ic:'🎨', txt:'<b>+30 điểm</b> và bộ sticker bí ẩn'},
@@ -41,6 +49,7 @@ window.VUNG1_DATA = [
   id:'thanhho', name:'Thành Nhà Hồ', style:'KHÓ TIN', accent:'#FFC86B',
   x:-6.8, z:-2.2, pad:5.2, pieces:6, sub:'math',
   subLabel:'TOÁN', subIcon:'📐',
+  paintingNote:'Bức tranh vẽ bức thành lúc mới xong, ba tháng sau khi khởi công.',
   secret:'Bức thành đá khổng lồ dài gần 900 m mỗi cạnh được xây xong chỉ trong <b>khoảng 3 tháng</b> năm 1397. Đá nặng 10–16 tấn mỗi khối, khối lớn nhất 26,7 tấn, phiến cổng nam dài tới 7 m — xếp khít <b>không dùng một chút vữa nào</b>. Không một tài liệu nào ghi lại họ đã cắt, chở và nâng đá bằng cách gì. Đây là thành đá duy nhất còn nguyên kiểu này ở Đông Nam Á.',
   src:'vi.wikipedia.org/wiki/Thành_nhà_Hồ',
   treasure:{ic:'🔑', txt:'<b>+30 điểm</b> và móc khoá đá'},
@@ -57,6 +66,7 @@ window.VUNG1_DATA = [
   id:'ghenh', name:'Gành Đá Đĩa', style:'KỲ ẢO', accent:'#5AE0C8',
   x:6.8, z:-2, pad:5.4, pieces:5, sub:'physics',
   subLabel:'VẬT LÝ', subIcon:'⚡',
+  paintingNote:'Bức tranh vẽ gành đá khi nham thạch vừa nguội, trước khi sóng bẻ thành từng lát.',
   secret:'Hàng nghìn cột bazan lục giác xếp lớp như chồng đĩa, do dung nham núi lửa nguội co lại nứt thành cột, rồi sóng biển bẻ ngang qua hàng triệu năm. Cả thế giới chỉ có vài nơi cùng dạng: Giant’s Causeway (Ireland), Fingal’s Cave (Scotland), Jusangjeolli (Hàn Quốc). Ngư dân kể đó là <b>“mâm cỗ của thần biển để lại”</b>; ngay rìa gành có miếu thờ Cá Ông dựng từ thời Tự Đức. Gành được công nhận di tích quốc gia đặc biệt năm 2020.',
   src:'vi.wikipedia.org/wiki/Gành_Đá_Đĩa',
   treasure:{ic:'🔖', txt:'<b>+30 điểm</b> và bộ bookmark'},
@@ -72,6 +82,7 @@ window.VUNG1_DATA = [
   id:'babie', name:'Hồ Ba Bể', style:'THƠ MỘNG', accent:'#6FD6A0',
   x:-6.4, z:11.2, pad:5.8, pieces:6, sub:'english',
   subLabel:'TIẾNG ANH', subIcon:'🔤',
+  paintingNote:'Bức tranh vẽ hồ Ba Bể lúc chưa có lũ — bản đồ cổ gọi là “ba cái hồ”.',
   secret:'Truyền thuyết Tày kể một bà giao long hoá thành người ăn mày đi thử lòng dân làng trong ngày lễ; <b>chỉ một bà goá nghèo cho ăn</b>. Bà dặn rắc tro quanh nhà và cho hai vỏ trấu thành thuyền. Đêm đó lũ dâng, cả làng chìm thành ba hồ; hòn đảo giữa hồ mang tên <b>“Bà Góa”</b>. Thật ra hồ hình thành hơn 200 triệu năm trước, là hồ nước ngọt tự nhiên lớn nhất Việt Nam, dài 8 km, là vườn di sản ASEAN từ 2004.',
   src:'vi.wikipedia.org/wiki/Hồ_Ba_Bể',
   treasure:{ic:'🧋', txt:'<b>+30 điểm</b> và một ly trà sữa size L'},
@@ -88,6 +99,7 @@ window.VUNG1_DATA = [
   id:'bautrang', name:'Bàu Trắng', style:'LẠ KỲ', accent:'#FFE07A',
   x:6.8, z:11.4, pad:5.4, pieces:5, sub:'math',
   subLabel:'TOÁN', subIcon:'📐',
+  paintingNote:'Bức tranh vẽ Bàu Trắng trước khi đồi cát chạy ngang chia hồ làm đôi.',
   secret:'Một hồ nước ngọt nằm giữa đồi cát trắng, bị đúng <b>một đồi cát chạy ngang chia đôi</b> thành Bàu Ông và Bàu Bà. Cách nhau một con đê cát mà nước khác hẳn: Bàu Bà rộng hơn, sâu tới 19 m mùa mưa, nước ngọt; Bàu Ông cạn hơn, nước không ngọt bằng. Người Chăm dựng đền thờ nữ thần Yana ở rìa hồ, tin thần mang nước cho người và thú rừng mùa khô.',
   src:'vi.wikipedia.org/wiki/Bàu_Trắng',
   treasure:{ic:'📸', txt:'<b>+30 điểm</b> và album ảnh polaroid'},
@@ -99,4 +111,66 @@ window.VUNG1_DATA = [
     {q:'Dãy 3; 4; 4; 6; 6; 6; 8 có mốt là?', a:['3','4','6','8'], i:2, why:'Giá trị 6 xuất hiện 3 lần, nhiều nhất.'}
   ],
 },
-];;
+    ],
+  },
+  v2: {
+    id: 'v2', name: 'Đá Nghìn Năm',
+    tagline: 'Đá vôi, đèo đá, dinh đá, bãi đá — chạm địa danh để giải đố',
+    landmarks: [
+
+{
+  id:'v2dongvan', name:'Cao nguyên đá Đồng Văn', style:'HÙNG VĨ', accent:'#A9D8FF',
+  x:-7.2, z:-6, pad:5.6, pieces:7, sub:'math',
+  subLabel:'TOÁN', subIcon:'📐',
+  secret:'Một cao nguyên đá vôi rộng <b>2.265,7 km²</b>, cao trung bình 1.200–1.400 m, đá có tuổi từ kỷ Devon đến Pecmi và hoá thạch tìm thấy tuổi <b>700–900 triệu năm</b>. Ngày 3/10/2010 nơi đây thành <b>Công viên địa chất toàn cầu UNESCO đầu tiên của Việt Nam</b>. Khoảng 360.000 người, 19 dân tộc cùng sống trên mặt đá. Mùa khô tháng 10–4, nước mưa không chảy trên mặt mà <b>chui hết xuống lòng đá</b> — người ta phải trữ nước trong hốc đá và mái nhà.',
+  src:'vi.wikipedia.org/wiki/Cao_nguyên_đá_Đồng_Văn',
+  reward:'Áo khoác tuỳ chọn (320đ)',
+  paintingNote:'Bức tranh vẽ cao nguyên đá lúc mùa khô, nước còn đọng trong hốc đá.',
+  treasure:{ic:'🧣', txt:'<b>+30 điểm</b> và một món đồ ấm'},
+  qs:[]},
+{
+  id:'v2mapileng', name:'Đèo Mã Pí Lèng', style:'KHÓ TIN', accent:'#FFC98A',
+  x:7, z:-6, pad:5.4, pieces:6, sub:'physics',
+  subLabel:'VẬT LÝ', subIcon:'⚡',
+  secret:'Con đường đèo men theo vách đá được làm <b>hoàn toàn bằng tay</b>: khởi công 10/9/1959, xong 15/6/1965 — 6 năm, <b>2.946.321 lượt ngày công</b>, đục <b>2.899.638 m³ đá</b>. Đoạn khó nhất là 17 thanh niên “Đội Cơ Dũng” treo mình trên vách đá 11 tháng. Tên gọi theo tiếng H’Mông nghĩa là <b>“sống mũi ngựa”</b>. Một bên đèo là hẻm vực Tu Sản, dưới đáy là sông Nho Quế. Năm 2009 đèo được xếp hạng di tích danh lam thắng cảnh quốc gia.',
+  src:'vi.wikipedia.org/wiki/Đèo_Mã_Pí_Lèng',
+  reward:'Balo đi học (240đ)',
+  paintingNote:'Bức tranh vẽ đèo lúc đoàn thanh niên còn treo mình trên vách đá.',
+  treasure:{ic:'🎒', txt:'<b>+30 điểm</b> và một chiếc balo'},
+  qs:[]},
+{
+  id:'v2lungcu', name:'Cột cờ Lũng Cú', style:'THIÊNG LIÊNG', accent:'#FF6B6B',
+  x:0, z:6.4, pad:5, pieces:5, sub:'math',
+  subLabel:'TOÁN', subIcon:'📐',
+  secret:'Cột cờ đứng trên đỉnh núi Rồng cao <b>~1.470 m</b>, chỉ cách điểm cực Bắc của Việt Nam <b>3,3 km</b> đường chim bay. Cột hiện tại khánh thành đúng ngày <b>25/9/2010</b>: cao 33,15 m, thân hình bát giác đường kính 3,8 m, chân có 8 phù điêu đá mô phỏng <b>hoa văn trống đồng Đông Sơn</b>, cán cờ 12,9 m và lá cờ rộng <b>54 m²</b> — tượng trưng 54 dân tộc. Muốn lên tới cột phải leo <b>839 bậc đá</b>; gió trên đỉnh mạnh tới mức khoảng một tuần phải thay lá cờ mới.',
+  src:'vi.wikipedia.org/wiki/Cột_cờ_Lũng_Cú',
+  reward:'Set vòng tay dễ thương (170đ)',
+  paintingNote:'Bức tranh vẽ cột cờ lúc lá cờ vừa được thay, đỏ rực trên đỉnh núi Rồng.',
+  treasure:{ic:'🎗️', txt:'<b>+30 điểm</b> và một món quà nhỏ'},
+  qs:[]},
+{
+  id:'v2vuong', name:'Dinh thự họ Vương', style:'BÍ ẨN', accent:'#D9B98A',
+  x:-7, z:8, pad:5.6, pieces:6, sub:'physics',
+  subLabel:'VẬT LÝ', subIcon:'⚡',
+  secret:'Dinh thự được <b>Vương Chính Đức</b> cho khởi công năm <b>1898</b>, xong năm <b>1907</b>, thợ gốc Nam Định, tốn “15 vạn đồng bạc trắng Đông Dương”. Rộng gần <b>3.000 m²</b> với <b>64 buồng</b>, 4 nhà ngang và 6 nhà dọc, tường đá xanh dày hai tầng, mái ngói đất nung, phía sau có bể nước đá <b>300 m³</b>. Năm 1923 vua Khải Định ban hoành phi “Biên Chính Khả Phong”. Dinh được xếp hạng di tích quốc gia ngày 23/7/1993.',
+  src:'vi.wikipedia.org/wiki/Dinh_thự_họ_Vương',
+  reward:'Bộ 3 cuốn truyện tranh (210đ)',
+  paintingNote:'Bức tranh vẽ dinh thự lúc mới xong, tường đá xanh còn chưa bám rêu.',
+  treasure:{ic:'📚', txt:'<b>+30 điểm</b> và một bộ truyện'},
+  qs:[]},
+{
+  id:'v2saphin', name:'Bãi đá Sà Phìn', style:'KỲ ẢO', accent:'#B8C4D8',
+  x:7.2, z:8, pad:5.4, pieces:5, sub:'english',
+  subLabel:'TIẾNG ANH', subIcon:'🔤',
+  secret:'Một bãi đá vôi lởm chởm như <b>mặt trăng</b>: đá tai mèo sắc nhọn, những <b>hố sụt</b> khoét xuống lòng đất và các hang nhỏ giữ lại chút nước hiếm hoi cho mùa khô. Đá vôi bị mưa hoà tan dần qua hàng triệu năm, nước chảy theo vết nứt khoét thành hang rồi sập xuống thành hố — đó là lý do cả vùng đất đá này <b>giữ được rất ít nước</b> dù mưa nhiều. Bãi đá nằm ở xã Sà Phìn, sát biên giới Trung Quốc.',
+  src:'vi.wikipedia.org/wiki/Sà_Phìn · Cao_nguyên_đá_Đồng_Văn',
+  reward:'Bộ flashcard tự làm (80đ)',
+  paintingNote:'Bức tranh vẽ bãi đá lúc hố sụt còn đầy nước mùa mưa.',
+  treasure:{ic:'🗂️', txt:'<b>+30 điểm</b> và bộ flashcard'},
+  qs:[]},
+
+    ],
+  },
+};
+// Bản 2D cũ đọc VUNG1_DATA: giữ trỏ tới vùng 1 để không phải sửa từng máy.
+window.VUNG1_DATA = window.VUNG_REGIONS.v1.landmarks;

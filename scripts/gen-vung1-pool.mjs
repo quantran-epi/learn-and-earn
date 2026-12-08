@@ -10,7 +10,8 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const { STEPS } = await import(new URL('../js/content.js', import.meta.url));
 
-// Giữ đúng khoá + số câu với REGION_V1 trong scripts/local-state.mjs.
+// Giữ đúng khoá + số câu với REGION_PIECES trong scripts/local-state.mjs.
+// Địa danh của vùng 2 có tiền tố v2 để state.regions (khoá phẳng) không đụng vùng 1.
 const PLAN = {
   sondoong: { sub: 'math', pieces: 8 },
   sapa: { sub: 'physics', pieces: 7 },
@@ -18,12 +19,17 @@ const PLAN = {
   ghenh: { sub: 'physics', pieces: 5 },
   babie: { sub: 'english', pieces: 6 },
   bautrang: { sub: 'math', pieces: 5 },
+  v2dongvan: { sub: 'math', pieces: 7 },
+  v2mapileng: { sub: 'physics', pieces: 6 },
+  v2lungcu: { sub: 'math', pieces: 5 },
+  v2vuong: { sub: 'physics', pieces: 6 },
+  v2saphin: { sub: 'english', pieces: 5 },
 };
 const POOL_SIZE = 24;   // 3–5 bộ khác nhau mỗi địa danh: chơi lại không gặp lại bộ cũ
 
-// Câu đang dùng trong js/vung1-data.js — ưu tiên giữ để không mất bộ đố đã duyệt tay.
+// Câu đang dùng trong js/vung-data.js — ưu tiên giữ để không mất bộ đố đã duyệt tay.
 const legacy = new Set();
-const dataSrc = readFileSync(new URL('../js/vung1-data.js', import.meta.url), 'utf8');
+const dataSrc = readFileSync(new URL('../js/vung-data.js', import.meta.url), 'utf8');
 for (const m of dataSrc.matchAll(/\{q:'((?:[^'\\]|\\.)*)'/g)) legacy.add(m[1].replace(/\\'/g, "'"));
 
 const ok = (q) => {
@@ -101,6 +107,7 @@ export const VUNG1_POOL = {
 ${body('  ')}
 };
 ${PICKER}
+export const regionOf = (id) => (VUNG1_POOL[id] ? (String(id).startsWith('v2') ? 'v2' : 'v1') : '');
 export const regionSeed = (userId, id, tries) => \`\${userId}|\${id}|\${Math.max(0, Math.floor(Number(tries) || 0))}\`;
 export const regionSet = (userId, id, tries) => {
   const pool = VUNG1_POOL[id];

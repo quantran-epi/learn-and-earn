@@ -1912,18 +1912,23 @@ function renderProfile() {
 // tên + hình cho tới khi mở khoá. Mở khoá: admin bật (state.event) VÀ đã xong vùng trước.
 const REGIONS = [
   { id: 'v1', emoji: '🏞️', name: 'Đất Việt Huyền Ký', desc: 'Sáu địa danh kỳ lạ của Việt Nam: hang động lớn nhất hành tinh, bãi đá cổ chưa ai giải mã, thành đá xây trong ba tháng…', done: '6 địa danh · 6 bức tranh' },
-  { id: 'v2', emoji: '🪨', name: 'Đá Nghìn Năm' },
+  { id: 'v2', emoji: '🪨', name: 'Đá Nghìn Năm', desc: 'Năm địa danh trên cao nguyên đá Hà Giang: cao nguyên karst trăm triệu năm, con đèo đục bằng tay, cột cờ cực Bắc, dinh thự đá xanh và bãi đá mặt trăng.', done: '5 địa danh · 5 bức tranh' },
   { id: 'v3', emoji: '⚙️', name: 'Đất Thép' },
   { id: 'v4', emoji: '🌊', name: 'Mắt Biển' },
   { id: 'v5', emoji: '🏯', name: 'Non Nước' },
   { id: 'v6', emoji: '🌍', name: 'Thế Giới' },
 ];
-const REGION1_LANDMARKS = (window.VUNG1_DATA || []).map((L) => L.id);
+// id các địa danh của từng vùng — data.js nạp muộn (3D) nên có bảng dự phòng ở đây.
+const REGION_LANDMARKS = {
+  v1: ['sondoong', 'sapa', 'thanhho', 'ghenh', 'babie', 'bautrang'],
+  v2: ['v2dongvan', 'v2mapileng', 'v2lungcu', 'v2vuong', 'v2saphin'],
+};
+const landmarksOf = (id) => (window.VUNG_REGIONS?.[id]?.landmarks || REGION_LANDMARKS[id] || []).map((x) => x.id || x);
 // Vùng đã hoàn thành chưa (mọi địa danh đã nhận cả câu chuyện lẫn bức tranh).
 function regionDone(id) {
   const rs = getState().regions || {};
-  if (id === 'v1') return REGION1_LANDMARKS.length > 0 && REGION1_LANDMARKS.every((k) => rs[k] && rs[k].painting);
-  return !!(rs[id] && rs[id].done);
+  const ids = landmarksOf(id);
+  return ids.length > 0 && ids.every((k) => rs[k] && rs[k].painting);
 }
 // Vùng chơi được: admin đã bật cho user này VÀ các vùng trước đã xong.
 function regionUnlocked(id, idx) {
@@ -1935,7 +1940,7 @@ function renderMap() {
   const world = $('#map-world');
   if (!world) return;
   const open = getState().events?.treasure_land?.data?.regions || {};
-  if (!open.v1) { world.innerHTML = ''; return; }   // event tắt: không để lại dấu gì
+  if (!Object.keys(open).length) { world.innerHTML = ''; return; }   // event tắt: không để lại dấu gì
   const host = $('#vung1-root');
   // Đang xem bên trong một vùng thì không vẽ lại map tổng.
   if (host && !host.hidden) { if (window.__vung1Handle) window.__vung1Handle.start(); return; }
@@ -1950,16 +1955,25 @@ function renderMap() {
       if (hidden) return `<div class="region-card is-locked" aria-label="Vùng chưa mở khoá"><span class="rc-emoji" aria-hidden="true">🔒</span><b>Chưa mở khoá</b><small>Hoàn thành vùng trước để mở</small></div>`;
       return `<button class="region-card is-locked is-off" type="button" disabled aria-disabled="true"><span class="rc-emoji" aria-hidden="true">${r.emoji}</span><b>${esc(r.name)}</b><small>Hoàn thành vùng trước để mở</small></button>`;
     }).join('')}</div>`;
-  world.querySelectorAll('[data-region="v1"]').forEach((b) => { b.onclick = openVung1; });
+  world.querySelectorAll('[data-region]').forEach((b) => { b.onclick = () => openVung1(b.dataset.region); });
 }
 const hasModules = 'noModule' in document.createElement('script');
 
-function openVung1() {
+function openVung1(region = 'v1') {
   const host = $('#vung1-root');
   if (!host) return;
-  if (!eventOpen()) { show('home'); return; }   // server chưa bật (hoặc vừa tắt)
+  if (!eventOpen() || !eventRegionOpen(region)) { show('home'); return; }   // server chưa bật (hoặc vừa tắt)
   const s = getState();
+  // Đổi vùng: dựng lại bản đồ (mỗi vùng có bộ địa danh/hình riêng).
+  if (host.dataset.region && host.dataset.region !== region) {
+    if (window.__vung1Handle) { window.__vung1Handle.stop(); window.__vung1Handle = null; }
+    if (window.__vung1LiteHandle) { window.__vung1LiteHandle.stop(); window.__vung1LiteHandle = null; }
+    host.innerHTML = '';
+    delete host.dataset.lite;
+  }
+  host.dataset.region = region;
   window.__vung1Hooks = {
+    region,
     uid: s.userId || 'anon',
     regions: s.regions || {},
     tries: s.regionTry || {},
@@ -1998,7 +2012,7 @@ function openVung1() {
   setTimeout(() => { if (!window.__vung1Ready) openVung1Lite(); }, 8000);
 }
 
-// Bản 2D dùng chung js/vung1-data.js với bản 3D, đố và câu chuyện y như nhau.
+// Bản 2D dùng chung js/vung-data.js với bản 3D, đố và câu chuyện y như nhau.
 let liteLoading = false;
 function openVung1Lite() {
   const host = $('#vung1-root');
@@ -2016,7 +2030,7 @@ function openVung1Lite() {
   s1.src = './js/vung1-pool.js';
   s1.onload = () => {
     const s2 = document.createElement('script');
-    s2.src = './js/vung1-data.js';
+    s2.src = './js/vung-data.js';
     s2.onload = () => {
       const s3 = document.createElement('script');
       s3.src = './js/vung1-lite.js';

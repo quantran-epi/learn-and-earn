@@ -1,6 +1,6 @@
 /* Vùng 1 — bản 2D cho máy không chạy được WebGL (WebView cũ, tắt WebGL, chặn CDN).
    Script thường, ES5: máy cũ nạp được, bundle legacy không dính tới file này.
-   Dùng chung dữ liệu js/vung1-data.js, dùng server action 'region' như bản 3D. */
+   Dùng chung dữ liệu js/vung-data.js (mọi vùng), dùng server action 'region' như bản 3D. */
 (function () {
   'use strict';
 
@@ -13,7 +13,11 @@
     var award = typeof hooks.award === 'function' ? hooks.award : function () { return { then: function () {} }; };
     var onBack = typeof hooks.back === 'function' ? hooks.back : function () {};
     var askAI = typeof hooks.askAI === 'function' ? hooks.askAI : null;
-    var data = window.VUNG1_DATA || [];
+    // Vùng do hooks.region chọn; VUNG1_DATA là bản cũ (vùng 1) để không vỡ máy đã cache.
+    var regionId = hooks.region || 'v1';
+    var region = (window.VUNG_REGIONS && window.VUNG_REGIONS[regionId]) || null;
+    var data = region ? region.landmarks : (window.VUNG1_DATA || []);
+    var regionName = (region && region.name) || 'Đất Việt Huyền Ký';
     var POOL = window.VUNG1_POOL || {};
     var pickIds = window.VUNG1_PICK || function (ids, n) { return ids.slice(0, n); };
     var PASS = 0.7;   // cùng ngưỡng với server + bản 3D
@@ -47,7 +51,7 @@
     function list() {
       cur = null;
       var html = '<div class="lite-head"><button class="btn ghost" id="v1l-back" type="button">← Quay lại</button>' +
-        '<h2>Đất Việt Huyền Ký</h2><p class="muted">Máy này chạy bản nhẹ: bản đồ 3D cần trình duyệt mới hơn.</p></div>' +
+        '<h2>' + esc(regionName) + '</h2><p class="muted">Máy này chạy bản nhẹ: bản đồ 3D cần trình duyệt mới hơn.</p></div>' +
         '<p class="muted">Đã ghép ' + doneCount() + '/' + data.length + ' bức tranh · phần thưởng cuối vùng là bí mật</p>';
       for (var k = 0; k < data.length; k++) {
         var L = data[k], s = st(L.id);

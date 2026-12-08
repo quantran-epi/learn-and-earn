@@ -1,7 +1,7 @@
 // Kiểm ngưỡng 70% + xoay bộ câu cho event vùng đất. Chạy: node scripts/region-selftest.mjs
 import assert from 'node:assert/strict';
 import { newData, applyAction, readState } from './local-state.mjs';
-import { regionSet, passMark, VUNG1_POOL } from './vung1-pool.mjs';
+import { regionSet, passMark, VUNG1_POOL, regionOf } from './vung1-pool.mjs';
 import { STEPS } from '../js/content.js';
 
 const IDX = new Map();
@@ -60,7 +60,23 @@ data.users[uid].events = {};
 assert.throws(() => applyAction(data, uid, { type: 'region', kind: 'story', landmarkId: 'sapa', answers: {} }, 'a7'), /chưa mở/);
 // 7) Ngưỡng làm tròn: 8 câu → 6, 7 → 5, 6 → 5, 5 → 4 (đúng 70%, không dễ hơn).
 assert.deepEqual([8, 7, 6, 5].map(passMark), [6, 5, 5, 4]);
-// 8) Migrate mô hình cũ state.event = {v1} -> events.treasure_land, không mất dữ liệu.
+// 8) Vùng 2: id v2* thuộc vùng 2; vùng 1 mở KHÔNG mở luôn vùng 2.
+assert.equal(regionOf('sondoong'), 'v1');
+assert.equal(regionOf('v2dongvan'), 'v2');
+assert.equal(regionOf('khongcodat'), '');
+assert.equal(regionSet(uid, 'v2dongvan', 0).length, VUNG1_POOL.v2dongvan.pieces, 'vùng 2 có bộ câu riêng');
+{
+  const d2 = newData();
+  d2.users['u:v2'] = readState(d2, 'u:v2');
+  d2.users['u:v2'].events = { treasure_land: { on: Date.now(), data: { regions: { v1: Date.now() } } } };
+  const ids = regionSet('u:v2', 'v2vuong', 0);
+  assert.throws(() => applyAction(d2, 'u:v2', { type: 'region', kind: 'story', landmarkId: 'v2vuong', answers: {} }, 'b1'), /Vùng này chưa mở/);
+  d2.users['u:v2'].events.treasure_land.data.regions.v2 = Date.now();
+  const r2 = applyAction(d2, 'u:v2', { type: 'region', kind: 'story', landmarkId: 'v2vuong', answers: answersFor(ids, 0) }, 'b2');
+  assert.equal(r2.passed, true, 'mở vùng 2 thì chấm được địa danh vùng 2');
+  assert.equal(r2.gained, 30);
+}
+// 9) Migrate mô hình cũ state.event = {v1} -> events.treasure_land, không mất dữ liệu.
 const legacyData = newData();
 legacyData.users['u:old'] = { event: { v1: 1234 }, xp: 0 };
 const migrated = readState(legacyData, 'u:old');

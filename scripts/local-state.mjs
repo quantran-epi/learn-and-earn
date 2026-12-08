@@ -5,7 +5,7 @@ import { levelFor, isRewardUnlocked, daysFor, rewardGate, maskedRewardIds } from
 import { EXTRA_EXAMS, STEPS } from '../js/content.js';
 import { buildExam } from '../js/exam.js';
 import { chaptersOf, chapterKey, comboFactor, rankOfLevel, rollCard, cardsInRank, missionsFor, missionProgress, emptyCounters, collectionOf, setStatus, themeById, allSetsReady, LIFE_BOX, periodMissions, weekKey, monthKey } from '../js/progress.js';
-import { VUNG1_POOL, regionSet, passMark } from './vung1-pool.mjs';
+import { VUNG1_POOL, regionSet, passMark, regionOf } from './vung1-pool.mjs';
 const CORS = {};
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 export { DEFAULT_REWARDS };
@@ -82,13 +82,16 @@ export const EVENT_TYPES = [
   },
 ];
 export const isEventType = (id) => EVENT_TYPES.some((t) => t.id === id);
-// Event vùng đất: 6 địa danh mỗi vùng, 30đ câu chuyện + 20đ bức tranh.
-// Danh sách id là nguồn thật để server chặn request tự chế.
-export const REGION_V1 = {
+// Event vùng đất: 5–8 địa danh mỗi vùng, 30đ câu chuyện + 20đ bức tranh.
+// Danh sách id là nguồn thật để server chặn request tự chế; vùng suy từ tiền tố id
+// (regionOf trong scripts/vung1-pool.mjs) nên client không gửi thêm trường.
+export const REGION_PIECES = {
   sondoong: 8, sapa: 7, thanhho: 6, ghenh: 5, babie: 6, bautrang: 5,
+  v2dongvan: 7, v2mapileng: 6, v2lungcu: 5, v2vuong: 6, v2saphin: 5,
 };
-export const REGION_V1_STORY = 30;
-export const REGION_V1_PAINT = 20;
+export { regionOf };
+export const REGION_STORY = 30;
+export const REGION_PAINT = 20;
 const SUBJECT_NAMES = { math: 'Toán', physics: 'Vật lý', english: 'Tiếng Anh' };
 const clean = (s, n = 80) => String(s ?? '').slice(0, n);
 const num = (v, max = 1e7) => Number.isFinite(v) && v >= 0 ? Math.min(v, max) : 0;
@@ -667,9 +670,12 @@ export function applyAction(data, userId, action, actionId) {
     // Gọi lại không cộng đôi: server khoá theo landmarkId+kind.
     const id = clean(a.landmarkId, 40);
     const kind = a.kind === 'painting' ? 'painting' : 'story';
-    if (!REGION_V1[id]) throw new Error('Địa danh không hợp lệ');
+    const region = regionOf(id);
+    if (!REGION_PIECES[id]) throw new Error('Địa danh không hợp lệ');
     // Event không phải tính năng thường trực: admin bật cho từng user (events.treasure_land.on).
     if (!isObj(state.events?.treasure_land) || !state.events.treasure_land.on) throw new Error('Sự kiện chưa mở cho tài khoản này');
+    // Mỗi vùng admin bật riêng: user mở vùng 1 chưa chắc mở vùng 2.
+    if (!state.events.treasure_land.data?.regions?.[region]) throw new Error('Vùng này chưa mở cho tài khoản này');
     touchDay(state);
     state.regions = isObj(state.regions) ? state.regions : {};
     state.regionTry = isObj(state.regionTry) ? state.regionTry : {};
@@ -677,7 +683,7 @@ export function applyAction(data, userId, action, actionId) {
     if (rec[kind]) { gained = 0; passed = !!rec.story; }
     else if (kind === 'painting') {
       rec.painting = Date.now();
-      gained = Math.round(REGION_V1_PAINT * rate);
+      gained = Math.round(REGION_PAINT * rate);
       state.xp = num(state.xp) + gained;
     } else {
       const tries = Math.max(0, Math.floor(Number(state.regionTry[id]) || 0));
@@ -697,7 +703,7 @@ export function applyAction(data, userId, action, actionId) {
       passed = correct >= passMark(total);
       if (passed) {
         rec.story = Date.now();
-        gained = Math.round(REGION_V1_STORY * rate);
+        gained = Math.round(REGION_STORY * rate);
         state.xp = num(state.xp) + gained;
       } else {
         // Trượt: xoay sang bộ câu kế tiếp, không mở truyện, không cộng điểm.
