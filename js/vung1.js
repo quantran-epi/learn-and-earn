@@ -1351,7 +1351,7 @@ function boot(){
   scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({color:0xDCE8FF, size:1.2, sizeAttenuation:true, transparent:true, opacity:.8})));
 
   buildRegionGround();
-  if ((REGION_DATA && REGION_DATA.scenery) === 'cao-nguyen-da') buildScenery();
+  buildScenery();   // cảnh nền riêng theo cờ scenery của vùng, không có cờ thì bỏ qua
   buildLandmarks();
 
   raycaster = new THREE.Raycaster();
@@ -1434,7 +1434,8 @@ function boot(){
 
 // Màu nền + cây theo từng vùng: mỗi vùng một cảnh quan riêng, không dùng chung một background.
 const THEME = {
-  v1: { grass:0x6FA96B, dirt:0x6E5638, tree:0x3C7A4C, treeH:1.15, treeN:90 },
+  // Vùng 1 rừng nhiệt đới: cỏ xanh tươi, đất nâu; bớt cây nón vì buildSceneryViet tự trồng rừng.
+  v1: { grass:0x6FA96B, dirt:0x6E5638, tree:0x3C7A4C, treeH:1.15, treeN:50 },
   // Vùng 2 cao nguyên đá: cỏ xám xanh úa, đất nâu đá, thông sẫm thấp.
   v2: { grass:0x86977A, dirt:0x6B5B48, tree:0x2F4A38, treeH:1.35, treeN:70 },
 };
@@ -1484,9 +1485,12 @@ function buildRegionGround(){
   const trees = new THREE.InstancedMesh(treeGeo, new THREE.MeshLambertMaterial({color:TH.tree}), n);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3();
   let k = 0;
+  // Vùng 1 có con sông chảy dọc giữa: chừa hành lang nước, không cắm cây xuống lòng sông.
+  const riverGap = (REGION_DATA && REGION_DATA.scenery) === 'dat-viet';
   for (let tries=0; tries<600 && k<n; tries++){
     const a = Math.random()*6.283, rr = Math.sqrt(Math.random())*(R-2.4);
     const x = Math.cos(a)*rr, z = Math.sin(a)*rr;
+    if (riverGap && Math.abs(x) < 4.8) continue;
     let ok = true;
     for (const L of LANDMARKS) if (Math.hypot(x-L.x, z-L.z) < L.pad*0.86) { ok = false; break; }
     if (!ok) continue;
@@ -1498,13 +1502,47 @@ function buildRegionGround(){
   scene.add(trees);
 }
 
+// Cảnh nền theo cờ `scenery` của vùng trong js/vung-data.js. Không có cờ thì không dựng gì thêm.
+function buildScenery(){
+  const kind = REGION_DATA && REGION_DATA.scenery;
+  if (kind === 'cao-nguyen-da') buildSceneryStone();
+  else if (kind === 'dat-viet') buildSceneryViet();
+}
+
+// Điểm (x,z) có cách xa mọi địa danh ít nhất m lần bán kính sân không.
+function farFromPads(x, z, m=1){
+  for (const L of LANDMARKS) if (Math.hypot(x-L.x, z-L.z) < L.pad*m) return false;
+  return true;
+}
+
+// Dải nước uốn theo đường cong, ôm sát địa hình — dùng chung cho sông các vùng.
+function makeRiver(cps, half, mat, lift=0.22, N=96){
+  const curve = new THREE.CatmullRomCurve3(cps.map(([x,z])=>new THREE.Vector3(x, 0, z)));
+  const vp = [], vi = [];
+  for (let i=0;i<=N;i++){
+    const t = i/N, pt = curve.getPoint(t), tg = curve.getTangent(t);
+    const nx = -tg.z, nz = tg.x, L = Math.hypot(nx,nz) || 1;
+    for (const sgn of [-1, 1]){
+      const x = pt.x + (nx/L)*half*sgn, z = pt.z + (nz/L)*half*sgn;
+      // nâng mặt nước theo đỉnh cao nhất quanh mép để không bị địa hình che khuất
+      let y = terrainH(x, z) + lift;
+      y = Math.max(y, terrainH(pt.x, pt.z) + lift);
+      vp.push(x, y, z);
+    }
+    if (i < N){ const a = i*2; vi.push(a, a+1, a+2, a+1, a+3, a+2); }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(vp, 3));
+  geo.setIndex(vi); geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, mat);
+  m.receiveShadow = true;
+  scene.add(m);
+  return curve;
+}
+
 // Cảnh quan nền riêng của vùng 2 (cao nguyên đá Hà Giang): núi đá tai mèo rải quanh,
 // hẻm vực + sông Nho Quế xanh ngọc, ruộng bậc thang, mây phủ thấp.
-function buildScenery(){
-  const farFromPads = (x, z, m=1)=>{
-    for (const L of LANDMARKS) if (Math.hypot(x-L.x, z-L.z) < L.pad*m) return false;
-    return true;
-  };
+function buildSceneryStone(){
   // 1) vành núi đá tai mèo quanh rìa — cảnh đặc trưng cao nguyên đá, thưa ở giữa để địa danh tách rời
   const pal = { rock:0x9AA3A0, dark:0x4E5654, moss:0x5C7A4A, mossAmt:0.35 };
   for (let i=0;i<44;i++){
@@ -1534,29 +1572,7 @@ function buildScenery(){
   const jade = new THREE.MeshPhongMaterial({color:0x2FD7BE, shininess:160, specular:0xD8FFF6,
     transparent:true, opacity:.92, side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:-2});
   const wallMat = new THREE.MeshLambertMaterial({color:0x5A625F, flatShading:true});
-  //    Đường cong mượt (CatmullRom + Tube) thay vì các mảnh phẳng rời — sông liền một dải.
-  const RIV = [[-19,-11],[-13,-15],[-3,-16.5],[7,-15.5],[15,-12],[19,-7]];
-  const curve = new THREE.CatmullRomCurve3(RIV.map(([x,z])=>new THREE.Vector3(x, 0, z)));
-  // dải nước dệt theo đường cong, ôm sát mặt đất (tube tròn dễ lòi mép và nhìn như bể bơi)
-  const N = 96, HALF = 1.85, vp = [], vi = [];
-  for (let i=0;i<=N;i++){
-    const t = i/N, pt = curve.getPoint(t), tg = curve.getTangent(t);
-    const nx = -tg.z, nz = tg.x, L = Math.hypot(nx,nz) || 1;
-    for (const sgn of [-1, 1]){
-      const x = pt.x + (nx/L)*HALF*sgn, z = pt.z + (nz/L)*HALF*sgn;
-      // nâng mặt nước theo đỉnh cao nhất quanh mép để không bị địa hình che khuất
-      let y = terrainH(x, z) + 0.22;
-      y = Math.max(y, terrainH(pt.x, pt.z) + 0.22);
-      vp.push(x, y, z);
-    }
-    if (i < N){ const a = i*2; vi.push(a, a+1, a+2, a+1, a+3, a+2); }
-  }
-  const rivGeo = new THREE.BufferGeometry();
-  rivGeo.setAttribute('position', new THREE.Float32BufferAttribute(vp, 3));
-  rivGeo.setIndex(vi); rivGeo.computeVertexNormals();
-  const river = new THREE.Mesh(rivGeo, jade);
-  river.receiveShadow = true;
-  scene.add(river);
+  const curve = makeRiver([[-19,-11],[-13,-15],[-3,-16.5],[7,-15.5],[15,-12],[19,-7]], 1.85, jade);
   // vách hẻm phía trong: các tảng đá dựng đứng men theo bờ
   for (let i=0;i<20;i++){
     const t = i/19, pt = curve.getPoint(t), tan = curve.getTangent(t);
@@ -1582,25 +1598,91 @@ function buildScenery(){
     scene.add(r); put++;
   }
   // 4) mây phủ: vài tấm mờ trôi chậm trên mặt đất (chỉ có ở vùng cao nguyên đá)
-  //    Dùng texture mây mờ (gradient tròn) — tấm phẳng trơn nhìn ra hình chữ nhật, không ra sương.
-  {
+  addMist([[-7, -17, 20], [9, -18, 17], [1, 20, 24], [-19, 6, 15], [19, 4, 15]], 0xE8F0FF, .32);
+}
+
+// Mây/sương mờ: texture gradient tròn (tấm phẳng trơn nhìn ra hình chữ nhật, không ra sương).
+let MIST_TEX = null;
+function addMist(spots, tint, op){
+  if (!MIST_TEX){
     const cv = document.createElement('canvas'); cv.width = cv.height = 128;
     const cx = cv.getContext('2d');
     const rg = cx.createRadialGradient(64,64,4,64,64,64);
     rg.addColorStop(0,'rgba(255,255,255,.85)'); rg.addColorStop(.55,'rgba(255,255,255,.35)');
     rg.addColorStop(1,'rgba(255,255,255,0)');
     cx.fillStyle = rg; cx.fillRect(0,0,128,128);
-    const mistTex = new THREE.CanvasTexture(cv); mistTex.colorSpace = THREE.SRGBColorSpace;
-    const mistMat = new THREE.MeshBasicMaterial({map:mistTex, color:0xE8F0FF, transparent:true,
-      opacity:.32, depthWrite:false, side:THREE.DoubleSide});
-    [[-7, -17, 20], [9, -18, 17], [1, 20, 24], [-19, 6, 15], [19, 4, 15]].forEach(([mx, mz, w], i)=>{
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w*0.62), mistMat);
-      m.rotation.x = -Math.PI/2 + 0.06;
-      m.position.set(mx, terrainH(mx, mz) + 1.2 + (i%2)*0.6, mz);
-      scene.add(m);
-      ANIM.push({o: m, kind:'pulse', phase: i*1.7});
-    });
+    MIST_TEX = new THREE.CanvasTexture(cv); MIST_TEX.colorSpace = THREE.SRGBColorSpace;
   }
+  spots.forEach(([mx, mz, w], i)=>{
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w*0.62),
+      new THREE.MeshBasicMaterial({map:MIST_TEX, color:tint, transparent:true,
+        opacity:op, depthWrite:false, side:THREE.DoubleSide}));
+    m.rotation.x = -Math.PI/2 + 0.06;
+    m.position.set(mx, terrainH(mx, mz) + 1.2 + (i%2)*0.6, mz);
+    scene.add(m);
+    ANIM.push({o: m, kind:'pulse', phase: i*1.7});
+  });
+}
+
+// Cảnh quan nền riêng của vùng 1 (đất Việt): núi đá vôi phủ rừng xanh, rừng nhiệt đới
+// chen giữa các địa danh, sông uốn qua đồng lúa, doi cát trắng phía đông nam, sương núi.
+function buildSceneryViet(){
+  // 1) vành núi đá vôi phủ rừng: xanh sẫm, thon cao như núi karst (không thấp tròn như đá tai mèo vùng 2)
+  const pal = { rock:0x6C8168, dark:0x1E3A26, moss:0x3C7A46, mossAmt:2.2 };
+  for (let i=0;i<38;i++){
+    const a = (i/38)*6.283 + Math.random()*0.12;
+    const rr = 17 + Math.random()*7;
+    const x = Math.cos(a)*rr, z = Math.sin(a)*rr*0.95 + 1;
+    if (!farFromPads(x, z, 1.22)) continue;
+    const p = makeKarstPeak(0.9 + Math.random()*0.9, 3.2 + Math.random()*3.6, i*4.3, pal);
+    p.position.set(x, terrainH(x, z) - 0.25, z);
+    p.rotation.y = Math.random()*6.283; p.scale.set(1, 1, 0.95);
+    p.castShadow = true;
+    scene.add(p);
+  }
+  // 2) rừng nhiệt đới: thân mảnh + tán lá tròn, rải khắp khoảng trống giữa các địa danh
+  const canopyGeo = new THREE.IcosahedronGeometry(1, 1);
+  const leafMats = [0x2F7A44, 0x3E8F4E, 0x256438].map(c=>new THREE.MeshLambertMaterial({color:c, flatShading:true}));
+  const trunkMat = new THREE.MeshLambertMaterial({color:0x5B432A});
+  let put = 0;
+  for (let tries=0; tries<420 && put<60; tries++){
+    const a = Math.random()*6.283, rr = 3.2 + Math.random()*13.5;
+    const x = Math.cos(a)*rr, z = Math.sin(a)*rr*0.94 + 1;
+    if (!farFromPads(x, z, 1.02)) continue;
+    const h = 1.1 + Math.random()*1.3, s = 0.55 + Math.random()*0.55;
+    const y = terrainH(x, z);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.10, h, 5), trunkMat);
+    trunk.position.set(x, y + h/2, z); scene.add(trunk);
+    const c = new THREE.Mesh(canopyGeo, leafMats[put%3]);
+    c.position.set(x, y + h + s*0.35, z);
+    c.scale.set(s*1.15, s*0.85, s*1.15);
+    c.rotation.y = Math.random()*6.283;
+    c.castShadow = true; scene.add(c);
+    put++;
+  }
+  // 3) sông uốn giữa hai dãy địa danh, nước xanh lam (khác màu ngọc của sông Nho Quế)
+  const riverMat = new THREE.MeshPhongMaterial({color:0x2C93AE, shininess:150, specular:0xC6F2FF,
+    transparent:true, opacity:.9, side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:-2});
+  const curve = makeRiver([[-1.6,-20],[2.4,-12],[-1.8,-4],[2.2,4],[-1.8,12],[1.6,20]], 1.45, riverMat);
+  // 4) đồng lúa ven sông: thửa ruộng phẳng xanh men theo bờ, xếp thành cụm thay vì rắc vuông vắn
+  const paddyMats = [0x63A84C, 0x7FBE55, 0x4E8C3E].map(c=>new THREE.MeshLambertMaterial({color:c}));
+  for (let i=0;i<18;i++){
+    const t = (i+0.5)/18, pt = curve.getPoint(t), tan = curve.getTangent(t);
+    const side = i % 2 ? 1 : -1;
+    const nx = -tan.z*side, nz = tan.x*side, L = Math.hypot(nx,nz) || 1;
+    const off = 3.2 + Math.random()*1.8;
+    const x = pt.x + (nx/L)*off, z = pt.z + (nz/L)*off;
+    if (!farFromPads(x, z, 0.92)) continue;
+    const p = new THREE.Mesh(new THREE.CircleGeometry(1, 10), paddyMats[i%3]);
+    p.rotation.x = -Math.PI/2;
+    p.rotation.z = Math.atan2(tan.x, tan.z);
+    p.scale.set(1.7 + Math.random()*0.9, 1.0 + Math.random()*0.5, 1);
+    p.position.set(x, terrainH(x, z) + 0.05, z);
+    p.receiveShadow = true; scene.add(p);
+  }
+  // 5) không thêm gò cát ở đây: Bàu Trắng đã có đồi cát riêng, thêm nữa thành chồng trứng.
+  // 6) sương núi lởn vởn ở vành ngoài
+  addMist([[-9, -19, 18], [11, -19, 16], [-18, 4, 14], [18, 6, 14], [0, 21, 20]], 0xEAF4FF, .24);
 }
 
 function buildLandmarks(){

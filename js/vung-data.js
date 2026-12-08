@@ -7,10 +7,11 @@ window.VUNG_REGIONS = {
   v1: {
     id: 'v1', name: 'Đất Việt Huyền Ký',
     tagline: 'Kéo xoay · chụm 2 ngón zoom · chạm địa danh để giải đố',
+    scenery: 'dat-viet',   // js/vung1.js dựng cảnh núi đá vôi phủ rừng + hồ + biển + đồi cát
     landmarks: [
 {
   id:'sondoong', name:'Hang Sơn Đoòng', style:'HÙNG VĨ', accent:'#7FE0FF',
-  x:-6.6, z:-14.6, pad:5.9, pieces:8, sub:'math',
+  x:-10, z:-13.5, pad:5.9, pieces:8, sub:'math',
   subLabel:'TOÁN', subIcon:'📐',
   paintingNote:'Bức tranh vẽ hang lúc hai giếng trời cùng chiếu nắng xuống khu rừng non.',
   secret:'Năm 1991, anh Hồ Khanh vào rừng trú mưa, tình cờ thấy cửa hang rồi <b>quên mất đường về</b>. Mười tám năm sau ông mới tìm lại được. Khi đoàn hang động Anh đo, hang dài ~9 km, có chỗ cao hơn 200 m — lọt cả toà nhà 40 tầng, lớn hơn hang Deer của Malaysia vốn giữ kỷ lục trước đó. Bên trong có sông ngầm 2,5 km và một khu rừng nguyên sinh mọc dưới hai giếng trời, dân địa phương gọi là <b>“vườn Adam”</b>.',
@@ -29,7 +30,7 @@ window.VUNG_REGIONS = {
 },
 {
   id:'sapa', name:'Bãi Đá Cổ Sa Pa', style:'BÍ ẨN', accent:'#C7A8FF',
-  x:6.8, z:-14.8, pad:5, pieces:7, sub:'physics',
+  x:10, z:-13.5, pad:5, pieces:7, sub:'physics',
   subLabel:'VẬT LÝ', subIcon:'⚡',
   paintingNote:'Bức tranh vẽ bãi đá khi những hình khắc còn rõ — trước khi mưa bào mòn thêm.',
   secret:'Hơn 200 khối đá khắc hình bậc thang, đường dẫn và vòng tròn như mặt trời, phát hiện năm 1925 nhưng <b>gần một thế kỷ sau vẫn chưa ai giải mã</b>. Người H’Mông gọi đó là “cuốn sách của tổ tiên”. Giả thuyết “người H’Mông khắc” bị loại vì họ chỉ đến Đông Dương khoảng thế kỷ 17–18, muộn hơn tuổi dự đoán của các hình. Năm 1997 Việt Nam trình UNESCO công nhận nhưng bị từ chối — và mưa vẫn đang bào mòn các hình khắc mỗi năm.',
@@ -47,7 +48,7 @@ window.VUNG_REGIONS = {
 },
 {
   id:'thanhho', name:'Thành Nhà Hồ', style:'KHÓ TIN', accent:'#FFC86B',
-  x:-6.8, z:-2.2, pad:5.2, pieces:6, sub:'math',
+  x:-10, z:1.5, pad:5.2, pieces:6, sub:'math',
   subLabel:'TOÁN', subIcon:'📐',
   paintingNote:'Bức tranh vẽ bức thành lúc mới xong, ba tháng sau khi khởi công.',
   secret:'Bức thành đá khổng lồ dài gần 900 m mỗi cạnh được xây xong chỉ trong <b>khoảng 3 tháng</b> năm 1397. Đá nặng 10–16 tấn mỗi khối, khối lớn nhất 26,7 tấn, phiến cổng nam dài tới 7 m — xếp khít <b>không dùng một chút vữa nào</b>. Không một tài liệu nào ghi lại họ đã cắt, chở và nâng đá bằng cách gì. Đây là thành đá duy nhất còn nguyên kiểu này ở Đông Nam Á.',
@@ -64,7 +65,7 @@ window.VUNG_REGIONS = {
 },
 {
   id:'ghenh', name:'Gành Đá Đĩa', style:'KỲ ẢO', accent:'#5AE0C8',
-  x:6.8, z:-2, pad:5.4, pieces:5, sub:'physics',
+  x:10, z:1.5, pad:5.4, pieces:5, sub:'physics',
   subLabel:'VẬT LÝ', subIcon:'⚡',
   paintingNote:'Bức tranh vẽ gành đá khi nham thạch vừa nguội, trước khi sóng bẻ thành từng lát.',
   secret:'Hàng nghìn cột bazan lục giác xếp lớp như chồng đĩa, do dung nham núi lửa nguội co lại nứt thành cột, rồi sóng biển bẻ ngang qua hàng triệu năm. Cả thế giới chỉ có vài nơi cùng dạng: Giant’s Causeway (Ireland), Fingal’s Cave (Scotland), Jusangjeolli (Hàn Quốc). Ngư dân kể đó là <b>“mâm cỗ của thần biển để lại”</b>; ngay rìa gành có miếu thờ Cá Ông dựng từ thời Tự Đức. Gành được công nhận di tích quốc gia đặc biệt năm 2020.',
@@ -80,7 +81,7 @@ window.VUNG_REGIONS = {
 },
 {
   id:'babie', name:'Hồ Ba Bể', style:'THƠ MỘNG', accent:'#6FD6A0',
-  x:-6.4, z:11.2, pad:5.8, pieces:6, sub:'english',
+  x:-10, z:16, pad:5.8, pieces:6, sub:'english',
   subLabel:'TIẾNG ANH', subIcon:'🔤',
   paintingNote:'Bức tranh vẽ hồ Ba Bể lúc chưa có lũ — bản đồ cổ gọi là “ba cái hồ”.',
   secret:'Truyền thuyết Tày kể một bà giao long hoá thành người ăn mày đi thử lòng dân làng trong ngày lễ; <b>chỉ một bà goá nghèo cho ăn</b>. Bà dặn rắc tro quanh nhà và cho hai vỏ trấu thành thuyền. Đêm đó lũ dâng, cả làng chìm thành ba hồ; hòn đảo giữa hồ mang tên <b>“Bà Góa”</b>. Thật ra hồ hình thành hơn 200 triệu năm trước, là hồ nước ngọt tự nhiên lớn nhất Việt Nam, dài 8 km, là vườn di sản ASEAN từ 2004.',
@@ -97,7 +98,7 @@ window.VUNG_REGIONS = {
 },
 {
   id:'bautrang', name:'Bàu Trắng', style:'LẠ KỲ', accent:'#FFE07A',
-  x:6.8, z:11.4, pad:5.4, pieces:5, sub:'math',
+  x:10, z:16, pad:5.4, pieces:5, sub:'math',
   subLabel:'TOÁN', subIcon:'📐',
   paintingNote:'Bức tranh vẽ Bàu Trắng trước khi đồi cát chạy ngang chia hồ làm đôi.',
   secret:'Một hồ nước ngọt nằm giữa đồi cát trắng, bị đúng <b>một đồi cát chạy ngang chia đôi</b> thành Bàu Ông và Bàu Bà. Cách nhau một con đê cát mà nước khác hẳn: Bàu Bà rộng hơn, sâu tới 19 m mùa mưa, nước ngọt; Bàu Ông cạn hơn, nước không ngọt bằng. Người Chăm dựng đền thờ nữ thần Yana ở rìa hồ, tin thần mang nước cho người và thú rừng mùa khô.',
