@@ -1545,6 +1545,11 @@ function makeBadge(count, total, accent){
 }
 
 /* ---------- scene ---------- */
+function onResize(){
+  if (!renderer || !camera) return;
+  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+}
 function boot(){
   initMats();
   const canvas = $('gl');
@@ -1653,10 +1658,7 @@ function boot(){
   $('back').onclick = ()=>{ $('story').classList.remove('on'); $('paint').classList.remove('on');
     $('quest').classList.remove('on'); camHome();
     if (onBack) onBack(); };
-  addEventListener('resize', ()=>{
-    camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
-    renderer.setSize(innerWidth, innerHeight);
-  });
+  addEventListener('resize', onResize);
 
   $('loading').classList.add('gone');
   setTimeout(()=>$('loading').remove(), 600);
@@ -2123,6 +2125,34 @@ function refreshBadges(){
 }
 window.PROTO_islands = () => Object.keys(WORLD);
 
-return { start, stop, back: ()=> onBack() };
+// Gỡ sạch tài nguyên WebGL khi rời vùng này để mount vùng khác: dừng vòng vẽ, bỏ listener
+// resize (nếu giữ, listener cũ gọi renderer đã dispose mỗi lần xoay máy), dispose geometry/
+// material/texture, rồi mất context. Không có bước này thì mỗi lần đổi vùng rò 1 context —
+// trình duyệt chỉ cho ~16 context nên sang vùng thứ 3 trở đi canvas trắng.
+function dispose(){
+  wantLoop = false;
+  if (renderer) renderer.setAnimationLoop(null);
+  removeEventListener('resize', onResize);
+  if (controls) controls.dispose();
+  if (scene) scene.traverse(o => {
+    if (o.geometry) o.geometry.dispose();
+    const mats = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
+    mats.forEach(m => {
+      if (m.map) m.map.dispose();
+      if (m.alphaMap) m.alphaMap.dispose();
+      m.dispose();
+    });
+  });
+  if (scene && scene.background && scene.background.dispose) scene.background.dispose();
+  if (renderer) {
+    renderer.dispose();
+    if (renderer.forceContextLoss) renderer.forceContextLoss();
+  }
+  scene = null; camera = null; controls = null; renderer = null; LOOP = null;
+  ANIM.length = 0;
+  Object.keys(WORLD).forEach(k => { delete WORLD[k]; });
+}
+
+return { start, stop, dispose, back: ()=> onBack() };
 
 }

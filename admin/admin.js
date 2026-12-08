@@ -324,9 +324,11 @@
     }
     $('ev-list').innerHTML = state.users.map(function (u) {
       var on = (u.events || []).indexOf(t.id) >= 0;
+      var openRegions = ((u.regions || {})[t.id] || []).join(', ');
       return '<li class="item ev-row"><input type="checkbox" data-ev-user="' + esc(u.id) + '"' + (on ? ' checked' : '') + ' aria-label="Chọn ' + esc(u.id) + '">'
-        + '<span class="item-main"><span class="item-name">' + esc(u.id) + '</span>'
-        + '<span class="item-sub">' + u.xp + '✦' + (on ? ' · đang bật ' + esc(t.name) : '') + '</span></span></li>';
+        + '<span class="item-main"><span class="item-name">' + esc(u.id) + (u.test ? ' · 🧪 test' : '') + '</span>'
+        + '<span class="item-sub">' + u.xp + '✦' + (on ? ' · đang bật ' + esc(t.name) : '')
+        + (openRegions ? ' · mở: ' + esc(openRegions) : '') + '</span></span></li>';
     }).join('') || '<li class="muted sm">Chưa có user.</li>';
   }
 
@@ -340,7 +342,7 @@
     if (!t) return;
     var ids = evSelected();
     if (!ids.length) return note('Chọn ít nhất một user', true);
-    api('event', { type: t.id, region: evRegion, userIds: ids, on: on }).then(function (res) {
+    api('event', { type: t.id, region: evRegion, userIds: ids, on: on, test: $('ev-test') ? $('ev-test').checked : undefined }).then(function (res) {
       if (!res.body.ok) return note(res.body.error || 'Chưa đổi được', true);
       note((on ? 'Đã bật ' : 'Đã tắt ') + t.name + ' cho ' + res.body.changed + ' user · app thấy ở lần ping kế tiếp');
       load();

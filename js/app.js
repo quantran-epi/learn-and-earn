@@ -1925,10 +1925,21 @@ const REGION_LANDMARKS = {
   v3: ['v3cuchi', 'v3quangtri', 'v3dongloc', 'v3longbien', 'v3pacbo'],
 };
 const landmarksOf = (id) => (window.VUNG_REGIONS?.[id]?.landmarks || REGION_LANDMARKS[id] || []).map((x) => x.id || x);
-// Vùng chơi được: server đã bật cho user này. Thứ tự mở là do admin quyết (nguồn sự thật
-// là state.events), client không tự đoán theo tiến độ nữa.
-function regionUnlocked(id) {
-  return eventRegionOpen(id) && landmarksOf(id).length > 0;
+// Vùng đã hoàn thành chưa (mọi địa danh đã nhận cả câu chuyện lẫn bức tranh).
+function regionDone(id) {
+  const rs = getState().regions || {};
+  const ids = landmarksOf(id);
+  return ids.length > 0 && ids.every((k) => rs[k] && rs[k].painting);
+}
+// User test do SERVER đánh dấu (`events.treasure_land.data.test`), không hardcode tên ở client:
+// admin bật vùng nào thì user test vào được vùng đó ngay, không phải xong vùng trước.
+const regionTester = () => getState().events?.treasure_land?.data?.test === true;
+// Vùng chơi được: server đã bật cho user này VÀ vùng đã có dữ liệu địa danh.
+// User thường giữ luật cũ: phải xong vùng trước mới tới vùng sau.
+function regionUnlocked(id, idx) {
+  if (!eventRegionOpen(id) || !landmarksOf(id).length) return false;
+  if (regionTester()) return true;
+  return idx === 0 || regionDone(REGIONS[idx - 1].id);
 }
 
 function renderMap() {
@@ -1941,31 +1952,43 @@ function renderMap() {
   if (host && !host.hidden) { if (window.__vung1Handle) window.__vung1Handle.start(); return; }
   world.innerHTML = `
     <div class="section-head"><div><h2>Vùng đất báu vật</h2><p>Mỗi vùng là một bản đồ riêng, mỗi địa danh giấu một bí mật thật</p></div></div>
-    <div class="region-grid">${REGIONS.map((r) => {
+    <div class="region-grid">${REGIONS.map((r, idx) => {
       const ready = landmarksOf(r.id).length > 0;          // vùng đã có dữ liệu địa danh
-      if (!ready) return `<div class="region-card is-locked" aria-label="Vùng sắp mở"><span class="rc-emoji" aria-hidden="true">🔒</span><b>Chưa mở khoá</b><small>Vùng này đang được dựng</small></div>`;
-      if (regionUnlocked(r.id)) {
+      // 2 vùng cuối: ẩn cả tên lẫn hình, chỉ để khung khoá (chưa muốn lộ event sắp tới).
+      if (!ready && idx >= REGIONS.length - 2) return `<div class="region-card is-locked" aria-label="Vùng chưa mở khoá"><span class="rc-emoji" aria-hidden="true">🔒</span><b>Chưa mở khoá</b><small>Hoàn thành vùng trước để mở</small></div>`;
+      if (regionUnlocked(r.id, idx)) {
         return `<button class="region-card is-open" type="button" data-region="${r.id}"><span class="rc-emoji" aria-hidden="true">${r.emoji}</span><b>${esc(r.name)}</b><small>${esc(r.desc || '')}</small><span class="rc-meta">${esc(r.done || '')}</span></button>`;
       }
-      // Có dữ liệu nhưng admin chưa bật: vẫn thấy tên, chưa vào được.
-      return `<button class="region-card is-locked is-off" type="button" disabled aria-disabled="true"><span class="rc-emoji" aria-hidden="true">${r.emoji}</span><b>${esc(r.name)}</b><small>Admin chưa mở vùng này</small></button>`;
+      // Còn lại: thấy tên + emoji nhưng không bấm được (chưa có dữ liệu, hoặc chưa mở khoá).
+      return `<button class="region-card is-locked is-off" type="button" disabled aria-disabled="true"><span class="rc-emoji" aria-hidden="true">${r.emoji}</span><b>${esc(r.name)}</b><small>${ready ? 'Hoàn thành vùng trước để mở' : 'Vùng này đang được dựng'}</small></button>`;
     }).join('')}</div>`;
   world.querySelectorAll('[data-region]').forEach((b) => { b.onclick = () => openVung1(b.dataset.region); });
 }
 const hasModules = 'noModule' in document.createElement('script');
+// Markup gốc của khung vùng (canvas + các sheet) nằm trong index.html. Bản đồ 3D gắn renderer
+// trực tiếp lên canvas đó nên đổi vùng phải trả lại khung gốc; chụp 1 lần ở đây.
+const VUNG1_MARKUP = (() => { const h = $('#vung1-root'); return h ? h.innerHTML : ''; })();
+
+// Gỡ bản đồ đang chạy: dispose WebGL (nếu là bản 3D) rồi trả khung gốc.
+function unmountVung1() {
+  const host = $('#vung1-root');
+  if (window.__vung1Handle) {
+    try { window.__vung1Handle.dispose ? window.__vung1Handle.dispose() : window.__vung1Handle.stop(); } catch { /* bản cache cũ không có dispose */ }
+    window.__vung1Handle = null;
+  }
+  if (window.__vung1LiteHandle) { try { window.__vung1LiteHandle.stop(); } catch {} window.__vung1LiteHandle = null; }
+  window.__vung1Ready = false;
+  if (host) { host.innerHTML = VUNG1_MARKUP; delete host.dataset.lite; }
+  liteLoading = false;
+}
 
 function openVung1(region = 'v1') {
   const host = $('#vung1-root');
   if (!host) return;
   if (!eventOpen() || !eventRegionOpen(region)) { show('home'); return; }   // server chưa bật (hoặc vừa tắt)
   const s = getState();
-  // Đổi vùng: dựng lại bản đồ (mỗi vùng có bộ địa danh/hình riêng).
-  if (host.dataset.region && host.dataset.region !== region) {
-    if (window.__vung1Handle) { window.__vung1Handle.stop(); window.__vung1Handle = null; }
-    if (window.__vung1LiteHandle) { window.__vung1LiteHandle.stop(); window.__vung1LiteHandle = null; }
-    host.innerHTML = '';
-    delete host.dataset.lite;
-  }
+  // Đổi vùng: dựng lại bản đồ với dữ liệu vùng mới (mỗi vùng một bộ địa danh/hình riêng).
+  if (host.dataset.region && host.dataset.region !== region) unmountVung1();
   host.dataset.region = region;
   window.__vung1Hooks = {
     region,
@@ -1997,6 +2020,9 @@ function openVung1(region = 'v1') {
   if (window.__vung1Handle) { window.__vung1Handle.start(); return; }
   if (window.__vung1LiteHandle) { window.__vung1LiteHandle.start(); return; }
   if (!hasModules) { openVung1Lite(); return; }         // WebView cũ: không có thẻ module
+  // Module đã nạp ở lần mở trước → mount trực tiếp. Chèn lại thẻ <script type="module">
+  // KHÔNG chạy lại (mỗi URL module chỉ thực thi 1 lần/document) — chính là bug đổi vùng.
+  if (window.__vung1Mount) { window.__vung1Mount(host, window.__vung1Hooks); return; }
   window.__vung1Ready = false;
   const tag = document.createElement('script');
   tag.type = 'module';
@@ -2016,9 +2042,13 @@ function openVung1Lite() {
   const loading = $('#v1-loading');
   if (loading) loading.style.display = 'none';
   const boot = () => {
-    if (window.mountVung1Lite) { window.__vung1LiteHandle = window.mountVung1Lite(host, window.__vung1Hooks); return; }    liteLoading = false;          // lần sau thử lại, đừng kẹt màn trắng
-    toast('Bản đồ chưa tải được trên máy này');
-    leaveVung1();
+    liteLoading = false;
+    // Bản 2D dựng DOM riêng trong host. Trả khung gốc trước (canvas + sheet của bản 3D) để
+    // khung không bị chồng, và đánh dấu dataset.lite để lần mở sau biết đường gỡ.
+    if (!window.mountVung1Lite) { toast('Bản đồ chưa tải được trên máy này'); leaveVung1(); return; }
+    host.innerHTML = VUNG1_MARKUP;
+    host.dataset.lite = '1';
+    window.__vung1LiteHandle = window.mountVung1Lite(host, window.__vung1Hooks);
   };
   liteLoading = true;
   const s1 = document.createElement('script');
@@ -2045,7 +2075,7 @@ function leaveVung1() {
   if (window.__vung1LiteHandle) window.__vung1LiteHandle.stop();
   document.body.classList.remove('is-map');
   const host = $('#vung1-root'), world = $('#map-world');
-  if (host) host.hidden = true;
+  if (host) host.hidden = true;   // giữ dataset.region + handle: vào lại cùng vùng chỉ start() lại, không dựng lại WebGL
   if (world) { world.hidden = false; renderMap(); }
 }
 

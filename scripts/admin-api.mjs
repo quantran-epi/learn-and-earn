@@ -163,9 +163,12 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
         const last = orders.length ? orders[orders.length - 1] : null;
         // events: loại nào user này đang bật (admin UI đọc để vẽ checkbox).
         const events = EVENT_TYPES.filter((t) => st.events && st.events[t.id] && st.events[t.id].on).map((t) => t.id);
+        // Vùng đang mở của từng loại — admin thấy được từng user mở tới đâu.
+        const regions = Object.fromEntries(events.map((t) => [t, Object.keys(st.events[t].data?.regions || {})]));
+        const test = events.some((t) => st.events[t].data?.test === true);
         return {
           id, xp: Number(st.xp) || 0, streak: Number(st.streak) || 0, activeDays: Number(st.activeDays) || 0,
-          events,
+          events, regions, test,
           lastOrder: last ? { name: last.name || '', cost: last.cost || 0, at: last.at || 0, fulfilled: !!last.fulfilled } : null,
         };
       }).sort((a, b) => b.xp - a.xp);
@@ -437,6 +440,10 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
           }
         }
         if (on) cur.on = cur.on || Date.now();
+        // Cờ "user test": bỏ luật phải xong vùng trước. Chỉ đặt khi BẬT — tắt vùng không
+        // âm thầm tước cờ của user vẫn còn vùng khác mở.
+        if (on && body?.test === true) cur.data.test = true;
+        else if (on && body?.test === false) delete cur.data.test;
         // Tắt hết vùng rồi thì không để lại vỏ rỗng: xoá hẳn loại event.
         if (cur.on) st.events[type] = cur;
         else delete st.events[type];

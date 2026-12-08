@@ -120,6 +120,18 @@ const xpEv = readState(data, 'u:ev1').xp;
 assert.equal(J(await post('/admin/api/event', { type: 'treasure_land', userId: 'u:ev1', on: false }, auth)).ok, true);
 assert.equal(readState(data, 'u:ev1').xp, xpEv, 'tắt event không đụng điểm');
 
+// --- Cờ user test: bật kèm test=true -> state của user có data.test ---
+r = J(await post('/admin/api/event', { type: 'treasure_land', region: 'v2', userId: 'u:ev2', on: true, test: true }, auth));
+assert.equal(r.ok, true);
+assert.equal(readState(data, 'u:ev2').events.treasure_land.data.test, true, 'test=true -> có cờ');
+assert.equal(J(get('/admin/api/state', { ...XFF, cookie: csrf })).users.find((u) => u.id === 'u:ev2').test, true, 'admin thấy user test');
+assert.deepEqual(J(get('/admin/api/state', { ...XFF, cookie: csrf })).users.find((u) => u.id === 'u:ev2').regions.treasure_land.sort(), ['v1', 'v2'], 'admin thấy vùng đã mở');
+// tắt một vùng KHÔNG tước cờ (user còn vùng khác mở)
+J(await post('/admin/api/event', { type: 'treasure_land', region: 'v1', userId: 'u:ev2', on: false }, auth));
+assert.equal(readState(data, 'u:ev2').events.treasure_land.data.test, true, 'tắt 1 vùng giữ cờ test');
+J(await post('/admin/api/event', { type: 'treasure_land', region: 'v2', userId: 'u:ev2', on: true, test: false }, auth));
+assert.equal(readState(data, 'u:ev2').events.treasure_land.data.test, undefined, 'test=false -> bỏ cờ');
+
 // --- Reset: chỉ config, user còn nguyên ---
 const xpBefore = readState(data, 'u:aaa').xp;
 assert.equal(J(await post('/admin/api/reset', {}, auth)).ok, true);
