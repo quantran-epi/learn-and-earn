@@ -116,11 +116,12 @@ window.VUNG_REGIONS = {
   v2: {
     id: 'v2', name: 'Đá Nghìn Năm',
     tagline: 'Đá vôi, đèo đá, dinh đá, bãi đá — chạm địa danh để giải đố',
+    scenery: 'cao-nguyen-da',   // js/vung1.js dựng cảnh núi đá tai mèo + sông Nho Quế + ruộng bậc thang
     landmarks: [
 
 {
   id:'v2dongvan', name:'Cao nguyên đá Đồng Văn', style:'HÙNG VĨ', accent:'#A9D8FF',
-  x:-7.2, z:-6, pad:5.6, pieces:7, sub:'math',
+  x:-11, z:-8.5, pad:5.2, pieces:7, sub:'math',
   subLabel:'TOÁN', subIcon:'📐',
   secret:'Một cao nguyên đá vôi rộng <b>2.265,7 km²</b>, cao trung bình 1.200–1.400 m, đá có tuổi từ kỷ Devon đến Pecmi và hoá thạch tìm thấy tuổi <b>700–900 triệu năm</b>. Ngày 3/10/2010 nơi đây thành <b>Công viên địa chất toàn cầu UNESCO đầu tiên của Việt Nam</b>. Khoảng 360.000 người, 19 dân tộc cùng sống trên mặt đá. Mùa khô tháng 10–4, nước mưa không chảy trên mặt mà <b>chui hết xuống lòng đá</b> — người ta phải trữ nước trong hốc đá và mái nhà.',
   src:'vi.wikipedia.org/wiki/Cao_nguyên_đá_Đồng_Văn',
@@ -130,7 +131,7 @@ window.VUNG_REGIONS = {
   qs:[]},
 {
   id:'v2mapileng', name:'Đèo Mã Pí Lèng', style:'KHÓ TIN', accent:'#FFC98A',
-  x:7, z:-6, pad:5.4, pieces:6, sub:'physics',
+  x:11, z:-8.5, pad:5.2, pieces:6, sub:'physics',
   subLabel:'VẬT LÝ', subIcon:'⚡',
   secret:'Con đường đèo men theo vách đá được làm <b>hoàn toàn bằng tay</b>: khởi công 10/9/1959, xong 15/6/1965 — 6 năm, <b>2.946.321 lượt ngày công</b>, đục <b>2.899.638 m³ đá</b>. Đoạn khó nhất là 17 thanh niên “Đội Cơ Dũng” treo mình trên vách đá 11 tháng. Tên gọi theo tiếng H’Mông nghĩa là <b>“sống mũi ngựa”</b>. Một bên đèo là hẻm vực Tu Sản, dưới đáy là sông Nho Quế. Năm 2009 đèo được xếp hạng di tích danh lam thắng cảnh quốc gia.',
   src:'vi.wikipedia.org/wiki/Đèo_Mã_Pí_Lèng',
@@ -140,7 +141,7 @@ window.VUNG_REGIONS = {
   qs:[]},
 {
   id:'v2lungcu', name:'Cột cờ Lũng Cú', style:'THIÊNG LIÊNG', accent:'#FF6B6B',
-  x:0, z:6.4, pad:5, pieces:5, sub:'math',
+  x:0, z:2.5, pad:4.6, pieces:5, sub:'math',
   subLabel:'TOÁN', subIcon:'📐',
   secret:'Cột cờ đứng trên đỉnh núi Rồng cao <b>~1.470 m</b>, chỉ cách điểm cực Bắc của Việt Nam <b>3,3 km</b> đường chim bay. Cột hiện tại khánh thành đúng ngày <b>25/9/2010</b>: cao 33,15 m, thân hình bát giác đường kính 3,8 m, chân có 8 phù điêu đá mô phỏng <b>hoa văn trống đồng Đông Sơn</b>, cán cờ 12,9 m và lá cờ rộng <b>54 m²</b> — tượng trưng 54 dân tộc. Muốn lên tới cột phải leo <b>839 bậc đá</b>; gió trên đỉnh mạnh tới mức khoảng một tuần phải thay lá cờ mới.',
   src:'vi.wikipedia.org/wiki/Cột_cờ_Lũng_Cú',
@@ -150,7 +151,7 @@ window.VUNG_REGIONS = {
   qs:[]},
 {
   id:'v2vuong', name:'Dinh thự họ Vương', style:'BÍ ẨN', accent:'#D9B98A',
-  x:-7, z:8, pad:5.6, pieces:6, sub:'physics',
+  x:-10.5, z:12, pad:5.2, pieces:6, sub:'physics',
   subLabel:'VẬT LÝ', subIcon:'⚡',
   secret:'Dinh thự được <b>Vương Chính Đức</b> cho khởi công năm <b>1898</b>, xong năm <b>1907</b>, thợ gốc Nam Định, tốn “15 vạn đồng bạc trắng Đông Dương”. Rộng gần <b>3.000 m²</b> với <b>64 buồng</b>, 4 nhà ngang và 6 nhà dọc, tường đá xanh dày hai tầng, mái ngói đất nung, phía sau có bể nước đá <b>300 m³</b>. Năm 1923 vua Khải Định ban hoành phi “Biên Chính Khả Phong”. Dinh được xếp hạng di tích quốc gia ngày 23/7/1993.',
   src:'vi.wikipedia.org/wiki/Dinh_thự_họ_Vương',
@@ -160,7 +161,7 @@ window.VUNG_REGIONS = {
   qs:[]},
 {
   id:'v2saphin', name:'Bãi đá Sà Phìn', style:'KỲ ẢO', accent:'#B8C4D8',
-  x:7.2, z:8, pad:5.4, pieces:5, sub:'english',
+  x:10.5, z:12, pad:5.2, pieces:5, sub:'english',
   subLabel:'TIẾNG ANH', subIcon:'🔤',
   secret:'Một bãi đá vôi lởm chởm như <b>mặt trăng</b>: đá tai mèo sắc nhọn, những <b>hố sụt</b> khoét xuống lòng đất và các hang nhỏ giữ lại chút nước hiếm hoi cho mùa khô. Đá vôi bị mưa hoà tan dần qua hàng triệu năm, nước chảy theo vết nứt khoét thành hang rồi sập xuống thành hố — đó là lý do cả vùng đất đá này <b>giữ được rất ít nước</b> dù mưa nhiều. Bãi đá nằm ở xã Sà Phìn, sát biên giới Trung Quốc.',
   src:'vi.wikipedia.org/wiki/Sà_Phìn · Cao_nguyên_đá_Đồng_Văn',

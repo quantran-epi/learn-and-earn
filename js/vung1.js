@@ -1306,8 +1306,6 @@ function boot(){
   }
 
   camera = new THREE.PerspectiveCamera(46, innerWidth/innerHeight, .5, 420);
-  camera.position.set(0, 40, 54);
-
   controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.055;
@@ -1320,6 +1318,7 @@ function boot(){
   controls.target.set(0, 3.5, 4);
   controls.zoomToCursor = true;
   controls.update();
+  camHome();   // khung nào cũng thấy đủ 5 địa danh
 
   // bóng mờ dưới vùng
   const pad = new THREE.Mesh(new THREE.CircleGeometry(120, 40).rotateX(-Math.PI/2),
@@ -1352,11 +1351,32 @@ function boot(){
   scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({color:0xDCE8FF, size:1.2, sizeAttenuation:true, transparent:true, opacity:.8})));
 
   buildRegionGround();
+  if ((REGION_DATA && REGION_DATA.scenery) === 'cao-nguyen-da') buildScenery();
   buildLandmarks();
 
   raycaster = new THREE.Raycaster();
   pointer = new THREE.Vector2();
-  renderer.domElement.addEventListener('pointerup', onTap);
+  // Chạm vào địa danh chỉ tính khi là TAP thật: một ngón, gần như không di chuyển, nhấc nhanh.
+  // Chụm 2 ngón để thu/phóng hay kéo xoay đều không được mở popup (lỗi: pinch bị nhận thành tap).
+  const ptrs = new Set();
+  let tap = null;
+  const el = renderer.domElement;
+  el.addEventListener('pointerdown', (e)=>{
+    ptrs.add(e.pointerId);
+    tap = ptrs.size === 1
+      ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }
+      : null;                                  // ngón thứ 2 → huỷ tap, chỉ còn zoom
+  });
+  el.addEventListener('pointermove', (e)=>{
+    if (tap && e.pointerId === tap.id && Math.hypot(e.clientX-tap.x, e.clientY-tap.y) > 9) tap = null;
+  });
+  el.addEventListener('pointerup', (e)=>{
+    ptrs.delete(e.pointerId);
+    const ok = tap && e.pointerId === tap.id && ptrs.size === 0 && performance.now()-tap.t < 350;
+    if (ok) onTap(e);
+    if (tap && e.pointerId === tap.id) tap = null;
+  });
+  el.addEventListener('pointercancel', (e)=>{ ptrs.delete(e.pointerId); tap = null; });
   $('zin').onclick  = ()=> zoomBy(0.76);
   $('zout').onclick = ()=> zoomBy(1.30);
   // Quay lại: luôn có đường ra khỏi khung đố / câu chuyện / tranh, không ai bị giữ lại.
@@ -1412,6 +1432,14 @@ function boot(){
   window.__v1ready = true;
 }
 
+// Màu nền + cây theo từng vùng: mỗi vùng một cảnh quan riêng, không dùng chung một background.
+const THEME = {
+  v1: { grass:0x6FA96B, dirt:0x6E5638, tree:0x3C7A4C, treeH:1.15, treeN:90 },
+  // Vùng 2 cao nguyên đá: cỏ xám xanh úa, đất nâu đá, thông sẫm thấp.
+  v2: { grass:0x86977A, dirt:0x6B5B48, tree:0x2F4A38, treeH:1.35, treeN:70 },
+};
+const TH = THEME[REGION.id] || THEME.v1;
+
 function buildRegionGround(){
   const seg = 96, RINGS = 30, R = R_REG;
   const bodyGeo = new THREE.CylinderGeometry(R, R*0.34, 9, seg, 8, true);
@@ -1435,7 +1463,7 @@ function buildRegionGround(){
   for (let i=0;i<tp.count;i++) tp.setY(i, terrainH(tp.getX(i), tp.getZ(i)));
   topGeo.computeVertexNormals();
   const tc = new Float32Array(tp.count*3);
-  const ct = new THREE.Color(0x6FA96B), cDirt = new THREE.Color(0x6E5638);
+  const ct = new THREE.Color(TH.grass), cDirt = new THREE.Color(TH.dirt);
   const nrm = topGeo.attributes.normal;
   for (let i=0;i<tp.count;i++){
     const d = Math.hypot(tp.getX(i), tp.getZ(i))/R;
@@ -1451,9 +1479,9 @@ function buildRegionGround(){
   scene.add(top);
 
   // cây rải rác ngoài địa danh
-  const treeGeo = new THREE.ConeGeometry(.36, 1.15, 8);
-  const n = 90;
-  const trees = new THREE.InstancedMesh(treeGeo, new THREE.MeshLambertMaterial({color:0x3C7A4C}), n);
+  const treeGeo = new THREE.ConeGeometry(.36, TH.treeH, 8);
+  const n = TH.treeN;
+  const trees = new THREE.InstancedMesh(treeGeo, new THREE.MeshLambertMaterial({color:TH.tree}), n);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3();
   let k = 0;
   for (let tries=0; tries<600 && k<n; tries++){
@@ -1468,6 +1496,111 @@ function buildRegionGround(){
   }
   trees.count = k; trees.castShadow = true;
   scene.add(trees);
+}
+
+// Cảnh quan nền riêng của vùng 2 (cao nguyên đá Hà Giang): núi đá tai mèo rải quanh,
+// hẻm vực + sông Nho Quế xanh ngọc, ruộng bậc thang, mây phủ thấp.
+function buildScenery(){
+  const farFromPads = (x, z, m=1)=>{
+    for (const L of LANDMARKS) if (Math.hypot(x-L.x, z-L.z) < L.pad*m) return false;
+    return true;
+  };
+  // 1) vành núi đá tai mèo quanh rìa — cảnh đặc trưng cao nguyên đá, thưa ở giữa để địa danh tách rời
+  const pal = { rock:0x9AA3A0, dark:0x4E5654, moss:0x5C7A4A, mossAmt:0.35 };
+  for (let i=0;i<44;i++){
+    const a = (i/44)*6.283 + Math.random()*0.10;
+    const rr = 15.5 + Math.random()*8.5;
+    const x = Math.cos(a)*rr, z = Math.sin(a)*rr*0.95 + 1;
+    if (!farFromPads(x, z, 1.28)) continue;
+    const p = makeKarstPeak(0.7 + Math.random()*1.3, 1.2 + Math.random()*3.6, i*3.7, pal);
+    p.position.set(x, terrainH(x, z) - 0.2, z);
+    p.rotation.y = Math.random()*6.283; p.scale.set(1, 1, 0.9);
+    scene.add(p);
+  }
+  // 2) ruộng bậc thang: các vòng bậc thấp xếp lớp ở hai bên sườn
+  const terraceMats = [0xC9BE72, 0xB2A961, 0x9C9A58].map(c=>new THREE.MeshLambertMaterial({color:c}));
+  [[-7.5, 6.5], [7.5, 6.5], [-16.5, -2], [16.5, -2]].forEach(([cx, cz], ti)=>{
+    for (let i=0;i<4;i++){
+      const r = 3.0 - i*0.55, y = terrainH(cx, cz) + i*0.32;
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(r, r*1.02, 0.34, 18, 1, true), terraceMats[(i+ti)%3]);
+      ring.position.set(cx, y, cz);
+      ring.scale.set(1, 1, 0.75);
+      ring.receiveShadow = true;
+      scene.add(ring);
+    }
+  });
+  // 3) hẻm vực Tu Sản + sông Nho Quế: dải nước xanh ngọc uốn qua phía sau bản đồ,
+  //    hai bên là vách đá dựng đứng.
+  const jade = new THREE.MeshPhongMaterial({color:0x2FD7BE, shininess:160, specular:0xD8FFF6,
+    transparent:true, opacity:.92, side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:-2});
+  const wallMat = new THREE.MeshLambertMaterial({color:0x5A625F, flatShading:true});
+  //    Đường cong mượt (CatmullRom + Tube) thay vì các mảnh phẳng rời — sông liền một dải.
+  const RIV = [[-19,-11],[-13,-15],[-3,-16.5],[7,-15.5],[15,-12],[19,-7]];
+  const curve = new THREE.CatmullRomCurve3(RIV.map(([x,z])=>new THREE.Vector3(x, 0, z)));
+  // dải nước dệt theo đường cong, ôm sát mặt đất (tube tròn dễ lòi mép và nhìn như bể bơi)
+  const N = 96, HALF = 1.85, vp = [], vi = [];
+  for (let i=0;i<=N;i++){
+    const t = i/N, pt = curve.getPoint(t), tg = curve.getTangent(t);
+    const nx = -tg.z, nz = tg.x, L = Math.hypot(nx,nz) || 1;
+    for (const sgn of [-1, 1]){
+      const x = pt.x + (nx/L)*HALF*sgn, z = pt.z + (nz/L)*HALF*sgn;
+      // nâng mặt nước theo đỉnh cao nhất quanh mép để không bị địa hình che khuất
+      let y = terrainH(x, z) + 0.22;
+      y = Math.max(y, terrainH(pt.x, pt.z) + 0.22);
+      vp.push(x, y, z);
+    }
+    if (i < N){ const a = i*2; vi.push(a, a+1, a+2, a+1, a+3, a+2); }
+  }
+  const rivGeo = new THREE.BufferGeometry();
+  rivGeo.setAttribute('position', new THREE.Float32BufferAttribute(vp, 3));
+  rivGeo.setIndex(vi); rivGeo.computeVertexNormals();
+  const river = new THREE.Mesh(rivGeo, jade);
+  river.receiveShadow = true;
+  scene.add(river);
+  // vách hẻm phía trong: các tảng đá dựng đứng men theo bờ
+  for (let i=0;i<20;i++){
+    const t = i/19, pt = curve.getPoint(t), tan = curve.getTangent(t);
+    const side = i % 2 ? 1 : -1;
+    const nx = pt.x + tan.z * 2.9 * side, nz = pt.z - tan.x * 2.9 * side;
+    const b = new THREE.Mesh(new THREE.ConeGeometry(0.9 + Math.random()*0.8, 2.6 + Math.random()*3.2, 5), wallMat);
+    b.position.set(nx, terrainH(nx, nz) + 1.1, nz);
+    b.rotation.y = Math.random()*6.283; b.scale.set(1, 1, 0.8);
+    scene.add(b);
+  }
+  // 3b) đá tai mèo rải giữa các địa danh: mảnh đá nhọn xám, cạnh sắc — nét riêng của cao nguyên đá
+  const shardMat = new THREE.MeshLambertMaterial({color:0x8D9491, flatShading:true});
+  let put = 0;
+  for (let tries=0; tries<220 && put<40; tries++){
+    const a = Math.random()*6.283, rr = 3.5 + Math.random()*13;
+    const x = Math.cos(a)*rr, z = Math.sin(a)*rr*0.92 + 1;
+    if (!farFromPads(x, z, 1.05)) continue;
+    const h = 0.5 + Math.random()*1.5;
+    const r = new THREE.Mesh(new THREE.ConeGeometry(0.22 + Math.random()*0.5, h, 4), shardMat);
+    r.position.set(x, terrainH(x, z) + h/2 - 0.12, z);
+    r.rotation.set((Math.random()-0.5)*0.35, Math.random()*3, (Math.random()-0.5)*0.35);
+    r.castShadow = true; r.receiveShadow = true;
+    scene.add(r); put++;
+  }
+  // 4) mây phủ: vài tấm mờ trôi chậm trên mặt đất (chỉ có ở vùng cao nguyên đá)
+  //    Dùng texture mây mờ (gradient tròn) — tấm phẳng trơn nhìn ra hình chữ nhật, không ra sương.
+  {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+    const cx = cv.getContext('2d');
+    const rg = cx.createRadialGradient(64,64,4,64,64,64);
+    rg.addColorStop(0,'rgba(255,255,255,.85)'); rg.addColorStop(.55,'rgba(255,255,255,.35)');
+    rg.addColorStop(1,'rgba(255,255,255,0)');
+    cx.fillStyle = rg; cx.fillRect(0,0,128,128);
+    const mistTex = new THREE.CanvasTexture(cv); mistTex.colorSpace = THREE.SRGBColorSpace;
+    const mistMat = new THREE.MeshBasicMaterial({map:mistTex, color:0xE8F0FF, transparent:true,
+      opacity:.32, depthWrite:false, side:THREE.DoubleSide});
+    [[-7, -17, 20], [9, -18, 17], [1, 20, 24], [-19, 6, 15], [19, 4, 15]].forEach(([mx, mz, w], i)=>{
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w*0.62), mistMat);
+      m.rotation.x = -Math.PI/2 + 0.06;
+      m.position.set(mx, terrainH(mx, mz) + 1.2 + (i%2)*0.6, mz);
+      scene.add(m);
+      ANIM.push({o: m, kind:'pulse', phase: i*1.7});
+    });
+  }
 }
 
 function buildLandmarks(){
@@ -1510,7 +1643,14 @@ function flyTo(x, z, dist){
          to, t0: performance.now(), dur: 700};
 }
 // Đưa camera về góc nhìn tổng (trước đây gọi PROTO.view, nay là hàm nội bộ).
-function camHome(){ if (!controls) return; camera.position.set(0,40,54); controls.target.set(0,3.5,4); controls.update(); }
+function camHome(){
+  if (!controls) return;
+  // Khung dọc (điện thoại) hẹp hơn nhiều so với khung ngang → phải lùi xa, không thì 2 địa danh mép bị cắt.
+  const k = Math.min(1.28, Math.max(1, 0.60 / camera.aspect));
+  camera.position.set(0, 44*k, 58*k);
+  controls.target.set(0, 3.2, 1);
+  controls.update();
+}
 function zoomBy(k){  if (!controls) return;
   const dir = camera.position.clone().sub(controls.target);
   const nd = Math.min(controls.maxDistance, Math.max(controls.minDistance, dir.length()*k));
