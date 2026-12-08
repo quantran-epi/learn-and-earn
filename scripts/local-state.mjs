@@ -688,12 +688,16 @@ export function applyAction(data, userId, action, actionId) {
       state.xp = num(state.xp) + gained;
     } else {
       const tries = Math.max(0, Math.floor(Number(state.regionTry[id]) || 0));
-      const set = regionSet(userId, id, tries);
       const picked = isObj(a.answers) ? a.answers : {};
       const given = Object.keys(picked).sort();
-      if (given.length !== set.length || set.slice().sort().some((qid, i) => qid !== given[i])) {
-        throw new Error('Bộ câu trả lời không khớp lượt chơi này');
-      }
+      // Bản app ngoài kia còn tăng lượt thêm 1 (đã sửa ở js/vung1.js) và máy thứ hai có thể
+      // giữ số lượt cũ hơn server. Chấp nhận bộ câu của lượt hiện tại hoặc lệch đúng 1 lượt —
+      // bộ nào cũng do server rút từ cùng pool nên không mở đường chọn câu dễ.
+      const set = [tries, tries + 1, tries - 1]
+        .filter((t) => t >= 0)
+        .map((t) => regionSet(userId, id, t))
+        .find((s) => s.length === given.length && s.slice().sort().every((qid, i) => qid === given[i]));
+      if (!set) throw new Error('Bộ câu trả lời không khớp lượt chơi này');
       for (const qid of set) {
         const found = QUESTION_INDEX.get(String(qid));
         const v = picked[qid];

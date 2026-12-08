@@ -104,7 +104,27 @@ assert.equal(regionSet(uid, 'v3pacbo', 0).length, VUNG1_POOL.v3pacbo.pieces, 'v�
   }
   for (const id of Object.keys(VUNG1_POOL)) assert.ok(REGION_PIECES[id], `${id} thiếu trong REGION_PIECES`);
 }
-// 10) Migrate mô hình cũ state.event = {v1} -> events.treasure_land, không mất dữ liệu.
+// 10) Dung sai 1 lượt: app cũ tăng tries thêm 1 sau mỗi lần trượt (bug Sơn Đoòng), máy thứ
+// hai có thể giữ số lượt cũ. Bộ câu lệch đúng 1 phải chấm được; lệch 2 thì vẫn chặn.
+{
+  const d4 = newData();
+  d4.users['u:tol'] = readState(d4, 'u:tol');
+  d4.users['u:tol'].events = { treasure_land: { on: Date.now(), data: { all: true } } };
+  const t0 = regionSet('u:tol', 'sondoong', 0);
+  const res1 = applyAction(d4, 'u:tol', { type: 'region', kind: 'story', landmarkId: 'sondoong', answers: answersFor(t0, t0.length) }, 't1');
+  assert.equal(res1.passed, false, 'lượt 0 trượt');
+  assert.equal(readState(d4, 'u:tol').regionTry.sondoong, 1);
+  // Server đang ở lượt 1. Client cũ gửi bộ của lượt 2 → vẫn chấm được.
+  const t2 = regionSet('u:tol', 'sondoong', 2);
+  const res2 = applyAction(d4, 'u:tol', { type: 'region', kind: 'story', landmarkId: 'sondoong', answers: answersFor(t2, 0) }, 't2');
+  assert.equal(res2.passed, true, 'bộ câu lệch 1 lượt vẫn chấm được');
+  assert.equal(res2.gained, 30);
+  // Bộ câu lệch 2 lượt (máy cũ hơn hẳn) → vẫn chặn.
+  d4.users['u:tol'].regionTry = { ...d4.users['u:tol'].regionTry, sapa: 3 };
+  assert.throws(() => applyAction(d4, 'u:tol', { type: 'region', kind: 'story', landmarkId: 'sapa', answers: answersFor(regionSet('u:tol', 'sapa', 1), 0) }, 't3'), /không khớp/);
+}
+
+// 11) Migrate mô hình cũ state.event = {v1} -> events.treasure_land, không mất dữ liệu.
 const legacyData = newData();
 legacyData.users['u:old'] = { event: { v1: 1234 }, xp: 0 };
 const migrated = readState(legacyData, 'u:old');

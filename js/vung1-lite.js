@@ -163,7 +163,8 @@
         out = out || {};
         var total = Number(out.total) || s.qs.length, correct = Number(out.correct) || 0;
         if (out.passed || Number(out.gained) > 0) { s.story = true; story(); return; }
-        s.tries++;
+        // Server đã tăng lượt; client cũ từng tự tăng thêm nên chấp nhận cả 2 phía.
+        s.tries = out.tries === undefined ? s.tries + 1 : Number(out.tries) || 0;
         box.innerHTML = '<div class="lite-head"><button class="btn ghost" id="v1l-back" type="button">← Danh sách</button>' +
           '<h2>' + esc(L.name) + '</h2></div>' +
           '<div class="card lite-story"><p>Bạn đúng <b>' + correct + '/' + total + '</b> câu, cần <b>' + Math.ceil(total * PASS) +

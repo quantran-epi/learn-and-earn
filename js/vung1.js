@@ -185,7 +185,8 @@ async function finishRound(){
   $('s-ic').textContent = '💪';
   $('s-trea').innerHTML = 'Chưa có gì bị mất — bí mật vẫn ở đó chờ bạn.';
   $('s-go').textContent = 'Chơi lại';
-  $('s-go').onclick = ()=>{ $('story').classList.remove('on'); s.tries = (s.tries || 0) + 1; startRound(L, s); };
+  // s.tries đã là số lượt server trả ở trên — cộng thêm nữa là lệch bộ câu với server.
+  $('s-go').onclick = ()=>{ $('story').classList.remove('on'); startRound(L, s); };
   $('s-close').onclick = ()=> $('story').classList.remove('on');
   $('story').classList.add('on');
 }
