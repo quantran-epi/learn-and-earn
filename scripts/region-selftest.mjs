@@ -133,3 +133,54 @@ assert.equal(migrated.events.treasure_land.on, 1234, 'giữ mốc bật');
 assert.equal(migrated.events.treasure_land.data.regions.v1, 1234, 'giữ vùng đã mở');
 
 console.log('OK — region: ngưỡng 70%, xoay bộ câu theo seed+lượt, chống gửi bộ đáp án tự chế, +30/+20 idempotent');
+
+// 12) Mảnh ghép + câu chuyện đặc biệt: mỗi địa danh xong rơi 1 mảnh; đủ bộ vùng → +200;
+// đủ mọi vùng đang có dữ liệu → +1000. Gọi lại/replay không cộng đôi.
+{
+  const { REGION_PIECES, REGION_SPECIAL, REGION_ALL_SPECIAL, REGION_IDS } = await import('./local-state.mjs');
+  const byRegion = {};
+  for (const id of Object.keys(REGION_PIECES)) (byRegion[regionOf(id)] ||= []).push(id);
+  const play = (d, uid, id) => applyAction(d, uid, { type: 'region', kind: 'story', landmarkId: id, answers: answersFor(regionSet(uid, id, 0), 0) }, `p-${id}`);
+
+  const d5 = newData();
+  const u5 = 'u:pieces';
+  d5.users[u5] = readState(d5, u5);
+  d5.users[u5].events = { treasure_land: { on: Date.now(), data: { regions: Object.fromEntries(REGION_IDS.map((r) => [r, Date.now()])) } } };
+  const v1ids = byRegion.v1;
+  let last;
+  for (const id of v1ids) last = play(d5, u5, id);
+  const st5 = readState(d5, u5);
+  const td = st5.events.treasure_land.data;
+  assert.deepEqual(td.pieces.v1, v1ids, 'mỗi địa danh rơi đúng 1 mảnh, đúng thứ tự');
+  assert.ok(td.storyDone.v1, 'đủ bộ vùng 1 → mở câu chuyện đặc biệt');
+  assert.equal(last.piece.storyOpened, true, 'lượt cuối báo mở chuyện vùng');
+  assert.equal(last.bonus >= REGION_SPECIAL, true, 'lượt cuối có thưởng chuyện vùng');
+  // Mọi vùng đang có dữ liệu xong → +1000 đúng 1 lần.
+  for (const r of REGION_IDS.slice(1)) for (const id of byRegion[r]) play(d5, u5, id);
+  const td2 = readState(d5, u5).events.treasure_land.data;
+  assert.ok(td2.allStoryDone, 'đủ mọi vùng → allStoryDone');
+  // Replay toàn bộ: không cộng thêm mảnh/điểm.
+  const before = readState(d5, u5).xp;
+  for (const id of Object.keys(REGION_PIECES)) {
+    const r = applyAction(d5, u5, { type: 'region', kind: 'story', landmarkId: id, answers: answersFor(regionSet(u5, id, 0), 0) }, `again-${id}`);
+    assert.equal(r.gained, 0, `${id} gọi lại không cộng điểm`);
+  }
+  assert.equal(readState(d5, u5).xp, before, 'replay không đổi điểm');
+  assert.equal(readState(d5, u5).events.treasure_land.data.pieces.v1.length, v1ids.length, 'mảnh không nhân đôi');
+  // Điểm chuyện vùng đúng 1 lần (không phải mỗi lần vào).
+  const td3 = readState(d5, u5).events.treasure_land.data;
+  assert.equal(typeof td3.storyDone.v1, 'number', 'storyDone lưu mốc thời gian');
+  assert.equal(typeof td3.allStoryDone, 'number', 'allStoryDone lưu mốc thời gian');
+
+  // Vùng 2 xong riêng không được thưởng 1000 khi vùng 3 chưa xong.
+  const d6 = newData();
+  const u6 = 'u:pieces2';
+  d6.users[u6] = readState(d6, u6);
+  d6.users[u6].events = { treasure_land: { on: Date.now(), data: { regions: { v1: Date.now(), v2: Date.now() } } } };
+  for (const id of byRegion.v1) play(d6, u6, id);
+  for (const id of byRegion.v2) play(d6, u6, id);
+  assert.equal(readState(d6, u6).events.treasure_land.data.allStoryDone, undefined, 'chưa đủ mọi vùng thì chưa thưởng 1000');
+  assert.ok(readState(d6, u6).events.treasure_land.data.pieces.v2, 'vùng 2 có bộ mảnh riêng');
+}
+
+console.log('OK — mảnh ghép: 1 mảnh/địa danh, +200/vùng, +1000 đủ mọi vùng, idempotent');

@@ -93,6 +93,11 @@ export const REGION_PIECES = {
 export { regionOf };
 export const REGION_STORY = 30;
 export const REGION_PAINT = 20;
+// Câu chuyện đặc biệt của vùng: đủ bộ mảnh ghép (mỗi địa danh rơi 1 mảnh) → +200 mỗi vùng,
+// đủ cả 6 vùng → +1000 một lần. Idempotent bằng storyDone / allStoryDone trong state.
+export const REGION_SPECIAL = 200;
+export const REGION_ALL_SPECIAL = 1000;
+export const REGION_IDS = [...new Set(Object.keys(REGION_PIECES).map((id) => regionOf(id)))].sort();
 const SUBJECT_NAMES = { math: 'Toán', physics: 'Vật lý', english: 'Tiếng Anh' };
 const clean = (s, n = 80) => String(s ?? '').slice(0, n);
 const num = (v, max = 1e7) => Number.isFinite(v) && v >= 0 ? Math.min(v, max) : 0;
@@ -424,7 +429,7 @@ export function applyAction(data, userId, action, actionId) {
     const prev = data.idem[idemKey];
     // Trả lại correct/total đã lưu để client không hiện 0% khi mạng đứt sau khi ghi thành công.
     // gained = 0: lần này không cộng thêm điểm.
-    return { duplicate: true, gained: 0, limited: !!prev.limited, correct: prev.correct ?? 0, total: prev.total ?? 0, maxStreak: prev.maxStreak ?? 0, combo: prev.combo ?? 1, opened: prev.opened ?? null, boss: prev.boss ?? null, card: prev.card ?? null, lifeBox: prev.lifeBox ?? null, passed: prev.passed ?? null, missions: prev.missions, state: stateForClient(readState(data, userId), userId) };
+    return { duplicate: true, gained: 0, limited: !!prev.limited, correct: prev.correct ?? 0, total: prev.total ?? 0, maxStreak: prev.maxStreak ?? 0, combo: prev.combo ?? 1, opened: prev.opened ?? null, boss: prev.boss ?? null, card: prev.card ?? null, lifeBox: prev.lifeBox ?? null, passed: prev.passed ?? null, piece: prev.piece ?? null, bonus: prev.bonus ?? 0, missions: prev.missions, state: stateForClient(readState(data, userId), userId) };
   }
   const state = readState(data, userId);
   const a = action || {};
@@ -442,6 +447,8 @@ export function applyAction(data, userId, action, actionId) {
   let boss = null;
   let lifeBox = null;
   let passed = null; // event vùng đất: lượt chơi này có đạt ngưỡng không (null = không phải lượt đố)
+  let piece = null;  // event vùng đất: mảnh ghép vừa rơi + đã mở chuyện vùng / đủ 6 vùng chưa
+  let bonus = 0;     // điểm chuyện đặc biệt (+200 / +1000) để client biết mở hiệu ứng
   if (a.type === 'complete' || a.type === 'exam' || a.type === 'boss') {
     const subject = clean(a.subject, 20);
     if (!SUBJECTS.includes(subject)) throw new Error('Môn không hợp lệ');
@@ -675,8 +682,10 @@ export function applyAction(data, userId, action, actionId) {
     if (!REGION_PIECES[id]) throw new Error('Địa danh không hợp lệ');
     // Event không phải tính năng thường trực: admin bật cho từng user (events.treasure_land.on).
     if (!isObj(state.events?.treasure_land) || !state.events.treasure_land.on) throw new Error('Sự kiện chưa mở cho tài khoản này');
-    // Mỗi vùng admin bật riêng: user mở vùng 1 chưa chắc mở vùng 2.
-    if (!state.events.treasure_land.data?.regions?.[region]) throw new Error('Vùng này chưa mở cho tài khoản này');
+    // Mỗi vùng admin bật riêng — trừ user test (data.all): coi như mọi vùng đã mở, kể cả
+    // vùng thêm sau này, nên không phải sửa state khi thêm vùng mới.
+    const tlData = state.events.treasure_land.data || {};
+    if (!tlData.all && !tlData.regions?.[region]) throw new Error('Vùng này chưa mở cho tài khoản này');
     touchDay(state);
     state.regions = isObj(state.regions) ? state.regions : {};
     state.regionTry = isObj(state.regionTry) ? state.regionTry : {};
@@ -710,6 +719,29 @@ export function applyAction(data, userId, action, actionId) {
         rec.story = Date.now();
         gained = Math.round(REGION_STORY * rate);
         state.xp = num(state.xp) + gained;
+        // Mảnh ghép của vùng rơi ngay khi mở được câu chuyện địa danh (1 mảnh/địa danh).
+        // Đủ bộ thì mở câu chuyện đặc biệt của vùng (+200), đủ cả 6 vùng thì +1000.
+        // Cả 2 mức khoá bằng storyDone / allStoryDone nên gọi lại không cộng đôi.
+        const data = state.events.treasure_land.data;
+        data.pieces = isObj(data.pieces) ? data.pieces : {};
+        data.storyDone = isObj(data.storyDone) ? data.storyDone : {};
+        const mine = Array.isArray(data.pieces[region]) ? data.pieces[region] : (data.pieces[region] = []);
+        if (!mine.includes(id)) mine.push(id);
+        piece = { landmarkId: id, region, have: mine.length, total: Object.keys(REGION_PIECES).filter((k) => regionOf(k) === region).length };
+        if (mine.length >= piece.total && !data.storyDone[region]) {
+          data.storyDone[region] = Date.now();
+          piece.storyOpened = true;
+          bonus = Math.round(REGION_SPECIAL * rate);
+          gained += bonus;
+          state.xp = num(state.xp) + bonus;
+          if (REGION_IDS.every((r) => data.storyDone[r]) && !data.allStoryDone) {
+            data.allStoryDone = Date.now();
+            piece.allOpened = true;
+            bonus += Math.round(REGION_ALL_SPECIAL * rate);
+            gained += Math.round(REGION_ALL_SPECIAL * rate);
+            state.xp = num(state.xp) + Math.round(REGION_ALL_SPECIAL * rate);
+          }
+        }
       } else {
         // Trượt: xoay sang bộ câu kế tiếp, không mở truyện, không cộng điểm.
         state.regionTry[id] = tries + 1;
@@ -756,8 +788,8 @@ export function applyAction(data, userId, action, actionId) {
   const missions = missionsFor(state.daily.date, userId).map((m) => ({ ...m, progress: missionProgress(m, state.daily.counters), claimed: state.daily.claimed.includes(m.id) }));
   // Lưu cả kết quả phụ trong idem: nếu client gửi lại (mất mạng) thì vẫn hiện đúng
   // boss/card/hộp thay vì "boss thua" oan.
-  if (idemKey) data.idem[idemKey] = { at: Date.now(), gained, limited, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, missions };
-  return { duplicate: false, gained, limited, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, missions, attempt, state: stateForClient(state, userId) };
+  if (idemKey) data.idem[idemKey] = { at: Date.now(), gained, limited, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, missions };
+  return { duplicate: false, gained, limited, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, missions, attempt, state: stateForClient(state, userId) };
 }
 
 // Admin sửa quà qua bot: chỉ đổi tên/giá/icon, giữ nguyên id và lịch sử đơn.
