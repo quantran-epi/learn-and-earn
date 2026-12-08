@@ -77,16 +77,17 @@ Nguồn câu chuyện (đã kiểm): vi.wikipedia.org — Hang Sơn Đoòng, Bã
 - Vùng đang mở: hiện tên + mô tả ngắn + nút "Khám phá".
 - Vùng chưa mở: card mờ, chỉ có 🔒 và chữ "Chưa mở khoá", **không có tên, không có ảnh, không có số địa danh**.
 - **Event KHÔNG phải tính năng thường trực.** Không có menu/tab cố định. Chỉ user được admin bật mới thấy.
-- Nguồn sự thật: `state.event = { [regionId]: ts }` của **từng user** trên server. App đọc qua `/state` → `getState().event`.
-  - `event.v1` có → trang chủ hiện thẻ "Vùng đất báu vật đang mở", vào được `#screen-map`.
-  - `event.v1` không có → **không thẻ, không màn, không dấu vết**. `show('map')` tự đá về `home`, `#map` gõ tay cũng vậy.
+- Nguồn sự thật: `state.events = { <loại>: { on: ts, data: {...} } }` của **từng user** trên server. App đọc qua `/state` → `getState().events`.
+  - Danh mục loại nằm ở `EVENT_TYPES` trong `scripts/local-state.mjs` — thêm loại mới chỉ sửa danh mục, không đổi schema.
+  - `events.treasure_land.on` có → trang chủ hiện thẻ "Vùng đất báu vật đang mở", vào được `#screen-map`.
+  - Không có → **không thẻ, không màn, không dấu vết**. `show('map')` tự đá về `home`, `#map` gõ tay cũng vậy.
   - Admin tắt giữa chừng → lần hydrate/ping kế tiếp app tự `leaveVung1()` + về home.
-- Admin bật/tắt: tab **Users** → nút "Bật event"/"Tắt event" cạnh từng user → `POST /admin/api/event {userId, on}`
-  (nhận cả `userIds: []` để bật hàng loạt). Route bump `configV` nên app thấy ngay ở ping 15s.
-- Server chặn cả action: `applyAction` trả lỗi `Sự kiện chưa mở cho tài khoản này` nếu không có `state.event.v1`
+- Admin bật/tắt: tab **Event** → chọn loại (+ vùng với `treasure_land`) → tick user → "Bật/Tắt cho user đã chọn"
+  → `POST /admin/api/event {type, region?, userIds[], on}`. Route bump `configV` nên app thấy ngay ở ping 15s.
+- Server chặn cả action: `applyAction` trả lỗi `Sự kiện chưa mở cho tài khoản này` nếu không có `events.treasure_land.on`
   (cả `scripts/local-state.mjs` lẫn `worker/worker.js`). Client không tự bật được.
 - Hết event: admin bấm Tắt. Điểm đã cộng giữ nguyên; `state.regions` giữ nguyên để bật lại là chơi tiếp.
-- Mở vùng kế tiếp: thêm id vào `state.event` (ví dụ `v2`) — cùng đường admin, chưa làm UI.
+- Mở vùng kế tiếp: thêm id vào `events.treasure_land.data.regions` (ví dụ `v2`) — cùng đường admin, UI đọc vùng từ server.
 
 ## 6. Kiến trúc kỹ thuật (ĐÃ LÀM — đọc để hiểu, không phải làm lại)
 
@@ -122,14 +123,18 @@ Nguồn câu chuyện (đã kiểm): vi.wikipedia.org — Hang Sơn Đoòng, Bã
 - `screens` có `'map'`.
 - `show()`: **không** xoá `innerHTML` của `#screen-map` (dựng WebGL đắt); rời `'map'` thì `stop()` vòng vẽ + gỡ `body.is-map`.
 - `render()` → `renderMap()`: vẽ 6 card, vùng chưa mở chỉ là khung 🔒 (không tên, không ảnh).
-- `eventOpen()` = `!!getState().event?.v1`. `renderMap` đọc `getState().event` (không còn hằng `OPEN_REGIONS`).
+- `eventOpen()` = `!!getState().events?.treasure_land?.on`; `eventRegionOpen(id)` = `!!...data?.regions?.[id]`.
+  `renderMap` đọc `getState().events` (không còn hằng `OPEN_REGIONS`).
 - `eventHomeCard()` vẽ thẻ vào event ở trang chủ, chỉ khi `eventOpen()`.
+- `checkEventNews()` tra bảng `EVENT_NEWS` theo loại (thêm loại mới = thêm 1 dòng), báo popup 1 lần/user
+  qua `state.eventSeen` + action `ackEvent`.
 - `openVung1()`: đặt `window.__vung1Hooks = {uid, regions, back, award}` → nếu đã có handle thì `start()`; không có module → `openVung1Lite()`; còn lại chèn `vung1-boot.js`, 8s chưa `__vung1Ready` thì chuyển bản nhẹ.
 - `leaveVung1()`: `stop()`, gỡ `is-map`, hiện lại `#map-world`.
 - `openVung1Lite()`: nạp `vung1-data.js` → `vung1-lite.js` → mount; lỗi thì toast + về map (không kẹt màn trắng).
 
 `js/store.js`
-- `state.regions = {}` + `state.event = {}` trong default state; `applyServer` copy `server.regions` và `server.event`.
+- `state.regions = {}` + `state.events = {}` trong default state; `applyServer` copy `server.regions`, `server.events`,
+  `server.eventSeen`, `server.regionTry`.
 
 ### 6.4 Server — action `region` (đã xong, cả 2 nơi)
 
@@ -149,7 +154,9 @@ REGION_V1 = { sondoong:8, sapa:7, thanhho:6, ghenh:5, babie:6, bautrang:5 };
 - Bộ câu sinh bằng `scripts/gen-vung1-pool.mjs` → `js/vung1-pool.js` (client) + `scripts/vung1-pool.mjs` (server).
   **Hai file phải sinh cùng lúc**; thuật toán seed/shuffle nằm trong generator, đừng sửa tay 1 bên.
 - `worker/worker.js` KHÔNG có ngân hàng câu hỏi nên từ chối `kind:'story'` ("cần server local"), chỉ nhận painting.
-- Admin bật event: `POST /admin/api/event {userId|userIds[], on}` → `state.event.v1` + bump `configV`.
+- Admin bật event: `POST /admin/api/event {type, region?, userIds[], on}` → `events[type]` (với `treasure_land` là
+  `data.regions[region]`) + bump `configV`. Bật hết vùng cuối cùng bị tắt thì bỏ hẳn loại khỏi state.
+- Migrate: `state.event = {v1: ts}` cũ → `events.treasure_land` lúc `readState`; server ghi lại đĩa 1 lần khi boot.
 - Thông báo mở event 1 lần/user: server giữ `state.eventSeen` (action `ackEvent`), app so `getState().eventSeen`.
 
 ### 6.5 Fallback máy cũ
@@ -194,7 +201,7 @@ Chưa commit, chưa push (theo yêu cầu: không push tới khi test xong + hea
 |---|---|
 | CSS rò rỉ đè UI các màn khác | **đã sửa**: bọc toàn bộ dưới `.vung1-root`, bỏ `:root`/`*`/`h1..b` trần, đổi tên keyframes. Đo computed style 6 màn (home/practice/missions/rewards/profile/collection) ở 390 và 412 trước (worktree `ffc8a4e^`) và sau: **0 khác biệt**, tràn ngang 0 |
 | Bỏ menu/tab Bản đồ | **đã sửa**: xoá `data-nav="map"`; nav còn 6 mục |
-| Event do server bật theo user | **đã sửa**: `state.event`, admin route `event`, chặn action ở server (local + worker), app không thấy gì khi tắt |
+| Event do server bật theo user | **đã sửa**: `state.events` theo loại, tab Event chọn loại + user, chặn action ở server (local + worker), app không thấy gì khi tắt |
 | Bản 2D cũng bị chặn như bản 3D | **đã sửa**: cùng `hooks.award` → server từ chối nếu event tắt |
 | Test | 3D mở/đóng, 2D fallback, award 30 → lặp 0, tắt event thì award báo lỗi + XP không đổi, `@map` gõ tay bị đá về home, admin tắt giữa chừng → tự về home. `npm test` pass |
 
@@ -217,7 +224,7 @@ Chưa commit, chưa push (theo yêu cầu: không push tới khi test xong + hea
 - Màn Bản đồ `position:fixed` phủ lên topbar/nav → `body.is-map` ẩn chúng; nhớ gỡ class khi rời.
 - **ĐÃ TỪNG VỠ UI CẢ APP (commit `ffc8a4e`)**: `css/vung1.css` để selector trần `:root{--gold…}`, `*`, `h1,h2,h3,b`, `.card`, `.btn`, `.chip`, `.story`, `.treasure`, `.loading`, `.tip`… File được `<link>` toàn cục nên chúng đè `css/style.css`: mọi `.card` thành nền tím đậm viền vàng, chữ đậm đổi font, token màu bị thay. Đã bọc hết dưới `.vung1-root`, đổi `@keyframes spin`→`v1spin`, `isup`→`v1isup`, token đổi thành biến cục bộ trên `.vung1-root`. Thêm scope mới thì kiểm bằng:
   `grep -nE "^[^ \t/*@}][^{]*\{" css/vung1.css` — chỉ được ra `.vung1-root…`, `.map-world`, `.region-…`, `.v1-lite`, `#screen-map`, `body.is-map`, `@media`.
-- Event phải **server-quyết định theo user** (`state.event`), không dùng hằng client. Không có nút menu cho event.
+- Event phải **server-quyết định theo user** (`state.events[loại]`), không dùng hằng client. Không có nút menu cho event.
 - Mọi id trong vùng 1 đã prefix `v1-` (đã kiểm không trùng id với app).
 - Đừng patch khối `LANDMARKS` bằng regex (từng làm hỏng file); giờ khối đó nằm trong `js/vung1-data.js` và sinh bằng script.
 - Đừng chạy server test thứ 2 trùng bot token (Telegram `Conflict: terminated by other getUpdates`).
@@ -238,3 +245,15 @@ Chưa commit, chưa push (theo yêu cầu: không push tới khi test xong + hea
 - Lỗi đã bắt khi test: reload giữa lượt làm bộ câu lệch server vì `tries` chỉ ở server →
   `mountVung1` đọc `hooks.tries` và `award` trả kèm `tries`; `finishRound` dùng số của server.
 - Test: `node scripts/region-selftest.mjs` (đã nằm trong `npm test`).
+
+### 7.3 Tổng quát hoá theo loại event (2026-12-08, commit `0e9a4c5`, chưa push)
+
+"Vùng đất báu vật" chỉ là loại event ĐẦU TIÊN. Đã đổi schema để loại mới không phải sửa schema:
+
+| Việc | Trạng thái |
+|---|---|
+| Schema | `state.events = { <loại>: { on: ts, data: {...} } }` thay `state.event`. Danh mục loại: `EVENT_TYPES` trong `scripts/local-state.mjs` |
+| Migration | `state.event = {v1: ts}` → `events.treasure_land`; `readState` migrate khi đọc, server ghi lại đĩa 1 lần lúc boot. Dữ liệu thật `u:quantrandev` giữ 331✦, `events.treasure_land.data.regions.v1` đúng |
+| Admin | Tab **Event**: chọn loại (kèm số user đang bật) → chọn vùng (danh sách do server trả) → tick user → Bật/Tắt. Payload `{type, region?, userIds[], on}` |
+| Client | `eventOpen(type)`, `eventRegionOpen(id)`, popup `EVENT_NEWS[type]` — thêm loại = thêm 1 dòng bảng + 1 nhánh render |
+| Test | `region-selftest` (ngưỡng, xoay bộ, chống tự chế đáp án, idempotent, migrate), `admin-actions-selftest` (thiếu/loại lạ/vùng lạ bị chặn, bật 2 user, tắt hết vùng → bỏ loại), browser: popup + map + admin Event tab |
