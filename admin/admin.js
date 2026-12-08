@@ -388,12 +388,25 @@
 
   // ---------- Đơn quà ----------
   var orders = null;
+  var oFilter = '';
+  function renderOrderUsers() {
+    var count = {};
+    (orders || []).forEach(function (o) { count[o.userId] = (count[o.userId] || 0) + 1; });
+    var ids = Object.keys(count).sort(function (a, b) { return count[b] - count[a]; });
+    $('o-user').innerHTML = '<option value="">Tất cả user (' + (orders || []).length + ')</option>'
+      + ids.map(function (id) {
+        return '<option value="' + esc(id) + '">' + esc(id) + ' · ' + count[id] + ' đơn</option>';
+      }).join('');
+    $('o-user').value = ids.indexOf(oFilter) >= 0 ? oFilter : '';
+    oFilter = $('o-user').value;
+  }
   function renderOrders() {
     if (!orders) return;
-    var pending = orders.filter(function (o) { return !o.fulfilled && !o.sold; });
-    var doneCount = orders.filter(function (o) { return o.fulfilled; }).length;
-    $('o-sum').textContent = orders.length + ' đơn · ' + pending.length + ' chờ gửi · ' + doneCount + ' đã gửi';
-    $('o-list').innerHTML = orders.map(function (o) {
+    var shown = oFilter ? orders.filter(function (o) { return o.userId === oFilter; }) : orders;
+    var pending = shown.filter(function (o) { return !o.fulfilled && !o.sold; });
+    var doneCount = shown.filter(function (o) { return o.fulfilled; }).length;
+    $('o-sum').textContent = (oFilter ? oFilter + ' · ' : '') + shown.length + ' đơn · ' + pending.length + ' chờ gửi · ' + doneCount + ' đã gửi';
+    $('o-list').innerHTML = shown.map(function (o) {
       var tag = o.fulfilled ? '<span class="gift-tag is-done">✅ đã gửi ' + fmtTime(o.fulfilledAt) + '</span>'
         : o.sold ? '<span class="gift-tag is-sold">🔄 đã bán</span>' : '';
       return '<li class="item item-static"><span class="item-ico">' + esc(o.icon) + '</span>'
@@ -414,11 +427,17 @@
         return;
       }
       orders = r.body.orders;
+      renderOrderUsers();
       renderOrders();
     }, function () {
       $('o-sum').textContent = 'Mất kết nối tới server';
     });
   }
+
+  $('o-user').onchange = function () {
+    oFilter = $('o-user').value;
+    renderOrders();
+  };
 
   $('o-list').onclick = function (e) {
     var btn = e.target.closest('[data-done]');
