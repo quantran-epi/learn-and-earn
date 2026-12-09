@@ -498,7 +498,7 @@ function drawPainting(cv, L){
     else { sea.addColorStop(0,'#2E6E86'); sea.addColorStop(.5,'#57A9B4'); sea.addColorStop(1,'#0F3F52'); }
     c.fillStyle = sea; c.fillRect(0,0,W,H);
     // đảo: khối xanh xám in trên đường chân trời, số lượng theo địa danh
-    const n = L.id==='v4ulaocham' ? 0 : (L.id==='v4nhathang' ? 9 : (L.id==='v4phuquoc' ? 4 : (L.id==='v4condao' ? 6 : 8)));
+    const n = (L.id==='v4nhathang' ? 9 : (L.id==='v4phuquoc' ? 4 : (L.id==='v4condao' ? 6 : 8)));
     c.fillStyle = L.id==='v4lyson' ? '#4A3A2E' : '#2C4A4E';
     for (let i=0;i<n;i++){
       const x = W*(0.10 + i*(0.80/Math.max(1,n-1)));
@@ -2066,8 +2066,12 @@ function boot(){
       const topGuard = ($('locbar')?.getBoundingClientRect().bottom ?? 110) + 6;
       const botGuard = H - (($('hint')?.getBoundingClientRect().height ?? 56) + 16);
       const p = new THREE.Vector3();
-      LANDMARKS.forEach(L=>{
-        const w = WORLD[L.id]; if (!w || !w.labelEl) return;
+      // Ưu tiên địa danh gần camera: nhãn gần vẽ trước, nhãn xa chồng lên thì ẩn.
+      const order = LANDMARKS
+        .map(L=>{ const w = WORLD[L.id]; return w && w.labelEl ? {L, w, d: camera.position.distanceToSquared(p.set(L.x, w.anchorY, L.z))} : null; })
+        .filter(Boolean).sort((a,b)=>a.d-b.d);
+      const placed = [];
+      order.forEach(({L, w})=>{
         // Neo vào ĐỈNH KHỐI ĐỊA DANH (chùa / cụm công trình), không phải đỉnh núi của đảo:
         // dùng đỉnh terrain thì nhãn bay lên giữa trời cách đảo cả trăm pixel.
         p.set(L.x, w.anchorY, L.z).project(camera);
@@ -2077,11 +2081,15 @@ function boot(){
         const halfW = el.offsetWidth/2 || 60;
         // Ngoài khung / sát mép thì ẩn: clamp sẽ dán nhãn vào rìa và chúng chồng nhau.
         if (off || y < 0 || y > H || x < halfW + 8 || x > W - halfW - 8){ el.style.display = 'none'; return; }
-        el.style.display = 'block';
         const hh = el.offsetHeight || 24;                   // nhãn vẽ bằng translate(-50%,-100%):
         //   đáy ở y, nên khi clamp phải cộng chiều cao cho mép trên.
         const yy = Math.min(botGuard, Math.max(topGuard + hh, y));
-        el.style.transform = `translate(-50%,-100%) translate(${Math.min(W-halfW-8, Math.max(halfW+8, x))}px, ${yy}px)`;
+        const cx = Math.min(W-halfW-8, Math.max(halfW+8, x));
+        const bx = {l: cx-halfW-4, r: cx+halfW+4, t: yy-hh-4, b: yy+4};   // lề 4px
+        if (placed.some(q=> bx.l < q.r && bx.r > q.l && bx.t < q.b && bx.b > q.t)){ el.style.display = 'none'; return; }
+        placed.push(bx);
+        el.style.display = 'block';
+        el.style.transform = `translate(-50%,-100%) translate(${cx}px, ${yy}px)`;
       });
     }
     ANIM.forEach(A=>{
