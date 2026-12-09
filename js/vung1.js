@@ -3102,9 +3102,11 @@ function boot(){
       const botGuard = H - (($('hint')?.getBoundingClientRect().height ?? 56) + 16);
       const p = new THREE.Vector3();
       // Ưu tiên địa danh gần camera: nhãn gần vẽ trước, nhãn xa chồng lên thì ẩn.
+      // Hoà khoảng cách thì theo thứ tự cố định trong LANDMARKS: chỉ sort thuần khoảng cách thì
+      // 2 nhãn gần bằng nhau đổi chỗ mỗi frame, cái này ẩn cái kia → nhấp nháy.
       const order = LANDMARKS
-        .map(L=>{ const w = WORLD[L.id]; return w && w.labelEl ? {L, w, d: camera.position.distanceToSquared(p.set(L.x, w.anchorY, L.z))} : null; })
-        .filter(Boolean).sort((a,b)=>a.d-b.d);
+        .map((L, i)=>{ const w = WORLD[L.id]; return w && w.labelEl ? {i, L, w, d: camera.position.distanceToSquared(p.set(L.x, w.anchorY, L.z))} : null; })
+        .filter(Boolean).sort((a,b)=> (a.d - b.d) || (a.i - b.i));
       const placed = [];
       order.forEach(({L, w})=>{
         // Neo vào ĐỈNH KHỐI ĐỊA DANH (chùa / cụm công trình), không phải đỉnh núi của đảo:
@@ -3113,17 +3115,25 @@ function boot(){
         const off = p.z > 1;                                 // sau lưng camera
         const x = (p.x*0.5 + 0.5)*W, y = (-p.y*0.5 + 0.5)*H;
         const el = w.labelEl;
-        const halfW = el.offsetWidth/2 || 60;
+        // Đo bề rộng CHỈ khi đang hiện: phần tử display:none có offsetWidth = 0 nên nếu đọc
+        // lúc ẩn thì ngưỡng biên nhảy giữa 60 và bề rộng thật → lật display.
+        if (el.style.display !== 'none') w.halfW = el.offsetWidth/2;
+        const halfW = w.halfW || 60;
+        // Trễ 12px: đang hiện thì phải ra hẳn ngoài biên mới ẩn, đang ẩn thì phải vào sâu
+        // mới hiện. Không có trễ, nhãn nằm đúng mép lật display mỗi frame khi camera rung nhẹ.
+        const m = w.shown ? -12 : 12;
+        const hide = ()=>{ el.style.display = 'none'; w.shown = false; };
         // Ngoài khung / sát mép thì ẩn: clamp sẽ dán nhãn vào rìa và chúng chồng nhau.
-        if (off || y < 0 || y > H || x < halfW + 8 || x > W - halfW - 8){ el.style.display = 'none'; return; }
+        if (off || y < -m || y > H + m || x < halfW + 8 + m || x > W - halfW - 8 - m){ hide(); return; }
         const hh = el.offsetHeight || 24;                   // nhãn vẽ bằng translate(-50%,-100%):
         //   đáy ở y, nên khi clamp phải cộng chiều cao cho mép trên.
         const yy = Math.min(botGuard, Math.max(topGuard + hh, y));
         const cx = Math.min(W-halfW-8, Math.max(halfW+8, x));
         const bx = {l: cx-halfW-4, r: cx+halfW+4, t: yy-hh-4, b: yy+4};   // lề 4px
-        if (placed.some(q=> bx.l < q.r && bx.r > q.l && bx.t < q.b && bx.b > q.t)){ el.style.display = 'none'; return; }
+        if (placed.some(q=> bx.l < q.r && bx.r > q.l && bx.t < q.b && bx.b > q.t)){ hide(); return; }
         placed.push(bx);
         el.style.display = 'block';
+        w.shown = true;
         el.style.transform = `translate(-50%,-100%) translate(${cx}px, ${yy}px)`;
       });
     }
