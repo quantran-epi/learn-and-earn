@@ -2153,6 +2153,21 @@ function instScatter(g, geo, mat, items){
   });
   m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
 }
+// Người tí hon để so tỉ lệ công trình: thân trụ + đầu cầu, cao ~0.19 đơn vị cảnh.
+// p.y bỏ trống thì tự lấy cao độ địa hình; p.k là hệ số phóng to (người gần to hơn).
+function tinyFolk(g, list, cols){
+  const bodyGeo = new THREE.CylinderGeometry(0.016, 0.022, 0.11, 4);
+  const headGeo = new THREE.SphereGeometry(0.026, 5, 3);
+  const bodyI = cols.map(()=>[]), headI = [];
+  list.forEach((p, i)=>{
+    const y = p.y != null ? p.y : padY(p.x, p.z), k = p.k || 1;
+    bodyI[i % cols.length].push({x:p.x, y:y + 0.055*k, z:p.z, sx:k, sy:k, sz:k, ry:p.ry || 0});
+    headI.push({x:p.x, y:y + 0.135*k, z:p.z, sx:k, sy:k, sz:k});
+  });
+  bodyI.forEach((b, i)=> instScatter(g, bodyGeo,
+    new THREE.MeshLambertMaterial({color:cols[i], flatShading:true}), b));
+  instScatter(g, headGeo, new THREE.MeshLambertMaterial({color:0xE8C9A0}), headI);
+}
 // mảng rêu bám thân tháp (mỹ Sơn ẩm, tháp cổ rêu phủ).
 function mossPatches(g, w, bodyH, mat, n = 4){
   for (let i=0;i<n;i++){
@@ -2916,6 +2931,9 @@ function buildPoNagar(){
 // Vạn Lý Trường Thành: tường đá uốn theo sống núi, 3 tháp gác, bậc đá, thông núi, đá lở.
 function buildGreatWall(){
   const g = new THREE.Group();
+  // đĩa nền riêng của cảnh (mỗi địa danh một tông đất khác nhau)
+  const padDisc = makeMesa(5.2, 0.30, 0.80, 0x5E8A5A, 0x669260, 0x6FA678, 7.3, 30, 7);
+  padDisc.position.y = -0.22; padDisc.receiveShadow = true; g.add(padDisc);
   const stone = new THREE.MeshLambertMaterial({color:0x9A9384, flatShading:true});
   const stoneDk = new THREE.MeshLambertMaterial({color:0x78715F, flatShading:true});
   const brick = new THREE.MeshLambertMaterial({color:0xA89178, flatShading:true});
@@ -2996,12 +3014,34 @@ function buildGreatWall(){
   const mile = [];
   for (const mx of [-2.0, 1.6]) mile.push({x:mx, y:padY(mx, 0.85) + 0.22, z:0.85});
   instScatter(g, new THREE.BoxGeometry(0.16, 0.44, 0.12), brick, mile);
+  // người đi trên mặt tường: tí hon nhưng đúng tỉ lệ tường thật, đọc ngay ra quy mô
+  tinyFolk(g, [
+    {x:-2.4, y:ridgeY(-2.4) + 0.19, z:0.03},
+    {x:-1.9, y:ridgeY(-1.9) + 0.19, z:-0.02},
+    {x:1.3, y:ridgeY(1.3) + 0.19, z:0.04},
+    {x:2.6, y:padY(2.6, 1.3) + 0.02, z:1.3, k:1.5},
+    {x:-3.6, y:padY(-3.6, -1.1) + 0.02, z:-1.1, k:1.5},
+  ], [0xB8433A, 0x3E5A8A, 0xE0D8C0, 0x6E4A2A]);
+  // thùng gỗ + cờ nhỏ ở chân tháp gác giữa
+  const barrelM = new THREE.MeshLambertMaterial({color:0x7A5632, flatShading:true});
+  instScatter(g, new THREE.CylinderGeometry(0.07, 0.06, 0.16, 6), barrelM, [
+    {x:0.62, y:padY(0.62, -0.55) + 0.08, z:-0.55},
+    {x:0.80, y:padY(0.80, -0.42) + 0.08, z:-0.42},
+  ]);
+  const flagPole = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.70, 4), barrelM);
+  flagPole.position.set(0.2, ridgeY(0.2) + 0.35, -0.52); g.add(flagPole);
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.15),
+    new THREE.MeshLambertMaterial({color:0xC8402E, side:THREE.DoubleSide}));
+  flag.position.set(0.33, ridgeY(0.2) + 0.62, -0.52); g.add(flag);
   return g;
 }
 
 // Colosseum: vành elip 3 tầng vòm, tầng trên đổ một nửa, sàn cát, cây ô liu, gạch vụn.
 function buildColosseum(){
   const g = new THREE.Group();
+  // đĩa nền riêng của cảnh (mỗi địa danh một tông đất khác nhau)
+  const padDisc = makeMesa(5.2, 0.30, 0.80, 0xA98F58, 0xB49A64, 0xC0A878, 7.3, 30, 7);
+  padDisc.position.y = -0.20; padDisc.receiveShadow = true; g.add(padDisc);
   const trav = new THREE.MeshLambertMaterial({color:0xC2B49A, flatShading:true});
   const travDk = new THREE.MeshLambertMaterial({color:0x9E8F76, flatShading:true});
   const hole = new THREE.MeshBasicMaterial({color:0x241C14});
@@ -3106,12 +3146,53 @@ function buildColosseum(){
   instScatter(g, new THREE.IcosahedronGeometry(0.14, 0), stone, rocks);
   // lối vào rải sỏi
   dirtPath(g, [[0.2, 2.9], [0.1, 2.4], [0, 2.0]], 0.34, padY, 0xB8A888);
+  // khán giả tí hon trên vành khán đài: chấm màu, đọc ra quy mô đấu trường
+  const crowd = [], crowdC = [0xC4553E, 0xE4D9C0, 0x3E6E8A, 0xD8A93E, 0x6A4E7A];
+  for (let i=0;i<46;i++){
+    const a = Math.random()*6.283;
+    const r = 0.80 + Math.random()*0.18;                  // nửa đường kính vành ghế
+    crowd.push({x:Math.cos(a)*RX*r, y:0.14, z:Math.sin(a)*RZ*r, k:0.9});
+  }
+  // người đứng sàn đấu quanh tâm
+  for (let i=0;i<6;i++){
+    const a = (i/6)*6.283 + 0.4;
+    crowd.push({x:Math.cos(a)*0.55, y:0.10, z:Math.sin(a)*0.55, k:1.2});
+  }
+  tinyFolk(g, crowd, crowdC);
+  // cột đá gãy rải quanh chân (3 thân + 2 đế rời) — đổ nát đặc trưng La Mã
+  const colM = new THREE.MeshLambertMaterial({color:0xC9BBA0, flatShading:true});
+  [[2.85, 1.1, 0.30, 0.06], [2.6, -1.3, 0.22, -0.5], [-2.95, 0.6, 0.26, 0.9]].forEach(([cx, cz, h, tilt])=>{
+    const y = padY(cx, cz);
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, h, 7), colM);
+    c.position.set(cx, y + h*0.42, cz);
+    c.rotation.set(tilt, Math.random()*3, tilt*0.7);
+    c.castShadow = true; g.add(c);
+  });
+  instScatter(g, new THREE.BoxGeometry(0.20, 0.06, 0.20), travDk, [
+    {x:-2.4, y:padY(-2.4, -1.9) + 0.04, z:-1.9, ry:0.4},
+    {x:2.1, y:padY(2.1, 2.0) + 0.04, z:2.0, ry:1.2},
+  ]);
+  // thùng gỗ + cờ hiệu trước lối vào
+  instScatter(g, new THREE.CylinderGeometry(0.075, 0.065, 0.17, 6),
+    new THREE.MeshLambertMaterial({color:0x7A5632, flatShading:true}), [
+    {x:-0.55, y:padY(-0.55, 2.35) + 0.09, z:2.35},
+    {x:-0.72, y:padY(-0.72, 2.22) + 0.09, z:2.22},
+  ]);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.60, 4),
+    new THREE.MeshLambertMaterial({color:0x6B4A2A}));
+  pole.position.set(0.62, padY(0.62, 2.2) + 0.30, 2.2); g.add(pole);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.13),
+    new THREE.MeshLambertMaterial({color:0xB03A30, side:THREE.DoubleSide}));
+  fl.position.set(0.73, padY(0.62, 2.2) + 0.53, 2.2); g.add(fl);
   return g;
 }
 
 // Machu Picchu: ruộng bậc thang đá, cụm nhà đá có mái đầu hồi, đỉnh Huayna Picchu phía sau.
 function buildMachuPicchu(){
   const g = new THREE.Group();
+  // đĩa nền riêng của cảnh (mỗi địa danh một tông đất khác nhau)
+  const padDisc = makeMesa(5.0, 0.28, 0.80, 0x6E8A64, 0x789468, 0x82A06E, 7.3, 30, 7);
+  padDisc.position.y = -0.20; padDisc.receiveShadow = true; g.add(padDisc);
   const stone = new THREE.MeshLambertMaterial({color:0xA79C88, flatShading:true});
   const stoneDk = new THREE.MeshLambertMaterial({color:0x8A8070, flatShading:true});
   const grassM = new THREE.MeshLambertMaterial({color:0x6FA84E});
@@ -3132,7 +3213,9 @@ function buildMachuPicchu(){
     return y;
   };
   tiers.forEach((T, i)=>{
-    const m = makeMesa(T.R, T.H, T.flat, 0x9A8E7A, 0x8A7E68, TH.grass, i*2.3, 30, 8);
+    // mặt bậc phủ cỏ xanh (Inca trồng trọt), chỉ viền đá mới xám — bản cũ để nâu đất
+    // nên cả quần thể đọc thành gò đất trọc.
+    const m = makeMesa(T.R, T.H, T.flat, 0x86A85E, 0x7A9464, 0x5E7A50, i*2.3, 30, 8);
     m.position.set(0, T.y, T.z); g.add(m);
   });
   // tường chắn đá ở mép từng bậc (dải hộp mảnh)
@@ -3188,23 +3271,68 @@ function buildMachuPicchu(){
   instScatter(g, new THREE.ConeGeometry(0.045, 0.18, 4), grassM, tuftI);
   // lối mòn đá lên bậc
   dirtPath(g, [[1.9, 2.6], [1.2, 1.9], [0.4, 1.2], [-0.2, 0.5]], 0.28, surfY, 0x9C9078);
+  // du khách tí hon đứng trên các bậc: ruộng bậc thang không có người thì mất hết tỉ lệ
+  // (dùng surfY chứ không phải padY — mặt bậc cao hơn nền, padY là chôn người dưới đá)
+  tinyFolk(g, [
+    {x:1.55, z:1.55, k:1.5, y:surfY(1.55, 1.55)},
+    {x:1.25, z:1.30, k:1.5, y:surfY(1.25, 1.30)},
+    {x:-2.0, z:0.9, k:1.4, y:surfY(-2.0, 0.9)},
+    {x:-0.6, z:-0.2, k:1.2, y:surfY(-0.6, -0.2)},
+    {x:0.5, z:0.1, k:1.2, y:surfY(0.5, 0.1)},
+    {x:1.9, z:0.5, k:1.4, y:surfY(1.9, 0.5)},
+  ], [0xD8D2C4, 0x4E6E8A, 0xC4553E, 0x3E5A4A]);
+  // tảng đá lớn + dương xỉ quanh chân: đá hoa cương lở và cây mọc chen khe đá
+  const boulders = [];
+  for (let i=0;i<9;i++){
+    const a = Math.random()*6.283, r = 3.2 + Math.random()*1.8;
+    const x = Math.cos(a)*r, z = Math.sin(a)*r*0.85 + 0.6;
+    boulders.push({x, y:padY(x, z) + 0.12, z, sx:0.55 + Math.random()*0.7,
+      sy:0.40 + Math.random()*0.45, sz:0.5 + Math.random()*0.7,
+      ry:Math.random()*3, rx:(Math.random()-0.5)*0.5});
+  }
+  instScatter(g, new THREE.IcosahedronGeometry(0.34, 0), rock, boulders);
+  const ferns = [];
+  for (let i=0;i<26;i++){
+    const a = Math.random()*6.283, r = 2.4 + Math.random()*2.4;
+    const x = Math.cos(a)*r, z = Math.sin(a)*r*0.9;
+    for (let k=0;k<3;k++){
+      const fa = k*2.09 + i;
+      ferns.push({x, y:padY(x, z) + 0.10, z, rx:Math.cos(fa)*0.9, rz:Math.sin(fa)*0.9, ry:fa, sy:1.3});
+    }
+  }
+  instScatter(g, new THREE.ConeGeometry(0.045, 0.20, 4),
+    new THREE.MeshLambertMaterial({color:0x3E7A46, flatShading:true}), ferns);
   return g;
 }
 
-// Kim tự tháp Giza: 3 kim tự tháp lớn nhỏ + tượng nhân sư, cát, đá vụn, lạc đà.
+// Kim tự tháp Giza: 3 kim tự tháp + đền thung lũng, nền cát cồn, bụi gai khô, lạc đà.
 function buildGiza(){
   const g = new THREE.Group();
-  const pyr = new THREE.MeshLambertMaterial({color:0xD8BC88, flatShading:true});
-  const pyrDk = new THREE.MeshLambertMaterial({color:0xBFA472, flatShading:true});
+  const pyr = new THREE.MeshLambertMaterial({color:0xCEAF78, flatShading:true});
+  const pyrDk = new THREE.MeshLambertMaterial({color:0xB2915C, flatShading:true});
   const sandM = new THREE.MeshLambertMaterial({color:0xE0CB9C, flatShading:true});
   const stone = new THREE.MeshLambertMaterial({color:0xC0A87E, flatShading:true});
   const camel = new THREE.MeshLambertMaterial({color:0x9A7B52, flatShading:true});
-  // nền cát: vành gò thấp, mép chìm vào cỏ
-  const base = makeMound(4.6, 0.26, 0xE6D3A6, 0xE0CB9C, TH.grass, 3.1, 30, 8);
-  base.position.y = -0.04; g.add(base);
-  // 3 kim tự tháp: cạnh 4, xoay 45° → mặt phẳng hướng người xem
+  const rock = new THREE.MeshLambertMaterial({color:0x8C8478, flatShading:true});
+  // Nền SA MẠC: đĩa cát rộng phủ kín sân (mép cũng màu cát, không hở cỏ xanh),
+  // + 3 gờ cồn cát thấp uốn quanh chân kim tự tháp.
+  const base = makeMesa(7.4, 0.26, 0.86, 0xE9D6A8, 0xE0CB9C, 0xD8C08C, 3.1, 36, 9);
+  base.position.y = -0.09; g.add(base);
+  const duneM = new THREE.MeshLambertMaterial({color:0xDCC48E, flatShading:true});
+  const dunes = [];
+  [[4.0, 0.0, 2.6], [-3.8, 2.4, 2.2], [1.2, -4.0, 2.4], [4.6, -3.0, 1.8]].forEach(([dx, dz, w], i)=>{
+    for (let k=0;k<5;k++){
+      const a = (k/5)*6.283 + i;
+      dunes.push({x:dx + Math.cos(a)*w*0.42, y:padY(dx, dz) + 0.10,
+        z:dz + Math.sin(a)*w*0.30, sx:w*0.55, sy:0.16 + Math.random()*0.10,
+        sz:w*0.34, ry:a, rz:(Math.random()-0.5)*0.12});
+    }
+  });
+  instScatter(g, new THREE.SphereGeometry(1, 7, 4), duneM, dunes);
+  // 3 kim tự tháp: cạnh 4, xoay 45° → mặt phẳng hướng người xem.
+  // Cao hơn bản cũ (1.55/1.05/0.66): ở góc nhìn tổng, tháp thấp đọc thành "tấm đá dẹt".
   const p3 = [
-    [-1.5, -0.6, 1.35, 1.55], [1.0, -1.1, 0.95, 1.05], [1.9, 0.1, 0.62, 0.66],
+    [-1.5, -0.6, 1.55, 2.10], [1.0, -1.1, 1.05, 1.45], [1.9, 0.1, 0.68, 0.92],
   ];
   p3.forEach(([px, pz, r, h], i)=>{
     const y = Math.max(padY(px, pz), 0.05);
@@ -3301,20 +3429,34 @@ function buildGiza(){
     cd.traverse(o => { if (o.isMesh) o.castShadow = true; });
     g.add(cd);
   });
-  // cỏ khô ven ria
-  const tuftI = [];
-  for (let i=0;i<26;i++){
-    const a = Math.random()*6.283, r = 3.6 + Math.random()*1.2;
+  // bụi gai khô: chùm cành nhọn xám nâu, không phải cỏ xanh
+  const thornI = [];
+  for (let i=0;i<34;i++){
+    const a = Math.random()*6.283, r = 2.6 + Math.random()*3.0;
     const x = Math.cos(a)*r, z = Math.sin(a)*r*0.85;
-    tuftI.push({x, y:padY(x, z) + 0.06, z});
+    for (let k=0;k<4;k++){
+      const ta = k*1.6 + i;
+      thornI.push({x, y:padY(x, z) + 0.10, z, rx:Math.cos(ta)*0.7, rz:Math.sin(ta)*0.7, ry:ta});
+    }
   }
-  instScatter(g, new THREE.ConeGeometry(0.04, 0.16, 4), new THREE.MeshLambertMaterial({color:0x9A8A5E}), tuftI);
+  instScatter(g, new THREE.ConeGeometry(0.030, 0.26, 4),
+    new THREE.MeshLambertMaterial({color:0x8A7A56, flatShading:true}), thornI);
+  // du khách + người dẫn lạc đà: bóng người nhỏ dưới chân kim tự tháp là thứ đọc ra
+  // "kim tự tháp to cỡ nào" nhanh nhất. k=1.4 vì cảnh này phải đứng xa mới thấy đủ 3 tháp.
+  tinyFolk(g, [
+    {x:0.2, z:2.9, k:1.4}, {x:0.45, z:2.75, k:1.4}, {x:-0.15, z:3.05, k:1.4},
+    {x:-2.2, z:0.6, k:1.6}, {x:2.3, z:2.3, k:1.6},
+    {x:1.6, z:1.4, k:1.5}, {x:-1.0, z:-2.4, k:1.7},
+  ], [0xC4553E, 0xE8E0CC, 0x3E5A8A, 0x5A4A32]);
   return g;
 }
 
 // Tháp Eiffel: 4 chân vát, 2 sàn, khung thưa, đỉnh ăng-ten; quanh là bãi cỏ, hàng cây, cột đèn.
 function buildEiffel(){
   const g = new THREE.Group();
+  // đĩa nền riêng của cảnh (mỗi địa danh một tông đất khác nhau)
+  const padDisc = makeMesa(5.4, 0.26, 0.80, 0x74B052, 0x7CB85A, 0x6FA84E, 7.3, 30, 7);
+  padDisc.position.y = -0.20; padDisc.receiveShadow = true; g.add(padDisc);
   const iron = new THREE.MeshLambertMaterial({color:0x6E5440, flatShading:true});
   const ironDk = new THREE.MeshLambertMaterial({color:0x584330, flatShading:true});
   const lawn = new THREE.MeshLambertMaterial({color:0x6FA84E});
@@ -3444,6 +3586,22 @@ function buildEiffel(){
     beds[i % 3].push({x, y:padY(x, z) + 0.14, z, sx:0.8, sy:0.8, sz:0.8});
   }
   beds.forEach((arr, i)=> instScatter(g, new THREE.IcosahedronGeometry(0.09, 0), flowerM[i], arr));
+  // dải sỏi ngang: lối công viên thật có nhiều nhánh, không chỉ một trục giữa
+  dirtPath(g, [[-2.6, 0.9], [-1.2, 0.75], [0, 0.6], [1.3, 0.75], [2.5, 1.0]], 0.26, padY, 0xD8CBB0);
+  dirtPath(g, [[-2.4, -1.9], [-1.0, -1.4], [0, -1.2], [1.1, -1.5], [2.3, -2.0]], 0.22, padY, 0xD8CBB0);
+  // người dạo công viên: ngồi ghế + đứng ngắm tháp
+  tinyFolk(g, [
+    {x:-1.15, z:0.6, y:padY(-1.15, 0.6) + 0.19, k:1.1},
+    {x:1.15, z:-0.9, y:padY(1.15, -0.9) + 0.19, k:1.1},
+    {x:-0.7, z:1.9, k:1.3}, {x:0.2, z:1.75, k:1.3}, {x:0.75, z:1.6, k:1.3},
+    {x:-1.9, z:-0.5, k:1.4}, {x:1.8, z:0.4, k:1.4},
+  ], [0xC4553E, 0x3E5A8A, 0xE8E0CC, 0x4E7A46]);
+  // thùng rác + ghế phụ cho dày
+  const binM = new THREE.MeshLambertMaterial({color:0x4A5A46, flatShading:true});
+  instScatter(g, new THREE.CylinderGeometry(0.055, 0.05, 0.16, 6), binM, [
+    {x:-0.95, y:padY(-0.95, 2.3) + 0.08, z:2.3},
+    {x:0.95, y:padY(0.95, -1.9) + 0.08, z:-1.9},
+  ]);
   return g;
 }
 
@@ -4144,6 +4302,94 @@ function buildScenery(){
   else if (kind === 'mat-bien') buildSceneryBien();
   else if (kind === 'non-nuoc') buildSceneryNonNuoc();
   else if (kind === 'the-gioi') buildSceneryTheGioi();
+  if (kind === 'the-gioi'){
+    // Vùng 6: mỗi địa danh có chân trời riêng (dải nền xa + mây núi) thay vì một dải đồi xanh.
+    buildHorizonPerLandmark();
+    addSkyClouds();
+    addMoon();
+  }
+}
+
+// Dải nền xa: vành núi/cồi 2 lớp NGOÀI rìa vùng (bán kính 30-40) nên không bao giờ
+// chắn địa danh. Màu lớp lấy theo địa danh gần nhất → mỗi cảnh có tông chân trời riêng.
+function buildHorizonPerLandmark(){
+  const TINT = {
+    v6wall: 0x44604A, v6colosseum: 0x9A8258, v6machu: 0x51625A,
+    v6giza: 0xDCC48E, v6eiffel: 0x74906F,
+  };
+  const nearestTint = (x, z)=>{
+    let best = null, bd = 1e9;
+    LANDMARKS.forEach(L=>{ const d = Math.hypot(x-L.x, z-L.z); if (d < bd){ bd = d; best = L.id; } });
+    return TINT[best] || 0x6E8A7A;
+  };
+  const groups = {};
+  const push = (key, it)=> (groups[key] = groups[key] || []).push(it);
+  for (let i=0;i<64;i++){
+    const a = (i/64)*6.283 + (i%7)*0.03;
+    // lớp gần: r 27-33, cao vừa; lớp xa: r 36-44, cao hơn, mờ hơn
+    for (const [ring, hMul, rMin, rMax] of [[0, 1.0, 27, 33], [1, 1.55, 36, 44]]){
+      const rr = rMin + ((i*0.37) % 1)*(rMax - rMin);
+      const x = Math.cos(a)*rr, z = Math.sin(a)*rr*0.92 + 1;
+      if (farFromPads(x, z, 1.0) === false && ring === 0) continue;
+      const h = (ring ? 5.5 : 3.0)*(0.6 + ((i*0.61) % 1)*0.9);
+      const tint = nearestTint(x, z);
+      const col = new THREE.Color(tint).lerp(new THREE.Color(0x5A5878), ring ? 0.42 : 0.10).getHex();
+      push(col, {x, y:TOP_Y - 2.6 + h*0.22, z, sx:2.6 + ((i*0.29)%1)*2.4,
+        sy:h*0.5, sz:2.2 + ((i*0.43)%1)*1.6, ry:i*0.8});
+    }
+  }
+  const geo = new THREE.ConeGeometry(1, 2, 6);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(),
+        sc = new THREE.Vector3(), eu = new THREE.Euler();
+  Object.entries(groups).forEach(([hex, list])=>{
+    const im = new THREE.InstancedMesh(geo,
+      new THREE.MeshLambertMaterial({color:Number(hex), flatShading:true}), list.length);
+    list.forEach((it, i)=>{
+      v.set(it.x, it.y, it.z); eu.set(0, it.ry, 0); q.setFromEuler(eu);
+      sc.set(it.sx, it.sy, it.sz); m4.compose(v, q, sc); im.setMatrixAt(i, m4);
+    });
+    im.frustumCulled = false; scene.add(im);
+  });
+}
+
+// Mây low-poly (khối cầu dẹt gộp cụm), rải vành ngoài, khác bầu trời phẳng.
+function addSkyClouds(){
+  const cloudM = new THREE.MeshLambertMaterial({color:0xE4E7F0, flatShading:true,
+    transparent:true, opacity:0.72, depthWrite:false});
+  const items = [];
+  for (let i=0;i<9;i++){
+    const a = (i/9)*6.283 + Math.random()*0.3;
+    const r = 30 + Math.random()*10;
+    // cao hẳn trên tầm camera (12-14): để thấp là mây nằm giữa máy và mặt đất,
+    // đọc thành đám bông trắng nổi trên cát.
+    const cx = Math.cos(a)*r, cz = Math.sin(a)*r*0.9, cy = TOP_Y + 13 + Math.random()*4.5;
+    const n = 3 + (i%3);
+    for (let k=0;k<n;k++){
+      items.push({x:cx + (k-n/2)*1.3, y:cy + Math.random()*0.4, z:cz + (Math.random()-0.5)*1.0,
+        sx:1.2 + Math.random()*0.9, sy:0.45 + Math.random()*0.2, sz:1.0 + Math.random()*0.7});
+    }
+  }
+  const im = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), cloudM, items.length);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3();
+  items.forEach((it, i)=>{ v.set(it.x, it.y, it.z); sc.set(it.sx, it.sy, it.sz); m4.compose(v, q, sc); im.setMatrixAt(i, m4); });
+  im.renderOrder = -2; im.frustumCulled = false; scene.add(im);
+}
+
+// Trăng trên rìa vùng: trời đã tối mà không có nguồn sáng nào trên cao thì bầu trời vẫn
+// đọc là "tấm nền phẳng". Quầng = cầu lớn hơn, không ghi depth để không cắt mất lõi sáng.
+// Dùng cầu chứ không dùng đĩa: đĩa phải hướng về camera, xoay vòng là thấy mỏng như tờ giấy.
+function addMoon(){
+  const mk = (r, color, opacity)=>{
+    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14),
+      new THREE.MeshBasicMaterial({color, transparent:opacity < 1, opacity,
+        depthWrite:opacity >= 1, fog:false}));
+    m.position.set(26, TOP_Y + 12, -58);
+    m.renderOrder = opacity < 1 ? -1 : 0;
+    scene.add(m);
+  };
+  mk(4.4, 0x8B84B0, 0.14);
+  mk(2.8, 0xB4ADCC, 0.20);
+  mk(1.8, 0xF2EEDA, 1);
 }
 
 // Vùng 6: vành đồi thấp nhiều màu (mỗi châu lục một tông đất/cây) + rừng thưa + sương xa.
@@ -4171,7 +4417,8 @@ function buildSceneryTheGioi(){
   for (let tries=0; tries<300 && trunks.length<48; tries++){
     const a = Math.random()*6.283, rr = 3.6 + Math.random()*12;
     const x = Math.cos(a)*rr, z = Math.sin(a)*rr*0.94 + 1;
-    if (!farFromPads(x, z, 1.05)) continue;
+    // đệm rộng hơn vùng 5: mỗi cảnh có đĩa nền riêng rộng 5–7.4 → cây chung không được mọc vào
+    if (!farFromPads(x, z, 1.75)) continue;
     const y = terrainH(x, z), h = 0.5 + Math.random()*0.6;
     trunks.push({x, y:y + h/2, z, sy:h/0.5});
     if (Math.random() < 0.68)
