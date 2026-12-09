@@ -615,7 +615,9 @@ function fbm(x,y,oct){
 const R_REG = 26, TOP_Y = 3.4;
 // Vùng 4 là quần đảo: mực nước = SEA_Y, mọi địa danh nằm trên đảo riêng nhô lên khỏi mặt biển.
 const SEA_Y = TOP_Y - 2.4;
-const SEA_WAVE = { obj: null, base: null };   // mặt nước gợn sóng trong vòng vẽ
+const SEA_WAVE = { mat: null };                // shader mặt nước (sóng + nông sâu + bọt)
+const ISLES = [];                              // đảo đã dựng (toạ độ thế giới) → nướng bản đồ bờ
+let ISLE_OFF = { x: 0, z: 0 };                 // offset địa danh đang dựng, để quy đảo về toạ độ thế giới
 const IS_ARCH = () => REGION.id === 'v4';
 function baseH(x,z){
   if (IS_ARCH()) return SEA_Y;
@@ -2095,14 +2097,8 @@ function boot(){
     ANIM.forEach(A=>{
       switch(A.kind){
         case 'pulse': A.o.material.opacity = .14 + Math.sin(t*1.7 + (A.phase||0))*.08; break;
-        case 'sea': {   // sóng: dời đỉnh mặt nước theo hàm sin, không thêm hình
-          if (!SEA_WAVE.obj || !SEA_WAVE.base) break;
-          const arr = SEA_WAVE.obj.geometry.attributes.position.array, base = SEA_WAVE.base;
-          for (let i=0;i<arr.length;i+=3){
-            const x = base[i], z = base[i+2];
-            arr[i+1] = Math.sin(x*0.42 + t*1.3)*0.11 + Math.sin(z*0.57 - t*1.05)*0.09;
-          }
-          SEA_WAVE.obj.geometry.attributes.position.needsUpdate = true;
+        case 'sea': {   // shader nước: chỉ đẩy đồng hồ, đỉnh sóng tính trong vertex shader
+          if (SEA_WAVE.mat) SEA_WAVE.mat.uniforms.uTime.value = t;
           break;
         }
         case 'bob': A.o.position.y = A.base + Math.sin(t*1.5 + (A.phase||0))*.05; break;
@@ -2321,19 +2317,8 @@ function buildIsle(ox, oz, r, top, seed, opt = {}){
   land.castShadow = true; land.receiveShadow = true;
   g.add(land);
 
-  // vành sóng trắng: hai vòng mờ quanh chân đảo, nhấp nhô
-  const foamMat = new THREE.MeshBasicMaterial({color: 0xF0FEFF, transparent: true, opacity: .62,
-    depthWrite: false, side: THREE.DoubleSide});
-  [1.02, 1.12].forEach((k, fi)=>{
-    const pts = [];
-    for (let i = 0; i <= 48; i++){
-      const a = (i/48)*6.283;
-      const R = shoreR(a, r, seed) * k;
-      pts.push(new THREE.Vector3(Math.cos(a)*R, SEA + 0.035 + fi*0.012, Math.sin(a)*R));
-    }
-    const ring = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 64, 0.045 + fi*0.022, 4, true), foamMat);
-    g.add(ring);
-  });
+  // bọt mép bờ do shader nước vẽ (dải sát bờ + gợn lăn). Bản cũ là 2 ống TubeGeometry
+  // bám shoreline — trông như đường kẻ trắng đa giác, bỏ.
   // rạn san hô ngầm quanh một số đảo: chấm màu dưới mặt nước
   if (opt.coral){
     const colors = [0xF08A7A, 0xE9B26B, 0xC98AD9, 0x6BE0C0].map(cl => new THREE.MeshLambertMaterial({color: cl, flatShading: true}));
@@ -2344,6 +2329,7 @@ function buildIsle(ox, oz, r, top, seed, opt = {}){
       m.scale.set(1.5, 0.55, 1.2); g.add(m);
     }
   }
+  ISLES.push({x: ox + ISLE_OFF.x, z: oz + ISLE_OFF.z, r, seed});   // shader nước đọc mép bờ
   return {group: g, sea: SEA, top, r, seed};
 }
 // Thảm thực vật trên đảo. Trước đây mỗi cây = 6 mesh (1 thân + 5 tàu) → vài chục draw call
@@ -2421,22 +2407,105 @@ function plantOnIsle(g, ox, oz, r, top, seed, n, kind = 'palm', pad = null){
     g.add(bushesMesh);
   }
 }
-// Nền biển dùng chung: mặt nước gợn sóng (đỉnh dời theo thời gian), bóng đảo hắt xuống.
+// Nền biển dùng chung. Mặt nước là shader: sóng chạy (đỉnh + pháp tuyến tính trong vertex shader),
+// nông/sâu theo khoảng cách tới bờ (bản đồ bờ nướng vào canvas), phản chiếu trời theo fresnel,
+// bọt trắng men mép đảo. Không thêm hình: vẫn 1 tấm 96×96 như bản cũ.
+const SEA_VERT = `
+  uniform float uTime;
+  varying vec3 vW; varying vec3 vN; varying float vFogDepth; varying float vH;
+  #define WAVE(dx,dz,k,a,s) { vec2 d = normalize(vec2(dx,dz)); float ph = dot(p,d)*k + uTime*s; \
+                               h += a*sin(ph); g += a*k*cos(ph)*d; }
+  void main(){
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vec2 p = wp.xz;
+    float h = 0.0; vec2 g = vec2(0.0);
+    WAVE( 1.0,  0.35, 0.62, 0.045, 1.15)
+    WAVE(-0.4,  1.00, 0.83, 0.032, 0.92)
+    WAVE( 0.8, -0.90, 1.37, 0.018, 1.55)
+    WAVE( 0.2,  1.00, 2.10, 0.009, 1.90)
+    WAVE(-1.0,  0.10, 3.10, 0.005, 2.40)
+    wp.y += h;
+    vW = wp.xyz;
+    vH = h;
+    vN = normalize(vec3(-g.x, 1.0, -g.y));
+    vec4 mv = viewMatrix * wp;
+    vFogDepth = -mv.z;
+    gl_Position = projectionMatrix * mv;
+  }`;
+const SEA_FRAG = `
+  uniform sampler2D uBathy;
+  uniform vec3 uSea; uniform float uExt;
+  uniform vec3 uDeep, uMid, uShal, uSky, uSun, uFogColor;
+  uniform vec2 uFog;
+  uniform float uTime;
+  varying vec3 vW; varying vec3 vN; varying float vFogDepth; varying float vH;
+  // gợn nhỏ chạy trên mặt: nhiễu sin nhiều hướng, đạo hàm cho pháp tuyến (không thêm đỉnh)
+  vec2 ripple(vec2 p, float t){
+    return vec2(
+      sin(p.x*2.3 + t*1.5) + 0.7*sin(p.y*3.1 - t*1.9) + 0.5*sin((p.x+p.y)*4.7 + t*2.6),
+      cos(p.y*2.1 + t*1.2) + 0.7*cos(p.x*2.9 + t*1.7) + 0.5*cos((p.x-p.y)*5.1 - t*2.2)
+    );
+  }
+  void main(){
+    vec3 N = normalize(vN);
+    vec3 V = normalize(cameraPosition - vW);
+    vec2 uv = (vW.xz - uSea.xz) / (2.0*uExt) + 0.5;
+    float s = texture2D(uBathy, uv).r;                 // 1 = sát bờ, 0 = ngoài khơi
+    // đáy: xanh thẫm ngoài khơi → ngọc ở thềm nông; nông chỉ sát bờ nên s phải cao mới sáng
+    float shal = smoothstep(0.34, 0.88, s) * 0.85;
+    vec3 col = mix(uMid, uShal, shal);
+    col = mix(col, uDeep, smoothstep(6.0, 34.0, length(vW.xz - uSea.xz)) * 0.82);
+    // đỉnh sóng bắt nắng: sáng hơn ở đỉnh, tối hơn ở đáy sóng → thấy được chiều cao thật
+    col *= 1.0 + vH * 4.2;
+    // gợn: 2 lớp lệch tần số; tắt dần theo khoảng cách để xa không bị nhiễu moiré
+    float dCam = length(cameraPosition - vW);
+    float det = 1.0 - smoothstep(26.0, 70.0, dCam);
+    vec2 r = (ripple(vW.xz, uTime) * 0.055 + ripple(vW.xz*2.7 + 11.0, uTime*1.35) * 0.024) * (0.45 + 0.55*det);
+    col *= 1.0 + (r.x + r.y) * 0.018 * det;    // vệt gợn sáng/tối, phá mặt phẳng
+    N = normalize(N + vec3(r.x, 0.0, r.y));
+    // fresnel: nhìn xiên → thấy trời, nhìn thẳng → thấy nước
+    float fr = pow(1.0 - max(dot(N, V), 0.0), 4.0);
+    col = mix(col, uSky*0.75, 0.05 + fr*0.45);
+    // loé mặt trời
+    vec3 H = normalize(normalize(uSun) + V);
+    col += vec3(1.0, 0.95, 0.85) * pow(max(dot(N, H), 0.0), 120.0) * 0.55;
+    // bọt: dải sát bờ, mép gợn lăn như sóng vỗ
+    float lap = 0.5 + 0.5*sin(vW.x*2.2 + vW.z*1.7 + uTime*2.3);
+    float lap2 = 0.5 + 0.5*sin(vW.x*4.6 - vW.z*3.9 - uTime*1.6 + 2.0);
+    float band = smoothstep(0.86, 0.94, s) * (1.0 - smoothstep(0.96, 1.0, s));
+    col = mix(col, vec3(0.97, 1.0, 1.0), clamp(band * (0.30 + 0.42*lap + 0.16*lap2), 0.0, 0.72));
+    gl_FragColor = vec4(col, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    // fog SAU colorspace, đúng thứ tự built-in (fog màu sRGB)
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, uFogColor, smoothstep(uFog.x, uFog.y, vFogDepth));
+  }`;
 function buildArchipelagoSea(){
-  const geo = new THREE.PlaneGeometry(R_REG*3.4, R_REG*3.4, 96, 96).rotateX(-Math.PI/2);
-  const seaMat = new THREE.MeshPhongMaterial({color: 0x1D6E8E, shininess: 190, specular: 0xDFF8FF,
-    transparent: true, opacity: .93});
-  const sea = new THREE.Mesh(geo, seaMat);
+  const SIDE = R_REG*3.4;
+  const geo = new THREE.PlaneGeometry(SIDE, SIDE, 96, 96).rotateX(-Math.PI/2);
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: {value: 0}, uBathy: {value: null},
+      uSea: {value: new THREE.Vector3(0, 0, 0)}, uExt: {value: R_REG*1.72},
+      uDeep: {value: new THREE.Color(0x073552)},
+      uMid:  {value: new THREE.Color(0x0F5C79)},
+      uShal: {value: new THREE.Color(0x3FAEAF)},
+      uSky:  {value: new THREE.Color(0x6E98C4)},
+      uSun:  {value: new THREE.Vector3(52, 56, 44).normalize()},
+      // fog khớp scene.fog (0x332c5c, 82→220). Trộn SAU colorspace → dùng thẳng mã sRGB.
+      uFogColor: {value: new THREE.Vector3(0x33/255, 0x2c/255, 0x5c/255)},
+      uFog: {value: new THREE.Vector2(82, 220)},
+    },
+    vertexShader: SEA_VERT, fragmentShader: SEA_FRAG,
+  });
+  const sea = new THREE.Mesh(geo, mat);
   sea.position.y = SEA_Y;
   sea.receiveShadow = false;
+  sea.frustumCulled = false;                            // đỉnh dời trong shader, bbox gốc không còn đúng
   scene.add(sea);
-  SEA_WAVE.obj = sea; SEA_WAVE.base = geo.attributes.position.array.slice();
-  // sóng nhấp nhô trong vòng vẽ (1 draw call, không thêm hình)
-  ANIM.push({o: sea, kind: 'sea', phase: 0});
-  // vành nước nông ven rìa: sáng hơn, gợi thềm san hô
-  const shallow = new THREE.Mesh(new THREE.RingGeometry(R_REG*0.95, R_REG*1.9, 64, 1),
-    new THREE.MeshBasicMaterial({color: 0x59C7D6, transparent: true, opacity: .16, depthWrite: false, side: THREE.DoubleSide}));
-  shallow.rotation.x = -Math.PI/2; shallow.position.y = SEA_Y + 0.01; scene.add(shallow);
+  SEA_WAVE.mat = mat;
+  ISLES.length = 0;
+  ANIM.push({o: sea, kind: 'sea', phase: 0});          // chỉ cập nhật uTime
   // đảo vệ tinh xa: vài khối thấp mờ trong sương, không có địa danh
   const farMat = new THREE.MeshLambertMaterial({color: 0x6A8578, flatShading: true, transparent: true, opacity: .82});
   for (let i = 0; i < 14; i++){
@@ -2446,6 +2515,41 @@ function buildArchipelagoSea(){
     m.scale.set(1.5, 0.45 + Math.random()*0.3, 1.2); m.rotation.y = Math.random()*6.283;
     scene.add(m);
   }
+}
+// Bản đồ bờ: mỗi đảo một vòng gradient vào canvas → shader đọc ra độ nông. 1 texture, 0 hình.
+function buildSeaBathy(){
+  const mat = SEA_WAVE.mat; if (!IS_ARCH() || !mat) return;
+  const N = 512, EXT = R_REG*1.72;
+  const cv = document.createElement('canvas'); cv.width = cv.height = N;
+  const c = cv.getContext('2d');
+  c.fillStyle = '#000'; c.fillRect(0, 0, N, N);
+  c.globalCompositeOperation = 'lighter';     // đảo gần nhau không cắt vòng cung cứng lên nhau
+  const px = v => (0.5 + v/(2*EXT))*N;
+  for (const I of ISLES){
+    const cx = px(I.x), cy = px(I.z);
+    // Dùng ĐÚNG đường bờ (shoreR) chứ không phải đường tròn: bọt bám mép lởm chởm của đảo.
+    const shore = [];
+    for (let i = 0; i < 40; i++){
+      const a = (i/40)*6.283;
+      shore.push([a, shoreR(a, I.r, I.seed)]);
+    }
+    // Nhiều lớp mở rộng, mỗi lớp alpha nhỏ → dải nông mượt, sát bờ, không thành đĩa trắng
+    for (const [k, al] of [[1.00, 0.42], [1.05, 0.26], [1.11, 0.15], [1.18, 0.09], [1.26, 0.05], [1.35, 0.03]]){
+      c.beginPath();
+      shore.forEach(([a, R], i) => {
+        const x = cx + Math.cos(a)*R*k/(2*EXT)*N, y = cy + Math.sin(a)*R*k/(2*EXT)*N;
+        i ? c.lineTo(x, y) : c.moveTo(x, y);
+      });
+      c.closePath();
+      c.fillStyle = `rgba(255,255,255,${al})`;
+      c.fill();
+    }
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.flipY = false;                       // canvas y = world z; mặc định flipY làm bản đồ lật ngược
+  tex.minFilter = tex.magFilter = THREE.LinearFilter;
+  tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+  mat.uniforms.uBathy.value = tex;
 }
 
 // Cảnh nền theo cờ `scenery` của vùng trong js/vung-data.js. Không có cờ thì không dựng gì thêm.
@@ -2698,10 +2802,13 @@ function buildSceneryViet(){
 // Cảnh quan nền riêng của vùng 4 (biển đảo): mặt biển lớn ôm quanh, sóng nhấp nhô,
 // đảo đá xa, thuyền nhỏ, hải âu liệng trên mặt nước.
 function buildSceneryBien(){
+  // Vùng 4: mặt biển do buildArchipelagoSea (shader) lo — chỉ thêm thuyền, hải âu, sương.
+  if (!IS_ARCH()){
   // 1) mặt biển lớn phía ngoài vành đảo — tấm tròn xanh ngọc, hơi trong để thấy nền
   const sea = new THREE.Mesh(new THREE.CircleGeometry(R_REG*1.9, 56),
     new THREE.MeshPhongMaterial({color:0x1E6E8C, transparent:true, opacity:.86, shininess:170, specular:0xCFF6FF}));
   sea.rotation.x = -Math.PI/2; sea.position.y = TOP_Y - 2.2; scene.add(sea);
+  }
   // 2) đảo đá xa ngoài rìa: dáng thấp, xanh xám, chỉ để làm hậu cảnh
   const far = new THREE.MeshLambertMaterial({color:0x536A63, flatShading:true});
   for (let i=0;i<16;i++){
@@ -2712,7 +2819,8 @@ function buildSceneryBien(){
     m.scale.set(1.4, 0.55 + Math.random()*0.3, 1.2);
     m.rotation.y = Math.random()*6.283; scene.add(m);
   }
-  // 3) sóng: các vành mờ trôi vào bờ, nhấp nhô nhẹ
+  // 3) sóng: các vành mờ trôi vào bờ, nhấp nhô nhẹ (vùng 4 đã có sóng shader + bọt)
+  if (!IS_ARCH()){
   const waveMat = new THREE.MeshBasicMaterial({color:0xD8F2FF, transparent:true, opacity:.20, depthWrite:false, side:THREE.DoubleSide});
   for (let i=0;i<7;i++){
     const ring = new THREE.Mesh(new THREE.RingGeometry(2.4 + i*2.6, 2.75 + i*2.6, 64, 1), waveMat);
@@ -2720,6 +2828,7 @@ function buildSceneryBien(){
     ring.position.set(0, TOP_Y - 2.05 + i*0.02, 1);
     scene.add(ring);
     ANIM.push({o: ring, kind:'pulse', phase: i*0.9});
+  }
   }
   // 4) thuyền nhỏ thả ngoài khơi (dùng chung helper của địa danh)
   [[-17, 12], [15, -16], [19, 9], [-12, -19]].forEach(([x, z], i)=>{
@@ -2763,6 +2872,7 @@ function buildLandmarks(){
                   v4culaocham:buildCuLaoCham, v4condao:buildConDao, v4lyson:buildLySon,
                   v4phuquoc:buildPhuQuoc, v4nhathang:buildNhaTrang};
   LANDMARKS.forEach(L=>{
+    ISLE_OFF = {x: L.x, z: L.z};                    // buildIsle ghi toạ độ THẾ GIỚI cho bản đồ bờ
     const g = makers[L.id]();
     g.position.set(L.x, IS_ARCH() ? 0 : L.padY, L.z);
     g.userData.locId = L.id;
@@ -2782,6 +2892,7 @@ function buildLandmarks(){
     if (LABELS) LABELS.appendChild(el);
     WORLD[L.id] = {group:g, x:L.x, z:L.z, labelEl:el, badgeEl:bg, anchorY: box.max.y + 0.20, bboxTop: box.max.y};
   });
+  buildSeaBathy();   // nướng bản đồ bờ sau khi biết hết đảo
   // hạt sáng bay nhẹ trên vùng (bỏ ở vùng biển ban ngày: hiện thành ô vuông lơ lửng)
   if (!IS_ARCH()){
   const pts = [];
