@@ -21,7 +21,7 @@ const EMPTY_STATE = () => ({ xp: 0, streak: 0, lastActiveDay: '', daily: { date:
 const SUBJECT_NAMES = { math: 'Toán', physics: 'Vật lý', english: 'Tiếng Anh' };
 // Event vùng đất: id địa danh là nguồn thật để chặn request tự chế.
 // Chỉ để chặn id lạ; worker không có ngân hàng câu hỏi nên chấm story bị từ chối.
-const REGION_PIECES = { sondoong: 8, sapa: 7, thanhho: 6, ghenh: 5, babie: 6, bautrang: 5, v2dongvan: 7, v2mapileng: 6, v2lungcu: 5, v2vuong: 6, v2saphin: 5, v3cuchi: 6, v3quangtri: 5, v3dongloc: 5, v3longbien: 6, v3pacbo: 5, v4culaocham: 6, v4condao: 5, v4lyson: 5, v4phuquoc: 6, v4nhathang: 5, v5hue: 6, v5hoian: 5, v5myson: 5, v5baidinh: 6, v5ponagar: 5 };
+const REGION_PIECES = { sondoong: 8, sapa: 7, thanhho: 6, ghenh: 5, babie: 6, bautrang: 5, v2dongvan: 7, v2mapileng: 6, v2lungcu: 5, v2vuong: 6, v2saphin: 5, v3cuchi: 6, v3quangtri: 5, v3dongloc: 5, v3longbien: 6, v3pacbo: 5, v4culaocham: 6, v4condao: 5, v4lyson: 5, v4phuquoc: 6, v4nhathang: 5, v5hue: 6, v5hoian: 5, v5myson: 5, v5baidinh: 6, v5ponagar: 5, v6wall: 6, v6colosseum: 5, v6machu: 6, v6giza: 5, v6eiffel: 6 };
 // Vùng của một địa danh: tiền tố vN, không có tiền tố thì là vùng 1.
 const regionOfId = (id) => { const m = /^v(\d)/.exec(String(id)); return m ? 'v' + m[1] : 'v1'; };
 const day = (ts) => ts ? new Date(ts).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : '—';

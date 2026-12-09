@@ -39,6 +39,11 @@ const PLAN = {
   v5myson: { sub: 'math', pieces: 5 },
   v5baidinh: { sub: 'english', pieces: 6 },
   v5ponagar: { sub: 'physics', pieces: 5 },
+  v6wall: { sub: 'math', pieces: 6 },
+  v6colosseum: { sub: 'physics', pieces: 5 },
+  v6machu: { sub: 'math', pieces: 6 },
+  v6giza: { sub: 'physics', pieces: 5 },
+  v6eiffel: { sub: 'english', pieces: 6 },
 };
 const POOL_SIZE = 24;   // 3–5 bộ khác nhau mỗi địa danh: chơi lại không gặp lại bộ cũ
 
@@ -72,7 +77,14 @@ for (const [id, p] of Object.entries(PLAN)) {
     if (q && !picked.includes(q)) take(q);
   }
   for (const q of rest) { if (picked.length >= POOL_SIZE) break; if (!picked.includes(q)) take(q); }
-  if (picked.length < p.pieces) throw new Error(`${id}: chỉ có ${picked.length} câu, cần ${p.pieces}`);
+  // Cạn câu của môn (vùng thêm sau, ngân hàng câu có hạn): lấy lại câu đã dùng ở địa danh
+  // khác thay vì vỡ build. Chỉ chạy khi thiếu `pieces`, nên bộ câu vùng cũ giữ nguyên.
+  if (picked.length < p.pieces) {
+    const any = [];
+    for (const step of STEPS[p.sub]) for (const q of step.questions || []) if (ok(q)) any.push(q);
+    for (const q of any) { if (picked.length >= POOL_SIZE) break; if (!picked.includes(q)) picked.push(q); }
+    if (picked.length < p.pieces) throw new Error(`${id}: chỉ có ${picked.length} câu, cần ${p.pieces}`);
+  }
   out[id] = { sub: p.sub, pieces: p.pieces, qs: picked };
 }
 

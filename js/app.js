@@ -1923,7 +1923,7 @@ const REGIONS = [
   { id: 'v3', emoji: '⚙️', name: 'Đất Thép', desc: 'Năm địa danh của lịch sử kháng chiến: địa đạo ba tầng dưới đất Củ Chi, thành cổ bị san phẳng, ngã ba đường nơi mười cô gái nằm lại, cầu thép trăm tuổi và hang núi đầu nguồn.', done: '5 địa danh · 5 bức tranh' },
   { id: 'v4', emoji: '🌊', name: 'Mắt Biển', desc: 'Năm địa danh của biển đảo Việt Nam: cụm đảo granit được UNESCO công nhận, quần đảo rùa biển thiêng liêng, đảo tỏi trên miệng núi lửa ngủ, đảo ngọc lớn nhất vùng biển này và vịnh san hô đẹp nhất thế giới.', done: '5 địa danh · 5 bức tranh' },
   { id: 'v5', emoji: '🏯', name: 'Non Nước', desc: 'Năm địa danh di sản của dải đất miền Trung – Bắc: kinh thành Ngọ Môn trăm cột, phố cổ nghìn di tích bên sông, tháp Chăm gạch không vữa, ngôi chùa lớn nhất Việt Nam và tháp Bà trên đồi Cù Lao.', done: '5 địa danh · 5 bức tranh' },
-  { id: 'v6', emoji: '🌍', name: 'Thế Giới' },
+  { id: 'v6', emoji: '🌍', name: 'Thế Giới', desc: 'Năm kỳ quan của năm châu lục: tường thành dài nhất hành tinh, đấu trường La Mã cổ, thành phố đá trên mây, kim tự tháp cổ nhất còn đứng và tháp sắt từng bị đòi dỡ.', done: '5 địa danh · 5 bức tranh' },
 ];
 // id các địa danh của từng vùng — data.js nạp muộn (3D) nên có bảng dự phòng ở đây.
 const REGION_LANDMARKS = {
@@ -1932,6 +1932,7 @@ const REGION_LANDMARKS = {
   v3: ['v3cuchi', 'v3quangtri', 'v3dongloc', 'v3longbien', 'v3pacbo'],
   v4: ['v4culaocham', 'v4condao', 'v4lyson', 'v4phuquoc', 'v4nhathang'],
   v5: ['v5hue', 'v5hoian', 'v5myson', 'v5baidinh', 'v5ponagar'],
+  v6: ['v6wall', 'v6colosseum', 'v6machu', 'v6giza', 'v6eiffel'],
 };
 const landmarksOf = (id) => (window.VUNG_REGIONS?.[id]?.landmarks || REGION_LANDMARKS[id] || []).map((x) => x.id || x);
 // Vùng đã hoàn thành chưa (mọi địa danh đã nhận cả câu chuyện lẫn bức tranh).

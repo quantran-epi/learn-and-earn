@@ -30,5 +30,10 @@
 | v5myson | Thánh địa Mỹ Sơn | Nguyễn Đông Sơn at Vietnamese Wikipedia | CC BY-SA 3.0 ([deed](https://creativecommons.org/licenses/by-sa/3.0)) | [Commons](https://commons.wikimedia.org/wiki/File:Th%C3%A1nh_%C4%91%E1%BB%8Ba_M%E1%BB%B9_S%C6%A1n,_khu_C-B-D.JPG) |
 | v5baidinh | Chùa Bái Đính | VŨ HÙNG | CC BY-SA 3.0 ([deed](https://creativecommons.org/licenses/by-sa/3.0)) | [Commons](https://commons.wikimedia.org/wiki/File:M%E1%BB%98T_G%C3%93C_CH%C3%99A_B%C3%81I_%C4%90%C3%8DNH_-_panoramio.jpg) |
 | v5ponagar | Tháp Chàm Po Nagar | Arian Zwegers | CC BY 2.0 ([deed](https://creativecommons.org/licenses/by/2.0)) | [Commons](https://commons.wikimedia.org/wiki/File:Nha_Trang,_Po_Nagar_Cham,_North_Tower_(6223880651).jpg) |
+| v6wall | Vạn Lý Trường Thành | Lloyd Tudor | CC BY-SA 4.0 ([deed](https://creativecommons.org/licenses/by-sa/4.0)) | [Commons](https://commons.wikimedia.org/wiki/File:The_Mutianyu_section_of_the_Great_Wall_of_China.jpg) |
+| v6colosseum | Đấu trường Colosseum | Diliff | CC BY-SA 2.5 ([deed](https://creativecommons.org/licenses/by-sa/2.5)) | [Commons](https://commons.wikimedia.org/wiki/File:Colosseum_in_Rome,_Italy_-_April_2007.jpg) |
+| v6machu | Machu Picchu | Diego Delso | CC BY-SA 4.0 ([deed](https://creativecommons.org/licenses/by-sa/4.0)) | [Commons](https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Per%C3%BA,_2015-07-30,_DD_47.JPG) |
+| v6giza | Kim tự tháp Giza | kallerna | CC BY-SA 3.0 ([deed](https://creativecommons.org/licenses/by-sa/3.0)) | [Commons](https://commons.wikimedia.org/wiki/File:Great_Pyramid_of_Giza.jpg) |
+| v6eiffel | Tháp Eiffel | Jebulon | CC0 ([deed](http://creativecommons.org/publicdomain/zero/1.0/deed.en)) | [Commons](https://commons.wikimedia.org/wiki/File:Tour_Eiffel_vue_du_Champ-de-Mars.jpg) |
 
 License dùng: CC0, Public domain, CC BY 2.0/3.0/4.0, CC BY-SA 2.0/3.0/4.0. Ghi công bắt buộc với CC BY/CC BY-SA; giữ nguyên link tới trang file gốc.
