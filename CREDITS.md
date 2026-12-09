@@ -1,6 +1,6 @@
 # Nguồn ảnh địa danh
 
-Ảnh thật lấy từ Wikimedia Commons, license mở. File: `img/landmarks/<id>.jpg` (cạnh dài ≤1600px, ≤300KB).
+Ảnh thật lấy từ Wikimedia Commons, license mở. File: `img/landmarks/<id>.jpg` (cạnh dài ≤1600px, ≤400KB).
 
 | id | Địa danh | Tác giả | License | Nguồn |
 |---|---|---|---|---|
@@ -25,5 +25,10 @@
 | v4lyson | Lý Sơn | minhphuc_99kdd | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Ly_Son_Islands_(14981477146).jpg) |
 | v4phuquoc | Phú Quốc | Trantuonglam | CC BY-SA 4.0 ([deed](https://creativecommons.org/licenses/by-sa/4.0)) | [Commons](https://commons.wikimedia.org/wiki/File:Bai-sao-phu-quoc-tuonglamphotos.jpg) |
 | v4nhathang | Vịnh Nha Trang | Dinh Ngoc Binh | CC BY-SA 3.0 ([deed](https://creativecommons.org/licenses/by-sa/3.0)) | [Commons](https://commons.wikimedia.org/wiki/File:V%E1%BB%8Bnh_Nha_Trang_-_panoramio.jpg) |
+| v5hue | Cố đô Huế (Đại Nội) | Chainwit. | CC BY 4.0 ([deed](https://creativecommons.org/licenses/by/4.0)) | [Commons](https://commons.wikimedia.org/wiki/File:Hu%E1%BA%BF_(2024)_-_Meridian_Gate_-_Ng%E1%BB%8D_M%C3%B4n_(Ho%C3%A0ng_th%C3%A0nh_Hu%E1%BA%BF)_-_img_07.jpg) |
+| v5hoian | Phố cổ Hội An | Christophe95 | CC BY-SA 4.0 ([deed](https://creativecommons.org/licenses/by-sa/4.0)) | [Commons](https://commons.wikimedia.org/wiki/File:Lanterns_in_Hoi_An_3.jpg) |
+| v5myson | Thánh địa Mỹ Sơn | Nguyễn Đông Sơn at Vietnamese Wikipedia | CC BY-SA 3.0 ([deed](https://creativecommons.org/licenses/by-sa/3.0)) | [Commons](https://commons.wikimedia.org/wiki/File:Th%C3%A1nh_%C4%91%E1%BB%8Ba_M%E1%BB%B9_S%C6%A1n,_khu_C-B-D.JPG) |
+| v5baidinh | Chùa Bái Đính | VŨ HÙNG | CC BY-SA 3.0 ([deed](https://creativecommons.org/licenses/by-sa/3.0)) | [Commons](https://commons.wikimedia.org/wiki/File:M%E1%BB%98T_G%C3%93C_CH%C3%99A_B%C3%81I_%C4%90%C3%8DNH_-_panoramio.jpg) |
+| v5ponagar | Tháp Chàm Po Nagar | Arian Zwegers | CC BY 2.0 ([deed](https://creativecommons.org/licenses/by/2.0)) | [Commons](https://commons.wikimedia.org/wiki/File:Nha_Trang,_Po_Nagar_Cham,_North_Tower_(6223880651).jpg) |
 
-License dùng: CC0, Public domain, CC BY 2.0/3.0, CC BY-SA 2.0/3.0/4.0. Ghi công bắt buộc với CC BY/CC BY-SA; giữ nguyên link tới trang file gốc.
+License dùng: CC0, Public domain, CC BY 2.0/3.0/4.0, CC BY-SA 2.0/3.0/4.0. Ghi công bắt buộc với CC BY/CC BY-SA; giữ nguyên link tới trang file gốc.

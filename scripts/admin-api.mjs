@@ -11,7 +11,7 @@ import { summarize } from './lesson-log.mjs';
 const USER_RE = /^(\d{5,20}|u:[a-z0-9_]{3,20})$/;
 // Vùng hợp lệ của từng loại event (dữ liệu vùng đất hiện chỉ có v1).
 // Vùng mở được theo từng loại event. Thêm vùng mới: thêm id ở đây (UI tự hiện, không sửa trang).
-const REGIONS_FOR_TYPE = { treasure_land: ['v1', 'v2', 'v3', 'v4'] };
+const REGIONS_FOR_TYPE = { treasure_land: ['v1', 'v2', 'v3', 'v4', 'v5'] };
 // Tên hiển thị của từng vùng (admin chỉ là bản sao để đọc; nguồn thật là js/vung-data.js).
 const REGION_NAMES = { v1: 'Đất Việt Huyền Ký', v2: 'Đá Nghìn Năm', v3: 'Đất Thép', v4: 'Mắt Biển', v5: 'Non Nước', v6: 'Thế Giới' };
 // Vùng nào đã có dữ liệu địa danh: suy từ REGION_PIECES (id có tiền tố vN). Vùng đã liệt kê ở

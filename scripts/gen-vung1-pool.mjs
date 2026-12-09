@@ -34,6 +34,11 @@ const PLAN = {
   v4lyson: { sub: 'math', pieces: 5 },
   v4phuquoc: { sub: 'physics', pieces: 6 },
   v4nhathang: { sub: 'english', pieces: 5 },
+  v5hue: { sub: 'math', pieces: 6 },
+  v5hoian: { sub: 'physics', pieces: 5 },
+  v5myson: { sub: 'math', pieces: 5 },
+  v5baidinh: { sub: 'english', pieces: 6 },
+  v5ponagar: { sub: 'physics', pieces: 5 },
 };
 const POOL_SIZE = 24;   // 3–5 bộ khác nhau mỗi địa danh: chơi lại không gặp lại bộ cũ
 

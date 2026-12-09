@@ -90,6 +90,7 @@ export const REGION_PIECES = {
   v2dongvan: 7, v2mapileng: 6, v2lungcu: 5, v2vuong: 6, v2saphin: 5,
   v3cuchi: 6, v3quangtri: 5, v3dongloc: 5, v3longbien: 6, v3pacbo: 5,
   v4culaocham: 6, v4condao: 5, v4lyson: 5, v4phuquoc: 6, v4nhathang: 5,
+  v5hue: 6, v5hoian: 5, v5myson: 5, v5baidinh: 6, v5ponagar: 5,
 };
 export { regionOf };
 // Quà thật của từng địa danh (id trong danh mục quà). Bản ghi hiển thị nằm ở
@@ -100,6 +101,7 @@ export const LANDMARK_GIFTS = {
   v2dongvan: 'shirt-premium', v2mapileng: 'backpack', v2lungcu: 'jewelry-set', v2vuong: 'comic-choose', v2saphin: 'flashcard-set',
   v3cuchi: 'notebook-set', v3quangtri: 'comic-vietnamese', v3dongloc: 'bookmark-set', v3longbien: 'fountain-pen', v3pacbo: 'flashcard-set',
   v4culaocham: 'jewelry-set', v4condao: 'shirt-basic', v4lyson: 'comic-choose', v4phuquoc: 'backpack', v4nhathang: 'headphones',
+  v5hue: 'book-study', v5hoian: 'photo-print', v5myson: 'novel-teen', v5baidinh: 'desk-lamp', v5ponagar: 'board-game',
 };
 export const REGION_STORY = 30;
 export const REGION_PAINT = 20;
