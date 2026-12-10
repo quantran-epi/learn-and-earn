@@ -46,7 +46,7 @@ export const MATH_EXTRA_LESSONS = [
     ],
     formula: 'ax = b (a ≠ 0) ⟹ x = b/a',
     questions: [
-      { id: 'm32-q1', q: 'Giải phương trình 5x − 10 = 0.', options: ['x = −2', 'x = 0', 'x = 2', 'x = 10'], answer: 2, why: '5x = 10 nên x = 2.' },
+      { id: 'm32-q1', q: 'Giải phương trình 5x − 10 = 0.', options: ['x = −2', 'x = 0', 'x = 2', 'x = 10'], answer: 2, why: 'Chuyển −10 sang phải được 5x = 10, chia hai vế cho 5 được x = 2.' },
       { id: 'm32-q2', q: 'Nghiệm của 3(x − 2) = 2x + 1 là?', options: ['x = 5', 'x = 7', 'x = −7', 'x = 3'], answer: 1, why: '3x − 6 = 2x + 1 suy ra x = 7.' },
       { id: 'm32-q3', q: 'Phương trình 0x = 4 có bao nhiêu nghiệm?', options: ['0', '1', '2', 'Vô số'], answer: 0, why: '0x luôn bằng 0, không thể bằng 4 nên vô nghiệm.' },
       { id: 'm32-q4', q: 'Giải (x + 1)/2 = (2x − 1)/3.', options: ['x = 3', 'x = 4', 'x = 5', 'x = 6'], answer: 2, why: 'Nhân chéo: 3(x + 1) = 2(2x − 1) → 3x + 3 = 4x − 2 → x = 5.' },
@@ -65,7 +65,7 @@ export const MATH_EXTRA_LESSONS = [
     questions: [
       { id: 'm33-q1', q: 'Tập nghiệm của 4x ≥ 12 là?', options: ['x ≥ 3', 'x ≤ 3', 'x > 3', 'x < 3'], answer: 0, why: 'Chia cho 4 > 0 nên giữ chiều: x ≥ 3.' },
       { id: 'm33-q2', q: 'Giải −3x < 9.', options: ['x < −3', 'x > −3', 'x < 3', 'x > 3'], answer: 1, why: 'Chia cho −3 < 0 nên đổi chiều: x > −3.' },
-      { id: 'm33-q3', q: 'Tập nghiệm của 2x + 5 > 1 là?', options: ['x > −2', 'x < −2', 'x > 3', 'x < 3'], answer: 0, why: '2x > −4 nên x > −2.' },
+      { id: 'm33-q3', q: 'Tập nghiệm của 2x + 5 > 1 là?', options: ['x > −2', 'x < −2', 'x > 3', 'x < 3'], answer: 0, why: 'Trừ 5 hai vế: 2x > −4; chia cho 2 > 0 nên giữ chiều: x > −2.' },
       { id: 'm33-q4', q: 'Số nguyên nhỏ nhất thỏa mãn −x + 4 ≤ 7 là?', options: ['−4', '−3', '3', '4'], answer: 1, why: '−x ≤ 3 nên x ≥ −3; số nguyên nhỏ nhất là −3.' },
       { id: 'm33-q5', q: 'Khoảng nào biểu diễn tập nghiệm −1 < x ≤ 2?', options: ['[−1; 2]', '(−1; 2)', '(−1; 2]', '[−1; 2)'], answer: 2, why: 'Đầu trái lấy mũ tròn vì không chứa −1, đầu phải lấy vuông vì chứa 2.' },
     ],
@@ -131,7 +131,7 @@ export const MATH_EXTRA_LESSONS = [
     ],
     formula: 'Δ = b² − 4ac',
     questions: [
-      { id: 'm37-q1', q: 'Tính Δ của phương trình x² − 5x + 6 = 0.', options: ['1', '5', '25', '49'], answer: 0, why: 'Δ = 25 − 4·1·6 = 1.' },
+      { id: 'm37-q1', q: 'Tính Δ của phương trình x² − 5x + 6 = 0.', options: ['1', '5', '25', '49'], answer: 0, why: 'Δ = b² − 4ac; với a = 1, b = −5, c = 6 được 25 − 24 = 1.' },
       { id: 'm37-q2', q: 'Phương trình 2x² − 4x + 2 = 0 có mấy nghiệm thực?', options: ['0', '1', '2', 'Vô số'], answer: 1, why: 'Δ = 16 − 16 = 0 nên có nghiệm kép x = 1.' },
       { id: 'm37-q3', q: 'Nghiệm kép của x² + 6x + 9 = 0 là?', options: ['x = 3', 'x = −3', 'x = 9', 'x = −9'], answer: 1, why: 'x² + 6x + 9 = (x + 3)² nên nghiệm kép là x = −3.' },
       { id: 'm37-q4', q: 'Phương trình nào vô nghiệm thực?', options: ['x² − 3x + 2 = 0', 'x² + 2x + 1 = 0', 'x² + x + 2 = 0', 'x² − 4 = 0'], answer: 2, why: 'Ở phương trình x² + x + 2 = 0, Δ = 1 − 8 = −7 < 0.' },
@@ -149,7 +149,7 @@ export const MATH_EXTRA_LESSONS = [
     formula: 'S = x₁ + x₂ = −b/a, P = x₁x₂ = c/a',
     questions: [
       { id: 'm38-q1', q: 'Cho x² − 8x + 15 = 0 có hai nghiệm x₁, x₂. Tính x₁ + x₂.', options: ['−8', '8', '15', '−15'], answer: 1, why: 'Theo Viète, x₁ + x₂ = −b/a = 8.' },
-      { id: 'm38-q2', q: 'Cho 3x² + 6x − 7 = 0. Tính tích hai nghiệm.', options: ['7/3', '−7/3', '2', '−2'], answer: 1, why: 'x₁x₂ = c/a = −7/3.' },
+      { id: 'm38-q2', q: 'Cho 3x² + 6x − 7 = 0. Tính tích hai nghiệm.', options: ['7/3', '−7/3', '2', '−2'], answer: 1, why: 'Viète: tích hai nghiệm bằng c/a; với a = 3, c = −7 nên x₁x₂ = −7/3.' },
       { id: 'm38-q3', q: 'Biết S = x₁ + x₂ = 6 và P = x₁x₂ = 5. Tính x₁² + x₂².', options: ['26', '31', '36', '46'], answer: 0, why: 'S² − 2P = 36 − 10 = 26.' },
       { id: 'm38-q4', q: 'Hai nghiệm của x² − 5x + 6 = 0 là x₁, x₂. Tính 1/x₁ + 1/x₂.', options: ['5/6', '6/5', '1/6', '11/6'], answer: 0, why: '1/x₁ + 1/x₂ = S/P = 5/6.' },
       { id: 'm38-q5', q: 'Biết hai nghiệm x₁, x₂ thỏa x₁ + x₂ = 4 và x₁x₂ = −12. Tính (x₁ − x₂)².', options: ['16', '48', '64', '80'], answer: 2, why: '(x₁ − x₂)² = S² − 4P = 16 + 48 = 64.' },
@@ -237,7 +237,7 @@ export const MATH_EXTRA_LESSONS = [
     questions: [
       { id: 'm43-q1', q: 'Trong tam giác ABC, M là trung điểm của BC. AM được gọi là gì?', options: ['Đường cao', 'Đường phân giác', 'Đường trung tuyến', 'Đường trung trực'], answer: 2, why: 'Đoạn nối đỉnh A với trung điểm cạnh đối là đường trung tuyến.' },
       { id: 'm43-q2', q: 'Trọng tâm G của tam giác ABC chia trung tuyến AM với AG:GM bằng bao nhiêu?', options: ['1:1', '2:1', '3:1', '1:2'], answer: 1, why: 'Trọng tâm cách đỉnh một đoạn gấp đôi đoạn tới trung điểm cạnh.' },
-      { id: 'm43-q3', q: 'Tam giác có đáy 8 cm và đường cao tương ứng 5 cm. Diện tích là?', options: ['13 cm²', '20 cm²', '40 cm²', '80 cm²'], answer: 1, why: 'S = ½·8·5 = 20 cm².' },
+      { id: 'm43-q3', q: 'Tam giác có đáy 8 cm và đường cao tương ứng 5 cm. Diện tích là?', options: ['13 cm²', '20 cm²', '40 cm²', '80 cm²'], answer: 1, why: 'Diện tích tam giác bằng nửa tích đáy và chiều cao: ½·8·5 = 20 cm².' },
       { id: 'm43-q4', q: 'Phân giác góc A cắt BC tại D. Nếu AB = 6, AC = 3 thì BD:DC bằng?', options: ['1:2', '2:1', '3:1', '6:1'], answer: 1, why: 'Theo định lý phân giác, BD/DC = AB/AC = 6/3 = 2.' },
       { id: 'm43-q5', q: 'Đường trung trực của đoạn AB là đường thẳng?', options: ['Qua trung điểm AB và vuông góc AB', 'Qua A và vuông góc AB', 'Nối A với trung điểm BC', 'Chia góc A làm đôi'], answer: 0, why: 'Đường trung trực đi qua trung điểm đoạn và vuông góc với đoạn đó.' },
     ],
@@ -308,7 +308,7 @@ export const MATH_EXTRA_LESSONS = [
     formula: 'Góc ở tâm = 360° / n',
     questions: [
       { id: 'm47-q1', q: 'Tứ giác ABCD nội tiếp có góc B = 115°. Tính góc D.', options: ['55°', '65°', '115°', '230°'], answer: 1, why: 'B + D = 180° nên D = 180° − 115° = 65°.' },
-      { id: 'm47-q2', q: 'Đa giác đều 12 cạnh có góc ở tâm bằng?', options: ['12°', '24°', '30°', '60°'], answer: 2, why: '360°/12 = 30°.' },
+      { id: 'm47-q2', q: 'Đa giác đều 12 cạnh có góc ở tâm bằng?', options: ['12°', '24°', '30°', '60°'], answer: 2, why: 'Chia đều 360° quanh tâm cho 12 đỉnh: 360° : 12 = 30° mỗi góc ở tâm.' },
       { id: 'm47-q3', q: 'Mỗi góc trong của ngũ giác đều bằng?', options: ['72°', '108°', '120°', '144°'], answer: 1, why: '(5 − 2)·180°/5 = 108°.' },
       { id: 'm47-q4', q: 'Dấu hiệu nào đủ kết luận tứ giác ABCD nội tiếp?', options: ['AB = CD', 'A + C = 180°', 'A = B', 'AC vuông góc BD'], answer: 1, why: 'Tổng hai góc đối bằng 180° là dấu hiệu nhận biết tứ giác nội tiếp.' },
       { id: 'm47-q5', q: 'Tứ giác nội tiếp ABCD có góc ngoài tại B bằng 80°. Góc D bằng?', options: ['80°', '100°', '10°', '160°'], answer: 0, why: 'Góc ngoài tại B bằng góc trong đối diện D.' },

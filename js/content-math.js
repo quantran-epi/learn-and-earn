@@ -31,7 +31,7 @@ export const MATH_STEPS = [
     questions: [
       { id: 'm2-q1', q: 'Giá trị của √25 là bao nhiêu?', options: ['4', '5', '±5', '6,25'], answer: 1, why: 'Ký hiệu √ chỉ căn không âm, nên √25 = 5 (−5 cũng là căn bậc hai của 25).' },
       { id: 'm2-q2', q: '√((−7)²) bằng bao nhiêu?', options: ['−7', '7', '49', 'Không xác định'], answer: 1, why: '√(a²) = |a| = |−7| = 7.' },
-      { id: 'm2-q3', q: 'Rút gọn √12.', options: ['2√3', '3√2', '4√3', '6'], answer: 0, why: '√12 = √(4·3) = 2√3.' },
+      { id: 'm2-q3', q: 'Rút gọn √12.', options: ['2√3', '3√2', '4√3', '6'], answer: 0, why: 'Tách 12 = 4·3, đưa thừa số chính phương ra ngoài căn: √12 = √4·√3 = 2√3.' },
       { id: 'm2-q4', q: 'Tính √18 − √8.', options: ['√10', '√2', '2√2', '10'], answer: 1, why: '√18 = 3√2, √8 = 2√2, hiệu bằng √2.' },
       { id: 'm2-q5', q: 'Giá trị của ∛(−8) là?', options: ['2', '−2', 'không tồn tại', '−4'], answer: 1, why: '(−2)³ = −8 nên ∛(−8) = −2.' },
     ],
@@ -48,7 +48,7 @@ export const MATH_STEPS = [
     questions: [
       { id: 'm7-q1', q: 'Gieo xúc xắc cân đối, xác suất mặt chẵn là?', options: ['1/6', '1/3', '1/2', '2/3'], answer: 2, why: 'Có 3 mặt chẵn trên 6 mặt: 3/6 = 1/2.' },
       { id: 'm7-q2', q: 'Túi có 3 bi đỏ, 2 bi xanh. Rút ngẫu nhiên 1 bi, xác suất bi đỏ?', options: ['2/5', '3/5', '1/2', '3/2'], answer: 1, why: '3 đỏ / 5 tổng = 3/5.' },
-      { id: 'm7-q3', q: 'P(E) = 0,3. Xác suất biến cố đối lập là?', options: ['0,3', '0,7', '1,3', '0'], answer: 1, why: '1 − 0,3 = 0,7.' },
+      { id: 'm7-q3', q: 'P(E) = 0,3. Xác suất biến cố đối lập là?', options: ['0,3', '0,7', '1,3', '0'], answer: 1, why: 'Biến cố đối lập có xác suất 1 − P(E); vì 0,3 + 0,7 = 1 nên đáp án là 0,7.' },
       { id: 'm7-q4', q: 'Tần số ứng với các giá trị là 5; 2; 7; 10. Cỡ mẫu là?', options: ['10', '24', '5', '7'], answer: 1, why: 'Cỡ mẫu = tổng tần số = 5 + 2 + 7 + 10 = 24.' },
     ],
   },
@@ -117,7 +117,7 @@ export const MATH_STEPS = [
       { id: 'm4-q2', q: 'Biết sin A = 0,6 và cạnh huyền 10. Cạnh đối góc A dài?', options: ['4', '6', '8', '16'], answer: 1, why: 'Cạnh đối = 10 · 0,6 = 6.' },
       { id: 'm4-q3', q: 'Nếu sin A = 3/5 thì cos A bằng?', options: ['3/4', '4/5', '5/3', '2/5'], answer: 1, why: 'cos² = 1 − 9/25 = 16/25 → cos A = 4/5.' },
       { id: 'm4-q4', q: 'Tam giác vuông có hai cạnh chân 3 và 4. Cạnh huyền?', options: ['5', '6', '7', '12'], answer: 0, why: 'Theo Py-ta-go: √(9 + 16) = 5.' },
-      { id: 'm4-q5', q: 'tan A = 1 với góc nhọn A khi A bằng?', options: ['30°', '45°', '60°', '90°'], answer: 1, why: 'tan 45° = 1.' },
+      { id: 'm4-q5', q: 'tan A = 1 với góc nhọn A khi A bằng?', options: ['30°', '45°', '60°', '90°'], answer: 1, why: 'Trong tam giác vuông cân hai cạnh góc vuông bằng nhau nên tan A = 1; đúng với góc nhọn A = 45°.' },
     ],
   },
   {
@@ -134,7 +134,7 @@ export const MATH_STEPS = [
       { id: 'm5-q1', q: 'Tiếp tuyến tại A của đường tròn (O) vuông góc với?', options: ['OA', 'AB bất kỳ', 'đường kính không đi qua A', 'cung AB'], answer: 0, why: 'Tiếp tuyến vuông góc với bán kính OA tại điểm tiếp xúc A.' },
       { id: 'm5-q2', q: 'Góc ở tâm chắn cung 100°. Góc nội tiếp chắn cung đó bằng?', options: ['50°', '100°', '200°', '80°'], answer: 0, why: 'Góc nội tiếp = nửa góc ở tâm = 50°.' },
       { id: 'm5-q3', q: 'Tứ giác nội tiếp có một góc 70°. Góc đối diện bằng?', options: ['70°', '110°', '20°', '140°'], answer: 1, why: 'Hai góc đối bổ sung: 180° − 70° = 110°.' },
-      { id: 'm5-q4', q: 'Chu vi đường tròn bán kính 3 là?', options: ['3π', '6π', '9π', '12π'], answer: 1, why: 'C = 2πr = 6π.' },
+      { id: 'm5-q4', q: 'Chu vi đường tròn bán kính 3 là?', options: ['3π', '6π', '9π', '12π'], answer: 1, why: 'Chu vi đường tròn C = 2πr; thay r = 3 được C = 2π·3 = 6π.' },
       { id: 'm5-q5', q: 'Đường thẳng cách tâm 5, bán kính 4. Đường thẳng đó?', options: ['cắt đường tròn', 'tiếp xúc', 'không cắt', 'nằm trong'], answer: 2, why: 'Khoảng cách 5 > bán kính 4 nên không cắt.' },
     ],
   },
@@ -150,7 +150,7 @@ export const MATH_STEPS = [
     formula: 'Góc ở tâm = 360° / n',
     questions: [
       { id: 'm10-q1', q: 'Tứ giác nội tiếp có góc A = 80°. Góc C bằng?', options: ['80°', '100°', '20°', '160°'], answer: 1, why: 'A + C = 180° → C = 100°.' },
-      { id: 'm10-q2', q: 'Đa giác đều 6 cạnh có góc ở tâm bằng?', options: ['30°', '60°', '90°', '120°'], answer: 1, why: '360°/6 = 60°.' },
+      { id: 'm10-q2', q: 'Đa giác đều 6 cạnh có góc ở tâm bằng?', options: ['30°', '60°', '90°', '120°'], answer: 1, why: 'Chia đều 360° quanh tâm cho 6 đỉnh: 360° : 6 = 60° mỗi góc ở tâm.' },
       { id: 'm10-q3', q: 'Góc trong của tam giác đều bằng?', options: ['60°', '90°', '120°', '180°'], answer: 0, why: '(3 − 2)·180°/3 = 60°.' },
       { id: 'm10-q4', q: 'Điều kiện để tứ giác nội tiếp là?', options: ['Hai góc đối bằng nhau', 'Tổng hai góc đối bằng 180°', 'Bốn cạnh bằng nhau', 'Có một góc vuông'], answer: 1, why: 'Dấu hiệu kinh điển: tổng hai góc đối bằng 180°.' },
     ],
@@ -166,9 +166,9 @@ export const MATH_STEPS = [
     ],
     formula: 'V_trụ = πr²h, V_nón = ⅓πr²h, V_cầu = ⁴⁄₃πr³',
     questions: [
-      { id: 'm11-q1', q: 'Thể tích hình trụ r = 2, h = 3 là?', options: ['6π', '12π', '18π', '24π'], answer: 1, why: 'V = π·2²·3 = 12π.' },
+      { id: 'm11-q1', q: 'Thể tích hình trụ r = 2, h = 3 là?', options: ['6π', '12π', '18π', '24π'], answer: 1, why: 'Thể tích trụ V = πr²h; thay r = 2, h = 3 được π·4·3 = 12π.' },
       { id: 'm11-q2', q: 'Thể tích hình nón r = 3, h = 4 là?', options: ['12π', '36π', '9π', '3π'], answer: 0, why: 'V = 1/3·π·9·4 = 12π.' },
-      { id: 'm11-q3', q: 'Diện tích mặt cầu bán kính 2 là?', options: ['4π', '8π', '16π', '32π'], answer: 2, why: 'S = 4π·2² = 16π.' },
+      { id: 'm11-q3', q: 'Diện tích mặt cầu bán kính 2 là?', options: ['4π', '8π', '16π', '32π'], answer: 2, why: 'Diện tích mặt cầu S = 4πr²; thay r = 2 được 4π·4 = 16π.' },
       { id: 'm11-q4', q: 'Lon hình trụ r = 5 cm, h = 10 cm chứa bao nhiêu ml? (π ≈ 3,14)', options: ['250 ml', '785 ml', '1570 ml', '3140 ml'], answer: 1, why: 'V = π·5²·10 ≈ 785 cm³ = 785 ml.' },
     ],
   },
@@ -221,7 +221,7 @@ export const MATH_STEPS = [
       { id: 'm13-q1', q: 'Giải phương trình √x = 3.', options: ['3', '6', '9', '27'], answer: 2, why: 'Bình phương hai vế: x = 9, thỏa mãn.' },
       { id: 'm13-q2', q: 'Giải √(x + 4) = 5.', options: ['1', '9', '21', '29'], answer: 2, why: 'x + 4 = 25 → x = 21.' },
       { id: 'm13-q3', q: 'Giải √(2x − 3) = x − 3.', options: ['2', '3', '6', '2 và 6'], answer: 2, why: 'Cần x ≥ 3. Bình phương cho x = 2 hoặc 6; x = 2 làm vế phải âm nên bị loại.' },
-      { id: 'm13-q4', q: 'Giải √x + 2 = 5.', options: ['3', '7', '9', '25'], answer: 2, why: '√x = 3 → x = 9.' },
+      { id: 'm13-q4', q: 'Giải √x + 2 = 5.', options: ['3', '7', '9', '25'], answer: 2, why: 'Chuyển 2 sang vế phải: √x = 3, bình phương hai vế được x = 9 (thỏa x ≥ 0).' },
       { id: 'm13-q5', q: 'Giải √(x²) = 4.', options: ['4', '−4', '4 và −4', '16'], answer: 2, why: '√(x²) = |x| = 4 → x = 4 hoặc x = −4.' },
     ],
   },
@@ -238,7 +238,7 @@ export const MATH_STEPS = [
     questions: [
       { id: 'm14-q1', q: 'Phương trình x² − 7x + 12 = 0 có hai nghiệm là?', options: ['2 và 6', '3 và 4', '−3 và −4', '1 và 12'], answer: 1, why: 'Tích 12, tổng 7 → 3 và 4.' },
       { id: 'm14-q2', q: 'Δ của phương trình 2x² − 4x + 1 bằng?', options: ['4', '8', '12', '16'], answer: 1, why: 'Δ = (−4)² − 4·2·1 = 16 − 8 = 8.' },
-      { id: 'm14-q3', q: 'Theo Viète, tích nghiệm của 3x² + 6x − 5 = 0 là?', options: ['5/3', '−5/3', '2', '−2'], answer: 1, why: 'x₁x₂ = c/a = −5/3.' },
+      { id: 'm14-q3', q: 'Theo Viète, tích nghiệm của 3x² + 6x − 5 = 0 là?', options: ['5/3', '−5/3', '2', '−2'], answer: 1, why: 'Viète: tích hai nghiệm bằng c/a; ở đây a = 3, c = −5 nên x₁x₂ = −5/3.' },
       { id: 'm14-q4', q: 'Phương trình nào có nghiệm kép x = 2?', options: ['x² − 4x + 4 = 0', 'x² − 4x + 3 = 0', 'x² + 4x + 4 = 0', 'x² − 2x + 1 = 0'], answer: 0, why: '(x − 2)² = x² − 4x + 4.' },
       { id: 'm14-q5', q: 'Biết x₁ + x₂ = 5, x₁x₂ = 6. Tính x₁² + x₂².', options: ['11', '13', '19', '25'], answer: 1, why: 'x₁² + x₂² = (x₁ + x₂)² − 2x₁x₂ = 25 − 12 = 13.' },
     ],
@@ -274,7 +274,7 @@ export const MATH_STEPS = [
     questions: [
       { id: 'm16-q1', q: 'Đỉnh của parabol y = x² − 2x + 3 là?', options: ['(1; 2)', '(−1; 2)', '(1; 3)', '(2; 1)'], answer: 0, why: 'x = −b/2a = 1, y = 1 − 2 + 3 = 2.' },
       { id: 'm16-q2', q: 'Parabol y = −x² + 4x có bề lõm?', options: ['Lên', 'Xuống', 'Ngang', 'Không xác định'], answer: 1, why: 'a = −1 < 0 nên parabol lõm xuống.' },
-      { id: 'm16-q3', q: 'Trục đối xứng của y = 2x² + 8x + 1 là?', options: ['x = 2', 'x = −2', 'x = 4', 'x = −4'], answer: 1, why: 'x = −8/(2·2) = −2.' },
+      { id: 'm16-q3', q: 'Trục đối xứng của y = 2x² + 8x + 1 là?', options: ['x = 2', 'x = −2', 'x = 4', 'x = −4'], answer: 1, why: 'Trục đối xứng x = −b/(2a); với a = 2, b = 8 được x = −8/4 = −2.' },
       { id: 'm16-q4', q: 'Đồ thị y = x² − 4 cắt trục Ox tại?', options: ['(2; 0) và (−2; 0)', '(4; 0) và (−4; 0)', '(0; −4)', 'không cắt'], answer: 0, why: 'x² − 4 = 0 → x = ±2.' },
     ],
   },
@@ -292,7 +292,7 @@ export const MATH_STEPS = [
       { id: 'm17-q1', q: 'Dãy 2; 4; 6; 8 có trung bình cộng bằng?', options: ['4', '5', '6', '20'], answer: 1, why: '(2 + 4 + 6 + 8)/4 = 20/4 = 5.' },
       { id: 'm17-q2', q: 'Dãy 3; 1; 4; 1; 5 có trung vị là?', options: ['1', '3', '4', '5'], answer: 1, why: 'Sắp xếp: 1; 1; 3; 4; 5. Giữa là 3.' },
       { id: 'm17-q3', q: 'Dãy 2; 2; 3; 5; 5; 5 có mốt là?', options: ['2', '3', '4', '5'], answer: 3, why: 'Giá trị 5 xuất hiện 3 lần, nhiều nhất.' },
-      { id: 'm17-q4', q: 'Dãy 4; 6; 8; 10 có trung vị là?', options: ['6', '7', '8', '9'], answer: 1, why: '(6 + 8)/2 = 7.' },
+      { id: 'm17-q4', q: 'Dãy 4; 6; 8; 10 có trung vị là?', options: ['6', '7', '8', '9'], answer: 1, why: 'Dãy đã sắp xếp, 4 số nên trung vị là trung bình cộng hai số giữa: (6 + 8)/2 = 7.' },
     ],
   },
   {
@@ -309,7 +309,7 @@ export const MATH_STEPS = [
       { id: 'm18-q1', q: 'Gieo hai xúc xắc, xác suất tổng bằng 2 là?', options: ['1/36', '1/18', '1/6', '1/12'], answer: 0, why: 'Chỉ có kết quả (1; 1) trong 36 kết quả.' },
       { id: 'm18-q2', q: 'Gieo hai xúc xắc, xác suất có ít nhất một mặt 6 là?', options: ['1/36', '5/36', '11/36', '1/6'], answer: 2, why: '1 − P(cả hai không ra 6) = 1 − (5/6)² = 11/36.' },
       { id: 'm18-q3', q: 'Túi có 4 bi đỏ, 6 bi xanh. Rút có hoàn lại hai lần, xác suất cả hai đều đỏ là?', options: ['2/5', '4/25', '1/5', '8/25'], answer: 1, why: '(4/10) · (4/10) = 4/25.' },
-      { id: 'm18-q4', q: 'P(A) = 0,4; P(B) = 0,3; A và B độc lập. P(A và B) bằng?', options: ['0,1', '0,12', '0,7', '0,42'], answer: 1, why: '0,4 · 0,3 = 0,12.' },
+      { id: 'm18-q4', q: 'P(A) = 0,4; P(B) = 0,3; A và B độc lập. P(A và B) bằng?', options: ['0,1', '0,12', '0,7', '0,42'], answer: 1, why: 'Hai biến cố độc lập nên nhân xác suất: P(A và B) = 0,4 · 0,3 = 0,12.' },
     ],
   },
   {
@@ -392,7 +392,7 @@ export const MATH_STEPS = [
     formula: 'uₙ = u₁ + (n − 1)d',
     questions: [
       { id: 'm23-q1', q: 'Cấp số cộng 3; 7; 11; ... có công sai là?', options: ['3', '4', '7', '11'], answer: 1, why: '7 − 3 = 4 và 11 − 7 = 4.' },
-      { id: 'm23-q2', q: 'Số hạng thứ 10 của dãy 2; 5; 8; ... là?', options: ['26', '29', '30', '32'], answer: 1, why: 'u₁₀ = 2 + 9·3 = 29.' },
+      { id: 'm23-q2', q: 'Số hạng thứ 10 của dãy 2; 5; 8; ... là?', options: ['26', '29', '30', '32'], answer: 1, why: 'Cấp số cộng với u₁ = 2, công sai d = 3; u₁₀ = u₁ + 9d = 2 + 27 = 29.' },
       { id: 'm23-q3', q: 'Tổng 10 số hạng đầu của dãy 1; 3; 5; ... là?', options: ['50', '81', '100', '121'], answer: 2, why: 'u₁₀ = 19, S₁₀ = 10(1 + 19)/2 = 100.' },
       { id: 'm23-q4', q: 'Dãy nào là cấp số cộng?', options: ['2; 4; 8; 16', '1; 3; 6; 10', '5; 10; 15; 20', '1; 1; 2; 3'], answer: 2, why: 'Hiệu giữa các số hạng liên tiếp đều bằng 5.' },
     ],
@@ -409,9 +409,9 @@ export const MATH_STEPS = [
     formula: 'uₙ = u₁ · qⁿ⁻¹',
     questions: [
       { id: 'm24-q1', q: 'Cấp số nhân 2; 6; 18; ... có công bội là?', options: ['2', '3', '6', '12'], answer: 1, why: '6/2 = 3 và 18/6 = 3.' },
-      { id: 'm24-q2', q: 'Số hạng thứ 5 của dãy 3; 6; 12; ... là?', options: ['24', '36', '48', '96'], answer: 2, why: 'u₅ = 3·2⁴ = 48.' },
+      { id: 'm24-q2', q: 'Số hạng thứ 5 của dãy 3; 6; 12; ... là?', options: ['24', '36', '48', '96'], answer: 2, why: 'Cấp số nhân với u₁ = 3, công bội q = 2; u₅ = 3·2⁴ = 3·16 = 48.' },
       { id: 'm24-q3', q: 'Dãy nào là cấp số nhân?', options: ['1; 2; 3; 4', '2; 4; 8; 16', '1; 4; 9; 16', '3; 6; 9; 12'], answer: 1, why: 'Tỉ giữa hai số hạng liên tiếp luôn bằng 2.' },
-      { id: 'm24-q4', q: 'Tích bốn số hạng 1; 2; 4; 8 bằng?', options: ['15', '16', '32', '64'], answer: 3, why: '1·2·4·8 = 64.' },
+      { id: 'm24-q4', q: 'Tích bốn số hạng 1; 2; 4; 8 bằng?', options: ['15', '16', '32', '64'], answer: 3, why: 'Nhân lần lượt bốn số hạng: 1·2 = 2, 2·4 = 8, 8·8 = 64.' },
     ],
   },
   {
@@ -425,7 +425,7 @@ export const MATH_STEPS = [
     ],
     formula: 'y = f(x)',
     questions: [
-      { id: 'm25-q1', q: 'Với y = 2x + 1, giá trị tại x = 3 là?', options: ['5', '6', '7', '9'], answer: 2, why: 'f(3) = 2·3 + 1 = 7.' },
+      { id: 'm25-q1', q: 'Với y = 2x + 1, giá trị tại x = 3 là?', options: ['5', '6', '7', '9'], answer: 2, why: 'Thay x = 3 vào công thức: f(3) = 2·3 + 1 = 6 + 1 = 7.' },
       { id: 'm25-q2', q: 'Điểm nào thuộc đồ thị y = x² − 1?', options: ['(0; 1)', '(1; 0)', '(2; 5)', '(−1; 2)'], answer: 1, why: 'Tại x = 1 thì y = 1 − 1 = 0.' },
       { id: 'm25-q3', q: 'Hàm số nào có đồ thị là đường thẳng?', options: ['y = x²', 'y = 3x − 2', 'y = 1/x', 'y = x³'], answer: 1, why: 'y = 3x − 2 là hàm số bậc nhất.' },
       { id: 'm25-q4', q: 'Hàm số nào đồng biến trên R?', options: ['y = −2x + 1', 'y = 2x + 1', 'y = −x²', 'y = 1/x'], answer: 1, why: 'Hệ số góc 2 > 0 nên hàm tăng khi x tăng.' },
@@ -476,10 +476,10 @@ export const MATH_STEPS = [
     ],
     formula: 'V_chóp = ⅓ · Sđáy · h',
     questions: [
-      { id: 'm28-q1', q: 'Lăng trụ có đáy diện tích 12 và chiều cao 5. Thể tích là?', options: ['17', '24', '60', '120'], answer: 2, why: 'V = 12·5 = 60.' },
+      { id: 'm28-q1', q: 'Lăng trụ có đáy diện tích 12 và chiều cao 5. Thể tích là?', options: ['17', '24', '60', '120'], answer: 2, why: 'Thể tích lăng trụ bằng diện tích đáy nhân chiều cao: V = 12·5 = 60.' },
       { id: 'm28-q2', q: 'Chóp có đáy hình chữ nhật 4 × 6 và chiều cao 3. Thể tích là?', options: ['12', '24', '48', '72'], answer: 1, why: 'V = (1/3)·24·3 = 24.' },
-      { id: 'm28-q3', q: 'Khối hộp chữ nhật 2 × 3 × 4 có thể tích là?', options: ['9', '12', '24', '48'], answer: 2, why: 'V = 2·3·4 = 24.' },
-      { id: 'm28-q4', q: 'Khối lập phương cạnh 3 có diện tích toàn phần là?', options: ['18', '27', '36', '54'], answer: 3, why: 'S = 6·3² = 54.' },
+      { id: 'm28-q3', q: 'Khối hộp chữ nhật 2 × 3 × 4 có thể tích là?', options: ['9', '12', '24', '48'], answer: 2, why: 'Thể tích hình hộp chữ nhật là tích ba kích thước: 2·3·4 = 24.' },
+      { id: 'm28-q4', q: 'Khối lập phương cạnh 3 có diện tích toàn phần là?', options: ['18', '27', '36', '54'], answer: 3, why: 'Hình lập phương có 6 mặt vuông cạnh 3, mỗi mặt 9: S = 6·9 = 54.' },
       { id: 'm28-q5', q: 'Chóp có thể tích 40 và đáy diện tích 8. Chiều cao là?', options: ['5', '10', '15', '20'], answer: 2, why: '40 = (1/3)·8·h → h = 15.' },
     ],
   },

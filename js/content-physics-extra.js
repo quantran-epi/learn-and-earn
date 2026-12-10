@@ -248,7 +248,7 @@ export const PHYSICS_EXTRA_LESSONS = [
     questions: [
       { id: 'p42-q1', q: 'Vật chuyển động thẳng đều có đặc điểm gì?', options: ['Vận tốc không đổi', 'Gia tốc tăng dần', 'Quãng đường giảm dần', 'Hợp lực tác dụng khác 0'], answer: 0, why: 'Thẳng đều nghĩa là hướng và độ lớn vận tốc không đổi.' },
       { id: 'p42-q2', q: 'Xe đi 90 km trong 1,5 giờ. Vận tốc trung bình là?', options: ['45 km/h', '60 km/h', '90 km/h', '135 km/h'], answer: 1, why: 'v = 90/1,5 = 60 km/h.' },
-      { id: 'p42-q3', q: 'Đổi 72 km/h sang mét trên giây được?', options: ['10 m/s', '20 m/s', '72 m/s', '200 m/s'], answer: 1, why: '72 : 3,6 = 20 m/s.' },
+      { id: 'p42-q3', q: 'Đổi 72 km/h sang mét trên giây được?', options: ['10 m/s', '20 m/s', '72 m/s', '200 m/s'], answer: 1, why: 'Chia cho 3,6 (vì 1 m/s = 3,6 km/h): 72 : 3,6 = 20 m/s.' },
       { id: 'p42-q4', q: 'Hai xe cùng xuất phát một điểm, cùng chiều, vận tốc 4 m/s và 6 m/s. Sau 10 giây hai xe cách nhau?', options: ['2 m', '10 m', '20 m', '100 m'], answer: 2, why: 'Hiệu vận tốc 2 m/s nhân 10 s được 20 m.' },
       { id: 'p42-q5', q: 'Đồ thị quãng đường theo thời gian của chuyển động thẳng đều là gì?', options: ['Đường thẳng xiên', 'Đường cong', 'Đường nằm ngang', 'Đường thẳng đứng'], answer: 0, why: 'Vì s = v·t với v không đổi nên đồ thị là đường thẳng.' },
     ],

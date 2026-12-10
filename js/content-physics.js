@@ -47,7 +47,7 @@ export const PHYSICS_STEPS = [
     formula: 'A = F·s·cosα, P = A/t',
     questions: [
       { id: 'p6-q1', q: 'Lực 20 N kéo vật đi 5 m cùng hướng. Công của lực là?', options: ['4 J', '25 J', '100 J', '400 J'], answer: 2, why: 'A = F·s = 20·5 = 100 J vì lực cùng hướng chuyển động.' },
-      { id: 'p6-q2', q: 'Động năng của vật 2 kg chuyển động với v = 3 m/s là?', options: ['3 J', '6 J', '9 J', '18 J'], answer: 2, why: 'Wđ = ½·2·3² = 9 J.' },
+      { id: 'p6-q2', q: 'Động năng của vật 2 kg chuyển động với v = 3 m/s là?', options: ['3 J', '6 J', '9 J', '18 J'], answer: 2, why: 'Động năng Wđ = ½mv²; thay m = 2, v = 3 được ½·2·9 = 9 J.' },
       { id: 'p6-q3', q: 'Thế năng của vật 1 kg ở cao 10 m là? (lấy g = 10 m/s²)', options: ['10 J', '50 J', '100 J', '1000 J'], answer: 2, why: 'Wt = mgh = 1·10·10 = 100 J.' },
       { id: 'p6-q4', q: 'Máy sinh công 600 J trong 30 s. Công suất là?', options: ['20 W', '30 W', '570 W', '18 000 W'], answer: 0, why: 'P = A/t = 600/30 = 20 W.' },
     ],

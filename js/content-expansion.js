@@ -78,7 +78,7 @@ export const EXPANSION_STEPS = {
       formula: 'C(x) = a + bx',
       questions: [
         { id: 'm54-q1', q: 'Thuê xe 100k rồi 20k mỗi km. Hàm chi phí theo x km là?', options: ['100 + 20x', '20 + 100x', '120x', '100x + 20'], answer: 0, why: 'Cố định 100k, mỗi km thêm 20k.' },
-        { id: 'm54-q2', q: 'Với hàm trên, đi 5 km hết bao nhiêu?', options: ['100k', '120k', '200k', '220k'], answer: 2, why: '100 + 20·5 = 200k.' },
+        { id: 'm54-q2', q: 'Với hàm trên, đi 5 km hết bao nhiêu?', options: ['100k', '120k', '200k', '220k'], answer: 2, why: 'Thay x = 5 vào C(x) = 100 + 20x: 100 + 100 = 200k.' },
         { id: 'm54-q3', q: 'Có 220k thì đi được tối đa bao nhiêu km?', options: ['5', '6', '7', '11'], answer: 1, why: '100 + 20x ≤ 220 → x ≤ 6.' },
         { id: 'm54-q4', q: 'Chi phí 100k cố định cộng 20k mỗi km, thu 50k cho mỗi km đi được (kể cả km đầu). Cần ít nhất bao nhiêu km để có lãi?', options: ['3 km', '4 km', '5 km', '6 km'], answer: 1, why: 'Doanh thu 50x lớn hơn chi phí 100 + 20x khi x > 10/3, nên số km nguyên nhỏ nhất là 4.' },
       ],
@@ -109,7 +109,7 @@ export const EXPANSION_STEPS = {
       ],
       formula: 'góc nội tiếp = cung/2',
       questions: [
-        { id: 'm56-q1', q: 'Góc nội tiếp chắn cung 150°. Số đo góc là?', options: ['75°', '150°', '300°', '37,5°'], answer: 0, why: '150/2 = 75°.' },
+        { id: 'm56-q1', q: 'Góc nội tiếp chắn cung 150°. Số đo góc là?', options: ['75°', '150°', '300°', '37,5°'], answer: 0, why: 'Góc nội tiếp bằng nửa số đo cung bị chắn: 150° : 2 = 75°.' },
         { id: 'm56-q2', q: 'Góc ở tâm chắn cung 80°. Số đo góc nội tiếp chắn cùng cung là?', options: ['20°', '40°', '80°', '160°'], answer: 1, why: 'Góc nội tiếp bằng nửa góc ở tâm cùng cung: 80/2 = 40°.' },
         { id: 'm56-q3', q: 'Tứ giác ABCD nội tiếp, góc B = 110°. Góc D bằng?', options: ['70°', '110°', '140°', '20°'], answer: 0, why: 'Hai góc đối bổ sung: 180° − 110° = 70°.' },
         { id: 'm56-q4', q: 'Góc tạo bởi tiếp tuyến và dây cung chắn cung 100°. Góc đó bằng?', options: ['50°', '100°', '200°', '25°'], answer: 0, why: 'Góc tiếp tuyến–dây cung bằng nửa số đo cung chắn.' },
@@ -126,7 +126,7 @@ export const EXPANSION_STEPS = {
       formula: 'P(A và B) = P(A)·P(B)',
       questions: [
         { id: 'm57-q1', q: 'Gieo xúc xắc công bằng, xác suất mặt 6 là?', options: ['1/2', '1/3', '1/6', '6'], answer: 2, why: 'Có 6 mặt đồng khả năng nên P = 1/6.' },
-        { id: 'm57-q2', q: 'Gieo đồng xu 2 lần. Xác suất cả hai lần đều mặt sấp là?', options: ['1/2', '1/3', '1/4', '1/8'], answer: 2, why: '1/2 · 1/2 = 1/4.' },
+        { id: 'm57-q2', q: 'Gieo đồng xu 2 lần. Xác suất cả hai lần đều mặt sấp là?', options: ['1/2', '1/3', '1/4', '1/8'], answer: 2, why: 'Hai lần gieo độc lập nên nhân xác suất: 1/2 · 1/2 = 1/4.' },
         { id: 'm57-q3', q: 'Túi có 1 bi đỏ, 4 bi xanh. Rút ngẫu nhiên 1 bi, xác suất bi xanh là?', options: ['1/5', '2/5', '3/5', '4/5'], answer: 3, why: 'Có 4 bi xanh trên tổng 5 bi.' },
         { id: 'm57-q4', q: 'Rút 1 bi rồi hoàn lại, rút thêm 1 bi. Xác suất cả hai lần đỏ là?', options: ['1/25', '6/25', '3/5', '1/5'], answer: 0, why: '(1/5)·(1/5) = 1/25 do có hoàn lại.' },
       ],
@@ -223,7 +223,7 @@ export const EXPANSION_STEPS = {
       ],
       formula: 'P = A/t; H = (A_ích/A_vào)·100%',
       questions: [
-        { id: 'p53-q1', q: 'Công 1200 J sinh ra trong 30 s. Công suất là?', options: ['30 W', '40 W', '1200 W', '36 000 W'], answer: 1, why: 'P = 1200/30 = 40 W.' },
+        { id: 'p53-q1', q: 'Công 1200 J sinh ra trong 30 s. Công suất là?', options: ['30 W', '40 W', '1200 W', '36 000 W'], answer: 1, why: 'Công suất là công chia thời gian: P = A/t = 1200/30 = 40 W.' },
         { id: 'p53-q2', q: 'Máy tiêu thụ 2500 J, sinh ích 2000 J. Hiệu suất là?', options: ['20%', '70%', '80%', '125%'], answer: 2, why: 'H = (2000/2500)·100% = 80%.' },
         { id: 'p53-q3', q: 'Công suất 1 W có nghĩa là gì?', options: ['Sinh công 1 J trong 1 s', 'Sinh công 1 J trong 1 phút', 'Tiêu thụ 1 J trong 1 giờ', 'Sinh công 1000 J trong 1 s'], answer: 0, why: '1 W = 1 J/s: sinh công 1 joule trong 1 giây.' },
         { id: 'p53-q4', q: 'Cùng một công, thời gian ngắn hơn thì công suất?', options: ['Nhỏ hơn', 'Lớn hơn', 'Không đổi', 'Bằng 0'], answer: 1, why: 'P tỉ lệ nghịch với thời gian khi công không đổi.' },

@@ -14,7 +14,7 @@ window.VUNG_REGIONS = {
   x:-10, z:-13.5, pad:5.9, pieces:8, sub:'math',
   subLabel:'TOÁN', subIcon:'📐',
   gift:'lego-set',
-  paintingNote:'Bức tranh vẽ hang lúc hai giếng trời cùng chiếu nắng xuống khu rừng non.',
+  paintingNote:'Ảnh chụp bên trong lòng hang: vách đá vôi xám nâu dựng cao, nhũ đá buông xuống và một khoảng sáng phía xa là cửa hang.',
   secret:'Năm 1991, anh Hồ Khanh vào rừng trú mưa, tình cờ thấy cửa hang rồi <b>quên mất đường về</b>. Mười tám năm sau ông mới tìm lại được. Khi đoàn hang động Anh đo, hang dài ~9 km, có chỗ cao hơn 200 m — lọt cả toà nhà 40 tầng, lớn hơn hang Deer của Malaysia vốn giữ kỷ lục trước đó. Bên trong có sông ngầm 2,5 km và một khu rừng nguyên sinh mọc dưới hai giếng trời, dân địa phương gọi là <b>“vườn Adam”</b>.',
   src:'vi.wikipedia.org/wiki/Hang_Sơn_Đoòng',
   photo:'img/landmarks/sondoong.jpg',
@@ -39,7 +39,7 @@ window.VUNG_REGIONS = {
   x:10, z:-13.5, pad:5, pieces:7, sub:'physics',
   subLabel:'VẬT LÝ', subIcon:'⚡',
   gift:'earbuds',
-  paintingNote:'Bức tranh vẽ bãi đá khi những hình khắc còn rõ — trước khi mưa bào mòn thêm.',
+  paintingNote:'Ảnh chụp bãi đá cổ trên sườn đồi: một tảng đá lớn nằm giữa bãi cỏ, có người đứng bên cạnh để thấy độ lớn, phía sau là núi phủ sương.',
   secret:'Hơn 200 khối đá khắc hình bậc thang, đường dẫn và vòng tròn như mặt trời, phát hiện năm 1925 nhưng <b>gần một thế kỷ sau vẫn chưa ai giải mã</b>. Người H’Mông gọi đó là “cuốn sách của tổ tiên”. Giả thuyết “người H’Mông khắc” bị loại vì họ chỉ đến Đông Dương khoảng thế kỷ 17–18, muộn hơn tuổi dự đoán của các hình. Năm 1997 Việt Nam trình UNESCO công nhận nhưng bị từ chối — và mưa vẫn đang bào mòn các hình khắc mỗi năm.',
   src:'vi.wikipedia.org/wiki/Bãi_đá_cổ_Sa_Pa',
   photo:'img/landmarks/sapa.jpg',
@@ -63,7 +63,7 @@ window.VUNG_REGIONS = {
   x:-10, z:1.5, pad:5.2, pieces:6, sub:'math',
   subLabel:'TOÁN', subIcon:'📐',
   gift:'mini-camera',
-  paintingNote:'Bức tranh vẽ bức thành lúc mới xong, ba tháng sau khi khởi công.',
+  paintingNote:'Ảnh chụp bức tường thành đá ong còn đứng nguyên, các khối đá lớn xếp thẳng hàng, cỏ mọc sát chân tường.',
   secret:'Bức thành đá khổng lồ dài gần 900 m mỗi cạnh được xây xong chỉ trong <b>khoảng 3 tháng</b> năm 1397. Đá nặng 10–16 tấn mỗi khối, khối lớn nhất 26,7 tấn, phiến cổng nam dài tới 7 m — xếp khít <b>không dùng một chút vữa nào</b>. Không một tài liệu nào ghi lại họ đã cắt, chở và nâng đá bằng cách gì. Đây là thành đá duy nhất còn nguyên kiểu này ở Đông Nam Á.',
   src:'vi.wikipedia.org/wiki/Thành_nhà_Hồ',
   photo:'img/landmarks/thanhho.jpg',
@@ -86,7 +86,7 @@ window.VUNG_REGIONS = {
   x:10, z:1.5, pad:5.4, pieces:5, sub:'physics',
   subLabel:'VẬT LÝ', subIcon:'⚡',
   gift:'keyboard-mini',
-  paintingNote:'Bức tranh vẽ gành đá khi nham thạch vừa nguội, trước khi sóng bẻ thành từng lát.',
+  paintingNote:'Ảnh chụp bãi đá hình trụ xếp khít như chồng đĩa, sát mép nước biển xanh.',
   secret:'Hàng nghìn cột bazan lục giác xếp lớp như chồng đĩa, do dung nham núi lửa nguội co lại nứt thành cột, rồi sóng biển bẻ ngang qua hàng triệu năm. Cả thế giới chỉ có vài nơi cùng dạng: Giant’s Causeway (Ireland), Fingal’s Cave (Scotland), Jusangjeolli (Hàn Quốc). Ngư dân kể đó là <b>“mâm cỗ của thần biển để lại”</b>; ngay rìa gành có miếu thờ Cá Ông dựng từ thời Tự Đức. Gành được công nhận di tích quốc gia đặc biệt năm 2020.',
   src:'vi.wikipedia.org/wiki/Gành_Đá_Đĩa',
   photo:'img/landmarks/ghenh.jpg',
@@ -108,7 +108,7 @@ window.VUNG_REGIONS = {
   x:-10, z:16, pad:5.8, pieces:6, sub:'english',
   subLabel:'TIẾNG ANH', subIcon:'🔤',
   gift:'art-pro-set',
-  paintingNote:'Bức tranh vẽ hồ Ba Bể lúc chưa có lũ — bản đồ cổ gọi là “ba cái hồ”.',
+  paintingNote:'Ảnh chụp mặt hồ rộng phẳng lặng, nước xanh đậm, bao quanh là núi đá vôi và rừng cây.',
   secret:'Truyền thuyết Tày kể một bà giao long hoá thành người ăn mày đi thử lòng dân làng trong ngày lễ; <b>chỉ một bà goá nghèo cho ăn</b>. Bà dặn rắc tro quanh nhà và cho hai vỏ trấu thành thuyền. Đêm đó lũ dâng, cả làng chìm thành ba hồ; hòn đảo giữa hồ mang tên <b>“Bà Góa”</b>. Thật ra hồ hình thành hơn 200 triệu năm trước, là hồ nước ngọt tự nhiên lớn nhất Việt Nam, dài 8 km, là vườn di sản ASEAN từ 2004.',
   src:'vi.wikipedia.org/wiki/Hồ_Ba_Bể',
   photo:'img/landmarks/babie.jpg',
@@ -131,7 +131,7 @@ window.VUNG_REGIONS = {
   x:10, z:16, pad:5.4, pieces:5, sub:'math',
   subLabel:'TOÁN', subIcon:'📐',
   gift:'speaker-mini',
-  paintingNote:'Bức tranh vẽ Bàu Trắng trước khi đồi cát chạy ngang chia hồ làm đôi.',
+  paintingNote:'Ảnh chụp hồ nước giữa đồi cát trắng, nước xanh nhạt, một dải cát chạy ngang.',
   secret:'Một hồ nước ngọt nằm giữa đồi cát trắng, bị đúng <b>một đồi cát chạy ngang chia đôi</b> thành Bàu Ông và Bàu Bà. Cách nhau một con đê cát mà nước khác hẳn: Bàu Bà rộng hơn, sâu tới 19 m mùa mưa, nước ngọt; Bàu Ông cạn hơn, nước không ngọt bằng. Người Chăm dựng đền thờ nữ thần Yana ở rìa hồ, tin thần mang nước cho người và thú rừng mùa khô.',
   src:'vi.wikipedia.org/wiki/Bàu_Trắng',
   photo:'img/landmarks/bautrang.jpg',
@@ -168,7 +168,7 @@ window.VUNG_REGIONS = {
   photoLicense:'CC BY-SA 4.0',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:Cao_nguy%C3%AAn_%C4%91%C3%A1_%C4%90%E1%BB%93ng_V%C4%83n_-_NKS.jpg',
   reward:'Áo khoác tuỳ chọn (320đ)',
-  paintingNote:'Bức tranh vẽ cao nguyên đá lúc mùa khô, nước còn đọng trong hốc đá.',
+  paintingNote:'Ảnh chụp cao nguyên đá: những dãy núi đá xám tai mèo nối nhau, thung lũng phía dưới có ruộng và đường nhỏ.',
   treasure:{ic:'🧣', txt:'<b>+30 điểm</b> và một món đồ ấm'},
   qs:[]},
 {
@@ -183,7 +183,7 @@ window.VUNG_REGIONS = {
   photoLicense:'CC BY-SA 4.0',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:%C4%90%C3%A8o_M%C3%A3_P%C3%AD_L%C3%A8ng_2022.jpg',
   reward:'Balo đi học (240đ)',
-  paintingNote:'Bức tranh vẽ đèo lúc đoàn thanh niên còn treo mình trên vách đá.',
+  paintingNote:'Ảnh chụp con đường đèo bám theo vách đá, một bên là vực sâu, phía xa là dãy núi trùng điệp.',
   treasure:{ic:'🎒', txt:'<b>+30 điểm</b> và một chiếc balo'},
   qs:[]},
 {
@@ -198,7 +198,7 @@ window.VUNG_REGIONS = {
   photoLicense:'Public domain',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:C%E1%BB%99t_c%E1%BB%9D_L%C5%A9ng_C%C3%BA.JPG',
   reward:'Set vòng tay dễ thương (170đ)',
-  paintingNote:'Bức tranh vẽ cột cờ lúc lá cờ vừa được thay, đỏ rực trên đỉnh núi Rồng.',
+  paintingNote:'Ảnh chụp cột cờ trên đỉnh núi, lá cờ đỏ tung bay, phía sau là trời và núi biên giới.',
   treasure:{ic:'🎗️', txt:'<b>+30 điểm</b> và một món quà nhỏ'},
   qs:[]},
 {
@@ -213,7 +213,7 @@ window.VUNG_REGIONS = {
   photoLicense:'CC BY 2.0',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:Dinh_th%E1%BB%B1_vua_M%C3%A8o_h%E1%BB%8D_V%C6%B0%C6%A1ng_-_Vuong%E2%80%99s_Palace,_%C4%90%E1%BB%93ng_V%C4%83n.jpg',
   reward:'Bộ 3 cuốn truyện tranh (210đ)',
-  paintingNote:'Bức tranh vẽ dinh thự lúc mới xong, tường đá xanh còn chưa bám rêu.',
+  paintingNote:'Ảnh chụp dinh thự đá xanh: tường dày, mái ngói, cổng và sân rộng phía trước.',
   treasure:{ic:'📚', txt:'<b>+30 điểm</b> và một bộ truyện'},
   qs:[]},
 {
@@ -228,7 +228,7 @@ window.VUNG_REGIONS = {
   photoLicense:'CC BY-SA 4.0',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:B%C3%A3i_%C4%91%C3%A1_m%E1%BA%B7t_tr%C4%83ng_%C4%90%E1%BB%93ng_V%C4%83n_-_NKS.jpg',
   reward:'Bộ flashcard tự làm (80đ)',
-  paintingNote:'Bức tranh vẽ bãi đá lúc hố sụt còn đầy nước mùa mưa.',
+  paintingNote:'Ảnh chụp bãi đá lởm chởm nhọn như răng, mặt đất đá xám nứt nẻ, cây cối thưa thớt.',
   treasure:{ic:'🗂️', txt:'<b>+30 điểm</b> và bộ flashcard'},
   qs:[]},
 
@@ -252,7 +252,7 @@ window.VUNG_REGIONS = {
   photoLicense:'CC BY 3.0',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:C%E1%BB%A7_Chi,_Khu_%C4%91%E1%BB%8Ba_%C4%91%E1%BA%A1o_B%E1%BA%BFn_D%C6%B0%E1%BB%A3c,tphcmvn_-_panoramio.jpg',
   reward:'Bộ vở + bút đẹp (90đ)',
-  paintingNote:'Bức tranh vẽ địa đạo lúc mới đào một tầng, miệng hầm còn che lá khô.',
+  paintingNote:'Ảnh chụp khu địa đạo: lối xuống hình chữ nhật khoét trong đất, xung quanh là nền đất và lá khô.',
   treasure:{ic:'🕯️', txt:'<b>+30 điểm</b> và một bộ vở bút'},
   qs:[]},
 {
@@ -267,7 +267,7 @@ window.VUNG_REGIONS = {
   photoLicense:'CC BY-SA 3.0',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:Th%C3%A0nh_c%E1%BB%95_Qu%E1%BA%A3ng_Tr%E1%BB%8B_4.jpg',
   reward:'Truyện tranh (1 cuốn) (80đ)',
-  paintingNote:'Bức tranh vẽ thành lúc tường gạch còn đủ bốn cửa, chưa có vết đạn pháo.',
+  paintingNote:'Ảnh chụp di tích thành cổ: cổng đá và tường thành còn lại, phía trước là bãi cỏ.',
   treasure:{ic:'📕', txt:'<b>+30 điểm</b> và một cuốn truyện tranh'},
   qs:[]},
 {
@@ -282,7 +282,7 @@ window.VUNG_REGIONS = {
   photoLicense:'CC BY-SA 4.0',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:Nga_Ba_Dong_Loc.jpg',
   reward:'Bộ bookmark dễ thương (60đ)',
-  paintingNote:'Bức tranh vẽ ngã ba lúc con đường mòn còn in dấu bánh xe đạp thồ.',
+  paintingNote:'Ảnh chụp cổng vào khu di tích Ngã ba Đồng Lộc, cờ đỏ hai bên, du khách đứng trên bậc thềm.',
   treasure:{ic:'🔖', txt:'<b>+30 điểm</b> và bộ bookmark'},
   qs:[]},
 {
@@ -297,7 +297,7 @@ window.VUNG_REGIONS = {
   photoLicense:'CC BY 2.0',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:Long_Bien_Bridge_3796092037_9c2b2a236a.jpg',
   reward:'Bút máy luyện chữ (110đ)',
-  paintingNote:'Bức tranh vẽ cầu lúc 19 nhịp còn nguyên, đoàn tàu vừa vào cầu.',
+  paintingNote:'Ảnh chụp cầu thép dài bắc qua sông, các nhịp cầu và tháp cầu nổi trên mặt nước.',
   treasure:{ic:'🖋️', txt:'<b>+30 điểm</b> và một cây bút máy'},
   qs:[]},
 {
@@ -312,7 +312,7 @@ window.VUNG_REGIONS = {
   photoLicense:'CC BY-SA 3.0',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:C%E1%BB%91c_B%C3%B3.jpg',
   reward:'Bộ flashcard tự làm (80đ)',
-  paintingNote:'Bức tranh vẽ cửa hang lúc suối còn chảy sát phiến đá kê làm bàn.',
+  paintingNote:'Ảnh chụp cửa hang nhỏ dưới chân núi đá, suối chảy ngay trước cửa hang.',
   treasure:{ic:'🪨', txt:'<b>+30 điểm</b> và bộ flashcard'},
   qs:[]},
 
@@ -336,7 +336,7 @@ window.VUNG_REGIONS = {
   photoLicense:'CC0',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:A_seaside_shot_in_C%C3%B9_Lao_Ch%C3%A0m,_Qu%E1%BA%A3ng_Nam_province,_taken_in_July_2024.jpg',
   reward:'Set vòng tay dễ thương (170đ)',
-  paintingNote:'Bức tranh vẽ tám hòn đảo lúc thuỷ triều rút, rạn san hô ven Hòn Lao còn phơi đá.',
+  paintingNote:'Ảnh chụp bờ biển đảo: nước xanh trong, bãi cát và những hòn đảo nhỏ ngoài khơi.',
   treasure:{ic:'🐚', txt:'<b>+30 điểm</b> và một set vòng tay'},
   qs:[]},
 {
@@ -351,7 +351,7 @@ window.VUNG_REGIONS = {
   photoLicense:'CC BY-SA 3.0',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:C%C3%B4n_%C4%90%E1%BA%A3o_National_Park.jpg',
   reward:'Áo thun tuỳ chọn (180đ)',
-  paintingNote:'Bức tranh vẽ bãi cát đêm, rùa mẹ lên đẻ trứng dưới chân núi Thánh Giá.',
+  paintingNote:'Ảnh chụp rừng phi lao ven bãi biển Côn Đảo: hàng cây cao rợp bóng, bãi cỏ và bãi cát hướng ra biển, phía xa là dãy núi.',
   treasure:{ic:'🐢', txt:'<b>+30 điểm</b> và một chiếc áo thun'},
   qs:[]},
 {
@@ -366,7 +366,7 @@ window.VUNG_REGIONS = {
   photoLicense:'Public domain',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:Ly_Son_Islands_(14981477146).jpg',
   reward:'Bộ 3 cuốn truyện tranh (210đ)',
-  paintingNote:'Bức tranh vẽ miệng núi lửa đã ngủ, ruộng tỏi xếp hàng trên đất bazan.',
+  paintingNote:'Ảnh chụp đảo nhìn từ trên cao: miệng núi lửa cũ, ruộng tỏi xanh xếp thành hàng trên nền đất đỏ.',
   treasure:{ic:'🧄', txt:'<b>+30 điểm</b> và bộ 3 cuốn truyện tranh'},
   qs:[]},
 {
@@ -381,7 +381,7 @@ window.VUNG_REGIONS = {
   photoLicense:'CC BY-SA 4.0',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:Bai-sao-phu-quoc-tuonglamphotos.jpg',
   reward:'Balo đi học (240đ)',
-  paintingNote:'Bức tranh vẽ bãi Sao lúc chiều muộn, cát trắng chạy dài tới mũi nam.',
+  paintingNote:'Ảnh chụp bãi biển cát trắng dài, nước biển xanh nhạt, hàng cây dừa phía sau.',
   treasure:{ic:'🌴', txt:'<b>+30 điểm</b> và một chiếc balo đi học'},
   qs:[]},
 {
@@ -396,7 +396,7 @@ window.VUNG_REGIONS = {
   photoLicense:'CC BY-SA 3.0',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:V%E1%BB%8Bnh_Nha_Trang_-_panoramio.jpg',
   reward:'Tai nghe có dây (300đ)',
-  paintingNote:'Bức tranh vẽ vịnh lúc nắng sớm, mười chín hòn đảo in bóng xuống mặt nước xanh.',
+  paintingNote:'Ảnh chụp vịnh Nha Trang: mặt nước xanh phẳng, các hòn đảo nối nhau phía chân trời.',
   treasure:{ic:'🐠', txt:'<b>+30 điểm</b> và một chiếc tai nghe'},
   qs:[]},
 
@@ -420,7 +420,7 @@ window.VUNG_REGIONS = {
   photoLicense:'CC BY 4.0',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:Hu%E1%BA%BF_(2024)_-_Meridian_Gate_-_Ng%E1%BB%8D_M%C3%B4n_(Ho%C3%A0ng_th%C3%A0nh_Hu%E1%BA%BF)_-_img_07.jpg',
   reward:'Sách ôn thi tự chọn (150đ)',
-  paintingNote:'Bức tranh vẽ Ngọ Môn lúc lầu Ngũ Phụng còn phủ sơn son thếp vàng.',
+  paintingNote:'Ảnh chụp cổng Ngọ Môn và lầu Ngũ Phụng, mái cong nhiều tầng, tường thành bao quanh.',
   treasure:{ic:'🏯', txt:'<b>+30 điểm</b> và một cuốn sách ôn thi'},
   qs:[]},
 {
@@ -435,7 +435,7 @@ window.VUNG_REGIONS = {
   photoLicense:'CC BY-SA 4.0',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:Lanterns_in_Hoi_An_3.jpg',
   reward:'Album ảnh in polaroid (150đ)',
-  paintingNote:'Bức tranh vẽ phố lúc đèn lồng mới lên, mặt sông in bóng nhà cổ.',
+  paintingNote:'Ảnh chụp phố cổ Hội An về đêm: những chiếc đèn lồng đỏ và vàng treo kín, ánh sáng phản chiếu xuống sông.',
   treasure:{ic:'🏮', txt:'<b>+30 điểm</b> và một album ảnh polaroid'},
   qs:[]},
 {
@@ -450,7 +450,7 @@ window.VUNG_REGIONS = {
   photoLicense:'CC BY-SA 3.0',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:Th%C3%A1nh_%C4%91%E1%BB%8Ba_M%E1%BB%B9_S%C6%A1n,_khu_C-B-D.JPG',
   reward:'Tiểu thuyết (1 cuốn) (150đ)',
-  paintingNote:'Bức tranh vẽ cụm tháp lúc gạch còn đỏ tươi, chưa bám rêu.',
+  paintingNote:'Ảnh chụp cụm tháp Chăm bằng gạch đỏ, thân tháp có các tầng thu nhỏ dần lên đỉnh.',
   treasure:{ic:'🗿', txt:'<b>+30 điểm</b> và một cuốn tiểu thuyết'},
   qs:[]},
 {
@@ -465,7 +465,7 @@ window.VUNG_REGIONS = {
   photoLicense:'CC BY-SA 3.0',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:M%E1%BB%98T_G%C3%93C_CH%C3%99A_B%C3%81I_%C4%90%C3%8DNH_-_panoramio.jpg',
   reward:'Đèn bàn học (280đ)',
-  paintingNote:'Bức tranh vẽ chùa lúc hồ nước trước cổng còn in nguyên bóng mái.',
+  paintingNote:'Ảnh chụp chùa Bái Đính: mái ngói lớn, hàng cột đá và một góc hồ nước phía trước.',
   treasure:{ic:'🛕', txt:'<b>+30 điểm</b> và một chiếc đèn bàn học'},
   qs:[]},
 {
@@ -480,7 +480,7 @@ window.VUNG_REGIONS = {
   photoLicense:'CC BY 2.0',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:Nha_Trang,_Po_Nagar_Cham,_North_Tower_(6223880651).jpg',
   reward:'Board game gia đình (180đ)',
-  paintingNote:'Bức tranh vẽ bốn tháp trên đồi lúc nắng chiều đổ bóng dài xuống bậc đá.',
+  paintingNote:'Ảnh chụp tháp Chăm trên đồi, thân tháp gạch đỏ sẫm, bậc đá dẫn lên.',
   treasure:{ic:'🏛️', txt:'<b>+30 điểm</b> và một board game'},
   qs:[]},
 
@@ -504,7 +504,7 @@ window.VUNG_REGIONS = {
   photoLicense:'CC BY-SA 4.0',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:The_Mutianyu_section_of_the_Great_Wall_of_China.jpg',
   reward:'Bộ xếp hình Lego (550đ)',
-  paintingNote:'Bức tranh vẽ đoạn tường uốn theo sống núi lúc trời hửng sáng.',
+  paintingNote:'Ảnh chụp một đoạn Vạn Lý Trường Thành uốn theo sống núi, các tháp gác nhô lên giữa rừng cây.',
   treasure:{ic:'🧱', txt:'<b>+30 điểm</b> và một bộ xếp hình Lego'},
   qs:[]},
 {
@@ -519,7 +519,7 @@ window.VUNG_REGIONS = {
   photoLicense:'CC BY-SA 2.5',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:Colosseum_in_Rome,_Italy_-_April_2007.jpg',
   reward:'Tai nghe có dây (300đ)',
-  paintingNote:'Bức tranh vẽ đấu trường ban đêm khi đèn thắp sáng các vòm đá.',
+  paintingNote:'Ảnh chụp đấu trường Colosseum: vòng tường đá với các tầng vòm, phần khán đài bị vỡ ở một phía.',
   treasure:{ic:'🏛️', txt:'<b>+30 điểm</b> và một chiếc tai nghe'},
   qs:[]},
 {
@@ -534,7 +534,7 @@ window.VUNG_REGIONS = {
   photoLicense:'CC BY-SA 4.0',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Per%C3%BA,_2015-07-30,_DD_47.JPG',
   reward:'Tranh ghép 500 mảnh (100đ)',
-  paintingNote:'Bức tranh vẽ thành phố đá lúc mây còn phủ đỉnh Huayna Picchu.',
+  paintingNote:'Ảnh chụp Machu Picchu: các dãy tường đá và ruộng bậc thang, phía sau là đỉnh Huayna Picchu nhọn.',
   treasure:{ic:'🧩', txt:'<b>+30 điểm</b> và một tranh ghép 500 mảnh'},
   qs:[]},
 {
@@ -549,7 +549,7 @@ window.VUNG_REGIONS = {
   photoLicense:'CC BY-SA 3.0',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:Great_Pyramid_of_Giza.jpg',
   reward:'Bộ bài sưu tầm (250đ)',
-  paintingNote:'Bức tranh vẽ kim tự tháp lúc lớp đá vôi trắng còn nguyên vẹn.',
+  paintingNote:'Ảnh chụp kim tự tháp Giza: mặt ngoài bằng đá sa thạch xếp tầng, phía trước là bãi cát và vài người cưỡi lạc đà.',
   treasure:{ic:'🔺', txt:'<b>+30 điểm</b> và một bộ bài sưu tầm'},
   qs:[]},
 {
@@ -564,7 +564,7 @@ window.VUNG_REGIONS = {
   photoLicense:'CC0',
   photoSrcUrl:'https://commons.wikimedia.org/wiki/File:Tour_Eiffel_vue_du_Champ-de-Mars.jpg',
   reward:'Album ảnh in polaroid (150đ)',
-  paintingNote:'Bức tranh vẽ tháp lúc hoàng hôn, bãi cỏ Champ de Mars phía trước.',
+  paintingNote:'Ảnh chụp tháp Eiffel nhìn từ bãi cỏ Champ de Mars, tháp bằng sắt nâu đỏ vươn thẳng lên trời.',
   treasure:{ic:'🗼', txt:'<b>+30 điểm</b> và một album ảnh polaroid'},
   qs:[]},
 
