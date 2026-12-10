@@ -1,0 +1,579 @@
+<meta charset="utf-8">
+<title>Kailash — DEM thật</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#070a16}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+/* ============================================================
+   Kailash dựng từ DEM vệ tinh thật (AWS Terrain Tiles, terrarium, CC0)
+   Nguồn: s3.amazonaws.com/elevation-tiles-prod/terrarium/14/{x}/{y}.png
+   Crop ±1.4km quanh đỉnh (31.0667N, 81.3167E), resample 160×160.
+   ============================================================ */
+const DEM = await fetch('tex/kailash_range_dem.json').then(r => r.json());
+const N = DEM.N;                      // 384 = trọn 3x3 tile z12 (~25km)
+const buf = Uint8Array.from(atob(DEM.b64), c => c.charCodeAt(0));
+const H16 = new Int16Array(buf.buffer, 0, N * N);
+// DEM lưu mét tuyệt đối trong Int16; base chỉ là metadata (cộng base = bug cũ, tuyết 100%)
+const H = (i, j) => H16[j * N + i];
+
+let hMin = Infinity, hMax = -Infinity;
+for (let k = 0; k < N * N; k++) { const v = H16[k]; if (v < hMin) hMin = v; if (v > hMax) hMax = v; }
+
+/* ---------- scale: mét → đơn vị scene ---------- */
+const KM = 1 / 1000;                 // 1 đơn vị = 1km
+const VERT = 2.6;                    // phóng dọc để dãy núi hùng vĩ (25km ngang)
+const SIZE = 25.2;                   // 3x3 tile z12
+const yOf = (m) => (m - hMin) * KM * VERT;
+
+/* ---------- renderer/scene ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.78;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d1428);
+scene.fog = new THREE.FogExp2(0x3a4362, 0.016);
+
+const camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 0.05, 400);
+
+/* nắng chiều cao nguyên từ tây-nam, ấm */
+scene.add(new THREE.HemisphereLight(0xa8bad8, 0x3c3a34, 0.62));
+const sun = new THREE.DirectionalLight(0xffe8cf, 2.05);
+// nắng CHÉO 45° từ đông-nam: nắng đối diện camera (0, _, -z) cho mặt phẳng không bóng,
+// đó là lý do ảnh trước trông như tấm bia. Đặt lệch sang ngang để có sườn sáng / sườn tối.
+sun.position.set(3.15, 2.15, -1.45);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -2.2, right: 2.2, top: 2.2, bottom: -2.2, near: 0.1, far: 12 });
+sun.shadow.bias = -0.0008;
+scene.add(sun);
+const rim = new THREE.DirectionalLight(0xa9b4e0, 0.62);
+rim.position.set(2.4, 0.9, -2.2);
+scene.add(rim);
+// hắt sáng lạnh từ mặt hồ tuyết lên vách khuất nắng (nếu thiếu, mảng gần camera đen thui)
+const bounce = new THREE.DirectionalLight(0x8fa6d8, 0.34);
+bounce.position.set(-0.6, -1.0, -1.6);
+scene.add(bounce);
+
+/* ---------- sky: gradient + dải Ngân Hà + 2 tầng sao ---------- */
+const SKY_R = 120;
+const sky = new THREE.Mesh(new THREE.SphereGeometry(SKY_R, 48, 32), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false,
+  uniforms: {
+    a: { value: new THREE.Color(0x03060f) },     // thiên đỉnh: tối sâu
+    b: { value: new THREE.Color(0x1e2447) },
+    c: { value: new THREE.Color(0x3a4362) },     // chân trời = màu fog
+    d: { value: new THREE.Color(0x3a4362) },
+    mw: { value: 1.0 },
+  },
+  vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  fragmentShader: `
+    varying vec3 vP; uniform vec3 a,b,c,d; uniform float mw;
+    float hash(vec3 p){ return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453); }
+    float hash2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+    // value noise 3D đơn giản cho mây Ngân Hà
+    float n3(vec3 p){
+      vec3 i = floor(p), f = fract(p);
+      f = f*f*(3.0-2.0*f);
+      float n = 0.0;
+      for(int z=0;z<2;z++)for(int y=0;y<2;y++)for(int x=0;x<2;x++){
+        vec3 o = vec3(float(x),float(y),float(z));
+        n += (1.0-abs(o.x-f.x))*(1.0-abs(o.y-f.y))*(1.0-abs(o.z-f.z))*hash(i+o);
+      }
+      return n;
+    }
+    float fbm3(vec3 p){
+      float s=0.0, am=0.5;
+      for(int k=0;k<5;k++){ s+=am*n3(p); p*=2.03; am*=0.5; }
+      return s;
+    }
+    void main(){
+      vec3 dir = normalize(vP);
+      float h = dir.y*0.5+0.5;
+
+      vec3 col = mix(c, b, smoothstep(0.50,0.74,h));
+      col = mix(col, a, smoothstep(0.70,0.99,h));
+      col = mix(d, col, smoothstep(0.40,0.56,h));
+
+      /* --- dải Ngân Hà: mặt phẳng nghiêng cắt thiên cầu --- */
+      // trục dải: nghiêng ~62° theo hướng đông-bắc, đúng kiểu nhìn từ Himalaya đêm đông
+      // trục dải phải VUÔNG GÓC hướng nhìn (camera nhìn -z) → z nhỏ, nghiêng theo x/y
+      // pháp tuyến nằm NGANG và nghiêng: dải sẽ cắt chéo khung nhìn (đi qua hướng nhìn -z)
+      vec3 bandN = normalize(vec3(0.62, 0.58, 0.0));
+      float dist = dot(dir, bandN);
+      float band = exp(-pow(dist * 4.2, 2.0));              // lõi dải sáng nhất
+      float halo = exp(-pow(dist * 1.9, 2.0)) * 0.26;      // quầng mờ rộng
+      // vệt tối (dust lane) chạy dọc giữa dải
+      float dust = smoothstep(0.012, 0.055, abs(dist)) * 0.50;
+      // mây hạt: fBm 3D theo hướng nhìn
+      float cloud = fbm3(dir * 9.0) * 0.60 + fbm3(dir * 26.0) * 0.40;
+      cloud = smoothstep(0.38, 0.72, cloud);
+      float bandMask = (band + halo) * (1.0 - dust * 0.55);
+      // màu dải: lõi ấm ngà, rìa lạnh xanh
+      vec3 wCore = vec3(0.92, 0.86, 0.74);
+      vec3 wEdge = vec3(0.34, 0.44, 0.72);
+      vec3 mwCol = mix(wEdge, wCore, band);
+      col += mwCol * bandMask * cloud * 0.22 * mw;
+      // hạt sao dày đặc trong dải — đây là thứ làm nó ra "Ngân Hà" chứ không phải mây
+      float dense = hash(floor(dir * 1500.0));
+      col += vec3(0.90,0.92,1.0) * bandMask * smoothstep(0.982, 1.0, dense) * 0.55 * mw;
+      // hạt lấm tấm dày hơn trong dải
+      float grain = hash2(floor(dir.xz * 900.0) + floor(dir.y * 900.0));
+      col += vec3(0.85,0.88,1.0) * bandMask * smoothstep(0.9950, 1.0, grain) * 0.20 * mw;
+
+      /* --- sao: 3 tầng. Bán kính phải theo ĐƠN VỊ Ô (0.2–0.45 ô), không phải
+         đơn vị hướng — nếu không sao nhỏ dưới 1 pixel và biến mất. --- */
+      float stars = 0.0;
+      for (int layer = 0; layer < 3; layer++) {
+        // scale lớn + bán kính nhỏ = sao điểm; bán kính ~0.10 ô cho đúng 1-2 pixel
+        float scale  = layer == 0 ? 150.0 : (layer == 1 ? 300.0 : 620.0);
+        float thresh = layer == 0 ? 0.55   : (layer == 1 ? 0.42   : 0.30);
+        float radius = layer == 0 ? 0.085  : (layer == 1 ? 0.070  : 0.055);
+        float power  = layer == 0 ? 0.95   : (layer == 1 ? 0.50   : 0.22);
+        vec3 cell = floor(dir * scale);
+        vec3 f    = fract(dir * scale);
+        vec3 rnd  = vec3(hash(cell), hash(cell + 17.0), hash(cell + 43.0));
+        float d   = length(f - rnd);
+        float core = smoothstep(radius, 0.0, d);
+        float present = step(thresh, hash(cell + 91.0));
+        stars += core * present * power;
+      }
+      stars *= smoothstep(0.47, 0.62, h);       // không có sao ở chân trời sương
+      col += vec3(0.88, 0.92, 1.0) * stars;
+
+      // sao thật sáng có quầng
+      {
+        vec3 cell = floor(dir * 70.0);
+        vec3 f    = fract(dir * 70.0);
+        vec3 rnd  = vec3(hash(cell + 3.0), hash(cell + 29.0), hash(cell + 61.0));
+        float d   = length(f - rnd);
+        float present = step(0.55, hash(cell + 131.0));
+        float core = smoothstep(0.075, 0.0, d);
+        float halo = smoothstep(0.20, 0.0, d) * 0.10;
+        col += vec3(0.95, 0.96, 1.0) * (core + halo) * present * smoothstep(0.50, 0.66, h);
+      }
+
+      gl_FragColor = vec4(col, 1.0);
+      // ShaderMaterial KHÔNG tự mã hoá sRGB như material dựng sẵn → thiếu dòng này,
+      // trời tối hơn nền/mặt hồ cùng mã màu và lộ ra dải ngang ở chân trời.
+      #include <colorspace_fragment>
+    }`,
+}));
+scene.add(sky);
+
+/* ---------- texture CC0 ---------- */
+const TEX = {
+  nrm: new THREE.TextureLoader().load('tex/rock030_normal.jpg'),
+  rgh: new THREE.TextureLoader().load('tex/rock030_rough.jpg'),
+};
+for (const k in TEX) { TEX[k].wrapS = TEX[k].wrapT = THREE.RepeatWrapping; TEX[k].repeat.set(1, 1); }
+
+/* ---------- lưới địa hình từ DEM ---------- */
+const SEG = N - 1;
+const geo = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG);
+geo.rotateX(-Math.PI / 2);
+
+const pos = geo.attributes.position;
+// độ "vào sâu" tính từ tâm: 0 = ngoài mép lưới, 1 = nửa bán kính. Dùng để hạ dần địa hình
+// ra mép thay vì cắt đứng — nếu để nguyên, mép plane hiện thành "lát cắt" (sếp chê 2026-12-10).
+const TAPER_AT = 0.74;   // bắt đầu hạ từ 74% nửa cạnh
+const inner = new Float32Array(pos.count);
+for (let j = 0; j <= SEG; j++) {
+  for (let i = 0; i <= SEG; i++) {
+    const vi = j * (SEG + 1) + i;
+    // ảnh DEM: hàng 0 = bắc (z âm), cột 0 = tây (x âm)
+    const h = H(i, j);
+    // khoảng cách chuẩn hoá theo hình vuông mép (max thay vì hypot) để cả 4 cạnh đều hạ
+    const x = pos.getX(vi), z = pos.getZ(vi);
+    const r = Math.max(Math.abs(x), Math.abs(z)) / (SIZE / 2);
+    const k = Math.min(1, Math.max(0, (1 - r) / (1 - TAPER_AT)));
+    inner[vi] = k;
+    const s = k * k * (3 - 2 * k);           // smoothstep
+    const y = yOf(h) * s + (yOf(hMin) - 0.55) * (1 - s);
+    pos.setY(vi, y);
+  }
+}
+/* ---------- nhiễu giá trị 2D: dùng cho gợn đá + bump map ---------- */
+function hash2(x, y) {
+  let h = x * 374761393 + y * 668265263;
+  h = (h ^ (h >> 13)) * 1274126177;
+  return ((h ^ (h >> 16)) >>> 0) / 4294967295;
+}
+function vnoise(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y);
+  const xf = x - xi, yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash2(xi, yi), b = hash2(xi + 1, yi), c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1);
+  return a * (1 - u) * (1 - v) + b * u * (1 - v) + c * (1 - u) * v + d * u * v;
+}
+function fbm(x, y, oct = 4) {
+  let s = 0, amp = 0.5, f = 1;
+  for (let k = 0; k < oct; k++) { s += amp * vnoise(x * f, y * f); f *= 2.03; amp *= 0.5; }
+  return s;
+}
+
+/* ---------- gợn đá vi mô: CHỈ tần số cao, biên độ vài mét.
+   Không đổi silhouette (DEM 65m/điểm làm mặt núi trơn như bia), chỉ thêm nhám để
+   ánh sáng bắt được khối. Giảm dần về rìa để mép không bị nhấp nhô. ---------- */
+{
+  const microAmp = 55 * KM * VERT;      // 55m gợn, an toàn với bước lưới 65.8m
+  for (let j = 0; j <= SEG; j++) {
+    for (let i = 0; i <= SEG; i++) {
+      const vi = j * (SEG + 1) + i;
+      if (inner[vi] <= 0.02) continue;
+      const x = pos.getX(vi), z = pos.getZ(vi);
+      // hai tần số: gợn vừa (vách đá) + gợn nhỏ (sỏi đá)
+      // bước lưới 65.8m → bước sóng phải > ~200m (freq < 5/km) hoặc thành răng cưa
+      const n1 = (fbm(x * 1.8, z * 1.8, 4) - 0.5) * 2;      // bước sóng ~555m
+      const n2 = (fbm(x * 4.2 + 31, z * 4.2 - 17, 3) - 0.5) * 2;  // ~238m
+      // biên độ theo độ dốc: mặt thoải ít nhám, vách dốc nhiều gờ
+      const rough = 0.35 + 0.65 * Math.min(1, Math.abs(n1) * 1.6);
+      pos.setY(vi, pos.getY(vi) + (n1 * 0.7 + n2 * 0.3) * microAmp * rough * inner[vi]);
+    }
+  }
+}
+geo.computeVertexNormals();
+
+/* u/v: chiếu phẳng ngang theo mét + thành phần y cho vách đứng.
+   repeat(1,1) nên thang chia nằm ở đây; 2.4m/đơn vị texture → đá hạt mịn vừa phải. */
+{
+  const uv = geo.attributes.uv;
+  for (let vi = 0; vi < uv.count; vi++) {
+    const x = pos.getX(vi), y = pos.getY(vi), z = pos.getZ(vi);
+    uv.setXY(vi, x / 2.4 + z / 2.4 + y * 0.22, z / 2.4 - y * 0.22);
+  }
+  uv.needsUpdate = true;
+}
+
+/* ---------- màu: đá + tuyết theo cao độ THẬT ---------- */
+/* 3 mức tuyết để chọn: nhẹ / vừa / nhiều (Kailash thật rất ít tuyết,
+   nhưng app là chủ đề mùa đông nên cho phủ dày hơn — sếp chọn mức) */
+const SNOW_PRESETS = {
+  light: { line: 5700, soft: 220, slope: 0.42, minAmt: 0.0 },   // ~5%
+  mid:   { line: 5350, soft: 300, slope: 0.52, minAmt: 0.04 },  // ~35% (sếp chọn)
+  heavy: { line: 5050, soft: 420, slope: 0.64, minAmt: 0.10 },  // ~60%
+};
+let SNOW = SNOW_PRESETS.mid;
+let BTEX = null;
+/* bump map lớp 2 (dải tần khác normal map) — cho ánh sáng bắt thêm gờ đá nhỏ */
+{
+  const BS = 256;
+  const data = new Uint8Array(BS * BS * 4);
+  for (let y = 0; y < BS; y++) for (let x = 0; x < BS; x++) {
+    // hai tần số cộng lại để không thành ô lưới đều
+    let v = fbm(x / BS * 9, y / BS * 9, 5) * 0.62 + fbm(x / BS * 27 + 11, y / BS * 27 + 5, 3) * 0.38;
+    v = Math.max(0, Math.min(1, (v - 0.22) * 2.1));
+    const o = (y * BS + x) * 4;
+    data[o] = data[o + 1] = data[o + 2] = v * 255; data[o + 3] = 255;
+  }
+  const bt = new THREE.DataTexture(data, BS, BS, THREE.RGBAFormat);
+  bt.wrapS = bt.wrapT = THREE.RepeatWrapping;
+  bt.repeat.set(5, 5);
+  bt.needsUpdate = true;
+  BTEX = bt;
+}
+const nrm = geo.attributes.normal;
+const colors = new Float32Array(pos.count * 3);
+const cRock = new THREE.Color(0x6b6154);      // đá nâu xám
+const cRockHi = new THREE.Color(0x93877a);    // gờ nắng
+const cRockDark = new THREE.Color(0x2a241d);  // couloir tối
+const cSnow = new THREE.Color(0xfbfdff);      // tuyết trắng tinh
+const cSnowShade = new THREE.Color(0x8fa4cc); // tuyết trong bóng
+const cValley = new THREE.Color(0x7d7565);    // thung lũng khô
+const cRim = new THREE.Color(0x3a4362);       // = màu fog → rìa lưới tan hẳn vào sương
+const tmp = new THREE.Color();
+const colorAttr = new THREE.BufferAttribute(colors, 3);
+geo.setAttribute('color', colorAttr);
+
+function buildColors() {
+  for (let vi = 0; vi < pos.count; vi++) {
+    const j = Math.floor(vi / (SEG + 1)), i = vi % (SEG + 1);
+    const h = H(i, j);
+    const slope = 1 - Math.abs(nrm.getY(vi));
+
+    // nền: thung lũng khô thấp → đá ấm
+    tmp.copy(cValley).lerp(cRock, Math.min(1, Math.max(0, (h - hMin) / 700)));
+    // couloir dốc → đá tối
+    if (slope > 0.30) tmp.lerp(cRockDark, Math.min(1, (slope - 0.30) / 0.42) * 0.8);
+    // gờ sáng nơi mặt thoải hứng nắng
+    if (slope < 0.20) tmp.lerp(cRockHi, 0.42);
+    // tuyết: theo cao độ + mặt thoải (vách dốc trượt tuyết → lộ đá)
+    const snowT = Math.min(1, Math.max(0, (h - SNOW.line) / SNOW.soft));
+    if (snowT > 0) {
+      const flat = Math.min(1, Math.max(0, (SNOW.slope - slope) / (SNOW.slope - 0.10)));
+      const amt = Math.min(1, snowT * (SNOW.minAmt + (1 - SNOW.minAmt) * flat));
+      // tuyết non trên vách đứng ngả xanh; tuyết dày = trắng tinh
+      tmp.lerp(cSnowShade, Math.min(1, amt * 1.4) * 0.55);
+      tmp.lerp(cSnow, amt);
+    }
+
+    // ra mép: chuyển dần sang màu mặt hồ để rìa lưới tan vào nền, không thành "lát cắt" sáng
+    if (inner[vi] < 1) tmp.lerp(cRim, Math.pow(1 - inner[vi], 1.6) * 0.95);
+
+    colors[vi * 3] = tmp.r; colors[vi * 3 + 1] = tmp.g; colors[vi * 3 + 2] = tmp.b;
+  }
+  colorAttr.needsUpdate = true;
+}
+buildColors();
+
+const terrain = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+  vertexColors: true, normalMap: TEX.nrm, roughnessMap: TEX.rgh,
+  bumpMap: BTEX, bumpScale: 0.35,
+  normalScale: new THREE.Vector2(0.95, 0.95),
+  roughness: 0.95, metalness: 0.02,
+}));
+terrain.receiveShadow = true; terrain.castShadow = true;
+scene.add(terrain);
+
+/* Bỏ hẳn mặt phẳng nền: ở 25km, mép của nó tạo một đường ngang rõ rệt ở chân trời.
+   Lưới DEM đã taper xuống dưới và fog phủ kín, không hở đáy. */
+
+/* ============================================================
+   Hồ Manasarovar (tròn, ngọc lam) + Rakshastal (lưỡi liềm, xám bạc)
+   Đặt ở bồn địa thấp nhất phía nam-tây nam chân núi, đúng phía so với Kailash thật.
+   ============================================================ */
+function groundY0(x, z) {
+  const i = Math.round((x / SIZE + 0.5) * (N - 1));
+  const j = Math.round((z / SIZE + 0.5) * (N - 1));
+  return yOf(H(Math.max(0, Math.min(N - 1, i)), Math.max(0, Math.min(N - 1, j))));
+}
+
+{
+  const MANAS = { x: -3.3, z: -3.2, r: 0.55 };
+  const RAKSHA = { x: 1.5, z: -0.6, r: 0.70 };
+
+  const my = groundY0(MANAS.x, MANAS.z) - 0.10;
+  const manas = new THREE.Mesh(
+    new THREE.CircleGeometry(MANAS.r, 72).rotateX(-Math.PI / 2),
+    new THREE.MeshStandardMaterial({
+      color: 0x14495c, roughness: 0.10, metalness: 0.06,
+      emissive: 0x0a2432, emissiveIntensity: 0.55,
+    }));
+  manas.position.set(MANAS.x, my, MANAS.z);
+  scene.add(manas);
+
+  // Rakshastal: vòng cung dày, hai đầu thuôn — lưỡi liềm thật
+  const R = RAKSHA.r, pts = [], STEPS = 72;
+  for (let i = 0; i <= STEPS; i++) {
+    const a = -1.05 + (i / STEPS) * 2.35;
+    const thick = Math.sin((i / STEPS) * Math.PI) * 0.42 + 0.06;
+    pts.push([Math.cos(a) * R * (1 - thick * 0.5), Math.sin(a) * R * (1 - thick * 0.5)]);
+  }
+  for (let i = STEPS; i >= 0; i--) {
+    const a = -1.05 + (i / STEPS) * 2.35;
+    const thick = Math.sin((i / STEPS) * Math.PI) * 0.42 + 0.06;
+    pts.push([Math.cos(a) * R * (1 + thick * 0.5), Math.sin(a) * R * (1 + thick * 0.5)]);
+  }
+  const shape = new THREE.Shape();
+  pts.forEach(([x, z], i) => i ? shape.lineTo(x, z) : shape.moveTo(x, z));
+  shape.closePath();
+  const raksha = new THREE.Mesh(
+    new THREE.ShapeGeometry(shape, 40).rotateX(-Math.PI / 2),
+    new THREE.MeshStandardMaterial({
+      color: 0x2c3a4c, roughness: 0.16, metalness: 0.08,
+      emissive: 0x1a2430, emissiveIntensity: 0.5, side: THREE.DoubleSide,
+    }));
+  raksha.position.set(RAKSHA.x, groundY0(RAKSHA.x, RAKSHA.z) - 0.09, RAKSHA.z);
+  raksha.rotation.y = 0.55;
+  scene.add(raksha);
+}
+
+/* ============================================================
+   Dải cờ lungta: cột gỗ + dây cờ 5 màu, bắc ngang đường mòn
+   ============================================================ */
+function prayerFlags(from, to, n, sag) {
+  const grp = new THREE.Group();
+  const COLS = [0x2f6fd0, 0xe0b32a, 0xd2452f, 0x2f9a52, 0xe8e8e8];
+  const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to);
+  // scale: 1 đơn vị = 1km → cờ thật ~0.55m = 0.00055; phóng 4× cho đọc được ở cự ly game
+  const flagGeo = new THREE.PlaneGeometry(0.030, 0.037);
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n;
+    const p = a.clone().lerp(b, t);
+    p.y -= Math.sin(t * Math.PI) * sag;
+    const flag = new THREE.Mesh(flagGeo, new THREE.MeshStandardMaterial({
+      color: COLS[i % COLS.length], roughness: 0.88, side: THREE.DoubleSide,
+      transparent: true, opacity: 0.95,
+    }));
+    flag.position.copy(p); flag.position.y -= 0.0185;
+    flag.rotation.y = Math.random() * 0.5 - 0.25;
+    flag.userData.ph = Math.random() * 6.28;
+    grp.add(flag);
+  }
+  return grp;
+}
+{
+  // 3 dải bắc ngang sườn nam, giữa camera B và chân núi
+  // đặt NGAY TRƯỚC camera B (camera ở x≈-4.2, z≈-5.3) để cờ làm tiền cảnh có tỷ lệ
+  // đặt trên gờ trái trong khung B (camera ở x≈-4.2, z≈-5.3, nhìn lên đỉnh):
+  // cờ ở z≈-2.0..-1.2 nằm giữa khung, không bị cắt mép dưới
+  // camera B ở (-4.19, -5.27) nhìn về +z. Với camera nhìn +z, TRÁI màn hình là +x
+  // (ngược với mặc định nhìn -z) — lần đầu đặt x âm nên cờ nhảy sang phải, ngoài khung.
+  // toạ độ lấy bằng __placeFlagsAtScreen (chiếu tia từ màn hình xuống địa hình),
+  // không đoán: (0.26,0.92)→(-3.29,-3.98); (0.30,0.86)→(-3.40,-3.98).
+  const rows = [
+    [-3.40, -3.05, -3.98],
+    [-3.25, -2.92, -3.60],
+    [-3.55, -3.18, -3.30],
+  ];
+  const poleGeo = new THREE.CylinderGeometry(0.009, 0.012, 0.30, 6);
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0x4b3a2b, roughness: 0.95 });
+  for (const [x0, x1, z] of rows) {
+    const y0 = groundY0(x0, z), y1 = groundY0(x1, z);
+    for (const [px, py] of [[x0, y0], [x1, y1]]) {
+      const pole = new THREE.Mesh(poleGeo, poleMat);
+      pole.position.set(px, py + 0.15, z);
+      pole.castShadow = true;
+      scene.add(pole);
+    }
+    scene.add(prayerFlags([x0, y0 + 0.285, z], [x1, y1 + 0.285, z], 15, 0.045));
+  }
+}
+
+
+/* ============================================================
+   Góc nhìn: MẶT BẮC (north face) — góc phổ biến nhất khi chụp Kailash
+   ============================================================ */
+/* độ cao mặt đất tại (x,z) — dùng để camera không bao giờ lọt vào núi.
+   Trước đây đặt camera theo cao độ tuyệt đối và nó nằm DƯỚI mặt đất → thấy
+   các tam giác cắt thành "kim" (bug 2026-12-10). */
+function groundY(x, z) {
+  const i = Math.round((x / SIZE + 0.5) * (N - 1));
+  const j = Math.round((z / SIZE + 0.5) * (N - 1));
+  return yOf(H(Math.max(0, Math.min(N - 1, i)), Math.max(0, Math.min(N - 1, j))));
+}
+
+function setView(kind) {
+  window.__view = kind;
+  // đỉnh Kailash: grid (146,233) trong DEM rộng → world x -2.99, z +2.73
+  const SX = -2.99, SZ = 2.73;
+  const summitY = yOf(hMax);
+  if (kind === 'A') {
+    camera.fov = 28; camera.updateProjectionMatrix();
+    const x = SX - 1.6, z = SZ - 21.0;
+    camera.position.set(x, groundY(x, z) + 1.5, z);
+    camera.lookAt(SX, summitY * 0.92, SZ - 1.0);
+  } else if (kind === 'B') {
+    // B — SẾP CHỐT: góc rộng gần. Màn dọc thì FOV phải rộng hơn để vẫn thấy dãy ngang.
+    camera.fov = camera.aspect < 1 ? 82 : 55; camera.updateProjectionMatrix();
+    const x = SX - 1.2, z = SZ - 8.0;
+    camera.position.set(x, groundY(x, z) + 0.9, z);
+    camera.lookAt(SX + 0.4, summitY * 0.95, SZ - 0.5);
+  } else {
+    camera.fov = 46; camera.updateProjectionMatrix();
+    const x = SX - 1.8, z = SZ - 14.0;
+    camera.position.set(x, groundY(x, z) + 1.2, z);
+    camera.lookAt(SX, summitY * 0.94, SZ - 0.5);
+  }
+}
+setView('B');
+
+/* ---------- mây thấp ---------- */
+{
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g2 = c.getContext('2d');
+  const grd = g2.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grd.addColorStop(0, 'rgba(255,255,255,.5)');
+  grd.addColorStop(0.42, 'rgba(255,255,255,.18)');
+  grd.addColorStop(1, 'rgba(255,255,255,0)');
+  g2.fillStyle = grd; g2.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c);
+  for (let i = 0; i < 26; i++) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: tex, color: 0xb4b0d4, transparent: true, opacity: 0.22, depthWrite: false }));
+    s.scale.set(1.6 + Math.random() * 1.8, 0.34 + Math.random() * 0.3, 1);
+    s.position.set((Math.random() - 0.5) * 7, 0.55 + Math.random() * 0.7, -1.6 - Math.random() * 2.2);
+    scene.add(s);
+  }
+}
+
+/* ---------- tuyết bay ---------- */
+const snowLayers = [];
+[[600, 0.012, 0.45], [320, 0.02, 0.8]].forEach(([n, size, speed]) => {
+  const g = new THREE.BufferGeometry();
+  const p = new Float32Array(n * 3), ph = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    p[i * 3] = (Math.random() - 0.5) * 7;
+    p[i * 3 + 1] = Math.random() * 3.2;
+    p[i * 3 + 2] = 2.4 - Math.random() * 6.4;
+    ph[i] = Math.random() * 6.28;
+  }
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const c = document.createElement('canvas'); c.width = c.height = 32;
+  const x = c.getContext('2d');
+  const grd = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+  grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = grd; x.fillRect(0, 0, 32, 32);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({
+    size, map: tex, transparent: true, opacity: 0.5, depthWrite: false, alphaTest: 0.01 }));
+  scene.add(pts);
+  snowLayers.push({ pts, speed, ph });
+});
+
+/* ---------- loop ---------- */
+const clock = new THREE.Clock();
+let elapsed = 0;
+function animate() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  elapsed += dt;
+  const t = elapsed;
+  snowLayers.forEach(({ pts, speed, ph }) => {
+    const a = pts.geometry.attributes.position;
+    for (let i = 0; i < a.count; i++) {
+      let y = a.getY(i) - dt * speed;
+      if (y < -0.1) y = 3.2;
+      a.setY(i, y);
+      a.setX(i, a.getX(i) + Math.sin(t * 0.4 + ph[i]) * dt * 0.05);
+    }
+    a.needsUpdate = true;
+  });
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  setView(window.__view || 'B');
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+requestAnimationFrame(animate);
+
+window.__scene = scene; window.__camera = camera; window.__setView = setView;
+// đặt cờ theo toạ độ MÀN HÌNH (0..1) rồi chiếu ngược xuống địa hình — tránh đoán x/z
+window.__placeFlagsAtScreen = (sx, sy, spanX, spanZ) => {
+  const ndc = new THREE.Vector3(sx * 2 - 1, -(sy * 2 - 1), 0.5).unproject(camera);
+  const dir = ndc.sub(camera.position).normalize();
+  // march along the ray until we hit the terrain surface
+  let px = 0, py = 0, pz = 0;
+  for (let t = 0.5; t < 60; t += 0.08) {
+    const x = camera.position.x + dir.x * t;
+    const y = camera.position.y + dir.y * t;
+    const z = camera.position.z + dir.z * t;
+    if (y <= groundY(x, z)) { px = x; py = groundY(x, z); pz = z; break; }
+  }
+  return { x: px, y: py, z: pz };
+};
+window.__setSun = (azDeg, altDeg) => {
+  const az = azDeg * Math.PI / 180, alt = altDeg * Math.PI / 180;
+  const r = 4.0;
+  sun.position.set(Math.cos(alt) * Math.sin(az) * r, Math.sin(alt) * r, -Math.cos(alt) * Math.cos(az) * r);
+};
+window.__peaks = { hMin, hMax, summitY: yOf(hMax) };
+
+/* đổi mức tuyết tại runtime (để chụp 3 biến thể) */
+window.__setSnow = (level) => {
+  SNOW = SNOW_PRESETS[level] || SNOW_PRESETS.mid;
+  // tính lại màu lần nữa trên lưới hiện có
+  buildColors();
+};
+window.__ready = true;
+</script>

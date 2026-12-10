@@ -49,7 +49,7 @@
       </div>
       <p id="rw-sum" class="muted sm"></p>
       <ul id="rw-list" class="list"></ul>
-      <button id="rw-add" class="btn btn-block" style="margin-top:10px">+ Thêm quà</button>
+      <button id="rw-add" class="btn btn-block">+ Thêm quà</button>
     </div>
 
     <div id="tab-orders" hidden>
@@ -84,7 +84,7 @@
           <select id="c-seed-level" aria-label="Mức seed"><option value="1">1 · giàu điểm, chưa học</option><option value="2" selected>2 · gần đủ</option><option value="3">3 · đủ hết</option></select>
           <button id="c-seed" class="btn btn-sm">Seed</button>
         </div>
-        <button id="c-reset" class="btn btn-ghost btn-block danger" style="margin-top:12px">↺ Đặt lại cấu hình về mặc định</button>
+        <button id="c-reset" class="btn btn-ghost btn-block danger">↺ Đặt lại cấu hình về mặc định</button>
         <p class="muted sm">Chỉ đặt lại quà/tỉ lệ/khuyến mãi/câu khích lệ. Điểm và tiến trình của user giữ nguyên. Bot: /reset</p>
       </div>
     </div>
@@ -100,18 +100,17 @@
     </div>
 
     <div id="tab-events" hidden>
-      <p class="muted sm">Chọn sự kiện, chọn người nhận, rồi bấm Push. User nhận được thông báo ngay lần mở app kế tiếp.</p>
+      <p class="muted sm">Chọn sự kiện, rồi Push cho từng người nhận. User nhận được thông báo ngay lần mở app kế tiếp.</p>
       <h3 class="ev-h">1. Chọn sự kiện</h3>
-      <ul id="ev-types" class="list"></ul>
-      <h3 class="ev-h">2. Chọn người nhận</h3>
-      <div class="ev-actions">
-        <button class="btn-sm" id="ev-all" type="button">Chọn tất cả</button>
-        <label class="muted sm" style="display:flex;gap:6px;align-items:center;margin-left:auto">
-          <input type="checkbox" id="ev-allflag"> Kèm cờ user test (mở hết event + vùng)
-        </label>
-      </div>
+      <label class="field">Sự kiện
+        <select id="ev-type" aria-label="Chọn sự kiện"></select>
+      </label>
+      <p id="ev-type-desc" class="muted sm"></p>
+      <h3 class="ev-h">2. Người nhận</h3>
+      <label class="muted sm ev-all-flag">
+        <input type="checkbox" id="ev-allflag"> Kèm cờ user test (mở hết event + vùng)
+      </label>
       <ul id="ev-users" class="list"></ul>
-      <button class="btn" id="ev-push" type="button" style="width:100%;margin-top:12px">Push tới user đã chọn</button>
       <p id="ev-note" class="muted sm"></p>
     </div>
 

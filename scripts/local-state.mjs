@@ -6,6 +6,7 @@ import { EXTRA_EXAMS, STEPS } from '../js/content.js';
 import { buildExam } from '../js/exam.js';
 import { chaptersOf, chapterKey, comboFactor, rankOfLevel, rollCard, cardsInRank, missionsFor, missionProgress, emptyCounters, collectionOf, setStatus, themeById, allSetsReady, LIFE_BOX, periodMissions, weekKey, monthKey } from '../js/progress.js';
 import { VUNG1_POOL, regionSet, passMark, regionOf } from './vung1-pool.mjs';
+import { winterNight, winter12PassMark, sponzaSet, SPONZA_ITEMS, SPONZA_PASS, SPONZA_PIECE, SPONZA_FINAL } from '../js/event-pools.js';
 const CORS = {};
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 export { DEFAULT_REWARDS };
@@ -60,6 +61,8 @@ export const EMPTY_STATE = () => ({
   progress: {}, chapters: {}, cardCopies: {}, spentCards: {}, lifeBoxClaimed: false, lastExamIds: {}, issuedExams: [], usedExamSets: [],
   regions: {},
   regionTry: {},     // số lượt đã chơi mỗi địa danh — quyết định bộ câu (server rút, client không tự chọn)
+  winter12: { done: {} },   // 12 Đêm: { done: { <đêm>: {right,total,at} } }
+  sponza: { found: {}, finalAt: 0 }, // Ngôi Đền: { found: { <vật>: {...} }, finalAt }
   // Sự kiện, TỔNG QUÁT theo loại: { [eventType]: { on: ts, data: {...} } }. Rỗng = user không thấy gì.
   // Thêm loại event mới = thêm một khoá, không phải sửa schema.
   events: {},
@@ -79,6 +82,18 @@ export const EVENT_TYPES = [
     name: 'Vùng đất báu vật',
     desc: 'Mỗi vùng đất là một bản đồ riêng với 5–8 địa danh; giải đố để mở bí mật thật, nhặt báu vật và ghép tranh.',
     status: 'live',
+  },
+  {
+    id: 'winter12',
+    name: '12 Đêm Giáng Sinh',
+    desc: 'Mười hai đêm, bốn địa danh winter; mỗi đêm là một bộ câu hỏi, đêm 12 thưởng 300 điểm.',
+    status: 'new',
+  },
+  {
+    id: 'sponza',
+    name: 'Ngôi Đền Không Tên',
+    desc: 'Bốn vật phát sáng trong khu đền bỏ hoang; giải đủ bốn bài để mở bí mật cuối.',
+    status: 'new',
   },
 ];
 export const isEventType = (id) => EVENT_TYPES.some((t) => t.id === id);
@@ -275,6 +290,10 @@ export function readState(data, userId) {
   state.lifeBoxClaimed = !!state.lifeBoxClaimed;
   state.regions = isObj(state.regions) ? state.regions : {};
   state.regionTry = isObj(state.regionTry) ? state.regionTry : {};
+  state.winter12 = isObj(state.winter12) ? state.winter12 : { done: {} };
+  if (!isObj(state.winter12.done)) state.winter12.done = {};
+  state.sponza = isObj(state.sponza) ? state.sponza : { found: {}, finalAt: 0 };
+  if (!isObj(state.sponza.found)) state.sponza.found = {};
   state.events = isObj(state.events) ? state.events : {};
   // Migrate mô hình cũ state.event = { v1: ts } sang state.events.treasure_land.
   // User đang bật event không mất; chạy xong thì bỏ khoá cũ.
@@ -814,6 +833,77 @@ export function applyAction(data, userId, action, actionId) {
         state.regionTry[id] = tries + 1;
       }
       if (piece?.storyOpened || piece?.allOpened) why = `${why} + thưởng đủ bộ mảnh`;
+    }
+  } else if (a.type === 'winter12') {
+    // 12 Đêm Giáng Sinh. Client chỉ gửi {đêm, {câuId: đáp án}}; server tự rút lại đúng
+    // bộ câu của đêm đó (bộ cố định trong js/event-pools.js) rồi chấm. Đêm phải mở khoá
+    // theo thứ tự và chỉ cộng điểm 1 lần/đêm.
+    const night = winterNight(a.night);
+    if (!night) throw new Error('Đêm không hợp lệ');
+    // Event không phải tính năng thường trực: admin bật cho từng user (events.winter12.on).
+    if (!isObj(state.events?.winter12) || !state.events.winter12.on) throw new Error('Sự kiện chưa mở cho tài khoản này');
+    const w = isObj(state.winter12) ? state.winter12 : (state.winter12 = { done: {} });
+    w.done = isObj(w.done) ? w.done : {};
+    for (let k = 1; k < night.n; k++) {
+      if (!w.done[k]) throw new Error('Đêm trước chưa xong — làm lần lượt nhé');
+    }
+    const picked = isObj(a.answers) ? a.answers : {};
+    const given = Object.keys(picked).sort();
+    const expected = night.qs.map((q) => q.id).sort();
+    if (given.length !== expected.length || expected.some((id, i) => id !== given[i])) throw new Error('Đáp án không khớp đêm này');
+    for (const q of night.qs) {
+      const v = picked[q.id];
+      if (!Number.isInteger(v) || v < 0 || v >= q.options.length) throw new Error('Đáp án không hợp lệ');
+      total++;
+      if (v === q.answer) correct++;
+    }
+    passed = correct >= winter12PassMark(night.count);
+    if (passed && !w.done[night.n]) {
+      w.done[night.n] = { right: correct, total: night.count, at: Date.now() };
+      touchDay(state);
+      gained = Math.round(night.pts * rate);
+      state.xp = num(state.xp) + gained;
+      // Sổ cái ghi tên chung, không lộ địa danh (sếp chốt 2026-12-10: chữ hiển thị chỉ
+      // nói "vòng quanh thế giới"). why là chữ admin đọc nên vẫn để số đêm.
+      why = `12 Đêm Giáng Sinh — đêm ${night.n}`;
+    } else {
+      gained = 0;   // trượt, hoặc đêm này đã xong → không cộng đôi
+    }
+  } else if (a.type === 'sponza') {
+    // Ngôi Đền Không Tên. Mỗi vật là 1 bài 5 câu (CHỈ Toán + Tiếng Anh, sếp chốt
+    // 2026-12-10). Đúng từ SPONZA_PASS câu là mở mảnh; đủ 4 mảnh mở bí mật cuối.
+    const itemId = clean(a.itemId, 20);
+    const set = sponzaSet(itemId);
+    if (!set.length) throw new Error('Vật không hợp lệ');
+    if (!isObj(state.events?.sponza) || !state.events.sponza.on) throw new Error('Sự kiện chưa mở cho tài khoản này');
+    const sp = isObj(state.sponza) ? state.sponza : (state.sponza = { found: {} });
+    sp.found = isObj(sp.found) ? sp.found : {};
+    const answers = isObj(a.answers) ? a.answers : {};
+    const given = Object.keys(answers).sort();
+    const expected = set.map((q) => q.id).sort();
+    if (given.length !== expected.length || expected.some((id, i) => id !== given[i])) throw new Error('Đáp án không khớp bài này');
+    for (const q of set) {
+      const v = answers[q.id];
+      if (!Number.isInteger(v) || v < 0 || v >= q.options.length) throw new Error('Đáp án không hợp lệ');
+      total++;
+      if (v === q.answer) correct++;
+    }
+    passed = correct >= SPONZA_PASS;
+    if (passed && !sp.found[itemId]) {
+      sp.found[itemId] = { right: correct, total: set.length, at: Date.now() };
+      touchDay(state);
+      // +30 mỗi mảnh, +200 khi đủ 4 mảnh (sếp chốt 2026-12-10). Khoá bằng sp.found/sp.finalAt
+      // nên mở lại không cộng đôi. Tối đa 4×30 + 200 = 320.
+      gained = Math.round(SPONZA_PIECE * rate);
+      state.xp = num(state.xp) + gained;
+      why = `Ngôi Đền Không Tên — mở mảnh ${itemId}`;
+      if (SPONZA_ITEMS.every((id) => sp.found[id]) && !sp.finalAt) {
+        sp.finalAt = Date.now();
+        bonus = Math.round(SPONZA_FINAL * rate);
+        gained += bonus;
+        state.xp = num(state.xp) + bonus;
+        why = `${why} + bí mật cuối`;
+      }
     }
   } else if (a.type === 'ackGift') {
     const gid = clean(a.giftId, 60);

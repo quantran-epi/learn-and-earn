@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mùa Đông Đất Việt — mở màn vệ tinh</title>
+<link rel="icon" href="data:,">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#040a16;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  canvas{display:block}
+
+  /* ---- tiêu đề: DOM, không phải 3D ---- */
+  #title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:clamp(10px,2.4vw,18px);pointer-events:none;opacity:0;
+    padding:0 24px;text-align:center;color:#f4f9ff;
+    text-shadow:0 2px 18px rgba(3,8,18,.9),0 0 46px rgba(90,190,255,.30);}
+  #title h1{margin:0;font-weight:300;font-size:clamp(26px,7.2vw,54px);
+    letter-spacing:.14em;line-height:1.15}
+  #title p{margin:0;font-size:clamp(12px,3.4vw,17px);letter-spacing:.30em;
+    font-weight:400;opacity:.85}
+
+  /* ---- fallback 2D: hiện mặc định, JS chạy được thì ẩn đi ----
+     WebView cũ (Chrome 51) không hiểu <script type=module> → thấy khối này, không màn hình đen. */
+  #fallback{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:18px;padding:24px;text-align:center;color:#eaf4ff;
+    background:radial-gradient(120% 80% at 50% 15%,#123049 0%,#081426 55%,#040a16 100%);}
+  #fallback.hide{display:none}
+  #fallback h1{margin:0;font-weight:300;font-size:clamp(26px,7.2vw,52px);letter-spacing:.14em}
+  #fallback p{margin:0;font-size:clamp(12px,3.4vw,16px);letter-spacing:.26em;opacity:.8}
+  #fallback button{margin-top:10px;padding:14px 34px;border-radius:999px;cursor:pointer;
+    font:inherit;font-size:clamp(14px,4vw,18px);letter-spacing:.16em;color:#04202c;
+    background:linear-gradient(180deg,#bff0ff,#7fd8f5);border:0;
+    box-shadow:0 0 26px rgba(143,232,255,.45)}
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+
+<div id="fallback">
+  <h1>Mùa Đông Đất Việt</h1>
+  <p>12 đêm — 4 vùng đất</p>
+  <button onclick="location.href='winter-map3d.html'">Bắt đầu</button>
+</div>
+
+<div id="title">
+  <h1>Mùa Đông Đất Việt</h1>
+  <p>12 đêm — 4 vùng đất</p>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ============================================================
+   MỞ MÀN "VỆ TINH THU NHỎ"
+   Trái Đất (cầu, DEM lục địa procedural) → một cú zoom liên tục → bản đồ tuyết phẳng.
+   Một tham số t (0→1) lái: khoảng cách camera, điểm nhìn, độ mờ quả cầu, độ hiện bản đồ.
+   Không cắt cảnh.
+   ============================================================ */
+
+/* ---------- 1. PALETTE — định nghĩa một lần ---------- */
+const C = {
+  skyZenith: 0x040a16, skyMid: 0x0e2c3e, skyHorizon: 0x2a5a6a,
+  oceanDeep: 0x0e3050, oceanShelf: 0x2b7d9b,
+  landLow: 0x3f5a44, landHigh: 0x77745a,
+  snow: 0xeef6ff, ice: 0xf4faff,
+  cloud: 0xdfe9f4, atmo: 0x74d0ff,
+  fog: 0x2a5a6a,
+  groundSnow: 0xe8f4ff, rock: 0x39495c,
+  roadSnow: 0xc2d4e2, lane: 0x6d8095, accent: 0x8fe8ff,
+};
+
+/* ---------- 2. tiện ích ---------- */
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const lerp = (a, b, t) => a + (b - a) * t;
+
+function hash2(x, y) { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }
+function vnoise(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y), tx = x - xi, ty = y - yi;
+  const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+  const a = hash2(xi, yi), b = hash2(xi + 1, yi), c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1);
+  return (a * (1 - sx) + b * sx) * (1 - sy) + (c * (1 - sx) + d * sx) * sy;
+}
+function fbm2(x, y, oct = 4) {
+  let s = 0, amp = 0.5, f = 1;
+  for (let k = 0; k < oct; k++) { s += amp * vnoise(x * f, y * f); f *= 2.03; amp *= 0.5; }
+  return s;
+}
+function dirFromLatLon(lat, lon) {
+  const p = lat * Math.PI / 180, l = lon * Math.PI / 180;
+  return new THREE.Vector3(Math.cos(p) * Math.cos(l), Math.sin(p), -Math.cos(p) * Math.sin(l)).normalize();
+}
+
+/* ============================================================
+   4. RENDERER / SCENE / CAMERA
+   ============================================================ */
+const R = 1;                                  // bán kính Trái Đất = 1 đơn vị scene
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+} catch (err) {
+  renderer = null;
+}
+if (!renderer) throw new Error('no-webgl');
+
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.95;
+document.body.appendChild(renderer.domElement);
+/* Canvas đã lên → giấu fallback 2D */
+document.getElementById('fallback').classList.add('hide');
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(C.skyHorizon);
+/* Sương CHỈ dùng cho bản đồ phẳng (materials của quả cầu đặt fog:false).
+   Mật độ được nội suy trong applyT: 0 khi còn ở ngoài vũ trụ → 5.5 khi đã ở mặt đất. */
+scene.fog = new THREE.FogExp2(C.fog, 0);
+
+const camera = new THREE.PerspectiveCamera(44, innerWidth / innerHeight, 0.0005, 60);
+
+/* ---------- 5. TRỜI: 1 draw call, không ảnh ---------- */
+const sky = new THREE.Mesh(new THREE.SphereGeometry(40, 32, 24), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: {
+    a: { value: new THREE.Color(C.skyZenith) }, b: { value: new THREE.Color(C.skyMid) },
+    c: { value: new THREE.Color(C.skyHorizon) }, d: { value: new THREE.Color(C.skyHorizon) },
+  },
+  vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  fragmentShader: `varying vec3 vP; uniform vec3 a,b,c,d;
+    float hash(vec3 p){ return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453); }
+    void main(){
+      vec3 dir = normalize(vP);
+      float h = dir.y*0.5+0.5;
+      // dải chân trời phải RỘNG: camera nhìn ngang nên h quanh 0.45–0.65 phủ gần hết khung;
+      // nếu chỉ nhả màu chân trời ở h≈0.5 thì trời thành đen tuyền.
+      vec3 col = mix(c, b, smoothstep(0.62, 0.78, h));
+      col = mix(col, a, smoothstep(0.80, 0.97, h));
+      col = mix(vec3(0.015,0.032,0.050), col, smoothstep(0.22, 0.42, h));
+      float st = hash(floor(dir*420.0));
+      col += vec3(0.85,0.88,1.0)*smoothstep(0.9984,1.0,st)*smoothstep(0.50,0.80,h);
+      col += (hash(vec3(gl_FragCoord.xy,1.0))-0.5)/255.0;   // chống dải màu ngang
+      gl_FragColor = vec4(col,1.0);
+      // ShaderMaterial KHÔNG tự mã hoá sRGB → thiếu 2 dòng này lộ dải ngang ở chân trời
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+}));
+scene.add(sky);
+
+/* ---------- 6. ÁNH SÁNG (dùng chung cho cầu và bản đồ) ---------- */
+const ALASKA = { lat: 61.2, lon: -150.5 };
+const A = dirFromLatLon(ALASKA.lat, ALASKA.lon);          // pháp tuyến tại Alaska
+const F = new THREE.Vector3().crossVectors(A, new THREE.Vector3(0, 0, 1)).normalize(); // hướng tiến trên mặt cầu
+const RIG = new THREE.Vector3().crossVectors(F, A).normalize();                        // phải màn hình
+/* Mở màn nhìn Bắc Thái Bình Dương (38N) chứ không nhìn thẳng cực: nếu cực nằm giữa khung
+   quả cầu đọc thành "con mắt", không ra Trái Đất. Alaska ở phía trên-phải khung. */
+const START_DIR = dirFromLatLon(38, -146);
+const UP0 = new THREE.Vector3(0, 1, 0);                   // bắc lên trên khi còn ngoài vũ trụ
+
+const hemi = new THREE.HemisphereLight(0xa8c4e0, 0x0a1622, 1.35);
+scene.add(hemi);
+/* Nắng đặt theo phía Alaska nhưng nghiêng về hướng nhìn ban đầu:
+   đủ sáng nửa cầu nhìn thấy lúc mở màn, và đủ sáng mặt đất lúc kết thúc. */
+const SUN_DIR = A.clone().multiplyScalar(0.85).addScaledVector(START_DIR, 0.55)
+  .addScaledVector(RIG, 0.85).normalize();
+const sun = new THREE.DirectionalLight(0xfff0dc, 2.9);
+sun.position.copy(SUN_DIR).multiplyScalar(6);
+scene.add(sun);
+const rimLight = new THREE.DirectionalLight(0x9ec8ff, 0.7);
+rimLight.position.copy(SUN_DIR).multiplyScalar(-5).add(new THREE.Vector3(0, 2, 0));
+scene.add(rimLight);
+/* Đèn lấp từ phía camera: nửa cầu khuất nắng vẫn đọc được lục địa/đại dương thay vì đen tuyền.
+   Đây là màn mở đầu, ưu tiên đọc được hình hơn là mô phỏng chiếu sáng đúng. */
+const fill = new THREE.DirectionalLight(0xbcd6ff, 1.15);
+fill.position.copy(START_DIR).multiplyScalar(5);
+scene.add(fill);
+/* Lấp nốt phía đối diện: một đèn thứ ba rất nhẹ để không còn mảng đen tuyệt đối */
+const fillBack = new THREE.DirectionalLight(0x8fb2d8, 0.5);
+fillBack.position.copy(A).multiplyScalar(-5);
+scene.add(fillBack);
+
+/* ============================================================
+   7. QUẢ CẦU: DEM thật (terrarium z2 → 512×256, equirectangular) + texture vệ tinh thật
+   Nguồn: elevation-tiles-prod (CC0) + three.js examples earth_atmos_2048 (NASA Blue Marble).
+   Bờ biển lấy từ texture, displacement lấy từ DEM; cả hai đều là dữ liệu thật nên
+   Alaska/Na Uy/Nhật đọc ra đúng hình — không còn blob nhiễu như bản mockup cũ.
+   ============================================================ */
+const EARTH = await fetch('tex/earth_dem.json').then(r => r.json());
+const EW = EARTH.w, EH = EARTH.h;
+const EBUF = Uint8Array.from(atob(EARTH.b64), c => c.charCodeAt(0));
+const EH16 = new Int16Array(EBUF.buffer, 0, EW * EH);
+/* mép kinh tuyến: nội suy vòng để không có đường nối ở 180° */
+const demAt = (lon, lat) => {
+  const fx = ((lon + 180) / 360) * EW - 0.5;
+  const fy = ((90 - lat) / 180) * EH - 0.5;
+  const x0 = Math.floor(fx), y0 = Math.floor(fy);
+  const tx = fx - x0, ty = fy - y0;
+  const sx = (x) => ((x % EW) + EW) % EW;
+  const sy = (y) => Math.max(0, Math.min(EH - 1, y));
+  const s = (x, y) => EH16[sy(y) * EW + sx(x)];
+  return (s(x0, y0) * (1 - tx) + s(x0 + 1, y0) * tx) * (1 - ty)
+       + (s(x0, y0 + 1) * (1 - tx) + s(x0 + 1, y0 + 1) * tx) * ty;
+};
+const H_EXAG = 1.7e-6;                         // 1 đơn vị = 6371 km; nâng 10× để khối núi đọc được từ quỹ đạo (Everest ≈ 0.015 R)
+
+const globeGeo = new THREE.SphereGeometry(R, 192, 96);
+{
+  const gp = globeGeo.attributes.position;
+  for (let i = 0; i < gp.count; i++) {
+    const x = gp.getX(i), y = gp.getY(i), z = gp.getZ(i);
+    const lat = Math.asin(clamp(y / R, -1, 1)) * 180 / Math.PI;
+    const lon = -Math.atan2(z, x) * 180 / Math.PI;
+    const h = Math.max(0, demAt(lon, lat));
+    // gần cực: hạ displacement về 0 — tam giác quạt quanh đỉnh cầu kéo thành nan quạt
+    const polar = smoothstep(74, 89, Math.abs(lat));
+    const r = R * (1 + h * H_EXAG * (1 - polar));
+    gp.setXYZ(i, x / R * r, y / R * r, z / R * r);
+  }
+  globeGeo.computeVertexNormals();
+}
+const [earthColorTex, earthCloudTex] = await Promise.all([
+  new THREE.TextureLoader().loadAsync('tex/earth_color.jpg'),
+  new THREE.TextureLoader().loadAsync('tex/earth_clouds.png'),
+]);
+earthColorTex.colorSpace = THREE.SRGBColorSpace;
+earthColorTex.anisotropy = 8;
+earthCloudTex.colorSpace = THREE.SRGBColorSpace;
+
+const globeMat = new THREE.MeshStandardMaterial({
+  map: earthColorTex, roughness: 0.92, metalness: 0.0,
+  transparent: true, opacity: 1, fog: false,
+});
+const globe = new THREE.Mesh(globeGeo, globeMat);
+scene.add(globe);
+
+/* ---------- 8. MÂY: texture mây thật (1024×512, có kênh alpha) ---------- */
+const clouds = (() => {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(R * 1.006, 96, 48),
+    new THREE.MeshStandardMaterial({
+      map: earthCloudTex, transparent: true, opacity: 0.62, depthWrite: false,
+      roughness: 1, metalness: 0, fog: false, color: 0xffffff,
+      blending: THREE.NormalBlending,
+    }));
+  m.renderOrder = 2;
+  scene.add(m);
+  return m;
+})();
+
+/* ---------- 9. KHÍ QUYỂN: vỏ mỏng additive, BackSide, pow() theo góc nhìn ---------- */
+const atmoMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide, transparent: true, depthWrite: false,
+  blending: THREE.AdditiveBlending, fog: false,
+  uniforms: {
+    uColor: { value: new THREE.Color(C.atmo) },
+    uOpacity: { value: 1.0 },
+    uR: { value: R },
+    uRt: { value: R * 1.07 },
+  },
+  vertexShader: `
+    varying vec3 vW;
+    void main(){
+      vW = (modelMatrix * vec4(position,1.0)).xyz;
+      gl_Position = projectionMatrix * viewMatrix * vec4(vW,1.0);
+    }`,
+  fragmentShader: `
+    varying vec3 vW;
+    uniform vec3 uColor; uniform float uOpacity, uR, uRt;
+    void main(){
+      // khoảng cách từ tâm cầu tới tia nhìn → quầng sáng dày ở sát rìa cầu, TẮT HẲN ở vỏ ngoài
+      // (nếu dùng fresnel trên vỏ BackSide thì vỏ hiện thành vành tròn cứng — đã gặp)
+      vec3 rd = normalize(vW - cameraPosition);
+      float d = length(cross(vW, rd));
+      float k = clamp((d - uR) / (uRt - uR), 0.0, 1.0);
+      float glow = pow(1.0 - k, 3.2);
+      gl_FragColor = vec4(uColor * glow, glow * 0.8 * uOpacity);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+});
+const atmo = new THREE.Mesh(new THREE.SphereGeometry(R * 1.07, 48, 32), atmoMat);
+atmo.renderOrder = 3;
+scene.add(atmo);
+
+/* ============================================================
+   10. BẢN ĐỒ PHẲNG — khớp khung hình đầu của winter-map3d.html
+   Dựng trong toạ độ cục bộ (y lên, đường chạy về -z) rồi đặt tiếp tuyến tại Alaska.
+   ============================================================ */
+const S = 0.00055;                       // tỉ lệ bản đồ trong thế giới quả cầu (để khớp lúc hạ cánh)
+const ROAD_Z0 = 10, ROAD_Z1 = -300, ROAD_LEN = ROAD_Z0 - ROAD_Z1;
+const roadX = (z) => Math.sin(z * 0.020) * 7 + Math.sin(z * 0.0075 + 1.2) * 13;
+function mapY(x, z) {
+  const base = (fbm2(x * 0.018, z * 0.018) - 0.5) * 10
+             + (fbm2(x * 0.055 + 13, z * 0.055 - 7) - 0.5) * 2.2;
+  const d = Math.abs(x - roadX(z));
+  const flat = smoothstep(2.6, 15, d);
+  const far = smoothstep(25, 110, d);
+  const ridge = (fbm2(x * 0.012 + 7, z * 0.012 + 3) - 0.42) * 26;
+  return base * (0.06 + 0.94 * flat) + far * ridge;
+}
+
+const mapGroup = new THREE.Group();
+{
+  const q = new THREE.Quaternion().setFromRotationMatrix(
+    new THREE.Matrix4().makeBasis(RIG, A, F.clone().negate()));
+  const alaskaH = Math.max(0, demAt(ALASKA.lon, ALASKA.lat)) * H_EXAG;
+  mapGroup.quaternion.copy(q);
+  mapGroup.position.copy(A).multiplyScalar(R * (1 + alaskaH));
+  mapGroup.scale.setScalar(S);
+  scene.add(mapGroup);
+}
+const mapMats = [];                       // gom để fade + bật/tắt
+function mapMat(m) { mapMats.push(m); return m; }
+
+/* texture phát sáng tròn (SpriteMaterial không map = ô vuông trắng — bài học cũ) */
+const GLOW_TEX = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grd.addColorStop(0, 'rgba(255,255,255,1)');
+  grd.addColorStop(0.32, 'rgba(255,255,255,.45)');
+  grd.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+})();
+
+/* ribbon: winding a,a+1,b / a+1,b+1,b → normal +y (ngược lại bị backface culled) */
+function ribbon(points, halfW, yOff, cols = 8, lat = 0) {
+  const pos = [], idx = [], N = points.length;
+  for (let i = 0; i < N; i++) {
+    const p = points[i];
+    const prev = points[Math.max(0, i - 1)], next = points[Math.min(N - 1, i + 1)];
+    const tx = next.x - prev.x, tz = next.z - prev.z;
+    const len = Math.hypot(tx, tz) || 1;
+    const nx = -tz / len, nz = tx / len;
+    for (let c = 0; c <= cols; c++) {
+      const s = (c / cols) * 2 - 1;
+      const px = p.x + nx * (lat + halfW * s), pz = p.z + nz * (lat + halfW * s);
+      const crown = (1 - s * s) * 0.05;
+      pos.push(px, mapY(px, pz) + yOff + crown, pz);
+    }
+    if (i < N - 1) for (let c = 0; c < cols; c++) {
+      const a = i * (cols + 1) + c, b = a + cols + 1;
+      idx.push(a, a + 1, b, a + 1, b + 1, b);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+/* địa hình */
+{
+  // Lưới phải RỘNG hơn tầm nhìn sương rất nhiều: ở t≈0.88 camera còn cách mặt
+  // ~0.13 đơn vị thế giới, lưới 300×460 local chỉ ~0.17 → thấy nguyên "tấm bê tông bay".
+  const W = 1200, L = 1500, SEGX = 200, SEGZ = 250;
+  const geo = new THREE.PlaneGeometry(W, L, SEGX, SEGZ);
+  geo.rotateX(-Math.PI / 2);
+  geo.translate(0, 0, -420);
+  const pos = geo.attributes.position;
+  const cols = new Float32Array(pos.count * 3);
+  const ca = new THREE.Color(), cb = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    const y = mapY(x, z);
+    pos.setY(i, y);
+    const slope = Math.min(1, Math.abs(mapY(x + 1.5, z) - y) + Math.abs(mapY(x, z + 1.5) - y));
+    const vari = fbm2(x * 0.3, z * 0.3);
+    ca.setHex(C.groundSnow).lerp(cb.setHex(C.rock), smoothstep(0.25, 0.85, slope) * 0.9);
+    // gợn tuyết sáng/tối nhẹ
+    const v = 0.86 + vari * 0.26;
+    cols[i * 3] = ca.r * v; cols[i * 3 + 1] = ca.g * v; cols[i * 3 + 2] = ca.b * v;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+  geo.computeVertexNormals();
+  const terrain = new THREE.Mesh(geo, mapMat(new THREE.MeshStandardMaterial({
+    vertexColors: true, roughness: 0.97, metalness: 0.0,
+  })));
+  terrain.receiveShadow = false;
+  mapGroup.add(terrain);
+}
+
+/* đường tuyết nện + 2 vệt bánh + vệt sáng dẫn */
+const ROAD_PTS = (() => {
+  const p = [];
+  for (let i = 0; i <= 180; i++) {
+    const t = i / 180, z = ROAD_Z0 - t * ROAD_LEN;
+    p.push(new THREE.Vector3(roadX(z), 0, z));
+  }
+  return p;
+})();
+{
+  const base = new THREE.Mesh(ribbon(ROAD_PTS, 1.7, 0.09, 10), mapMat(new THREE.MeshStandardMaterial({
+    color: C.roadSnow, roughness: 0.72, metalness: 0.02,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
+  mapGroup.add(base);
+
+  for (const side of [-1, 1]) {
+    const lane = new THREE.Mesh(ribbon(ROAD_PTS, 0.34, 0.115, 3, side * 0.78),
+      mapMat(new THREE.MeshStandardMaterial({
+        color: C.lane, roughness: 0.95, metalness: 0.0,
+        polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })));
+    mapGroup.add(lane);
+  }
+  const glow = new THREE.Mesh(ribbon(ROAD_PTS, 0.10, 0.135, 2), mapMat(new THREE.MeshBasicMaterial({
+    color: C.accent, transparent: true, opacity: 0.45, depthWrite: false,
+    polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })));
+  mapGroup.add(glow);
+}
+
+/* beacon xa trên đường */
+const BEACON_Z = -68;
+{
+  const bx = roadX(BEACON_Z), by = mapY(bx, BEACON_Z);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 3.2, 8),
+    mapMat(new THREE.MeshStandardMaterial({ color: 0x2a3646, roughness: 0.55, metalness: 0.25 })));
+  pole.position.set(bx, by + 1.6, BEACON_Z);
+  mapGroup.add(pole);
+
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.055, 8, 24),
+    mapMat(new THREE.MeshStandardMaterial({
+      color: C.accent, emissive: C.accent, emissiveIntensity: 3.0, roughness: 0.35 })));
+  ring.rotation.x = Math.PI / 2;
+  ring.position.set(bx, by + 2.55, BEACON_Z);
+  mapGroup.add(ring);
+
+  const halo = new THREE.Sprite(mapMat(new THREE.SpriteMaterial({
+    map: GLOW_TEX, color: C.accent, transparent: true, opacity: 0.75,
+    blending: THREE.AdditiveBlending, depthWrite: false, fog: false })));
+  halo.scale.setScalar(9.0);
+  halo.position.set(bx, by + 2.55, BEACON_Z);
+  mapGroup.add(halo);
+}
+
+/* cây thông instancing (1 draw call) */
+{
+  const COUNT = 320;
+  const pines = new THREE.InstancedMesh(
+    new THREE.ConeGeometry(1.15, 4.4, 6),
+    mapMat(new THREE.MeshStandardMaterial({ vertexColors: false, color: 0xffffff, roughness: 0.9, flatShading: true })),
+    COUNT);
+  const dummy = new THREE.Object3D(), col = new THREE.Color();
+  let placed = 0, tries = 0;
+  while (placed < COUNT && tries < COUNT * 10) {
+    tries++;
+    const z = 15 - Math.random() * 620;
+    const x = (Math.random() - 0.5) * 420;
+    if (Math.abs(x - roadX(z)) < 7) continue;
+    const y = mapY(x, z);
+    const slope = Math.abs(mapY(x + 1.5, z) - y) + Math.abs(mapY(x, z + 1.5) - y);
+    if (slope > 1.1) continue;
+    const s = 0.55 + Math.random() * 0.85;
+    dummy.position.set(x, y + 1.9 * s, z);
+    dummy.rotation.set(0, Math.random() * 6.28, 0);
+    dummy.scale.set(s, s * (0.85 + Math.random() * 0.4), s);
+    dummy.updateMatrix();
+    pines.setMatrixAt(placed, dummy.matrix);
+    col.setHex(0x8ea3b4).multiplyScalar(0.62 + Math.random() * 0.45);
+    pines.setColorAt(placed, col);
+    placed++;
+  }
+  pines.count = placed;
+  pines.instanceMatrix.needsUpdate = true;
+  if (pines.instanceColor) pines.instanceColor.needsUpdate = true;
+  mapGroup.add(pines);
+}
+
+/* ============================================================
+   11. ĐƯỜNG CAMERA — một t tham số, không cắt cảnh
+   ============================================================ */
+mapGroup.updateMatrixWorld(true);
+const camLocal = new THREE.Vector3(
+  roadX(ROAD_Z0 - 0.02 * ROAD_LEN),
+  mapY(roadX(ROAD_Z0 - 0.02 * ROAD_LEN), ROAD_Z0 - 0.02 * ROAD_LEN) + 3.2,
+  ROAD_Z0 - 0.02 * ROAD_LEN + 8.6);
+const lookLocal = new THREE.Vector3(
+  roadX(ROAD_Z0 - 0.02 * ROAD_LEN - 17),
+  mapY(roadX(ROAD_Z0 - 0.02 * ROAD_LEN - 17), ROAD_Z0 - 0.02 * ROAD_LEN - 17) + 1.5,
+  ROAD_Z0 - 0.02 * ROAD_LEN - 17);
+const CAM_END = mapGroup.localToWorld(camLocal.clone());
+const LOOK_END = mapGroup.localToWorld(lookLocal.clone());
+
+const P = mapGroup.position.clone();                       // điểm tiếp xúc trên mặt cầu
+const S0 = START_DIR.clone().multiplyScalar(4.7);          // mở màn: cầu chiếm ~40% khung
+const P1 = P.clone().addScaledVector(A, 0.62).addScaledVector(F, -0.95);
+const L1 = P.clone().addScaledVector(F, 0.10);
+const P2 = P.clone().addScaledVector(A, 0.055).addScaledVector(F, -0.18);
+const L2 = P.clone().addScaledVector(F, 0.12).addScaledVector(A, 0.004);
+
+const _pos = new THREE.Vector3(), _look = new THREE.Vector3();
+const _up = UP0.clone();
+const titleEl = document.getElementById('title');
+
+function applyT(tRaw) {
+  const t = clamp(tRaw, 0, 1);
+  const k1 = smoothstep(0.00, 0.50, t);
+  const k2 = smoothstep(0.50, 0.80, t);
+  const k3 = smoothstep(0.80, 1.00, t);
+
+  _pos.copy(S0).lerp(P1, k1).lerp(P2, k2).lerp(CAM_END, k3);
+  _look.set(0, 0, 0).lerp(L1, k1).lerp(L2, k2).lerp(LOOK_END, k3);
+  // "lên" xoay dần từ trục bắc thế giới sang pháp tuyến Alaska, nếu không khung cuối bị nghiêng
+  _up.copy(UP0).lerp(A, k2).normalize();
+
+  // không bao giờ chui vào trong cầu
+  if (_pos.length() < R * 1.001) _pos.setLength(R * 1.001);
+  camera.position.copy(_pos);
+  camera.up.copy(_up);
+  camera.lookAt(_look);
+  // Trời phải BÁM CAMERA: khi camera xuống sát mặt cầu (cách gốc 1.017) mà trời vẫn
+  // đặt ở gốc thì chân trời hiện màu thiên đỉnh → dải đen ngang (đã gặp).
+  sky.position.copy(camera.position);
+
+  // quả cầu + mây + khí quyển tan dần (mây phải tắt TRƯỚC khi camera xuyên vỏ mây 1.014)
+  const gOp = 1 - smoothstep(0.72, 0.88, t);
+  globeMat.opacity = gOp;
+  globe.visible = gOp > 0.004;
+  const cOp = (1 - smoothstep(0.66, 0.84, t)) * 0.62;
+  clouds.material.opacity = cOp;
+  clouds.visible = cOp > 0.004;
+  atmoMat.uniforms.uOpacity.value = 1 - smoothstep(0.70, 0.88, t);
+  atmo.visible = atmoMat.uniforms.uOpacity.value > 0.004;
+
+  // bản đồ phẳng hiện dần; sương chỉ áp cho nó
+  const mOp = smoothstep(0.78, 0.95, t);
+  for (const m of mapMats) { m.opacity = mOp; m.transparent = mOp < 0.999; }
+  mapGroup.visible = mOp > 0.002;
+  scene.fog.density = 9 * smoothstep(0.80, 0.96, t);
+
+  // tiêu đề: hiện ở 0.15, tắt ở 0.55
+  titleEl.style.opacity = (smoothstep(0.15, 0.22, t) * (1 - smoothstep(0.49, 0.57, t))).toFixed(3);
+}
+
+/* ---------- 12. resize: màn dọc phải nới FOV (bài học Kailash) ---------- */
+function setView() {
+  camera.aspect = innerWidth / innerHeight;
+  camera.fov = camera.aspect < 1 ? 62 : 44;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+}
+addEventListener('resize', () => { setView(); renderNow(); });
+
+/* ---------- 13. vòng lặp ---------- */
+const clock = new THREE.Clock();
+const DUR = 10;               // 10 giây
+let tNow = 0, auto = true;
+
+function renderNow() { applyT(tNow); renderer.render(scene, camera); }
+
+function tick() {
+  const dt = Math.min(clock.getDelta(), 0.05);   // lấy dt TRƯỚC (bài học cũ)
+  if (auto) {
+    tNow = Math.min(1, tNow + dt / DUR);
+    if (tNow >= 1) auto = false;
+  }
+  clouds.rotation.y += dt * 0.014;               // mây trôi chậm
+  applyT(tNow);
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+
+setView();
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (reduced) { tNow = 1; auto = false; }        // giảm chuyển động: vào thẳng khung cuối
+
+applyT(tNow);
+renderer.render(scene, camera);
+
+window.__setT = (t) => { auto = false; tNow = clamp(t, 0, 1); applyT(tNow); renderer.render(scene, camera); };
+window.__play = () => { auto = true; };
+window.__drawCalls = () => renderer.info.render.calls;
+window.__camera = camera;
+window.__scene = scene;
+window.__ready = true;
+
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

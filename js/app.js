@@ -65,7 +65,10 @@ window.addEventListener('appinstalled', () => { installedPWA = true; deferredPro
 
 // Event do server bật theo TỪNG LOẠI cho từng user. Không bật -> không màn, không nút.
 // Loại mới chỉ cần thêm vào EVENT_NEWS (popup) + màn hình riêng; loại lạ không hiện gì.
-const eventOpen = (type = 'treasure_land') => !!getState().events?.[type]?.on;
+// `type` BẮT BUỘC: trước đây có default 'treasure_land' nên chỗ nào gọi eventOpen() trống
+// sẽ kiểm nhầm trạng thái event vùng đất cho cả event mới (bug 2026-12-10).
+const eventOpen = (type) => !!getState().events?.[type]?.on;
+const EVENT_TREASURE = 'treasure_land';
 // Vùng nào thuộc loại "vùng đất" đang được bật cho user này.
 // data.all = user test: mọi vùng coi như mở, kể cả vùng thêm sau này.
 const eventRegionOpen = (id) => {
@@ -74,7 +77,7 @@ const eventRegionOpen = (id) => {
 };
 
 function show(name) {
-  if (name === 'map' && !eventOpen()) name = 'home';
+  if (name === 'map' && !eventOpen(EVENT_TREASURE)) name = 'home';
   view.name = name;
   // Vào màn Quà mà dữ liệu cũ hơn 5s thì nạp lại ngay, đừng để giá cũ tới 15s.
   if ((name === 'rewards' || name === 'promos') && Date.now() - shopFetchedAt > 5000) refreshShop().catch(() => {});
@@ -668,6 +671,9 @@ function renderHome() {
     <div class="card" style="margin-top:16px"><small class="muted">Bài học theo đúng chương trình lớp 9, cập nhật năm 2026. Không có mạng vẫn đọc bài bình thường. Mỗi môn được cộng điểm hai lượt mỗi ngày.</small></div>`;
   $('#hero-cta').onclick = () => openStep(subject, next.id);
   if ($('#event-open')) $('#event-open').onclick = () => show('map');
+  document.querySelectorAll('#screen-home [data-event]').forEach((b) => {
+    b.onclick = () => location.assign(EVENT_NEWS[b.dataset.event].page);
+  });
   if ($('#open-missions')) $('#open-missions').onclick = () => show('missions');
   if ($('#open-collection')) $('#open-collection').onclick = () => show('collection');
   document.querySelectorAll('[data-grade]').forEach((b) => { b.onclick = () => { view.grade = b.dataset.grade; view.quiz = null; render(); }; });
@@ -1262,25 +1268,44 @@ const EVENT_NEWS = {
     body: 'Sáu địa danh kỳ lạ đang mở. Giải đố để mở bí mật thật, nhặt báu vật và ghép tranh. Phần thưởng cuối vùng là bí mật — mở được mới biết.',
     screen: 'map',
   },
+  winter12: {
+    icon: '🎄',
+    title: 'Sự kiện mới: 12 Đêm Giáng Sinh',
+    body: 'Mười hai đêm, mỗi đêm một bộ câu hỏi, cùng đi vòng quanh thế giới. Xong đêm này mới mở đêm sau.',
+    page: './docs/winter-12-nights.html',
+  },
+  sponza: {
+    icon: '🏛️',
+    title: 'Sự kiện mới: Ngôi Đền Không Tên',
+    body: 'Một ngôi đền hoang, bốn vật phát sáng. Lại gần, giải đúng bài của mỗi vật để mở một mảnh — đủ bốn mảnh thì mở được bí mật cuối.',
+    page: './docs/sponza-secret.html',
+  },
 };
 async function checkEventNews() {
   const s = getState();
   const seen = Array.isArray(s.eventSeen) ? s.eventSeen : [];
-  const type = Object.keys(EVENT_NEWS).find((t) => eventOpen(t) && !seen.includes(t));
-  if (!type) return;
-  const news = EVENT_NEWS[type];
-  s.eventSeen = [...seen, type].slice(-30);
-  saveState();
-  api('action', { action: { type: 'ackEvent', eventId: type }, actionId: actionId() }).catch(() => {});
-  const go = await confirmDialog({
-    icon: news.icon,
-    title: news.title,
-    body: news.body,
-    confirm: 'Khám phá ngay',
-    cancel: 'Để sau',
-    tone: 'event-modal',
-  });
-  if (go) show(news.screen);
+  // Lặp: admin có thể push nhiều event cùng lúc, mỗi event phải được báo một lần.
+  for (;;) {
+    const type = Object.keys(EVENT_NEWS).find((t) => eventOpen(t) && !seen.includes(t));
+    if (!type) return;
+    const news = EVENT_NEWS[type];
+    seen.push(type);
+    s.eventSeen = [...seen].slice(-30);
+    saveState();
+    api('action', { action: { type: 'ackEvent', eventId: type }, actionId: actionId() }).catch(() => {});
+    const go = await confirmDialog({
+      icon: news.icon,
+      title: news.title,
+      body: news.body,
+      confirm: 'Khám phá ngay',
+      cancel: 'Để sau',
+      tone: 'event-modal',
+    });
+    if (!go) continue;
+    if (news.page) location.assign(news.page);
+    else show(news.screen);
+    return;
+  }
 }
 
 // Chương trình mới: mỗi chương trình 1 lần/user (server giữ promoSeenIds).
@@ -1389,8 +1414,18 @@ function openPromosScreen() {
 // Section quảng bá chương trình: homepage (to, mời bấm) và màn Quà (gọn, mở trang chi tiết).
 // Chỉ hiện khi server đã bật sự kiện cho user này. Tắt là mất sạch, không để lại dấu.
 function eventHomeCard() {
-  if (!eventOpen()) return '';
-  return `<button class="promo-hero" type="button" id="event-open">
+  // Event có trang chơi riêng: mỗi cái một thẻ, ẩn hoàn toàn khi admin chưa bật.
+  const pages = [
+    { type: 'winter12', id: 'event-open-winter', icon: '🎄', title: '12 Đêm Giáng Sinh đang mở', sub: 'Mỗi đêm một bộ câu · vòng quanh thế giới' },
+    { type: 'sponza', id: 'event-open-sponza', icon: '🏛️', title: 'Ngôi Đền Không Tên đang mở', sub: 'Bốn vật phát sáng · mỗi vật một bài đố' },
+  ].filter((p) => eventOpen(p.type));
+  const pageCards = pages.map((p) => `<button class="promo-hero" type="button" id="${p.id}" data-event="${p.type}">
+    <span class="promo-hero-icon" aria-hidden="true">${p.icon}</span>
+    <span class="promo-hero-body"><b>${esc(p.title)}</b><small>${esc(p.sub)}</small></span>
+    <span class="promo-hero-cta">Vào →</span>
+  </button>`).join('');
+  if (!eventOpen(EVENT_TREASURE)) return pageCards;
+  return pageCards + `<button class="promo-hero" type="button" id="event-open">
     <span class="promo-hero-icon" aria-hidden="true">🏞️</span>
     <span class="promo-hero-body">
       <b>Vùng đất báu vật đang mở</b>
@@ -1995,7 +2030,7 @@ function unmountVung1() {
 function openVung1(region = 'v1') {
   const host = $('#vung1-root');
   if (!host) return;
-  if (!eventOpen() || !eventRegionOpen(region)) { show('home'); return; }   // server chưa bật (hoặc vừa tắt)
+  if (!eventOpen(EVENT_TREASURE) || !eventRegionOpen(region)) { show('home'); return; }   // server chưa bật (hoặc vừa tắt)
   const s = getState();
   // Đổi vùng: dựng lại bản đồ với dữ liệu vùng mới (mỗi vùng một bộ địa danh/hình riêng).
   if (host.dataset.region && host.dataset.region !== region) unmountVung1();
@@ -2250,7 +2285,7 @@ async function hydrate() {
     if (rev !== stateRevision) return;
     applyServer(data);
     // Admin tắt sự kiện giữa chừng: đẩy user đang xem bản đồ về trang chủ ngay.
-    if (view.name === 'map' && !eventOpen()) { leaveVung1(); show('home'); return; }
+    if (view.name === 'map' && !eventOpen(EVENT_TREASURE)) { leaveVung1(); show('home'); return; }
     getState().lastSync = Date.now();
     getState().shopHash = `${getState().shopV}|${getState().shopSeenV}`;
     await saveState();

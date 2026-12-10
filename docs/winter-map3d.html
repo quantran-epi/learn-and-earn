@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bản đồ 3D mùa đông — 12 mốc, 4 vùng</title>
+<link rel="icon" href="data:,">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#05070f}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+
+/* ============================================================
+   Bản đồ 3D hành trình mùa đông — camera tiến về phía trước
+   4 vùng: Alaska → Tây Tạng → Siberia → Việt Nam (Mẫu Sơn)
+   12 mốc dọc đường, chuyển vùng bằng lerp màu nền/trời/đất
+   ============================================================ */
+
+/* ---------- noise ---------- */
+function hash2(x, y) { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }
+function vnoise(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y), tx = x - xi, ty = y - yi;
+  const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+  const a = hash2(xi, yi), b = hash2(xi + 1, yi), c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1);
+  return (a * (1 - sx) + b * sx) * (1 - sy) + (c * (1 - sx) + d * sx) * sy;
+}
+function fbm2(x, y) {
+  return vnoise(x, y) * 0.55 + vnoise(x * 2.03 + 5.1, y * 2.03 - 3.7) * 0.28
+       + vnoise(x * 4.11 - 9.3, y * 4.11 + 7.9) * 0.17;
+}
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/* texture phát sáng tròn dùng chung — SpriteMaterial không map = ô vuông trắng */
+const GLOW_TEX = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grd.addColorStop(0, 'rgba(255,255,255,1)');
+  grd.addColorStop(0.35, 'rgba(255,255,255,.45)');
+  grd.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+})();
+
+/* ---------- renderer / scene ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x2a5a6a, 0.011);
+scene.background = new THREE.Color(0x2a5a6a);
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 900);
+
+/* ---------- ánh sáng ---------- */
+scene.add(new THREE.HemisphereLight(0xbcd4f0, 0x3c4858, 0.95));
+const sun = new THREE.DirectionalLight(0xeaf2ff, 2.2);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -28, right: 28, top: 28, bottom: -28, near: 0.5, far: 120 });
+sun.shadow.bias = -0.0009;
+scene.add(sun); scene.add(sun.target);
+const rim = new THREE.DirectionalLight(0x7fa8d8, 0.5);
+rim.position.set(2.4, 1.0, -2.8);
+scene.add(rim);
+
+/* ---------- sky ---------- */
+const sky = new THREE.Mesh(new THREE.SphereGeometry(420, 32, 24), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: {
+    a: { value: new THREE.Color(0x040814) }, b: { value: new THREE.Color(0x0f2a3e) },
+    c: { value: new THREE.Color(0x2a5a6a) }, d: { value: new THREE.Color(0x2a5a6a) },
+  },
+  vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  fragmentShader: `varying vec3 vP; uniform vec3 a,b,c,d;
+    float hash(vec3 p){ return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453); }
+    void main(){
+      float h = normalize(vP).y*0.5+0.5;
+      vec3 col = mix(c, b, smoothstep(0.50,0.72,h));
+      col = mix(col, a, smoothstep(0.70,0.99,h));
+      col = mix(d, col, smoothstep(0.40,0.56,h));
+      vec3 dir = normalize(vP);
+      float st = hash(floor(dir*400.0));
+      col += vec3(0.85,0.88,1.0)*smoothstep(0.9982,1.0,st)*smoothstep(0.60,0.95,h);
+      // dither ±0.5/255 chống dải màu ngang trên nền tối
+      col += (hash(vec3(gl_FragCoord.xy, 1.0)) - 0.5) / 255.0;
+      gl_FragColor = vec4(col,1.0);
+      // ShaderMaterial không tự mã hoá sRGB như material dựng sẵn → thiếu dòng này lộ dải ngang ở chân trời.
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+}));
+scene.add(sky);
+
+/* ============================================================
+   Đường đi + địa hình
+   ============================================================ */
+const Z_START = 10, Z_END = -310, ROAD_LEN = Z_START - Z_END;
+const BOUNDS = [0.25, 0.5, 0.75];
+const zAt = (t) => Z_START - t * ROAD_LEN;
+const roadX = (z) => Math.sin(z * 0.020) * 7 + Math.sin(z * 0.0075 + 1.2) * 13;
+
+function terrainY(x, z) {
+  const t = clamp((Z_START - z) / ROAD_LEN, 0, 1);
+  // đoạn chuyển vùng (biển / thảo nguyên): hạ độ gồ ghề
+  let amp = 1;
+  for (const b of BOUNDS) amp *= 1 - 0.72 * Math.exp(-Math.pow((t - b) / 0.055, 2));
+
+  const base = (fbm2(x * 0.018, z * 0.018) - 0.5) * 10
+             + (fbm2(x * 0.055 + 13, z * 0.055 - 7) - 0.5) * 2.2;
+  const rx = roadX(z);
+  const d = Math.abs(x - rx);
+  const flat = smoothstep(2.6, 15, d);           // hành lang phẳng quanh đường
+  const far = smoothstep(25, 110, d);            // núi xa
+  const ridge = (fbm2(x * 0.012 + 7, z * 0.012 + 3) - 0.42) * 26;
+  const y = base * (0.06 + 0.94 * flat) * amp + far * ridge * amp;
+  // đoạn chuyển vùng: hạ hai bên đường xuống dưới mực nước → đường thành con đê
+  let m = 0;
+  for (const b of BOUNDS) m = Math.max(m, Math.exp(-Math.pow((t - b) / 0.045, 2)));
+  const lo = SEA_Y + 0.8;                        // ngoài đoạn chuyển: đất luôn trên mực nước
+  const seaBed = SEA_Y - 5 - fbm2(x * 0.03, z * 0.03) * 3;
+  return lerp(Math.max(y, lo), seaBed, clamp(m * 1.8, 0, 1) * smoothstep(2.8, 11, d));
+}
+
+const SEA_Y = -3.2;
+
+/* ribbon phẳng: winding a,a+1,b / a+1,b+1,b → normal +y (ngược lại bị backface culled) */
+function ribbon(points, halfW, yOff, cols = 8, lat = 0) {
+  const pos = [], idx = [];
+  const N = points.length;
+  for (let i = 0; i < N; i++) {
+    const p = points[i];
+    const prev = points[Math.max(0, i - 1)], next = points[Math.min(N - 1, i + 1)];
+    const tx = next.x - prev.x, tz = next.z - prev.z;
+    const len = Math.hypot(tx, tz) || 1;
+    const nx = -tz / len, nz = tx / len;
+    for (let c = 0; c <= cols; c++) {
+      const s = (c / cols) * 2 - 1;
+      const px = p.x + nx * (lat + halfW * s), pz = p.z + nz * (lat + halfW * s);
+      const crown = (1 - s * s) * 0.05;
+      pos.push(px, terrainY(px, pz) + yOff + crown, pz);
+    }
+    if (i < N - 1) for (let c = 0; c < cols; c++) {
+      const a = i * (cols + 1) + c, b = a + cols + 1;
+      idx.push(a, a + 1, b, a + 1, b + 1, b);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+const ROAD_PTS = (() => {
+  const p = [];
+  for (let i = 0; i <= 220; i++) {
+    const t = i / 220, z = zAt(t), x = roadX(z);
+    p.push(new THREE.Vector3(x, 0, z));
+  }
+  return p;
+})();
+
+/* mặt đường tuyết nện + 2 vệt bánh + vệt sáng dẫn (màu lerp theo vùng) */
+let roadMat, laneMat, glowMat;
+{
+  const base = new THREE.Mesh(ribbon(ROAD_PTS, 2.4, 0.09, 10), roadMat = new THREE.MeshStandardMaterial({
+    color: 0xc2d4e2, roughness: 0.72, metalness: 0.02,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  base.receiveShadow = true; scene.add(base);
+
+  for (const side of [-1, 1]) {
+    const lane = new THREE.Mesh(ribbon(ROAD_PTS, 0.34, 0.115, 3, side * 0.78),
+      laneMat = new THREE.MeshStandardMaterial({
+        color: 0x6d8095, roughness: 0.95, metalness: 0.0,
+        polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+    scene.add(lane);
+  }
+  const glow = new THREE.Mesh(ribbon(ROAD_PTS, 0.10, 0.135, 2), glowMat = new THREE.MeshBasicMaterial({
+    color: 0xa8e8ff, transparent: true, opacity: 0.5, depthWrite: false,
+    polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }));
+  scene.add(glow);
+}
+
+/* ---------- địa hình ---------- */
+const TW = 280, TL = 520, SEGX = 170, SEGZ = 260;
+const terrGeo = new THREE.PlaneGeometry(TW, TL, SEGX, SEGZ);
+terrGeo.rotateX(-Math.PI / 2);
+terrGeo.translate(0, 0, -185);
+{
+  const pos = terrGeo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    pos.setY(i, terrainY(pos.getX(i), pos.getZ(i)));
+  }
+  terrGeo.computeVertexNormals();
+}
+const terrPos = terrGeo.attributes.position;
+const terrNrm = terrGeo.attributes.normal;
+const terrColors = new Float32Array(terrPos.count * 3);
+const terrColorAttr = new THREE.BufferAttribute(terrColors, 3);
+terrGeo.setAttribute('color', terrColorAttr);
+const terrVari = new Float32Array(terrPos.count);
+for (let i = 0; i < terrPos.count; i++) terrVari[i] = fbm2(terrPos.getX(i) * 0.3, terrPos.getZ(i) * 0.3);
+
+const terrain = new THREE.Mesh(terrGeo, new THREE.MeshStandardMaterial({
+  vertexColors: true, roughness: 0.96, metalness: 0.0 }));
+terrain.receiveShadow = true;
+scene.add(terrain);
+
+/* mặt nước: chỉ lộ ra ở các đoạn chuyển vùng nơi địa hình hạ dưới mực nước */
+const waterMat = new THREE.MeshStandardMaterial({ color: 0x2a5566, roughness: 0.22, metalness: 0.05,
+  emissive: 0x14313c, emissiveIntensity: 0.6, transparent: true, opacity: 0.94,
+  depthWrite: false });
+const water = new THREE.Mesh(new THREE.PlaneGeometry(TW * 0.97, TL * 0.97, 1, 1), waterMat);
+water.rotation.x = -Math.PI / 2;
+water.position.set(0, SEA_Y, -185);
+scene.add(water);
+
+/* ============================================================
+   Palette 4 vùng — mọi màu lerp theo tiến độ
+   ============================================================ */
+const REGIONS = [
+  { // 0 Alaska — đêm xanh-teal, tuyết
+    zenith: new THREE.Color(0x040a16), mid: new THREE.Color(0x0e2c3e),
+    horizon: new THREE.Color(0x2a5a6a), base: new THREE.Color(0x8fb6cc),
+    rock: new THREE.Color(0x39495c), snow: new THREE.Color(0xeaf6ff),
+    accent: new THREE.Color(0x8fe8ff), fogD: 0.0115, snowAmt: 1.0 },
+  { // 1 Tây Tạng — indigo cao nguyên
+    zenith: new THREE.Color(0x06051a), mid: new THREE.Color(0x1c1a44),
+    horizon: new THREE.Color(0x3a3566), base: new THREE.Color(0x7c76a8),
+    rock: new THREE.Color(0x3c3760), snow: new THREE.Color(0xe8e6ff),
+    accent: new THREE.Color(0xffd27a), fogD: 0.0095, snowAmt: 0.7 },
+  { // 2 Siberia — thép xanh băng
+    zenith: new THREE.Color(0x050b18), mid: new THREE.Color(0x1a3550),
+    horizon: new THREE.Color(0x4a7290), base: new THREE.Color(0x86aec8),
+    rock: new THREE.Color(0x2f4a5e), snow: new THREE.Color(0xd8f0ff),
+    accent: new THREE.Color(0xbfeaff), fogD: 0.0125, snowAmt: 1.0 },
+  { // 3 Việt Nam — xanh rêu-lam đêm núi
+    zenith: new THREE.Color(0x030d0c), mid: new THREE.Color(0x0e2a26),
+    horizon: new THREE.Color(0x2a5550), base: new THREE.Color(0x3f6656),
+    rock: new THREE.Color(0x1e362e), snow: new THREE.Color(0xbcd8cc),
+    accent: new THREE.Color(0x9fe8b0), fogD: 0.014, snowAmt: 0.35 },
+];
+const PAL = {
+  zenith: new THREE.Color(), mid: new THREE.Color(), horizon: new THREE.Color(),
+  base: new THREE.Color(), rock: new THREE.Color(), snow: new THREE.Color(),
+  accent: new THREE.Color(), fogD: 0, snowAmt: 0, region: 0,
+};
+function paletteAt(t) {
+  const bnd = BOUNDS, band = 0.06;
+  let i = t < 0.25 ? 0 : t < 0.5 ? 1 : t < 0.75 ? 2 : 3;
+  let other = i, a = 0;
+  for (let k = 0; k < bnd.length; k++) {
+    const dd = t - bnd[k];
+    if (Math.abs(dd) < band) {
+      if (dd < 0) { i = k; other = k + 1; a = (dd + band) / (2 * band); }
+      else { i = k + 1; other = k; a = (band - dd) / (2 * band); }
+    }
+  }
+  const A = REGIONS[i], B = REGIONS[other];
+  for (const k of ['zenith', 'mid', 'horizon', 'base', 'rock', 'snow', 'accent']) PAL[k].copy(A[k]).lerp(B[k], a);
+  PAL.fogD = lerp(A.fogD, B.fogD, a);
+  PAL.snowAmt = lerp(A.snowAmt, B.snowAmt, a);
+  PAL.region = i;
+  return PAL;
+}
+
+let lastColorT = -1;
+function updateTerrainColors() {
+  for (let i = 0; i < terrPos.count; i++) {
+    const y = terrPos.getY(i);
+    const slope = 1 - Math.abs(terrNrm.getY(i));
+    const c = _c.copy(PAL.base);
+    c.lerp(PAL.rock, smoothstep(0.22, 0.6, slope) * 0.85);
+    const snowT = clamp((y - 3) / 18, 0, 1) * PAL.snowAmt;
+    c.lerp(PAL.snow, Math.min(1, snowT * 1.25) * (1 - smoothstep(0.4, 0.78, slope)));
+    const v = 0.82 + terrVari[i] * 0.32;
+    terrColors[i * 3] = c.r * v;
+    terrColors[i * 3 + 1] = c.g * v;
+    terrColors[i * 3 + 2] = c.b * v;
+  }
+  terrColorAttr.needsUpdate = true;
+}
+const _c = new THREE.Color();
+
+/* ============================================================
+   12 mốc dọc đường — beacon phát sáng, số bằng số hộp xếp chồng
+   ============================================================ */
+const beacons = [];
+{
+  const poleGeo = new THREE.CylinderGeometry(0.09, 0.13, 3.2, 8);
+  const ringGeo = new THREE.TorusGeometry(0.55, 0.055, 8, 24);
+  const boxGeo = new THREE.BoxGeometry(0.2, 0.16, 0.2);
+  for (let i = 0; i < 12; i++) {
+    const t = (i + 0.5) / 12;
+    const z = zAt(t), side = i % 2 ? 1 : -1;
+    const x = roadX(z) + side * 3.4;
+    const gy = terrainY(x, z);
+    const reg = REGIONS[Math.min(3, Math.floor(t * 4))];
+    const g = new THREE.Group();
+    g.position.set(x, gy, z);
+
+    const pole = new THREE.Mesh(poleGeo, new THREE.MeshStandardMaterial({
+      color: 0x2a3646, roughness: 0.55, metalness: 0.25 }));
+    pole.position.y = 1.6; pole.castShadow = true; g.add(pole);
+
+    const ring = new THREE.Mesh(ringGeo, new THREE.MeshStandardMaterial({
+      color: reg.accent, emissive: reg.accent, emissiveIntensity: 1.1, roughness: 0.35, metalness: 0.0 }));
+    ring.rotation.x = Math.PI / 2; ring.position.y = 2.55; g.add(ring);
+
+    const boxes = new THREE.Group();
+    for (let b = 0; b < i + 1; b++) {
+      const m = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({
+        color: reg.accent, emissive: reg.accent, emissiveIntensity: 0.9, roughness: 0.5, metalness: 0.0 }));
+      m.position.set(0.55, 0.1 + b * 0.2, 0);
+      boxes.add(m);
+    }
+    g.add(boxes);
+
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: GLOW_TEX, color: reg.accent, transparent: true,
+      blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.8 }));
+    halo.scale.setScalar(2.8); halo.position.y = 2.55; g.add(halo);
+
+    scene.add(g);
+    beacons.push({ group: g, ring, halo, phase: i * 0.7 });
+  }
+}
+
+/* ---------- cây thông + đá instancing (loại mẫu trên đường) ---------- */
+function pineGeo() {
+  const parts = [];
+  const add = (g, y) => { g.translate(0, y, 0); parts.push(g); };
+  add(new THREE.CylinderGeometry(0.07, 0.13, 1.4, 5), 0.7);
+  add(new THREE.ConeGeometry(0.95, 2.0, 8), 2.0);
+  add(new THREE.ConeGeometry(0.72, 1.7, 8), 3.1);
+  add(new THREE.ConeGeometry(0.46, 1.35, 8), 4.1);
+  let V = 0, I = 0;
+  for (const g of parts) { V += g.attributes.position.count; I += g.index.count; }
+  const pos = new Float32Array(V * 3), nor = new Float32Array(V * 3);
+  const idx = new Uint32Array(I);
+  let vo = 0, io = 0;
+  for (const g of parts) {
+    pos.set(g.attributes.position.array, vo * 3);
+    nor.set(g.attributes.normal.array, vo * 3);
+    for (let i = 0; i < g.index.count; i++) idx[io + i] = g.index.array[i] + vo;
+    io += g.index.count; vo += g.attributes.position.count;
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  out.setIndex(new THREE.BufferAttribute(idx, 1));
+  return out;
+}
+const dummy = new THREE.Object3D();
+
+function scatter(mesh, count, minS, maxS, pine) {
+  const col = new THREE.Color();
+  let placed = 0, tries = 0;
+  while (placed < count && tries < count * 8) {
+    tries++;
+    const z = 15 - Math.random() * 350;
+    const x = (Math.random() - 0.5) * 220;
+    if (Math.abs(x - roadX(z)) < 7) continue;
+    const y = terrainY(x, z);
+    if (y < SEA_Y + 0.4) continue;                 // không đặt cây/đá dưới nước
+    const slope = Math.abs(terrainY(x + 1.5, z) - y) + Math.abs(terrainY(x, z + 1.5) - y);
+    if (slope > (pine ? 1.0 : 1.6)) continue;
+    const s = minS + Math.random() * (maxS - minS);
+    dummy.position.set(x, y - 0.08, z);
+    dummy.rotation.set(0, Math.random() * 6.28, 0);
+    dummy.scale.set(s, s * (0.85 + Math.random() * 0.35), s);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(placed, dummy.matrix);
+    const t = clamp((Z_START - z) / ROAD_LEN, 0, 1);
+    const reg = REGIONS[Math.min(3, Math.floor(t * 4))];
+    if (pine) col.copy(reg.rock).lerp(reg.accent, 0.12).multiplyScalar(0.7);
+    else col.copy(reg.rock).multiplyScalar(0.9 + Math.random() * 0.3);
+    mesh.setColorAt(placed, col);
+    placed++;
+  }
+  mesh.count = placed;
+  mesh.instanceMatrix.needsUpdate = true;
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+}
+
+{
+  const pines = new THREE.InstancedMesh(pineGeo(), new THREE.MeshStandardMaterial({
+    color: 0xffffff, roughness: 0.9, metalness: 0.0, flatShading: true }), 520);
+  pines.castShadow = true; pines.receiveShadow = true;
+  scatter(pines, 520, 1.2, 2.6, true);
+  scene.add(pines);
+
+  const rocks = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshStandardMaterial({
+    color: 0xffffff, roughness: 0.95, metalness: 0.0, flatShading: true }), 260);
+  rocks.castShadow = true; rocks.receiveShadow = true;
+  scatter(rocks, 260, 0.4, 1.4, false);
+  scene.add(rocks);
+}
+
+/* ---------- tuyết rơi 3 tầng parallax, cuốn theo camera ---------- */
+const snowLayers = [];
+[[520, 0.16, 0.9, 0.45], [300, 0.26, 1.6, 0.6], [150, 0.4, 2.6, 0.75]].forEach(([n, size, speed, op]) => {
+  const g = new THREE.BufferGeometry();
+  const p = new Float32Array(n * 3), ph = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    p[i * 3] = (Math.random() - 0.5) * 90;
+    p[i * 3 + 1] = Math.random() * 30 - 5;
+    p[i * 3 + 2] = (Math.random() - 0.5) * 90;
+    ph[i] = Math.random() * 6.28;
+  }
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({
+    size, map: GLOW_TEX, transparent: true, opacity: op, depthWrite: false,
+    alphaTest: 0.01, sizeAttenuation: true }));
+  scene.add(pts);
+  snowLayers.push({ pts, speed, ph });
+});
+
+/* ============================================================
+   Camera: đứng sau + cao hơn điểm trên đường, nhìn DỌC đường
+   ============================================================ */
+let progress = 0.02;
+let paused = false;
+
+function roadPoint(t) {
+  const z = zAt(t), x = roadX(z);
+  return new THREE.Vector3(x, terrainY(x, z), z);
+}
+const _pA = new THREE.Vector3(), _pB = new THREE.Vector3(), _dir = new THREE.Vector3(), _look = new THREE.Vector3();
+
+function syncWorld() {
+  const t = progress;
+  _pA.copy(roadPoint(t));
+  _pB.copy(roadPoint(Math.min(0.9995, t + 0.004)));
+  _dir.copy(_pB).sub(_pA).normalize();
+
+  const camX = _pA.x - _dir.x * 8.5, camZ = _pA.z - _dir.z * 8.5;
+  let camY = _pA.y + 3.3;
+  camY = Math.max(camY, terrainY(camX, camZ) + 1.5);
+  camera.position.set(camX, camY, camZ);
+  _look.copy(_pA).addScaledVector(_dir, 16);
+  _look.y = _pA.y + 1.6;
+  camera.lookAt(_look);
+
+  const pal = paletteAt(t);
+  sky.position.copy(camera.position);
+  sky.material.uniforms.a.value.copy(pal.zenith);
+  sky.material.uniforms.b.value.copy(pal.mid);
+  sky.material.uniforms.c.value.copy(pal.horizon);
+  sky.material.uniforms.d.value.copy(pal.horizon);
+  scene.fog.color.copy(pal.horizon);
+  scene.fog.density = pal.fogD;
+  scene.background.copy(pal.horizon);
+  roadMat.color.copy(pal.snow).lerp(pal.base, 0.4);
+  laneMat.color.copy(pal.snow).multiplyScalar(0.42);
+  glowMat.color.copy(pal.accent);
+  waterMat.color.copy(pal.horizon).lerp(pal.mid, 0.35);
+  if (Math.abs(t - lastColorT) > 0.0012) {
+    updateTerrainColors();
+    lastColorT = t;
+  }
+
+  // nắng + bóng theo camera
+  sun.position.set(camera.position.x - 22, camera.position.y + 26, camera.position.z + 14);
+  sun.target.position.set(_look.x, _look.y, _look.z);
+  rim.position.set(camera.position.x + 12, camera.position.y + 4, camera.position.z - 18);
+
+  // halo mốc gần nhất nhấp nháy nhẹ
+  for (const b of beacons) {
+    b.halo.material.opacity = 0.62 + 0.22 * Math.sin(performance.now() * 0.0018 + b.phase);
+    b.ring.rotation.z += 0.004;
+  }
+}
+
+/* ---------- vòng lặp ---------- */
+const clock = new THREE.Clock();
+function animate() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (!paused) progress = (progress + dt * 0.018) % 1;
+  syncWorld();
+
+  // tuyết rơi, wrap quanh camera
+  const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
+  snowLayers.forEach(({ pts, speed, ph }) => {
+    const a = pts.geometry.attributes.position;
+    for (let i = 0; i < a.count; i++) {
+      let x = a.getX(i) + Math.sin(performance.now() * 0.0004 + ph[i]) * dt * 0.6;
+      let y = a.getY(i) - dt * speed;
+      let z = a.getZ(i);
+      if (x - cx > 45) x -= 90; else if (x - cx < -45) x += 90;
+      if (z - cz > 45) z -= 90; else if (z - cz < -45) z += 90;
+      if (y < cy - 6) y = cy + 22;
+      a.setXYZ(i, x, y, z);
+    }
+    a.needsUpdate = true;
+  });
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+requestAnimationFrame(animate);
+
+/* ---------- API ---------- */
+window.__scene = scene;
+window.__camera = camera;
+window.__renderOnce = () => { syncWorld(); renderer.render(scene, camera); };
+window.__setProgress = (t) => {
+  progress = ((t % 1) + 1) % 1;
+  paused = true;
+  lastColorT = -1;
+  syncWorld();
+  renderer.render(scene, camera);
+};
+window.__resume = () => { paused = false; };
+window.__paletteAt = (t) => {
+  const p = paletteAt(t);
+  return { region: p.region, horizon: p.horizon.getHexString(), fogD: p.fogD };
+};
+window.__ready = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,287 @@
+<meta charset="utf-8">
+<title>Lituya — DEM thật</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#070a16}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+/* ============================================================
+   Lituya Bay (Alaska) từ DEM vệ tinh thật — AWS Terrarium CC0
+   58.6355N, 137.5733W, zoom 12 (≈20m/điểm), 3×3 tile ≈ 15.4km
+   ============================================================ */
+const DEM = await fetch('tex/lituya_dem.json').then(r => r.json());
+const NX = DEM.N, NZ = DEM.NH || DEM.N;
+const N = NX;
+const buf = Uint8Array.from(atob(DEM.b64), c => c.charCodeAt(0));
+const H16 = new Int16Array(buf.buffer, 0, NX * NZ);
+const H = (i, j) => H16[j * NX + i];                    // mét THẬT (DEM đã lưu tuyệt đối; base chỉ là metadata)
+
+let hMin = Infinity, hMax = -Infinity;
+for (let k = 0; k < NX * NZ; k++) { const v = H16[k]; if (v < hMin) hMin = v; if (v > hMax) hMax = v; }
+
+/* ---------- scale: mét → đơn vị scene ---------- */
+const KM = 1 / 1000;                 // 1 đơn vị = 1km
+const VERT = 2.2;                   // phóng dọc cho hùng vĩ
+const CELL = DEM.cell || 39.8;      // bước lưới, mét
+const SIZEX = (NX - 1) * CELL * KM, SIZEZ = (NZ - 1) * CELL * KM;
+const yOf = (m) => (m - hMin) * KM * VERT;
+
+/* ---------- renderer/scene ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x081020);
+scene.fog = new THREE.FogExp2(0x3a5f85, 0.016);
+
+const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.05, 200);
+
+/* nắng chiều cao nguyên từ tây-nam, ấm */
+scene.add(new THREE.HemisphereLight(0xbcd4f0, 0x3c4858, 1.05));
+const sun = new THREE.DirectionalLight(0xeaf2ff, 2.8);
+sun.position.set(-4.2, 3.0, 3.6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -2.2, right: 2.2, top: 2.2, bottom: -2.2, near: 0.1, far: 12 });
+sun.shadow.bias = -0.0008;
+scene.add(sun);
+const rim = new THREE.DirectionalLight(0x7fa8d8, 0.45);
+rim.position.set(2.4, 1.0, -2.8);
+scene.add(rim);
+
+/* ---------- sky ---------- */
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(30, 32, 24), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false,
+  uniforms: {
+    a: { value: new THREE.Color(0x040814) }, b: { value: new THREE.Color(0x1e2f52) },
+    c: { value: new THREE.Color(0x4a6b8c) }, d: { value: new THREE.Color(0x4a6b8c) },
+  },
+  vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  fragmentShader: `varying vec3 vP; uniform vec3 a,b,c,d;
+    float hash(vec3 p){ return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453); }
+    void main(){
+      float h = normalize(vP).y*0.5+0.5;
+      vec3 col = mix(c, b, smoothstep(0.50,0.72,h));
+      col = mix(col, a, smoothstep(0.70,0.99,h));
+      col = mix(d, col, smoothstep(0.40,0.56,h));
+      vec3 dir = normalize(vP);
+      float st = hash(floor(dir*400.0));
+      col += vec3(0.85,0.88,1.0)*smoothstep(0.9982,1.0,st)*smoothstep(0.60,0.95,h);
+      gl_FragColor = vec4(col,1.0);
+    }`,
+})));
+
+/* ---------- texture CC0 ---------- */
+const TEX = {
+  nrm: new THREE.TextureLoader().load('tex/rock030_normal.jpg'),
+  rgh: new THREE.TextureLoader().load('tex/rock030_rough.jpg'),
+};
+for (const k in TEX) { TEX[k].wrapS = TEX[k].wrapT = THREE.RepeatWrapping; TEX[k].repeat.set(6, 6); }
+
+/* ---------- lưới địa hình từ DEM ---------- */
+const SEGX = NX - 1, SEGZ = NZ - 1;
+const geo = new THREE.PlaneGeometry(SIZEX, SIZEZ, SEGX, SEGZ);
+geo.rotateX(-Math.PI / 2);
+
+const pos = geo.attributes.position;
+// plane có SEG+1 đỉnh mỗi chiều, khớp 1:1 với DEM
+for (let j = 0; j <= SEGZ; j++) {
+  for (let i = 0; i <= SEGX; i++) {
+    const vi = j * (SEGX + 1) + i;
+    const h = H(i, j);
+    let y = yOf(h);
+    const edge = Math.min(i, j, SEGX - i, SEGZ - j);
+    if (edge < 4) y = yOf(h) * (edge / 4) + (yOf(hMin) - 0.06) * (1 - edge / 4);
+    pos.setY(vi, y);
+  }
+}
+geo.computeVertexNormals();
+
+/* ---------- màu: đá + tuyết theo cao độ THẬT ---------- */
+/* 3 mức tuyết để chọn: nhẹ / vừa / nhiều (Kailash thật rất ít tuyết,
+   nhưng app là chủ đề mùa đông nên cho phủ dày hơn — sếp chọn mức) */
+const SNOW_PRESETS = {
+  light: { line: 620, soft: 130, slope: 0.44, minAmt: 0.0 },
+  mid:   { line: 430, soft: 190, slope: 0.56, minAmt: 0.10 },
+  heavy: { line: 240, soft: 240, slope: 0.70, minAmt: 0.22 },
+};
+let SNOW = SNOW_PRESETS.mid;
+const nrm = geo.attributes.normal;
+const colors = new Float32Array(pos.count * 3);
+const cRock = new THREE.Color(0x6e7585);      // đá xám lạnh
+const cRockHi = new THREE.Color(0x7e8598);
+const cRockDark = new THREE.Color(0x2c3038);
+const cSnow = new THREE.Color(0xfaffff);
+const cValley = new THREE.Color(0x4a5560);    // đáy vịnh / bờ đá
+const tmp = new THREE.Color();
+const colorAttr = new THREE.BufferAttribute(colors, 3);
+geo.setAttribute('color', colorAttr);
+
+function buildColors() {
+  for (let vi = 0; vi < pos.count; vi++) {
+    const j = Math.floor(vi / (SEGX + 1)), i = vi % (SEGX + 1);
+    const h = H(i, j);
+    const slope = 1 - Math.abs(nrm.getY(vi));
+
+    // nền: thung lũng khô thấp → đá
+    tmp.copy(cValley).lerp(cRock, Math.min(1, Math.max(0, (h - hMin) / 900)));
+    // sườn dốc → đá tối
+    if (slope > 0.30) tmp.lerp(cRockDark, Math.min(1, (slope - 0.30) / 0.42) * 0.85);
+    // gờ sáng trên mặt thoải cao
+    if (slope < 0.22) tmp.lerp(cRockHi, 0.35);
+    // tuyết: theo cao độ + mặt thoải (vách dốc trượt tuyết → lộ đá)
+    const snowT = Math.min(1, Math.max(0, (h - SNOW.line) / SNOW.soft));
+    if (snowT > 0) {
+      const flat = Math.min(1, Math.max(0, (SNOW.slope - slope) / (SNOW.slope - 0.10)));
+      const amt = snowT * (SNOW.minAmt + (1 - SNOW.minAmt) * flat);
+      tmp.lerp(cSnow, Math.min(1, amt));
+    }
+
+    colors[vi * 3] = tmp.r; colors[vi * 3 + 1] = tmp.g; colors[vi * 3 + 2] = tmp.b;
+  }
+  colorAttr.needsUpdate = true;
+}
+buildColors();
+
+const terrain = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+  vertexColors: true, normalMap: TEX.nrm, roughnessMap: TEX.rgh,
+  normalScale: new THREE.Vector2(0.9, 0.9),
+  roughness: 0.95, metalness: 0.02,
+}));
+terrain.receiveShadow = true; terrain.castShadow = true;
+scene.add(terrain);
+
+/* ---------- mặt đất xa (nối mép, tránh hở) ---------- */
+{
+  // nền phẳng lớn, nằm DƯỚI mép thấp nhất của lưới DEM
+  const floor = new THREE.PlaneGeometry(Math.max(SIZEX, SIZEZ) * 20, Math.max(SIZEX, SIZEZ) * 20, 1, 1);
+  floor.rotateX(-Math.PI / 2);
+  const fm = new THREE.Mesh(floor, new THREE.MeshStandardMaterial({
+    color: 0x121a24, roughness: 1.0, metalness: 0.0 }));
+  fm.position.y = yOf(hMin) - 0.06;
+  scene.add(fm);
+}
+
+/* ---------- mặt nước vịnh ---------- */
+{
+  const wg = new THREE.PlaneGeometry(SIZEX * 1.05, SIZEZ * 1.05, 1, 1);
+  wg.rotateX(-Math.PI / 2);
+  const wm = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({
+    color: 0x1d3b50, roughness: 0.09, metalness: 0.10,
+    emissive: 0x0e2436, emissiveIntensity: 1.4,
+    transparent: true, opacity: 0.93, depthWrite: false,
+  }));
+  wm.position.y = yOf(-19) + 0.002;
+  scene.add(wm);
+  window.__water = wm;
+}
+
+/* ============================================================
+   Góc nhìn: MẶT BẮC (north face) — góc phổ biến nhất khi chụp Kailash
+   ============================================================ */
+function setView(kind) {
+  const top = yOf(hMax);
+  // vịnh chạy dọc trục Z, rộng ~3.5km, dài ~8.8km
+  // CAMERA NGANG: đứng trong lòng vịnh, ngang tầm mặt nước + chút, nhìn dọc ra
+  const eye = yOf(120);   // ngang tầm vách
+  if (kind === 'north') {
+    camera.position.set(0.0, yOf(190), SIZEZ * 0.62);
+    camera.lookAt(0, yOf(60), -SIZEZ * 0.20);
+  } else if (kind === 'wide') {
+    camera.position.set(SIZEX * 0.14, yOf(160), SIZEZ * 0.48);
+    camera.lookAt(0, yOf(80), -SIZEZ * 0.24);
+  } else {
+    camera.position.set(0, eye, -SIZEZ * 0.44);
+    camera.lookAt(0, eye + 0.04, SIZEZ * 0.28);
+  }
+}
+setView('north');
+
+/* ---------- mây thấp ---------- */
+{
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g2 = c.getContext('2d');
+  const grd = g2.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grd.addColorStop(0, 'rgba(255,255,255,.5)');
+  grd.addColorStop(0.42, 'rgba(255,255,255,.18)');
+  grd.addColorStop(1, 'rgba(255,255,255,0)');
+  g2.fillStyle = grd; g2.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c);
+  for (let i = 0; i < 26; i++) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: tex, color: 0xb4b0d4, transparent: true, opacity: 0.22, depthWrite: false }));
+    s.scale.set(1.6 + Math.random() * 1.8, 0.34 + Math.random() * 0.3, 1);
+    s.position.set((Math.random() - 0.5) * 8, top * 0.25 + Math.random() * top * 0.3, -1.8 - Math.random() * 2.6);
+    scene.add(s);
+  }
+}
+
+/* ---------- tuyết bay ---------- */
+const snowLayers = [];
+[[600, 0.012, 0.45], [320, 0.02, 0.8]].forEach(([n, size, speed]) => {
+  const g = new THREE.BufferGeometry();
+  const p = new Float32Array(n * 3), ph = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    p[i * 3] = (Math.random() - 0.5) * 7;
+    p[i * 3 + 1] = Math.random() * 3.2;
+    p[i * 3 + 2] = 2.4 - Math.random() * 6.4;
+    ph[i] = Math.random() * 6.28;
+  }
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const c = document.createElement('canvas'); c.width = c.height = 32;
+  const x = c.getContext('2d');
+  const grd = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+  grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = grd; x.fillRect(0, 0, 32, 32);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({
+    size, map: tex, transparent: true, opacity: 0.5, depthWrite: false, alphaTest: 0.01 }));
+  scene.add(pts);
+  snowLayers.push({ pts, speed, ph });
+});
+
+/* ---------- loop ---------- */
+const clock = new THREE.Clock();
+let elapsed = 0;
+function animate() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  elapsed += dt;
+  const t = elapsed;
+  snowLayers.forEach(({ pts, speed, ph }) => {
+    const a = pts.geometry.attributes.position;
+    for (let i = 0; i < a.count; i++) {
+      let y = a.getY(i) - dt * speed;
+      if (y < -0.1) y = 3.2;
+      a.setY(i, y);
+      a.setX(i, a.getX(i) + Math.sin(t * 0.4 + ph[i]) * dt * 0.05);
+    }
+    a.needsUpdate = true;
+  });
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+requestAnimationFrame(animate);
+
+window.__scene = scene; window.__camera = camera; window.__setView = setView;
+window.__peaks = { hMin, hMax, summitY: yOf(hMax) };
+
+/* đổi mức tuyết tại runtime (để chụp 3 biến thể) */
+window.__setSnow = (level) => {
+  SNOW = SNOW_PRESETS[level] || SNOW_PRESETS.mid;
+  // tính lại màu lần nữa trên lưới hiện có
+  buildColors();
+};
+window.__ready = true;
+</script>

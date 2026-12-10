@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>12 Đêm Giáng Sinh Vòng Quanh Thế Giới</title>
+<style>
+  :root{
+    --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
+    --bg:#0a0f1a; --surf:#131b28; --surf-2:#1b2534; --line:#27344a;
+    --fg:#eef4ff; --fg-soft:#9db0c8; --gold:#ffd166; --ice:#7fe0ff;
+    --red:#d8263a; --green:#16a35e; --ok:#5fe08d; --bad:#ff7b7b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  body{min-height:100%;padding:0 0 env(safe-area-inset-bottom,0)}
+  .wrap{max-width:720px;margin:0 auto;padding:var(--sp-5) var(--sp-4) var(--sp-6)}
+  h1{margin:0 0 var(--sp-1);font-size:20px;line-height:1.3}
+  .sub{margin:0 0 var(--sp-5);font-size:13px;color:var(--fg-soft)}
+  .hero{position:relative;overflow:hidden;border-radius:16px;padding:var(--sp-4);
+    border:1px solid var(--line);margin-bottom:var(--sp-5);
+    background:
+      radial-gradient(70% 130% at 96% 10%, rgba(216,38,58,.42) 0%, transparent 62%),
+      radial-gradient(90% 140% at 12% 118%, rgba(22,150,90,.34) 0%, transparent 60%),
+      linear-gradient(135deg,#1a0d14,#241018 55%,#150a11)}
+  .hero:before{content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:radial-gradient(1.4px 1.4px at 20% 30%,rgba(255,255,255,.5) 50%,transparent 51%),
+      radial-gradient(1.2px 1.2px at 60% 70%,rgba(255,255,255,.4) 50%,transparent 51%),
+      radial-gradient(1.5px 1.5px at 85% 25%,rgba(255,255,255,.45) 50%,transparent 51%);
+    background-size:120px 100px}
+  .hero > *{position:relative}
+  .hero .back{position:absolute;top:var(--sp-3);right:var(--sp-3);z-index:2;
+    font-size:11.5px;font-weight:600;color:var(--fg-soft);text-decoration:none;
+    background:rgba(255,255,255,.06);border:1px solid var(--line);
+    padding:4px 10px;border-radius:999px}
+  .hero .back:hover{color:var(--fg)}
+  .hero .k{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;
+    color:var(--gold);font-weight:700}
+  .hero h2{margin:var(--sp-1) 0 var(--sp-2);font-size:16px}
+  .stats{display:flex;gap:var(--sp-3);flex-wrap:wrap;font-size:12px;color:var(--fg-soft)}
+  .stats b{color:var(--fg);font-variant-numeric:tabular-nums}
+
+  .nights{display:grid;gap:var(--sp-2)}
+  .journey{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    margin-bottom:var(--sp-3);background:#060b14}
+  .jview{height:170px}
+  .jview canvas{display:block;width:100%;height:100%}
+  .jbar{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);
+    border-top:1px solid var(--line);background:rgba(6,11,20,.9)}
+  .jnow{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--gold)}
+  .jtrack{flex:1 1 auto;height:4px;border-radius:99px;background:var(--surf-2);overflow:hidden}
+  .jtrack i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ice),var(--gold));transition:width .5s}
+  @media (min-width:520px){ .jview{height:210px} }
+  .night{display:flex;align-items:center;gap:var(--sp-3);width:100%;
+    background:var(--surf);border:1px solid var(--line);border-radius:12px;
+    padding:var(--sp-3) var(--sp-4);font:inherit;color:var(--fg);text-align:left;
+    cursor:pointer;min-height:60px}
+  .night:hover:not(:disabled){background:var(--surf-2);border-color:#3a4c66}
+  .night:disabled{cursor:default;opacity:.5}
+  .night.done{border-color:#245c40;background:#0f2318}
+  .night.now{border-color:var(--gold);background:#1e1a0e}
+  .n-no{flex:0 0 auto;width:34px;height:34px;border-radius:10px;display:flex;
+    align-items:center;justify-content:center;font-size:13px;font-weight:800;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.10)}
+  .night.done .n-no{background:#14402a;border-color:#2f7a52;color:var(--ok)}
+  .night.now .n-no{background:#3a2f0e;border-color:var(--gold);color:var(--gold)}
+  .n-main{flex:1 1 auto;min-width:0}
+  .n-name{font-size:13.5px;font-weight:600;line-height:1.4}
+  .n-meta{font-size:11.5px;color:var(--fg-soft);margin-top:1px}
+  .n-pts{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--gold);
+    font-variant-numeric:tabular-nums}
+
+  /* quiz */
+  #quiz{position:fixed;inset:0;display:none;flex-direction:column;
+    background:var(--bg);z-index:40;overflow:auto}
+  #quiz.open{display:flex}
+  .qhead{position:sticky;top:0;background:var(--bg);z-index:2;
+    padding:var(--sp-4);border-bottom:1px solid var(--line)}
+  .qhead .row{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3)}
+  .qhead b{font-size:14px}
+  .qhead span{font-size:12px;color:var(--fg-soft);font-variant-numeric:tabular-nums}
+  .prog{height:5px;border-radius:99px;background:var(--surf-2);overflow:hidden;
+    margin-top:var(--sp-3)}
+  .prog i{display:block;height:100%;width:0;transition:width .25s;
+    background:linear-gradient(90deg,var(--red),var(--gold))}
+  .qbody{flex:1 1 auto;padding:var(--sp-4);max-width:720px;width:100%;margin:0 auto}
+  .qtext{font-size:16px;line-height:1.55;margin:0 0 var(--sp-5)}
+  .opts{display:flex;flex-direction:column;gap:var(--sp-2)}
+  .opt{font:inherit;font-size:14px;text-align:left;padding:var(--sp-3) var(--sp-4);
+    min-height:48px;background:var(--surf);color:var(--fg);
+    border:1px solid var(--line);border-radius:10px;cursor:pointer;line-height:1.45}
+  .opt:hover:not(:disabled){border-color:#4a6b90}
+  .opt:disabled{cursor:default;opacity:.9}
+  .opt.right{border-color:#2f7d52;background:#12301f;color:#b6ffd2}
+  .opt.wrong{border-color:#7d3434;background:#311818;color:#ffc4c4}
+  .why{margin:var(--sp-4) 0 0;font-size:13px;line-height:1.7;color:var(--fg-soft)}
+  .why b{color:var(--fg)}
+  .qfoot{padding:var(--sp-4);display:flex;justify-content:space-between;gap:var(--sp-2);
+    border-top:1px solid var(--line);max-width:720px;width:100%;margin:0 auto}
+  button{font:inherit;font-size:14px;font-weight:600;min-height:44px;
+    padding:0 var(--sp-4);border-radius:10px;border:1px solid var(--line);
+    background:var(--surf-2);color:var(--fg);cursor:pointer}
+  button:hover{background:#243247}
+  button.primary{background:#2a5470;border-color:#3f7f9e;color:#e8f7ff}
+  button.primary:hover{background:#336585}
+  button:disabled{opacity:.45;cursor:default}
+
+  .result{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+    padding:var(--sp-4);background:rgba(4,8,14,.82);z-index:50}
+  .result.open{display:flex}
+  .card{width:100%;max-width:420px;background:var(--surf);border:1px solid var(--line);
+    border-radius:16px;padding:var(--sp-5);text-align:center;
+    box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  .card .ic{font-size:40px;line-height:1}
+  .card h3{margin:var(--sp-3) 0 var(--sp-2);font-size:17px}
+  .card p{margin:0 0 var(--sp-4);font-size:13px;line-height:1.7;color:var(--fg-soft)}
+  .card .pts{font-size:26px;font-weight:800;color:var(--gold);margin:var(--sp-2) 0}
+  .ph{display:inline-block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;
+    color:#ffbe76;border:1px dashed #7a552a;border-radius:6px;padding:1px var(--sp-2);
+    margin-bottom:var(--sp-3);background:#2a1d0e}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="hero">
+    <a class="back" href="../index.html#home">← Về app</a>
+    <div class="k">Giáng sinh 2026</div>
+    <h2>12 Đêm Giáng Sinh Vòng Quanh Thế Giới</h2>
+    <div class="stats">
+      <span>Điểm: <b id="score">0</b> / 750</span>
+      <span>Đã xong: <b id="doneCount">0</b> / 12 đêm</span>
+      <span>Mốc tiếp: <b id="nextName">Đêm 1</b></span>
+    </div>
+  </div>
+
+  <div class="journey" id="journey">
+    <div class="jview" id="jview" aria-hidden="true"></div>
+    <div class="jbar"><span class="jnow" id="jnow">Đêm 1</span><span class="jtrack"><i id="jfill"></i></span></div>
+  </div>
+
+  <div class="nights" id="nights"></div>
+</div>
+
+<div id="quiz" role="dialog" aria-modal="true" aria-labelledby="qtitle">
+  <div class="qhead">
+    <div class="row">
+      <b id="qtitle">Đêm 1</b>
+      <span id="qcount">1 / 5</span>
+    </div>
+    <div class="prog"><i id="qbar"></i></div>
+  </div>
+  <div class="qbody">
+    <p class="qtext" id="qtext"></p>
+    <div class="opts" id="opts"></div>
+    <p class="why" id="why"></p>
+  </div>
+  <div class="qfoot">
+    <button type="button" id="qquit">Thoát</button>
+    <button type="button" class="primary" id="qnext" disabled>Tiếp</button>
+  </div>
+</div>
+
+<div class="result" id="result">
+  <div class="card" id="resultCard"></div>
+</div>
+
+<script type="module">
+import { WINTER12_NIGHTS } from '../js/event-pools.js';
+import { eventSession, eventAction, eventState } from '../js/event-api.js';
+import { floatGain } from '../js/event-fx.js';
+import { mountJourney } from '../js/winter-journey.js';
+
+/* ============================================================
+   12 ĐÊM — bản chơi của sự kiện "12 Đêm Giáng Sinh".
+   Bộ câu lấy từ js/event-pools.js: ĐÚNG bộ server dùng để chấm, nên không lệch.
+   Server giữ tiến trình + điểm (state.winter12). localStorage chỉ để hiện tạm khi
+   chưa đăng ký hoặc đang mất mạng.
+   Số câu/đêm: 5×6 + 10×4 + 15×2 = 100 câu.
+   Điểm: 8 đêm thường ×30 + 3 đêm địa danh ×70 + đêm 12 ×300 = 750.
+   ============================================================ */
+
+const STORE = 'winter12:v1';
+
+const NIGHTS = WINTER12_NIGHTS;
+
+let session = null;   // { endpoint, token } — có thì chơi tính điểm thật
+
+/* ---------- tiến trình ----------
+   Bản thật nằm trên server; localStorage chỉ là bản tạm khi chưa đăng ký / mất mạng. */
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE);
+    if (!raw) return { done: {}, score: 0 };
+    const d = JSON.parse(raw);
+    if (!d || typeof d !== 'object' || !d.done) return { done: {}, score: 0 };
+    return { done: d.done, score: +d.score || 0 };
+  } catch (e) { return { done: {}, score: 0 }; }
+}
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* private mode */ }
+}
+let state = load();
+
+// Ghép tiến trình server vào bản đang hiện. Server là nguồn thật; cộng dồn điểm đã xong
+// từ danh sách đêm để ô "điểm" không hiện 0 trên máy mới.
+function applyServerState(srv) {
+  if (!srv || !srv.winter12 || !srv.winter12.done) return false;
+  const done = srv.winter12.done;
+  state.done = done;
+  state.score = NIGHTS.reduce((sum, n) => sum + (done[n.n] ? n.pts : 0), 0);
+  save();
+  return true;
+}
+
+const $ = (id) => document.getElementById(id);
+
+function nextOpenNight() {
+  for (const night of NIGHTS) if (!state.done[night.n]) return night;
+  return null;
+}
+
+function renderList() {
+  const next = nextOpenNight();
+  $('score').textContent = state.score;
+  $('doneCount').textContent = Object.keys(state.done).length;
+  $('nextName').textContent = next ? (next.mark ? next.name : `Đêm ${next.n}`) : 'Đã xong';
+  const doneN = Object.keys(state.done).length;
+  $('jnow').textContent = next ? (next.mark ? next.name : `Đêm ${next.n}`) : 'Đã xong 12 đêm';
+  $('jfill').style.width = `${Math.min(100, (doneN / 12) * 100)}%`;
+  if (journey) journey.setNight(next ? next.n : 12);
+
+  $('nights').innerHTML = NIGHTS.map(n => {
+    const done = !!state.done[n.n];
+    const now = next && next.n === n.n;
+    return `<button type="button" class="night ${done ? 'done' : ''} ${now ? 'now' : ''}"
+      data-n="${n.n}" ${done ? 'disabled' : ''}>
+      <span class="n-no">${done ? '✓' : n.n}</span>
+      <span class="n-main">
+        <span class="n-name">${n.name}</span>
+        <span class="n-meta">${n.count} câu${done ? ' · đã xong' : now ? ' · làm ngay' : ''}</span>
+      </span>
+      <span class="n-pts">+${n.pts}</span>
+    </button>`;
+  }).join('');
+
+  $('nights').querySelectorAll('.night').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const n = +btn.dataset.n;
+      const night = NIGHTS.find(x => x.n === n);
+      if (!night || state.done[n]) return;
+      // chỉ mở đêm kế tiếp: đêm sau khoá cho tới khi xong đêm trước
+      if (next && next.n !== n) return;
+      startNight(night);
+    });
+  });
+}
+
+/* ---------- một đêm ---------- */
+let cur = null;
+
+function startNight(night) {
+  cur = { night, i: 0, right: 0, answered: false, answers: {} };
+  $('quiz').classList.add('open');
+  $('qtitle').textContent = night.mark ? night.name : `Đêm ${night.n}`;
+  drawQ();
+}
+
+function drawQ() {
+  const { night, i } = cur;
+  const q = night.qs[i];
+  cur.answered = false;
+  $('qcount').textContent = `${i + 1} / ${night.count}`;
+  $('qbar').style.width = `${(i / night.count) * 100}%`;
+  $('qtext').textContent = q.q;
+  $('why').innerHTML = '';
+  $('qnext').disabled = true;
+  $('qnext').textContent = i + 1 >= night.count ? 'Xong đêm' : 'Tiếp';
+
+  $('opts').innerHTML = q.options
+    .map((o, k) => `<button class="opt" type="button" data-k="${k}">${o}</button>`).join('');
+  $('opts').querySelectorAll('.opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (cur.answered) return;
+      cur.answered = true;
+      const k = +btn.dataset.k;
+      const ok = k === q.answer;
+      if (ok) cur.right++;
+      cur.answers[q.id] = k;   // gửi server chấm lại, không tin điểm client tự tính
+      $('opts').querySelectorAll('.opt').forEach((b, j) => {
+        b.disabled = true;
+        if (j === q.answer) b.classList.add('right');
+        else if (j === k) b.classList.add('wrong');
+      });
+      $('why').innerHTML = `<b>${ok ? 'Đúng.' : 'Chưa đúng.'}</b> ${q.why}`;
+      $('qnext').disabled = false;
+    });
+  });
+}
+
+$('qnext').addEventListener('click', () => {
+  if (!cur) return;
+  cur.i++;
+  if (cur.i >= cur.night.count) finishNight();
+  else drawQ();
+});
+$('qquit').addEventListener('click', () => {
+  $('quiz').classList.remove('open');
+  cur = null;
+});
+
+/* ---------- kết thúc một đêm ---------- */
+async function finishNight() {
+  const { night, right, answers } = cur;
+  const localPass = right / night.count >= 0.7;      // ngưỡng 70% như các vùng đất
+  $('quiz').classList.remove('open');
+  $('resultCard').innerHTML = '<p>Đang chấm điểm…</p>';
+  $('result').classList.add('open');
+
+  // Server chấm lại bằng đúng bộ câu của đêm. Không đăng ký / mất mạng thì ghi tạm
+  // localStorage để vẫn chơi được, nhưng điểm thật chỉ có khi server xác nhận.
+  let pass = localPass;
+  let pts = 0;
+  let note = '';
+  let gainedNow = 0;   // điểm vừa được cộng thật (server) — để bắn hiệu ứng
+  if (session) {
+    const res = await eventAction(session, { type: 'winter12', night: night.n, answers });
+    if (res.ok) {
+      pass = res.data.passed === true;
+      pts = res.data.gained || 0;
+      gainedNow = pts;
+      applyServerState(res.data.state);
+    } else {
+      note = `<div class="ph">Chưa lưu được điểm: ${res.error}. Kết quả dưới đây chỉ tính trên máy này.</div>`;
+    }
+  } else {
+    note = '<div class="ph">Chưa đăng ký tài khoản trong app — điểm đêm này không được lưu.</div>';
+  }
+
+  if (pass && !state.done[night.n]) {
+    state.done[night.n] = { right, total: night.count, at: Date.now() };
+    state.score += pts || night.pts;
+    save();
+  }
+  if (gainedNow > 0) floatGain(gainedNow, night.name);
+  renderList();
+
+  const extra = night.mark
+    ? `<p>${night.n === 12
+         ? 'Bạn đã về tới đỉnh Mẫu Sơn. Đêm cuối cùng khép lại hành trình 12 đêm.'
+         : 'Một địa danh nữa được mở trên hành trình. Chặng đường còn tiếp.'}</p>`
+    : `<p>${pass
+         ? `Đêm ${night.n} đã xong. Đêm tiếp theo đã mở.`
+         : `Đêm ${night.n} chưa đạt. Cần đúng ít nhất ${Math.ceil(night.count * 0.7)}/${night.count} câu.`}</p>`;
+
+  $('resultCard').innerHTML = `
+    <div class="ic">${pass ? (night.n === 12 ? '\u{1F384}' : night.mark ? '\u{1F5FC}' : '\u{2B50}') : '\u{1F319}'}</div>
+    <h3>${pass ? (night.n === 12 ? 'Hoàn thành 12 đêm' : `Xong đêm ${night.n}`) : 'Chưa đạt'}</h3>
+    <div class="pts">${pass ? `+${pts || night.pts} điểm` : `${right}/${night.count} câu`}</div>
+    ${note}${extra}
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px">
+      <button type="button" id="rclose">${pass ? 'Xong' : 'Đóng'}</button>
+      ${pass ? '' : '<button type="button" class="primary" id="rretry">Làm lại</button>'}
+    </div>`;
+  $('rclose').addEventListener('click', () => $('result').classList.remove('open'));
+  const rt = $('rretry');
+  if (rt) rt.addEventListener('click', () => {
+    $('result').classList.remove('open');
+    startNight(night);
+  });
+  cur = null;
+}
+
+let journey = null;
+try {
+  journey = mountJourney($('jview'));
+} catch (e) { /* máy không có WebGL: giữ danh sách, bỏ khối 3D */ }
+
+renderList();
+
+/* Nạp tiến trình thật từ server nếu app đã đăng ký. Không có thì giữ bản localStorage. */
+eventSession().then(async (s) => {
+  session = s;
+  if (!session) return;
+  const res = await eventState(session);
+  if (res.ok && applyServerState(res.data.state)) renderList();
+});
+
+/* API cho kiểm thử */
+window.__nights = NIGHTS;
+window.__state = () => state;
+window.__session = () => session;
+window.__reset = () => { state = { done: {}, score: 0 }; save(); renderList(); };
+</script>
+</body>
+</html>

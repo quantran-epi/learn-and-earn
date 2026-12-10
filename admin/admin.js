@@ -302,60 +302,53 @@
   // ---------- Event: bảng vùng × user, bật/tắt 1 click ----------
   // Mỗi dòng = 1 vùng. Cột đầu là tên vùng + trạng thái; mỗi ô là 1 user (bấm để bật/tắt).
   // Không còn bước "chọn loại → chọn vùng → tick user → bật": dữ liệu state.events giữ nguyên.
-  // ---------- Event: chọn sự kiện -> chọn user -> Push ----------
-  // Push = bật event (+ mọi vùng nếu là vùng đất) và xoá dấu "đã xem popup" để app hiện
-  // lại thông báo cho user. Khác bật/tắt thường ở chỗ có thông báo thật.
+  // ---------- Event: chọn sự kiện -> danh sách user -> Push từng dòng ----------
+  // Trạng thái "đang bật" đọc ĐÚNG per-user: /admin/api/state trả mỗi user một mảng
+  // `events` (id các loại đang bật, dựng ở scripts/admin-api.mjs:221). Không có cờ chung.
+  // Bug cũ: radio đổi loại chỉ gán biến, không vẽ lại danh sách → mọi user hiện trạng thái
+  // của loại ĐẦU TIÊN (đúng kiểu bug eventOpen default param bên client).
   var evType = '';
-  var evPick = {};        // userId -> true
   function evTypes() { return state.eventTypes || []; }
-  function renderEvents() {
+  function evOn(u) { return (u.events || []).indexOf(evType) >= 0; }
+  function renderEventType() {
     var types = evTypes();
-    if (!evType && types.length) evType = types[0].id;
-    $('ev-types').innerHTML = types.map(function (t) {
-      return '<li class="item ev-row"><label style="display:flex;gap:8px;align-items:center;width:100%">'
-        + '<input type="radio" name="ev-type" value="' + esc(t.id) + '"' + (t.id === evType ? ' checked' : '') + '>'
-        + '<span class="item-main"><span class="item-name">' + esc(t.name) + '</span>'
-        + '<span class="item-sub">' + esc(t.desc || '') + '</span></span>'
-        + '<span class="item-cost">' + t.users + ' user</span></label></li>';
-    }).join('') || '<li class="muted sm">Chưa có loại sự kiện nào.</li>';
-    $('ev-types').querySelectorAll('input[name=ev-type]').forEach(function (r) {
-      r.onchange = function () { evType = this.value; };
-    });
-    $('ev-users').innerHTML = state.users.map(function (u) {
-      var on = (u.events || []).indexOf(evType) >= 0;
-      return '<li class="item ev-row"><label style="display:flex;gap:8px;align-items:center;width:100%">'
-        + '<input type="checkbox" data-ev-user="' + esc(u.id) + '"' + (evPick[u.id] ? ' checked' : '') + '>'
-        + '<span class="item-main"><span class="item-name">' + esc(u.id) + (u.all ? ' 🧪' : '') + '</span>'
-        + '<span class="item-sub">' + u.xp + '✦' + (on ? ' · đang bật' : ' · chưa bật') + '</span></span></label></li>';
-    }).join('') || '<li class="muted sm">Chưa có user.</li>';
-    $('ev-users').querySelectorAll('[data-ev-user]').forEach(function (c) {
-      c.onchange = function () { evPick[c.getAttribute('data-ev-user')] = c.checked; };
-    });
+    if (!types.some(function (t) { return t.id === evType; })) evType = types.length ? types[0].id : '';
+    var sel = $('ev-type');
+    sel.innerHTML = types.map(function (t) {
+      return '<option value="' + esc(t.id) + '"' + (t.id === evType ? ' selected' : '') + '>'
+        + esc(t.name) + ' · ' + t.users + ' user</option>';
+    }).join('');
+    sel.onchange = function () { evType = this.value; renderEvents(); };
+    var t = types.find(function (x) { return x.id === evType; });
+    $('ev-type-desc').textContent = t ? (t.desc || '') : '';
   }
-  function evChecked() {
-    return Array.prototype.map.call(document.querySelectorAll('[data-ev-user]'), function (c) { return c; })
-      .filter(function (c) { return c.checked; })
-      .map(function (c) { return c.getAttribute('data-ev-user'); });
-  }
-  if ($('ev-all')) $('ev-all').onclick = function () {
-    var boxes = document.querySelectorAll('[data-ev-user]');
-    var all = Array.prototype.every.call(boxes, function (c) { return c.checked; });
-    Array.prototype.forEach.call(boxes, function (c) { c.checked = !all; evPick[c.getAttribute('data-ev-user')] = c.checked; });
-    this.textContent = all ? 'Chọn tất cả' : 'Bỏ chọn tất cả';
-  };
-  if ($('ev-push')) $('ev-push').onclick = function () {
-    var ids = evChecked();
-    if (!ids.length) return note('Chọn ít nhất một user', true);
-    this.disabled = true;
-    var btn = this;
+  function pushOne(uid, btn) {
+    btn.disabled = true;
     var all = $('ev-allflag') && $('ev-allflag').checked;
-    api('event', { type: evType, userIds: ids, push: true, all: all }).then(function (res) {
+    api('event', { type: evType, userIds: [uid], push: true, all: all }).then(function (res) {
       btn.disabled = false;
       if (!res.body.ok) return note(res.body.error || 'Chưa push được', true);
-      note('Đã push tới ' + res.body.pushed + ' user · app thấy ở lần mở kế tiếp');
+      note('Đã push tới ' + uid + ' · app thấy ở lần mở kế tiếp');
       load();
     }, function () { btn.disabled = false; note('Lỗi mạng', true); });
-  };
+  }
+  function renderEvents() {
+    renderEventType();
+    var us = state.users || [];
+    $('ev-users').innerHTML = us.map(function (u) {
+      var on = evOn(u);
+      return '<li class="item ev-row">'
+        + '<span class="item-main"><span class="item-name">' + esc(u.id) + (u.all ? ' 🧪' : '') + '</span>'
+        + '<span class="item-sub">' + u.xp + '\u2726 · ' + (on ? 'đang bật' : 'chưa bật') + '</span></span>'
+        + (on
+          ? '<span class="ev-state is-on">Đang bật</span>'
+          : '<button class="btn-sm" type="button" data-ev-push="' + esc(u.id) + '">Push</button>')
+        + '</li>';
+    }).join('') || '<li class="muted sm">Chưa có user.</li>';
+    $('ev-users').querySelectorAll('[data-ev-push]').forEach(function (b) {
+      b.onclick = function () { pushOne(b.getAttribute('data-ev-push'), b); };
+    });
+  }
 
   var giving = null;
   $('u-list').onclick = function (e) {

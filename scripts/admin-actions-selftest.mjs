@@ -147,6 +147,19 @@ data.users['u:norm'].events = { treasure_land: { on: Date.now(), data: { regions
 assert.throws(() => applyAction(data, 'u:norm', { type: 'region', kind: 'story', landmarkId: 'v3cuchi', answers: {} }, 'n1'), /Vùng này chưa mở/, 'user thường giữ luật cũ');
 // Push user lạ -> chặn
 assert.equal(J(await post('/admin/api/event', { type: 'treasure_land', userIds: ['u:khong-co'], push: true }, auth)).ok, false, 'push user lạ -> chặn');
+// Push 2 event mới: bật cờ, xoá dấu đã xem của TỪNG loại, không đụng loại khác.
+data.users['u:ev2'].eventSeen = ['winter12', 'sponza'];
+for (const t of ['winter12', 'sponza']) {
+  r = J(await post('/admin/api/event', { type: t, userIds: ['u:ev2'], push: true }, auth));
+  assert.equal(r.ok, true, `push ${t}`);
+  assert.equal(r.type, t);
+  assert.equal(readState(data, 'u:ev2').events[t].on > 0, true, `${t} bật`);
+  assert.equal(readState(data, 'u:ev2').eventSeen.includes(t), false, `push ${t} xoá dấu đã xem`);
+}
+// Loại không bị push vẫn giữ dấu đã xem (không xoá oan).
+data.users['u:ev2'].eventSeen = ['winter12', 'sponza'];
+J(await post('/admin/api/event', { type: 'winter12', userIds: ['u:ev2'], push: true }, auth));
+assert.deepEqual(readState(data, 'u:ev2').eventSeen, ['sponza'], 'chỉ xoá loại vừa push');
 
 // --- Reset: chỉ config, user còn nguyên ---
 const xpBefore = readState(data, 'u:aaa').xp;

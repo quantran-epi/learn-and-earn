@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chọn kiểu máy quay — 4 vùng mùa đông</title>
+<style>
+  :root{
+    --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
+    --bg:#070c16; --surf:#0e1626; --surf-2:#16202f; --line:#233149;
+    --fg:#eaf2ff; --fg-soft:#9fb2cc; --accent:#5cc8ff; --ok:#4ade80;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+  body{padding:var(--sp-5) var(--sp-4) var(--sp-6)}
+  header{max-width:1180px;margin:0 auto var(--sp-5)}
+  h1{margin:0 0 var(--sp-2);font-size:22px;font-weight:700;letter-spacing:.01em}
+  header p{margin:0;font-size:13px;line-height:1.6;color:var(--fg-soft);max-width:70ch}
+  .pick{max-width:1180px;margin:0 auto}
+  .row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-4)}
+  .row > b{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-soft);
+    margin-right:var(--sp-1);font-weight:600}
+  button{
+    font:inherit;font-size:13px;font-weight:600;color:var(--fg);
+    background:var(--surf);border:1px solid var(--line);border-radius:10px;
+    padding:var(--sp-2) var(--sp-4);cursor:pointer;min-height:40px;
+  }
+  button:hover{background:var(--surf-2)}
+  button[aria-pressed="true"]{background:#12314a;border-color:var(--accent);color:#cfeeff}
+  .frame{position:relative;width:100%;aspect-ratio:16/9;background:#050a14;
+    border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .cap{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-4);align-items:baseline;
+    margin:var(--sp-3) 0 var(--sp-5);font-size:13px;color:var(--fg-soft);line-height:1.65}
+  .cap b{color:var(--fg);font-size:15px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--sp-3);
+    max-width:1180px;margin:0 auto var(--sp-5)}
+  .card{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:var(--sp-4)}
+  .card h3{margin:0 0 var(--sp-2);font-size:14px}
+  .card p{margin:0;font-size:12.5px;line-height:1.65;color:var(--fg-soft)}
+  .card .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;
+    padding:2px var(--sp-2);border-radius:6px;background:#12314a;color:#9fe4ff;margin-bottom:var(--sp-2)}
+  .card.rec{border-color:#2f7a52;background:#0c1c15}
+  .card.rec .tag{background:#14402a;color:#8bf0b4}
+  .note{max-width:1180px;margin:0 auto;font-size:12px;line-height:1.7;color:var(--fg-soft)}
+  @media (max-width:640px){
+    body{padding:var(--sp-4) var(--sp-3) var(--sp-5)}
+    h1{font-size:19px}
+    .frame{aspect-ratio:9/14}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Chọn kiểu máy quay</h1>
+  <p>Cùng một cảnh 3D, ba cách máy quay chạy khác nhau. Bấm nút để xem, rồi chọn cái bạn thấy dễ chịu nhất.
+     Cảnh nào cũng dựng từ dữ liệu độ cao thật của địa danh đó.</p>
+</header>
+
+<div class="pick">
+  <div class="row">
+    <b>Địa danh</b>
+    <button data-region="alaska" aria-pressed="true">Vịnh Lituya — Alaska</button>
+    <button data-region="kailash" aria-pressed="false">Dãy Kailash — Tây Tạng</button>
+    <button data-region="baikal" aria-pressed="false">Hồ Baikal — Siberia</button>
+    <button data-region="mauson" aria-pressed="false">Đỉnh Mẫu Sơn — Lạng Sơn</button>
+  </div>
+  <div class="row">
+    <b>Kiểu máy quay</b>
+    <button data-cam="fixed" aria-pressed="true">1 · Góc cố định</button>
+    <button data-cam="drag" aria-pressed="false">2 · Kéo chuột</button>
+    <button data-cam="fly" aria-pressed="false">3 · Bay theo đường</button>
+  </div>
+
+  <div class="frame"><iframe id="view" src="" title="Cảnh thử"></iframe></div>
+
+  <p class="cap" id="cap"></p>
+</div>
+
+<div class="cards">
+  <div class="card">
+    <span class="tag">Kiểu 1</span>
+    <h3>Góc cố định</h3>
+    <p>Máy quay gắn chặt ở 3 góc, tự đổi góc sau vài giây. Hình tự diễn như đang xem phim.
+       Không cần đụng gì cả — cứ để nó chạy.</p>
+  </div>
+  <div class="card">
+    <span class="tag">Kiểu 2</span>
+    <h3>Kéo chuột</h3>
+    <p>Giữ chuột trái rồi kéo để xoay quanh cảnh, lăn chuột để phóng to ra xa.
+       Tự xoay chầm chậm khi bạn không đụng vào.</p>
+  </div>
+  <div class="card">
+    <span class="tag">Kiểu 3</span>
+    <h3>Bay theo đường</h3>
+    <p>Máy quay tự lướt men theo mặt đất từ đầu này sang đầu kia rồi quay lại,
+       như đang ngồi trên máy bay nhìn xuống.</p>
+  </div>
+  <div class="card rec">
+    <span class="tag">Dễ dùng nhất</span>
+    <h3>Đề xuất: Kiểu 1</h3>
+    <p>Người học chỉ cần nhìn, không phải học thao tác. Trên điện thoại cũng không phải
+       kéo bằng một ngón — cái này quan trọng vì app còn phải chạy trên máy yếu.</p>
+  </div>
+</div>
+
+<p class="note">
+  Đây là bản dựng thử để chọn hướng, chưa ghép vào app. Cảnh mới có địa hình + tuyết +
+  trời; chưa có chi tiết văn hoá (chùa, cờ, lều) — phần đó làm sau khi chốt kiểu máy quay.
+</p>
+
+<script>
+  const CAP = {
+    alaska: 'Vịnh Lituya, Alaska — vịnh hẹp có vách đá dựng hai bên, mặt nước lạnh.',
+    kailash: 'Dãy Kailash, Tây Tạng — rặng núi tuyết cao hơn 6.400 m giữa cao nguyên.',
+    baikal: 'Hồ Baikal, Siberia — hồ nước ngọt sâu nhất thế giới, đóng băng mùa đông.',
+    mauson: 'Đỉnh Mẫu Sơn, Lạng Sơn — đỉnh cao 1.518 m, có tuyết vào mùa đông.',
+  };
+  const CAMNAME = { fixed: 'Góc cố định', drag: 'Kéo chuột', fly: 'Bay theo đường' };
+  const state = { region: 'alaska', cam: 'fixed' };
+
+  const view = document.getElementById('view');
+  const cap = document.getElementById('cap');
+
+  function render() {
+    view.src = `winter-region-view.html?r=${state.region}&cam=${state.cam}`;
+    cap.innerHTML = `<b>${CAP[state.region].split(' — ')[0]}</b> <span>·</span> ${CAP[state.region].split(' — ')[1]}
+      <span>·</span> Máy quay: <b>${CAMNAME[state.cam]}</b>`;
+    document.querySelectorAll('[data-region]').forEach(b =>
+      b.setAttribute('aria-pressed', String(b.dataset.region === state.region)));
+    document.querySelectorAll('[data-cam]').forEach(b =>
+      b.setAttribute('aria-pressed', String(b.dataset.cam === state.cam)));
+    history.replaceState(null, '', `?r=${state.region}&cam=${state.cam}`);
+  }
+
+  document.querySelectorAll('[data-region]').forEach(b =>
+    b.addEventListener('click', () => { state.region = b.dataset.region; render(); }));
+  document.querySelectorAll('[data-cam]').forEach(b =>
+    b.addEventListener('click', () => { state.cam = b.dataset.cam; render(); }));
+
+  const q = new URLSearchParams(location.search);
+  if (q.get('r')) state.region = q.get('r');
+  if (q.get('cam')) state.cam = q.get('cam');
+  render();
+</script>
+</body>
+</html>

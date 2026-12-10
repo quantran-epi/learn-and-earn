@@ -1,15 +1,22 @@
 /* Chỉ bố cục riêng của trang quản trị. Màu/font/bo góc lấy từ /admin/app.css
    (chính css/style.css của app) để hai bên trông cùng một nhà. */
+/* Thang khoảng cách 4/8/12/16/24 dùng lại trong file. Custom property có từ Chrome 49,
+   app.css cũng đã dùng var() nên không thêm rủi ro cho WebView cũ.
+   --admin-topbar-h = chiều cao thực của .topbar (12 + brand 46.5 + 10) để ô tìm dính
+   đúng mép dưới, không chui 8px vào sau topbar. */
+:root { --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-6: 24px; --admin-topbar-h: 68px; }
 /* Không dựa vào app.css cho reset này: máy nào còn cache bản app.css cũ/hỏng thì
    box-sizing mất và mọi ô width:100% + padding sẽ tràn ra ngoài màn hình. */
 *, *::before, *::after { box-sizing: border-box; }
-.app-shell { padding: 0 16px 40px; max-width: 100%; }
+.app-shell { padding: 0 var(--sp-4) 40px; max-width: 100%; }
 /* Từ 900px app.css đổi .app-shell thành lưới "nav dọc 232px | nội dung" cho PWA. Trang
-   admin không có nav đó, nên #panel rơi vào cột 232px và co lại. Cho nó chiếm cả 2 cột. */
-#login, #panel { grid-column: 1 / -1; }
+   admin không có nav đó, nên #panel rơi vào cột 232px và co lại. Cho nó chiếm cả 2 cột.
+   align-self:start vì hàng lưới thứ 2 là 1fr — thiếu nó thẻ login bị kéo cao bằng màn. */
+#login, #panel { grid-column: 1 / -1; align-self: start; }
 @media (min-width: 900px) { #login, #panel { max-width: 760px; } }
 /* app.css làm topbar trong mờ (blur) cho app cuộn dưới; ở trang admin dòng quà
    hiện xuyên qua nên đổ nền đặc. */
+/* Giữ đúng nhịp dọc của app.css (12/10) để topbar hai bên cao bằng nhau. */
 .topbar { padding: 12px 0 10px; background: var(--bg); }
 .page-scrolled .topbar { box-shadow: 0 8px 16px -12px rgba(40,28,90,.35); }
 /* Chốt chặn cuối: mọi thứ đã co giãn đúng, đây chỉ để một chuỗi lạ không đẩy cả trang.
@@ -18,55 +25,58 @@
    mất sticky nhưng không tràn. */
 html, body { overflow-x: hidden; overflow-x: clip; }
 .icon-btn { min-width: 44px; min-height: 44px; }
-.btn-sm { min-height: 38px; padding: 0 14px; font-size: 13px; }
-.muted { color: var(--ink-soft); margin: 8px 0; }
+.btn-sm { min-height: 40px; padding: 0 var(--sp-4); font-size: 13px; }
+.muted { color: var(--ink-soft); margin: var(--sp-2) 0; }
 /* app.css đặt .btn { display: inline-flex } — mạnh hơn [hidden] của trình duyệt. */
 [hidden] { display: none !important; }
 .sm { font-size: 13px; }
-.msg { min-height: 20px; font-size: 13px; font-weight: 600; color: var(--mint); margin: 8px 0 0; }
+.msg { min-height: 20px; font-size: 13px; font-weight: 600; color: var(--mint); margin: var(--sp-2) 0 0; }
 .msg.bad { color: #D64545; }
+/* Card/sheet đã có gap riêng: bỏ margin dọc của .muted/.msg để mọi khoảng cách đều 1 nhịp. */
+.card > .muted, .card > .msg, dialog.sheet .muted, dialog.sheet .msg { margin: 0; }
 
 /* minmax(0,1fr): track grid mặc định là auto, co theo min-content của con -> một chuỗi
    dài (id Telegram, tên quà) làm cả khối rộng hơn màn hình. */
-#login { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 8px; }
+#login { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); margin-top: var(--sp-2); }
 #login h2 { margin: 0; }
-#f-login { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+#f-login { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
 #code { font-size: 24px; letter-spacing: 8px; text-align: center; font-variant-numeric: tabular-nums; }
-input[type=search], input[type=number], input[type=text], #d-name, #d-icon, select {
-  width: 100%; min-height: 46px; padding: 0 14px; border-radius: 14px;
+/* :not([type]) bắt các ô input không ghi type (mã OTP, câu khích lệ, seed, tên quà):
+   thiếu nó chúng rơi về style trình duyệt, cao 26px trong khi ô bên cạnh cao 46px. */
+input[type=search], input[type=number], input[type=text], input:not([type]), #d-name, #d-icon, select {
+  width: 100%; min-height: 46px; padding: 0 var(--sp-4); border-radius: 14px;
   border: 1px solid var(--line); background: var(--card); color: var(--ink);
 }
 input:focus-visible, select:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
 
-/* 4 tab 1 hàng, nhãn ngắn để vừa 320px. Nhãn dài xuống dòng làm tab so le. */
-/* 5 tab: 3 cột ở máy hẹp rồi 5 cột khi đủ chỗ, để nhãn không bị cắt. */
-.tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 4px 0 12px; }
+/* 10 tab: 2 cột ở máy hẹp, 5 cột khi đủ chỗ -> đúng 2 hàng, không còn hàng lẻ 2 nút. */
+.tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sp-2); margin: var(--sp-1) 0 var(--sp-3); }
 .tabs button {
-  min-height: 44px; min-width: 0; padding: 0 4px; border-radius: 14px;
+  min-height: 44px; min-width: 0; padding: 0 var(--sp-1); border-radius: 14px;
   font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   background: var(--card); border: 1px solid var(--line); color: var(--ink-soft);
 }
 .tabs button.on { background: var(--purple); border-color: var(--purple); color: #fff; }
-@media (min-width: 600px) { .tabs { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 600px) { .tabs { grid-template-columns: repeat(5, 1fr); } }
 
-.card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.card label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
-.card label.row, .row { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); }
+.card { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+.card label { display: grid; gap: var(--sp-1); font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+.card label.row, .row { display: flex; align-items: center; gap: var(--sp-2); font-weight: 600; color: var(--ink); }
 .card label span.row { color: var(--ink); }
 .card label span.row select { flex: 1; }
-fieldset { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
-legend { font-size: 12px; font-weight: 700; color: var(--ink-soft); padding: 0 6px; }
+fieldset { border: 1px solid var(--line); border-radius: 14px; padding: var(--sp-3); margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); min-width: 0; }
+legend { font-size: 12px; font-weight: 700; color: var(--ink-soft); padding: 0 var(--sp-2); }
 input[type=radio], input[type=checkbox] { width: 20px; height: 20px; min-height: 0; accent-color: var(--purple); }
-.pick { max-height: 42dvh; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
+.pick { max-height: 42dvh; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); border: 1px solid var(--line); border-radius: 14px; padding: var(--sp-2); }
 
-.list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-/* Ô tìm dính ngay dưới topbar (cao 60px) khi cuộn 97 món; đổ nền bg ra sau để dòng
-   trôi bên dưới không lộ qua. */
-.rw-search-wrap { position: sticky; top: 60px; z-index: 5; background: var(--bg); padding: 6px 0; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
+/* Ô tìm dính ngay dưới topbar khi cuộn 97 món; đổ nền bg ra sau để dòng trôi bên
+   dưới không lộ qua. */
+.rw-search-wrap { position: sticky; top: var(--admin-topbar-h); z-index: 5; background: var(--bg); padding: var(--sp-2) 0; }
 .item {
-  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  display: flex; align-items: center; gap: var(--sp-3); width: 100%; text-align: left;
   background: var(--card); border: 1px solid var(--line); border-radius: 18px;
-  padding: 12px 14px; min-height: 60px; box-shadow: var(--shadow);
+  padding: var(--sp-3) var(--sp-4); min-height: 60px; box-shadow: var(--shadow);
 }
 .item:active { transform: scale(.995); }
 .item-ico { font-size: 24px; flex: 0 0 auto; }
@@ -77,24 +87,28 @@ input[type=radio], input[type=checkbox] { width: 20px; height: 20px; min-height:
 .item.live { border-color: var(--gold); background: #FFFCF2; }
 .item-static { box-shadow: none; }
 /* Hàng user: nút event nằm cạnh, không lẫn vào nút tặng điểm. */
-.user-row { display: flex; align-items: center; gap: 8px; }
+.user-row { display: flex; align-items: center; gap: var(--sp-2); }
 .user-row .item { flex: 1; min-width: 0; }
 .user-row .btn-sm { flex: 0 0 auto; white-space: nowrap; }
+
+/* Nút dưới danh sách: một nhịp 12px thay cho inline margin-top rải rác. */
+#rw-add { margin-top: var(--sp-3); }
+#c-reset { margin-top: var(--sp-3); }
 
 /* Sheet chi tiết: dính đáy trên điện thoại, giữa màn trên desktop. */
 dialog.sheet {
   width: min(420px, calc(100vw - 24px)); max-width: 100vw; margin: auto; border: 0; border-radius: 24px;
-  padding: 18px; color: var(--ink); background: var(--card); max-height: 90dvh; overflow-y: auto;
-  box-shadow: 0 30px 70px rgba(40,28,90,.35); display: grid; gap: 12px;
+  padding: var(--sp-4); color: var(--ink); background: var(--card); max-height: 90dvh; overflow-y: auto;
+  box-shadow: 0 30px 70px rgba(40,28,90,.35); display: grid; gap: var(--sp-3);
 }
 dialog.sheet::backdrop, dialog.confirm-modal::backdrop { background: rgba(24,16,52,.5); }
 /* Trình duyệt không biết <dialog> sẽ hiện nó như khối thường -> luôn ẩn, chỉ hiện khi mở. */
 dialog.sheet, dialog.confirm-modal { display: none; }
 dialog.sheet[open], dialog.confirm-modal[open] { display: grid; }
 dialog.confirm-modal[open] { display: block; }
-.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
 .sheet-head h3 { margin: 0; }
-.field { display: grid; gap: 6px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+.field { display: grid; gap: var(--sp-1); font-size: 13px; font-weight: 700; color: var(--ink-soft); }
 /* Tên/id dài: xuống dòng thay vì đẩy sheet rộng ra. */
 .sheet-head h3, #d-meta, .item-name, .pick .row { overflow-wrap: anywhere; min-width: 0; }
 .sheet-head h3 { flex: 1; }
@@ -106,54 +120,44 @@ dialog.confirm-modal[open] { display: block; }
 /* Danh sách chương trình: nút Tắt nằm cạnh nội dung, được phép co lại. */
 #p-list .item-static, #p-history .item-static { align-items: flex-start; }
 #p-list .btn-sm { flex: 0 0 auto; align-self: center; }
-details.card summary { cursor: pointer; font-weight: 700; color: var(--purple-dark); padding: 4px 0; }
-details.card[open] summary { margin-bottom: 10px; }
+details.card summary { cursor: pointer; font-weight: 700; color: var(--purple-dark); padding: var(--sp-1) 0; }
+details.card[open] summary { margin-bottom: var(--sp-3); }
 
 /* Tab Hoạt động: chấm online + dòng phiên. */
 .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; background: #C7C3D6; }
 .dot.on { background: #2EC4A6; box-shadow: 0 0 0 3px rgba(46,196,166,.22); }
-.session-row { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--ink-soft); padding: 4px 0; border-top: 1px dashed var(--line); }
+.session-row { display: flex; justify-content: space-between; gap: var(--sp-2); font-size: 12px; color: var(--ink-soft); padding: var(--sp-1) 0; border-top: 1px dashed var(--line); }
 
 /* Tab Bài làm: mỗi lượt là 1 thẻ, chi tiết từng câu gập trong <details>. */
 .lesson-item .item-main { display: block; }
 .lesson-title { font-weight: 700; font-size: 13.5px; }
 .lesson-item .item-sub { display: block; margin-top: 2px; }
-.lesson-details { margin-top: 8px; }
+.lesson-details { margin-top: var(--sp-2); }
 .lesson-details summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--purple-dark); }
-.lesson-q { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px dashed var(--line); font-size: 12px; }
+.lesson-q { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) 0; border-top: 1px dashed var(--line); font-size: 12px; }
 .lesson-q-main { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
 .lesson-q-tag { flex: 0 0 auto; white-space: nowrap; font-weight: 800; font-size: 11px; }
 .lesson-q.is-ok .lesson-q-tag { color: #16794A; }
 .lesson-q.is-bad .lesson-q-tag { color: #D64545; }
 .lesson-block { display: grid; gap: 2px; }
-.lesson-block + .lesson-block { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+.lesson-block + .lesson-block { margin-top: var(--sp-3); border-top: 1px solid var(--line); padding-top: var(--sp-3); }
 .lesson-head { font-size: 11px; font-weight: 800; letter-spacing: .06em; color: var(--ink-soft); text-transform: uppercase; }
 /* Tab Event: chọn loại + chọn user. */
-.ev-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
-.ev-actions .btn-sm { min-height: 40px; }
-.ev-row { cursor: pointer; }
+.ev-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-2) 0 var(--sp-3); }
+.ev-row { cursor: default; }
+.ev-state { flex: 0 0 auto; font-size: 12px; font-weight: 700; color: var(--green, #16a35e); }
 .ev-row input { flex: 0 0 auto; }
 .ev-row .item-name { white-space: normal; }
-#ev-type, #ev-region { width: 100%; margin-bottom: 6px; }
+/* Cờ user test trong .ev-actions: thay inline style cũ (gap 6, margin lệch). */
+.ev-all-flag { display: flex; align-items: center; gap: var(--sp-2); margin: 0 0 0 auto; }
+/* Nút Push đã là .btn; chỉ cần chiếm hết hàng + cách danh sách 12px. */
+#ev-push { width: 100%; margin-top: var(--sp-3); }
 
-/* Tab Event: bảng vùng × user. Mỗi ô là 1 nút bật/tắt, không có bước chọn. */
-.ev-grid { list-style: none; margin: 8px 0; padding: 0; overflow-x: auto; }
-.ev-grid-row { display: flex; align-items: stretch; gap: 4px; min-width: max-content; padding: 3px 0; }
-.ev-grid-head { position: sticky; top: 0; background: var(--bg); z-index: 2; }
-.ev-cell-name { flex: 0 0 132px; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 4px 6px; }
-.ev-cell-name small { font-size: 11px; opacity: .7; }
-.ev-cell-user { flex: 0 0 64px; display: flex; align-items: center; justify-content: center; }
-.ev-col, .ev-cell, .ev-test { width: 100%; min-height: 36px; border-radius: 8px; border: 1px solid rgba(255,255,255,.16);
-  background: transparent; color: inherit; font: inherit; cursor: pointer; }
-.ev-col { font-size: 11px; padding: 4px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ev-cell.on, .ev-test.on { background: #2E7D4F; border-color: #2E7D4F; color: #fff; font-weight: 700; }
-.ev-cell:active, .ev-test:active, .ev-col:active { transform: scale(.96); }
 /* Desktop: bảng Event rộng hơn cột hẹp của app, canh giữa để không bị cắt mép. */
 @media (min-width: 720px) {
-  #tab-events .ev-grid { overflow-x: visible; }
   #tab-events { max-width: 720px; }
 }
 /* Tab Event (công cụ push): tiêu đề bước + khoảng cách cho dễ đọc */
-.ev-h { margin: 16px 0 6px; font-size: 15px; }
-#tab-events .item { margin-bottom: 6px; }
+.ev-h { margin: var(--sp-4) 0 var(--sp-2); font-size: 15px; }
+#tab-events .item { margin-bottom: var(--sp-2); }
 #ev-push:disabled { opacity: .6; }

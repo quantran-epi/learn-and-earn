@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banner 2 sự kiện — bản thật</title>
+<style>
+  :root{
+    --bg:#0b1220; --fg:#e8eef8; --dim:#9fb0c8; --line:#22304a;
+    --gold:#e8c069; --ice:#7fe0ff; --jade:#4fd6b8; --danger:#d8263a;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--fg);
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  body{padding:0}
+  .stage{padding:24px 16px;max-width:720px;margin:0 auto}
+  .stage h2{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;
+    color:var(--dim);font-weight:600;margin:24px 0 8px}
+  .stage h2:first-child{margin-top:0}
+
+  .banner{
+    position:relative;overflow:hidden;border-radius:var(--radius);
+    padding:18px 20px;display:flex;gap:16px;align-items:center;
+    border:1px solid var(--line);
+  }
+  .banner + .banner{margin-top:14px}
+  .badge{
+    flex:0 0 auto;width:56px;height:56px;border-radius:14px;
+    display:flex;align-items:center;justify-content:center;font-size:26px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+    position:relative;z-index:2;
+  }
+  .b-main{flex:1 1 auto;min-width:0;position:relative;z-index:2}
+  .b-kicker{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;
+    font-weight:700;margin-bottom:3px}
+  .b-title{font-size:17px;font-weight:700;letter-spacing:.2px;margin:0 0 3px}
+  .b-sub{font-size:13px;color:var(--dim);margin:0}
+  .b-cta{
+    flex:0 0 auto;border:0;border-radius:999px;padding:10px 18px;
+    font:inherit;font-weight:700;font-size:14px;cursor:pointer;
+    white-space:nowrap;position:relative;z-index:2;
+  }
+
+  /* ---------- A. Noel: đỏ-tía + xanh lá, tuyết, cây thông, dây đèn ---------- */
+  .banner.winter{
+    background:
+      radial-gradient(70% 130% at 96% 10%, rgba(216,38,58,.55) 0%, transparent 62%),
+      radial-gradient(90% 140% at 12% 118%, rgba(22,150,90,.42) 0%, transparent 60%),
+      linear-gradient(135deg,#1a0d14 0%,#241018 55%,#150a11 100%);
+  }
+  .banner.winter .b-kicker{color:var(--gold)}
+  .banner.winter .b-cta{background:var(--gold);color:#2a1d05}
+  /* tuyết: chấm trắng lặp */
+  .banner.winter:before{
+    content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    background-image:
+      radial-gradient(1.5px 1.5px at 18% 22%,rgba(255,255,255,.55) 50%,transparent 51%),
+      radial-gradient(1.2px 1.2px at 42% 62%,rgba(255,255,255,.42) 50%,transparent 51%),
+      radial-gradient(1.6px 1.6px at 66% 18%,rgba(255,255,255,.5) 50%,transparent 51%),
+      radial-gradient(1.2px 1.2px at 82% 74%,rgba(255,255,255,.4) 50%,transparent 51%),
+      radial-gradient(1.3px 1.3px at 30% 86%,rgba(255,255,255,.35) 50%,transparent 51%);
+    background-size:110px 90px;
+  }
+  /* cây thông: SVG inline (conic-gradient ra hình sai trên Chrome — đừng dùng) */
+  .banner.winter:after{
+    content:"";position:absolute;right:12px;bottom:0;z-index:1;
+    width:56px;height:74px;opacity:.75;pointer-events:none;
+    background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 74'><rect x='25.5' y='56' width='5' height='18' fill='%235a3a1e'/><path d='M28 2 L44 30 H38 L50 52 H6 L18 30 H12 Z' fill='%230f7a4a'/><path d='M28 2 L44 30 H38 L50 52 H6 L18 30 H12 Z' fill='none' stroke='%230a5c37' stroke-width='1.5'/></svg>") no-repeat center/contain;
+  }
+  .lights{display:flex;gap:6px;margin-top:6px}
+  .lights i{width:5px;height:5px;border-radius:50%;background:#ffd166;opacity:.9;
+    box-shadow:0 0 6px #ffd166}
+  .lights i:nth-child(2){background:#ff6b6b;box-shadow:0 0 6px #ff6b6b}
+  .lights i:nth-child(3){background:#7fe0ff;box-shadow:0 0 6px #7fe0ff}
+  .lights i:nth-child(4){background:#9dff8f;box-shadow:0 0 6px #9dff8f}
+
+  /* ---------- B. Sponza: đá xám + ánh nến vàng, vòm cột ---------- */
+  .banner.vault{
+    background:
+      radial-gradient(60% 120% at 50% -30%, rgba(255,214,140,.22) 0%, transparent 65%),
+      radial-gradient(80% 120% at 8% 120%, rgba(90,110,140,.30) 0%, transparent 62%),
+      linear-gradient(135deg,#12161c 0%,#1b222c 55%,#101519 100%);
+  }
+  .banner.vault .b-kicker{color:#e8c069}
+  .banner.vault .b-cta{background:#e8c069;color:#231a05}
+  /* vòm cột: SVG vẽ sẵn (3 cung + 2 cột) */
+  .banner.vault:after{
+    content:"";position:absolute;right:0;bottom:0;z-index:0;pointer-events:none;
+    width:44%;height:100%;opacity:.85;
+    background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100' preserveAspectRatio='none'><rect x='4' y='40' width='13' height='60' fill='%23313d4c'/><rect x='4' y='40' width='13' height='2' fill='%234a5a6e'/><path d='M4 40 Q46 4 89 40' fill='none' stroke='%23313d4c' stroke-width='8'/><rect x='82' y='40' width='11' height='60' fill='%23262f3b'/><path d='M82 40 Q118 10 154 40' fill='none' stroke='%23262f3b' stroke-width='7'/><rect x='149' y='40' width='10' height='60' fill='%231c242e'/><path d='M149 40 Q176 18 196 40' fill='none' stroke='%231c242e' stroke-width='6'/></svg>") no-repeat right bottom/100% 100%;
+  }
+  /* hạt sáng lơ lửng */
+  .banner.vault:before{
+    content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+    background-image:
+      radial-gradient(2px 2px at 22% 38%,rgba(255,216,150,.85) 50%,transparent 51%),
+      radial-gradient(2.5px 2.5px at 58% 24%,rgba(255,216,150,.6) 50%,transparent 51%),
+      radial-gradient(1.6px 1.6px at 40% 70%,rgba(255,216,150,.5) 50%,transparent 51%),
+      radial-gradient(2px 2px at 74% 56%,rgba(255,216,150,.45) 50%,transparent 51%);
+    background-size:160px 120px;
+  }
+
+  /* ---------- C. Banner cũ (để so) ---------- */
+  .banner.treasure{
+    background:
+      radial-gradient(120% 140% at 88% -20%, rgba(232,192,105,.30) 0%, transparent 58%),
+      radial-gradient(90% 120% at 10% 120%, rgba(214,120,60,.20) 0%, transparent 60%),
+      linear-gradient(135deg,#1c1408 0%,#2d2110 55%,#1a1409 100%);
+  }
+  .banner.treasure .b-kicker{color:var(--gold)}
+  .banner.treasure .b-cta{background:var(--gold);color:#231a05}
+
+  /* ---------- mobile: đúng bề rộng app ---------- */
+  .phone{width:390px;max-width:100%;margin:0 auto;padding:0 12px}
+  @media (max-width:430px){
+    .banner{flex-wrap:wrap;padding:16px}
+    .b-cta{width:100%;padding:11px}
+    .badge{width:46px;height:46px;font-size:22px}
+    .b-title{font-size:16px}
+    .banner.winter:after{width:40px;height:48px;right:8px;opacity:.45}
+    .banner.vault:after{opacity:.7}
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <h2>A · Banner 12 Đêm Giáng Sinh</h2>
+  <div class="banner winter">
+    <div class="badge">🎄</div>
+    <div class="b-main">
+      <div class="b-kicker">Giáng sinh 2026</div>
+      <div class="b-title">12 Đêm Giáng Sinh<br>Vòng Quanh Thế Giới</div>
+      <div class="b-sub">3 châu lục · về đỉnh Mẫu Sơn</div>
+      <div class="lights"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <button class="b-cta" type="button">Lên xe</button>
+  </div>
+
+  <h2>B · Banner Ngôi Đền Không Tên</h2>
+  <div class="banner vault">
+    <div class="badge">🏛️</div>
+    <div class="b-main">
+      <div class="b-kicker">Sự kiện mới</div>
+      <div class="b-title">Ngôi Đền Không Tên</div>
+      <div class="b-sub">Bốn vật phát sáng · một lời nhắn</div>
+    </div>
+    <button class="b-cta" type="button">Bước vào</button>
+  </div>
+
+  <h2>C · Banner đang chạy (để so sánh)</h2>
+  <div class="banner treasure">
+    <div class="badge">🏺</div>
+    <div class="b-main">
+      <div class="b-kicker">Đang diễn ra</div>
+      <div class="b-title">Vùng Đất Báu Vật</div>
+      <div class="b-sub">Sáu vùng · sáu kho báu</div>
+    </div>
+    <button class="b-cta" type="button">Chơi tiếp</button>
+  </div>
+
+</div>
+</body>
+</html>

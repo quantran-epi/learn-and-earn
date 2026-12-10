@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Địa danh — xem thử kiểu máy quay</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#050a14;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#eaf2ff}
+  canvas{display:block}
+  #fallback{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    text-align:center;padding:24px;font-size:14px;color:#9fb2cc;
+    background:radial-gradient(120% 80% at 50% 20%,#123049,#050a14)}
+  #fallback.hide{display:none}
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="fallback">Trình duyệt này không dựng được 3D.</div>
+<script type="module">
+import * as THREE from 'three';
+
+/* ============================================================
+   KHUNG XEM DÙNG CHUNG cho 4 địa danh winter.
+   Tham số URL:
+     ?r=alaska|kailash|baikal|mauson
+     ?cam=fixed|drag|fly     (a) góc cố định  (b) kéo chuột  (c) máy quay lướt
+   Xuất window.__setCam / __ready / __drawCalls để chụp kiểm tra.
+   Địa hình dựng từ DEM thật (AWS terrarium, CC0). 1 đơn vị scene = 1 km.
+   ============================================================ */
+
+const qs = new URLSearchParams(location.search);
+const REGION = qs.get('r') || 'alaska';
+const CAM = qs.get('cam') || 'fixed';
+
+/* ---------- palette + tham số từng vùng ---------- */
+const R = {
+  alaska: {
+    file: 'tex/lituya_dem.json', name: 'Vịnh Lituya — Alaska',
+    sky: [0x050a18, 0x0c2136, 0x2a5f7a], fog: 0x1d4a63,
+    water: { level: 0, color: 0x123c52, emis: 0x081c2b, y: 0.0 },
+    rock: 0x4a4a52, rockHi: 0x6d675c, snow: 0xf2f8ff, snowShade: 0x9db4d4,
+    grass: 0x3d4a3f, vert: 1.25, aurora: true, snowLine: 0.10, exposure: 1.15,
+    sun: 0xffe7c8, sunI: 2.4, hemi: 0x9fc0e8, hemiI: 1.15,
+  },
+  kailash: {
+    file: 'tex/kailash_range_dem.json', name: 'Dãy Kailash — Tây Tạng',
+    sky: [0x0b0a20, 0x241a3e, 0x6a4a5e], fog: 0x3a4362,
+    water: null,
+    rock: 0x6b6154, rockHi: 0x93877a, snow: 0xfbfdff, snowShade: 0x8fa4cc,
+    grass: 0x7d7565, vert: 1.45, aurora: false, snowLine: 0.34, exposure: 0.92,
+    sun: 0xffe8cf, sunI: 2.1, hemi: 0xa9b4e0, hemiI: 0.9,
+  },
+  baikal: {
+    file: 'tex/baikal_dem.json', name: 'Hồ Baikal — Siberia',
+    sky: [0x04070f, 0x0a1426, 0x1d3550], fog: 0x142a44,
+    water: { level: 456, color: 0x1d5a6e, emis: 0x0d2c38, y: 0.0, ice: true },
+    rock: 0x4a5162, rockHi: 0x77809a, snow: 0xeaf6ff, snowShade: 0x9cbfd8,
+    grass: 0x3f4c50, vert: 1.8, aurora: false, snowLine: 0.08, exposure: 1.05,
+    sun: 0xdbe9ff, sunI: 2.0, hemi: 0x9dc4e8, hemiI: 1.15,
+  },
+  mauson: {
+    file: 'tex/mauson_dem.json', name: 'Đỉnh Mẫu Sơn — Lạng Sơn',
+    sky: [0x060b16, 0x122334, 0x37566a], fog: 0x27455c,
+    water: null,
+    rock: 0x5a5a5e, rockHi: 0x8b8578, snow: 0xf4fbff, snowShade: 0xa3bcd6,
+    grass: 0x3b4a3c, vert: 1.9, aurora: false, snowLine: 0.26, exposure: 1.05,
+    sun: 0xfff0da, sunI: 2.2, hemi: 0xa8c4e0, hemiI: 1.1,
+  },
+}[REGION] || null;
+if (!R) throw new Error('unknown region ' + REGION);
+
+/* ---------- DEM ---------- */
+const DEM = await fetch(R.file).then(r => r.json());
+const NX = DEM.N, NZ = DEM.NH || DEM.N;
+const buf = Uint8Array.from(atob(DEM.b64), c => c.charCodeAt(0));
+const H16 = new Int16Array(buf.buffer, 0, NX * NZ);
+/* DEM lưu MÉT TUYỆT ĐỐI; base chỉ là metadata (không cộng lại — bug 2026-12-10). */
+const H = (i, j) => H16[j * NX + i];
+let hMin = Infinity, hMax = -Infinity;
+for (let k = 0; k < NX * NZ; k++) { const v = H16[k]; if (v < hMin) hMin = v; if (v > hMax) hMax = v; }
+
+const CELL_M = DEM.cell || 20;                 // bước lưới, mét
+const KM = 1 / 1000;
+const SIZEX = (NX - 1) * CELL_M * KM;
+const SIZEZ = (NZ - 1) * CELL_M * KM;
+const SPAN = Math.max(SIZEX, SIZEZ);
+const yOf = (m) => (m - hMin) * KM * R.vert;
+
+/* Làm mượt cho lưới hiển thị: DEM 20m có bậc thang, camera sát đất thấy "răng cưa" ở
+   mép vách. 2 lượt 3×3, giữ 45% giá trị gốc để sườn dốc không bị bào phẳng. */
+let HS = new Float32Array(H16);
+for (let pass = 0; pass < 2; pass++) {
+  const next = new Float32Array(NX * NZ);
+  for (let j = 0; j < NZ; j++) {
+    for (let i = 0; i < NX; i++) {
+      let s = 0, n = 0;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        const ii = i + di, jj = j + dj;
+        if (ii < 0 || jj < 0 || ii >= NX || jj >= NZ) continue;
+        s += HS[jj * NX + ii]; n++;
+      }
+      next[j * NX + i] = HS[j * NX + i] * 0.45 + (s / n) * 0.55;
+    }
+  }
+  HS = next;
+}
+const HM = (i, j) => HS[j * NX + i];
+
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+/* ---------- renderer ---------- */
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { renderer = null; }
+if (!renderer) throw new Error('no-webgl');
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = R.exposure;
+document.body.appendChild(renderer.domElement);
+document.getElementById('fallback').classList.add('hide');
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(R.fog, 0.55 / SPAN);
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.01, SPAN * 200);
+
+/* ---------- trời: texture gradient vẽ bằng canvas, không shader ----------
+   Dùng shader cho bầu trời từng gây lỗi khó tìm (dải ngang chân trời, shader không biên dịch).
+   Gradient vẽ sẵn: đáy = ĐÚNG màu sương → mặt nước và trời gặp nhau không đường ranh. */
+const skyTex = (() => {
+  // Canvas phải RỘNG: 1 texel trên quả cầu 60×SPAN bị phóng to ~15px ở màn 1280,
+  // nên sao 1px của canvas nhỏ sẽ hiện thành ô vuông (đã gặp). 2048×1024 + chấm mềm.
+  const W = 2048, H = 1024;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g2 = c.getContext('2d');
+  const grd = g2.createLinearGradient(0, 0, 0, H);
+  grd.addColorStop(0.00, '#' + R.sky[0].toString(16).padStart(6, '0'));   // thiên đỉnh
+  grd.addColorStop(0.34, '#' + R.sky[1].toString(16).padStart(6, '0'));
+  grd.addColorStop(0.492, '#' + R.sky[2].toString(16).padStart(6, '0'));  // sát chân trời
+  grd.addColorStop(0.500, '#' + R.fog.toString(16).padStart(6, '0'));     // chân trời = sương
+  grd.addColorStop(1.00, '#' + R.fog.toString(16).padStart(6, '0'));      // dưới chân trời
+  g2.fillStyle = grd; g2.fillRect(0, 0, W, H);
+
+  // sao: chấm tròn mềm, mờ dần ở mép
+  // Bán kính phải theo ĐƠN VỊ TEXEL nhỏ (~1px). Canvas 2048 phủ 360° nên trên màn 1280
+  // một texel bị phóng ~4×; sao bán kính 4 texel từng ra bokeh to.
+  for (let i = 0; i < 900; i++) {
+    const x = Math.random() * W, y = Math.random() * H * 0.47;
+    const a = 0.18 + Math.random() * 0.62;
+    const rr = 0.45 + Math.random() * 0.5;
+    const sg = g2.createRadialGradient(x, y, 0, x, y, rr * 2.2);
+    sg.addColorStop(0, `rgba(226,238,255,${a.toFixed(2)})`);
+    sg.addColorStop(1, 'rgba(226,238,255,0)');
+    g2.fillStyle = sg;
+    g2.beginPath(); g2.arc(x, y, rr * 2.2, 0, 6.2832); g2.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+})();
+const sky = new THREE.Mesh(new THREE.SphereGeometry(SPAN * 60, 32, 24), new THREE.MeshBasicMaterial({
+  map: skyTex, side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false,
+}));
+sky.renderOrder = -1;
+scene.add(sky);
+
+/* ---------- ánh sáng ---------- */
+scene.add(new THREE.HemisphereLight(R.hemi, 0x0a121c, R.hemiI));
+const sun = new THREE.DirectionalLight(R.sun, R.sunI);
+sun.position.set(SPAN * 0.55, SPAN * 0.75, -SPAN * 0.45);
+scene.add(sun);
+const rim = new THREE.DirectionalLight(0x9ec8ff, 0.55);
+rim.position.set(-SPAN * 0.5, SPAN * 0.3, SPAN * 0.6);
+scene.add(rim);
+
+/* ---------- mặt nước / băng ---------- */
+let waterY = -Infinity;
+if (R.water) {
+  const lvl = R.water.level === 'min' ? hMin : R.water.level;  waterY = yOf(lvl) + (R.water.y || 0);
+  const geo = new THREE.PlaneGeometry(SPAN * 40, SPAN * 40, 1, 1).rotateX(-Math.PI / 2);
+  // MeshBasicMaterial: mặt nước phải SÁNG ĐÚNG BẰNG nền trời ở chân trời. Dùng vật liệu
+  // có chiếu sáng thì nắng/hemi cộng thêm và nó sáng hơn trời → lộ dải ngang (đã gặp).
+  const mat = new THREE.MeshBasicMaterial({ color: R.water.color, fog: true });
+  const w = new THREE.Mesh(geo, mat);
+  w.position.y = waterY;
+  w.renderOrder = 1;
+  scene.add(w);
+}
+
+/* ---------- địa hình ---------- */
+const terrain = (() => {
+  const geo = new THREE.PlaneGeometry(SIZEX, SIZEZ, NX - 1, NZ - 1).rotateX(-Math.PI / 2);
+  const p = geo.attributes.position;
+  const cols = new Float32Array(p.count * 3);
+  const cRock = new THREE.Color(R.rock), cRockHi = new THREE.Color(R.rockHi);
+  const cSnow = new THREE.Color(R.snow), cShade = new THREE.Color(R.snowShade), cGrass = new THREE.Color(R.grass);
+  const tmp = new THREE.Color(), tmp2 = new THREE.Color();
+  const gx = (x) => clamp(Math.round((x / SIZEX + 0.5) * (NX - 1)), 0, NX - 1);
+  const gz = (z) => clamp(Math.round((z / SIZEZ + 0.5) * (NZ - 1)), 0, NZ - 1);
+
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i);
+    const ii = gx(x), jj = gz(z);
+    const m = HM(ii, jj);
+    let y = yOf(m);
+
+    // khung: mép lưới hạ xuống và ăn màu sương để không lộ "lát cắt" (bài học Kailash)
+    const edge = Math.min(ii, NX - 1 - ii, jj, NZ - 1 - jj) / 8;
+    const sink = 1 - smoothstep(0, 1, edge);
+    if (sink > 0) y = y * (1 - sink * 0.55) + (yOf(hMin) - SPAN * 0.02) * sink * 0.55;
+
+    // Phần địa hình nằm dưới mực nước: để nguyên (mặt nước đục che), KHÔNG kẹp sát mặt
+    // nước — kẹp tạo gờ phẳng rồi bậc thẳng đứng, nhìn thành "răng cưa" đen.
+
+    p.setY(i, y);
+
+    // độ dốc lấy từ DEM, không từ hình học (hình học đã bị hạ ở mép)
+    const dx = (HM(clamp(ii + 1, 0, NX - 1), jj) - HM(clamp(ii - 1, 0, NX - 1), jj)) / (2 * CELL_M);
+    const dz = (HM(ii, clamp(jj + 1, 0, NZ - 1)) - HM(ii, clamp(jj - 1, 0, NZ - 1))) / (2 * CELL_M);
+    const slope = Math.min(1, Math.hypot(dx, dz) * 1.6);
+
+    const rel = (m - hMin) / Math.max(1, hMax - hMin);
+    // nền: cỏ/thấp ở chân, đá ở giữa, đá sáng ở gờ
+    tmp.copy(cGrass).lerp(cRock, smoothstep(0.06, 0.34, rel));
+    tmp.lerp(cRockHi, smoothstep(0.35, 0.78, rel) * (0.35 + slope * 0.65));
+    // tuyết: gần như toàn bộ mặt đất (đây là cảnh mùa đông), chỉ lộ đá ở vách dốc
+    const snowT = smoothstep(0, 0.04, rel) * (1 - smoothstep(0.42, 0.80, slope));
+    if (snowT > 0.001) { tmp2.copy(cSnow).lerp(cShade, slope * 0.72); tmp.lerp(tmp2, snowT); }
+
+    // mép ăn màu sương
+    if (sink > 0) tmp.lerp(new THREE.Color(R.fog), sink * 0.95);
+
+    // Bờ nước: bậc thang 20m của DEM ở mép nước lộ thành vách đen răng cưa (bài học
+    // Alaska). Không sửa được hình học miễn phí → nhuộm dần sang màu nước trong dải
+    // ±4m quanh mực nước, đọc ra bãi nông chứ không ra răng cưa.
+    if (Number.isFinite(waterY)) {
+      const dw = (y - waterY) / (SPAN * 0.012);
+      if (dw < 1.4) {
+        const k = 1 - smoothstep(0.15, 1.4, dw);
+        tmp.lerp(new THREE.Color(R.water.color), k * 0.92);
+      }
+    }
+
+    cols[i * 3] = tmp.r; cols[i * 3 + 1] = tmp.g; cols[i * 3 + 2] = tmp.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+    vertexColors: true, roughness: 0.95, metalness: 0.0, flatShading: false,
+  }));
+  scene.add(mesh);
+  return mesh;
+})();
+
+/* ---------- sương mặt đất (bù cho khung bị hạ) ---------- */
+{
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g2 = c.getContext('2d');
+  const grd = g2.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grd.addColorStop(0, 'rgba(255,255,255,.42)');
+  grd.addColorStop(0.45, 'rgba(255,255,255,.14)');
+  grd.addColorStop(1, 'rgba(255,255,255,0)');
+  g2.fillStyle = grd; g2.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c);
+  for (let i = 0; i < 18; i++) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: tex, color: R.fog, transparent: true, opacity: 0.2, depthWrite: false, fog: false }));
+    s.scale.set(SPAN * (0.10 + Math.random() * 0.12), SPAN * 0.028, 1);
+    s.position.set((Math.random() - 0.5) * SPAN, yOf(hMin) + SPAN * (0.01 + Math.random() * 0.03), (Math.random() - 0.5) * SPAN);
+    scene.add(s);
+  }
+}
+
+/* ---------- texture hạt mềm dùng cho tuyết (PointsMaterial không có map = ô vuông) ---------- */
+const DOT_TEX = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 32;
+  const g2 = c.getContext('2d');
+  const grd = g2.createRadialGradient(16, 16, 0, 16, 16, 16);
+  grd.addColorStop(0, 'rgba(255,255,255,1)');
+  grd.addColorStop(0.5, 'rgba(255,255,255,.5)');
+  grd.addColorStop(1, 'rgba(255,255,255,0)');
+  g2.fillStyle = grd; g2.fillRect(0, 0, 32, 32);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+})();
+
+/* ---------- tuyết bay ---------- */
+const snow = (() => {
+  const n = 700, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    pos[i * 3] = (Math.random() - 0.5) * SPAN * 1.2;
+    pos[i * 3 + 1] = yOf(hMin) + Math.random() * SPAN * 0.28;
+    pos[i * 3 + 2] = (Math.random() - 0.5) * SPAN * 1.2;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const p = new THREE.Points(g, new THREE.PointsMaterial({
+    // sizeAttenuation:false → hạt đúng cỡ pixel, không phình thành vệt mờ khi bay sát camera
+    color: 0xdfeeff, size: 1.6, map: DOT_TEX, transparent: true, opacity: 0.55,
+    depthWrite: false, sizeAttenuation: false, alphaTest: 0.02 }));
+  scene.add(p);
+  return p;
+})();
+
+/* ---------- cực quang (Alaska) ---------- */
+let aurora = null;
+if (R.aurora) {
+  aurora = new THREE.Mesh(
+    new THREE.PlaneGeometry(SPAN * 2.4, SPAN * 0.9, 1, 1),
+    new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
+      uniforms: { t: { value: 0 } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: `varying vec2 vUv; uniform float t;
+        void main(){
+          // màn cực quang: dải cong theo x, mờ dần ở hai đầu và ở mép trên/dưới.
+          // KHÔNG cộng sóng tần số cao (sin(vUv.x*90)) — lần trước ra "mã vạch".
+          float drift = t * 0.05;
+          float x = vUv.x + drift;
+          float edge = smoothstep(0.0, 0.22, vUv.x) * (1.0 - smoothstep(0.78, 1.0, vUv.x));
+          float curtain = 0.55 + 0.45 * sin(x * 6.0 + sin(x * 2.3) * 1.6);
+          float v = smoothstep(0.02, 0.30, vUv.y) * (1.0 - smoothstep(0.42, 1.0, vUv.y));
+          float a = v * curtain * edge * 0.30;
+          gl_FragColor = vec4(vec3(0.34, 1.0, 0.70) * a, a);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+    }));
+  aurora.position.set(0, yOf(hMin) + SPAN * 0.34, -SPAN * 0.85);
+  aurora.rotation.x = -0.16;
+  scene.add(aurora);
+}
+
+/* ============================================================
+   CÁC KIỂU MÁY QUAY
+   a) fixed — 3 góc cố định, tự cắt cảnh như phim
+   b) drag  — người xem tự kéo xoay, lăn phóng to/nhỏ
+   c) fly   — máy quay lướt chầm chậm trên mặt đất như ngồi trên máy bay
+   ============================================================ */
+const groundY = (x, z) => {
+  const i = clamp(Math.round((x / SIZEX + 0.5) * (NX - 1)), 0, NX - 1);
+  const j = clamp(Math.round((z / SIZEZ + 0.5) * (NZ - 1)), 0, NZ - 1);
+  return Math.max(yOf(HM(i, j)), waterY);
+};
+
+/* 3 góc cố định. Khai theo RELIEF (chênh cao thật của vùng) chứ không theo SPAN:
+   đặt theo SPAN thì vùng núi thấp (Baikal) bị camera chui xuống dưới mặt đất, còn
+   vùng núi cao (Kailash) thì camera lơ lửng trên mây.
+   Mỗi góc: [x, y(×relief), z] tính từ đáy vùng; lookAt ở tầm 0.5 relief. */
+const RELIEF = (hMax - hMin) * KM * R.vert;
+const BASE = yOf(hMin);
+const SHOTS = [
+  { p: [0, 0.72, 0.58], l: [0, 0.50, 0.00], fov: 52 },         // ngang, nám núi giữa khung
+  { p: [-0.52, 1.05, 0.44], l: [0.06, 0.46, -0.12], fov: 48 },  // chếch bên
+  { p: [0.36, 1.75, 0.50], l: [0, 0.42, -0.10], fov: 42 },      // cao, toàn cảnh
+];
+let shotIdx = 0, shotT = 0;
+const SHOT_DUR = 5.0;
+
+function applyShot(k, blend) {
+  const s = SHOTS[k];
+  const px = s.p[0] * SPAN, pz = s.p[2] * SPAN;
+  // Camera đặt theo RELIEF và luôn nổi trên mặt đất ít nhất 6% SPAN — đặt thấp hơn
+  // thì camera chui vào đất (bài học Kailash "kim đen cắm trời").
+  const eyeY = BASE + s.p[1] * RELIEF;
+  camera.position.set(px, Math.max(eyeY, groundY(px, pz) + SPAN * 0.06), pz);
+  camera.fov = s.fov;
+  camera.updateProjectionMatrix();
+  camera.lookAt(s.l[0] * SPAN, BASE + s.l[1] * RELIEF, s.l[2] * SPAN);
+}
+/* kiểu b: quỹ đạo cầu quanh tâm */
+const orbit = { az: 0.7, el: 0.30, dist: SPAN * 0.72, tAz: 0.7, tEl: 0.30, tDist: SPAN * 0.72 };
+function applyOrbit() {
+  const cx = 0, cz = 0;
+  const y = yOf(hMin) + (hMax - hMin) * KM * R.vert * 0.34;
+  orbit.az += (orbit.tAz - orbit.az) * 0.12;
+  orbit.el += (orbit.tEl - orbit.el) * 0.12;
+  orbit.dist += (orbit.tDist - orbit.dist) * 0.12;
+  camera.position.set(
+    cx + Math.sin(orbit.az) * Math.cos(orbit.el) * orbit.dist,
+    y + Math.sin(orbit.el) * orbit.dist,
+    cz + Math.cos(orbit.az) * Math.cos(orbit.el) * orbit.dist);
+  camera.fov = camera.aspect < 1 ? 72 : 50;
+  camera.updateProjectionMatrix();
+  camera.lookAt(cx, y, cz);
+}
+
+/* ---------- kiểu c: đường bay MƯỢT ----------
+   Ba yêu cầu bắt buộc: (1) không khựng đầu/cuối, (2) không cấp phát trong vòng lặp,
+   (3) tốc độ theo thời gian thực chứ không theo số frame.
+
+   Cách làm: đường cong KÍN (CatmullRom closed) nên không có điểm quay đầu → không có cú
+   "giật lùi". Toàn bộ vị trí camera + điểm nhìn được NƯỚNG SẴN một lần vào 2 mảng
+   Float32Array; mỗi frame chỉ nội suy giữa 2 mục liền kề vào vector tái sử dụng.
+   Đường đi men theo mặt đất (groundY) chứ không phải đường phẳng trên trời. */
+const FLY_N = 720;                                  // mẫu nướng sẵn cho cả vòng
+const FLY_SECONDS = 46;                             // một vòng đầy đủ
+const flyPos = new Float32Array(FLY_N * 3);
+const flyLook = new Float32Array(FLY_N * 3);
+
+const FlyCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-SPAN * 0.34, 0, SPAN * 0.34),
+  new THREE.Vector3(-SPAN * 0.16, 0, SPAN * 0.08),
+  new THREE.Vector3(SPAN * 0.06, 0, -SPAN * 0.20),
+  new THREE.Vector3(SPAN * 0.30, 0, -SPAN * 0.28),
+  new THREE.Vector3(SPAN * 0.38, 0, SPAN * 0.02),
+  new THREE.Vector3(SPAN * 0.16, 0, SPAN * 0.36),
+], true, 'catmullrom', 0.5);                        // true = KÍN, tension 0.5 = cong đều
+
+{
+  const p = new THREE.Vector3();
+  for (let i = 0; i < FLY_N; i++) {
+    const u = i / FLY_N;                            // 0..1 không lặp điểm cuối (đường kín)
+    FlyCurve.getPoint(u, p);
+    const gy = groundY(p.x, p.z);
+    const eye = Math.max(gy + SPAN * 0.10, yOf(hMin) + SPAN * 0.075);
+    flyPos[i * 3] = p.x; flyPos[i * 3 + 1] = eye; flyPos[i * 3 + 2] = p.z;
+
+    // điểm nhìn: lấy mẫu phía trước ~1/8 vòng, cùng cao độ → nhìn ngang tầm mắt
+    FlyCurve.getPoint((u + 0.125) % 1, p);
+    flyLook[i * 3] = p.x;
+    flyLook[i * 3 + 1] = eye - SPAN * 0.030;
+    flyLook[i * 3 + 2] = p.z;
+  }
+}
+
+let flyU = 0;                                      // 0..1 vị trí trên vòng
+let flyRamp = 0;                                   // 0→1 giây đầu: vào cảnh mềm, không bật
+const _fp = new THREE.Vector3(), _fl = new THREE.Vector3();
+
+function applyFly(dt) {
+  if (dt) {
+    // Tốc độ THEO THỜI GIAN THỰC. Vào cảnh có ramp 2 giây để không "bật" một cái.
+    flyRamp = Math.min(1, flyRamp + dt / 2.0);
+    const eased = flyRamp * flyRamp * (3 - 2 * flyRamp);      // smoothstep
+    if (!prefersReduced) flyU = (flyU + (dt / FLY_SECONDS) * eased) % 1;
+  }
+  const f = flyU * FLY_N;
+  const i0 = Math.floor(f) % FLY_N;
+  const i1 = (i0 + 1) % FLY_N;
+  const t = f - Math.floor(f);
+  const a = i0 * 3, b = i1 * 3;
+  // nội suy tuyến tính vào vector có sẵn — không new gì trong frame
+  _fp.set(
+    flyPos[a] + (flyPos[b] - flyPos[a]) * t,
+    flyPos[a + 1] + (flyPos[b + 1] - flyPos[a + 1]) * t,
+    flyPos[a + 2] + (flyPos[b + 2] - flyPos[a + 2]) * t);
+  _fl.set(
+    flyLook[a] + (flyLook[b] - flyLook[a]) * t,
+    flyLook[a + 1] + (flyLook[b + 1] - flyLook[a + 1]) * t,
+    flyLook[a + 2] + (flyLook[b + 2] - flyLook[a + 2]) * t);
+
+  camera.position.copy(_fp);
+  camera.fov = camera.aspect < 1 ? 74 : 58;
+  camera.updateProjectionMatrix();
+  camera.lookAt(_fl);
+  sky.position.copy(camera.position);
+}
+
+/* b) kéo chuột + lăn */
+let dragging = false, lastX = 0, lastY = 0;
+if (CAM === 'drag') {
+  const el = renderer.domElement;
+  const down = (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; };
+  const move = (e) => {
+    if (!dragging) return;
+    orbit.tAz -= (e.clientX - lastX) * 0.008;
+    orbit.tEl = clamp(orbit.tEl + (e.clientY - lastY) * 0.006, -0.05, 1.35);
+    lastX = e.clientX; lastY = e.clientY;
+  };
+  const up = () => { dragging = false; };
+  el.addEventListener('pointerdown', down);
+  el.addEventListener('pointermove', move);
+  addEventListener('pointerup', up);
+  addEventListener('pointercancel', up);
+  el.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    orbit.tDist = clamp(orbit.tDist * (1 + Math.sign(e.deltaY) * 0.10), SPAN * 0.18, SPAN * 1.6);
+  }, { passive: false });
+  el.style.cursor = 'grab';
+  // tự xoay rất chậm khi người xem không đụng vào, để khung hình không chết
+  orbit.tAz = 0.9;
+}
+
+const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function resize() {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+}
+addEventListener('resize', resize);
+resize();
+
+const clock = new THREE.Clock();
+let elapsed = 0;
+
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05);   // lấy dt TRƯỚC
+  elapsed += dt;
+
+  if (CAM === 'fixed') {
+    shotT += dt;
+    if (shotT > SHOT_DUR) { shotT -= SHOT_DUR; shotIdx = (shotIdx + 1) % SHOTS.length; }
+    // cú máy rất nhẹ trong mỗi cảnh để khung không "chết"
+    applyShot(shotIdx, 0);
+    camera.position.y += Math.sin(elapsed * 0.6) * SPAN * 0.0016;
+    camera.rotateZ(Math.sin(elapsed * 0.35) * 0.004);
+  } else if (CAM === 'drag') {
+    if (!dragging && !prefersReduced) orbit.tAz += dt * 0.06;
+    applyOrbit();
+  } else {
+    applyFly(dt);
+  }
+
+  // tuyết rơi
+  const a = snow.geometry.attributes.position;
+  for (let i = 0; i < a.count; i++) {
+    let y = a.getY(i) - dt * SPAN * 0.035;
+    if (y < yOf(hMin)) y = yOf(hMin) + SPAN * 0.28;
+    a.setY(i, y);
+    a.setX(i, a.getX(i) + Math.sin(elapsed * 0.5 + i) * dt * SPAN * 0.004);
+  }
+  a.needsUpdate = true;
+
+  if (aurora) aurora.material.uniforms.t.value = elapsed;
+  sky.position.copy(camera.position);
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+/* API cho chụp/kiểm tra */
+window.__ready = true;
+window.__drawCalls = () => renderer.info.render.calls;
+window.__scene = scene; window.__camera = camera; window.__renderer = renderer;
+window.__peaks = { region: REGION, cam: CAM, hMin, hMax, sizeX: SIZEX, sizeZ: SIZEZ, span: SPAN };
+window.__setShot = (k) => { shotIdx = k; shotT = 0; applyShot(k, 0); renderer.render(scene, camera); };
+window.__setTime = (t) => {
+  if (CAM === 'fly') { flyRamp = 1; flyU = t % 1; applyFly(0); }
+  else if (CAM === 'drag') { orbit.tAz = t * 6.28; applyOrbit(); }
+  else { applyShot(shotIdx, 0); }
+  renderer.render(scene, camera);
+};
+
+if (CAM === 'fixed') applyShot(0, 0);
+else if (CAM === 'drag') applyOrbit();
+else applyFly(0);
+renderer.render(scene, camera);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
