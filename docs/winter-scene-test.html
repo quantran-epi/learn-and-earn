@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cảnh vùng — dựng thử</title>
+<link rel="icon" href="data:,">
+<style>
+  html,body{margin:0;height:100%;background:#05080f;overflow:hidden}
+  #view{position:fixed;inset:0}
+  #view canvas{display:block;width:100%;height:100%}
+  #hud{position:fixed;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;z-index:5}
+  #hud button{font:600 12px/1 system-ui,sans-serif;padding:7px 10px;border-radius:8px;cursor:pointer;
+    background:rgba(12,20,32,.85);color:#cfe2f5;border:1px solid rgba(140,180,220,.3)}
+  #hud button[aria-pressed="true"]{background:#2a6fa8;color:#fff;border-color:#3d8cc4}
+  #note{position:fixed;left:12px;bottom:10px;font:12px/1.4 ui-monospace,monospace;color:#6f8aa4;z-index:5}
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="hud" role="group" aria-label="Thử cảnh"></div>
+<p id="note"></p>
+<script type="module">
+import { mountScene, WINTER_REGION_KEYS } from '../js/winter-scene.js';
+import { mountEarthZoom } from '../js/winter-earth-zoom.js';
+
+const qs = new URLSearchParams(location.search);
+const host = document.getElementById('view');
+const hud = document.getElementById('hud');
+const note = document.getElementById('note');
+const withEarth = qs.get('earth') === '1';
+let cur = null, ez = null, region = qs.get('r') || 'kailash';
+
+const NAMES = { alaska: 'Alaska', kailash: 'Kailash', baikal: 'Baikal', mauson: 'Mẫu Sơn' };
+WINTER_REGION_KEYS.forEach((k) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = NAMES[k] || k; b.dataset.r = k;
+  b.setAttribute('aria-pressed', String(k === region));
+  b.addEventListener('click', () => { region = k; location.search = '?r=' + k + (withEarth ? '&earth=1' : ''); });
+  hud.appendChild(b);
+});
+{
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = 'Tự bay: bật';
+  b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', () => {
+    if (!cur) return;
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on));
+    b.textContent = on ? 'Tự bay: bật' : 'Tự bay: tắt';
+    cur.setAuto(on);
+  });
+  hud.appendChild(b);
+}
+
+async function boot() {
+  try {
+    let lat = null, lon = null;
+    if (withEarth) {
+      ez = await mountEarthZoom(host, {
+        lat: +qs.get('lat') || 31.0667, lon: +qs.get('lon') || 81.3167,
+        onDone: () => { ez && ez.dispose(); ez = null; scene(); },
+      });
+      window.__ez = ez;
+      note.textContent = 'zoom từ Trái Đất…';
+      // ?holde=1 → dừng ở giữa zoom để chụp quả cầu; ?skip=1 → nhảy thẳng vào cảnh
+      const hold = +qs.get('hold') || 0;
+      if (hold > 0) {
+        ez.hold(hold);
+      } else if (qs.get('skip') === '1') {
+        ez.skip();
+      }
+      return;
+    }
+    scene();
+  } catch (e) {
+    note.textContent = 'Lỗi: ' + e.message;
+    console.error(e);
+  }
+}
+
+async function scene() {
+  if (cur) { cur.dispose(); cur = null; }
+  note.textContent = 'đang dựng…';
+  const t0 = performance.now();
+  cur = await mountScene(host, { region, texBase: 'tex/' });
+  note.textContent = `${NAMES[region]} · dựng ${(performance.now() - t0).toFixed(0)} ms · ` +
+    `N=${document.querySelector('canvas') ? 'ok' : '?'}`;
+  window.__scene = cur;
+}
+
+boot();
+
+/* đo fps để chụp kiểm */
+window.__fps = () => new Promise((res) => {
+  const ts = []; let n = 0;
+  const f = (t) => { ts.push(t); if (++n < 120) requestAnimationFrame(f); else {
+    const d = []; for (let i = 1; i < ts.length; i++) d.push(ts[i] - ts[i - 1]);
+    d.sort((a, b) => a - b);
+    res({ avg: +(1000 / (d.reduce((a, b) => a + b, 0) / d.length)).toFixed(1),
+          p95: +d[Math.floor(d.length * 0.95)].toFixed(2), worst: +d[d.length - 1].toFixed(2) });
+  } };
+  requestAnimationFrame(f);
+});
+</script>
+</body>
+</html>

@@ -79,6 +79,23 @@
   #quiz{position:fixed;inset:0;display:none;flex-direction:column;
     background:var(--bg);z-index:40;overflow:auto}
   #quiz.open{display:flex}
+
+  /* cảnh 3D của đêm địa danh (đêm 3/6/9/12) — mở trước quiz */
+  #scene{position:fixed;inset:0;display:none;background:#05080f;z-index:45}
+  #scene.open{display:block}
+  #scene .scv{position:absolute;inset:0}
+  #scene .scv canvas{display:block;width:100%;height:100%}
+  #scene .scbar{position:absolute;left:0;right:0;bottom:0;z-index:2;
+    display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);
+    padding:var(--sp-3) var(--sp-4);background:linear-gradient(0deg,rgba(4,8,14,.95),rgba(4,8,14,0))}
+  #scene .scname{font-size:12.5px;color:#cfe2f5;text-shadow:0 1px 4px #000}
+  #scene button{font:600 13px/1 inherit;padding:var(--sp-2) var(--sp-3);border-radius:10px;
+    background:rgba(12,20,32,.9);color:#cfe2f5;border:1px solid rgba(140,180,220,.35);cursor:pointer}
+  #scene button.primary{background:#2a6fa8;color:#fff;border-color:#3d8cc4}
+  #scene .czoom{position:absolute;left:0;right:0;top:0;z-index:2;opacity:0;transition:opacity .6s}
+  #scene .czoom.on{opacity:1}
+  /* chặn zoom cuộn chuột trên canvas cảnh nhưng vẫn cho cuộn trang khi overlay đóng */
+  #scene .scv{overflow:hidden;pointer-events:none;touch-action:pan-y}
   .qhead{position:sticky;top:0;background:var(--bg);z-index:2;
     padding:var(--sp-4);border-bottom:1px solid var(--line)}
   .qhead .row{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3)}
@@ -109,6 +126,25 @@
   button.primary{background:#2a5470;border-color:#3f7f9e;color:#e8f7ff}
   button.primary:hover{background:#336585}
   button:disabled{opacity:.45;cursor:default}
+
+  /* popup nhiệm vụ kiểu game — hiện khi mở một đêm */
+  #mission{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(3,6,12,.86);z-index:38;padding:var(--sp-4)}
+  #mission.open{display:flex}
+  .mcard{width:min(420px,100%);background:linear-gradient(180deg,#111c2b,#0a1420);
+    border:1px solid #2f4d6e;border-radius:16px;padding:var(--sp-5) var(--sp-4) var(--sp-4);
+    box-shadow:0 20px 60px rgba(0,0,0,.6);text-align:center;
+    animation:mIn .32s cubic-bezier(.2,.9,.3,1.2)}
+  @keyframes mIn{from{transform:translateY(18px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+  .mcard .mno{font:800 11px/1 inherit;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+  .mcard h3{margin:var(--sp-2) 0 var(--sp-1);font-size:20px;color:#eaf4ff}
+  .mcard .msub{font-size:12.5px;color:#8fb0cc;margin:0 0 var(--sp-4)}
+  .mcard .mobjs{list-style:none;margin:0 0 var(--sp-4);padding:0;text-align:left;display:grid;gap:6px}
+  .mcard .mobjs li{display:flex;gap:8px;font-size:13px;color:#c3d7e8;line-height:1.5}
+  .mcard .mobjs i{color:var(--gold);font-style:normal}
+  .mcard .mpts{font:800 26px/1 inherit;color:var(--gold);margin-bottom:var(--sp-4)}
+  .mcard .mpts small{font-size:12px;font-weight:600;color:#8fb0cc;margin-left:4px}
+  @media (prefers-reduced-motion:reduce){.mcard{animation:none}}
 
   .result{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
     padding:var(--sp-4);background:rgba(4,8,14,.82);z-index:50}
@@ -151,6 +187,28 @@
   <div class="nights" id="nights"></div>
 </div>
 
+<div id="mission" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="mcard">
+    <div class="mno" id="mno">Nhiệm vụ đêm 1</div>
+    <h3 id="mtitle">Đêm 1</h3>
+    <p class="msub" id="msub"></p>
+    <ul class="mobjs" id="mobjs"></ul>
+    <div class="mpts" id="mpts"></div>
+    <button type="button" class="primary" id="mgo" style="width:100%">Nhận nhiệm vụ</button>
+  </div>
+</div>
+
+<div id="scene" role="dialog" aria-modal="true" aria-label="Cảnh địa danh">
+  <div class="scv" id="scv"></div>
+  <div class="scbar">
+    <span class="scname" id="scname"></span>
+    <span>
+      <button type="button" id="scskip">Vào bài</button>
+      <button type="button" class="primary" id="scgo">Bắt đầu</button>
+    </span>
+  </div>
+</div>
+
 <div id="quiz" role="dialog" aria-modal="true" aria-labelledby="qtitle">
   <div class="qhead">
     <div class="row">
@@ -179,6 +237,8 @@ import { WINTER12_NIGHTS } from '../js/event-pools.js';
 import { eventSession, eventAction, eventState } from '../js/event-api.js';
 import { floatGain } from '../js/event-fx.js';
 import { mountJourney } from '../js/winter-journey.js';
+import { mountScene } from '../js/winter-scene.js';
+import { mountEarthZoom } from '../js/winter-earth-zoom.js';
 
 /* ============================================================
    12 ĐÊM — bản chơi của sự kiện "12 Đêm Giáng Sinh".
@@ -260,13 +320,108 @@ function renderList() {
       if (!night || state.done[n]) return;
       // chỉ mở đêm kế tiếp: đêm sau khoá cho tới khi xong đêm trước
       if (next && next.n !== n) return;
-      startNight(night);
+      openNight(night);
     });
   });
 }
 
 /* ---------- một đêm ---------- */
 let cur = null;
+
+/* Vùng cảnh của đêm địa danh (3/6/9/12). 8 đêm còn lại vào quiz thẳng. */
+const NIGHT_REGION = { 3: 'alaska', 6: 'kailash', 9: 'baikal', 12: 'mauson' };
+const REGION_NAME = {
+  alaska: 'Vịnh Lituya — Alaska', kailash: 'Dãy Kailash — Tây Tạng',
+  baikal: 'Hồ Baikal — Siberia', mauson: 'Đỉnh Mẫu Sơn — Lạng Sơn',
+};
+
+let sceneMgr = null;   // mountScene đang mở
+let zoomMgr = null;    // mountEarthZoom đang chạy
+
+function closeScene() {
+  if (zoomMgr) { try { zoomMgr.dispose(); } catch (e) {} zoomMgr = null; }
+  if (sceneMgr) { try { sceneMgr.dispose(); } catch (e) {} sceneMgr = null; }
+  $('scene').classList.remove('open');
+  $('scv').innerHTML = '';
+}
+
+/* Mở cảnh của đêm (nếu có) rồi vào quiz. Bấm "Vào bài" bỏ qua phần dựng cảnh. */
+async function openNight(night) {
+  // popup nhiệm vụ trước, rồi mới tới cảnh/quiz
+  missionPopup(night).then((go) => { if (go) openSceneOrQuiz(night); });
+  return null;
+}
+
+function missionPopup(night) {
+  const pass = Math.ceil(night.count * 0.7);
+  const sub = night.n === 12
+    ? 'Chặng cuối của hành trình'
+    : night.mark ? 'Một địa danh trên hành trình' : 'Một đêm trên đường vòng quanh thế giới';
+  $('mno').textContent = `Nhiệm vụ đêm ${night.n}`;
+  $('mtitle').textContent = night.name;
+  $('msub').textContent = sub;
+  $('mobjs').innerHTML = [
+    `<li><i>◆</i><span>Trả lời ${night.count} câu hỏi</span></li>`,
+    `<li><i>◆</i><span>Đúng ít nhất ${pass}/${night.count} câu để mở đêm sau</span></li>`,
+    NIGHT_REGION[night.n] ? '<li><i>◆</i><span>Cảnh địa danh: bay quanh trước khi vào bài</span></li>' : '',
+  ].filter(Boolean).join('');
+  $('mpts').innerHTML = `+${night.pts}<small>điểm</small>`;
+  $('mission').classList.add('open');
+  return new Promise((resolve) => {
+    $('mgo').addEventListener('click', () => {
+      $('mission').classList.remove('open');
+      resolve(true);
+    }, { once: true });
+  });
+}
+
+/* Mở cảnh của đêm (nếu có) rồi vào quiz. Bấm "Vào bài" bỏ qua phần dựng cảnh. */
+async function openSceneOrQuiz(night) {
+  const region = NIGHT_REGION[night.n];
+  if (!region) { startNight(night); return; }
+
+  const LAT = { alaska: 58.6355, kailash: 31.0667, baikal: 53.5587, mauson: 21.8441 };
+  const LON = { alaska: -137.5733, kailash: 81.3167, baikal: 108.165, mauson: 106.9801 };
+
+  $('scene').classList.add('open');
+  $('scname').textContent = REGION_NAME[region];
+  $('scgo').dataset.n = String(night.n);
+  $('scgo').disabled = true;
+
+  // 1) zoom từ Trái Đất xuống vùng → 2) cảnh vùng chạy camera bay
+  try {
+    zoomMgr = await mountEarthZoom($('scv'), {
+      lat: LAT[region], lon: LON[region],
+      onDone: () => { if (zoomMgr) zoomMgr.dispose(); zoomMgr = null; buildRegion(region); },
+    });
+  } catch (e) {
+    buildRegion(region);                     // không có WebGL thì vẫn vào được
+  }
+}
+
+async function buildRegion(region) {
+  try {
+    sceneMgr = await mountScene($('scv'), { region, texBase: 'tex/' });
+    sceneMgr.flyTo(1);                       // mốc đầu của vòng bay
+    sceneMgr.setAuto(true);
+    $('scgo').disabled = false;
+  } catch (e) {
+    $('scgo').disabled = false;
+  }
+}
+
+$('scgo').addEventListener('click', () => {
+  const n = +$('scgo').dataset.n;
+  const night = NIGHTS.find((x) => x.n === n);
+  closeScene();
+  if (night) startNight(night);
+});
+$('scskip').addEventListener('click', () => {
+  const n = +$('scgo').dataset.n;
+  const night = NIGHTS.find((x) => x.n === n);
+  closeScene();
+  if (night) startNight(night);
+});
 
 function startNight(night) {
   cur = { night, i: 0, right: 0, answered: false, answers: {} };

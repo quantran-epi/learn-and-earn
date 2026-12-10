@@ -165,6 +165,58 @@ export function mountJourney(host) {
   water.position.set(0, SEA_Y, -185);
   scene.add(water);
 
+  /* ---------- cảnh chuyển biển: băng trôi + sóng bạc ở 3 đoạn biển ----------
+     Trước đây đoạn biển chỉ là "hạ địa hình xuống dưới mặt nước" nên trông như
+     một dải xám trống. Thêm 3 cụm: tảng băng trôi, vệt bọt sóng, và ánh sáng lạnh
+     hắt lên từ mặt nước — đủ để 3 đoạn biển đọc ra là "đang vượt biển". */
+  const seaLife = [];
+  {
+    const seaZ = BOUNDS.map((b) => zAt(b));
+    const floeGeo = new THREE.DodecahedronGeometry(1, 0);
+    const floeMat = new THREE.MeshStandardMaterial({ color: 0xdff2ff, roughness: 0.55, flatShading: true });
+    const floes = [];
+    for (let i = 0; i < 64; i++) {
+      const band = i % 3;
+      const z = seaZ[band] + (Math.random() - 0.5) * 26;
+      const x = roadX(z) + (Math.random() - 0.5) * 120;
+      const s = 0.6 + Math.random() * 2.4;
+      const m = new THREE.Mesh(floeGeo, floeMat);
+      m.position.set(x, SEA_Y + 0.12 * s, z);
+      m.scale.set(s, s * 0.28, s * (0.7 + Math.random() * 0.6));
+      m.rotation.y = Math.random() * 6.28;
+      m.userData = { x, z, s, ph: Math.random() * 6.28 };
+      scene.add(m);
+      floes.push(m);
+    }
+    seaLife.push({ kind: 'floe', items: floes });
+
+    const foamGeo = new THREE.PlaneGeometry(1, 0.10);
+    const foamMat = new THREE.MeshBasicMaterial({ color: 0xbfe4f5, transparent: true, opacity: 0.5, depthWrite: false });
+    const foams = [];
+    for (let i = 0; i < 90; i++) {
+      const band = i % 3;
+      const z = seaZ[band] + (Math.random() - 0.5) * 34;
+      const x = roadX(z) + (Math.random() - 0.5) * 150;
+      const m = new THREE.Mesh(foamGeo, foamMat);
+      const s = 3 + Math.random() * 9;
+      m.rotation.x = -Math.PI / 2;
+      m.scale.set(s, s, 1);
+      m.position.set(x, SEA_Y + 0.05, z);
+      m.userData = { ph: Math.random() * 6.28 };
+      scene.add(m);
+      foams.push(m);
+    }
+    seaLife.push({ kind: 'foam', items: foams });
+
+    // ánh sáng lạnh hắt từ mặt biển lên (chỉ 3 chỗ, đèn điểm rẻ)
+    for (const z of seaZ) {
+      const l = new THREE.PointLight(0x7fd0e8, 12, 80, 2);
+      l.position.set(roadX(z), SEA_Y + 6, z);
+      scene.add(l);
+      seaLife.push({ kind: 'light', items: [l] });
+    }
+  }
+
   const PAL = { zenith: new THREE.Color(), mid: new THREE.Color(), horizon: new THREE.Color(),
     base: new THREE.Color(), rock: new THREE.Color(), snow: new THREE.Color(), accent: new THREE.Color(),
     fogD: 0, snowAmt: 0 };
@@ -330,6 +382,19 @@ export function mountJourney(host) {
     for (const b of beacons) {
       b.halo.material.opacity = 0.62 + 0.22 * Math.sin(performance.now() * 0.0018 + b.phase);
       b.ring.rotation.z += 0.004;
+    }
+    // cảnh biển sống: băng trôi dập dềnh, bọt sóng nhấp nháy
+    for (const group of seaLife) {
+      if (group.kind === 'floe') {
+        for (const m of group.items) {
+          m.position.y = SEA_Y + 0.12 * m.userData.s + Math.sin(performance.now() * 0.0012 + m.userData.ph) * 0.10;
+          m.rotation.y += dt * 0.05;
+        }
+      } else if (group.kind === 'foam') {
+        for (const m of group.items) {
+          m.material.opacity = 0.28 + 0.26 * (0.5 + 0.5 * Math.sin(performance.now() * 0.0016 + m.userData.ph));
+        }
+      }
     }
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
