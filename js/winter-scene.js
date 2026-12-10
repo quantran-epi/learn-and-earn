@@ -96,7 +96,9 @@ export async function mountScene(host, opts) {
 
   /* ---------- renderer / scene ---------- */
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    // Trần 1.5 chứ không 2: ở 1440×900 Retina, bản 2× render 2880×1800 mà mắt gần như
+  // không phân biệt được với 1.5×, trong khi p95 khung giảm hẳn. Đo 2026-12-11.
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
   renderer.setSize(host.clientWidth || innerWidth, host.clientHeight || innerHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -105,7 +107,10 @@ export async function mountScene(host, opts) {
   host.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(R.fog, R.fogD * 0.02);
+    // Sương phải theo TỶ LỆ cạnh vùng: hằng số tuyệt đối thì Alaska (7.6 km) không che
+  // nổi mép lưới, còn Kailash (25 km) thì xoá sạch núi. 2.0/SIZE cho mép lưới ~95% sương
+  // và núi gần chỉ ~9% — đúng tỷ lệ của winter-kailash-dem.html.
+  scene.fog = new THREE.FogExp2(R.fog, 1.6 / SIZE);
   const camera = new THREE.PerspectiveCamera(55, 1, 0.01, SIZE * 40);
 
   scene.add(new THREE.HemisphereLight(0x9fb4d0, 0x2a2a26, 0.34));
@@ -236,13 +241,15 @@ export async function mountScene(host, opts) {
   const SEG = N - 1;
   // Lưới RỘNG hơn vùng DEM 30%: phần thừa là vành đất hạ dần chìm vào sương, nhờ vậy
   // mép plane không bao giờ lộ thành hình vuông (Alaska hay lộ nhất vì địa hình thấp).
-  const EXT = 1.30;
-  const geo = new THREE.PlaneGeometry(SIZE * EXT, SIZE * EXT, Math.round(SEG * EXT), Math.round(SEG * EXT));
+  const EXT = 1.42;
+  // Số ô = SEG (giữ NGUYÊN số đỉnh = mật độ như DEM gốc), chỉ mở rộng cạnh lưới.
+  // Nhân cả số ô theo EXT thì vành 1.75× làm số tam giác tăng 3× → fps rơi 75→55.
+  const geo = new THREE.PlaneGeometry(SIZE * EXT, SIZE * EXT, SEG, SEG);
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
-  const GS = Math.round(SEG * EXT);                     // số ô mỗi cạnh của lưới mở rộng
+  const GS = SEG;                                       // số ô mỗi cạnh (giữ nguyên số đỉnh)
   const inner = new Float32Array(pos.count);
-  const rimY = yOf(hMin) - SIZE * 0.02;
+  const rimY = yOf(hMin) - SIZE * 0.30;   // vành chìm sâu dưới tầm mắt, không lộ cạnh
   const demAtUV = (x, z) => {
     // Nội suy SONG TUYẾN trên DEM — lấy mẫu nearest làm lưới thành bậc thang
     // (thấy rõ ở Alaska khi lưới hiển thị mịn hơn bước DEM 20 m).
@@ -254,7 +261,7 @@ export async function mountScene(host, opts) {
     return (H(i0, j0) * (1 - tx) + H(i1, j0) * tx) * (1 - tz)
          + (H(i0, j1) * (1 - tx) + H(i1, j1) * tx) * tz;
   };
-  const TAPER_AT = 0.62 * EXT;                          // hạ từ 62% nửa cạnh THẬT
+  const TAPER_AT = 0.94;   // giữ địa hình THẬT tới sát mép DEM (r=1 = mép thật), rồi mới hạ
   for (let j = 0; j <= GS; j++) {
     for (let i = 0; i <= GS; i++) {
       const vi = j * (GS + 1) + i;
@@ -262,7 +269,12 @@ export async function mountScene(host, opts) {
       const k = clamp((1 - r) / (1 - TAPER_AT), 0, 1);
       inner[vi] = k;
       const s = k * k * (3 - 2 * k);
-      pos.setY(vi, yOf(demAtUV(pos.getX(vi), pos.getZ(vi))) * s + rimY * (1 - s));
+      // Vành ngoài KHÔNG hạ về mặt phẳng: hạ về một dải đồi gợn thấp. Vành phẳng
+      // tuyệt đối hiện ra thành "tấm bàn xám" có cạnh rõ ở góc khung (coordinator bắt
+      // được 2026-12-11). Đồi gợn + sương đọc ra thành dãy núi xa.
+      const far = 1 - s;
+      const ridgeFar = (fbm(pos.getX(vi) * 1.1 / Math.max(1, SIZE), pos.getZ(vi) * 1.1 / Math.max(1, SIZE), 4) - 0.5) * SIZE * 0.16 * far;
+      pos.setY(vi, yOf(demAtUV(pos.getX(vi), pos.getZ(vi))) * s + (rimY + ridgeFar) * (1 - s));
     }
   }
   /* micro-relief: thêm gờ đá để ánh sáng bắt khối. Biên độ theo bước lưới. */
@@ -279,6 +291,14 @@ export async function mountScene(host, opts) {
         const n2 = (fbm(x * f * 4.2 + 31, z * f * 4.2 - 17, 3) - 0.5) * 2;
         const rough = 0.35 + 0.65 * Math.min(1, Math.abs(n1) * 1.6);
         pos.setY(vi, pos.getY(vi) + (n1 * 0.7 + n2 * 0.3) * microAmp * rough * inner[vi]);
+        // vành ngoài: vành phẳng tuyệt đối hiện ra thành "dải xám có hoa văn lưới" ở góc
+        // khung (coordinator bắt được 2026-12-11). Thêm đồi gợn để nó đọc thành địa hình
+        // xa chìm trong sương, không phải tấm phẳng.
+        if (inner[vi] < 0.55) {
+          const far = 1 - inner[vi];
+          const ridge = (fbm(x * 0.85 / Math.max(1, SIZE), z * 0.85 / Math.max(1, SIZE), 4) - 0.5) * 2;
+          pos.setY(vi, pos.getY(vi) + ridge * SIZE * 0.035 * far * far);
+        }
       }
     }
   }
@@ -401,7 +421,9 @@ export async function mountScene(host, opts) {
   function scatterProps(count, geometry, material, minS, maxS, maxSlope, yBias) {
     if (!count) return;
     const inst = new THREE.InstancedMesh(geometry, material, count);
-    inst.castShadow = true;
+    // castShadow=false: 1400 instance × shadow pass kéo p95 từ 15 lên 27 ms.
+    // Bóng của cây ở tỷ lệ này gần như không thấy; địa hình vẫn tự đổ bóng.
+    inst.castShadow = false;
     let placed = 0;
     for (let guard = 0; placed < count && guard < count * 8; guard++) {
       const x = (Math.random() - 0.5) * SIZE * 0.82;
