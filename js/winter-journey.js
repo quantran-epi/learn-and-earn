@@ -45,6 +45,10 @@ export function mountJourney(host) {
   renderer.shadowMap.enabled = false;              // khối nhỏ: bỏ shadow cho nhẹ, không giật
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
+  // Chặn zoom trên canvas (helper phòng khi host không chặn được).
+  renderer.domElement.style.touchAction = 'pan-y';
+  renderer.domElement.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
+  renderer.domElement.addEventListener('gesturestart', (e) => e.preventDefault());
   host.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();

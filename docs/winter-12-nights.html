@@ -46,6 +46,9 @@
   .journey{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;
     margin-bottom:var(--sp-3);background:#060b14}
   .jview{height:170px}
+  /* Khối 3D chỉ để xem: chặn zoom (wheel/pinch) nhưng vẫn cho cuộn trang.
+     pointer-events:none = wheel không tới canvas; touch-action:pan-y = pinch bị chặn, cuộn dọc vẫn chạy. */
+  .jview{overflow:hidden;pointer-events:none;touch-action:pan-y}
   .jview canvas{display:block;width:100%;height:100%}
   .jbar{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);
     border-top:1px solid var(--line);background:rgba(6,11,20,.9)}
