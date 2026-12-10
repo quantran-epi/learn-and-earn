@@ -211,6 +211,45 @@ assert.equal(nowRes.out.status, 200);
 assert.equal(backupCalls, 1);
 assert.equal(jsonOf(get('/admin/api/state', auth)).backup.everyMin, 180);
 
+// --- Sổ cái điểm: từng lần cộng/trừ, số dư suy ngược cho dòng cũ, lọc user + thời gian ---
+{
+  const now = Date.now();
+  data.users['u:ledger'] = { ...readState(data, 'u:ledger'), xp: 100 };
+  data.xpLog = [
+    { userId: 'u:ledger', type: 'visit', gained: 5, at: now - 3 * 864e5 },                 // dòng cũ: chưa có after
+    { userId: 'u:ledger', type: 'admin', gained: 40, at: now - 2 * 864e5, after: 45, why: 'Admin cộng tay' },
+    { userId: 'u:ledger', type: 'buy', gained: -20, at: now - 3600e3, after: 25, why: 'Mua quà: Chuột' },
+    { userId: 'u:ledger', type: 'exam', gained: 75, at: now - 60e3, after: 100, why: 'Toán · 5/5 · Thử thách' },
+    { userId: 'u:other', type: 'visit', gained: 5, at: now - 30 * 864e5, after: 5 },        // ngoài cửa sổ
+  ];
+  const all = jsonOf(get('/admin/api/points?user=u%3Aledger&days=0', auth));
+  assert.equal(all.ok, true);
+  assert.equal(all.total, 4, 'chỉ dòng của user đang lọc');
+  assert.equal(all.rows[0].at, now - 60e3, 'mới nhất trước');
+  assert.equal(all.rows[0].after, 100, 'dùng after đã ghi');
+  assert.equal(all.rows[1].after, 25, 'phép trừ cũng ghi số dư sau');
+  // Dòng cũ không có `after` thì KHÔNG bịa số dư — trả null (UI hiện —).
+  assert.equal(all.rows[3].type, 'visit');
+  assert.equal(all.rows[3].after, null, 'dòng cũ không bịa số dư');
+  assert.equal(all.rows[3].legacy, true, 'dòng cũ được đánh dấu legacy');
+  assert.equal(all.plus, 120, 'tổng cộng');
+  assert.equal(all.minus, 20, 'tổng trừ');
+  assert.equal(all.balance, 100, 'số dư hiện tại của user');
+  assert.equal(all.byType.exam, 75, 'tổng theo nguồn');
+  // Gõ tắt "ledg" khớp đúng 1 user → vẫn hiện số dư; khớp nhiều → ẩn.
+  assert.equal(jsonOf(get('/admin/api/points?user=ledg&days=0', auth)).balance, 100, 'khớp chứa, một user thì có số dư');
+  assert.equal(jsonOf(get('/admin/api/points?user=u%3A&days=0', auth)).balance, null, 'khớp nhiều user thì ẩn số dư');
+
+  const week = jsonOf(get('/admin/api/points?user=u%3Aledger&days=7', auth));
+  assert.equal(week.total, 4, '7 ngày lấy đủ 4 dòng');
+  const today = jsonOf(get('/admin/api/points?user=u%3Aledger&days=1', auth));
+  assert.equal(today.total, 2, 'hôm nay chỉ 2 dòng');
+  const every = jsonOf(get('/admin/api/points?days=0', auth));
+  assert.equal(every.balance, null, 'không lọc user thì không có số dư');
+  assert.ok(every.total >= 5, 'không lọc user thì thấy cả user khác');
+  assert.equal(get('/admin/api/points', {}).out.status, 404, 'cần đăng nhập');
+}
+
 // --- Logout huỷ session ---
 (await post('/admin/api/logout', {}, { ...auth, 'x-admin-token': csrf }));
 assert.equal(get('/admin/api/me', auth).out.status, 404);

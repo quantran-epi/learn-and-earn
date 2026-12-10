@@ -105,6 +105,16 @@ export const LANDMARK_GIFTS = {
   v5hue: 'book-study', v5hoian: 'photo-print', v5myson: 'novel-teen', v5baidinh: 'desk-lamp', v5ponagar: 'board-game',
   v6wall: 'lego-set', v6colosseum: 'headphones', v6machu: 'puzzle-500', v6giza: 'trading-cards', v6eiffel: 'photo-print',
 };
+// Tên hiển thị của địa danh — chỉ để sổ cái ghi lý do đọc được ("+30 · Hang Sơn Đoòng").
+// region-selftest so khớp với js/vung-data.js để không lệch.
+export const LANDMARK_NAMES = {
+  sondoong: 'Hang Sơn Đoòng', sapa: 'Bãi Đá Cổ Sa Pa', thanhho: 'Thành Nhà Hồ', ghenh: 'Gành Đá Đĩa', babie: 'Hồ Ba Bể', bautrang: 'Bàu Trắng',
+  v2dongvan: 'Cao nguyên đá Đồng Văn', v2mapileng: 'Đèo Mã Pí Lèng', v2lungcu: 'Cột cờ Lũng Cú', v2vuong: 'Dinh thự họ Vương', v2saphin: 'Bãi đá Sà Phìn',
+  v3cuchi: 'Địa đạo Củ Chi', v3quangtri: 'Thành cổ Quảng Trị', v3dongloc: 'Ngã ba Đồng Lộc', v3longbien: 'Cầu Long Biên', v3pacbo: 'Hang Pác Bó',
+  v4culaocham: 'Cù Lao Chàm', v4condao: 'Côn Đảo', v4lyson: 'Lý Sơn', v4phuquoc: 'Phú Quốc', v4nhathang: 'Vịnh Nha Trang',
+  v5hue: 'Cố đô Huế (Đại Nội)', v5hoian: 'Phố cổ Hội An', v5myson: 'Thánh địa Mỹ Sơn', v5baidinh: 'Chùa Bái Đính', v5ponagar: 'Tháp Chàm Po Nagar',
+  v6wall: 'Vạn Lý Trường Thành', v6colosseum: 'Đấu trường Colosseum', v6machu: 'Machu Picchu', v6giza: 'Kim tự tháp Giza', v6eiffel: 'Tháp Eiffel',
+};
 export const REGION_STORY = 30;
 export const REGION_PAINT = 20;
 // Câu chuyện đặc biệt của vùng: đủ bộ mảnh ghép (mỗi địa danh rơi 1 mảnh) → +200 mỗi vùng,
@@ -314,6 +324,20 @@ export function writeState(data, userId, state) {
   data.users[userId] = state;
 }
 
+// Sổ cái điểm: MỘT dòng mỗi lần số dư đổi (cộng hoặc tiêu), kèm số dư sau khi đổi.
+// Chỉ ghi thêm — không đụng logic chấm điểm. 20k dòng ≈ 1 năm, đủ để admin tra ngược.
+export const LEDGER_MAX = 20000;
+export function logPoints(data, userId, type, gained, after, why = '') {
+  const delta = Math.round(Number(gained) || 0);
+  if (!delta) return;
+  data.xpLog ||= [];
+  data.xpLog.push({
+    userId, type: String(type || '').slice(0, 20), gained: delta, at: Date.now(),
+    after: Math.max(0, Math.round(Number(after) || 0)), why: String(why || '').slice(0, 60),
+  });
+  if (data.xpLog.length > LEDGER_MAX) data.xpLog = data.xpLog.slice(-LEDGER_MAX);
+}
+
 // Điểm danh mỗi ngày: 1 lần/ngày (giờ VN), server tự cộng nên app không tự khai.
 export function claimDailyVisit(state) {
   const d = vnToday();
@@ -450,6 +474,9 @@ export function applyAction(data, userId, action, actionId) {
   let items = [];     // chi tiết đáp án của lượt làm bài này (chỉ để ghi nhật ký)
   let attempt = null; // dòng nhật ký lượt làm bài (admin trace), null nếu không phải lượt làm bài
   let gained = 0;
+  let spend = 0;      // số điểm BỊ TRỪ (mua quà) — ghi sổ cái âm, không đụng `gained`
+  let extra = 0;      // điểm cộng ngoài `gained` (thưởng boss lần đầu) — chỉ để ghi sổ cái
+  let why = '';       // lý do ghi kèm sổ cái điểm (admin đọc)
   let limited = false;
   let correct = 0;
   let total = 0;
@@ -564,7 +591,7 @@ export function applyAction(data, userId, action, actionId) {
         state.chapters[bossChapter] = { cleared: true, stars: Math.max(prev.stars || 0, stars), at: Date.now() };
       }
       boss = { chapter: bossChapter, cleared: passed, firstClear, bonus: firstClear ? Math.round(40 * rate) : 0 };
-      if (firstClear) state.xp = num(state.xp) + boss.bonus;
+      if (firstClear) { state.xp = num(state.xp) + boss.bonus; extra += boss.bonus; }
     }
     state.daily.scored ||= {};
     const used = num(state.daily.scored[subject]);
@@ -587,6 +614,7 @@ export function applyAction(data, userId, action, actionId) {
       stepTitle: a.type === 'boss' ? `Boss chương ${Number(a.chapterIdx) + 1}` : stepTitle,
       correct, total, maxStreak, gained, items,
     };
+    why = `${SUBJECT_NAMES[subject] || subject} · ${correct}/${total}${attempt.stepTitle ? ` · ${attempt.stepTitle}` : ''}${gained ? '' : ' (không cộng)'}`.slice(0, 60);
   } else if (a.type === 'claimSet') {
     // Đổi thưởng bộ: tiêu 1 bản mỗi loại thẻ trong bộ. Bản trùng còn lại dùng cho lần sau.
     const themeId = clean(a.setId, 40);
@@ -600,6 +628,7 @@ export function applyAction(data, userId, action, actionId) {
     for (const slot of found.slots) state.spentCards[slot.key] = (Number(state.spentCards[slot.key]) || 0) + 1;
     gained = found.reward;
     state.xp = num(state.xp) + gained;
+    why = `Đổi thưởng bộ thẻ: ${theme.title}`;
     lifeBox = { kind: 'set', title: theme.title, bonus: gained };
   } else if (a.type === 'claimLifeBox') {
     // Đổi đời: đủ cả 6 bộ thẻ → mở MỘT MÓN QUÀ THẬT (quay như hộp bí ẩn), không cộng điểm.
@@ -636,6 +665,7 @@ export function applyAction(data, userId, action, actionId) {
     else state.periods.claimedMonth = [...state.periods.claimedMonth, mid];
     gained = mission.reward;
     state.xp = num(state.xp) + gained;
+    why = `Nhiệm vụ ${period === 'day' ? 'ngày' : period === 'week' ? 'tuần' : 'tháng'}: ${mission.text}`;
   } else if (a.type === 'buy') {
     const id = clean(a.rewardId, 80);
     const item = effectiveRewards(config).find((r) => r.id === id);
@@ -652,6 +682,8 @@ export function applyAction(data, userId, action, actionId) {
     }
     if (state.xp < cost) throw new Error('Chưa đủ điểm');
     state.xp -= cost;
+    spend = cost;
+    why = `Mua ${item.mystery ? 'hộp bí ẩn' : 'quà'}: ${item.name || id}`;
     if (item.mystery) {
       // Hộp bí ẩn: quay ngay ở server, không tin kết quả từ app.
       // Tính cửa sổ trên cùng đơn vị với pool (giá đang bán): promo giảm cả giá mua
@@ -686,6 +718,7 @@ export function applyAction(data, userId, action, actionId) {
     order.refund = refund;
     gained = refund;
     state.xp = Math.min(1e7, num(state.xp) + refund);
+    why = `Bán lại quà: ${order.name || order.rid}`;
   } else if (a.type === 'region') {
     // Event vùng đất. Câu chuyện: client gửi {câuId: đáp án đã chọn}, server tự rút lại
     // ĐÚNG bộ câu của lượt này (seed theo userId + địa danh + số lượt thử) rồi chấm;
@@ -710,6 +743,7 @@ export function applyAction(data, userId, action, actionId) {
       rec.painting = Date.now();
       gained = Math.round(REGION_PAINT * rate);
       state.xp = num(state.xp) + gained;
+      why = `Mở bức tranh: ${LANDMARK_NAMES[id] || id}`;
       // Quà thật của địa danh: ghi 1 đơn vào giỏ quà như buy/claim, admin gửi tay.
       // Idempotent theo (user, địa danh): rid cố định + mốc rec.giftRid; mở lại không
       // sinh đơn thứ 2. Nếu đơn cũ đã bị cắt khỏi giỏ (giữ 200 đơn gần nhất) thì tạo lại
@@ -751,6 +785,7 @@ export function applyAction(data, userId, action, actionId) {
         rec.story = Date.now();
         gained = Math.round(REGION_STORY * rate);
         state.xp = num(state.xp) + gained;
+        why = `Mở câu chuyện: ${LANDMARK_NAMES[id] || id}`;
         // Mảnh ghép của vùng rơi ngay khi mở được câu chuyện địa danh (1 mảnh/địa danh).
         // Đủ bộ thì mở câu chuyện đặc biệt của vùng (+200), đủ cả 6 vùng thì +1000.
         // Cả 2 mức khoá bằng storyDone / allStoryDone nên gọi lại không cộng đôi.
@@ -778,6 +813,7 @@ export function applyAction(data, userId, action, actionId) {
         // Trượt: xoay sang bộ câu kế tiếp, không mở truyện, không cộng điểm.
         state.regionTry[id] = tries + 1;
       }
+      if (piece?.storyOpened || piece?.allOpened) why = `${why} + thưởng đủ bộ mảnh`;
     }
   } else if (a.type === 'ackGift') {
     const gid = clean(a.giftId, 60);
@@ -810,13 +846,8 @@ export function applyAction(data, userId, action, actionId) {
     state.rewardNewV = /^\d+$/.test(seen) ? seen : String(config.shopV || '');
   } else throw new Error('Hành động không hợp lệ');
   writeState(data, userId, state);
-  // Nhật ký thu nhập để đo điểm thật/ngày về sau. Chỉ ghi dòng CÓ cộng điểm; nếu không thì
-  // mỗi lần ping/ack cũng đẻ một dòng và file phình vô ích. Cắt còn 20k dòng (~1 năm).
-  if (gained > 0) {
-    data.xpLog ||= [];
-    data.xpLog.push({ userId, type: String(a.type || '').slice(0, 20), gained, at: Date.now() });
-    if (data.xpLog.length > 20000) data.xpLog = data.xpLog.slice(-20000);
-  }
+  // Sổ cái điểm: mỗi lần số dư đổi đều ghi 1 dòng (cộng và tiêu), kèm số dư sau cùng.
+  logPoints(data, userId, a.type || 'other', gained + extra - spend, state.xp, why);
   const missions = missionsFor(state.daily.date, userId).map((m) => ({ ...m, progress: missionProgress(m, state.daily.counters), claimed: state.daily.claimed.includes(m.id) }));
   // Lưu cả kết quả phụ trong idem: nếu client gửi lại (mất mạng) thì vẫn hiện đúng
   // boss/card/hộp thay vì "boss thua" oan.

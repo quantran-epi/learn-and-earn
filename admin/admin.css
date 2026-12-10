@@ -4,6 +4,10 @@
    box-sizing mất và mọi ô width:100% + padding sẽ tràn ra ngoài màn hình. */
 *, *::before, *::after { box-sizing: border-box; }
 .app-shell { padding: 0 16px 40px; max-width: 100%; }
+/* Từ 900px app.css đổi .app-shell thành lưới "nav dọc 232px | nội dung" cho PWA. Trang
+   admin không có nav đó, nên #panel rơi vào cột 232px và co lại. Cho nó chiếm cả 2 cột. */
+#login, #panel { grid-column: 1 / -1; }
+@media (min-width: 900px) { #login, #panel { max-width: 760px; } }
 /* app.css làm topbar trong mờ (blur) cho app cuộn dưới; ở trang admin dòng quà
    hiện xuyên qua nên đổ nền đặc. */
 .topbar { padding: 12px 0 10px; background: var(--bg); }

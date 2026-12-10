@@ -416,13 +416,19 @@ localData.config.rewards = [{ id: 'test', icon: '🎁', name: 'Quà test', cost:
 const localBuy = localApply(localData, '555777999', { type: 'buy', rewardId: 'test' }, 'local-8');
 assert.equal(localBuy.state.xp, fixedPoints.gained - fixedExam.questions.length, 'buy deducts cost, leftover from combo stays');
 assert.equal(localBuy.state.redemptions[0].fulfilled, false);
-// Nhật ký thu nhập: mỗi lần cộng điểm ghi 1 dòng {userId,type,gained,at}; không cộng thì không ghi.
+// Nhật ký thu nhập: mỗi lần cộng điểm ghi 1 dòng {userId,type,gained,at,after}; không cộng thì không ghi.
 assert.ok(Array.isArray(localData.xpLog) && localData.xpLog.length > 0, 'xpLog must record gained points');
-assert.ok(localData.xpLog.every((e) => e.userId && e.type && e.gained > 0 && e.at), 'xpLog rows must be complete');
+assert.ok(localData.xpLog.every((e) => e.userId && e.type && e.gained !== 0 && e.at), 'xpLog rows must be complete');
+assert.ok(localData.xpLog.filter((e) => e.gained > 0).every((e) => Number.isFinite(e.after)), 'xpLog rows carry balance after');
 const logBefore = localData.xpLog.length;
 localData.config.rewards = [{ id: 'log-test', icon: '🎁', name: 'Quà log', cost: 1 }];
+const beforeBuy = localRead(localData, '555777999').xp;
 localApply(localData, '555777999', { type: 'buy', rewardId: 'log-test' }, 'log-buy');
-assert.equal(localData.xpLog.length, logBefore, 'spending points must not add an xpLog row');
+assert.equal(localData.xpLog.length, logBefore + 1, 'spending points writes one negative ledger row');
+const spendRow = localData.xpLog.at(-1);
+assert.equal(spendRow.gained, -1, 'spend row is negative');
+assert.equal(spendRow.after, beforeBuy - 1, 'spend row records balance after');
+assert.equal(localData.xpLog.filter((e) => e.gained > 0).every((e) => e.after > 0), true, 'every award row has a positive balance after');
 assert.equal(localRead(localData, '999999999').xp, 0);
 
 // Khoá quà theo cấp: user mới không mua được món trên trần cấp 1, và mua được sau khi đủ ngày.

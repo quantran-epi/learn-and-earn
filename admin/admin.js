@@ -643,6 +643,78 @@
     lessonTimer = setTimeout(loadLessons, 300);
   };
 
+  // ---------- Điểm: sổ cái từng lần cộng/trừ, lọc user + thời gian ----------
+  var points = null;
+  var pointUser = '';
+  var pointDays = 1;
+  var TYPE_LABEL = {
+    complete: 'Luyện bài', exam: 'Đề thi', boss: 'Boss chương', claimMission: 'Nhiệm vụ',
+    claimSet: 'Đổi thưởng bộ', region: 'Vùng đất', visit: 'Điểm danh', sell: 'Bán lại quà',
+    buy: 'Mua quà', admin: 'Admin cộng tay',
+  };
+  var TYPE_ICON = {
+    complete: '📖', exam: '📝', boss: '👹', claimMission: '🎯', claimSet: '🎴', region: '🧭',
+    visit: '📅', sell: '↩️', buy: '🛒', admin: '👑',
+  };
+  var VN_TZ = { timeZone: 'Asia/Ho_Chi_Minh' };
+  function fmtFull(ts) {
+    if (!ts) return '—';
+    return new Date(ts).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', second: '2-digit', day: '2-digit', month: '2-digit', year: '2-digit' });
+  }
+  function fmtPoints(n) {
+    var v = Number(n) || 0;
+    return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('vi-VN');
+  }
+
+  function renderPoints() {
+    if (!points) return;
+    var rows = points.rows || [];
+    var who = points.userId ? points.userId : points.users.length + ' user';    var head = points.total + ' lần · +' + points.plus.toLocaleString('vi-VN') + ' / −' + points.minus.toLocaleString('vi-VN');
+    if (points.balance !== null) head = 'Số dư hiện tại ' + Number(points.balance).toLocaleString('vi-VN') + ' ✦ · ' + head;
+    $('pt-sum').textContent = who + ' · ' + head + (rows.length < points.total ? ' · đang hiện ' + rows.length : '');
+
+    var totals = Object.keys(points.byType || {}).sort(function (a, b) { return points.byType[b] - points.byType[a]; });
+    if (totals.length) {
+      $('pt-list').innerHTML = '<li class="item item-static"><div class="item-main"><div class="lesson-title">Tổng theo nguồn</div>'
+        + totals.map(function (k) {
+          var v = points.byType[k];
+          return '<div class="lesson-q"><span class="lesson-q-main">' + (TYPE_ICON[k] || '•') + ' ' + esc(TYPE_LABEL[k] || k) + '</span>'
+            + '<span class="lesson-q-tag" style="color:' + (v < 0 ? '#D64545' : '#16794A') + '">' + fmtPoints(v) + ' ✦</span></div>';
+        }).join('') + '</div></li>';
+    }
+    $('pt-list').innerHTML += rows.map(function (r) {
+      var cls = r.gained < 0 ? 'is-bad' : 'is-ok';
+      return '<li class="item item-static"><div class="item-main">'
+        + '<div class="lesson-title">' + (TYPE_ICON[r.type] || '•') + ' ' + esc(TYPE_LABEL[r.type] || r.type) + ' · ' + esc(r.userId) + '</div>'
+        + '<div class="item-sub">' + fmtFull(r.at) + (r.why ? ' · ' + esc(r.why) : '') + '</div>'
+        + '</div><span class="item-cost ' + cls + '" style="color:' + (r.gained < 0 ? '#D64545' : '#16794A') + '">' + fmtPoints(r.gained) + '<small class="muted"> → ' + (r.after === null ? '—' : r.after.toLocaleString('vi-VN')) + '</small></span></li>';
+    }).join('') || '<li><p class="muted">Không có lần đổi điểm nào trong khoảng này.</p></li>';
+  }
+
+  var pointTimer = 0;
+  function loadPoints() {
+    clearTimeout(pointTimer);
+    return api('points?user=' + encodeURIComponent(pointUser) + '&days=' + pointDays).then(function (r) {
+      if (!r.body.ok) return;
+      points = r.body;
+      renderPoints();
+    }, function () {});
+  }
+
+  $('pt-user').oninput = function () {
+    pointUser = this.value.trim();
+    clearTimeout(pointTimer);
+    pointTimer = setTimeout(loadPoints, 300);
+  };
+
+  Array.prototype.forEach.call(document.querySelectorAll('.pt-day'), function (b) {
+    b.onclick = function () {
+      pointDays = Number(b.dataset.days) || 0;
+      Array.prototype.forEach.call(document.querySelectorAll('.pt-day'), function (x) { x.className = x === b ? 'btn btn-ghost btn-sm pt-day on' : 'btn btn-ghost btn-sm pt-day'; });
+      loadPoints();
+    };
+  });
+
   // ---------- Backup ----------
   var EVERY_LABEL = { 15: '15 phút', 30: '30 phút', 60: '1 giờ', 180: '3 giờ', 360: '6 giờ', 720: '12 giờ', 1440: '1 ngày' };
   function renderBackup() {
@@ -682,9 +754,10 @@
   Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
     b.onclick = function () {
       Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (x) { x.className = x === b ? 'on' : ''; });
-      ['rewards', 'promo', 'orders', 'users', 'events', 'backup', 'activity', 'lessons', 'config'].forEach(function (t) { $('tab-' + t).hidden = t !== b.dataset.tab; });
+      ['rewards', 'promo', 'orders', 'users', 'events', 'backup', 'activity', 'lessons', 'points', 'config'].forEach(function (t) { $('tab-' + t).hidden = t !== b.dataset.tab; });
       if (b.dataset.tab === 'activity') loadActivity();
       if (b.dataset.tab === 'lessons') loadLessons();
+      if (b.dataset.tab === 'points') loadPoints();
       if (b.dataset.tab === 'orders') loadOrders();
     };
   });
@@ -703,6 +776,7 @@
       renderConfig();
       if (view()) loadActivity();
       if (view() === 'lessons') loadLessons();
+      if (view() === 'points') loadPoints();
       if (view() === 'orders') loadOrders();
     });
   }

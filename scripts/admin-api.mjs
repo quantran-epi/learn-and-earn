@@ -4,7 +4,7 @@
 import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyCheerEdit, applyRewardEdit, activeCheers, givePoints, newData, promotionsOf, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState, EVENT_TYPES, isEventType, REGION_PIECES, regionOf } from './local-state.mjs';
+import { applyCheerEdit, applyRewardEdit, activeCheers, givePoints, logPoints, newData, promotionsOf, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState, EVENT_TYPES, isEventType, REGION_PIECES, regionOf } from './local-state.mjs';
 import { summarize } from './lesson-log.mjs';
 
 // Cùng quy ước id user với app: số Telegram hoặc "u:<tên>".
@@ -146,6 +146,57 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       const limit = Math.min(300, Math.max(1, Number(url.searchParams.get('limit')) || 100));
       const entries = lessonLog ? lessonLog.recent({ userId, limit }) : [];
       return json(res, { ok: true, entries, summary: summarize(entries), userId, limit, now: Date.now() });
+    }
+    if (route === 'points') {
+      const now = Date.now();
+      // Sổ cái điểm: TỪNG lần số dư đổi, mới nhất trước. Dữ liệu là data.xpLog (một nguồn duy
+      // nhất, cùng chỗ applyAction/điểm danh/admin cộng ghi). Dòng cũ chưa có `after` thì suy
+      // ngược từ số dư hiện tại: mọi dòng đều ra đúng số dư, kể cả log trước khi thêm trường.
+      const userId = String(url.searchParams.get('user') || '').trim().slice(0, 40);
+      const days = Number(url.searchParams.get('days'));
+      const limit = Math.min(500, Math.max(1, Number(url.searchParams.get('limit')) || 200));
+      const cutoff = Number.isFinite(days) && days > 0 ? now - days * 864e5 : 0;
+      const log = Array.isArray(data.xpLog) ? data.xpLog : [];
+
+      // Số dư hiện tại của từng user (dùng để lấp `after` cho dòng cũ).
+      const balance = new Map();
+      for (const [id, u] of Object.entries(data.users || {})) balance.set(id, Math.max(0, Math.round(Number(u?.xp) || 0)));
+      // Khớp CHỨA, không phân biệt hoa thường: admin hay gõ "quan" thay vì "u:quantrandev".
+      const needle = userId.toLowerCase();
+      const match = (id) => !needle || String(id).toLowerCase().includes(needle);
+      // Số dư chỉ có nghĩa khi chuỗi lọc khớp ĐÚNG MỘT user — gõ "quan" mà chỉ ra một người
+      // thì vẫn hiện số dư của người đó; khớp nhiều người thì ẩn (gộp là sai).
+      const matched = userId ? [...balance.keys()].filter((id) => id.toLowerCase().includes(needle)) : [];
+      const exactId = matched.length === 1 ? matched[0] : null;
+
+      // Đi ngược từ cuối. Dòng cũ (trước khi có sổ cái) không có `after` và không ghi lần tiêu
+      // → KHÔNG suy ra số dư (sẽ ra số sai). Trả `after: null` và UI hiện "—"; số dư chỉ tin
+      // được từ dòng mới trở đi.
+      const rows = [];
+      for (let i = log.length - 1; i >= 0; i--) {
+        const e = log[i];
+        if (!e || typeof e !== 'object' || !e.userId) continue;
+        if (userId && !match(e.userId)) continue;
+        const gained = Math.round(Number(e.gained) || 0);
+        const known = e.after !== undefined && e.after !== null && Number.isFinite(Number(e.after));
+        rows.push({ at: Number(e.at) || 0, userId: e.userId, type: String(e.type || ''), gained, after: known ? Math.round(Number(e.after)) : null, why: String(e.why || ''), legacy: !known });
+        if (rows.length > 2000) break;    // chặn quét cả 20k dòng khi mở "tất cả"
+      }
+      const kept = cutoff ? rows.filter((r) => r.at >= cutoff) : rows;
+
+      // Tổng hợp nhanh trên toàn bộ khoảng đang lọc (không chỉ trang hiện tại).
+      const byType = {};
+      let plus = 0;
+      let minus = 0;
+      for (const r of kept) {
+        byType[r.type] = (byType[r.type] || 0) + r.gained;
+        if (r.gained > 0) plus += r.gained; else minus += -r.gained;
+      }
+      return json(res, {
+        ok: true, rows: kept.slice(0, limit), total: kept.length, plus, minus,
+        balance: exactId ? balance.get(exactId) : null,
+        byType, users: Object.keys(data.users || {}), userId, days: days || 0, now,
+      });
     }
     if (route === 'orders') {
       // Mọi đơn quà, mới nhất trước — cùng dữ liệu bot /pending và /orders.
@@ -416,6 +467,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       try { out = givePoints(st, body?.amount, String(body?.note || '').trim().slice(0, 120)); }
       catch (err) { return json(res, { ok: false, error: err.message }, 400); }
       writeState(data, uid, st);
+      logPoints(data, uid, 'admin', out.gained, out.after, String(body?.note || '').trim() || 'Admin cộng tay');
       data.admin.log.push({ at: Date.now(), action: 'give', userId: uid, amount: out.gained, note: String(body?.note || '').slice(0, 120), ip });
       if (data.admin.log.length > LOG_MAX) data.admin.log = data.admin.log.slice(-LOG_MAX);
       save();
