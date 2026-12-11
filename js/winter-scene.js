@@ -39,12 +39,18 @@ const REGIONS = {
   },
   kailash: {
     dem: 'kailash_range_dem.json', lat: 31.0667, lon: 81.3167,
-    vert: 1.45, exposure: 0.92, sun: 0xffe8cf, sunI: 2.1, hemi: 0xa9b4e0, hemiI: 0.90,
-    sky: [0x03060f, 0x1e2447, 0x3a4362], fog: 0x3a4362, fogD: 0.016 * 25.2,
-    rock: 0x6b6154, rockHi: 0x93877a, rockDark: 0x2a241d,
-    snow: 0xfbfdff, snowShade: 0x8fa4cc, valley: 0x7d7565,
-    snowPx: { line: 5750, soft: 240, slope: 0.46, minAmt: 0.0 },
-    aurora: false, pines: 0, shards: 0, ice: 0, flags: true, lakes: true, clouds: true, camH: 0.75, camD: 0.62,
+    // Chuẩn Baikal v5: tương phản mạnh, nguồn sáng rõ, cảnh tối có chiều sâu.
+    // Kailash = cao nguyên Tây Tạng: đá nâu TRẦN, tuyết chỉ đọng trên đỉnh.
+    vert: 1.55, exposure: 0.86, sun: 0xffd9b0, sunI: 2.8, hemi: 0x8f86c4, hemiI: 0.42, moon: true,
+    sky: [0x05030f, 0x14123a, 0x33285e], fog: 0x2b2450, fogD: 0.55,
+    rock: 0x6a5744, rockHi: 0x9c8668, rockDark: 0x1e1710,
+    snow: 0xfdfbff, snowShade: 0x8e88c0, valley: 0x6a5a48,
+    // line 5900 / soft 130: tuyết chỉ trên đỉnh cao, đá trần ở mọi nơi khác.
+    // 5820/260: tuyết phủ ~10% cao nhất, chuyển mượt xuống 5820 → đỉnh trắng, sườn trần.
+    snowPx: { line: 5820, soft: 260, slope: 0.55, minAmt: 0.0 },
+    mw: 1.5, mist: 1.1, bump: 0.45, nrmS: 0.80,
+    sunPos: [0.42, 0.30, 0.68],
+    aurora: false, pines: 0, shards: 0, ice: 0, flags: true, lakes: true, clouds: true, camH: 0.72, camD: 0.62,
   },
   baikal: {
     dem: 'baikal_dem.json', lat: 53.5587, lon: 108.1650,
@@ -63,12 +69,21 @@ const REGIONS = {
   },
   mauson: {
     dem: 'mauson_dem.json', lat: 21.8441, lon: 106.9801,
-    vert: 1.9, exposure: 1.05, sun: 0xfff0da, sunI: 2.2, hemi: 0xa8c4e0, hemiI: 1.10,
-    sky: [0x060b16, 0x122334, 0x37566a], fog: 0x27455c, fogD: 0.55,
-    rock: 0x5a5a5e, rockHi: 0x8b8578, rockDark: 0x272a2c,
-    snow: 0xf4fbff, snowShade: 0xa3bcd6, valley: 0x3b4a3c,
-    snowPx: { line: 1250, soft: 160, slope: 0.44, minAmt: 0.0 },
-    aurora: false, pines: 3200, shards: 0, ice: 0, temple: true, mist: 3.2, camH: 0.45, camD: 0.68,
+    // Chuẩn Baikal v5. Mẫu Sơn = rừng thông DÀY NHẤT 4 vùng, đồi thấp, chùa, sương.
+    // Tông xám-xanh giá lạnh, không phải xanh lá nhiệt đới.
+    vert: 2.1, exposure: 0.98, sun: 0xd8e4f0, sunI: 1.9, hemi: 0x8fa8c0, hemiI: 0.58, moon: true,
+    sky: [0x05080f, 0x101c2c, 0x2c4453], fog: 0x3d5566, fogD: 0.55,
+    rock: 0x4a4c50, rockHi: 0x7d7a70, rockDark: 0x1c2024,
+    snow: 0xf0f7ff, snowShade: 0x93aec4, valley: 0x3a4a44,
+    // 1320/200: tuyết đỉnh trên 1320 m (~8% diện tích), sườn dưới trần.
+    snowPx: { line: 1320, soft: 200, slope: 0.46, minAmt: 0.0 },
+    // Rừng dày nhất: 24000 cây, lô fbm thưa ngưỡng 0.215 (≈48% diện tích có cây).
+    pinesBand: [0.03, 0.72], pinesSlope: 0.62, pinesDensity: 0.215,
+    // mist 1.8 (thay 3.4): sương dày 3.4 phủ trắng cả khung, mất hình núi.
+    mw: 1.2, mist: 1.8, bump: 0.40, nrmS: 0.70,
+    sunPos: [0.50, 0.26, 0.62],
+    aurora: false, pines: 24000, shards: 0, ice: 0, // camH 1.05: vert 2.1 làm relief cao gấp rưỡi, mắt 0.42 chui vào vách (ảnh kiểm).
+    temple: true, camH: 0.95, camD: 0.72, lookY: 0.60,
   },
 };
 
@@ -745,10 +760,10 @@ export async function mountScene(host, opts) {
         if (t < band[0] || t > band[1]) return false;
         // Lô rừng: nhiễu fbm ~300 m tạo mảng ĐẶC / mảng trống xen kẽ. Rải ngẫu nhiên
         // đều tay trông thưa ở mọi mật độ (sếp chê 2026-12-11).
-        // Ngưỡng 0.235 (thay 0.21): chỉ ~25% diện tích nhận cây, PHÂN BỐ CỤM rõ —
-        // mảng đặc / mảng trống hẳn. Hạ ngưỡng thì cây rải đều, đọc ra thưa
-        // (sếp bắt 2026-12-11).
-        return fbm(x / (SIZE * 0.26), z / (SIZE * 0.26), 3) > 0.232;
+        // Ngưỡng lô theo vùng: Alaska 0.232 (~40% diện tích), Mẫu Sơn 0.215 (~48%,
+        // rừng dày nhất 4 vùng theo yêu cầu sếp). fbm 4 octave có trung bình ~0.23
+        // chứ không phải 0.5 — đặt ngưỡng 0.5 thì không cây nào mọc.
+        return fbm(x / (SIZE * 0.26), z / (SIZE * 0.26), 3) > (R.pinesDensity || 0.232);
       } : null);
   }
   if (R.shards) {
