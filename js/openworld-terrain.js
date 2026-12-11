@@ -1,0 +1,95 @@
+// Lõi địa hình open world — HÀM THUẦN, không import three.
+// Dùng để: (1) client dựng lưới, (2) scripts/openworld-selftest.mjs kiểm bằng Node.
+//
+// ĐỊA HÌNH = DEM THẬT, KHÔNG NOISE:
+//   - `vietnam_dem_macro.json`: SRTM1 (NASA/AWS, public domain) 2°×2° quanh N20-21
+//     E104-105 (Lạng Sơn → vịnh Bắc Bộ), downsample về cell ~154 m, extent ~222 km.
+//     721×721 ô, 1.32 MB JSON base64 int16 (cùng format docs/tex/*.json).
+//   - `mauson_wide_dem.json`: SRTM cell 35.47 m, 13.6 km, dùng làm lớp chi tiết
+//     quanh gốc (bán kính 8 km; 8→12 km blend sang macro bằng smoothstep).
+//   - Không cộng bump noise. Sai số nội suy bilinear ở cell 154 m là đủ; thêm noise
+//     nữa là quay lại đúng thứ sếp chê.
+//
+// heightAt(x,z) là hàm THUẦN của (x,z) → mọi tile/vành dựng độc lập, mép khớp bit-for-bit.
+
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+// extent lấy TỪ FILE (cell*(N-1)), không hardcode: đổi file DEM là world tự khớp.
+export let WORLD = 222000;
+export let HALF = WORLD / 2;
+export function setWorldExtent(extent) { WORLD = extent; HALF = extent / 2; }
+export const SEA = 0;              // mực nước biển (DEM SRTM: 0 = mặt biển)
+export const DEM_R0 = 8000;        // trong 8 km: chi tiết 35 m
+export const DEM_R1 = 12000;       // 8→12 km: blend sang macro
+
+let MACRO = null;   // { N, cell, H: Int16Array, ox, oz }  ox/oz = toạ độ world của ô (0,0)
+let FINE = null;    // { N, cell, H, i0, j0 }
+
+export function setMacroDEM(d) { MACRO = d; }
+// Lớp chi tiết KHÔNG dùng ở P1: mauson_wide_dem là 106.98°E, macro là 104–105°E —
+// hai vùng địa lý khác nhau, ghép vào là bản đồ sai. Giữ API để P2 nạp SRTM 30 m
+// CÙNG vùng nếu cần.
+export function setFineDEM(d) { FINE = d; }
+export const hasDEM = () => !!MACRO;
+
+// Bilinear trên lưới Int16; viền clamp (ngoài file = giữ ô biên, sương phủ).
+function bilinear(H, N, cell, fx, fz) {
+  const x0 = Math.floor(fx), z0 = Math.floor(fz);
+  const tx = fx - x0, tz = fz - z0;
+  const xa = clamp(x0, 0, N - 1), xb = clamp(x0 + 1, 0, N - 1);
+  const za = clamp(z0, 0, N - 1), zb = clamp(z0 + 1, 0, N - 1);
+  return (H[za * N + xa] * (1 - tx) + H[za * N + xb] * tx) * (1 - tz)
+       + (H[zb * N + xa] * (1 - tx) + H[zb * N + xb] * tx) * tz;
+}
+
+function macroAt(x, z) {
+  if (!MACRO) return SEA;
+  const { N, cell, H, ox, oz } = MACRO;
+  return bilinear(H, N, cell, (x - ox) / cell, (z - oz) / cell);
+}
+function fineAt(x, z) {
+  if (!FINE) return null;
+  const { N, cell, H, i0, j0 } = FINE;
+  // FINE phủ bán kính 8 km quanh gốc; ngoài lưới trả null để caller fallback macro.
+  const fx = (x + DEM_R0) / cell + i0;
+  const fz = (z + DEM_R0) / cell + j0;
+  if (fx < 0 || fz < 0 || fx > N - 1 || fz > N - 1) return null;
+  return bilinear(H, N, cell, fx, fz);
+}
+
+export function heightAt(x, z) {
+  return macroAt(x, z);
+}
+
+// Mực nước theo DEM: ô ≤ SEA là nước. heightAt trả thẳng cao độ DEM (có thể âm).
+// Lưới địa hình vẽ cả phần dưới 0; mặt nước phẳng ở y=SEA che phần âm.
+export const isWater = (x, z) => heightAt(x, z) <= SEA;
+
+// Chân object — hàm DUY NHẤT dùng lúc đặt prop. sink để sườn dốc không hở mép.
+export function propGroundY(x, z, sink) {
+  return heightAt(x, z) - (sink === undefined ? 0.3 : sink);
+}
+
+/* ---------- decode helper dùng chung client + test ----------
+   base64 Int16 little-endian (Buffer mặc định trên x86; client dùng Uint8Array). */
+export function decodeDEM(j, ox, oz, i0, j0) {
+  const N = j.N, cell = j.cell || 20;
+  const bin = typeof atob === 'function'
+    ? Uint8Array.from(atob(j.b64), (c) => c.charCodeAt(0))
+    : new Uint8Array(Buffer.from(j.b64, 'base64'));
+  const H = new Int16Array(bin.buffer, bin.byteOffset, N * N);
+  return { N, cell, H, ox, oz, i0, j0 };
+}
+
+export function sampleStats(n, rnd) {
+  let mn = Infinity, mx = -Infinity, wet = 0, nan = 0;
+  for (let i = 0; i < n; i++) {
+    const x = (rnd() - 0.5) * WORLD, z = (rnd() - 0.5) * WORLD;
+    const h = heightAt(x, z);
+    if (!isFinite(h)) { nan++; continue; }
+    if (h < mn) mn = h; if (h > mx) mx = h;
+    if (h <= SEA) wet++;
+  }
+  return { mn, mx, wetFrac: wet / n, nan };
+}

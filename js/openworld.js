@@ -1,0 +1,707 @@
+// Thế giới mở 300×300 km — P1: địa hình + camera bay.
+// Trang: docs/openworld.html. Chỉ three.js. Logic địa hình thuần ở js/openworld-terrain.js
+// (test bằng node: scripts/openworld-selftest.mjs).
+//
+// KIẾN TRÚC ĐỊA HÌNH: VÒNG CỰC quanh camera (polar rings), không phải tile.
+//   Vì sao: 300 km mà tile 2 km = 22k tile → không thể ≤60 draw call và streaming sẽ
+//   luôn giật. Vòng cực cho đúng độ phân giải theo khoảng cách, 3 mesh tổng, không
+//   bookkeeping tile, không pop-in từng ô. Mọi đỉnh dùng heightAt (hàm thuần của toạ độ
+//   thế giới) nên vành ghép khớp tuyệt đối; mép trong/ngoài mỗi vành dùng CÙNG số đoạn
+//   góc nên không hở.
+//   Vành: A 0–3 km (128 góc × 24 dòng), B 3–10 km (128×16), C 10–40 km (128×10).
+//   Ngoài 40 km: không vẽ — sương đục hoàn toàn ở 25 km nên mép world không bao giờ lộ.
+//
+// CAMERA: free-fly MẶC ĐỊNH (joystick trái bay, phải xoay, ×1/×10/×50; WASD+Shift).
+//   Auto (cinematic) là nút bật: bay theo Catmull-Rom qua các điểm đẹp, bấm là cầm lái.
+//   Chống giật: velocity smoothing, FOV theo tốc độ, dt-based, không lookAt threshold.
+import * as THREE from 'three';
+import {
+  heightAt, propGroundY, setMacroDEM, setWorldExtent, decodeDEM, SEA, WORLD, HALF,
+} from './openworld-terrain.js';
+
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+
+/* ---------- nạp DEM (SRTM thật, 222 km) ---------- */
+async function loadWorldDEM(base, progress) {
+  const res = await fetch(base + 'vietnam_dem_440km.json');
+  if (!res.ok) throw new Error('DEM ' + res.status);
+  // Đọc stream để báo % thật (1.32 MB; mạng 3G vẫn mất vài giây).
+  const total = +res.headers.get('content-length') || 1386000;
+  // CHỈ lấy reader khi thực sự đọc stream — gọi getReader() rồi lại res.text() là
+  // body đã bị khoá → TypeError (ảnh kiểm 2026-12-12).
+  // ?nostream=1: bỏ stream. Headless --virtual-time-budget treo khi chờ reader.read().
+  const useStream = !!(progress && res.body && res.body.getReader && !/[?&]nostream=1\b/.test(location.search));
+  let text;
+  if (useStream) {
+    const reader = res.body.getReader();
+    const chunks = [];
+    let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      got += value.length;
+      progress(Math.min(99, got / total * 90));
+    }
+    const buf = new Uint8Array(got);
+    let off = 0;
+    for (const c of chunks) { buf.set(c, off); off += c.length; }
+    text = new TextDecoder().decode(buf);
+  } else {
+    text = await res.text();
+  }
+  const j = JSON.parse(text);
+  // Gốc (0,0) world = tâm file.
+  if (progress) progress(94);
+  setWorldExtent((j.N - 1) * (j.cell || 20));
+  setMacroDEM(decodeDEM(j, -HALF, -HALF, 0, 0));
+  if (progress) progress(100);
+  await new Promise((r) => setTimeout(r, 120));   // để thanh kịp chạy tới 100%
+  return j;
+}
+
+/* ---------- vòng cực ---------- */
+const RINGS = [
+  { r0: 4, r1: 3000, ang: 128, rows: 26 },     // sát camera, mịn
+  { r0: 3000, r1: 10000, ang: 128, rows: 16 }, // trung
+  { r0: 10000, r1: 40000, ang: 128, rows: 10 },// xa, thô
+];
+const FOG_NEAR = 250, FOG_FAR = 25000, FAR_PLANE = 60000;
+
+function buildRing(ring, cx, cz) {
+  const { r0, r1, ang, rows } = ring;
+  const nv = (rows + 1) * ang;
+  const pos = new Float32Array(nv * 3);
+  const col = new Float32Array(nv * 3);
+  const idx = [];
+  // Màu theo cao độ + dốc + độ ẩm (biome-lite, chưa cần biome map đầy đủ ở P1).
+  const grassLo = [0.055, 0.09, 0.06], grassHi = [0.10, 0.14, 0.09];
+  const rock = [0.16, 0.17, 0.18], snow = [0.55, 0.62, 0.70];
+  for (let k = 0; k <= rows; k++) {
+    const t = k / rows;
+    const r = r0 * Math.pow(r1 / r0, t);          // giãn theo log → gần dày, xa thưa
+    for (let a = 0; a < ang; a++) {
+      const th = (a / ang) * Math.PI * 2;
+      const x = cx + Math.cos(th) * r, z = cz + Math.sin(th) * r;
+      const y = heightAt(x, z);
+      const vi = k * ang + a;
+      pos[vi * 3] = x; pos[vi * 3 + 1] = y; pos[vi * 3 + 2] = z;
+
+      const e = Math.max(4, r * 0.004);
+      const slope = Math.hypot(heightAt(x + e, z) - heightAt(x - e, z), heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e);
+      let cr = grassLo[0], cg = grassLo[1], cb = grassLo[2];
+      const g2 = clamp((y - SEA) / 900, 0, 1);
+      cr += (grassHi[0] - cr) * g2; cg += (grassHi[1] - cg) * g2; cb += (grassHi[2] - cb) * g2;
+      const rk = clamp((slope - 0.55) / 0.9, 0, 1);
+      cr += (rock[0] - cr) * rk; cg += (rock[1] - cg) * rk; cb += (rock[2] - cb) * rk;
+      const sn = clamp((y - 1500) / 500, 0, 1) * (1 - clamp((slope - 1.1) / 0.9, 0, 1));
+      cr += (snow[0] - cr) * sn; cg += (snow[1] - cg) * sn; cb += (snow[2] - cb) * sn;
+      const wet = y < SEA + 3 ? 0.25 : 1;
+      col[vi * 3] = cr * wet; col[vi * 3 + 1] = cg * wet; col[vi * 3 + 2] = cb * wet;
+    }
+  }
+  for (let k = 0; k < rows; k++) {
+    for (let a = 0; a < ang; a++) {
+      const a2 = (a + 1) % ang;
+      const v00 = k * ang + a, v01 = k * ang + a2;
+      const v10 = (k + 1) * ang + a, v11 = (k + 1) * ang + a2;
+      idx.push(v00, v10, v01, v01, v10, v11);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  g.computeBoundingSphere();
+  return g;
+}
+
+/* ---------- cây/bụi quanh camera: ô thế giới 512 m, deterministic ---------- */
+function mulberry(seed) {
+  let t = seed >>> 0;
+  return function () {
+    t += 0x6D2B79F5;
+    let r = t;
+    r = Math.imul(r ^ (r >>> 15), r | 1);
+    r ^= r + Math.imul(r ^ (r >>> 7), r | 61);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const CELL = 512, PROP_R = 4200;   // prop chỉ trong 4.2 km — xa hơn sương đã nuốt
+
+function treeGeometries() {
+  const trunk = new THREE.CylinderGeometry(0.028, 0.055, 0.62, 5, 1, true); trunk.translate(0, 0.31, 0);
+  const b1 = new THREE.IcosahedronGeometry(0.32, 0); b1.scale(1.3, 0.6, 1.3); b1.translate(0, 0.70, 0);
+  const b2 = new THREE.IcosahedronGeometry(0.23, 0); b2.scale(1.15, 0.6, 1.15); b2.translate(0.17, 0.90, -0.10);
+  const b3 = new THREE.IcosahedronGeometry(0.19, 0); b3.scale(1.15, 0.6, 1.15); b3.translate(-0.16, 0.82, 0.13);
+  const parts = [trunk, b1, b2, b3];
+  let total = 0; for (const g of parts) total += g.attributes.position.count;
+  const P = new Float32Array(total * 3), Nn = new Float32Array(total * 3);
+  const idx = []; let off = 0;
+  for (const g of parts) {
+    P.set(g.attributes.position.array, off * 3);
+    Nn.set(g.attributes.normal.array, off * 3);
+    const ix = g.index;
+    if (ix) for (let i = 0; i < ix.count; i++) idx.push(ix.getX(i) + off);
+    else for (let i = 0; i < g.attributes.position.count; i++) idx.push(i + off);
+    off += g.attributes.position.count;
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(P, 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(Nn, 3));
+  out.setIndex(idx); out.computeBoundingSphere();
+  return out;
+}
+
+export async function mountOpenWorld(host, opts) {
+  const O = opts || {};
+  const ui = O.ui || {};
+  const demInfo = await loadWorldDEM(O.texBase || 'tex/', ui.progress);
+  if (ui.loading) { ui.loading.classList.add('gone'); }
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  let ratio = Math.min(devicePixelRatio || 1, 1.5);
+  renderer.setPixelRatio(ratio);
+  renderer.setSize(host.clientWidth || innerWidth, host.clientHeight || innerHeight, false);
+  renderer.toneMapping = THREE.NoToneMapping;
+  host.appendChild(renderer.domElement);
+  const canvas = renderer.domElement;
+  canvas.style.display = 'block';
+  canvas.style.touchAction = 'none';
+
+  const MIST = 0x1b2a33;   // sương đêm xanh lạnh (bầu trời sao phía trên)
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(MIST);
+  // Sương tuyến tính tới 25 km: mép vành xa (40 km) luôn bị nuốt, không bao giờ thấy chân trời cắt.
+  scene.fog = new THREE.Fog(MIST, FOG_NEAR, FOG_FAR);
+  const camera = new THREE.PerspectiveCamera(66, 1, 1, FAR_PLANE);
+  camera.rotation.order = 'YXZ';
+
+  scene.add(new THREE.HemisphereLight(0x7f97b8, 0x1a2118, 0.55));
+  scene.add(new THREE.AmbientLight(0x2c3a4a, 0.30));
+  const sunDir = new THREE.Vector3(0.42, 0.55, 0.2).normalize();
+  const sun = new THREE.DirectionalLight(0xa8bcd8, 0.38);   // trăng
+  sun.position.copy(sunDir).multiplyScalar(1000);
+  scene.add(sun);
+
+  // ---------- trời: gradient + SAO + NGÂN HÀ + sao băng ----------
+  // Shader sao/Ngân Hà copy từ js/winter-scene.js (Kailash) — đã xử lý đúng các lỗi
+  // "sao xếp hàng" (hash số nguyên thay sin) và lưới kinh–vĩ độ. Skydome GẮN camera
+  // mỗi frame (position.copy(camera)) → không parallax khi bay nhanh 300 km.
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(FAR_PLANE * 0.85, 48, 32), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: {
+      a: { value: new THREE.Color(0x04070f) },        // thiên đỉnh tối
+      b: { value: new THREE.Color(0x0a1426) },
+      c: { value: new THREE.Color(0x1d3550) },        // chân trời
+      mw: { value: 1.25 },
+      aur: { value: 0.0 },
+      t: { value: 0 },
+    },
+    vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader: `
+      varying vec3 vP; uniform vec3 a,b,c; uniform float mw, aur, t;
+      float hash(vec3 p){ return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453); }
+      // hash số nguyên cho sao: sin-hash mất chính xác ở toạ độ ô lớn → sao xếp hàng
+      // thành dải thẳng (sếp bắt ở winter-scene 2026-12-11).
+      float hashA(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+      float starCell(vec3 d, float nAz, float nEl, float thresh, float radRad, float seed, float tt){
+        float el = asin(clamp(d.y, -1.0, 1.0));
+        vec2 uv = vec2(atan(d.z, d.x) / 6.2831853 + 0.5, el / 3.14159265 + 0.5) * vec2(nAz, nEl);
+        vec2 cell = floor(uv), f = fract(uv);
+        vec3 k = vec3(cell, seed);
+        float mag = hashA(k + 3.0);
+        if (mag < thresh) return 0.0;
+        vec2 rnd = vec2(hashA(k + 11.0), hashA(k + 19.0)) * 0.5 + 0.25;
+        float da = (f.x - rnd.x) * (6.2831853 / nAz) * max(0.08, cos(el));
+        float de = (f.y - rnd.y) * (3.14159265 / nEl);
+        float cellAng = 3.14159265 / nEl;
+        float rad = min(radRad, cellAng * 0.4);
+        float gain = 0.6 + 0.4 * hashA(k + 29.0);
+        float tw = 0.88 + 0.12 * sin(tt * (1.3 + 2.7 * hashA(k + 37.0)) + mag * 40.0);
+        return smoothstep(rad * gain, 0.0, length(vec2(da, de))) * tw;
+      }
+      float n3(vec3 p){
+        vec3 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+        float n = 0.0;
+        for(int z=0;z<2;z++)for(int y=0;y<2;y++)for(int x=0;x<2;x++){
+          vec3 o = vec3(float(x),float(y),float(z));
+          n += (1.0-abs(o.x-f.x))*(1.0-abs(o.y-f.y))*(1.0-abs(o.z-f.z))*hash(i+o);
+        }
+        return n;
+      }
+      float fbm3(vec3 p){ float s=0.0,am=0.5; for(int k=0;k<5;k++){ s+=am*n3(p); p*=2.03; am*=0.5; } return s; }
+      void main(){
+        vec3 dir = normalize(vP);
+        float h = dir.y*0.5+0.5;
+        vec3 col = mix(c, b, smoothstep(0.50,0.74,h));
+        col = mix(col, a, smoothstep(0.70,0.99,h));
+        col = mix(c, col, smoothstep(0.40,0.56,h));
+        // --- Ngân Hà ---
+        vec3 bandN = normalize(vec3(0.62, 0.58, 0.0));
+        float dist = dot(dir, bandN);
+        float band = exp(-pow(dist * 4.2, 2.0));
+        float halo = exp(-pow(dist * 1.9, 2.0)) * 0.26;
+        float dust = smoothstep(0.012, 0.055, abs(dist)) * 0.50;
+        float cloud = fbm3(dir * 9.0) * 0.60 + fbm3(dir * 26.0) * 0.40;
+        cloud = smoothstep(0.38, 0.72, cloud);
+        float bandMask = (band + halo) * (1.0 - dust * 0.55);
+        vec3 mwCol = mix(vec3(0.34,0.44,0.72), vec3(0.92,0.86,0.74), band);
+        col += mwCol * bandMask * cloud * 0.24 * mw;
+        col += vec3(0.90,0.92,1.0) * bandMask * mw * 0.55 * starCell(dir, 1100.0, 550.0, 0.93, 0.0018, 5.0, t);
+        col += vec3(0.85,0.88,1.0) * bandMask * mw * 0.20 * starCell(dir, 1700.0, 850.0, 0.93, 0.0016, 6.0, t);
+        // --- Sao: 3 tầng mật độ ---
+        float stars = 0.0;
+        stars += starCell(dir,  520.0,  260.0, 0.980, 0.0022, 1.0, t) * 1.00;
+        stars += starCell(dir,  890.0,  445.0, 0.995, 0.0017, 2.0, t) * 0.45;
+        stars += starCell(dir, 1386.0,  693.0, 0.990, 0.0015, 3.0, t) * 0.18;
+        stars *= smoothstep(0.46, 0.70, h) * (0.75 + 0.45 * (1.0 - abs(dist)));
+        col += vec3(0.88, 0.92, 1.0) * stars;
+        col += vec3(0.95, 0.96, 1.0) * smoothstep(0.50, 0.66, h) * starCell(dir, 150.0, 75.0, 0.975, 0.0045, 4.0, t);
+        gl_FragColor = vec4(col, 1.0);
+        #include <colorspace_fragment>
+      }`,
+  }));
+  sky.renderOrder = -1;
+  scene.add(sky);
+
+  /* ---------- sao băng: 2–4 vệt mỗi 15–40 s, tôn trọng reduced-motion ----------
+     1 BufferGeometry LineSegments cho TOÀN BỘ vệt đang bay (tối đa 4) → 1 draw call.
+     Mỗi vệt: đầu + đuôi (2 đỉnh), alpha theo material (LineBasicMaterial không có
+     gradient theo đỉnh nên dùng màu đỉnh + additive blending để đuôi mờ dần). */
+  const METEORS = reduced ? 0 : 4;
+  const meteorGeo = new THREE.BufferGeometry();
+  meteorGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(METEORS * 2 * 3), 3));
+  meteorGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(METEORS * 2 * 3), 3));
+  const meteorMesh = new THREE.LineSegments(meteorGeo, new THREE.LineBasicMaterial({
+    vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+  }));
+  meteorMesh.frustumCulled = false;
+  meteorMesh.renderOrder = 2;
+  scene.add(meteorMesh);
+  const meteors = [];
+  for (let i = 0; i < METEORS; i++) meteors.push({ alive: false, t: 0, next: 2 + Math.random() * 20, from: new THREE.Vector3(), dir: new THREE.Vector3() });
+  const _skyR = FAR_PLANE * 0.80;
+  function spawnMeteor(m) {
+    const az = Math.random() * Math.PI * 2;
+    const el = 0.35 + Math.random() * 0.7;                 // cao trên trời
+    m.from.set(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el));
+    const tAz = az + (Math.random() - 0.5) * 1.2;
+    const tEl = el - 0.25 - Math.random() * 0.35;
+    m.dir.set(Math.cos(tAz) * Math.cos(tEl), Math.sin(tEl), Math.sin(tAz) * Math.cos(tEl)).sub(m.from).normalize();
+    m.t = 0; m.alive = true;
+    m.life = 0.7 + Math.random() * 0.8;
+  }
+  function updateMeteors(dt, elapsed) {
+    if (!METEORS) return;
+    const pos = meteorGeo.attributes.position.array;
+    const col = meteorGeo.attributes.color.array;
+    let any = false;
+    for (let i = 0; i < METEORS; i++) {
+      const m = meteors[i];
+      if (!m.alive) {
+        m.next -= dt;
+        if (m.next <= 0) { spawnMeteor(m); m.next = 15 + Math.random() * 25; }
+      }
+      const o = i * 6;
+      if (!m.alive) { for (let k = 0; k < 6; k++) { pos[o + k] = 0; col[o + k] = 0; } continue; }
+      any = true;
+      m.t += dt;
+      const u = m.t / m.life;
+      if (u >= 1) { m.alive = false; for (let k = 0; k < 6; k++) { pos[o + k] = 0; col[o + k] = 0; } continue; }
+      const head = m.from.clone().addScaledVector(m.dir, u * 0.9);
+      const tail = head.clone().addScaledVector(m.dir, -0.06 - Math.random() * 0.001);
+      // gắn vào camera (skydome): vị trí tương đối quanh mắt
+      pos[o] = px + head.x * _skyR; pos[o + 1] = py + head.y * _skyR; pos[o + 2] = pz + head.z * _skyR;
+      pos[o + 3] = px + tail.x * _skyR; pos[o + 4] = py + tail.y * _skyR; pos[o + 5] = pz + tail.z * _skyR;
+      const a = Math.sin(Math.PI * u);                  // mờ dần hai đầu
+      col[o] = 1.0 * a; col[o + 1] = 0.95 * a; col[o + 2] = 0.85 * a;
+      col[o + 3] = 0.35 * a; col[o + 4] = 0.4 * a; col[o + 5] = 0.5 * a;
+    }
+    meteorGeo.attributes.position.needsUpdate = true;
+    meteorGeo.attributes.color.needsUpdate = true;
+  }
+
+  const terrainMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  const ringMeshes = RINGS.map((r) => {
+    const m = new THREE.Mesh(buildRing(r, 0, 0), terrainMat);
+    m.frustumCulled = false;
+    scene.add(m);
+    return m;
+  });
+
+  // Nước: một tấm phẳng ở mực SEA, CHỈ phủ tới vành địa hình xa nhất (40 km).
+  // Phủ cả 300 km thì khi bay cao sẽ thấy "đại dương" vô tận vì ngoài vành không có
+  // đất vẽ (ảnh kiểm 2026-12-12). Ngoài 40 km sương đã đục hoàn toàn.
+  {
+    const WR = RINGS[RINGS.length - 1].r1 * 1.02;
+    const w = new THREE.Mesh(
+      new THREE.PlaneGeometry(WR * 2, WR * 2, 1, 1),
+      new THREE.MeshStandardMaterial({ color: 0x0a1216, roughness: 0.12, metalness: 0.15, transparent: true, opacity: 0.92 })
+    );
+    w.rotation.x = -Math.PI / 2;
+    w.position.y = SEA;
+    scene.add(w);
+  }
+
+  /* ---------- props: cây + bụi, gom theo ô 512 m quanh camera ---------- */
+  const treeGeo = treeGeometries();
+  const bushGeo = new THREE.IcosahedronGeometry(0.5, 0); bushGeo.scale(1.5, 0.55, 1.5); bushGeo.translate(0, 0.22, 0);
+  const CAP_TREES = 6000, CAP_BUSH = 6000;
+  const leafMat = () => new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true });
+  const trees = new THREE.InstancedMesh(treeGeo, leafMat(), CAP_TREES);
+  const bushes = new THREE.InstancedMesh(bushGeo, leafMat(), CAP_BUSH);
+  for (const m of [trees, bushes]) {
+    m.frustumCulled = false;
+    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    scene.add(m);
+  }
+  const dummy = new THREE.Object3D();
+  const col = new THREE.Color();
+  const _m4 = new THREE.Matrix4();
+  const _p = new THREE.Vector3();
+
+  function cellProps(ix, iz) {
+    const rng = mulberry((ix * 73856093) ^ (iz * 19349663) ^ 0x9e3779b9);
+    const x0 = (ix - 0.5) * CELL, z0 = (iz - 0.5) * CELL;
+    const list = [];
+    const want = 22;
+    for (let k = 0; k < want * 4 && list.length < want; k++) {
+      const x = x0 + 6 + rng() * (CELL - 12);
+      const z = z0 + 6 + rng() * (CELL - 12);
+      const h = heightAt(x, z);
+      if (h < SEA + 1.5 || h > 1750) continue;               // dưới nước / trên đường cây
+      const e = 4;
+      const slope = Math.hypot(heightAt(x + e, z) - heightAt(x - e, z), heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e);
+      if (slope > 1.4) continue;                             // vách đá trần
+      if (fbmLocal(x, z) < 0.30) continue;                   // lô rừng / bãi trống
+      const s = 9 + rng() * 9;
+      list.push({ x, z, y: propGroundY(x, z, 0.35), s, rot: rng() * 6.283, tint: rng(), bush: rng() < 0.75 });
+    }
+    return list;
+  }
+  // nhiễu riêng cho lô rừng (không phụ thuộc module terrain để giữ nhanh)
+  function fbmLocal(x, z) {
+    const n = (a, b) => {
+      const xi = Math.floor(a), zi = Math.floor(b);
+      const xf = a - xi, zf = b - zi;
+      const u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
+      const h = (i, k) => { let s = i * 374761393 + k * 668265263; s = (s ^ (s >> 13)) * 1274126177; return ((s ^ (s >> 16)) >>> 0) / 4294967295; };
+      const a1 = h(xi, zi), b1 = h(xi + 1, zi), c1 = h(xi, zi + 1), d1 = h(xi + 1, zi + 1);
+      return a1 * (1 - u) * (1 - v) + b1 * u * (1 - v) + c1 * (1 - u) * v + d1 * u * v;
+    };
+    return (n(x / 300, z / 300) * 0.6 + n(x / 90 + 7, z / 90 + 3) * 0.4);
+  }
+
+  const propCells = new Map();
+  let propsDirty = true;
+
+  function updateProps(cx, cz) {
+    const ax = Math.round(cx / CELL), az = Math.round(cz / CELL);
+    const rad = Math.ceil(PROP_R / CELL);
+    const want = new Set();
+    for (let dz = -rad; dz <= rad; dz++) {
+      for (let dx = -rad; dx <= rad; dx++) {
+        if ((dx * dx + dz * dz) * CELL * CELL > PROP_R * PROP_R) continue;
+        want.add((ax + dx) + ',' + (az + dz));
+      }
+    }
+    let changed = false;
+    for (const k of propCells.keys()) if (!want.has(k)) { propCells.delete(k); changed = true; }
+    for (const k of want) {
+      if (propCells.has(k)) continue;
+      const [ix, iz] = k.split(',').map(Number);
+      propCells.set(k, cellProps(ix, iz));
+      changed = true;
+    }
+    if (changed) propsDirty = true;
+  }
+
+  function rebuildProps() {
+    let ti = 0, bi = 0;
+    for (const list of propCells.values()) {
+      for (const c of list) {
+        dummy.position.set(c.x, c.y, c.z);
+        dummy.rotation.set(0, c.rot, 0);
+        dummy.scale.setScalar(c.s);
+        dummy.updateMatrix();
+        if (ti < CAP_TREES) {
+          trees.setMatrixAt(ti, dummy.matrix);
+          col.setHex(0x1e2a18).offsetHSL((c.tint - 0.5) * 0.05, (c.tint - 0.5) * 0.1, (c.tint - 0.5) * 0.08);
+          trees.setColorAt(ti, col);
+          ti++;
+        }
+        if (c.bush && bi < CAP_BUSH) {
+          dummy.position.y = propGroundY(c.x + 3, c.z + 2, 0.25);
+          dummy.scale.setScalar(c.s * 0.35);
+          dummy.updateMatrix();
+          bushes.setMatrixAt(bi, dummy.matrix);
+          col.setHex(0x243020);
+          bushes.setColorAt(bi, col);
+          bi++;
+        }
+      }
+    }
+    trees.count = ti; bushes.count = bi;
+    trees.instanceMatrix.needsUpdate = true; bushes.instanceMatrix.needsUpdate = true;
+    if (trees.instanceColor) trees.instanceColor.needsUpdate = true;
+    if (bushes.instanceColor) bushes.instanceColor.needsUpdate = true;
+    propsDirty = false;
+  }
+
+  /* ---------- người chơi / camera ---------- */
+  let px = 0, pz = 0, py = heightAt(0, 0) + 30;
+  let yaw = 0.7, pitch = -0.06;
+  let vel = new THREE.Vector3();          // smoothing
+  let speedMul = 100;                     // m/s, mặc định 100
+  let auto = false, autoT = 0;
+  const EYE_MIN = 3;                      // không chui dưới đất khi bay thấp
+  let fovTarget = 66;
+  let lastCX = 1e9, lastCZ = 1e9;
+
+  // Đường auto: vòng tròn lớn bán kính 18 km quanh gốc, cao độ theo terrain + sóng nhẹ.
+  // (P1: path cố định; P2 thay bằng waypoint đỉnh/thung lũng theo biome.)
+  function autoPose(t) {
+    const R = 18000, a = t * 0.011;
+    const x = Math.cos(a) * R, z = Math.sin(a) * R;
+    return {
+      x, z,
+      y: Math.max(heightAt(x, z) + 900, SEA + 600),
+      yaw: Math.atan2(-Math.sin(a + 0.02), -Math.cos(a + 0.02)) + Math.PI * 0.5,
+      pitch: -0.18,
+    };
+  }
+
+  /* ---------- input ---------- */
+  const keys = Object.create(null);
+  let jx = 0, jy = 0, lift = 0;
+  let stickId = null, lookId = null, lookX = 0, lookY = 0;
+  const stick = ui.stick || null, knob = ui.knob || null;
+  const R = 48;
+  function showStick(on, x, y) {
+    if (!stick) return;
+    stick.style.display = on ? 'block' : 'none';
+    if (on) { stick.style.left = x + 'px'; stick.style.top = y + 'px'; }
+    if (knob) knob.style.transform = 'translate(-50%,-50%)';
+  }
+  function onDown(e) {
+    if (e.pointerType !== 'mouse' && e.clientX < innerWidth * 0.5 && stickId === null) {
+      stickId = e.pointerId; lookX = e.clientX; lookY = e.clientY;
+      showStick(true, e.clientX, e.clientY);
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* cũ */ }
+    } else if (lookId === null) {
+      lookId = e.pointerId; lookX = e.clientX; lookY = e.clientY;
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* cũ */ }
+    }
+  }
+  function onMove(e) {
+    if (e.pointerId === stickId) {
+      let dx = e.clientX - lookX, dy = e.clientY - lookY;
+      const d = Math.hypot(dx, dy);
+      if (d > R) { dx *= R / d; dy *= R / d; }
+      jx = dx / R; jy = -dy / R;
+      if (knob) knob.style.transform = 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px))';
+    } else if (e.pointerId === lookId) {
+      if (auto) { auto = false; syncAutoCtl(); }     // cầm lái là thoát auto, không giật
+      yaw -= (e.clientX - lookX) * 0.0032;
+      pitch = clamp(pitch - (e.clientY - lookY) * 0.0028, -1.3, 1.3);
+      lookX = e.clientX; lookY = e.clientY;
+    }
+  }
+  function onUp(e) {
+    if (e.pointerId === stickId) { stickId = null; jx = 0; jy = 0; showStick(false); }
+    if (e.pointerId === lookId) lookId = null;
+  }
+  canvas.addEventListener('pointerdown', onDown);
+  canvas.addEventListener('pointermove', onMove);
+  canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', onUp);
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    speedMul = clamp(speedMul * (e.deltaY < 0 ? 1.25 : 0.8), 10, 8000);
+    updateHud();
+  }, { passive: false });
+
+  const onKey = (e, down) => {
+    keys[e.code] = down;
+    if (down && (e.code === 'Space' || e.code.startsWith('Arrow'))) e.preventDefault();
+    if (down && e.code === 'KeyT') { auto = !auto; syncAutoCtl(); }
+  };
+  const kd = (e) => onKey(e, true), ku = (e) => onKey(e, false);
+  addEventListener('keydown', kd);
+  addEventListener('keyup', ku);
+
+  /* ---------- HUD ---------- */
+  const speedEl = ui.speed || null;
+  const autoBtn = ui.auto || null;
+  function updateHud() {
+    if (speedEl) speedEl.textContent = '×' + (speedMul >= 1000 ? (speedMul / 1000) + 'k' : speedMul) + ' m/s';
+  }
+  function syncAutoCtl() {
+    if (autoBtn) {
+      autoBtn.textContent = auto ? 'Auto: BẬT' : 'Auto: TẮT';
+      autoBtn.classList.toggle('on', auto);
+    }
+  }
+  function setAuto(on) { auto = !!on; syncAutoCtl(); }
+  if (autoBtn) autoBtn.addEventListener('click', () => setAuto(!auto));
+  if (ui.speedDown) ui.speedDown.addEventListener('click', () => { speedMul = clamp(speedMul / 10, 10, 8000); updateHud(); });
+  if (ui.speedUp) ui.speedUp.addEventListener('click', () => { speedMul = clamp(speedMul * 10, 10, 8000); updateHud(); });
+  updateHud();
+  syncAutoCtl();
+
+  /* ---------- resize ---------- */
+  function resize() {
+    const w = host.clientWidth || innerWidth, h = host.clientHeight || innerHeight;
+    if (!w || !h) return;
+    camera.aspect = w / h;
+    camera.fov = (camera.aspect < 1 ? 78 : 66) + (fovTarget - 66);
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  }
+  resize();
+  const ro = new ResizeObserver(resize);
+  ro.observe(host);
+
+  // khởi tạo vòng + prop
+  function recenter(cx, cz) {
+    for (let i = 0; i < RINGS.length; i++) {
+      ringMeshes[i].geometry.dispose();
+      ringMeshes[i].geometry = buildRing(RINGS[i], cx, cz);
+    }
+    lastCX = cx; lastCZ = cz;
+  }
+  recenter(px, pz);
+  updateProps(px, pz);
+  rebuildProps();
+
+  /* ---------- vòng lặp ---------- */
+  const clock = new THREE.Clock();
+  let raf = 0, running = true, elapsed = 0, propsT = 0, hudT = 0;
+  const samples = [];
+  let p95 = 0, lowered = false;
+  const perfEl = ui.perf || null;
+  const _fwd = new THREE.Vector3(), _right = new THREE.Vector3();
+
+  function frame() {
+    if (!running) return;
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    elapsed += dt;
+
+    // --- chế độ auto: chạy theo path, mượt tuyệt đối (không phụ thuộc input) ---
+    if (auto) {
+      autoT += dt;
+      const p = autoPose(autoT);
+      // smoothing nội suy về pose path (tránh giật khi bật)
+      const k = Math.min(1, dt * 1.6);
+      px += (p.x - px) * k; pz += (p.z - pz) * k; py += (p.y - py) * k;
+      let dy = p.yaw - yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+      yaw += dy * k; pitch += (p.pitch - pitch) * k;
+      vel.set(0, 0, 0);
+    } else {
+      // --- free-fly ---
+      const boost = keys.ShiftLeft || keys.ShiftRight ? 6 : 1;
+      const sp = speedMul * boost;
+      let mf = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) + jy;
+      let ms = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + jx;
+      let mv = (keys.Space ? 1 : 0) - (keys.KeyC ? 1 : 0) + lift;
+      const mag = Math.hypot(mf, ms, mv);
+      if (mag > 1) { mf /= mag; ms /= mag; mv /= mag; }
+      // hướng bay = hướng nhìn (pitch ảnh hưởng độ cao) + trục lên
+      const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp2 = Math.sin(pitch);
+      const fx = -sy * cp, fy = sp2, fz = -cy * cp;
+      const rx = cy, rz = -sy;
+      const tvx = (fx * mf + rx * ms) * sp;
+      const tvy = (fy * mf + mv) * sp;
+      const tvz = (fz * mf + rz * ms) * sp;
+      // velocity smoothing: tăng tốc/giảm tốc mượt, không giật
+      const vk = Math.min(1, dt * 6);
+      vel.x += (tvx - vel.x) * vk;
+      vel.y += (tvy - vel.y) * vk;
+      vel.z += (tvz - vel.z) * vk;
+      px += vel.x * dt; py += vel.y * dt; pz += vel.z * dt;
+      // chặn xuyên đất: giữ mắt trên mặt đất
+      const g = heightAt(px, pz) + EYE_MIN;
+      if (py < g) { py = g; if (vel.y < 0) vel.y = 0; }
+      px = clamp(px, -HALF + 500, HALF - 500);
+      pz = clamp(pz, -HALF + 500, HALF - 500);
+    }
+
+    // FOV theo tốc độ thực: nhanh → rộng hơn (cảm giác tốc độ), mượt bằng dt
+    const vmag = auto ? 0 : Math.hypot(vel.x, vel.y, vel.z);
+    fovTarget = 66 + clamp(vmag / 60, 0, 22);
+    camera.fov = (camera.aspect < 1 ? 78 : 66) + (fovTarget - 66);
+    camera.updateProjectionMatrix();
+
+    camera.position.set(px, py, pz);
+    camera.rotation.y = yaw;
+    camera.rotation.x = pitch;
+    sky.position.copy(camera.position);
+    sky.material.uniforms.t.value = elapsed;
+    updateMeteors(dt, elapsed);
+
+    // dời vòng + prop khi bay xa (rebuild vòng chỉ khi >1.5 km: đổi đỉnh dưới chân ít thấy)
+    const movedSq = (px - lastCX) ** 2 + (pz - lastCZ) ** 2;
+    if (movedSq > 1500 * 1500) recenter(px, pz);
+    propsT += dt;
+    if (propsT > 0.6) { propsT = 0; updateProps(px, pz); }
+    if (propsDirty) rebuildProps();
+
+    renderer.render(scene, camera);
+
+    samples.push(dt);
+    if (samples.length > 120) samples.shift();
+    hudT += dt;
+    if (hudT > 0.5) {
+      hudT = 0;
+      const s = samples.slice().sort((a, b) => a - b);
+      p95 = s.length ? s[Math.min(s.length - 1, Math.floor(s.length * 0.95))] * 1000 : 0;
+      if (!lowered && p95 > 24 && samples.length === 120) {
+        lowered = true; ratio = 1; renderer.setPixelRatio(ratio); resize();
+      }
+      if (perfEl) {
+        const i = renderer.info.render;
+        perfEl.textContent = (1000 / (s.reduce((a, b) => a + b, 0) / (s.length || 1))).toFixed(0) + ' fps · p95 ' +
+          p95.toFixed(1) + ' ms · ' + (i.triangles / 1000).toFixed(0) + 'k tris · ' + i.calls + ' calls · ' +
+          Math.round(py) + ' m · ' + (auto ? 'AUTO' : 'FREE') + ' ×' + speedMul;
+      }
+    }
+  }
+  raf = requestAnimationFrame(frame);
+
+  /* ---------- API ---------- */
+  function stats() {
+    const i = renderer.info.render;
+    return {
+      tris: i.triangles, calls: i.calls,
+      props: trees.count + bushes.count, dem: demInfo && demInfo.N,
+      p95, ratio, auto, speed: speedMul,
+      pos: { x: Math.round(px), y: Math.round(py), z: Math.round(pz) },
+    };
+  }
+  function setPose(x, z, y2, p2, y3) {
+    px = x; pz = z; if (y3 !== undefined) py = y3; else py = Math.max(heightAt(x, z) + 30, SEA + 40);
+    if (y2 !== undefined) yaw = y2;
+    if (p2 !== undefined) pitch = p2;
+    auto = false; syncAutoCtl();
+    vel.set(0, 0, 0);
+    recenter(px, pz); updateProps(px, pz); rebuildProps();
+  }
+  function dispose() {
+    running = false; cancelAnimationFrame(raf);
+    removeEventListener('keydown', kd); removeEventListener('keyup', ku);
+    ro.disconnect();
+    scene.traverse((o) => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose());
+    });
+    renderer.dispose();
+    if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+  }
+
+  return { dispose, stats, setPose, setAuto, heightAt, SEA, camera, renderer };
+}

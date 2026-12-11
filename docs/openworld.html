@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Thế giới mở — Núi đồi &amp; Rừng</title>
+<style>
+  :root{--fg:#eef4ff;--soft:#b6c6d8;--bar:rgba(8,14,22,.62);--line:rgba(255,255,255,.18)}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b1218;color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+  /* touch-action:none trên canvas đã chặn pinch; đây là chốt thứ hai cho iOS Safari cũ. */
+  #view{position:fixed;inset:0;touch-action:none}
+  #hud{position:fixed;inset:0;pointer-events:none;z-index:2}
+  #top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;
+    align-items:flex-start;gap:10px;padding:14px 16px;
+    background:linear-gradient(180deg,rgba(6,11,18,.7),rgba(6,11,18,0))}
+  #top h1{margin:0;font-size:14px;font-weight:700;letter-spacing:.01em}
+  #top p{margin:3px 0 0;font-size:11.5px;color:var(--soft);line-height:1.45}
+  #back{pointer-events:auto;flex:0 0 auto;font-size:12px;font-weight:600;color:var(--fg);
+    text-decoration:none;background:var(--bar);border:1px solid var(--line);
+    padding:6px 12px;border-radius:999px;backdrop-filter:blur(8px)}
+  #stick{position:fixed;display:none;width:96px;height:96px;margin:-48px 0 0 -48px;z-index:3;
+    border-radius:50%;border:2px solid rgba(255,255,255,.34);
+    background:radial-gradient(circle,rgba(255,255,255,.10),rgba(255,255,255,.02) 70%)}
+  #knob{position:absolute;left:50%;top:50%;width:42px;height:42px;border-radius:50%;
+    background:rgba(255,255,255,.5);box-shadow:0 2px 10px rgba(0,0,0,.35);
+    transform:translate(-50%,-50%)}
+  #hint{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));
+    transform:translateX(-50%);font-size:11.5px;color:var(--soft);text-align:center;
+    background:var(--bar);border:1px solid var(--line);border-radius:999px;
+    padding:6px 14px;white-space:nowrap;transition:opacity .5s}
+  #hint.gone{opacity:0}
+  #perf{display:none;position:absolute;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));
+    font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#d7f0ff;
+    background:rgba(4,10,16,.72);border:1px solid rgba(120,180,220,.3);
+    border-radius:8px;padding:5px 8px}
+  body.perf #perf{display:block}
+  #ctl{position:absolute;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));
+    display:flex;gap:8px;align-items:center;pointer-events:auto}
+  #ctl button{appearance:none;cursor:pointer;color:var(--fg);background:var(--bar);
+    border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;
+    min-width:44px;min-height:44px}
+  #ctl button.on{background:rgba(120,200,150,.35);border-color:rgba(150,230,180,.6)}
+  #spd{font-size:12px;color:var(--soft);min-width:74px;text-align:center}
+  #load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;
+    display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;
+    background:var(--bar);border:1px solid var(--line);border-radius:14px;padding:18px 26px;
+    backdrop-filter:blur(10px);transition:opacity .35s}
+  #load.gone{opacity:0}
+  #load .lt{font-size:13px;color:var(--fg)}
+  #load .lb{width:220px;height:6px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+  #load .lb i{display:block;height:100%;width:0;background:#8fd0a8;transition:width .2s}
+  #load .lp{font:11px ui-monospace,Menlo,monospace;color:var(--soft)}
+  #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+    text-align:center;padding:24px;font-size:13px;color:var(--soft);
+    background:radial-gradient(120% 80% at 50% 20%,#1a2b3a,#070c12)}
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+
+<div id="view"></div>
+
+<div id="hud">
+  <div id="top">
+    <div>
+      <h1>Thế giới mở — 300 km</h1>
+      <p>Joystick trái để bay · kéo phải để nhìn · WASD + Space/C lên-xuống · Shift tăng tốc · cuộn để đổi tốc độ · T bật auto</p>
+    </div>
+    <a id="back" href="../index.html">← Về app</a>
+  </div>
+  <div id="hint">Chạm để bắt đầu</div>
+  <div id="load" role="status" aria-live="polite">
+    <div class="lt">Đang dựng địa hình SRTM…</div>
+    <div class="lb"><i id="lbar"></i></div>
+    <div class="lp" id="lpc">0%</div>
+  </div>
+  <div id="perf"></div>
+  <div id="ctl">
+    <button type="button" id="spd-down" aria-label="Giảm tốc độ">−</button>
+    <span id="spd">×100 m/s</span>
+    <button type="button" id="spd-up" aria-label="Tăng tốc độ">+</button>
+    <button type="button" id="auto">Auto: TẮT</button>
+  </div>
+</div>
+
+<div id="stick"><div id="knob"></div></div>
+<div id="err"></div>
+
+<script type="module">
+import { mountOpenWorld } from '../js/openworld.js';
+
+const PERF = /[?&]perf=1\b/.test(location.search);
+if (PERF) document.body.classList.add('perf');
+
+const hint = document.getElementById('hint');
+const hideHint = () => hint.classList.add('gone');
+addEventListener('pointerdown', hideHint, { once: true });
+setTimeout(hideHint, 9000);
+
+try {
+  const ow = await mountOpenWorld(document.getElementById('view'), {
+    perf: PERF,
+    texBase: 'tex/',
+    ui: {
+      stick: document.getElementById('stick'),
+      knob: document.getElementById('knob'),
+      perf: document.getElementById('perf'),
+      speed: document.getElementById('spd'),
+      speedUp: document.getElementById('spd-up'),
+      speedDown: document.getElementById('spd-down'),
+      auto: document.getElementById('auto'),
+      loading: document.getElementById('load'),
+      progress: (pct) => {
+        document.getElementById('lbar').style.width = pct + '%';
+        document.getElementById('lpc').textContent = Math.round(pct) + '%';
+      },
+    },
+  });
+  window.__ow = ow;
+  document.title = 'READY ' + document.title;
+  // ?pose=x,z,yaw,pitch[,y] — dựng đúng tư thế để chụp ảnh kiểm.
+  const pose = /[?&]pose=([^&]+)/.exec(location.search);
+  if (pose) {
+    const p = pose[1].split(',').map(Number);
+    if (p.length >= 2 && p.every((v) => isFinite(v))) ow.setPose(p[0], p[1], p[2], p[3], p[4]);
+  }
+  if (/[?&]auto=1\b/.test(location.search)) setTimeout(() => ow.setAuto(true), 50);
+  if (/[?&]probe=1\b/.test(location.search)) {
+    // Một lần ở 2 s rồi một lần ở 5 s (không setInterval: virtual time của headless
+    // coi chuỗi timer vô hạn là trang chưa xong và treo tới hết budget).
+    setTimeout(() => { document.title = 'PROBE ' + JSON.stringify(ow.stats()); }, 2000);
+    setTimeout(() => { document.title = 'PROBE2 ' + JSON.stringify(ow.stats()); }, 5000);
+  }
+
+  if (/[?&]check=1\b/.test(location.search)) {
+    // Kiểm edge + grounding chạy bằng Node: `node scripts/openworld-selftest.mjs`.
+    // Ở browser chỉ báo stats (headless máy này treo dump-dom nên không dùng làm cổng).
+    document.title = 'STATS ' + JSON.stringify(ow.stats());
+  }
+} catch (e) {
+  const el = document.getElementById('err');
+  el.style.display = 'flex';
+  el.textContent = 'Không khởi động được cảnh 3D: ' + (e && e.message ? e.message : e) + (e && e.stack ? ' | ' + e.stack : '');
+  console.error(e);
+}
+</script>
+</body>
+</html>
