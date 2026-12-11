@@ -16,7 +16,7 @@
 //   Chống giật: velocity smoothing, FOV theo tốc độ, dt-based, không lookAt threshold.
 import * as THREE from 'three';
 import {
-  heightAt, propGroundY, setMacroDEM, setWorldExtent, decodeDEM, SEA, WORLD, HALF,
+  heightAt, propGroundY, setMacroDEM, setWorldExtent, decodeDEM, SEA, WORLD, HALF, VERT,
 } from './openworld-terrain.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -61,10 +61,12 @@ async function loadWorldDEM(base, progress) {
 }
 
 /* ---------- vòng cực ---------- */
+// Mật độ: ảnh kiểm 2026-12-12 cho thấy 128 góc × 26 hàng để lại mặt phẳng trơn như
+// búp bê — tăng gần gấp đôi; vẫn <= ~8 draw call và +~40k tris.
 const RINGS = [
-  { r0: 4, r1: 3000, ang: 128, rows: 26 },     // sát camera, mịn
-  { r0: 3000, r1: 10000, ang: 128, rows: 16 }, // trung
-  { r0: 10000, r1: 40000, ang: 128, rows: 10 },// xa, thô
+  { r0: 4, r1: 3000, ang: 192, rows: 44 },      // sát camera, mịn
+  { r0: 3000, r1: 10000, ang: 192, rows: 26 },  // trung
+  { r0: 10000, r1: 40000, ang: 160, rows: 14 }, // xa, thô
 ];
 const FOG_NEAR = 250, FOG_FAR = 25000, FAR_PLANE = 60000;
 
@@ -73,10 +75,13 @@ function buildRing(ring, cx, cz) {
   const nv = (rows + 1) * ang;
   const pos = new Float32Array(nv * 3);
   const col = new Float32Array(nv * 3);
+  const uv = new Float32Array(nv * 2);
   const idx = [];
   // Màu theo cao độ + dốc + độ ẩm (biome-lite, chưa cần biome map đầy đủ ở P1).
-  const grassLo = [0.055, 0.09, 0.06], grassHi = [0.10, 0.14, 0.09];
-  const rock = [0.16, 0.17, 0.18], snow = [0.55, 0.62, 0.70];
+  // Bảng màu sáng hơn hẳn bản trước (0.055 → bệt đen); rock tách khỏi cỏ rõ.
+  // Rừng nhiệt đới: xanh là CHỦ ĐẠO, đá chỉ lộ trên vách dốc, tuyết chỉ trên đỉnh thật cao.
+  const grassLo = [0.055, 0.135, 0.055], grassHi = [0.105, 0.205, 0.085];
+  const rock = [0.34, 0.325, 0.29], snow = [0.80, 0.85, 0.92];
   for (let k = 0; k <= rows; k++) {
     const t = k / rows;
     const r = r0 * Math.pow(r1 / r0, t);          // giãn theo log → gần dày, xa thưa
@@ -86,18 +91,23 @@ function buildRing(ring, cx, cz) {
       const y = heightAt(x, z);
       const vi = k * ang + a;
       pos[vi * 3] = x; pos[vi * 3 + 1] = y; pos[vi * 3 + 2] = z;
+      uv[vi * 2] = x / 220; uv[vi * 2 + 1] = z / 220;  // vân đá 220 m/lần lặp
 
       const e = Math.max(4, r * 0.004);
       const slope = Math.hypot(heightAt(x + e, z) - heightAt(x - e, z), heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e);
       let cr = grassLo[0], cg = grassLo[1], cb = grassLo[2];
-      const g2 = clamp((y - SEA) / 900, 0, 1);
+      const real = (y - SEA) / VERT;          // cao độ thật, để ngưỡng màu không lệch theo VERT
+      const g2 = clamp(real / 900, 0, 1);
       cr += (grassHi[0] - cr) * g2; cg += (grassHi[1] - cg) * g2; cb += (grassHi[2] - cb) * g2;
-      const rk = clamp((slope - 0.55) / 0.9, 0, 1);
+      const rk = clamp((slope / VERT - 1.05) / 1.0, 0, 1);   // slope đã ×VERT; 0.55→1.05: cỏ giữ nhiều hơn
       cr += (rock[0] - cr) * rk; cg += (rock[1] - cg) * rk; cb += (rock[2] - cb) * rk;
-      const sn = clamp((y - 1500) / 500, 0, 1) * (1 - clamp((slope - 1.1) / 0.9, 0, 1));
+      const sn = clamp((real - 1650) / 400, 0, 1) * (1 - clamp((slope / VERT - 1.5) / 0.8, 0, 1));
       cr += (snow[0] - cr) * sn; cg += (snow[1] - cg) * sn; cb += (snow[2] - cb) * sn;
-      const wet = y < SEA + 3 ? 0.25 : 1;
-      col[vi * 3] = cr * wet; col[vi * 3 + 1] = cg * wet; col[vi * 3 + 2] = cb * wet;
+      // Vân tán rừng cho rặng xa (cây thật chỉ tới 2 km): mottled 60–220 m, tất định.
+      const canopy = 0.86 + 0.28 * ((Math.sin((x * 0.071 + z * 0.053) * 2.1) * 0.5 + 0.5) * 0.6
+        + (Math.sin((x * 0.031 - z * 0.067) * 1.7) * 0.5 + 0.5) * 0.4);
+      const wet = real < 3 ? 0.25 : 1;
+      col[vi * 3] = cr * wet * canopy; col[vi * 3 + 1] = cg * wet * canopy; col[vi * 3 + 2] = cb * wet * canopy;
     }
   }
   for (let k = 0; k < rows; k++) {
@@ -105,12 +115,15 @@ function buildRing(ring, cx, cz) {
       const a2 = (a + 1) % ang;
       const v00 = k * ang + a, v01 = k * ang + a2;
       const v10 = (k + 1) * ang + a, v11 = (k + 1) * ang + a2;
-      idx.push(v00, v10, v01, v01, v10, v11);
+      // Winding NGƯỢC trước đây → normal hướng XUỐNG; với FrontSide (vừa đổi) toàn bộ
+      // mặt đất bị cull, ảnh chỉ còn tấm nước đen (sếp chê 2026-12-12).
+      idx.push(v00, v01, v10, v01, v11, v10);
     }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   g.setIndex(idx);
   g.computeVertexNormals();
   g.computeBoundingSphere();
@@ -128,13 +141,19 @@ function mulberry(seed) {
     return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
   };
 }
-const CELL = 512, PROP_R = 4200;   // prop chỉ trong 4.2 km — xa hơn sương đã nuốt
+// Ô 384 m, bán kính 2 km: dày gấp ~4 lần bản trước (khoảng cách cây ~30 m → đọc ra
+// RỪNG chứ không phải bãi cỏ điểm cây). Xa hơn 2 km cây chỉ còn vài pixel.
+const CELL = 384, PROP_R = 2000;
 
 function treeGeometries() {
-  const trunk = new THREE.CylinderGeometry(0.028, 0.055, 0.62, 5, 1, true); trunk.translate(0, 0.31, 0);
-  const b1 = new THREE.IcosahedronGeometry(0.32, 0); b1.scale(1.3, 0.6, 1.3); b1.translate(0, 0.70, 0);
-  const b2 = new THREE.IcosahedronGeometry(0.23, 0); b2.scale(1.15, 0.6, 1.15); b2.translate(0.17, 0.90, -0.10);
-  const b3 = new THREE.IcosahedronGeometry(0.19, 0); b3.scale(1.15, 0.6, 1.15); b3.translate(-0.16, 0.82, 0.13);
+  // Cây rừng nhiệt đới: thân cao, tán tròn xếp tầng — bản trước tán dẹt (0.6) nên đọc
+  // ra "cây dù" (ảnh kiểm 2026-12-12).
+  // Tán phủ gần hết chiều cao (thân 0.5, tán 0.45–1.15): cây rừng kín, không "cây kem".
+  // Thân thấp hơn nữa để tán dính nhau thành khối rừng liền, không 'cọc + bóng'.
+  const trunk = new THREE.CylinderGeometry(0.022, 0.05, 0.34, 5, 1, true); trunk.translate(0, 0.17, 0);
+  const b1 = new THREE.IcosahedronGeometry(0.34, 0); b1.scale(1.1, 1.0, 1.1); b1.translate(0, 0.60, 0);
+  const b2 = new THREE.IcosahedronGeometry(0.26, 0); b2.scale(1.05, 0.95, 1.05); b2.translate(0.17, 0.84, -0.10);
+  const b3 = new THREE.IcosahedronGeometry(0.23, 0); b3.scale(1.1, 0.9, 1.1); b3.translate(-0.16, 0.44, 0.14);
   const parts = [trunk, b1, b2, b3];
   let total = 0; for (const g of parts) total += g.attributes.position.count;
   const P = new Float32Array(total * 3), Nn = new Float32Array(total * 3);
@@ -164,26 +183,35 @@ export async function mountOpenWorld(host, opts) {
   let ratio = Math.min(devicePixelRatio || 1, 1.5);
   renderer.setPixelRatio(ratio);
   renderer.setSize(host.clientWidth || innerWidth, host.clientHeight || innerHeight, false);
-  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;   // như Kailash: không tonemap thì màu bệt
   host.appendChild(renderer.domElement);
   const canvas = renderer.domElement;
   canvas.style.display = 'block';
   canvas.style.touchAction = 'none';
 
-  const MIST = 0x1b2a33;   // sương đêm xanh lạnh (bầu trời sao phía trên)
+  const MIST = 0x233344;   // sương đêm xanh lạnh, sáng hơn mặt đất → phối cảnh khí quyển
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(MIST);
   // Sương tuyến tính tới 25 km: mép vành xa (40 km) luôn bị nuốt, không bao giờ thấy chân trời cắt.
-  scene.fog = new THREE.Fog(MIST, FOG_NEAR, FOG_FAR);
-  const camera = new THREE.PerspectiveCamera(66, 1, 1, FAR_PLANE);
+  // Sương bắt đầu từ 3 km (trước là 250 m → cả mặt đất gần cũng bị pha sương, đọc ra 'mờ tịt').
+  scene.fog = new THREE.Fog(MIST, 2500, 30000);   // xa 30 km: rặng 10–20 km có độ sâu rõ
+  const camera = new THREE.PerspectiveCamera(58, 1, 1, FAR_PLANE);   // 58° như Kailash-ish: ít méo, chi tiết to hơn
   camera.rotation.order = 'YXZ';
 
-  scene.add(new THREE.HemisphereLight(0x7f97b8, 0x1a2118, 0.55));
-  scene.add(new THREE.AmbientLight(0x2c3a4a, 0.30));
+  scene.add(new THREE.HemisphereLight(0x9fb4cc, 0x2a3324, 0.85));
+  scene.add(new THREE.AmbientLight(0x3a4a5c, 0.55));   // tán cây phía khuất không đen tuyền
   const sunDir = new THREE.Vector3(0.42, 0.55, 0.2).normalize();
-  const sun = new THREE.DirectionalLight(0xa8bcd8, 0.38);   // trăng
+  const sun = new THREE.DirectionalLight(0xa8bcd8, 1.70);   // trăng — đủ mạnh để bắt khối
   sun.position.copy(sunDir).multiplyScalar(1000);
   scene.add(sun);
+  // Rim + fill như winter-scene: khối núi có viền sáng, vách không bệt một màu.
+  const rim = new THREE.DirectionalLight(0x9fb6d8, 0.55);
+  rim.position.set(2.4, 0.9, -2.2);
+  scene.add(rim);
+  const fill = new THREE.DirectionalLight(0x6f86a8, 0.30);
+  fill.position.set(-2.6, 1.2, 2.0);
+  scene.add(fill);
 
   // ---------- trời: gradient + SAO + NGÂN HÀ + sao băng ----------
   // Shader sao/Ngân Hà copy từ js/winter-scene.js (Kailash) — đã xử lý đúng các lỗi
@@ -324,7 +352,16 @@ export async function mountOpenWorld(host, opts) {
     meteorGeo.attributes.color.needsUpdate = true;
   }
 
-  const terrainMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  // MeshStandardMaterial như Kailash (roughness/metalness ăn sáng đúng), FrontSide để
+  // khỏi tốn 2× fillrate và khỏi sai normal.
+  // Vân đá: tái dùng rock030_normal.jpg của Kailash — 1 texture, không thêm file.
+  const nrm = new THREE.TextureLoader().load((O.texBase || 'tex/') + 'rock030_normal.jpg');
+  nrm.wrapS = nrm.wrapT = THREE.RepeatWrapping;
+  // Không dùng rock030_color làm map: nó nhân vào vertexColors → tối đi 4–5 lần.
+  const terrainMat = new THREE.MeshStandardMaterial({
+    vertexColors: true, roughness: 0.92, metalness: 0,
+    normalMap: nrm, normalScale: new THREE.Vector2(0.55, 0.55),
+  });
   const ringMeshes = RINGS.map((r) => {
     const m = new THREE.Mesh(buildRing(r, 0, 0), terrainMat);
     m.frustumCulled = false;
@@ -348,8 +385,8 @@ export async function mountOpenWorld(host, opts) {
 
   /* ---------- props: cây + bụi, gom theo ô 512 m quanh camera ---------- */
   const treeGeo = treeGeometries();
-  const bushGeo = new THREE.IcosahedronGeometry(0.5, 0); bushGeo.scale(1.5, 0.55, 1.5); bushGeo.translate(0, 0.22, 0);
-  const CAP_TREES = 6000, CAP_BUSH = 6000;
+  const bushGeo = new THREE.IcosahedronGeometry(0.5, 0); bushGeo.scale(1.1, 0.85, 1.1); bushGeo.translate(0, 0.30, 0);
+  const CAP_TREES = 18000, CAP_BUSH = 11000;
   const leafMat = () => new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true });
   const trees = new THREE.InstancedMesh(treeGeo, leafMat(), CAP_TREES);
   const bushes = new THREE.InstancedMesh(bushGeo, leafMat(), CAP_BUSH);
@@ -367,7 +404,7 @@ export async function mountOpenWorld(host, opts) {
     const rng = mulberry((ix * 73856093) ^ (iz * 19349663) ^ 0x9e3779b9);
     const x0 = (ix - 0.5) * CELL, z0 = (iz - 0.5) * CELL;
     const list = [];
-    const want = 22;
+    const want = 190;
     for (let k = 0; k < want * 4 && list.length < want; k++) {
       const x = x0 + 6 + rng() * (CELL - 12);
       const z = z0 + 6 + rng() * (CELL - 12);
@@ -376,8 +413,8 @@ export async function mountOpenWorld(host, opts) {
       const e = 4;
       const slope = Math.hypot(heightAt(x + e, z) - heightAt(x - e, z), heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e);
       if (slope > 1.4) continue;                             // vách đá trần
-      if (fbmLocal(x, z) < 0.30) continue;                   // lô rừng / bãi trống
-      const s = 9 + rng() * 9;
+      if (fbmLocal(x, z) < 0.12) continue;                   // chỉ ~12% bãi trống: rừng kín
+      const s = 6 + rng() * 7;
       list.push({ x, z, y: propGroundY(x, z, 0.35), s, rot: rng() * 6.283, tint: rng(), bush: rng() < 0.75 });
     }
     return list;
@@ -429,16 +466,16 @@ export async function mountOpenWorld(host, opts) {
         dummy.updateMatrix();
         if (ti < CAP_TREES) {
           trees.setMatrixAt(ti, dummy.matrix);
-          col.setHex(0x1e2a18).offsetHSL((c.tint - 0.5) * 0.05, (c.tint - 0.5) * 0.1, (c.tint - 0.5) * 0.08);
+          col.setHex(0x7d9c58).offsetHSL((c.tint - 0.5) * 0.06, (c.tint - 0.5) * 0.16, (c.tint - 0.5) * 0.22);
           trees.setColorAt(ti, col);
           ti++;
         }
         if (c.bush && bi < CAP_BUSH) {
           dummy.position.y = propGroundY(c.x + 3, c.z + 2, 0.25);
-          dummy.scale.setScalar(c.s * 0.35);
+          dummy.scale.setScalar(c.s * 0.22);
           dummy.updateMatrix();
           bushes.setMatrixAt(bi, dummy.matrix);
-          col.setHex(0x243020);
+          col.setHex(0x8aa863);
           bushes.setColorAt(bi, col);
           bi++;
         }
@@ -458,7 +495,7 @@ export async function mountOpenWorld(host, opts) {
   let speedMul = 100;                     // m/s, mặc định 100
   let auto = false, autoT = 0;
   const EYE_MIN = 3;                      // không chui dưới đất khi bay thấp
-  let fovTarget = 66;
+  let fovTarget = 58;
   let lastCX = 1e9, lastCZ = 1e9;
 
   // Đường auto: vòng tròn lớn bán kính 18 km quanh gốc, cao độ theo terrain + sóng nhẹ.
@@ -558,7 +595,7 @@ export async function mountOpenWorld(host, opts) {
     const w = host.clientWidth || innerWidth, h = host.clientHeight || innerHeight;
     if (!w || !h) return;
     camera.aspect = w / h;
-    camera.fov = (camera.aspect < 1 ? 78 : 66) + (fovTarget - 66);
+    camera.fov = (camera.aspect < 1 ? 70 : 58) + (fovTarget - 58);
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
   }
@@ -633,8 +670,8 @@ export async function mountOpenWorld(host, opts) {
 
     // FOV theo tốc độ thực: nhanh → rộng hơn (cảm giác tốc độ), mượt bằng dt
     const vmag = auto ? 0 : Math.hypot(vel.x, vel.y, vel.z);
-    fovTarget = 66 + clamp(vmag / 60, 0, 22);
-    camera.fov = (camera.aspect < 1 ? 78 : 66) + (fovTarget - 66);
+    fovTarget = 58 + clamp(vmag / 60, 0, 20);
+    camera.fov = (camera.aspect < 1 ? 70 : 58) + (fovTarget - 58);
     camera.updateProjectionMatrix();
 
     camera.position.set(px, py, pz);
@@ -660,8 +697,10 @@ export async function mountOpenWorld(host, opts) {
       hudT = 0;
       const s = samples.slice().sort((a, b) => a - b);
       p95 = s.length ? s[Math.min(s.length - 1, Math.floor(s.length * 0.95))] * 1000 : 0;
-      if (!lowered && p95 > 24 && samples.length === 120) {
-        lowered = true; ratio = 1; renderer.setPixelRatio(ratio); resize();
+      // Hạ pixelRatio chậm rãi: 1.5 → 1.25 (KHÔNG nhảy về 1.0), và chỉ khi p95 > 32 ms
+      // — hạ về 1.0 làm cảnh mờ hẳn trên máy mạnh (sếp chê 2026-12-12).
+      if (!lowered && p95 > 32 && samples.length === 120 && ratio > 1.25) {
+        lowered = true; ratio = 1.25; renderer.setPixelRatio(ratio); resize();
       }
       if (perfEl) {
         const i = renderer.info.render;

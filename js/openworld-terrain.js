@@ -58,8 +58,35 @@ function fineAt(x, z) {
   return bilinear(H, N, cell, fx, fz);
 }
 
+// Phóng đại chiều đứng — ĐÚNG cách Kailash/Mẫu Sơn làm (winter-scene R.vert 1.8–2.1).
+// SRTM cell 292 m ở tỉ lệ 432 km cho relief quá thoải, đọc ra "đồi búp bê"; ×1.55 trả
+// lại cảm giác núi. Mọi thứ đọc cao độ qua đây (lưới, prop, camera) nên vẫn khớp tuyệt đối.
+export const VERT = 1.55;
+
+// Chi tiết bề mặt (không phải địa hình bịa): gồ ghề 60–400 m mà SRTM cell 292 m cắt mất.
+// ±12 m, TẤT ĐỊNH theo (x,z) → vẫn là hàm thuần, mọi chỗ đọc cùng một giá trị.
+const ihash = (i, k) => {
+  let s = Math.imul(i | 0, 374761393) + Math.imul(k | 0, 668265263) + 0x9e3779b9;
+  s = Math.imul(s ^ (s >>> 13), 1274126177);
+  return ((s ^ (s >>> 16)) >>> 0) / 4294967296;
+};
+function vnoise(x, z, wl) {
+  const a = x / wl, b = z / wl;
+  const i = Math.floor(a), k = Math.floor(b);
+  const tx = a - i, tz = b - k;
+  const u = tx * tx * (3 - 2 * tx), v = tz * tz * (3 - 2 * tz);
+  const n00 = ihash(i, k), n10 = ihash(i + 1, k), n01 = ihash(i, k + 1), n11 = ihash(i + 1, k + 1);
+  return (n00 * (1 - u) + n10 * u) * (1 - v) + (n01 * (1 - u) + n11 * u) * v;
+}
+function detailAt(x, z) {
+  return (vnoise(x, z, 380) - 0.5) * 16 + (vnoise(x + 71, z - 39, 140) - 0.5) * 8
+       + (vnoise(x - 23, z + 17, 62) - 0.5) * 3.5;
+}
+
 export function heightAt(x, z) {
-  return macroAt(x, z);
+  const h = macroAt(x, z);
+  if (h <= SEA + 1) return h * VERT;            // mặt nước/dưới nước: phẳng, không gợn
+  return h * VERT + detailAt(x, z);
 }
 
 // Mực nước theo DEM: ô ≤ SEA là nước. heightAt trả thẳng cao độ DEM (có thể âm).
