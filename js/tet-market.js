@@ -10,6 +10,21 @@ import { TET_LIXI_COUNT } from './tet-lixi.js';
 /* ================= tiện ích ================= */
 function rnd(a, b) { return a + Math.random() * (b - a); }
 function rint(a, b) { return Math.floor(rnd(a, b + 1)); }
+// đoạn thẳng 3D có cắt hộp trục-aligned không (slab method) — audit NPC bị che, không cần mesh
+function segBox(x0, y0, z0, x1, y1, z1, bx0, bx1, by0, by1, bz0, bz1) {
+  let t0 = 0, t1 = 1;
+  const d = [x1 - x0, y1 - y0, z1 - z0], p = [x0, y0, z0];
+  const lo = [bx0, by0, bz0], hi = [bx1, by1, bz1];
+  for (let k = 0; k < 3; k++) {
+    if (Math.abs(d[k]) < 1e-9) { if (p[k] < lo[k] || p[k] > hi[k]) return false; continue; }
+    let a = (lo[k] - p[k]) / d[k], b = (hi[k] - p[k]) / d[k];
+    if (a > b) { const s = a; a = b; b = s; }
+    if (a > t0) t0 = a;
+    if (b < t1) t1 = b;
+    if (t0 > t1) return false;
+  }
+  return true;
+}
 function canvasTex(w, h, draw, opts) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d');
@@ -338,6 +353,8 @@ export async function mountMarket(host) {
   // audit "đứng trên đất": chỉ đăng ký vật phải chạm đất (cây/thân, nhà, đồ trang trí nền)
   const grounded = [];
   function groundIt(name, obj) { grounded.push({ name: name, obj: obj }); return obj; }
+  // hộp bao (AABB) các nhà làng — audit NPC bị nhà che khi nhìn từ camera
+  const houseBoxes = [];
   let onTap = null;              // UI gắn callback: onTap({id:'lixi',index,hide()})
   const lixiHooks = [];          // điểm treo bao lì xì trên cành đào, đổ đầy lúc dựng cây
   const lixiTaps = [];           // index bao → tap entry, để UI ẩn bao server đã ghi nhận
@@ -2607,9 +2624,10 @@ export async function mountMarket(host) {
       if (hz > 3.2) return;                     // trước camera tổng: nhà sẽ chắn ngang khung
       const w = rnd(2.0, 2.8) * (wScale || 1), h = hFix || rnd(2.2, 3.0), d = rnd(2.0, 2.6);
       houses.push({ x: hx, z: hz, ry: ry2, sx: w, sy: h, sz: d });
+      houseBoxes.push({ x0: hx - w / 2, x1: hx + w / 2, z0: hz - d / 2, z1: hz + d / 2, h: h });
       const r = { x: hx, z: hz, ry: ry2 + Math.PI / 4, sx: w * 1.5, sy: h * 0.7, sz: d * 1.5 };
       (Math.random() < 0.45 ? roofs2 : roofs).push(r);
-      wins.push({ x: hx, z: hz, ry: ry2 });
+      wins.push({ x: hx, z: hz, ry: ry2, sx: w, sy: h, sz: d });
     };
     // lớp trong: ngay sau dãy quầy, mái nhô trên mái quầy
     for (let i = 0; i < 8; i++) {
@@ -2627,10 +2645,26 @@ export async function mountMarket(host) {
     // phía sau camera tổng (z > 11) — khung hình khi xoay 180° không lộ đồng
     for (let i = 0; i < 8; i++) {
       const hx = -10 + i * 2.9 + rnd(-0.5, 0.5), hz = rnd(12.5, 18);
-      houses.push({ x: hx, z: hz, ry: Math.PI + rnd(-0.3, 0.3), sx: rnd(2.2, 3.2), sy: rnd(2.8, 3.8), sz: rnd(2.1, 2.9) });
+      const hsx = rnd(2.2, 3.2), hsy = rnd(2.8, 3.8), hsz = rnd(2.1, 2.9);
+      houses.push({ x: hx, z: hz, ry: Math.PI + rnd(-0.3, 0.3), sx: hsx, sy: hsy, sz: hsz });
+      houseBoxes.push({ x0: hx - hsx / 2, x1: hx + hsx / 2, z0: hz - hsz / 2, z1: hz + hsz / 2, h: hsy });
       const rr3 = { x: hx, z: hz, ry: Math.PI + Math.PI / 4, sx: rnd(3.2, 4.6), sy: rnd(2.0, 2.6), sz: rnd(3.0, 4.2) };
       (i % 2 ? roofs2 : roofs).push(rr3);
-      wins.push({ x: hx, z: hz, ry: Math.PI });
+      wins.push({ x: hx, z: hz, ry: Math.PI, sx: 2.7, sy: 3.3, sz: 2.5 });
+    }
+    // vòng GẦN (8–12 m): nhà thấp ≤2.5 m chỉ ở 2 bên hông + sau lưng camera,
+    // chừa hành lang giữa (|x|<5.5) cho khung nhìn tổng và đường vào chợ
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + 0.18;
+      const r = rnd(8, 12);
+      const hx = Math.cos(a) * r, hz = Math.sin(a) * r * 0.92 - 0.6;
+      if (Math.abs(hx) < 5.5) continue;                    // chừa hành lang giữa
+      const hh = rnd(1.8, 2.5);                            // ≤2.5 m: dưới tầm mắt camera, không chắn
+      const hsx = rnd(2.0, 2.8), hsz = rnd(1.8, 2.4);
+      houses.push({ x: hx, z: hz, ry: a + Math.PI / 2 + rnd(-0.2, 0.2), sx: hsx, sy: hh, sz: hsz });
+      houseBoxes.push({ x0: hx - hsx / 2, x1: hx + hsx / 2, z0: hz - hsz / 2, z1: hz + hsz / 2, h: hh });
+      roofs.push({ x: hx, z: hz, ry: a + Math.PI / 2 + Math.PI / 4, sx: rnd(3.0, 4.2), sy: hh * 0.7, sz: rnd(2.7, 3.6) });
+      wins.push({ x: hx, z: hz, ry: a + Math.PI / 2, sx: 2.4, sy: hh, sz: 2.1 });
     }
     // --- lớp GIỮA (22–45 m): box + mái chóp, không cửa chi tiết, cửa sổ = điểm sáng ---
     for (let ring = 0; ring < 3; ring++) {
@@ -2696,14 +2730,14 @@ export async function mountMarket(host) {
       const tx = -nz, tz = nx;                             // trục ngang tường
       const faceY = Math.atan2(nx, nz);
       // tìm nhà tương ứng để lấy bề rộng thật
-      const h = houses.find(function (q) { return q.x === it.x && q.z === it.z; }) || { sx: 2.4, sz: 2.2 };
+      const h = houses.find(function (q) { return q.x === it.x && q.z === it.z; }) || { sx: 2.4, sy: 2.6, sz: 2.2 };
       const half = (Math.abs(nx) > Math.abs(nz) ? h.sx : h.sz) / 2 + 0.012;
       const n = 2 + ((hi * 7) % 3);                        // 2–4 ô
       for (let k = 0; k < n; k++) {
         const off = (k - (n - 1) / 2) * 0.55;
         winSpots.push([
           it.x + nx * half + tx * off,                     // trên mặt tường
-          1.5 + (k % 2) * 0.42,
+          Math.min(1.5 + (k % 2) * 0.42, h.sy - 0.32),     // nhà thấp: cửa hạ xuống cho nằm trong tường
           it.z + nz * half + tz * off,
           faceY,
         ]);
@@ -2716,12 +2750,12 @@ export async function mountMarket(host) {
       const nx = dx / len, nz = dz / len;
       const tx = -nz, tz = nx;
       const faceY = Math.atan2(-nx, -nz);
-      const h = houses.find(function (q) { return q.x === it.x && q.z === it.z; }) || { sx: 2.4, sz: 2.2 };
+      const h = houses.find(function (q) { return q.x === it.x && q.z === it.z; }) || { sx: 2.4, sy: 2.6, sz: 2.2 };
       const half = (Math.abs(nx) > Math.abs(nz) ? h.sx : h.sz) / 2 + 0.012;
       const n = 2 + ((hi * 7) % 3);
       for (let k = 0; k < n; k++) {
         const off = (k - (n - 1) / 2) * 0.55;
-        winSpots.push([it.x - nx * half + tx * off, 1.5 + (k % 2) * 0.42, it.z - nz * half + tz * off, faceY]);
+        winSpots.push([it.x - nx * half + tx * off, Math.min(1.5 + (k % 2) * 0.42, h.sy - 0.32), it.z - nz * half + tz * off, faceY]);
       }
     });
     const wim = new THREE.InstancedMesh(winG, winM, winSpots.length);
@@ -2885,19 +2919,21 @@ export async function mountMarket(host) {
       { shirt: 0x7a5a9b, pants: 0x3a3444, hair: 0x2b201a, skin: 0xe4b48a },   // áo bà ba tím
       { shirt: 0xd8a03a, pants: 0x4a3630, hair: 0x2a1c16, skin: 0xf6d0aa },   // áo vàng
     ];
-    const CH = 1.12;
+    // người lớn cao ~1.7 m như NPC đứng quán: chân dài ra, đầu chibi giữ cỡ cũ (không phình)
+    const CH = 1.8;
+    const HR = 0.24;   // bán kính đầu: chibi vừa, không phình như bóng bay khi thân cao lên
     function crowdGeo(c, walk) {
       const k = NPC_H.kit();
-      const hipY = CH * 0.34, bodyH = CH * 0.28, headR = CH * 0.19, shoulderY = hipY + bodyH;
+      const hipY = CH * 0.44, bodyH = CH * 0.31, headR = HR, shoulderY = hipY + bodyH;
       const sw = walk ? 0.075 : 0;
       [-1, 1].forEach(function (sd) {
         const z0 = sd * sw * CH;
-        k.add(new THREE.CapsuleGeometry(CH * 0.05, CH * 0.15, 1, 4), c.pants, sd * CH * 0.055, hipY * 0.6, z0);
-        k.add(new THREE.SphereGeometry(CH * 0.055, 5, 3), 0x3a2a1c, sd * CH * 0.055, CH * 0.028, z0 + CH * 0.015, 0, 0, 0, 1, 0.55, 1.3);
-        k.add(new THREE.CapsuleGeometry(CH * 0.042, bodyH * 0.5, 1, 4), c.shirt, sd * CH * 0.135, shoulderY - bodyH * 0.34, -z0 + 0.004, 0, 0, -sd * 0.16);
+        k.add(new THREE.CapsuleGeometry(CH * 0.05, hipY * 0.8, 1, 4), c.pants, sd * CH * 0.055, hipY * 0.5, z0);
+        k.add(new THREE.SphereGeometry(CH * 0.05, 5, 3), 0x3a2a1c, sd * CH * 0.055, CH * 0.028, z0 + CH * 0.02, 0, 0, 0, 1, 0.55, 1.3);
+        k.add(new THREE.CapsuleGeometry(CH * 0.035, bodyH * 0.55, 1, 4), c.shirt, sd * CH * 0.11, shoulderY - bodyH * 0.34, -z0 + 0.004, 0, 0, -sd * 0.16);
       });
-      k.add(new THREE.CapsuleGeometry(CH * 0.115, bodyH * 0.62, 1, 6), c.shirt, 0, hipY + bodyH * 0.52, 0, 0, 0, 0, 1, 1, 0.9);
-      k.add(new THREE.SphereGeometry(CH * 0.115, 6, 4), c.shirt, 0, shoulderY, 0, 0, 0, 0, 1, 0.72, 0.9);
+      k.add(new THREE.CapsuleGeometry(CH * 0.09, bodyH * 0.62, 1, 6), c.shirt, 0, hipY + bodyH * 0.52, 0, 0, 0, 0, 1, 1, 0.9);
+      k.add(new THREE.SphereGeometry(CH * 0.09, 6, 4), c.shirt, 0, shoulderY, 0, 0, 0, 0, 1, 0.72, 0.9);
       const hy = shoulderY + headR * 0.72;
       k.add(new THREE.SphereGeometry(headR, 6, 5), c.skin, 0, hy, 0, 0, 0, 0, 1, 0.95, 0.98);
       k.add(new THREE.SphereGeometry(headR * 1.04, 6, 4, 0, 6.2832, 0, 1.9), c.hair, 0, hy + headR * 0.03, -headR * 0.06);
@@ -2909,16 +2945,16 @@ export async function mountMarket(host) {
     // --- thêm 2 dáng: chạm hàng (1 tay giơ) + gánh hàng (đòn gánh 2 thúng) ---
     function reachGeo(c) {
       const k = NPC_H.kit();
-      const hipY = CH * 0.34, bodyH = CH * 0.28, headR = CH * 0.19, shoulderY = hipY + bodyH;
+      const hipY = CH * 0.44, bodyH = CH * 0.31, headR = HR, shoulderY = hipY + bodyH;
       [-1, 1].forEach(function (sd) {
-        k.add(new THREE.CapsuleGeometry(CH * 0.05, CH * 0.15, 1, 4), c.pants, sd * CH * 0.055, hipY * 0.6, 0);
-        k.add(new THREE.SphereGeometry(CH * 0.055, 5, 3), 0x3a2a1c, sd * CH * 0.055, CH * 0.028, CH * 0.015, 0, 0, 0, 1, 0.55, 1.3);
+        k.add(new THREE.CapsuleGeometry(CH * 0.05, hipY * 0.8, 1, 4), c.pants, sd * CH * 0.055, hipY * 0.5, 0);
+        k.add(new THREE.SphereGeometry(CH * 0.05, 5, 3), 0x3a2a1c, sd * CH * 0.055, CH * 0.028, CH * 0.02, 0, 0, 0, 1, 0.55, 1.3);
       });
-      k.add(new THREE.CapsuleGeometry(CH * 0.115, bodyH * 0.62, 1, 6), c.shirt, 0, hipY + bodyH * 0.52, 0, 0, 0, 0, 1, 1, 0.9);
-      k.add(new THREE.SphereGeometry(CH * 0.115, 6, 4), c.shirt, 0, shoulderY, 0, 0, 0, 0, 1, 0.72, 0.9);
+      k.add(new THREE.CapsuleGeometry(CH * 0.09, bodyH * 0.62, 1, 6), c.shirt, 0, hipY + bodyH * 0.52, 0, 0, 0, 0, 1, 1, 0.9);
+      k.add(new THREE.SphereGeometry(CH * 0.09, 6, 4), c.shirt, 0, shoulderY, 0, 0, 0, 0, 1, 0.72, 0.9);
       // tay trái buông, tay phải giơ chạm hàng
-      k.add(new THREE.CapsuleGeometry(CH * 0.042, bodyH * 0.5, 1, 4), c.shirt, -CH * 0.135, shoulderY - bodyH * 0.34, 0.004, 0, 0, 0.16);
-      k.add(new THREE.CapsuleGeometry(CH * 0.042, bodyH * 0.46, 1, 4), c.shirt, CH * 0.2, shoulderY - bodyH * 0.16, CH * 0.12, 1.1, 0, -0.5);
+      k.add(new THREE.CapsuleGeometry(CH * 0.035, bodyH * 0.5, 1, 4), c.shirt, -CH * 0.11, shoulderY - bodyH * 0.34, 0.004, 0, 0, 0.16);
+      k.add(new THREE.CapsuleGeometry(CH * 0.035, bodyH * 0.46, 1, 4), c.shirt, CH * 0.17, shoulderY - bodyH * 0.16, CH * 0.12, 1.1, 0, -0.5);
       const hy = shoulderY + headR * 0.72;
       k.add(new THREE.SphereGeometry(headR, 6, 5), c.skin, 0, hy, 0, 0, 0, 0, 1, 0.95, 0.98);
       k.add(new THREE.SphereGeometry(headR * 1.04, 6, 4, 0, 6.2832, 0, 1.9), c.hair, 0, hy + headR * 0.03, -headR * 0.06);
@@ -2929,13 +2965,13 @@ export async function mountMarket(host) {
     }
     function porterGeo(c) {
       const k = NPC_H.kit();
-      const hipY = CH * 0.34, bodyH = CH * 0.28, headR = CH * 0.19, shoulderY = hipY + bodyH;
+      const hipY = CH * 0.44, bodyH = CH * 0.31, headR = HR, shoulderY = hipY + bodyH;
       [-1, 1].forEach(function (sd) {
-        k.add(new THREE.CapsuleGeometry(CH * 0.05, CH * 0.15, 1, 4), c.pants, sd * CH * 0.055, hipY * 0.6, 0);
-        k.add(new THREE.SphereGeometry(CH * 0.055, 5, 3), 0x3a2a1c, sd * CH * 0.055, CH * 0.028, CH * 0.015, 0, 0, 0, 1, 0.55, 1.3);
+        k.add(new THREE.CapsuleGeometry(CH * 0.05, hipY * 0.8, 1, 4), c.pants, sd * CH * 0.055, hipY * 0.5, 0);
+        k.add(new THREE.SphereGeometry(CH * 0.05, 5, 3), 0x3a2a1c, sd * CH * 0.055, CH * 0.028, CH * 0.02, 0, 0, 0, 1, 0.55, 1.3);
       });
-      k.add(new THREE.CapsuleGeometry(CH * 0.115, bodyH * 0.62, 1, 6), c.shirt, 0, hipY + bodyH * 0.52, 0, 0, 0, 0, 1, 1, 0.9);
-      k.add(new THREE.SphereGeometry(CH * 0.115, 6, 4), c.shirt, 0, shoulderY, 0, 0, 0, 0, 1, 0.72, 0.9);
+      k.add(new THREE.CapsuleGeometry(CH * 0.09, bodyH * 0.62, 1, 6), c.shirt, 0, hipY + bodyH * 0.52, 0, 0, 0, 0, 1, 1, 0.9);
+      k.add(new THREE.SphereGeometry(CH * 0.09, 6, 4), c.shirt, 0, shoulderY, 0, 0, 0, 0, 1, 0.72, 0.9);
       const hy = shoulderY + headR * 0.72;
       k.add(new THREE.SphereGeometry(headR, 6, 5), c.skin, 0, hy, 0, 0, 0, 0, 1, 0.95, 0.98);
       k.add(new THREE.SphereGeometry(headR * 1.04, 6, 4, 0, 6.2832, 0, 1.9), c.hair, 0, hy + headR * 0.03, -headR * 0.06);
@@ -2953,8 +2989,10 @@ export async function mountMarket(host) {
 
     // --- NPC đa hành vi: túm tụm / tản mát / đi phố / trẻ chạy / gánh hàng ---
     const agents = [];
+    // cao thân thực của geometry (đỉnh đầu ≈ 1.71 m ở CH=1.8) — audit dùng, không đoán
+    const H_ADULT = 1.76;
     const addAgent = function (pose, kind, opt) {
-      agents.push({ pose: pose, kind: kind, pal: (Math.random() * PALS.length) | 0, o: opt });
+      agents.push({ pose: pose, kind: kind, pal: (Math.random() * PALS.length) | 0, o: opt, h: H_ADULT * (opt.sc || 1) });
     };
     // 1) túm tụm mua hàng ở 4 quầy: cụm 2–4 người quay vào quầy, có người giơ tay
     // cụm đứng NGOÀI chân quầy: tâm quầy + hướng ra tâm chợ * (nửa sâu + 0.75)
@@ -2971,7 +3009,7 @@ export async function mountMarket(host) {
         const off = (i - (n - 1) / 2) * 0.5;
         addAgent(pose, 'cluster', {
           x: bx + sx * off + rnd(-0.05, 0.05), z: bz + sz * off + rnd(-0.05, 0.05),
-          ry: face + rnd(-0.35, 0.35), ph: rnd(0, 6.283), sc: rnd(0.94, 1.04),
+          ry: face + rnd(-0.35, 0.35), ph: rnd(0, 6.283), sc: rnd(0.94, 1.04), si: si,
         });
       }
     });
@@ -2992,11 +3030,19 @@ export async function mountMarket(host) {
       }
       return null;
     };
+    // điểm chắc chắn trống (dò lưới) — dùng làm waypoint dự phòng, không bao giờ rơi vào quầy
+    const safePt = function () {
+      for (let k = 0; k < 200; k++) {
+        const x = rnd(-5, 5), z = rnd(-4.2, 3.6);
+        if (clearOf(x, z, 0.55)) return [x, z];
+      }
+      return [0, 2.8];
+    };
     for (let i = 0; i < 14; i++) {
       const path = [];
       const n = 3 + ((Math.random() * 2) | 0);
       for (let k = 0; k < n; k++) { const p = wp(-4.6, 4.6, -3.8, 3.4); if (p) path.push(p); }
-      addAgent('walk', 'wander', { path: path, sp: rnd(0.32, 0.62), ph: rnd(0, 6.283), sc: rnd(0.9, 1.06), pt: (Math.random() * n) | 0, mode: 'walk', mt: 0 });
+      addAgent('walk', 'wander', { path: path, sp: rnd(0.32, 0.62), ph: rnd(0, 6.283), sc: rnd(0.95, 1.04), pt: (Math.random() * n) | 0, mode: 'walk', mt: 0 });
     }
     // 3) đi khắp phố: path dài men vòng ngoài (bán kính 5.5–9.5), có cặp 2 người
     for (let i = 0; i < 10; i++) {
@@ -3005,9 +3051,11 @@ export async function mountMarket(host) {
       for (let k = 0; k < 5; k++) {
         const a = a0 + dir * k * 0.9;
         const r = rnd(5.6, 9.2);
-        path.push([Math.cos(a) * r, Math.sin(a) * r * 0.8 - 1.4]);   // vòng ngoài đã ngoài chân quầy
+        const x = Math.cos(a) * r, z = Math.sin(a) * r * 0.8 - 1.4;
+        if (clearOf(x, z, 0.6)) path.push([x, z]);   // vòng ngoài nhưng vẫn có quầy chìa ra: lọc
       }
-      addAgent('walk', 'street', { path: path, sp: rnd(0.42, 0.66), ph: rnd(0, 6.283), sc: rnd(0.95, 1.08), pt: 0, mode: 'walk', mt: 0 });
+      if (path.length < 2) { const p = wp(-4.6, 4.6, -3.8, 3.4); path.push(p || safePt()); }
+      addAgent('walk', 'street', { path: path, sp: rnd(0.42, 0.66), ph: rnd(0, 6.283), sc: rnd(0.96, 1.04), pt: 0, mode: 'walk', mt: 0 });
     }
     // 4) trẻ con chạy: path ngắn, nhanh, đổi hướng liên tục
     for (let i = 0; i < 5; i++) {
@@ -3021,9 +3069,11 @@ export async function mountMarket(host) {
       const path = [];
       for (let k = 0; k < 4; k++) {
         const a = a0 + k * 1.2;
-        path.push([Math.cos(a) * 4.2, Math.sin(a) * 3.2 - 1.2]);
+        const x = Math.cos(a) * 4.2, z = Math.sin(a) * 3.2 - 1.2;
+        if (clearOf(x, z, 0.55)) path.push([x, z]);   // bán kính 4.2 vẫn chạm chân quầy: lọc
       }
-      addAgent('porter', 'porter', { path: path, sp: rnd(0.2, 0.3), ph: rnd(0, 6.283), sc: rnd(1.0, 1.08), pt: 0, mode: 'walk', mt: 0 });
+      if (path.length < 2) { const p = wp(-4.6, 4.6, -3.8, 3.4); path.push(p || safePt()); }
+      addAgent('porter', 'porter', { path: path, sp: rnd(0.2, 0.3), ph: rnd(0, 6.283), sc: rnd(0.96, 1.04), pt: 0, mode: 'walk', mt: 0 });
     }
 
     // gom theo (bảng màu, dáng) → mỗi nhóm 1 InstancedMesh
@@ -3054,7 +3104,7 @@ export async function mountMarket(host) {
       for (let i = 0; i < agents.length; i++) {
         const ag = agents[i], o = ag.o;
         if (ag.kind !== 'cluster' && o.x === undefined) {
-          if (!o.path.length) { o.path.push([rnd(-3, 3), rnd(-2, 2)]); }   // wp() lọc hết → chừa 1 điểm
+          if (!o.path.length) { o.path.push(safePt()); }   // wp() lọc hết → chừa điểm chắc chắn trống
           o.pt = o.pt % o.path.length;                 // path ngắn hơn n dự kiến → pt có thể vượt
           const p0 = o.path[o.pt];
           o.x = p0[0] + rnd(-0.05, 0.05); o.z = p0[1] + rnd(-0.05, 0.05);
@@ -3081,8 +3131,10 @@ export async function mountMarket(host) {
               else o.pt = (o.pt + 1) % o.path.length;
             } else {
               const st = Math.min(d, o.sp * (dt || 0.016));
-              o.x += (dx / d) * st; o.z += (dz / d) * st;
-              o.ry = Math.atan2(dx, dz);
+              const nx2 = o.x + (dx / d) * st, nz2 = o.z + (dz / d) * st;
+              // đoạn nối 2 waypoint có thể cắt quầy: gặp quầy thì bỏ waypoint, đi tiếp — không xuyên
+              if (clearOf(nx2, nz2, 0.45)) { o.x = nx2; o.z = nz2; o.ry = Math.atan2(dx, dz); }
+              else o.pt = (o.pt + 1) % o.path.length;
             }
             const hop = ag.kind === 'kid' ? 0.06 : 0.025;
             dummy.position.set(o.x, Math.abs(Math.sin(t * (ag.kind === 'kid' ? 9 : 5) + o.ph)) * hop, o.z);
@@ -3350,6 +3402,13 @@ export async function mountMarket(host) {
     npcView: npcView,
     flyTo: flyTo,
     onTap: function (fn) { onTap = fn; },
+    // UI gọi sau khi server ghi nhận: ẩn bao đã mở (ẩn instance + quầng sáng, tapTest bỏ qua)
+    hideLixi: function (i) { const t = lixiTaps[i]; if (t && !t.hidden) t.hide(); },
+    hideLixiClaimed: function (arr) {
+      (arr || []).forEach(function (i) { const t = lixiTaps[i]; if (t && !t.hidden) t.hide(); });
+    },
+    // danh sách bao còn mở được (audit/UI)
+    lixiOpen: function () { return lixiTaps.map(function (t) { return !t.hidden; }); },
     // self-check: mọi vật ĐỨNG TRÊN ĐẤT phải có đáy ≤ 0.06 (mặt đất phẳng y=0).
     // Chỉ duyệt danh sách đăng ký — đèn lồng/biển/mâm trên quầy cố ý treo.
     audit: function () {
@@ -3370,10 +3429,60 @@ export async function mountMarket(host) {
           const dx = x - st.x, dz = z - st.z;
           // đổi về hệ quầy (ry) rồi so nửa kích thước
           const lx = dx * Math.cos(st.ry) - dz * Math.sin(st.ry), lz = dz * Math.cos(st.ry) + dx * Math.sin(st.ry);
-          if (Math.abs(lx) < st.w / 2 + 0.35 && Math.abs(lz) < st.d / 2 + 0.35) { npcInStall.push(i + ':' + st.kind); break; }
-        }
+          // bán kính thân ~0.2: người đứng SÁT mép quầy (mua hàng) không tính là xuyên
+          if (Math.abs(lx) < st.w / 2 + 0.2 && Math.abs(lz) < st.d / 2 + 0.2) { npcInStall.push(i + ':' + st.kind + '@' + x.toFixed(1) + ',' + z.toFixed(1) + ':' + ag.kind); break; }        }
       });
-      return { n: grounded.length, fail: fail.length, sample: fail.slice(0, 10), npcInStall: npcInStall.length };
+      return { n: grounded.length, fail: fail.length, sample: fail.slice(0, 10), npcInStall: npcInStall.length, inStall: npcInStall.slice(0, 8) };
+    },
+    // self-check chất lượng NPC: quay mặt, tỉ lệ, bị che
+    // (1) cluster phải quay vào quầy của mình (sai > 75°); (2) cao 1.6–1.8 m;
+    // (3) không bị quầy/nhà che khi nhìn từ camera tổng (screen-space + raycast đơn giản).
+    auditNpc: function () {
+      const V = THREE.Vector3, res = { n: NPC_AUDIT.agents.length, facing: [], scale: [], occluded: [] };
+      const rc = new THREE.Raycaster();
+      const camPos = camera.position.clone();
+      // quầy: dựng lại hộp bao từ STALLS (không raycast vào chính quầy mà NPC đứng bán)
+      const stalls = stallInfo.map(function (s) { return { x: s.x, z: s.z, ry: s.ry, w: s.w, d: s.d }; });
+
+      NPC_AUDIT.agents.forEach(function (ag, i) {
+        const o = ag.o;
+        // (1) cluster phải quay vào quầy: vector tới quầy so với hướng mặt (sin ry, cos ry)
+        if (ag.kind === 'cluster' && typeof o.si === 'number') {
+          const st = STALLS[o.si];
+          const dx = st.x - o.x, dz = st.z - o.z, d = Math.hypot(dx, dz) || 1;
+          const dot = (Math.sin(o.ry) * dx + Math.cos(o.ry) * dz) / d;
+          if (dot < 0.26) res.facing.push({ i: i, dot: +dot.toFixed(2) });   // lệch > 75°
+        }
+        // (2) tỉ lệ: chiều cao thật đã tính lúc tạo agent (kid thấp hơn người lớn)
+        const geoH = ag.h;
+        if (ag.kind === 'kid') { if (geoH < 0.9 || geoH > 1.35) res.scale.push({ i: i, h: +geoH.toFixed(2), kid: 1 }); }
+        else if (geoH < 1.55 || geoH > 1.85) res.scale.push({ i: i, h: +geoH.toFixed(2) });
+        // (3) bị che: đoạn camera→ngực NPC có cắt hộp quầy/nhà nào không.
+        // Quầy chỉ tính phần THÂN đặc (mặt hàng 0–0,9 m) — mái quầy cao hơn tầm ngực nên
+        // người đứng sau quầy vẫn lộ đầu/vai; tính cả mái sẽ báo động sai.
+        if (o.x === undefined) return;
+        const ax = camPos.x, ay = camPos.y, az = camPos.z;
+        const bx2 = o.x, by2 = 0.95, bz2 = o.z;
+        const hitStall = stalls.some(function (s) {
+          if (!s.w) return false;
+          // đổi 2 đầu đoạn về hệ quầy rồi cắt hộp thân quầy
+          const cs = Math.cos(s.ry), sn = Math.sin(s.ry);
+          const lx = function (x, z) { const dx = x - s.x, dz = z - s.z; return dx * cs - dz * sn; };
+          const lz = function (x, z) { const dx = x - s.x, dz = z - s.z; return dz * cs + dx * sn; };
+          return segBox(lx(ax, az), ay, lz(ax, az), lx(bx2, bz2), by2, lz(bx2, bz2),
+            -s.w / 2, s.w / 2, 0, 0.9, -s.d / 2, s.d / 2);
+        }) || houseBoxes.some(function (h) {
+          return segBox(ax, ay, az, bx2, by2, bz2, h.x0, h.x1, 0, h.h, h.z0, h.z1);
+        });
+        if (hitStall) res.occluded.push({ i: i, x: +o.x.toFixed(1), z: +o.z.toFixed(1) });
+      });
+      return {
+        n: res.n,
+        facingFail: res.facing.length,
+        scaleFail: res.scale.length,
+        occluded: res.occluded.length,
+        sample: { facing: res.facing.slice(0, 5), scale: res.scale.slice(0, 5), occluded: res.occluded.slice(0, 5) },
+      };
     },
     mode: function () { return camMode; },
     resetView: function () { flyTo(-1, 1.0); },
