@@ -71,18 +71,49 @@ const REGIONS = {
     dem: 'mauson_dem.json', lat: 21.8441, lon: 106.9801,
     // Chuẩn Baikal v5. Mẫu Sơn = rừng thông DÀY NHẤT 4 vùng, đồi thấp, chùa, sương.
     // Tông xám-xanh giá lạnh, không phải xanh lá nhiệt đới.
-    vert: 2.1, exposure: 0.98, sun: 0xd8e4f0, sunI: 1.9, hemi: 0x8fa8c0, hemiI: 0.58, moon: true,
+    // hemi 0.72 / exposure 1.04: lượt bay thấp đầu (mốc A) quay lưng trăng, hemi 0.58
+    // làm cả khung đen kịt, không đọc được rừng. Vẫn tông xám-xanh, không ấm lên.
+    vert: 2.1, exposure: 1.04, sun: 0xd8e4f0, sunI: 1.9, hemi: 0x8fa8c0, hemiI: 0.72, moon: true,
     sky: [0x05080f, 0x101c2c, 0x2c4453], fog: 0x3d5566, fogD: 0.55,
     rock: 0x4a4c50, rockHi: 0x7d7a70, rockDark: 0x1c2024,
     snow: 0xf0f7ff, snowShade: 0x93aec4, valley: 0x3a4a44,
     // 1320/200: tuyết đỉnh trên 1320 m (~8% diện tích), sườn dưới trần.
     snowPx: { line: 1320, soft: 200, slope: 0.46, minAmt: 0.0 },
     // Rừng dày nhất: 24000 cây, lô fbm thưa ngưỡng 0.215 (≈48% diện tích có cây).
-    pinesBand: [0.03, 0.72], pinesSlope: 0.62, pinesDensity: 0.215,
-    // mist 1.8 (thay 3.4): sương dày 3.4 phủ trắng cả khung, mất hình núi.
-    mw: 1.2, mist: 1.8, bump: 0.40, nrmS: 0.70,
+    pinesBand: [0.03, 0.80], pinesSlope: 0.68, pinesDensity: 0.205,
+    // mist 1.45: 1.8 làm mờ phẳng cả sống núi khi bay cao (ảnh kiểm D).
+    mw: 1.2, mist: 1.45, bump: 0.40, nrmS: 0.70,
     sunPos: [0.50, 0.26, 0.62],
     aurora: false, pines: 24000, shards: 0, ice: 0, // camH 1.05: vert 2.1 làm relief cao gấp rưỡi, mắt 0.42 chui vào vách (ảnh kiểm).
+    // HÀNH TRÌNH LÊN ĐỈNH — 6 mốc, cao độ TÍNH THEO MẶT ĐẤT từng chỗ (không phải
+    // theo đáy vùng). Mốc thấp đặt phía +x/+z (phía trăng chiếu, sunPos 0.50/0.62):
+    // đặt phía khuất thì cả khung đen, không đọc được rừng (ảnh kiểm A).
+    // orbit là [[x, y/RELIEF, z]] theo tỷ lệ cạnh vùng; RELIEF Mẫu Sơn = 2.40.
+    orbit: [
+      [0.42, 0.36, 0.42],     // A  đất 0.47 → lướt rừng, có trăng
+      [-0.32, 1.21, 0.44],    // B  đất 1.56 → mắt 2.90  (toàn cảnh)
+      [0.10, 0.34, 0.46],     // C  đất 0.98 → lướt rừng
+      [0.44, 1.42, -0.20],    // D  đất 0.80 → mắt 3.41  (toàn cảnh, vượt sống núi)
+      [0.12, 0.30, -0.46],    // E  đất 0.49 → lướt rừng
+      // KẾT: cách chùa ~230 m, cao hơn nóc 20 m, nhìn xuống mặt tiền. Ở 400 m
+      // chùa chỉ ~240 px nên texture ngói/gỗ không đọc được — sếp chê "sơ sài".
+      // 6 số = [x, y, z, lookX, lookY, lookZ]; 3 số = dùng target chung.
+      [0.073, 0.982, 0.064, 0.024, 0.968, 0.030],
+    ],
+    // Khe hở sát đất riêng: bay thấp mà dùng mức 0.02×SIZE thì camera chui vào sườn
+    // (ảnh kiểm m6: khung kín đất, không có chân trời). 0.018×SIZE ≈ 137 m trên mặt
+    // đất — lướt trên ngọn thông (cao 29–72 m) mà vẫn thấy rừng chạy dưới.
+    clearance: 0.018,
+    // Dưới cao độ 0.30×RELIEF thì trộn dần sang nhìn tới trước (path-ahead).
+    lookAhead: 0.30,
+    // Target đặt gần tâm vùng nhưng CAO theo mắt (nhìn xuống khi bay cao, nhìn
+    // ngang khi lướt thấp) — target riêng từng điểm sẽ phải đổi cả code path.
+    target: [0.02, 0.62, 0.02], targetFollow: 0.45,
+    // Object nền: núi xa 3 tầng, đá tai mèo, cây khô, thôn nhà + cửa sổ ấm dưới
+    // thung lũng, chim bay, cột mốc, rừng tầng xa. seed cố định để dựng lại y hệt.
+    background: true, seed: 11,
+    // DEM nền rộng 13.6 km cho lớp núi xa (chỉ Mẫu Sơn có file này).
+    demWide: 'mauson_wide_dem.json',
     temple: true, camH: 0.95, camD: 0.72, lookY: 0.60,
   },
 };
@@ -130,6 +161,21 @@ export async function mountScene(host, opts) {
 
   const SIZE = ((N - 1) * (DEM.cell || 20)) * KM;          // cạnh vùng, km
   const yOf = (m) => (m - hMin) * KM * R.vert;
+
+  /* DEM nền RỘNG cho lớp núi xa (chỉ vùng khai báo demWide). Cùng format, cùng
+     cách giải mã với DEM chính: Int16 little-endian. Lỗi mạng thì bỏ lớp nền,
+     cảnh vẫn dựng bình thường. */
+  let WIDE = null;
+  if (R.background && R.demWide) {
+    try {
+      const wj = await fetch(texBase + R.demWide).then((r) => {
+        if (!r.ok) throw new Error('DEM ' + r.status);
+        return r.json();
+      });
+      const wbuf = Uint8Array.from(atob(wj.b64), (c) => c.charCodeAt(0));
+      WIDE = { N: wj.N, cell: wj.cell || 30, H: new Int16Array(wbuf.buffer, 0, wj.N * wj.N) };
+    } catch (e) { WIDE = null; }
+  }
 
   /* ---------- renderer / scene ---------- */
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -288,9 +334,16 @@ export async function mountScene(host, opts) {
   scene.add(sky);
 
   /* ---------- texture đá CC0 ---------- */
+  // Thêm 3 texture thật (Poly Haven CC0) cho chùa: ngói, gỗ, đá xây. Màu phẳng
+  // đọc như mô hình giấy ở khoảng cách camera cuối (sếp chê "sơ sài").
   const TEX = {
     nrm: new THREE.TextureLoader().load(texBase + 'rock030_normal.jpg'),
     rgh: new THREE.TextureLoader().load(texBase + 'rock030_rough.jpg'),
+    rock: new THREE.TextureLoader().load(texBase + 'rock030_color.jpg'),
+    roof: new THREE.TextureLoader().load(texBase + 'roof_tiles.jpg'),
+    roofN: new THREE.TextureLoader().load(texBase + 'roof_tiles_normal.jpg'),
+    wood: new THREE.TextureLoader().load(texBase + 'brown_planks_03.jpg'),
+    wall: new THREE.TextureLoader().load(texBase + 'stone_wall_02.jpg'),
   };
   {
     // anisotropic: vách dốc đứng nén UV theo một trục, thiếu nó thì texture kéo thành
@@ -420,17 +473,17 @@ export async function mountScene(host, opts) {
   }
   geo.computeVertexNormals();
   {
-    // Chiếu PLANAR từ trên xuống: trước đây cộng thêm y * 0.22 nên vách dốc đứng kéo
-    // texture thành tia dọc (mip-stretch, thấy rõ ở Mẫu Sơn). Bỏ y đi, vách dốc sẽ
-    // nhoè nhẹ đúng kiểu đá phủ tuyết — chấp nhận được, đổi lấy không còn tia.
-    const uv = geo.attributes.uv;
+    // Triplanar-lite: chọn mặt phẳng chiếu theo pháp tuyến. Vách dốc (|ny| nhỏ) chiếu
+    // theo XY/ZY nên có biến thiên thật theo chiều đứng — hết sọc dọc. Mặt thoải
+    // (|ny| lớn) giữ chiếu XZ như cũ. Không cần sửa shader.
+    const uv = geo.attributes.uv, nrm = geo.attributes.normal;
     const sc = 1 / 0.32;                 // 1 tile texture ≈ 320 m — độc lập với cỡ vùng
     for (let vi = 0; vi < uv.count; vi++) {
       const x = pos.getX(vi), y = pos.getY(vi), z = pos.getZ(vi);
-      // Chiếu phẳng CHỈ theo x/z thì vách dốc đứng có UV đứng yên theo phương dọc → texture
-      // kéo thành sọc dọc. Cộng y vào cả hai trục để UV biến thiên theo chiều cao,
-      // gần đúng triplanar mà không phải sửa shader.
-      uv.setXY(vi, (x + y * 0.55) * sc, (z - y * 0.55) * sc);
+      const ax = Math.abs(nrm.getX(vi)), ay = Math.abs(nrm.getY(vi)), az = Math.abs(nrm.getZ(vi));
+      if (ay >= ax && ay >= az) uv.setXY(vi, x * sc, z * sc);        // mặt ngang → XZ
+      else if (ax >= az) uv.setXY(vi, z * sc, y * sc);              // đứng theo X → ZY
+      else uv.setXY(vi, x * sc, y * sc);                            // đứng theo Z → XY
     }
     uv.needsUpdate = true;
   }
@@ -873,6 +926,395 @@ export async function mountScene(host, opts) {
   if (R.lakes) addLakes();
   if (R.temple) addTemple();
   if (R.clouds) addLowClouds();
+  if (R.background) addBackground();
+
+  /* Vật thể nền cho vùng nhiều người xem: núi xa nhiều tầng, đá tai mèo, cây khô,
+     thôn nhà dưới thung lũng, chim bay, cột mốc. Chỉ dùng InstancedMesh / sprite /
+     Points → mỗi nhóm 1 draw call, giữ 60fps mobile. */
+  function addBackground() {
+    const rnd = mulberry((R.seed || 7) * 977 + 13);
+    const rep = (t, n) => { const c = t.clone(); c.needsUpdate = true; c.wrapS = c.wrapT = THREE.RepeatWrapping; c.repeat.set(n, n); return c; };
+    const ring = (n, rMin, rMax, fn) => {
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * 6.2832 + rnd() * 0.5;
+        const r = rMin + rnd() * (rMax - rMin);
+        fn(Math.cos(a) * r, Math.sin(a) * r, a);
+      }
+    };
+
+    // ---- núi xa: ĐỊA HÌNH DEM THẬT (mauson_wide_dem, 13.6 km) thay 26 khối đa giác.
+    // "Mấy ngọn núi trơn phẳng" sếp chê 2026-12-11: đa giác tự sinh không có thung
+    // lũy/sống núi thật. 3 mảnh cắt từ 3 vùng chênh cao lớn nhất của DEM rộng, xoay
+    // lệch nhau thành 3 dãy. 3 draw call, mỗi mảnh ~33k tam giác — rẻ hơn 26 khối.
+    const rockA = new THREE.Color(0x6b7583), rockB = new THREE.Color(0x94a0ad);
+    const snowC = new THREE.Color(0xd6e2ec);
+    // Màu chân trời: mép cắt của mảnh DEM tô dần về màu này thì đường cắt biến mất
+    // vào nền trời, không còn "tấm bia" dựng đứng ở rìa (ảnh kiểm dem-9).
+    const skyC = new THREE.Color(R.fog);
+    // Tắt fog cho núi xa: FogExp2 của cảnh xoá sạch vật thể ở 29 km. Phối cảnh khí
+    // quyển giả lập bằng emissive xanh sương: sườn khuất sáng vẫn đọc ra khối, không
+    // thành mảng đen dán trời (ảnh kiểm dem-3) và không sáng hơn cảnh.
+    const farMat = new THREE.MeshStandardMaterial({
+      map: rep(TEX.rock, 3.0), normalMap: rep(TEX.nrm, 3.0),
+      color: 0xffffff, roughness: 1.0, metalness: 0.0,
+      emissive: 0x141c26, emissiveIntensity: 1.0,
+      vertexColors: true, fog: false, flatShading: true, side: THREE.DoubleSide,
+    });
+    // flatShading BẮT BUỘC: computeVertexNormals làm sườn mượt như nhựa — chính là
+    // "trơn phẳng" sếp chê. Facet cứng mới đọc ra đá.
+    if (WIDE) {
+      const N2 = WIDE.N, HW = WIDE.H;
+      // Cửa sổ 128×128 ô lấy từ khảo sát pstdev: vùng gồ ghề nhất, tránh mép
+      // có vách cắt đứng (ảnh kiểm dem-1: vách đen dựng đứng như tấm bia).
+      const wins = [[128, 96], [128, 192], [16, 192]];
+      const SEG = 127;                       // 128×128 đỉnh / mảnh
+      const wMin = 210, wMax = 1521;         // cao độ thật của file
+      const spanM = 128 * WIDE.cell;               // cạnh mảnh gốc 4.5 km
+      // NGANG 4.2× (~19 km) uốn thành CUNG quanh tâm ở bán kính ~7.5 km → mỗi dải
+      // phủ ~145°, ba dải chồng mép thành vành kín. Mảnh thẳng để lộ hai đầu cắt
+      // đứng giữa trời (ảnh kiểm dem-13/14).
+      const wScaleX = 4.2, wScaleZ = 1.1;
+      // Đáy hạ −0.85×SIZE (chìm dưới chân trời), chóp chỉ ~0.30×SIZE trên đáy:
+      // dải nền phải NẰM DƯỚI đường ngắm từ mọi mốc bay. Cao hơn thì dải uốn
+      // cung vòng qua trên đầu, đọc thành "vòm" (ảnh kiểm dem-15/16/17).
+      const vScale = (SIZE * 1.15) / ((wMax - wMin) * KM);
+      for (let m = 0; m < wins.length; m++) {
+        // Dải [16,192] (m=2) lộ mép cắt chéo ở mốc sát chùa (chồng lên hai dải kia
+        // ở góc nhìn xuống). Hạ riêng nó xuống để mép chìm dưới đường chân trời.
+        const vScaleM = vScale * (m === 2 ? 0.55 : 1);
+        const i0 = wins[m][0], j0 = wins[m][1];
+        // tâm dải ở vành 1.6–1.9×SIZE; dải uốn theo cung bán kính này.
+        const a0 = m * 2.09 + 0.7 + rnd() * 0.4;
+        const rad = SIZE * (1.75 + m * 0.15 + rnd() * 0.06);
+        const pos = [], col = [], uv = [], idx = [];
+        const c = new THREE.Color();
+        for (let jj = 0; jj <= SEG; jj++) {
+          for (let ii = 0; ii <= SEG; ii++) {
+            // lấy mẫu đúng ô DEM (không nội suy — lưới cùng độ phân giải)
+            let h = HW[(j0 + jj) * N2 + (i0 + ii)];
+            // Hạ dần về chân ở RÌA mảnh: cắt ngang DEM để lại vách dựng đứng ở mép
+            // (ảnh kiểm dem-1). Chỉ hạ trong 12% cạnh — dốc dài 45% làm cả dãy
+            // thành gò tròn, mất sống núi.
+            const edgeT = Math.min(ii, SEG - ii, jj, SEG - jj) / SEG;
+            h = wMin + (h - wMin) * smoothstep(0.03, 0.12, edgeT);
+            const t = clamp((h - wMin) / (wMax - wMin), 0, 1);
+            // độ dốc: chênh cao hai ô kề theo mét / bước ô
+            const hx = HW[(j0 + jj) * N2 + clamp(i0 + ii + 1, 0, N2 - 1)]
+                     - HW[(j0 + jj) * N2 + clamp(i0 + ii - 1, 0, N2 - 1)];
+            const hz = HW[clamp(j0 + jj + 1, 0, N2 - 1) * N2 + (i0 + ii)]
+                     - HW[clamp(j0 + jj - 1, 0, N2 - 1) * N2 + (i0 + ii)];
+            const slope = Math.min(1, Math.hypot(hx, hz) / (2 * WIDE.cell) / 1.4);
+            // đá sườn dốc tối, đá thoải sáng hơn, tuyết chỉ trên cao VÀ thoải
+            c.copy(rockA).lerp(rockB, rnd() * 0.35 + (1 - slope) * 0.35);
+            if (slope > 0.45) c.lerp(rockA, Math.min(1, (slope - 0.45) / 0.55) * 0.55);
+            const snowT = clamp((t - 0.72) / 0.28, 0, 1) * (1 - slope * 0.85);
+            if (snowT > 0) c.lerp(snowC, Math.min(1, snowT * 1.6) * 0.85);
+            // Đường cắt ở rìa mảnh lộ ra thành vách/silhouette thẳng — tô màu trời
+            // trong dải hẹp sát mép (rộng 7% thì biến mất, 30% thì cả dải bạc trắng
+            // như sương, dem-10).
+            const edgeK = Math.min(edgeT, Math.min(jj, SEG - jj) / SEG);
+            c.lerp(skyC, 1 - smoothstep(0.015, 0.07, edgeK));
+            // xa = hơi tối đi theo tầng: lớp nền không được sáng hơn cảnh
+            c.multiplyScalar(0.94 - m * 0.08);
+            col.push(c.r, c.g, c.b);
+            const wx = (ii / SEG - 0.5) * spanM * wScaleX * KM;
+            const wz = (jj / SEG - 0.5) * spanM * wScaleZ * KM;
+            const wy = (h - wMin) * KM * vScaleM;
+            // uốn dải theo cung: trục x thành góc quanh tâm, trục z thành bán kính
+            const ang = a0 + wx / rad;
+            const rr2 = rad + wz;
+            pos.push(Math.sin(ang) * rr2, wy, Math.cos(ang) * rr2);
+            // Triplanar-lite như lưới chính: chọn mặt phẳng chiếu theo độ dốc (normal
+            // ≈ (-hx, 2·cell, -hz)) để vách dốc không kéo texture thành sọc dọc (dem-6).
+            const gx = Math.abs(hx) / (2 * WIDE.cell), gz = Math.abs(hz) / (2 * WIDE.cell);
+            if (gx < 0.6 && gz < 0.6) uv.push(wx * 0.9, wz * 0.9);   // thoải → XZ
+            else if (gx >= gz) uv.push(wz * 0.9, wy * 0.9);          // dốc theo X → ZY
+            else uv.push(wx * 0.9, wy * 0.9);                        // dốc theo Z → XY
+          }
+        }
+        for (let jj = 0; jj < SEG; jj++) {
+          for (let ii = 0; ii < SEG; ii++) {
+            const a = jj * (SEG + 1) + ii, b = a + 1;
+            const d = a + SEG + 1, e = d + 1;
+            idx.push(a, b, e, a, e, d);
+          }
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+        g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+        g.setIndex(idx);
+        g.computeVertexNormals();
+        const mesh = new THREE.Mesh(g, farMat);
+        mesh.position.y = -SIZE * 0.85;
+        scene.add(mesh); props.push(mesh);
+      }
+
+      // Vành sương che mép dưới của 3 dải (mép cắt chéo lộ ở mốc sát chùa): cyl hở
+      // bán kính NGOÀI các dải, bán trong suốt, màu trời → mép dải chìm vào sương.
+      const mist = new THREE.Mesh(
+        new THREE.CylinderGeometry(SIZE * 2.05, SIZE * 2.05, SIZE * 1.5, 64, 1, true),
+        new THREE.MeshBasicMaterial({ color: R.fog, transparent: true, opacity: 0.6,
+          side: THREE.BackSide, fog: false, depthWrite: false }));
+      // đáy -1.0×SIZE, đỉnh +0.5×SIZE (ngay dưới mắt camera) → phủ hết silhouette dải.
+      mist.position.y = -SIZE * 0.25;
+      scene.add(mist); props.push(mist);
+    }
+
+    // ---- đá tai mèo: khối đa diện bẹt rải trên sườn cao (trên vành rừng)
+    const rockGeo = new THREE.DodecahedronGeometry(1, 0);
+    const rocks = new THREE.InstancedMesh(rockGeo, new THREE.MeshStandardMaterial({
+      color: 0x4a4f56, roughness: 0.95, flatShading: true,
+    }), 420);
+    let rk = 0;
+    for (let guard = 0; rk < 420 && guard < 6000; guard++) {
+      const x = (rnd() - 0.5) * SIZE * 0.86, z = (rnd() - 0.5) * SIZE * 0.86;
+      const i = clamp(Math.round((x / SIZE + 0.5) * (N - 1)), 0, N - 1);
+      const j = clamp(Math.round((z / SIZE + 0.5) * (N - 1)), 0, N - 1);
+      const t = (H(i, j) - hMin) / relief;
+      if (t < 0.55) continue;                       // đá trần trên cao
+      // bỏ sườn dốc: đá đặt theo ô DEM gần nhất nên trên mặt dốc đứng nó lơ lửng
+      // trên sườn (thấy rõ trong ảnh kiểm — đá treo giữa trời)
+      const hx = H(clamp(i + 1, 0, N - 1), j) - H(clamp(i - 1, 0, N - 1), j);
+      const hz = H(i, clamp(j + 1, 0, N - 1)) - H(i, clamp(j - 1, 0, N - 1));
+      if (Math.hypot(hx, hz) / (2 * (DEM.cell || 20)) > 0.75) continue;
+      const s = SIZE * (0.00030 + rnd() * 0.00075);   // 1.4–4.7 m
+      // Chôn 0.55×bán kính: groundY lấy ô DEM gần nhất, trên sườn dốc nó lệch vài
+      // mét so với mặt lưới thật → để nguyên thì đá treo lơ lửng (ảnh kiểm).
+      dummy.position.set(x, groundY(x, z) - s * 0.55, z);
+      dummy.rotation.set(rnd() * 3, rnd() * 6.28, rnd() * 3);
+      dummy.scale.set(s, s * (0.5 + rnd() * 0.5), s);
+      dummy.updateMatrix();
+      rocks.setMatrixAt(rk++, dummy.matrix);
+    }
+    rocks.count = rk; rocks.instanceMatrix.needsUpdate = true;
+    scene.add(rocks); props.push(rocks);
+
+    // ---- cây khô (thông chết): thân trụ + 2 cành, mọc lẻ ở vành núi
+    const deadGeo = (() => {
+      const parts = [];
+      const t1 = new THREE.CylinderGeometry(0.008, 0.014, 0.5, 5); t1.translate(0, 0.25, 0);
+      parts.push(t1);
+      for (let i = 0; i < 3; i++) {
+        const b = new THREE.CylinderGeometry(0.004, 0.006, 0.22, 4);
+        b.rotateZ(0.9 + i * 0.3); b.rotateY(i * 2.1);
+        b.translate(0, 0.22 + i * 0.09, 0);
+        parts.push(b);
+      }
+      return mergeGeos(parts);
+    })();
+    const deads = new THREE.InstancedMesh(deadGeo, new THREE.MeshStandardMaterial({
+      color: 0x2c2622, roughness: 0.95, flatShading: true,
+    }), 180);
+    let dk = 0;
+    for (let guard = 0; dk < 180 && guard < 3000; guard++) {
+      const x = (rnd() - 0.5) * SIZE * 0.84, z = (rnd() - 0.5) * SIZE * 0.84;
+      const i = clamp(Math.round((x / SIZE + 0.5) * (N - 1)), 0, N - 1);
+      const j = clamp(Math.round((z / SIZE + 0.5) * (N - 1)), 0, N - 1);
+      const t = (H(i, j) - hMin) / relief;
+      if (t < 0.45 || t > 0.78) continue;            // vành rừng, nơi cây thưa
+      if (rnd() > 0.35) continue;
+      const s = SIZE * (0.0025 + rnd() * 0.0018);   // cây khô 11–19 m
+      dummy.position.set(x, groundY(x, z), z);
+      dummy.rotation.set(0, rnd() * 6.28, 0);
+      dummy.scale.setScalar(s);
+      dummy.updateMatrix();
+      deads.setMatrixAt(dk++, dummy.matrix);
+    }
+    deads.count = dk; deads.instanceMatrix.needsUpdate = true;
+    scene.add(deads); props.push(deads);
+
+    // ---- rừng tầng xa: thông nhỏ thưa, tạo lớp thứ 2 sau rừng chính
+    if (R.pines) {
+      scatterProps(2600, pineGeo(), new THREE.MeshStandardMaterial({
+        color: 0x23372c, roughness: 0.95, flatShading: true,
+      }), SIZE * 0.0045, SIZE * 0.0085, 0.75, -0.02,
+        (dh) => { const t = dh / relief; return t > 0.35 && t < 0.9; });
+    }
+
+    // ---- thôn nhà nhỏ dưới thung lũng: 16 nhà = 2 hộp + mái 2 nếp, instancing
+    const houseGeo = (() => {
+      const parts = [];
+      const body = new THREE.BoxGeometry(1, 0.7, 0.75); body.translate(0, 0.35, 0);
+      parts.push(body);
+      const r1 = new THREE.BoxGeometry(1.16, 0.1, 0.9); r1.rotateZ(0.42); r1.translate(-0.22, 0.82, 0);
+      const r2 = new THREE.BoxGeometry(1.16, 0.1, 0.9); r2.rotateZ(-0.42); r2.translate(0.22, 0.82, 0);
+      parts.push(r1, r2);
+      return mergeGeos(parts);
+    })();
+    const houses = new THREE.InstancedMesh(houseGeo, new THREE.MeshStandardMaterial({
+      color: 0x4a3a30, roughness: 0.9, flatShading: true,
+    }), 16);
+    // cụm dân cư: 2 thung lũng ở [−0.3, 0.25] và [0.35, −0.3]
+    let hk = 0;
+    for (const [cx, cz] of [[-0.30, 0.25], [0.35, -0.30]]) {
+      for (let i = 0; i < 8; i++) {
+        const x = SIZE * (cx + (rnd() - 0.5) * 0.06), z = SIZE * (cz + (rnd() - 0.5) * 0.06);
+        const i2 = clamp(Math.round((x / SIZE + 0.5) * (N - 1)), 0, N - 1);
+        const j2 = clamp(Math.round((z / SIZE + 0.5) * (N - 1)), 0, N - 1);
+        const t = (H(i2, j2) - hMin) / relief;
+        if (t > 0.35 || t < 0.02) continue;          // chỉ dưới chân núi
+        const s = SIZE * (0.0018 + rnd() * 0.0012);
+        dummy.position.set(x, groundY(x, z), z);
+        dummy.rotation.set(0, rnd() * 6.28, 0);
+        dummy.scale.setScalar(s);
+        dummy.updateMatrix();
+        houses.setMatrixAt(hk++, dummy.matrix);
+      }
+    }
+    houses.count = hk; houses.instanceMatrix.needsUpdate = true;
+    scene.add(houses); props.push(houses);
+
+    // ---- cửa sổ phát sáng dưới thung lũng: sprite ấm, 1 texture dùng chung
+    const dotTex = (() => {
+      const c = document.createElement('canvas'); c.width = c.height = 32;
+      const g2 = c.getContext('2d');
+      const grd = g2.createRadialGradient(16, 16, 0, 16, 16, 16);
+      grd.addColorStop(0, 'rgba(255,214,150,1)');
+      grd.addColorStop(0.45, 'rgba(255,170,80,.55)');
+      grd.addColorStop(1, 'rgba(255,150,60,0)');
+      g2.fillStyle = grd; g2.fillRect(0, 0, 32, 32);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+    })();
+    for (let i = 0; i < 14; i++) {
+      const [cx, cz] = i % 2 ? [-0.30, 0.25] : [0.35, -0.30];
+      const x = SIZE * (cx + (rnd() - 0.5) * 0.05), z = SIZE * (cz + (rnd() - 0.5) * 0.05);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: dotTex, color: 0xffc07a, transparent: true, opacity: 0.95, depthWrite: false,
+      }));
+      sp.scale.setScalar(SIZE * (0.0030 + rnd() * 0.0018));
+      sp.position.set(x, groundY(x, z) + SIZE * 0.0022, z);
+      scene.add(sp); props.push(sp);
+    }
+
+    // ---- chim bay: 2 đàn, mỗi con 2 tam giác vỗ cánh (shader đơn giản bằng
+    // scale.y đảo theo thời gian — rẻ hơn morph target)
+    const birdGeo = (() => {
+      const g = new THREE.BufferGeometry();
+      const v = new Float32Array([
+        0, 0, 0, -0.5, 0.12, -0.15, -0.5, 0.12, 0.15,
+        0, 0, 0, 0.5, 0.12, 0.15, 0.5, 0.12, -0.15,
+      ]);
+      g.setAttribute('position', new THREE.BufferAttribute(v, 3));
+      g.computeVertexNormals();
+      return g;
+    })();
+    const birds = new THREE.InstancedMesh(birdGeo, new THREE.MeshBasicMaterial({
+      color: 0x0d1218, side: THREE.DoubleSide,
+    }), 14);
+    birds.frustumCulled = false;
+    scene.add(birds); props.push(birds);
+    const birdSeeds = [];
+    for (let i = 0; i < 14; i++) {
+      const a = rnd() * 6.2832, r = SIZE * (0.15 + rnd() * 0.25);
+      birdSeeds.push({
+        a, r, h: SIZE * (0.16 + rnd() * 0.10), sp: 0.05 + rnd() * 0.04, ph: rnd() * 6.28,
+      });
+    }
+    props.push({ update(t) {
+      for (let i = 0; i < birdSeeds.length; i++) {
+        const b = birdSeeds[i];
+        const a = b.a + t * b.sp;
+        dummy.position.set(Math.cos(a) * b.r, b.h + Math.sin(t * 0.7 + b.ph) * SIZE * 0.006, Math.sin(a) * b.r);
+        dummy.rotation.set(0, -a, 0);
+        const flap = 0.6 + Math.abs(Math.sin(t * 3.2 + b.ph)) * 0.8;
+        dummy.scale.set(SIZE * 0.004, SIZE * 0.004 * flap, SIZE * 0.004);
+        dummy.updateMatrix();
+        birds.setMatrixAt(i, dummy.matrix);
+      }
+      birds.instanceMatrix.needsUpdate = true;
+    } });
+
+    // ---- cột mốc ranh giới trên sống núi phía trước camera kết
+    for (const [mx, mz] of [[0.055, 0.055], [-0.055, 0.050], [0.020, -0.060]]) {
+      const x = SIZE * mx, z = SIZE * mz;
+      const post = new THREE.Mesh(new THREE.BoxGeometry(SIZE * 0.0011, SIZE * 0.0030, SIZE * 0.0011),
+        new THREE.MeshStandardMaterial({ color: 0x8a5a3a, roughness: 0.9 }));
+      post.position.set(x, groundY(x, z) + SIZE * 0.0014, z);
+      scene.add(post); props.push(post);
+    }
+
+    // ---- am nhỏ bám vách đá: kỳ bí. Mỗi am = thân đá + mái lá nghiêng + cửa tối
+    // + 1 điểm sáng yếu + thang tre. Rải ở sườn dốc cao (t > 0.5) hai bên vách.
+    const hermits = new THREE.Group();
+    const mStone = new THREE.MeshStandardMaterial({ color: 0x4a4a50, roughness: 1.0, flatShading: true });
+    const mWood = new THREE.MeshStandardMaterial({ color: 0x3a2b20, roughness: 0.95, flatShading: true });
+    const mLamp = new THREE.MeshStandardMaterial({ color: 0xc07a3a, emissive: 0xff8a3a, emissiveIntensity: 0.5, roughness: 0.7 });
+    const mDoor = new THREE.MeshStandardMaterial({ color: 0x120e0b, roughness: 1.0 });
+    let placed2 = 0;
+    for (let guard = 0; placed2 < 5 && guard < 4000; guard++) {
+      const x = (rnd() - 0.5) * SIZE * 0.75, z = (rnd() - 0.5) * SIZE * 0.75;
+      const i = clamp(Math.round((x / SIZE + 0.5) * (N - 1)), 0, N - 1);
+      const j = clamp(Math.round((z / SIZE + 0.5) * (N - 1)), 0, N - 1);
+      const t = (H(i, j) - hMin) / relief;
+      if (t < 0.42 || t > 0.72) continue;
+      // sườn dốc vừa: quá dốc thì am lơ lửng, quá phẳng thì mất cảm giác "bám vách"
+      const hx = H(clamp(i + 1, 0, N - 1), j) - H(clamp(i - 1, 0, N - 1), j);
+      const hz = H(i, clamp(j + 1, 0, N - 1)) - H(i, clamp(j - 1, 0, N - 1));
+      const sl = Math.hypot(hx, hz) / (2 * (DEM.cell || 20));
+      if (sl < 0.25 || sl > 0.85) continue;
+      const s = SIZE * (0.0016 + rnd() * 0.0006);   // ~7–10 m
+      const gy = groundY(x, z);
+      const g2 = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(s * 2.0, s * 1.5, s * 1.7), mStone);
+      body.position.y = s * 0.6; g2.add(body);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(s * 1.7, s * 0.8, 4), mWood);
+      roof.position.y = s * 1.75; roof.rotation.y = Math.PI / 4; g2.add(roof);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(s * 0.55, s * 0.95, s * 0.08), mDoor);
+      door.position.set(0, s * 0.55, s * 0.86); g2.add(door);
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(s * 0.11, 6, 5), mLamp);
+      lamp.position.set(s * 0.62, s * 1.05, s * 0.85); g2.add(lamp);
+      // thang tre dựa vào vách phía cửa
+      for (let k = 0; k < 6; k++) {
+        const rung = new THREE.Mesh(new THREE.BoxGeometry(s * 0.55, s * 0.045, s * 0.045), mWood);
+        rung.position.set(0, s * (0.1 + k * 0.16), s * (1.12 - k * 0.03));
+        g2.add(rung);
+      }
+      g2.position.set(x, gy - s * 0.25, z);
+      g2.rotation.y = rnd() * 6.28;
+      g2.traverse((o) => { o.castShadow = false; });
+      hermits.add(g2);
+      placed2++;
+    }
+    if (placed2) { scene.add(hermits); props.push(hermits); }
+  }
+
+  function mergeGeos(list) {
+    let total = 0, idxCount = 0;
+    list.forEach((g) => { total += g.attributes.position.count; idxCount += g.index ? g.index.count : g.attributes.position.count; });
+    const P = new Float32Array(total * 3), Nn = new Float32Array(total * 3);
+    const idx = [];
+    let off = 0;
+    for (const g of list) {
+      const xp = g.attributes.position, xn = g.attributes.normal;
+      for (let k = 0; k < xp.count; k++) {
+        P[(off + k) * 3] = xp.getX(k); P[(off + k) * 3 + 1] = xp.getY(k); P[(off + k) * 3 + 2] = xp.getZ(k);
+        Nn[(off + k) * 3] = xn.getX(k); Nn[(off + k) * 3 + 1] = xn.getY(k); Nn[(off + k) * 3 + 2] = xn.getZ(k);
+      }
+      if (g.index) for (let k = 0; k < g.index.count; k++) idx.push(g.index.getX(k) + off);
+      else for (let k = 0; k < xp.count; k++) idx.push(k + off);
+      off += xp.count;
+    }
+    const out = new THREE.BufferGeometry();
+    out.setAttribute('position', new THREE.BufferAttribute(P, 3));
+    out.setAttribute('normal', new THREE.BufferAttribute(Nn, 3));
+    out.setIndex(idx);
+    out.computeBoundingSphere();
+    return out;
+  }
+
+  // PRNG tất định: cảnh dựng lại y hệt giữa các lần nạp (Math.random thì mỗi lần
+  // một kiểu, không chụp lại được đúng ảnh đã duyệt).
+  function mulberry(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
 
   function addPrayerFlags() {
     const COLS = [0x2f6fd0, 0xe0b32a, 0xd2452f, 0x2f9a52, 0xe8e8e8];
@@ -941,25 +1383,225 @@ export async function mountScene(host, opts) {
     props.push(raksha);
   }
 
-  /* chùa Mẫu Sơn: thân + 2 mái + cổng, đủ nhận ra, rẻ */
+  /* chùa Mẫu Sơn: chính điện một tầng mái rộng, gác chuông, hành lang hai bên,
+     sân + lan can, đỉnh hương, đèn lồng. Tỉ lệ chùa Việt (rộng gấp ~2 lần cao),
+     KHÔNG xếp hai tầng — xếp tầng biến nó thành cái tháp (ảnh kiểm). */
   function addTemple() {
+    const s = SIZE * 0.0036;                 // ≈ 16 m mặt bằng chính điện (chùa thật 15–20 m)
+    // Địa hình phóng đại dọc ×R.vert (Mẫu Sơn 2.1) nên chiều cao công trình cũng
+    // phải ×2.1, không thì mái bẹt như tấm ván. Giữ dạng MỘT tầng mái — xếp tầng
+    // thì thành cái tháp (ảnh kiểm).
+    const sy = s * 2.1;
     const grp = new THREE.Group();
-    const s = SIZE * 0.010;
-    const body = new THREE.Mesh(new THREE.BoxGeometry(s * 1.6, s * 1.1, s * 1.2),
-      new THREE.MeshStandardMaterial({ color: 0x6b4a34, roughness: 0.9, flatShading: true }));
-    body.position.y = s * 0.55;
-    const roof1 = new THREE.Mesh(new THREE.ConeGeometry(s * 1.6, s * 0.7, 4),
-      new THREE.MeshStandardMaterial({ color: 0x7a2b22, roughness: 0.75, flatShading: true }));
-    roof1.position.y = s * 1.45; roof1.rotation.y = Math.PI / 4;
-    const roof2 = new THREE.Mesh(new THREE.ConeGeometry(s * 1.2, s * 0.55, 4),
-      new THREE.MeshStandardMaterial({ color: 0x7a2b22, roughness: 0.75, flatShading: true }));
-    roof2.position.y = s * 1.95; roof2.rotation.y = Math.PI / 4;
-    grp.add(body, roof1, roof2);
+    // ---- vật liệu: ẢNH THẬT (Poly Haven CC0) thay màu phẳng. Màu phẳng ở khoảng
+    // cách camera cuối đọc như mô hình giấy (sếp chê "sơ sài" 2026-12-11).
+    const rep = (t, n) => { const c = t.clone(); c.needsUpdate = true; c.wrapS = c.wrapT = THREE.RepeatWrapping; c.repeat.set(n, n); return c; };
+    const MAT = {
+      stone: new THREE.MeshStandardMaterial({ map: rep(TEX.wall, 2.2), color: 0x8d8a84, roughness: 0.95 }),
+      wall: new THREE.MeshStandardMaterial({ map: rep(TEX.wall, 2.6), color: 0xb8a992, roughness: 0.92 }),
+      wood: new THREE.MeshStandardMaterial({ map: rep(TEX.wood, 3.0), color: 0x8a6a52, roughness: 0.85 }),
+      // ngói thật + normal map: đây là thứ làm mái hết "phẳng"
+      roof: new THREE.MeshStandardMaterial({
+        map: rep(TEX.roof, 5.0), normalMap: rep(TEX.roofN, 5.0),
+        normalScale: new THREE.Vector2(1.1, 1.1),
+        color: 0x9a5a44, roughness: 0.72, side: THREE.DoubleSide,
+      }),
+      gold: new THREE.MeshStandardMaterial({ color: 0x8a6c30, roughness: 0.55, metalness: 0.3, flatShading: true }),
+      // đèn lồng: sếp chê sáng 2 lần → emission 1.6 → 0.55 → 0.16, màu tối hẳn
+      warm: new THREE.MeshStandardMaterial({ color: 0x7a4a2a, emissive: 0xff6a2a, emissiveIntensity: 0.16, roughness: 0.7 }),
+      dark: new THREE.MeshStandardMaterial({ color: 0x1b1410, roughness: 1.0, flatShading: true }),
+      snow: new THREE.MeshStandardMaterial({ color: 0xeef4f8, roughness: 0.85, flatShading: true }),
+    };
+    const box = (w, h, d, mat, x, y, z) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z); grp.add(m); return m;
+    };
+    // Mái hồi (hip roof) có sống mái — 4 mặt dốc, đúng kiểu chùa Việt.
+    const hip = (w, d, h, ridge) => {
+      const L = Math.max(ridge, w * 0.06) * 0.5;
+      const A = [-w / 2, 0, -d / 2], B = [w / 2, 0, -d / 2], C = [w / 2, 0, d / 2], D = [-w / 2, 0, d / 2];
+      const R1 = [-L, h, 0], R2 = [L, h, 0];
+      // Winding CCW nhìn từ NGOÀI (ngược lại thì mặt dưới mái bị nắng chiếu thành
+      // mảng cam — ảnh kiểm): mỗi tam giác liệt kê sao cho pháp tuyến hướng lên trên.
+      const tri = [A, R2, B, A, R1, R2, B, C, R2, C, D, R1, C, R2, R1, D, A, R1];
+      const pos = new Float32Array(tri.length * 3);
+      const uv = new Float32Array(tri.length * 2);
+      tri.forEach((v, i) => {
+        pos[i * 3] = v[0]; pos[i * 3 + 1] = v[1]; pos[i * 3 + 2] = v[2];
+        // UV theo phẳng XZ, chia cho bước ngói: geometry tự dựng KHÔNG có uv thì
+        // map/normalMap của ngói không hiện — mái đọc thành tấm màu phẳng.
+        uv[i * 2] = v[0] / (w * 0.18);
+        uv[i * 2 + 1] = (v[2] * 0.7 + v[1] * 1.6) / (w * 0.18);
+      });
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      g.computeVertexNormals();
+      return g;
+    };
+    const roofAt = (w, d, h, ridge, y) => {
+      const m = new THREE.Mesh(hip(w, d, h, ridge), MAT.roof);
+      m.position.y = y; grp.add(m);
+      const rw = Math.max(ridge, w * 0.06);
+      box(rw, h * 0.12, h * 0.16, MAT.roof, 0, y + h, 0);          // sống mái
+      box(rw * 0.92, h * 0.05, h * 0.10, MAT.snow, 0, y + h + h * 0.08, 0);  // tuyết đọng
+      // 4 góc mái hất lên (đầu đao)
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(h * 0.06, h * 0.34, 4), MAT.roof);
+        tip.position.set(sx * w * 0.46, y + h * 0.12, sz * d * 0.46);
+        tip.rotation.z = -sx * 0.75; tip.rotation.x = sz * 0.45;
+        grp.add(tip);
+      }
+      return m;
+    };
+
+    // ---- mỏm đá đỡ dưới nền: hình nón cụt RỘNG hơn nền, chôn sâu 2.2sy.
+    // Khối hộp hẹp thì lòi ra thành cái nêm lơ lửng (ảnh kiểm); nón cụt rộng đọc
+    // như mỏm đá lộ ra khỏi tuyết — đúng thực tế đỉnh Mẫu Sơn.
+    // Nền đá kiêm tường chắn sườn: chỉ nhô ra 0.4s quanh chân, kéo sâu 1.2sy xuống.
+    // Rộng 4.6s thì thành mảng xám to hơn cả chùa (ảnh kiểm).
+    box(s * 3.4, sy * 1.4, s * 2.4, MAT.stone, 0, sy * 0.14 - sy * 0.70, 0);
+    box(s * 3.4, sy * 0.14, s * 2.4, MAT.stone, 0, sy * 0.07, 0);
+    for (let i = 0; i < 3; i++) {
+      box(s * 1.5, sy * 0.055, s * (0.8 - i * 0.2), MAT.stone, 0, sy * (0.03 + i * 0.055), s * (1.7 + (2 - i) * 0.2));
+    }
+    // ---- chính điện: rộng 2.6s, cao tường 0.85sy
+    const hallW = s * 2.6, hallD = s * 1.8, wallH = sy * 0.85;
+    const wallY = sy * 0.14;
+    box(hallW, wallH, hallD, MAT.wall, 0, wallY + wallH / 2, 0);
+    // hiên trước: sàn gỗ + 5 cột
+    box(hallW + s * 0.2, sy * 0.07, s * 0.5, MAT.wood, 0, wallY + wallH - sy * 0.035, hallD / 2 + s * 0.22);
+    for (let i = -2; i <= 2; i++) {
+      const c = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.07, s * 0.078, wallH, 8), MAT.wood);
+      c.position.set(i * hallW * 0.21, wallY + wallH / 2, hallD / 2 + s * 0.28);
+      grp.add(c);
+    }
+    // cửa gỗ 3 gian + bao lam vàng chạy ngang (mặt tiền local +z)
+    for (let i = -1; i <= 1; i++) box(s * 0.5, wallH * 0.70, s * 0.05, MAT.wood, i * s * 0.7, wallY + wallH * 0.40, hallD / 2 + s * 0.01);
+    // ô cửa tối: từ xa thấy ngay là cổng chùa, không phải hộp đặc
+    box(s * 0.46, wallH * 0.62, s * 0.04, MAT.dark, 0, wallY + wallH * 0.36, hallD / 2 + s * 0.035);
+    box(hallW * 0.86, sy * 0.08, s * 0.07, MAT.gold, 0, wallY + wallH * 0.80, hallD / 2 + s * 0.03);
+    // ---- mái chính một tầng, vươn rộng (đúng kiểu chùa)
+    roofAt(hallW + s * 0.85, hallD + s * 0.85, sy * 0.62, hallW * 0.5, wallY + wallH);
+
+    // ---- gác chuông phía sau trái
+    const bw = s * 0.8, bh = sy * 1.5, bx = -s * 1.85, bz = -s * 0.9;
+    box(bw, bh, bw, MAT.wall, bx, sy * 0.14 + bh / 2, bz);
+    // ô cửa tối + chuông nhìn thấy được (tháp trơn trắng đọc như cột bê tông)
+    box(bw * 0.52, bh * 0.42, bw * 0.06, MAT.dark, bx, sy * 0.14 + bh * 0.58, bz + bw * 0.5);
+    const bell = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.09, s * 0.14, sy * 0.2, 10), MAT.gold);
+    bell.position.set(bx, sy * 0.14 + bh * 0.55, bz + bw * 0.36); grp.add(bell);
+    roofAt(bw * 1.45, bw * 1.45, sy * 0.34, bw * 0.45, sy * 0.14 + bh);
+
+    // ---- hành lang hai bên (thấp, mái nghiêng)
+    for (const sx of [-1, 1]) {
+      const lx = sx * s * 1.85, lz = s * 0.95;
+      box(s * 1.3, sy * 0.5, s * 0.55, MAT.wall, lx, sy * 0.14 + sy * 0.25, lz);
+      roofAt(s * 1.55, s * 0.8, sy * 0.24, s * 0.8, sy * 0.14 + sy * 0.5);
+      for (let i = -1; i <= 1; i++) {
+        const c = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.045, s * 0.05, sy * 0.5, 6), MAT.wood);
+        c.position.set(lx + i * s * 0.4, sy * 0.14 + sy * 0.25, lz + s * 0.3);
+        grp.add(c);
+      }
+    }
+
+    // ---- sân trước + lan can đá hai bên
+    box(s * 3.0, sy * 0.06, s * 1.3, MAT.stone, 0, sy * 0.115, s * 2.15);
+    for (const sx of [-1, 1]) {
+      box(s * 0.09, sy * 0.22, s * 1.3, MAT.stone, sx * s * 1.5, sy * 0.25, s * 2.15);
+      for (let i = 0; i < 5; i++) box(s * 0.1, sy * 0.28, s * 0.1, MAT.stone, sx * s * 1.5, sy * 0.28, s * 1.62 + i * s * 0.26);
+    }
+
+    // ---- đỉnh hương giữa sân
+    const urn = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.18, s * 0.13, sy * 0.28, 8), MAT.gold);
+    urn.position.set(0, sy * 0.115 + sy * 0.22, s * 2.15); grp.add(urn);
+    for (let i = 0; i < 3; i++) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.03, s * 0.03, sy * 0.14, 5), MAT.wood);
+      leg.position.set(Math.cos(i * 2.1) * s * 0.13, sy * 0.115 + sy * 0.07, s * 2.15 + Math.sin(i * 2.1) * s * 0.13);
+      grp.add(leg);
+    }
+
+    // ---- đèn lồng hai bên sân (tự phát sáng, không thêm PointLight)
+    for (const sx of [-1, 1]) for (let i = 0; i < 2; i++) {
+      const lx = sx * s * 1.05, lz = s * (1.5 + i * 0.6);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.02, s * 0.024, sy * 1.05, 5), MAT.wood);
+      pole.position.set(lx, sy * 0.115 + sy * 0.53, lz); grp.add(pole);
+      const lan = new THREE.Mesh(new THREE.SphereGeometry(s * 0.10, 8, 6), MAT.warm);
+      lan.scale.y = 1.25;
+      lan.position.set(lx, sy * 0.115 + sy * 1.10, lz); grp.add(lan);
+    }
+    // ---- CHI TIẾT KIẾN TRÚC VIỆT (research: chùa trên núi gồm tam quan, tường bao,
+    // sân, chính điện, nhà tổ, hành lang, bia đá, nghê đá, bồ đề, diềm mái, chấn song)
+    // Cột có chân đế đá (cột trơn trông như ống nhựa)
+    for (let i = -2; i <= 2; i++) {
+      const bx2 = i * hallW * 0.21;
+      box(s * 0.16, sy * 0.10, s * 0.16, MAT.stone, bx2, wallY + sy * 0.05, hallD / 2 + s * 0.28);
+    }
+    // Ô cửa chấn song: 3 thanh dọc mỗi gian cửa
+    for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) {
+      box(s * 0.022, wallH * 0.62, s * 0.012, MAT.wood,
+        i * s * 0.7 + k * s * 0.13, wallY + wallH * 0.36, hallD / 2 + s * 0.055);
+    }
+    // Diềm mái (hoa văn chạy mép hiên) — dải mảnh dưới chân mái
+    box(hallW + s * 0.9, sy * 0.05, s * 0.05, MAT.gold, 0, wallY + wallH + sy * 0.02, hallD / 2 + s * 0.42);
+    // tường bao sau kiêm mảng chắn, hạ thấp — ở 0.55sy nó thành bức bình phong đen
+    // kín khung (ảnh kiểm v5). 0.30sy đủ đọc là tường mà không che chùa.
+    box(s * 5.2, sy * 0.30, s * 0.10, MAT.stone, 0, sy * 0.14 + sy * 0.15, -s * 2.7);
+    for (const sx of [-1, 1]) {
+      box(s * 0.10, sy * 0.30, s * 5.4, MAT.stone, sx * s * 2.6, sy * 0.14 + sy * 0.15, 0);
+    }
+    // Tam quan: 3 cổng vòm, đặt PHÍA SAU chùa (-z) — đặt trước mặt thì nó che kín
+    // mặt tiền đúng chỗ camera kết nhìn vào (ảnh kiểm v5).
+    const gz = -s * 3.2;
+    for (const [gw, gh, gx] of [[s * 0.95, sy * 1.5, 0], [s * 0.62, sy * 1.1, -s * 1.0], [s * 0.62, sy * 1.1, s * 1.0]]) {
+      box(gw, gh, s * 0.24, MAT.stone, gx, sy * 0.14 + gh / 2, gz);
+      box(gw * 0.55, gh * 0.62, s * 0.06, MAT.dark, gx, sy * 0.14 + gh * 0.31, gz + s * 0.13);
+      roofAt(gw * 1.45, s * 0.55, sy * 0.32, gw * 0.5, sy * 0.14 + gh);
+    }
+    // Nghê đá (sư tử canh cổng) hai bên tam quan
+    for (const sx of [-1, 1]) {
+      const nx = sx * s * 1.75, nz = gz + s * 0.35;
+      box(s * 0.26, sy * 0.42, s * 0.34, MAT.stone, nx, sy * 0.14 + sy * 0.21, nz);
+      const head = new THREE.Mesh(new THREE.DodecahedronGeometry(s * 0.15, 0), MAT.stone);
+      head.position.set(nx, sy * 0.14 + sy * 0.50, nz + s * 0.06); grp.add(head);
+    }
+    // Bia đá dựng bên sân
+    box(s * 0.42, sy * 0.55, s * 0.16, MAT.stone, s * 1.35, sy * 0.14 + sy * 0.28, s * 2.2);
+    // Cây bồ đề hai bên sân. Đặt NGOÀI khung chùa (|x| > 2.6s) — trước đặt 2.15s
+    // nên tán xuyên qua mái (ảnh kiểm v5).
+    for (const sx of [-1, 1]) {
+      const bx3 = sx * s * 3.0, bz3 = s * 1.6;
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.055, s * 0.09, sy * 1.5, 6), MAT.wood);
+      trunk.position.set(bx3, sy * 0.14 + sy * 0.75, bz3); grp.add(trunk);
+      for (let i = 0; i < 5; i++) {
+        const leaf = new THREE.Mesh(new THREE.DodecahedronGeometry(s * (0.34 + i * 0.03), 0),
+          new THREE.MeshStandardMaterial({ color: 0x1e3326, roughness: 0.95, flatShading: true }));
+        leaf.position.set(bx3 + Math.cos(i * 2.3) * s * 0.28, sy * 0.14 + sy * 1.55 + (i % 3) * s * 0.12,
+          bz3 + Math.sin(i * 2.3) * s * 0.28);
+        grp.add(leaf);
+      }
+    }
+
+
+    // hắt ấm lên cột và nền, mái vẫn đỏ sẫm.
+    // Sếp vẫn thấy sáng → 0.22 → 0.06, bán kính 0.028 → 0.016. Chỉ còn vệt ấm rất
+    // nhẹ ngay dưới hiên; thân chùa và mái chìm hẳn vào đêm.
+    const warmLight = new THREE.PointLight(0xff9a55, 0.06, SIZE * 0.016, 2);
+    warmLight.position.set(0, sy * 0.75, s * 1.6);
+    grp.add(warmLight);
+
     grp.traverse((o) => { o.castShadow = true; o.receiveShadow = true; });
-    const tx = SIZE * 0.05, tz = SIZE * 0.04;
-    grp.position.set(tx, groundY(tx, tz), tz);
+    // Đặt trên khoảng phẳng nhất của đỉnh (quét lưới: (0.024, 0.030) chênh 32 m
+    // trên bán kính 40 m, so với (0.025, 0.015) chênh 100+ m → nền bị hở một góc).
+    const tx = SIZE * 0.024, tz = SIZE * 0.030;
+    grp.position.set(tx, groundY(tx, tz) - sy * 0.16, tz);
+    // Quay mặt tiền (+z local) về phía camera kết (mục orbit cuối). Three.js: xoay θ
+    // quanh Y ánh xạ +z local → (sinθ, 0, cosθ), nên θ = atan2(dx, dz).
+    const camE = R.orbit[R.orbit.length - 1];
+    grp.rotation.y = Math.atan2(SIZE * camE[0] - tx, SIZE * camE[2] - tz);
     scene.add(grp);
     props.push(grp);
+    return { x: tx, z: tz, top: grp.position.y + sy * 2.2 };
   }
 
   function addLowClouds() {
@@ -1042,18 +1684,61 @@ export async function mountScene(host, opts) {
       // orbit riêng: y là tỷ lệ chênh cao TÍNH TỪ ĐÁY (mặt hồ), không cộng camH
       ? pts.map(([x, y, z]) => new THREE.Vector3(x, BASE + RELIEF * y, z))
       : pts.map(([x, dy, z]) => new THREE.Vector3(x, eyeBase + RELIEF * dy, z));
+    // Mốc có look-at riêng: orbit dạng 6 số [x,y,z, lx,ly,lz]. Mốc kết dùng để đưa
+    // camera vào gần chùa và nhìn thẳng mặt tiền, không nhìn tâm vùng cách 1.5 km.
+    // Mỗi mốc đặc biệt có clearance riêng (0.006): mức chung 0.018 (=81 m) đẩy camera
+    // lên TRÊN mái chùa (chùa cao ~75 m địa hình-phóng-đại) → chỉ thấy mặt mái.
+    const special = [];
+    if (R.orbit) R.orbit.forEach((e, i) => {
+      if (e.length < 6) return;
+      special.push({
+        u: i / R.orbit.length,
+        look: new THREE.Vector3(SIZE * e[3], BASE + RELIEF * e[4], SIZE * e[5]),
+      });
+    });
     const curve = new THREE.CatmullRomCurve3(ring, true, 'catmullrom', 0.5);
-    const p = new THREE.Vector3(), l = new THREE.Vector3();
+    const p = new THREE.Vector3(), l = new THREE.Vector3(), fwd = new THREE.Vector3();
     const tx = R.target ? SIZE * R.target[0] : null;
     for (let i = 0; i < FLY_N; i++) {
       const u = i / FLY_N;
       curve.getPoint(u, p);
-      // không chui vào đất
-      const y = Math.max(p.y, groundY(p.x, p.z) + SIZE * 0.02);
+      // không chui vào đất — vùng có clearance riêng thì lướt sát hơn (137 m)
+      const g = groundY(p.x, p.z);
+      // Gần mốc đặc biệt thì hạ clearance xuống sát đất để nhìn ngang công trình.
+      let clr = R.clearance || 0.02;
+      for (const sp of special) {
+        let d = Math.abs(u - sp.u); if (d > 0.5) d = 1 - d;
+        if (d < 0.05) clr = Math.min(clr, 0.006);
+      }
+      const y = Math.max(p.y, g + SIZE * clr);
       flyPos[i * 3] = p.x; flyPos[i * 3 + 1] = y; flyPos[i * 3 + 2] = p.z;
       // nhìn vào tâm vùng, hơi lệch theo hướng bay để khung không chết
-      if (tx !== null) l.set(tx, BASE + RELIEF * R.target[1], SIZE * R.target[2]);
+      if (tx !== null) {
+        // Look-at cao theo mắt: bay cao → nhìn xuống toàn cảnh; lướt thấp → nhìn ngang
+        const follow = R.targetFollow || 0;
+        l.set(tx, BASE + RELIEF * (R.target[1] * (1 - follow) + (p.y - BASE) / Math.max(1, RELIEF) * follow), SIZE * R.target[2]);
+        // Đoạn lướt thấp: nhìn vào tâm thì khung toàn vách đá (m6). Trộn sang điểm
+        // phía trước trên đường bay, càng thấp càng nhìn xa — hết khung kín đất.
+        // Cao độ đo TÍNH TỪ MẶT ĐẤT (p.y toàn cục không nói gì khi sườn cao 1.5–2 km).
+        // Điểm nhìn trước đặt gần NGANG MẮT (thấp hơn 0.035×RELIEF) chứ không theo
+        // mặt đất: bám địa hình thì sườn dốc kéo khung chúi xuống đất (ảnh kiểm C).
+        if (R.lookAhead) {
+          const alt = (y - g) / Math.max(1, RELIEF);
+          const w2 = clamp((R.lookAhead - alt) * 3.2, 0, 1);
+          if (w2 > 0) {
+            curve.getPoint((u + 0.045) % 1, fwd);
+            l.lerp(fwd.set(fwd.x, y - RELIEF * 0.035, fwd.z), w2);
+          }
+        }
+      }
       else l.set(p.x * 0.16, lookY + RELIEF * 0.10, p.z * 0.16);
+      // Mốc có look-at riêng: trong ±0.05 vòng thì kéo hẳn về mốc (mượt bằng smoothstep)
+      for (const sp of special) {
+        let d = Math.abs(u - sp.u);
+        if (d > 0.5) d = 1 - d;
+        const w3 = 1 - smoothstep(0.015, 0.05, d);
+        if (w3 > 0) l.lerp(sp.look, w3);
+      }
       flyLook[i * 3] = l.x; flyLook[i * 3 + 1] = l.y; flyLook[i * 3 + 2] = l.z;
     }
   }
@@ -1122,8 +1807,8 @@ export async function mountScene(host, opts) {
       }
       arr.needsUpdate = true;
     }
-    renderer.render(scene, camera);
-  }
+    for (const p of props) if (p && typeof p.update === 'function') p.update(elapsed);
+    renderer.render(scene, camera);  }
   applyFly(0);
   raf = requestAnimationFrame(tick);
 
