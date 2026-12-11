@@ -68,7 +68,7 @@
 <div id="hud">
   <div id="top">
     <div>
-      <h1>Thế giới mở — 300 km</h1>
+      <h1 id="ttl">Thế giới mở</h1>
       <p>Joystick trái để bay · kéo phải để nhìn · WASD + Space/C lên-xuống · Shift tăng tốc · cuộn để đổi tốc độ · T bật auto</p>
     </div>
     <a id="back" href="../index.html">← Về app</a>
@@ -122,6 +122,9 @@ try {
     },
   });
   window.__ow = ow;
+  // Số km đọc từ chính DEM (stats().extentKm), không hardcode: đổi file DEM là nhãn tự khớp.
+  const km = ow.stats().extentKm;
+  if (km) { document.getElementById('ttl').textContent = 'Thế giới mở — ' + km + ' km'; document.title = 'Thế giới mở — Núi đồi & Rừng'; }
   document.title = 'READY ' + document.title;
   // ?pose=x,z,yaw,pitch[,y] — dựng đúng tư thế để chụp ảnh kiểm.
   const pose = /[?&]pose=([^&]+)/.exec(location.search);

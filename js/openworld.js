@@ -1,9 +1,9 @@
-// Thế giới mở 300×300 km — P1: địa hình + camera bay.
+// Thế giới mở (extent lấy từ DEM, hiện 432 km) — P1: địa hình + camera bay.
 // Trang: docs/openworld.html. Chỉ three.js. Logic địa hình thuần ở js/openworld-terrain.js
 // (test bằng node: scripts/openworld-selftest.mjs).
 //
 // KIẾN TRÚC ĐỊA HÌNH: VÒNG CỰC quanh camera (polar rings), không phải tile.
-//   Vì sao: 300 km mà tile 2 km = 22k tile → không thể ≤60 draw call và streaming sẽ
+//   Vì sao: 432 km mà tile 2 km = 46k tile → không thể ≤60 draw call và streaming sẽ
 //   luôn giật. Vòng cực cho đúng độ phân giải theo khoảng cách, 3 mesh tổng, không
 //   bookkeeping tile, không pop-in từng ô. Mọi đỉnh dùng heightAt (hàm thuần của toạ độ
 //   thế giới) nên vành ghép khớp tuyệt đối; mép trong/ngoài mỗi vành dùng CÙNG số đoạn
@@ -76,7 +76,9 @@ async function loadWorldDEM(base, progress) {
 const RINGS = [
   { r0: 4, r1: 3000, ang: 192, rows: 44 },      // sát camera, mịn
   { r0: 3000, r1: 10000, ang: 192, rows: 26 },  // trung
-  { r0: 10000, r1: 40000, ang: 160, rows: 14 }, // xa, thô
+  // Dày HẲN: bản 14 hàng × 160 góc cho ô 2 km × 790 m ở 20 km → khối tuyết thành mặt
+  // giấy gấp. 80 × 384 → ô ~313 m, đủ mượt ở tầm nhìn 20 km, chỉ +57k tam giác.
+  { r0: 10000, r1: 40000, ang: 384, rows: 80 }, // xa
 ];
 const FOG_NEAR = 250, FOG_FAR = 25000, FAR_PLANE = 60000;
 
@@ -264,7 +266,7 @@ export async function mountOpenWorld(host, opts) {
   // ---------- trời: gradient + SAO + NGÂN HÀ + sao băng ----------
   // Shader sao/Ngân Hà copy từ js/winter-scene.js (Kailash) — đã xử lý đúng các lỗi
   // "sao xếp hàng" (hash số nguyên thay sin) và lưới kinh–vĩ độ. Skydome GẮN camera
-  // mỗi frame (position.copy(camera)) → không parallax khi bay nhanh 300 km.
+  // mỗi frame (position.copy(camera)) → không parallax khi bay nhanh 400 km.
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sky = new THREE.Mesh(new THREE.SphereGeometry(FAR_PLANE * 0.85, 48, 32), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
@@ -329,11 +331,18 @@ export async function mountOpenWorld(host, opts) {
         float dust = smoothstep(0.30, 0.62, dustN) * exp(-pow(dist * 9.0, 2.0));
         // Tần số CAO + biên độ THẤP = hạt, không phải mây tích. Ở 4–6 octave tần số thấp
         // mắt đọc ra 'mây'; hạt mịn mới đọc ra 'dải sao dày'.
-        float cloudN = fbm3(dir * 55.0) * 0.7 + fbm3(dir * 130.0) * 0.3;
-        float cloud = 0.62 + 0.38 * smoothstep(0.35, 0.65, cloudN);
+        // Cấu trúc SỢI: 2 lớp nhiễu lệch pha × một lớp hạt rất cao chỉ ăn trong lõi
+        // dải. Biên độ rộng (0.35–1.15) để dải có chỗ dày chỗ thưa, không phải khối đều.
+        float n1 = fbm3(dir * 55.0);
+        float n2 = fbm3(dir * 97.0 + vec3(11.3, 7.1, 3.7));
+        float fibre = smoothstep(0.30, 0.68, n1 * 0.55 + n2 * 0.45);
+        float grainHi = fbm3(dir * 260.0);
+        float core = exp(-pow(dist * 11.0, 2.0));
+        float cloud = (0.35 + 0.80 * fibre) * (1.0 + 0.35 * core * (grainHi - 0.5) * 2.0);
+        cloud = clamp(cloud, 0.0, 1.15);
         float bandMask = (band + halo) * (1.0 - dust * 0.85);
         vec3 mwCol = mix(vec3(0.34, 0.44, 0.72), vec3(1.00, 0.96, 0.88), band);
-        col += mwCol * bandMask * cloud * 0.62 * mw;
+        col += mwCol * bandMask * cloud * 0.37 * mw;
         col += vec3(0.90,0.92,1.0) * bandMask * mw * 0.55 * starCell(dir, 1100.0, 550.0, 0.93, 0.0018, 5.0, t);
         col += vec3(0.85,0.88,1.0) * bandMask * mw * 0.20 * starCell(dir, 1700.0, 850.0, 0.93, 0.0016, 6.0, t);
         // --- Sao: 3 tầng mật độ ---
@@ -429,7 +438,7 @@ export async function mountOpenWorld(host, opts) {
   });
 
   // Nước: một tấm phẳng ở mực SEA, CHỈ phủ tới vành địa hình xa nhất (40 km).
-  // Phủ cả 300 km thì khi bay cao sẽ thấy "đại dương" vô tận vì ngoài vành không có
+  // Phủ cả 432 km thì khi bay cao sẽ thấy "đại dương" vô tận vì ngoài vành không có
   // đất vẽ (ảnh kiểm 2026-12-12). Ngoài 40 km sương đã đục hoàn toàn.
   {
     const WR = RINGS[RINGS.length - 1].r1 * 1.02;
@@ -778,6 +787,7 @@ export async function mountOpenWorld(host, opts) {
     return {
       tris: i.triangles, calls: i.calls,
       props: trees.count + bushes.count, dem: demInfo && demInfo.N,
+      extentKm: Math.round(WORLD / 1000),
       p95, ratio, auto, speed: speedMul,
       pos: { x: Math.round(px), y: Math.round(py), z: Math.round(pz) },
     };

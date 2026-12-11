@@ -78,6 +78,14 @@ function vnoise(x, z, wl) {
   const n00 = ihash(i, k), n10 = ihash(i + 1, k), n01 = ihash(i, k + 1), n11 = ihash(i + 1, k + 1);
   return (n00 * (1 - u) + n10 * u) * (1 - v) + (n01 * (1 - u) + n11 * u) * v;
 }
+// Ở VERT 2.05, đỉnh núi thành "giấy gấp": lưới thưa + DEM 292 m nên mỗi mặt là một
+// tam giác phẳng lớn. Thêm 1 lớp gai đỉnh (răng cưa 90–260 m, biên độ tăng theo cao
+// độ) — tất định, rẻ, chỉ đổi hình học chứ không phải bịa địa hình mới.
+function ridgeAt(x, z) {
+  const a = vnoise(x, z, 260), b = vnoise(x + 311, z - 197, 90);
+  const spike = Math.abs(a - 0.5) * 2;      // ridge noise: gấp khúc, không tròn
+  return spike * 55 + b * 30;   // 55 m gấp khúc ở đỉnh 2600 m: đủ thấy, không thành gai
+}
 function detailAt(x, z) {
   return (vnoise(x, z, 380) - 0.5) * 16 + (vnoise(x + 71, z - 39, 140) - 0.5) * 8
        + (vnoise(x - 23, z + 17, 62) - 0.5) * 3.5;
@@ -113,8 +121,11 @@ export function heightAt(x, z) {
   const h = macroAt(x, z);
   if (h <= SEA + 1) return h * VERT;            // mặt nước/dưới nước: phẳng, không gợn
   const w = wetAt(x, z);
-  if (w > 0.02) return h * VERT + detailAt(x, z) * (1 - w);   // mép nước phẳng dần
-  return h * VERT + detailAt(x, z);
+  const flat = 1 - w;
+  if (w > 0.02) return h * VERT + detailAt(x, z) * flat;   // mép nước phẳng dần
+  // Gai đỉnh chỉ bật từ ~800 m thật: thung lũng/đồng bằng giữ mượt, núi cao có vân.
+  const rocky = clamp((h - 800) / 900, 0, 1);
+  return h * VERT + detailAt(x, z) + (rocky > 0 ? ridgeAt(x, z) * rocky : 0);
 }
 
 // Mực nước theo DEM: ô ≤ SEA là nước. heightAt trả thẳng cao độ DEM (có thể âm).
