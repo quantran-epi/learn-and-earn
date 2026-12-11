@@ -17,6 +17,7 @@
 import * as THREE from 'three';
 import {
   heightAt, propGroundY, setMacroDEM, setWorldExtent, decodeDEM, SEA, WORLD, HALF, VERT,
+  setWaterMask, wetAt,
 } from './openworld-terrain.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -55,6 +56,15 @@ async function loadWorldDEM(base, progress) {
   if (progress) progress(94);
   setWorldExtent((j.N - 1) * (j.cell || 20));
   setMacroDEM(decodeDEM(j, -HALF, -HALF, 0, 0));
+  // Mặt nạ sông 357 KB, cùng lưới. Không có cũng chạy (chỉ mất sông) → lỗi thì bỏ qua.
+  try {
+    const wr = await fetch(base + 'vietnam_water_1481.json');
+    if (wr.ok) {
+      const wj = await wr.json();
+      const wExtent = (wj.N - 1) * wj.cell;
+      setWaterMask(wj, -wExtent / 2, -wExtent / 2);
+    }
+  } catch (e) { console.warn('water mask:', e); }
   if (progress) progress(100);
   await new Promise((r) => setTimeout(r, 120));   // để thanh kịp chạy tới 100%
   return j;
@@ -81,7 +91,7 @@ function buildRing(ring, cx, cz) {
   // Bảng màu sáng hơn hẳn bản trước (0.055 → bệt đen); rock tách khỏi cỏ rõ.
   // Rừng nhiệt đới: xanh là CHỦ ĐẠO, đá chỉ lộ trên vách dốc, tuyết chỉ trên đỉnh thật cao.
   const grassLo = [0.055, 0.135, 0.055], grassHi = [0.105, 0.205, 0.085];
-  const rock = [0.34, 0.325, 0.29], snow = [0.80, 0.85, 0.92];
+  const rock = [0.46, 0.44, 0.40], snow = [0.86, 0.90, 0.96];
   for (let k = 0; k <= rows; k++) {
     const t = k / rows;
     const r = r0 * Math.pow(r1 / r0, t);          // giãn theo log → gần dày, xa thưa
@@ -99,10 +109,16 @@ function buildRing(ring, cx, cz) {
       const real = (y - SEA) / VERT;          // cao độ thật, để ngưỡng màu không lệch theo VERT
       const g2 = clamp(real / 900, 0, 1);
       cr += (grassHi[0] - cr) * g2; cg += (grassHi[1] - cg) * g2; cb += (grassHi[2] - cb) * g2;
-      const rk = clamp((slope / VERT - 1.05) / 1.0, 0, 1);   // slope đã ×VERT; 0.55→1.05: cỏ giữ nhiều hơn
+      const rk = clamp((slope / VERT - 0.72) / 0.42, 0, 1);   // >36° bắt đầu lộ đá, >57° đá hẳn
       cr += (rock[0] - cr) * rk; cg += (rock[1] - cg) * rk; cb += (rock[2] - cb) * rk;
-      const sn = clamp((real - 1650) / 400, 0, 1) * (1 - clamp((slope / VERT - 1.5) / 0.8, 0, 1));
+      const sn = clamp((real - 1500) / 380, 0, 1) * (1 - clamp((slope / VERT - 1.9) / 0.8, 0, 1));
       cr += (snow[0] - cr) * sn; cg += (snow[1] - cg) * sn; cb += (snow[2] - cb) * sn;
+      // Sông: xanh nước, hơi sáng hơn cỏ để đọc được ở 300 m.
+      const wtr = wetAt(x, z);
+      if (wtr > 0.5) {
+        const k = clamp((wtr - 0.5) / 0.25, 0, 1);
+        cr += (0.055 - cr) * k; cg += (0.115 - cg) * k; cb += (0.165 - cb) * k;
+      }
       // Vân tán rừng cho rặng xa (cây thật chỉ tới 2 km): mottled 60–220 m, tất định.
       const canopy = 0.86 + 0.28 * ((Math.sin((x * 0.071 + z * 0.053) * 2.1) * 0.5 + 0.5) * 0.6
         + (Math.sin((x * 0.031 - z * 0.067) * 1.7) * 0.5 + 0.5) * 0.4);
@@ -155,20 +171,32 @@ function treeGeometries() {
   const b2 = new THREE.IcosahedronGeometry(0.26, 0); b2.scale(1.05, 0.95, 1.05); b2.translate(0.17, 0.84, -0.10);
   const b3 = new THREE.IcosahedronGeometry(0.23, 0); b3.scale(1.1, 0.9, 1.1); b3.translate(-0.16, 0.44, 0.14);
   const parts = [trunk, b1, b2, b3];
+  // Silhouette: đỉnh tán sáng, gốc tán + thân tối. Vertex color nhân với instanceColor
+  // → 0 draw call thêm (sếp: cây 30 m trông như cục bóng, 2026-12-12).
+  const partShade = [0.42, 1.0, 0.86, 0.72];   // trunk, b1, b2, b3
   let total = 0; for (const g of parts) total += g.attributes.position.count;
-  const P = new Float32Array(total * 3), Nn = new Float32Array(total * 3);
+  const P = new Float32Array(total * 3), Nn = new Float32Array(total * 3), C = new Float32Array(total * 3);
   const idx = []; let off = 0;
-  for (const g of parts) {
+  parts.forEach((g, pi) => {
     P.set(g.attributes.position.array, off * 3);
     Nn.set(g.attributes.normal.array, off * 3);
+    const shade = partShade[pi];
+    const pa = g.attributes.position.array;
+    for (let i = 0; i < g.attributes.position.count; i++) {
+      // trong mỗi tán: thấp tối hơn cao (nắng trăng từ trên)
+      const y = pa[i * 3 + 1];
+      const k = shade * (pi === 0 ? 1 : 0.66 + 0.34 * clamp(y / 0.9, 0, 1));
+      C[(off + i) * 3] = k; C[(off + i) * 3 + 1] = k; C[(off + i) * 3 + 2] = k;
+    }
     const ix = g.index;
     if (ix) for (let i = 0; i < ix.count; i++) idx.push(ix.getX(i) + off);
     else for (let i = 0; i < g.attributes.position.count; i++) idx.push(i + off);
     off += g.attributes.position.count;
-  }
+  });
   const out = new THREE.BufferGeometry();
   out.setAttribute('position', new THREE.BufferAttribute(P, 3));
   out.setAttribute('normal', new THREE.BufferAttribute(Nn, 3));
+  out.setAttribute('color', new THREE.BufferAttribute(C, 3));
   out.setIndex(idx); out.computeBoundingSphere();
   return out;
 }
@@ -190,12 +218,14 @@ export async function mountOpenWorld(host, opts) {
   canvas.style.display = 'block';
   canvas.style.touchAction = 'none';
 
-  const MIST = 0x233344;   // sương đêm xanh lạnh, sáng hơn mặt đất → phối cảnh khí quyển
+  // Sương phải TRÙNG màu chân trời của skydome (uniform c = 0x1d3550), nếu sáng hơn thì
+// rặng xa bị sương nhuộm thành dải xám ngang (sếp thấy ở ảnh 1500 m 2026-12-12).
+  const MIST = 0x1d3550;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(MIST);
   // Sương tuyến tính tới 25 km: mép vành xa (40 km) luôn bị nuốt, không bao giờ thấy chân trời cắt.
   // Sương bắt đầu từ 3 km (trước là 250 m → cả mặt đất gần cũng bị pha sương, đọc ra 'mờ tịt').
-  scene.fog = new THREE.Fog(MIST, 2500, 30000);   // xa 30 km: rặng 10–20 km có độ sâu rõ
+  scene.fog = new THREE.Fog(MIST, 2500, 26000);   // xa 26 km: rặng 10–20 km có độ sâu rõ
   const camera = new THREE.PerspectiveCamera(58, 1, 1, FAR_PLANE);   // 58° như Kailash-ish: ít méo, chi tiết to hơn
   camera.rotation.order = 'YXZ';
 
@@ -264,9 +294,12 @@ export async function mountOpenWorld(host, opts) {
       void main(){
         vec3 dir = normalize(vP);
         float h = dir.y*0.5+0.5;
-        vec3 col = mix(c, b, smoothstep(0.50,0.74,h));
-        col = mix(col, a, smoothstep(0.70,0.99,h));
-        col = mix(c, col, smoothstep(0.40,0.56,h));
+        // Chân trời phải giữ màu c lâu hơn (0.50→0.60): sương cảnh dùng ĐÚNG màu c,
+        // nếu sky tối đi ngay trên đường chân trời thì rặng xa bị sương nhuộm thành
+        // DẢI XÁM ngang (sếp thấy ở ảnh 1500 m 2026-12-12).
+        vec3 col = mix(c, b, smoothstep(0.60,0.80,h));
+        col = mix(col, a, smoothstep(0.74,0.99,h));
+        col = mix(c, col, smoothstep(0.38,0.58,h));
         // --- Ngân Hà ---
         vec3 bandN = normalize(vec3(0.62, 0.58, 0.0));
         float dist = dot(dir, bandN);
@@ -289,6 +322,9 @@ export async function mountOpenWorld(host, opts) {
         col += vec3(0.88, 0.92, 1.0) * stars;
         col += vec3(0.95, 0.96, 1.0) * smoothstep(0.50, 0.66, h) * starCell(dir, 150.0, 75.0, 0.975, 0.0045, 4.0, t);
         gl_FragColor = vec4(col, 1.0);
+        // ShaderMaterial KHÔNG tự chạy tone mapping: thiếu dòng này thì chân trời (không
+        // tonemap) sáng/tối khác sương cảnh (ACES) → dải xám ngang ở ảnh 26–30 km.
+        #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
   }));
@@ -387,7 +423,7 @@ export async function mountOpenWorld(host, opts) {
   const treeGeo = treeGeometries();
   const bushGeo = new THREE.IcosahedronGeometry(0.5, 0); bushGeo.scale(1.1, 0.85, 1.1); bushGeo.translate(0, 0.30, 0);
   const CAP_TREES = 18000, CAP_BUSH = 11000;
-  const leafMat = () => new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true });
+  const leafMat = () => new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true });
   const trees = new THREE.InstancedMesh(treeGeo, leafMat(), CAP_TREES);
   const bushes = new THREE.InstancedMesh(bushGeo, leafMat(), CAP_BUSH);
   for (const m of [trees, bushes]) {
@@ -409,7 +445,8 @@ export async function mountOpenWorld(host, opts) {
       const x = x0 + 6 + rng() * (CELL - 12);
       const z = z0 + 6 + rng() * (CELL - 12);
       const h = heightAt(x, z);
-      if (h < SEA + 1.5 || h > 1750) continue;               // dưới nước / trên đường cây
+      if (h < SEA + 1.5 || h > 1700) continue;               // dưới nước / trên đường cây
+      if (wetAt(x, z) > 0.25) continue;                      // không trồng cây dưới sông
       const e = 4;
       const slope = Math.hypot(heightAt(x + e, z) - heightAt(x - e, z), heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e);
       if (slope > 1.4) continue;                             // vách đá trần

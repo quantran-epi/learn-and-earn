@@ -83,15 +83,43 @@ function detailAt(x, z) {
        + (vnoise(x - 23, z + 17, 62) - 0.5) * 3.5;
 }
 
+// ---------- sông: mặt nạ bit 1481×1481 dựng từ chính DEM (scripts/build-water-mask.mjs) ----------
+// wetAt: 1 nếu ô là sông, có nội suy mềm ở mép để bờ không bị răng cưa.
+let WATER = null;   // { N, cell, bits, ox, oz }
+export function setWaterMask(j, ox, oz) {
+  if (!j) { WATER = null; return; }
+  const bin = typeof atob === 'function'
+    ? Uint8Array.from(atob(j.b64), (c) => c.charCodeAt(0))
+    : new Uint8Array(Buffer.from(j.b64, 'base64'));
+  WATER = { N: j.N, cell: j.cell, bits: bin, ox, oz };
+}
+export function wetAt(x, z) {
+  if (!WATER) return 0;
+  const { N, cell, bits, ox, oz } = WATER;
+  const fx = (x - ox) / cell - 0.5, fz = (z - oz) / cell - 0.5;   // tâm ô
+  const x0 = Math.floor(fx), z0 = Math.floor(fz);
+  const tx = fx - x0, tz = fz - z0;
+  const bit = (i, k) => {
+    if (i < 0 || k < 0 || i >= N || k >= N) return 0;
+    const q = k * N + i;
+    return (bits[q >> 3] >> (q & 7)) & 1;
+  };
+  return (bit(x0, z0) * (1 - tx) + bit(x0 + 1, z0) * tx) * (1 - tz)
+       + (bit(x0, z0 + 1) * (1 - tx) + bit(x0 + 1, z0 + 1) * tx) * tz;
+}
+// Không đào lòng sông: ở tỉ lệ 300 m–40 km, sông đọc ra bằng MÀU (như vân tán rừng),
+// đào 14 m mà không có mặt nước riêng chỉ tạo rãnh tối vô nghĩa.
 export function heightAt(x, z) {
   const h = macroAt(x, z);
   if (h <= SEA + 1) return h * VERT;            // mặt nước/dưới nước: phẳng, không gợn
+  const w = wetAt(x, z);
+  if (w > 0.02) return h * VERT + detailAt(x, z) * (1 - w);   // mép nước phẳng dần
   return h * VERT + detailAt(x, z);
 }
 
 // Mực nước theo DEM: ô ≤ SEA là nước. heightAt trả thẳng cao độ DEM (có thể âm).
 // Lưới địa hình vẽ cả phần dưới 0; mặt nước phẳng ở y=SEA che phần âm.
-export const isWater = (x, z) => heightAt(x, z) <= SEA;
+export const isWater = (x, z) => heightAt(x, z) <= SEA || wetAt(x, z) > 0.5;
 
 // Chân object — hàm DUY NHẤT dùng lúc đặt prop. sink để sườn dốc không hở mép.
 export function propGroundY(x, z, sink) {
