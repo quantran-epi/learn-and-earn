@@ -138,7 +138,9 @@
 
     <div id="tab-points" hidden>
       <div class="rw-search-wrap">
-        <input id="pt-user" type="search" placeholder="Lọc theo user (để trống = tất cả)" aria-label="Lọc theo user" autocomplete="off">
+        <select id="pt-user" aria-label="Lọc theo user">
+          <option value="">Tất cả user</option>
+        </select>
       </div>
       <div class="row ev-actions" id="pt-days" role="group" aria-label="Khoảng thời gian">
         <button class="btn btn-ghost btn-sm pt-day on" data-days="1" type="button">Hôm nay</button>

@@ -770,9 +770,7 @@
     }).join('') || '<li><p class="muted">Không có lần đổi điểm nào trong khoảng này.</p></li>';
   }
 
-  var pointTimer = 0;
   function loadPoints() {
-    clearTimeout(pointTimer);
     return api('points?user=' + encodeURIComponent(pointUser) + '&days=' + pointDays).then(function (r) {
       if (!r.body.ok) return;
       points = r.body;
@@ -780,11 +778,25 @@
     }, function () {});
   }
 
-  $('pt-user').oninput = function () {
-    pointUser = this.value.trim();
-    clearTimeout(pointTimer);
-    pointTimer = setTimeout(loadPoints, 300);
+  $('pt-user').onchange = function () {
+    pointUser = this.value || '';
+    loadPoints();
   };
+  // Dropdown user cho tab Điểm, dựng lại mỗi lần load() (user có thể đổi).
+  // Giữ lựa chọn nếu user còn; user bị xoá thì về "Tất cả user".
+  function renderPointUsers() {
+    var sel = $('pt-user');
+    if (!sel) return;
+    var us = state.users || [];
+    var keep = pointUser;
+    sel.innerHTML = '<option value="">Tất cả user</option>' + us.map(function (u) {
+      var mark = u.all ? '🧪 ' : '';
+      return '<option value="' + esc(u.id) + '">' + mark + esc(u.id) + ' · ' + u.xp + '✦</option>';
+    }).join('');
+    if (keep && us.some(function (u) { return u.id === keep; })) sel.value = keep;
+    else { sel.value = ''; pointUser = ''; }
+    sel.disabled = us.length === 0;
+  }
 
   Array.prototype.forEach.call(document.querySelectorAll('.pt-day'), function (b) {
     b.onclick = function () {
@@ -854,6 +866,7 @@
       renderBackup();
       renderConfig();
       renderLessonUsers();
+      renderPointUsers();
       if (view()) loadActivity();
       if (view() === 'lessons') loadLessons();
       if (view() === 'points') loadPoints();
