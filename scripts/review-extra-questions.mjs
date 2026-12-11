@@ -1,6 +1,6 @@
-// Kiểm máy cho đợt bổ sung 2026-12-12 (50 Toán + 100 Anh).
-// Lượt 1: bất biến cấu trúc. Lượt 3: ký hiệu/đơn vị/chính tả cơ học.
-// Chạy: node scripts/review-extra-2026-12.mjs
+// Kiểm máy cho các bài bổ sung trong js/content-extra.js (mọi đợt, không riêng lần nào).
+// Lượt 1: bất biến cấu trúc + trùng id/đề với ngân hàng cũ. Lượt 3: ký hiệu/đơn vị/chính tả.
+// Chạy: node scripts/review-extra-questions.mjs
 const root = new URL('..', import.meta.url);
 const { EXTRA_STEPS } = await import(new URL('../js/content-extra.js', import.meta.url));
 const { STEPS } = await import(new URL('../js/content.js', import.meta.url));

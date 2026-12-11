@@ -1,5 +1,7 @@
-// Lượt 2 (máy) cho 50 câu Toán đợt 2026-12-12: tự tính lại đáp án bằng số học,
-// rồi khẳng định chỉ phương án đã chọn đúng. Câu nào không kiểm máy được thì in ra để đọc tay.
+// Lượt 2 (máy) cho các câu Toán trong js/content-extra.js: tự tính lại đáp án bằng số học
+// rồi khẳng định chỉ một phương án đúng. Câu chưa có trong CASES thì in ra để đọc tay —
+// thêm câu mới vào đợt sau thì thêm một dòng CASES, không cần sửa chỗ khác.
+// Chạy: node scripts/verify-math-answers.mjs
 const { EXTRA_STEPS } = await import(new URL('../js/content-extra.js', import.meta.url));
 const qs = Object.fromEntries(EXTRA_STEPS.math.flatMap((s) => s.questions.map((q) => [q.id, q])));
 const checked = [], manual = [];
