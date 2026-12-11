@@ -3,27 +3,36 @@ import { FISH_ZONES, fishZone, FISH_PASS, fishQuiz } from './fish-data.js';
 import { eventSession, eventAction, eventState } from './event-api.js';
 
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const RULES_KEY = 'fish-rules-seen:v1';
 const GAME_SECONDS = 75;
 const HEARTS = 3;
 
 let session = null;
-let uid = '';
 let prog = { done: {}, try: {}, rewardAt: 0, test: false };
 let zone = 1;
 
 /* ---------- tiến trình (localStorage chỉ là bản tạm; server là nguồn thật) ---------- */
-const loadLocal = () => { try { const d = JSON.parse(localStorage.getItem('fish:v1') || '{}'); return d && typeof d === 'object' ? d : {}; } catch { return {}; } };
-const saveLocal = (st) => { try { localStorage.setItem('fish:v1', JSON.stringify({ done: st.done, try: st.try, rewardAt: st.rewardAt })); } catch { /* private */ } };
+// Gate giống trang Ngôi Đền (docs/sponza-secret.html `denyGate`): không có session hoặc
+// admin chưa push event cho user này thì KHÔNG chơi được — gõ thẳng URL cũng chặn.
+function denyGate(msg) {
+  running = false; paused = true;
+  $('rules').classList.remove('open');
+  $('result').classList.remove('open');
+  $('qcount').textContent = '';
+  $('qtext').textContent = msg;
+  $('qwhy').innerHTML = '<a href="../index.html" style="color:var(--sea)">← Về app</a>';
+  $('help').style.display = 'none';
+  $('cv').style.display = 'none';
+  const h = $('hold'); h.style.display = 'none';
+}
 const applyServer = (srv) => {
-  const f = srv?.fish;
+  const f = srv && srv.fish;
   if (!f) return false;
   prog.done = f.done && typeof f.done === 'object' ? f.done : {};
   prog.try = f.try && typeof f.try === 'object' ? f.try : {};
   prog.rewardAt = +f.rewardAt || 0;
-  prog.test = !!(srv.events?.fish?.data?.test);
-  saveLocal(prog);
+  prog.test = !!(srv.events && srv.events.fish && srv.events.fish.data && srv.events.fish.data.test);
   return true;
 };
 const nextZone = () => { for (const z of FISH_ZONES) if (!prog.done[z.n]) return z.n; return 0; };
@@ -44,6 +53,7 @@ let lastTs = 0;
 let questionLock = false;   // đã trả lời câu hiện tại, đang chuyển câu
 let answers = {};           // {câuId: đáp án} — gửi server chấm
 let correctCount = 0;
+let turnEnded = false;   // chặn endTurn chạy 2 lần (hết giờ + hết tim cùng frame)
 
 /* ---------- canvas ---------- */
 const cv = $('cv');
@@ -189,8 +199,8 @@ function step(dt, t) {
     const dx = target.x - player.x, dy = target.y - player.y;
     const d = Math.hypot(dx, dy) || 1;
     const sp = 300;
-    player.x += (dx / d) * sp * dt;
-    player.y += (dy / d) * sp * dt;
+    if (d < 8) target = null;          // tới đích thì dừng (tap 1 lần vẫn bơi được)
+    else { player.x += (dx / d) * sp * dt; player.y += (dy / d) * sp * dt; }
     keepInside(player);
   }
 
@@ -289,7 +299,7 @@ function startTurn() {
   const z = fishZone(zone);
   quiz = fishQuiz(zone, prog.try[zone] || 0);
   if (!quiz.length) { $('qtext').textContent = 'Không tải được bộ câu — thử lại sau.'; return; }
-  qi = 0; hearts = HEARTS; timeLeft = GAME_SECONDS; correctCount = 0; answers = {}; questionLock = false;
+  qi = 0; hearts = HEARTS; timeLeft = GAME_SECONDS; correctCount = 0; answers = {}; questionLock = false; turnEnded = false;
   fishes = []; player = null; target = null;   // xoá cá của lượt trước, tránh lẫn khi đếm ngược
   $('zoneName').innerHTML = `${esc(z.name)}<small>Đã xong ${Object.keys(prog.done).length}/4 vùng</small>`;
   $('timer').textContent = Math.ceil(timeLeft);
@@ -304,26 +314,38 @@ function startTurn() {
 }
 
 async function endTurn(finished) {
+  if (turnEnded) return;
+  turnEnded = true;
   running = false;
   questionLock = true;
   hold('');
   const total = Object.keys(answers).length;
   let passed = finished && total === quiz.length && correctCount >= FISH_PASS;
   let gained = 0, note = '';
+  // Server trả lỗi → KHÔNG tin kết quả client: không đánh dấu vùng xong, không hiện +30.
+  // (Lỗi cũ: vẫn set prog.done và hiện "+30" dù server từ chối — người chơi tưởng đã qua.)
+  const practice = !session;        // luyện không đăng ký: tiến trình chỉ trên máy này
+  let serverOk = practice;
   if (session && Object.keys(answers).length) {
     const res = await eventAction(session, { type: 'fish', zone, answers });
     if (res.ok) {
+      serverOk = true;
       passed = res.data.passed === true;
       gained = res.data.gained || 0;
       applyServer(res.data.state);
     } else {
+      passed = false;
+      gained = 0;
       note = `Chưa lưu được điểm: ${res.error}`;
     }
   } else if (!session) {
     note = 'Chưa đăng ký tài khoản trong app — điểm vùng này không được lưu.';
   }
-  if (passed) { prog.done[zone] = { right: correctCount, total: quiz.length, at: Date.now() }; saveLocal(prog); }
-  else { prog.try[zone] = (prog.try[zone] || 0) + 1; saveLocal(prog); }
+  if (serverOk && passed) { prog.done[zone] = { right: correctCount, total: quiz.length, at: Date.now() }; }
+  // Server đã tăng try và trả về trong state (applyServer) — KHÔNG cộng thêm lần nữa.
+  // (Bản cũ cộng thêm 1 → client lệch dần, tới lần trượt thứ 3 server báo
+  //  "Bộ câu trả lời không khớp lượt chơi này" và người chơi kẹt vĩnh viễn.)
+  else if (practice && !passed) { prog.try[zone] = (prog.try[zone] || 0) + 1; }
 
   const z = fishZone(zone);
   const allDone = FISH_ZONES.every((x) => prog.done[x.n]);
@@ -350,9 +372,9 @@ cv.addEventListener('pointermove', (e) => {
   const r = cv.getBoundingClientRect();
   target = { x: e.clientX - r.left, y: e.clientY - r.top };
 });
-cv.addEventListener('pointerup', () => { target = null; });
+// KHÔNG xoá target ở pointerup: chạm 1 lần (không kéo) vẫn phải bơi tới điểm chạm.
+// Target tự xoá khi cá tới đích (step) hoặc khi chạm điểm mới.
 cv.addEventListener('pointercancel', () => { target = null; });
-cv.addEventListener('pointerleave', () => { target = null; });
 
 /* ---------- nút ---------- */
 function openRules() { paused = true; $('rules').classList.add('open'); }
@@ -377,16 +399,24 @@ zone = Math.max(1, Math.min(4, parseInt(params.get('z') || '1', 10) || 1));
 
 (async () => {
   session = await eventSession();
-  uid = session?.userId || '';
   if (session) {
     try {
       const res = await eventState(session);
-      if (res.ok) applyServer(res.data.state);
-    } catch { /* offline */ }
+      if (res.ok) {
+        const ev = res.data && res.data.state ? res.data.state.events : null;
+        // Gate: admin phải push event cho đúng user này (sếp chốt luật chung).
+        if (!ev || !ev.fish || !ev.fish.on) { denyGate('Sự kiện chưa mở cho tài khoản này.'); return; }
+        applyServer(res.data.state);
+      } else {
+        denyGate('Không tải được sự kiện — thử lại sau.');
+        return;
+      }
+    } catch { denyGate('Không kết nối được server — thử lại sau.'); return; }
   } else {
-    const local = loadLocal();
-    if (local.done) prog.done = local.done;
-    if (local.try) prog.try = local.try;
+    // Chưa đăng ký = không biết được admin đã push hay chưa → chặn, như trang Ngôi Đền.
+    // (Bản cũ cho chơi tự do và đọc tiến trình từ localStorage → sửa localStorage là mở hết vùng.)
+    denyGate('Sự kiện này cần mở từ app. Hãy đăng ký tài khoản trong app rồi quay lại.');
+    return;
   }
   if (!unlocked(zone)) zone = nextZone() || 1;
   if (!nextZone()) zone = 4;

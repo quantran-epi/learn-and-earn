@@ -127,4 +127,70 @@ const firstId = Object.keys(bad)[0];
 bad[firstId] = 9;
 assert.throws(() => applyAction(data, uidT, { type: 'fish', zone: 1, answers: bad }, 'fb-1'), /Đáp án không hợp lệ|không khớp/);
 
+// 14) REGRESSION: client cũ cộng thêm `try` sau mỗi lần trượt (server đã cộng trong state)
+//     → client lệch +1, +2… Kiểm server KHÔNG kẹt: bộ của try-1/try/try+1 đều chấp nhận,
+//     nên người chơi trượt nhiều lần vẫn gửi được. Nếu server chỉ nhận đúng `try` thì lần
+//     trượt thứ N sẽ ra "Bộ câu trả lời không khớp lượt chơi này" và kẹt vĩnh viễn.
+{
+  const uidL = 'u:fish-drift';
+  data.users[uidL] = readState(data, uidL);
+  data.users[uidL].events = { fish: { on: Date.now() } };
+  // Gửi bộ của try = serverTry + 1 (máy cũ giữ số lượt cao hơn) → phải được nhận.
+  const r = applyAction(data, uidL, { type: 'fish', zone: 1, answers: wrongFor(fishSet(1, 1)) }, 'drift-1');
+  assert.equal(r.passed, false);
+  assert.equal(readState(data, uidL).fish.try[1], 1, 'trượt tăng try 1 lần (không nhân đôi)');
+  // Bộ của try-1 cũng phải nhận (máy mới hơn server).
+  const r2 = applyAction(data, uidL, { type: 'fish', zone: 1, answers: wrongFor(fishSet(1, 0)) }, 'drift-2');
+  assert.equal(r2.passed, false, 'bộ của try-1 vẫn chấm được, không ném lỗi khớp');
+}
+
+// 15) REGRESSION: chỉ gửi MỘT PHẦN câu (hết tim/hết giờ giữa lượt) → tập con hợp lệ,
+//     KHÔNG được tính là qua dù mọi câu gửi đều đúng (phải đủ 10 câu).
+{
+  const uidP = 'u:fish-partial';
+  data.users[uidP] = readState(data, uidP);
+  data.users[uidP].events = { fish: { on: Date.now() } };
+  const set = fishSet(1, 0);
+  const partial = answersFor(set.slice(0, 7));   // 7/7 đúng nhưng bỏ 3 câu
+  const r = applyAction(data, uidP, { type: 'fish', zone: 1, answers: partial }, 'partial-1');
+  assert.equal(r.passed, false, 'bỏ dở không được tính qua dù đúng hết câu đã gửi');
+  assert.equal(r.gained, 0, 'bỏ dở ≠ điểm');
+  assert.equal(readState(data, uidP).fish.done[1], undefined, 'bỏ dở không ghi done');
+}
+
+// 16) REGRESSION: state cũ/thiếu field — `fish` rỗng, `try` là mảng, `done` null,
+//     `rewardAt` là timestamp (không bị num() cap 1e7 cắt).
+{
+  const uidN = 'u:fish-norm';
+  data.users[uidN] = { events: { fish: { on: Date.now() } }, fish: { done: null, try: [], rewardAt: Date.now() } };
+  const st = readState(data, uidN);
+  assert.deepEqual(st.fish.done, {}, 'done null → {}');
+  assert.deepEqual(st.fish.try, {}, 'try mảng → {}');
+  assert.equal(st.fish.rewardAt > 1e7, true, 'rewardAt giữ nguyên timestamp, không bị cap 1e7');
+}
+
+// 17) REGRESSION: user khác gọi action — mỗi user có state riêng, không ăn ké điểm.
+{
+  const uidA = 'u:fish-ownA', uidB = 'u:fish-ownB';
+  for (const u of [uidA, uidB]) { data.users[u] = readState(data, u); data.users[u].events = { fish: { on: Date.now() } }; }
+  applyAction(data, uidA, { type: 'fish', zone: 1, answers: answersFor(fishSet(1, 0)) }, 'own-a');
+  const stB = readState(data, uidB);
+  assert.equal(stB.fish.done[1], undefined, 'B không được thừa hưởng done của A');
+  assert.equal(stB.xp, 0, 'B không có điểm');
+}
+
+// 18) REGRESSION: client không thể tự khai điểm — server bỏ qua mọi field điểm client gửi.
+{
+  const uidC = 'u:fish-cheat';
+  data.users[uidC] = readState(data, uidC);
+  data.users[uidC].events = { fish: { on: Date.now() } };
+  const r = applyAction(data, uidC, {
+    type: 'fish', zone: 1, answers: answersFor(fishSet(1, 0)),
+    gained: 999999, xp: 999999, passed: true, pts: 999999,
+  }, 'cheat-1');
+  assert.equal(r.gained, FISH_PIECE, 'chỉ cộng đúng 30, không nhận điểm client khai');
+  assert.equal(readState(data, uidC).xp, FISH_PIECE);
+}
+
 console.log('fish-selftest: OK');
+
