@@ -106,17 +106,6 @@
         <select id="ev-type" aria-label="Chọn sự kiện"></select>
       </label>
       <p id="ev-type-desc" class="muted sm"></p>
-      <h3 class="ev-h">Khung thời gian</h3>
-      <div class="ev-window">
-        <label class="field">Bắt đầu
-          <input type="date" id="ev-start" aria-label="Ngày bắt đầu sự kiện">
-        </label>
-        <label class="field">Kết thúc (tính cả ngày)
-          <input type="date" id="ev-end" aria-label="Ngày kết thúc sự kiện">
-        </label>
-        <button class="btn btn-sm" type="button" id="ev-window-save">Lưu khung ngày</button>
-      </div>
-      <p id="ev-window-msg" class="muted sm"></p>
       <h3 class="ev-h">2. Người nhận</h3>
       <label class="muted sm ev-all-flag">
         <input type="checkbox" id="ev-allflag"> Kèm cờ user test (mở hết event + vùng)
@@ -240,6 +229,29 @@
   <p class="muted sm">Có lời nhắn thì user thấy thông báo tặng điểm khi mở app.</p>
   <p id="g-msg" class="msg" role="status"></p>
   <button id="g-save" class="btn btn-block">Cộng điểm</button>
+</dialog>
+
+<!-- Khung thời gian khi push: hiện trước mỗi lần push, lưu khung (nếu có) rồi mới push -->
+<dialog id="d-evwin" class="sheet">
+  <form method="dialog" class="sheet-head">
+    <h3>Khung thời gian sự kiện</h3>
+    <button class="icon-btn" value="close" aria-label="Đóng">✕</button>
+  </form>
+  <p id="evwin-meta" class="muted sm"></p>
+  <div class="ev-window">
+    <label class="field">Bắt đầu
+      <input type="date" id="ev-start" aria-label="Ngày bắt đầu sự kiện">
+    </label>
+    <label class="field">Kết thúc (tính cả ngày)
+      <input type="date" id="ev-end" aria-label="Ngày kết thúc sự kiện">
+    </label>
+  </div>
+  <p class="muted sm">Để trống cả hai = không giới hạn thời gian.</p>
+  <p id="evwin-msg" class="msg" role="status"></p>
+  <div class="row">
+    <button id="evwin-no" class="btn btn-ghost" type="button">Huỷ</button>
+    <button id="evwin-yes" class="btn" type="button">Xác nhận push</button>
+  </div>
 </dialog>
 
 <script src="/admin/admin.js"></script>

@@ -609,6 +609,30 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       return json(res, { ok: true, type, window: data.config.eventWindows[type] || null });
     }
 
+    if (route === 'event-remove') {
+      // Gỡ HẲN loại event khỏi user: xoá key state.events[type]. applyAction thấy thiếu `.on`
+      // là từ chối, nên không cần thêm cờ "đã gỡ". Dấu vết nằm ở data.admin.log.
+      const type = String(body?.type || '');
+      if (!isEventType(type)) return json(res, { ok: false, error: 'Loại event không hợp lệ' }, 400);
+      const ids = Array.isArray(body?.userIds) ? body.userIds.map(String) : [String(body?.userId || '')];
+      let changed = 0;
+      for (const uid of ids) {
+        if (!USER_RE.test(uid) || !data.users[uid]) continue;
+        const st = readState(data, uid);
+        if (!st.events || !(type in st.events)) continue;
+        delete st.events[type];
+        if (Array.isArray(st.eventSeen)) st.eventSeen = st.eventSeen.filter((x) => x !== type);
+        writeState(data, uid, st);
+        changed++;
+      }
+      if (!changed) return json(res, { ok: false, error: 'User chưa bật sự kiện này' }, 400);
+      data.config.configV = (Number(data.config.configV) || 0) + 1;
+      data.admin.log.push({ at: Date.now(), action: 'event-remove:' + type, users: changed, userIds: ids, ip });
+      if (data.admin.log.length > LOG_MAX) data.admin.log = data.admin.log.slice(-LOG_MAX);
+      save();
+      return json(res, { ok: true, removed: changed, type });
+    }
+
     if (route === 'cheer') {
       // Câu khích lệ: add | edit | del — dùng đúng applyCheerEdit mà bot gọi.
       try { applyCheerEdit(data.config, String(body?.op || ''), body?.index, String(body?.text || '')); }

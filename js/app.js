@@ -4,6 +4,7 @@ import { getState, loadState, saveState, subscribe, applyServer } from './store.
 import { levelFor, nextLevel, isRewardUnlocked, rewardGate, daysFor, LEVELS, maskedRewardIds } from './levels.js';
 import { chaptersOf, chapterKey, missionsFor, missionProgress, rankOfLevel, collectionOf, CARD_RANKS, CARD_RANK_ORDER, SET_THEMES, LIFE_BOX, periodMissions } from './progress.js';
 import { startTour, tourSeen } from './tour.js';
+import { eventCountdown } from './event-countdown.js';
 
 
 // Gợi ý ngắn cho từng mức hộp, hiển thị dưới tên.
@@ -106,6 +107,7 @@ function show(name) {
     if (s !== name && s !== 'map') el.innerHTML = '';
   });
   if (name !== 'map' && window.__vung1Handle) window.__vung1Handle.stop();
+  if (name !== 'home' && typeof evCountTimer !== 'undefined' && evCountTimer) { clearInterval(evCountTimer); evCountTimer = 0; }
   document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('is-active', b.dataset.nav === name));
   // Rời màn Bản đồ khi đang ở trong một vùng thì trả chrome về (nếu không sẽ kẹt full-screen).
   if (name !== 'map') document.body.classList.remove('is-map');
@@ -702,6 +704,7 @@ function renderHome() {
     startQuiz(questions, 'boss', null, `Boss chương ${Number(b.dataset.boss) + 1}`, Number(b.dataset.boss));
   }; });
   bindPromoLinks();
+  startEventCounts();
 }
 
 function openStep(subject, stepId) {
@@ -1425,25 +1428,48 @@ function openPromosScreen() {
 // Section quảng bá chương trình: homepage (to, mời bấm) và màn Quà (gọn, mở trang chi tiết).
 // Chỉ hiện khi server đã bật sự kiện cho user này. Tắt là mất sạch, không để lại dấu.
 function eventHomeCard() {
+  const win = { eventWindows: getState().eventWindows };
+  const cd = (type) => {
+    const text = eventCountdown(win, type);
+    return text ? `<span class="promo-hero-left" data-ev-count="${type}">${esc(text)}</span>` : '';
+  };
   // Event có trang chơi riêng: mỗi cái một thẻ, ẩn hoàn toàn khi admin chưa bật.
   const pages = [
     { type: 'winter12', id: 'event-open-winter', icon: '🎄', title: '12 Đêm Giáng Sinh đang mở', sub: 'Mỗi đêm một bộ câu · vòng quanh thế giới' },
     { type: 'sponza', id: 'event-open-sponza', icon: '🏛️', title: 'Ngôi Đền Không Tên đang mở', sub: 'Bốn vật phát sáng · mỗi vật một bài đố' },
   ].filter((p) => eventOpen(p.type));
-  const pageCards = pages.map((p) => `<button class="promo-hero" type="button" id="${p.id}" data-event="${p.type}">
+  const pageCards = pages.map((p) => {
+    const c = cd(p.type);
+    return `<button class="promo-hero" type="button" id="${p.id}" data-event="${p.type}">
     <span class="promo-hero-icon" aria-hidden="true">${p.icon}</span>
-    <span class="promo-hero-body"><b>${esc(p.title)}</b><small>${esc(p.sub)}</small></span>
+    <span class="promo-hero-body"><b>${esc(p.title)}</b><small>${esc(p.sub)}${c ? ' · ' + c : ''}</small></span>
     <span class="promo-hero-cta">Vào →</span>
-  </button>`).join('');
+  </button>`;
+  }).join('');
   if (!eventOpen(EVENT_TREASURE)) return pageCards;
+  const tc = cd(EVENT_TREASURE);
   return pageCards + `<button class="promo-hero" type="button" id="event-open">
     <span class="promo-hero-icon" aria-hidden="true">🏞️</span>
     <span class="promo-hero-body">
       <b>Vùng đất báu vật đang mở</b>
-      <small>Sự kiện có thời hạn · mỗi địa danh giấu một bí mật thật</small>
+      <small>Sự kiện có thời hạn · mỗi địa danh giấu một bí mật thật${tc ? ' · ' + tc : ''}</small>
     </span>
     <span class="promo-hero-cta">Khám phá →</span>
   </button>`;
+}
+
+// Đếm ngược thẻ sự kiện ở trang chủ: chỉ đổi chữ, 30s/lần, tự tắt khi rời màn.
+let evCountTimer = 0;
+function tickEventCounts() {
+  const nodes = document.querySelectorAll('#screen-home [data-ev-count]');
+  if (view.name !== 'home' || !nodes.length) { clearInterval(evCountTimer); evCountTimer = 0; return; }
+  const win = { eventWindows: getState().eventWindows };
+  nodes.forEach((el) => { const text = eventCountdown(win, el.getAttribute('data-ev-count')); if (text) el.textContent = text; });
+}
+function startEventCounts() {
+  if (!document.querySelector('#screen-home [data-ev-count]')) return;
+  clearInterval(evCountTimer);
+  evCountTimer = setInterval(tickEventCounts, 30000);
 }
 
 function promoHomeCard() {

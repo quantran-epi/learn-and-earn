@@ -321,21 +321,27 @@
     sel.onchange = function () { evType = this.value; renderEvents(); };
     var t = types.find(function (x) { return x.id === evType; });
     $('ev-type-desc').textContent = t ? (t.desc || '') : '';
-    renderEventWindow();
   }
-  // Khung ngày của loại đang chọn: 2 ô date + nút Lưu. Rỗng cả hai = luôn mở.
-  function renderEventWindow() {
+  // Hộp khung ngày: mở trước mỗi lần push, điền sẵn khung đã lưu để sửa đè.
+  // Rỗng cả hai = không khung = push ngay được.
+  var evPushUid = '';
+  function openEvWindow(uid) {
+    evPushUid = uid;
     var w = (state.eventWindows || {})[evType] || {};
     $('ev-start').value = w.startAt || '';
     $('ev-end').value = w.endAt || '';
-    $('ev-window-msg').textContent = '';
-    $('ev-window-msg').className = 'muted sm';
+    $('evwin-meta').textContent = evType + (uid ? ' · ' + uid : '');
+    $('evwin-msg').className = 'msg';
+    $('evwin-msg').textContent = '';
+    $('evwin-yes').disabled = false;
+    openDlg($('d-evwin'));
   }
-  $('ev-window-save').onclick = function () {
+  $('evwin-no').onclick = function () { closeDlg($('d-evwin')); };
+  $('evwin-yes').onclick = function () {
     var btn = this;
     var startAt = $('ev-start').value || '';
     var endAt = $('ev-end').value || '';
-    var msg = $('ev-window-msg');
+    var msg = $('evwin-msg');
     if (startAt && endAt && endAt < startAt) {
       msg.className = 'msg bad';
       msg.textContent = 'Ngày kết thúc phải sau ngày bắt đầu';
@@ -343,10 +349,14 @@
     }
     btn.disabled = true;
     api('event-window', { type: evType, startAt: startAt, endAt: endAt }).then(function (res) {
-      btn.disabled = false;
-      if (!res.body.ok) { msg.className = 'msg bad'; msg.textContent = res.body.error || 'Chưa lưu được'; return; }
-      note(startAt || endAt ? 'Đã lưu khung ngày cho ' + evType : 'Đã bỏ khung ngày của ' + evType);
-      load();
+      if (!res.body.ok) {
+        btn.disabled = false;
+        msg.className = 'msg bad';
+        msg.textContent = res.body.error || 'Chưa lưu được';
+        return;
+      }
+      closeDlg($('d-evwin'));
+      pushOne(evPushUid, btn);
     }, function () { btn.disabled = false; msg.className = 'msg bad'; msg.textContent = 'Lỗi mạng'; });
   };
   function pushOne(uid, btn) {
@@ -356,6 +366,17 @@
       btn.disabled = false;
       if (!res.body.ok) return note(res.body.error || 'Chưa push được', true);
       note('Đã push tới ' + uid + ' · app thấy ở lần mở kế tiếp');
+      load();
+    }, function () { btn.disabled = false; note('Lỗi mạng', true); });
+  }
+  // Gỡ hẳn loại event khỏi user (khác "tắt vùng": bỏ luôn key events[type]).
+  function removeOne(uid, btn) {
+    if (!window.confirm('Gỡ sự kiện ' + evType + ' khỏi ' + uid + '?')) return;
+    btn.disabled = true;
+    api('event-remove', { type: evType, userId: uid }).then(function (res) {
+      btn.disabled = false;
+      if (!res.body.ok) return note(res.body.error || 'Chưa gỡ được', true);
+      note('Đã gỡ ' + evType + ' khỏi ' + uid);
       load();
     }, function () { btn.disabled = false; note('Lỗi mạng', true); });
   }
@@ -370,11 +391,15 @@
         + '<span class="item-sub">' + u.xp + '\u2726 · ' + (on ? 'đang bật' : 'chưa bật') + '</span></span>'
         + (on
           ? '<label class="ev-test-lb"><input type="checkbox" data-ev-test="' + esc(u.id) + '"' + (isTest ? ' checked' : '') + '> Chế độ test</label>'
+            + '<button class="btn-sm btn-ghost danger" type="button" data-ev-rm="' + esc(u.id) + '">Gỡ</button>'
           : '<button class="btn-sm" type="button" data-ev-push="' + esc(u.id) + '">Push</button>')
         + '</li>';
     }).join('') || '<li class="muted sm">Chưa có user.</li>';
     $('ev-users').querySelectorAll('[data-ev-push]').forEach(function (b) {
-      b.onclick = function () { pushOne(b.getAttribute('data-ev-push'), b); };
+      b.onclick = function () { openEvWindow(b.getAttribute('data-ev-push')); };
+    });
+    $('ev-users').querySelectorAll('[data-ev-rm]').forEach(function (b) {
+      b.onclick = function () { removeOne(b.getAttribute('data-ev-rm'), b); };
     });
     $('ev-users').querySelectorAll('[data-ev-test]').forEach(function (cb) {
       cb.onchange = function () { testOne(cb.getAttribute('data-ev-test'), cb); };
