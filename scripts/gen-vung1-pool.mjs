@@ -88,6 +88,18 @@ for (const [id, p] of Object.entries(PLAN)) {
   out[id] = { sub: p.sub, pieces: p.pieces, qs: picked };
 }
 
+// Ngân hàng Vật lý không đủ cho 12 địa danh nên cùng một câu có thể nằm ở nhiều địa danh.
+// Điều đó chấp nhận được; điều KHÔNG chấp nhận được là cùng một id mà nội dung khác nhau:
+// scripts/local-state.mjs tra đáp án qua QUESTION_INDEX (Map theo id, bản sau đè bản trước),
+// nên lệch một chữ là địa danh kia bị chấm bằng đáp án của bản còn lại.
+const byId = new Map();
+for (const [region, v] of Object.entries(out)) for (const q of v.qs) {
+  const sig = JSON.stringify([q.q, q.options, q.answer, q.why]);
+  const prev = byId.get(q.id);
+  if (!prev) byId.set(q.id, { region, sig });
+  else if (prev.sig !== sig) throw new Error(`id ${q.id} xuất hiện ở ${prev.region} và ${region} với nội dung khác nhau`);
+}
+
 const qLine = (x) => `  {id:${JSON.stringify(x.id)},q:${JSON.stringify(x.q)},a:${JSON.stringify(x.options)},i:${x.answer},why:${JSON.stringify(x.why)}}`;
 const body = (indent) => Object.entries(out).map(([id, v]) =>
   `${indent}${id}: {\n${indent}  sub: '${v.sub}', pieces: ${v.pieces},\n${indent}  qs: [\n${v.qs.map((x) => indent + '  ' + qLine(x).trim()).join(',\n')}\n${indent}  ]\n${indent}}`).join(',\n');
