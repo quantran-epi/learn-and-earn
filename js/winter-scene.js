@@ -14,12 +14,28 @@ import * as THREE from 'three';
 const REGIONS = {
   alaska: {
     dem: 'lituya_dem.json', lat: 58.6355, lon: -137.5733,
-    vert: 1.25, exposure: 1.15, sun: 0xffe7c8, sunI: 2.4, hemi: 0x9fc0e8, hemiI: 1.15,
+    // vert 2.0 (thay 1.25): Lituya là vịnh hẹp nhưng DEM 677 m/7.6 km quá thoải — nhân
+    // chênh cao lên thì hai vách mới đọc ra "hẹp", nước mới nằm trong rãnh (2026-12-11).
+    vert: 2.0, exposure: 1.15, sun: 0xffe7c8, sunI: 2.4, hemi: 0x9fc0e8, hemiI: 1.15,
     sky: [0x050a18, 0x0c2136, 0x2a5f7a], fog: 0x1d4a63, fogD: 0.55,
     rock: 0x4a4a52, rockHi: 0x6d675c, rockDark: 0x22262e,
     snow: 0xf2f8ff, snowShade: 0x9db4d4, valley: 0x8d9aa4,
     snowPx: { line: 260, soft: 150, slope: 0.48, minAmt: 0.05 },
-    aurora: true, pines: 300, shards: 0, ice: 0, water: { color: 0x123c52 }, camH: 0.78, camD: 0.64, lookY: 0.72,
+    // Taiga Alaska: rừng dày ở VÀNH ĐAI thấp–giữa sườn, đỉnh núi trần tuyết.
+    pinesBand: [0.02, 0.55], pinesSlope: 0.55,
+    // Vịnh Lituya (DEM 7.6 km, 19.9 m/ô): khối nước lớn nhất nối liền chiếm
+    // x −3.8…2.8, z −2.9…1.1 km — trục DÀI là trục x. Đứng ở cửa đông (x +2.3)
+    // nhìn dọc theo trục dài về phía tây → nước chạy vào giữa khung, vách đá hai bên.
+    // orbit/target là TỶ LỆ cạnh vùng (SIZE = 7.62 km), không phải km: 2.3/7.62 ≈ 0.30.
+    // Đứng ở BỜ NAM (z ≈ +0.26, nơi mặt nước rộng nhất) nhìn chéo về tây-bắc:
+    // nước chiếm nửa dưới khung, vách đá + rừng ở hai bên và nền xa.
+    // Khối nước liền mạch lớn nhất sau flood-fill: x −0.50…−0.18, z −0.11…+0.11
+    // (tỷ lệ cạnh vùng) — một vũng kín nằm ở 1/4 tây của DEM. Đứng ngay bờ đông của nó
+    // nhìn sang tây: nước chiếm nửa khung, vách + rừng hai bên, núi tuyết phía sau.
+    orbit: [[-0.06, 0.34, 0.06], [0.00, 0.38, 0.10], [-0.10, 0.35, 0.02], [-0.02, 0.36, 0.08]],
+    target: [-0.62, 0.06, -0.04],
+    // mw 1.6: Alaska muốn thấy rõ dải Ngân Hà (shader đã có sẵn, đây chỉ là cường độ).
+    mw: 1.6, aurora: true, pines: 16000, shards: 0, ice: 0, water: { color: 0x2e78a8 }, camH: 0.78, camD: 0.64, lookY: 0.72,
   },
   kailash: {
     dem: 'kailash_range_dem.json', lat: 31.0667, lon: 81.3167,
@@ -181,7 +197,7 @@ export async function mountScene(host, opts) {
       a: { value: new THREE.Color(R.sky[0]) },
       b: { value: new THREE.Color(R.sky[1]) },
       c: { value: new THREE.Color(R.sky[2]) },
-      mw: { value: R.aurora ? 0.75 : 1.0 },
+      mw: { value: R.mw || 1.0 },
       aur: { value: R.aurora ? 1.0 : 0.0 },
     },
     vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
@@ -273,6 +289,41 @@ export async function mountScene(host, opts) {
   }
 
   /* ---------- lưới địa hình ---------- */
+  // Mực nước Alaska. DEM Lituya: +22 m ngập 2.6%, +34 m ngập 13.8% — vịnh hẹp thật
+  // hẹp nên lấy +32 (≈10–11% diện tích) để có dải nước đọc rõ mà không ngập cả đồng bằng.
+  const wyM = hMin + 32;
+  /* Nước chỉ ở KHỐI LIỀN MẠCH LỚN NHẤT. Nếu tô mọi ô thấp hơn mực nước thì cả đồng
+     bằng ngập thành vô số vũng rời rạc — đọc ra "bãi lầy", không phải vịnh hẹp
+     (ảnh kiểm 2026-12-11). Flood-fill 4 láng giềng trên DEM, giữ thành phần lớn nhất. */
+  let lakeMask = null;
+  let waterMat = null;
+  if (R.water) {
+    lakeMask = new Uint8Array(N * N);
+    const seen = new Uint8Array(N * N);
+    const best = [];
+    for (let k0 = 0; k0 < N * N; k0++) {
+      if (seen[k0] || H16[k0] > wyM) continue;
+      seen[k0] = 1;
+      const stack = [k0], comp = [];
+      while (stack.length) {
+        const c = stack.pop(); comp.push(c);
+        const ci = c % N, cj = (c / N) | 0;
+        if (ci > 0 && !seen[c - 1] && H16[c - 1] <= wyM) { seen[c - 1] = 1; stack.push(c - 1); }
+        if (ci < N - 1 && !seen[c + 1] && H16[c + 1] <= wyM) { seen[c + 1] = 1; stack.push(c + 1); }
+        if (cj > 0 && !seen[c - N] && H16[c - N] <= wyM) { seen[c - N] = 1; stack.push(c - N); }
+        if (cj < N - 1 && !seen[c + N] && H16[c + N] <= wyM) { seen[c + N] = 1; stack.push(c + N); }
+      }
+      if (comp.length > best.length) { best.length = 0; for (const c of comp) best.push(c); }
+    }
+    for (const c of best) lakeMask[c] = 1;
+  }
+  // tra mask theo toạ độ thế giới (nearest — mask là 0/1, nội suy sẽ làm nhoè mép nước)
+  const waterAt = (x, z) => {
+    if (!lakeMask) return 0;
+    const i = clamp(Math.round((x / SIZE + 0.5) * (N - 1)), 0, N - 1);
+    const j = clamp(Math.round((z / SIZE + 0.5) * (N - 1)), 0, N - 1);
+    return lakeMask[j * N + i];
+  };
   const SEG = N - 1;
   // Lưới RỘNG hơn vùng DEM 30%: phần thừa là vành đất hạ dần chìm vào sương, nhờ vậy
   // mép plane không bao giờ lộ thành hình vuông (Alaska hay lộ nhất vì địa hình thấp).
@@ -333,7 +384,8 @@ export async function mountScene(host, opts) {
         const rough = 0.35 + 0.65 * Math.min(1, Math.abs(n1) * 1.6);
         // TRÊN MẶT BĂNG: gờ đá với biên độ ~nửa chiều cao camera → đọc thành "tuyết
         // lốm đốm trắng", không phải băng. Mặt hồ đông phải phẳng gần tuyệt đối.
-        const iceF = R.iceSheet && onLake(x, z) ? 0.06 : 1;
+        // Nước cũng phải phẳng: đáy hồ gợn lên đọc thành "sóng lăn tăn" giả (2026-12-11).
+        const iceF = (R.iceSheet && onLake(x, z)) || (R.water && waterAt(x, z)) ? 0.06 : 1;
         pos.setY(vi, pos.getY(vi) + (n1 * 0.7 + n2 * 0.3) * microAmp * rough * inner[vi] * iceF);
         // vành ngoài: vành phẳng tuyệt đối hiện ra thành "dải xám có hoa văn lưới" ở góc
         // khung (coordinator bắt được 2026-12-11). Thêm đồi gợn để nó đọc thành địa hình
@@ -411,6 +463,7 @@ export async function mountScene(host, opts) {
   const cRim = new THREE.Color(R.fog);
   const cIce = new THREE.Color(R.iceColor || 0x2a86c9);
   const cShore = new THREE.Color(0x5c4b3d);   // đá ướt ven bờ
+  const cWater = new THREE.Color(R.water ? R.water.color : 0x123c52);
   const tmp = new THREE.Color();
   const colorAttr = new THREE.BufferAttribute(colors, 3);
   geo.setAttribute('color', colorAttr);
@@ -445,6 +498,27 @@ export async function mountScene(host, opts) {
       // (ảnh kiểm 2026-12-11). Vết nứt rời rạc dùng tấm plane instanced bên dưới.
       if (shoreT > 0) tmp.lerp(cShore, shoreT * 0.8 * (1 - iceT));
     }
+    // ALASKA: vịnh hẹp — tô nước ngay trên lưới địa hình (cùng cách với băng Baikal).
+    // Tấm plane riêng ở cao độ cố định cắt qua đảo DEM và tràn ra vành đã hạ sâu →
+    // hiện thành dải phẳng lơ lửng giữa trời (ảnh kiểm 2026-12-11).
+    if (R.water && inner[vi] > 0.9) {
+      // Màu nước do submesh riêng lo; ở đây chỉ tô dải bờ ẩm tối hơn tuyết để mắt
+      // thấy mép nước, không tô xanh lên đáy (sẽ lộ gợn đáy qua mặt nước).
+      const inLake = waterAt(pos.getX(vi), pos.getZ(vi));
+      // Đáy hồ nhuộm xanh nhạt: alphaMap chỉ phân giải 1 texel = 30 m nên mép nước
+      // vẫn còn bậc; tô đáy cùng tông nước thì bậc đọc ra "nước nông", không phải
+      // "bậc thang xám" (sếp bắt 2026-12-11).
+      if (inLake) tmp.lerp(cWater, 0.55);
+      if (!inLake) {
+        // Vành băng trắng sát mép nước (rộng ~8 m) rồi mới tới đá bờ: mép nước có
+        // viền sáng nên không lộ bậc thang lưới (sếp bắt 2026-12-11).
+        const d = h - wyM;
+        const iceRim = 1 - smoothstep(1, 14, d);
+        if (iceRim > 0) tmp.lerp(cSnow, iceRim * 0.9);
+        const shore = smoothstep(14, 24, d) * (1 - smoothstep(34, 55, d));
+        if (shore > 0) tmp.lerp(cShore, shore * 0.6);
+      }
+    }
     if (inner[vi] < 1) tmp.lerp(cRim, Math.pow(1 - inner[vi], 1.6) * 0.95);
     colors[vi * 3] = tmp.r; colors[vi * 3 + 1] = tmp.g; colors[vi * 3 + 2] = tmp.b;
   }
@@ -454,17 +528,16 @@ export async function mountScene(host, opts) {
      roughnessMap.G + metalnessMap.B → đóng gói cả hai vào 1 texture N×N. Không có mask
      thì cả lưới chung roughness 0.95 → băng và tuyết cùng một vẻ (sếp chê 2026-12-11). */
   let iceMask = null;
-  if (R.iceSheet) {
+  if (R.iceSheet || R.water) {
     const md = new Uint8Array(N * N * 4);
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-      const ice = iceAt(i, j);
+      // 1 = bóng hoàn toàn (băng), 0 = mờ hoàn toàn (tuyết). three đọc G = roughness,
+      // B = metalness, nên gói độ bóng vào G (roughness thấp) và metal vào B.
+      const ice = Math.max(iceAt(i, j), lakeMask ? lakeMask[j * N + i] : 0);
       const o = (j * N + i) * 4;
       md[o] = 255;
-      md[o + 1] = Math.round(255 - ice * 30);         // roughness: băng 0.88, tuyết 1.0
-
-      md[o + 2] = 0;                                   // metalness 0: băng đêm là sương
-      // giá, KHÔNG phải gương. metal>0 + trăng thẳng trục nhìn = vệt lóa cháy trắng
-      // cả dải giữa khung, mất hẳn màu ngọc (ảnh kiểm 2026-12-11).
+      md[o + 1] = Math.round(255 - ice * 30);         // băng 0.88 · nước bóng hơn
+      md[o + 2] = 0;                                   // metalness 0 cho cả hai
       md[o + 3] = 255;
     }
     iceMask = new THREE.DataTexture(md, N, N, THREE.RGBAFormat);
@@ -477,10 +550,98 @@ export async function mountScene(host, opts) {
     metalnessMap: iceMask || null,
     bumpMap: BTEX, bumpScale: R.bump || 0.35,
     normalScale: new THREE.Vector2(R.nrmS || 0.62, R.nrmS || 0.62),
-    roughness: iceMask ? 1.0 : 0.95, metalness: iceMask ? 1.0 : 0.02,
+    roughness: iceMask ? 1.0 : 0.95, metalness: 0,
   }));
   terrain.receiveShadow = true; terrain.castShadow = true;
   scene.add(terrain);
+
+  /* Mặt nước = MỘT TẤM PHẲNG phủ đúng vùng DEM, cắt hình bằng alphaMap = lakeMask.
+     Lọc tam giác từ lưới địa hình luôn để lại mép răng cưa vì tam giác bờ cắt qua mặt
+     nước (sếp bắt 2 lần, 2026-12-11). Cắt bằng TEXTURE thì mép mượt theo nội suy
+     256×256, không phụ thuộc lưới. Mặt phẳng đúng mực nước nên địa hình tự vẽ bờ. */
+  if (lakeMask) {
+    // alphaMap đọc KÊNH G, không phải R — RedFormat cho g=0 nên mặt nước tàng hình
+    // hoàn toàn (ảnh kiểm 2026-12-11). Dùng RGBA, cả 3 kênh màu = 255.
+    const md = new Uint8Array(N * N * 4);
+    for (let k = 0; k < N * N; k++) {
+      const v = lakeMask[k] ? 255 : 0;
+      md[k * 4] = md[k * 4 + 1] = md[k * 4 + 2] = v;
+      md[k * 4 + 3] = 255;
+    }
+    const maskTex = new THREE.DataTexture(md, N, N, THREE.RGBAFormat);
+    maskTex.magFilter = THREE.LinearFilter;
+    maskTex.minFilter = THREE.LinearFilter;
+    maskTex.needsUpdate = true;
+    /* Nước KHÔNG dùng MeshStandardMaterial phẳng: tấm màu đặc trông như giấy (sếp
+       chê 2026-12-11). Shader riêng làm 3 thứ mà vật liệu chuẩn không làm được mà
+       không cần render target (render target đắt trên mobile WebView cũ):
+       1) gợn sóng bề mặt: 2 sóng sin lệch pha → normal giả, bắt sáng trời.
+       2) phản chiếu bầu trời theo FRESNEL: nhìn xiên → thấy trời/sao, nhìn thẳng
+          xuống → thấy màu nước sâu. Đây là thứ làm nước "có chiều sâu".
+       3) depth fade: gần bờ nhạt dần (alpha giảm) để mép nước hoà vào băng.
+       Trời ngân hà dùng đúng 3 màu sky của vùng nên nước và trời cùng tông. */
+    const wmat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      uniforms: {
+        uTime: { value: 0 },
+        uDeep: { value: new THREE.Color(R.water.color).multiplyScalar(1.15) },
+        uSkyA: { value: new THREE.Color(R.sky[0]) },
+        uSkyB: { value: new THREE.Color(R.sky[2]) },
+        uMask: { value: maskTex },
+        uFog: { value: new THREE.Color(R.fog) },
+        uFogD: { value: (R.mist || 1.6) / SIZE },
+      },
+      vertexShader: `
+        varying vec3 vW; varying vec2 vUv;
+        void main(){
+          vUv = uv;
+          vec4 wp = modelMatrix * vec4(position,1.0);
+          vW = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }`,
+      fragmentShader: `
+        varying vec3 vW; varying vec2 vUv;
+        uniform float uTime; uniform vec3 uDeep, uSkyA, uSkyB, uFog; uniform float uFogD;
+        uniform sampler2D uMask;
+        float h21(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+        void main(){
+          float a = texture2D(uMask, vUv).g;
+          // clip() thay discard: discard giết early-z và để lại viền cứng ở mép mask.
+          if (a < 0.02) discard;
+          // gợn sóng: 2 hướng, tần số thấp để ở khoảng cách này đọc ra "mặt nước gợn"
+          vec2 p = vW.xz;
+          float w1 = sin(p.x*7.0 + uTime*0.55) * cos(p.y*5.0 - uTime*0.42);
+          float w2 = sin((p.x+p.y)*11.0 - uTime*0.9);
+          vec3 n = normalize(vec3(w1*0.030 + w2*0.012, 1.0, w1*0.028 - w2*0.014));
+          vec3 v = normalize(cameraPosition - vW);
+          // fresnel: mặt phẳng nằm ngang → normal thế giới gần (0,1,0)
+          float f = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 2.0);
+          // v.y cao = nhìn lên thiên đỉnh, mà zenith vùng này là MÀU TỐI NHẤT (sky[0]).
+          // Phản xạ mặt nước phải lấy vùng trời THẤP (gần chân trời, sáng hơn) →
+          // đảo chiều mix, cộng sàn sáng để nước không thành khối đen (2026-12-11).
+          vec3 sky = mix(uSkyB * 1.25, uSkyA, clamp(v.y*0.5+0.2, 0.0, 0.55));
+          sky = max(sky, vec3(0.10, 0.20, 0.30));
+          // sao lấp lánh trên mặt nước chỉ ở góc xiên mạnh
+          float sp = step(0.9965, h21(floor(p*140.0)+floor(uTime*2.0)));
+          // sàn 0.45: nhìn từ trên cao (f≈0) vẫn phải thấy ÁNH TRỜI, không phải khối navy đặc
+          vec3 col = mix(uDeep, sky, clamp(0.55 + f*0.85, 0.0, 0.95));
+          col += vec3(0.9,0.95,1.0) * sp * f * 0.9;
+          // depth fade theo mép mask: texel mờ = gần bờ
+          float edge = smoothstep(0.05, 0.85, a);
+          // sương khớp scene
+          float d = length(cameraPosition - vW);
+          float fogF = 1.0 - exp(-uFogD*uFogD*d*d);
+          col = mix(col, uFog, fogF);
+          gl_FragColor = vec4(col, clamp((0.75 + f*0.25) * edge, 0.0, 1.0));
+        }`,
+    });
+    const wm = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE), wmat);
+    waterMat = wmat;
+    wm.rotation.x = -Math.PI / 2;
+    wm.position.set(0, yOf(wyM) + SIZE * 0.004, 0);
+    wm.receiveShadow = false; wm.castShadow = false;
+    scene.add(wm);
+  }
 
   const groundY = (x, z) => {
     const i = clamp(Math.round((x / SIZE + 0.5) * (N - 1)), 0, N - 1);
@@ -525,14 +686,14 @@ export async function mountScene(host, opts) {
     return out;
   }
 
-  function scatterProps(count, geometry, material, minS, maxS, maxSlope, yBias) {
+  function scatterProps(count, geometry, material, minS, maxS, maxSlope, yBias, accept) {
     if (!count) return;
     const inst = new THREE.InstancedMesh(geometry, material, count);
     // castShadow=false: 1400 instance × shadow pass kéo p95 từ 15 lên 27 ms.
     // Bóng của cây ở tỷ lệ này gần như không thấy; địa hình vẫn tự đổ bóng.
     inst.castShadow = false;
     let placed = 0;
-    for (let guard = 0; placed < count && guard < count * 8; guard++) {
+    for (let guard = 0; placed < count && guard < count * 12; guard++) {
       const x = (Math.random() - 0.5) * SIZE * 0.82;
       const z = (Math.random() - 0.5) * SIZE * 0.82;
       const i = clamp(Math.round((x / SIZE + 0.5) * (N - 1)), 0, N - 1);
@@ -545,6 +706,8 @@ export async function mountScene(host, opts) {
       if (slope > maxSlope) continue;
       // Biên loại trừ rộng hơn mask (0.005) — mask mượt nên ngưỡng 0.04 vẫn để cây lọt ven băng.
       if (iceAt(i, j) > 0.005) continue;
+      if (lakeMask && lakeMask[j * N + i]) continue;
+      if (accept && !accept(H(i, j) - hMin, slope, x, z)) continue;
       const s = minS + Math.random() * (maxS - minS);
       dummy.position.set(x, groundY(x, z) + (yBias || 0) * s, z);
       dummy.rotation.set(0, Math.random() * 6.28, 0);
@@ -559,9 +722,25 @@ export async function mountScene(host, opts) {
   }
 
   if (R.pines) {
+    // Rừng mọc theo VÀNH ĐAI chứ không rải đều: hộp "pinesBand" (tỷ lệ chênh cao) +
+    // "pinesSlope" giữ cây trên sườn, chân núi trần như thực tế. Trước đây rải đều
+    // cả vùng nên mật độ nhìn thưa dù số cây lớn (sếp chê 2026-12-11).
+    const band = R.pinesBand;
     scatterProps(R.pines, pineGeo(), new THREE.MeshStandardMaterial({
       color: 0x1d3a2a, roughness: 0.92, flatShading: true,
-    }), SIZE * 0.007, SIZE * 0.017, 0.55, -0.02);
+    // 0.007–0.017×SIZE ≈ 53–130 m: cây cao gấp 4 lần thật ở vùng 7.6 km. Hạ còn
+    // 0.0038–0.0095×SIZE (≈29–72 m) — vẫn đọc rõ ở góc máy rộng mà không thành rừng khổng lồ.
+    }), SIZE * 0.0038, SIZE * 0.0095, R.pinesSlope || 0.55, -0.02,
+      band ? (dh, sl, x, z) => {
+        const t = dh / relief;
+        if (t < band[0] || t > band[1]) return false;
+        // Lô rừng: nhiễu fbm ~300 m tạo mảng ĐẶC / mảng trống xen kẽ. Rải ngẫu nhiên
+        // đều tay trông thưa ở mọi mật độ (sếp chê 2026-12-11).
+        // Ngưỡng 0.235 (thay 0.21): chỉ ~25% diện tích nhận cây, PHÂN BỐ CỤM rõ —
+        // mảng đặc / mảng trống hẳn. Hạ ngưỡng thì cây rải đều, đọc ra thưa
+        // (sếp bắt 2026-12-11).
+        return fbm(x / (SIZE * 0.26), z / (SIZE * 0.26), 3) > 0.232;
+      } : null);
   }
   if (R.shards) {
     const rg = new THREE.DodecahedronGeometry(1, 0);
@@ -569,27 +748,17 @@ export async function mountScene(host, opts) {
       color: 0x515661, roughness: 0.9, flatShading: true,
     }), SIZE * 0.0007, SIZE * 0.0018, 0.85, -0.62);
   }
-  /* Alaska = VỊNH: mặt nước lớn ở cao độ thấp của vùng (mực nước = hMin + 8 m).
-     Không có mặt nước thì Alaska chỉ là "đồi tuyết", không đọc ra vịnh hẹp. */
+  /* Alaska = VỊNH: nước tô ở vertex color (xem khối R.water phía trên), ở đây chỉ
+     thêm vệt sóng bạc nổi trên mặt. */
   if (R.water) {
-    const wy = yOf(hMin + 8);
-    const wmat = new THREE.MeshStandardMaterial({
-      color: R.water.color, roughness: 0.08, metalness: 0.45,
-      emissive: 0x0a2333, emissiveIntensity: 0.7, transparent: true, opacity: 0.96,
-    });
-    const wm = new THREE.Mesh(new THREE.PlaneGeometry(SIZE * 1.35, SIZE * 1.35), wmat);
-    wm.rotation.x = -Math.PI / 2;
-    wm.position.set(0, wy, 0);
-    scene.add(wm);
-    props.push(wm);
-    // vệt sóng bạc
+    const wy = yOf(wyM);
     const striping = new THREE.PlaneGeometry(SIZE * 0.06, SIZE * 0.0035);
     const smat = new THREE.MeshBasicMaterial({ color: 0xbfe4ff, transparent: true, opacity: 0.32, depthWrite: false });
     const foams = new THREE.InstancedMesh(striping, smat, 70);
     let pn = 0;
-    for (let k = 0; k < 500 && pn < 70; k++) {
-      const x = (Math.random() - 0.5) * SIZE * 1.2;
-      const z = (Math.random() - 0.5) * SIZE * 1.2;
+    for (let k = 0; k < 800 && pn < 70; k++) {
+      const x = (Math.random() - 0.5) * SIZE * 0.94;
+      const z = (Math.random() - 0.5) * SIZE * 0.94;
       if (groundY(x, z) > wy - 1) continue;              // chỉ trên mặt nước
       dummy.position.set(x, wy + 0.02, z);
       dummy.rotation.set(-Math.PI / 2, Math.random() * 6.28, 0);
@@ -917,6 +1086,7 @@ export async function mountScene(host, opts) {
     raf = requestAnimationFrame(tick);
     const dt = Math.min(clock.getDelta(), 0.05);
     elapsed += dt;
+    if (waterMat) waterMat.uniforms.uTime.value = elapsed;
     if (dt) applyFly(dt);
     for (const s of snowLayers) {
       const arr = s.pts.geometry.attributes.position;
