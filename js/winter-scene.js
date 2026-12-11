@@ -1736,7 +1736,6 @@ export async function mountScene(host, opts) {
     for (let i = 0; i < FLY_N; i++) {
       const u = i / FLY_N;
       p.set(bx[i], by[i], bz[i]);
-      const g = bg[i];                       // cao độ THẬT ở điểm này (dùng cho look-at)
       // Gần mốc đặc biệt thì hạ clearance để nhìn ngang công trình. Trộn bằng
       // smoothstep: trước đây cắt cứng ở d=0.05 → camera giật đúng lúc vào/ra mốc.
       const base = R.clearance || 0.02;
@@ -1759,8 +1758,10 @@ export async function mountScene(host, opts) {
         // Điểm nhìn trước đặt gần NGANG MẮT (thấp hơn 0.035×RELIEF) chứ không theo
         // mặt đất: bám địa hình thì sườn dốc kéo khung chúi xuống đất (ảnh kiểm C).
         if (R.lookAhead) {
-          const alt = (y - g) / Math.max(1, RELIEF);
-          const w2 = clamp((R.lookAhead - alt) * 3.2, 0, 1);
+          // Cao độ so MẶT ĐẤT ĐÃ LÀM MƯỢT: dùng g (lưới gồ ghề) thì alt dao động
+          // quanh ngưỡng liên tục → trọng số nhảy 0↔1 → camera lắc ngang dữ dội.
+          const alt = (y - gSmooth[i]) / Math.max(1, RELIEF);
+          const w2 = smoothstep(0, 1, clamp((R.lookAhead - alt) * 1.4, 0, 1));
           if (w2 > 0) {
             curve.getPoint((u + 0.045) % 1, fwd);
             l.lerp(fwd.set(fwd.x, y - RELIEF * 0.035, fwd.z), w2);
@@ -1768,11 +1769,13 @@ export async function mountScene(host, opts) {
         }
       }
       else l.set(p.x * 0.16, lookY + RELIEF * 0.10, p.z * 0.16);
-      // Mốc có look-at riêng: trong ±0.05 vòng thì kéo hẳn về mốc (mượt bằng smoothstep)
+      // Mốc có look-at riêng: quanh mốc thì kéo về điểm nhìn của mốc. Cửa sổ ±0.10
+      // vòng (trước là ±0.05) để hướng nhìn xoay chậm ~3 lần — cửa sổ hẹp làm camera
+      // quét ~90° trong 1.5 s, đọc thành lắc.
       for (const sp of special) {
         let d = Math.abs(u - sp.u);
         if (d > 0.5) d = 1 - d;
-        const w3 = 1 - smoothstep(0.015, 0.05, d);
+        const w3 = 1 - smoothstep(0.02, 0.10, d);
         if (w3 > 0) l.lerp(sp.look, w3);
       }
       flyLook[i * 3] = l.x; flyLook[i * 3 + 1] = l.y; flyLook[i * 3 + 2] = l.z;
