@@ -348,16 +348,20 @@
       return;
     }
     btn.disabled = true;
+    var btnLabel = btn.textContent;
+    btn.textContent = 'Đang lưu…';
+    var restore = function () { btn.disabled = false; btn.textContent = btnLabel; };
     api('event-window', { type: evType, startAt: startAt, endAt: endAt }).then(function (res) {
       if (!res.body.ok) {
-        btn.disabled = false;
+        restore();
         msg.className = 'msg bad';
         msg.textContent = res.body.error || 'Chưa lưu được';
         return;
       }
       closeDlg($('d-evwin'));
       pushOne(evPushUid, btn);
-    }, function () { btn.disabled = false; msg.className = 'msg bad'; msg.textContent = 'Lỗi mạng'; });
+      restore();
+    }, function () { restore(); msg.className = 'msg bad'; msg.textContent = 'Lỗi mạng'; });
   };
   function pushOne(uid, btn) {
     btn.disabled = true;
@@ -390,7 +394,7 @@
         + '<span class="item-main"><span class="item-name">' + esc(u.id) + (u.all ? ' 🧪' : '') + '</span>'
         + '<span class="item-sub">' + u.xp + '\u2726 · ' + (on ? 'đang bật' : 'chưa bật') + '</span></span>'
         + (on
-          ? '<label class="ev-test-lb"><input type="checkbox" data-ev-test="' + esc(u.id) + '"' + (isTest ? ' checked' : '') + '> Chế độ test</label>'
+          ? '<label class="ev-test-lb"><input type="checkbox" data-ev-test="' + esc(u.id) + '"' + (isTest ? ' checked' : '') + '> Chế độ test loại này</label>'
             + '<button class="btn-sm btn-ghost danger" type="button" data-ev-rm="' + esc(u.id) + '">Gỡ</button>'
           : '<button class="btn-sm" type="button" data-ev-push="' + esc(u.id) + '">Push</button>')
         + '</li>';

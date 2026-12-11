@@ -108,8 +108,9 @@
       <p id="ev-type-desc" class="muted sm"></p>
       <h3 class="ev-h">2. Người nhận</h3>
       <label class="muted sm ev-all-flag">
-        <input type="checkbox" id="ev-allflag"> Kèm cờ user test (mở hết event + vùng)
+        <input type="checkbox" id="ev-allflag"> Mở hết mọi vùng + event (cờ test toàn phần)
       </label>
+      <p class="muted sm ev-all-hint">Cờ toàn phần: mở mọi vùng + event cho user. Khác "Chế độ test loại này" của từng loại event.</p>
       <ul id="ev-users" class="list"></ul>
       <p id="ev-note" class="muted sm"></p>
     </div>
@@ -248,7 +249,7 @@
   </div>
   <p class="muted sm">Để trống cả hai = không giới hạn thời gian.</p>
   <p id="evwin-msg" class="msg" role="status"></p>
-  <div class="row">
+  <div class="ev-win-actions">
     <button id="evwin-no" class="btn btn-ghost" type="button">Huỷ</button>
     <button id="evwin-yes" class="btn" type="button">Xác nhận push</button>
   </div>

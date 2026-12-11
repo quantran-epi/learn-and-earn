@@ -160,8 +160,17 @@ details.card[open] summary { margin-bottom: var(--sp-3); }
 }
 /* Tab Event (công cụ push): tiêu đề bước + khoảng cách cho dễ đọc */
 .ev-h { margin: var(--sp-4) 0 var(--sp-2); font-size: 15px; }
-/* Khung ngày: 2 ô ngày cạnh nhau, nút Lưu xuống hàng dưới ở máy hẹp. */
-.ev-window { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-2); align-items: end; }
-.ev-window .btn { grid-column: 1 / -1; width: 100%; }
+/* Khung ngày: 2 ô ngày cạnh nhau trên desktop, xếp dọc trên máy hẹp (≤520px). */
+.ev-window { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-3); align-items: end; }
+/* Input date: kế thừa look của input.field cho khớp app.css */
+.ev-window input[type=date] { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font: inherit; font-size: 14px; color: var(--ink); }
+/* Hàng nút Huỷ / Xác nhận cuối sheet: ngang trên desktop, dọc full-width trên máy hẹp. */
+.ev-win-actions { display: flex; gap: var(--sp-2); }
+.ev-win-actions .btn { flex: 1 1 0; }
+@media (max-width: 520px) {
+  .ev-window { grid-template-columns: minmax(0, 1fr); }
+  .ev-win-actions { flex-direction: column; }
+  .ev-win-actions .btn { width: 100%; }
+}
 #tab-events .item { margin-bottom: var(--sp-2); }
 #ev-push:disabled { opacity: .6; }

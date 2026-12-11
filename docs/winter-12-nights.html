@@ -239,6 +239,7 @@ import { floatGain } from '../js/event-fx.js';
 import { mountJourney } from '../js/winter-journey.js';
 import { mountScene } from '../js/winter-scene.js';
 import { mountEarthZoom } from '../js/winter-earth-zoom.js';
+import { nightUnlocked, testModeOn } from '../js/winter-nights.js';
 
 /* ============================================================
    12 ĐÊM — bản chơi của sự kiện "12 Đêm Giáng Sinh".
@@ -267,7 +268,7 @@ function load() {
   } catch (e) { return { done: {}, score: 0 }; }
 }
 function save() {
-  try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* private mode */ }
+  try { localStorage.setItem(STORE, JSON.stringify({ done: state.done, score: state.score })); } catch (e) { /* private mode */ }
 }
 let state = load();
 
@@ -277,6 +278,7 @@ function applyServerState(srv) {
   if (!srv || !srv.winter12 || !srv.winter12.done) return false;
   const done = srv.winter12.done;
   state.done = done;
+  state.events = srv.events;          // cờ test nằm ở events.winter12.data.test
   state.score = NIGHTS.reduce((sum, n) => sum + (done[n.n] ? n.pts : 0), 0);
   save();
   return true;
@@ -291,23 +293,29 @@ function nextOpenNight() {
 
 function renderList() {
   const next = nextOpenNight();
+  const testMode = testModeOn(state);
   $('score').textContent = state.score;
   $('doneCount').textContent = Object.keys(state.done).length;
   $('nextName').textContent = next ? (next.mark ? next.name : `Đêm ${next.n}`) : 'Đã xong';
   const doneN = Object.keys(state.done).length;
-  $('jnow').textContent = next ? (next.mark ? next.name : `Đêm ${next.n}`) : 'Đã xong 12 đêm';
+  const leftN = NIGHTS.filter(n => !state.done[n.n]).length;
+  $('jnow').textContent = testMode
+    ? `Chế độ test · còn ${leftN} đêm`
+    : next ? (next.mark ? next.name : `Đêm ${next.n}`) : 'Đã xong 12 đêm';
   $('jfill').style.width = `${Math.min(100, (doneN / 12) * 100)}%`;
   if (journey) journey.setNight(next ? next.n : 12);
 
   $('nights').innerHTML = NIGHTS.map(n => {
     const done = !!state.done[n.n];
-    const now = next && next.n === n.n;
+    const unlocked = nightUnlocked(state, n.n);
+    const now = testMode ? (unlocked && !done) : (next && next.n === n.n);
+    const meta = done ? ' · đã xong' : now ? (testMode ? ' · chọn được' : ' · làm ngay') : '';
     return `<button type="button" class="night ${done ? 'done' : ''} ${now ? 'now' : ''}"
-      data-n="${n.n}" ${done ? 'disabled' : ''}>
+      data-n="${n.n}" ${(!unlocked || done) ? 'disabled' : ''}>
       <span class="n-no">${done ? '✓' : n.n}</span>
       <span class="n-main">
         <span class="n-name">${n.name}</span>
-        <span class="n-meta">${n.count} câu${done ? ' · đã xong' : now ? ' · làm ngay' : ''}</span>
+        <span class="n-meta">${n.count} câu${meta}</span>
       </span>
       <span class="n-pts">+${n.pts}</span>
     </button>`;
@@ -318,8 +326,8 @@ function renderList() {
       const n = +btn.dataset.n;
       const night = NIGHTS.find(x => x.n === n);
       if (!night || state.done[n]) return;
-      // chỉ mở đêm kế tiếp: đêm sau khoá cho tới khi xong đêm trước
-      if (next && next.n !== n) return;
+      // Thường: chỉ mở đêm kế tiếp. Test mode: mọi đêm chưa xong đều mở.
+      if (!testMode && next && next.n !== n) return;
       openNight(night);
     });
   });
@@ -540,6 +548,25 @@ try {
   journey = mountJourney($('jview'));
 } catch (e) { /* máy không có WebGL: giữ danh sách, bỏ khối 3D */ }
 
+/* Chặn zoom thật trên mọi khối 3D: wheel, pinch 2 ngón, gesture Safari.
+   CSS pointer-events:none chỉ chặn canvas — pinch/wheel vẫn zoom cả trang, nên chặn ở
+   phần tử cha (nơi sự kiện thật sự rơi vào). Cuộn 1 ngón dọc vẫn đi qua. */
+function blockZoom(el, { allowScroll = false } = {}) {
+  if (!el) return;
+  // allowScroll: khối 3D nằm TRONG trang (không phải overlay) — chặn hết wheel sẽ khoá
+  // cuộn trang. Trackpad pinch và Ctrl+wheel đều gửi e.ctrlKey === true, nên chỉ chặn
+  // đúng lúc đó; cuộn thường để đi qua.
+  el.addEventListener('wheel', (e) => {
+    if (!allowScroll || e.ctrlKey) e.preventDefault();
+  }, { passive: false });
+  el.addEventListener('touchmove', (e) => { if (e.touches.length >= 2) e.preventDefault(); }, { passive: false });
+  el.addEventListener('gesturestart', (e) => e.preventDefault());
+  el.addEventListener('gesturechange', (e) => e.preventDefault());
+}
+blockZoom($('scene'));
+blockZoom($('scv'));
+blockZoom($('jview') && $('jview').parentElement, { allowScroll: true });
+
 renderList();
 
 /* Nạp tiến trình thật từ server nếu app đã đăng ký. Không có thì giữ bản localStorage. */
@@ -555,6 +582,7 @@ window.__nights = NIGHTS;
 window.__state = () => state;
 window.__session = () => session;
 window.__reset = () => { state = { done: {}, score: 0 }; save(); renderList(); };
+window.__setTest = (on) => { state.events = { winter12: { on: 1, data: { test: !!on } } }; renderList(); };
 </script>
 </body>
 </html>
