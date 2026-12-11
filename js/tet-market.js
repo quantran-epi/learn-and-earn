@@ -3135,6 +3135,10 @@ export async function mountMarket(host) {
   const BASE_POS = new THREE.Vector3(0.2, 3.35, 9.6);
   const LOOK_AT = new THREE.Vector3(0, 0.95, -1.4);
   let camDist = 1;
+  let ctl = null;   // OrbitControls, tạo sau (resize chạy trước)
+  let touched = false;   // user đã tự xoay/zoom chưa (resize không được kéo camera về khung tổng)
+  let fly = null;   // tween bay tới quán (resize đọc để biết đang bay)
+  let camMode = 'overview';   // 'overview' | 'focus'
   function resize() {
     const w = host.clientWidth || 1, h = host.clientHeight || 1;
     const aspect = w / h;
@@ -3142,11 +3146,14 @@ export async function mountMarket(host) {
     // khung dọc: lùi camera theo tỷ lệ để giữ bề ngang cảnh
     const k = Math.max(1, Math.min(1.16, 1.3 / aspect));
     camDist = k;
-    camera.position.set(BASE_POS.x, BASE_POS.y * (1 + (k - 1) * 0.18), BASE_POS.z * k);
-    camera.lookAt(LOOK_AT.x, LOOK_AT.y - (k - 1) * 0.95, LOOK_AT.z);
     camera.fov = 50 + (k - 1) * 26;
     camera.updateProjectionMatrix();
-    camera.updateProjectionMatrix();
+    // OrbitControls đang giữ khung: chỉ kéo về khung dọc khi user chưa tự chỉnh góc nhìn
+    if (!ctl || (!touched && camMode === 'overview' && !fly)) {
+      camera.position.set(BASE_POS.x, BASE_POS.y * (1 + (k - 1) * 0.18), BASE_POS.z * k);
+      camera.lookAt(LOOK_AT.x, LOOK_AT.y - (k - 1) * 0.95, LOOK_AT.z);
+      if (ctl) { ctl.target.set(LOOK_AT.x, LOOK_AT.y - (k - 1) * 0.95, LOOK_AT.z); ctl.update(); }
+    }
     renderer.setSize(w, h, false);
   }
   resize();
@@ -3155,9 +3162,6 @@ export async function mountMarket(host) {
   else { onWin = resize; window.addEventListener('resize', onWin); }
 
   /* ---------- camera fly vào quán (bezier + ease, không cắt) ---------- */
-  // Trạng thái: null = cảnh tổng (lắc nhẹ), hoặc tween đang chạy giữa 2 khung hình.
-  let fly = null;       // { t, dur, p0,p1,p2,p3, l0,l1,l2,l3 }
-  let camMode = 'overview';   // 'overview' | 'focus'
   const ease = function (x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
   const camHome = function () {
     const k = camDist;
@@ -3169,6 +3173,7 @@ export async function mountMarket(host) {
   const _tmpLook = new THREE.Vector3();
   const _camPos = new THREE.Vector3();
   function startFly(toPos, toLook, dur) {
+    touched = false;   // khung do code đặt → resize được phép áp lại khung dọc
     const from = { pos: camera.position.clone(), look: camera.userData.look ? camera.userData.look.clone() : camHome().look.clone() };
     const mid = from.pos.clone().add(toPos).multiplyScalar(0.5);
     // vòng cung: nâng nhẹ ở giữa để camera không xuyên mái
@@ -3176,47 +3181,27 @@ export async function mountMarket(host) {
     const lookMid = from.look.clone().add(toLook).multiplyScalar(0.5);
     fly = { t: 0, dur: dur || 1.15, p0: from.pos, p1: mid, p2: mid.clone(), p3: toPos.clone(),
       l0: from.look, l1: lookMid, l2: lookMid.clone(), l3: toLook.clone() };
-    // khi bay xong, orbit tiếp quản từ đúng khung hình ĐÍCH (không giật ngược về chỗ cũ)
-    syncOrbitTo(toPos, toLook);
   }
-  // đặt orbit theo 1 khung hình cho trước (pos + look), tách khỏi camera hiện tại
-  function syncOrbitTo(pos, look) {
-    orbit.target.copy(look);
-    const off = pos.clone().sub(look);
-    const len = off.length() || 1;
-    orbit.dist = Math.max(orbit.minD, Math.min(orbit.maxD, len));
-    orbit.phi = Math.acos(Math.max(-1, Math.min(1, off.y / len)));
-    orbit.theta = Math.atan2(off.x, off.z);
+  // ---- điều khiển: OrbitControls cùng bộ tham số với Vùng Đất Báu Vật ----
+  // damping khi xoay + zoom theo con trỏ + pinch mượt do Ba.js lo, không tự viết toán.
+  if (!ctl) {
+    try {
+      const mod = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js');
+      ctl = new mod.OrbitControls(camera, renderer.domElement);
+      ctl.enableDamping = true; ctl.dampingFactor = 0.055;
+      ctl.rotateSpeed = 0.55; ctl.zoomSpeed = 0.85;
+      ctl.zoomToCursor = true;
+      ctl.minDistance = 2.4; ctl.maxDistance = 15;
+      ctl.minPolarAngle = 0.35; ctl.maxPolarAngle = Math.PI / 2.08;
+      ctl.target.copy(camHome().look);
+      ctl.addEventListener('start', function () { fly = null; touched = true; });   // user cầm lái thì bỏ tween
+      resize();   // áp khung dọc (fov + vị trí) cho controls vừa tạo
+    } catch (err) {
+      console.warn('Không tải được OrbitControls — camera đứng yên', err);
+    }
   }
-  // ---- orbit: user tự xoay/pan như event Vùng Đất Báu Vật (không thêm dependency) ----
-  // 1 ngón / chuột trái = xoay quanh target; 2 ngón / chuột phải = pan; pinch / lăn = zoom nhẹ.
-  const orbit = {
-    on: true, target: new THREE.Vector3(0, 1.0, 0),
-    theta: 0, phi: 1.15, dist: 10, minD: 2.4, maxD: 15,
-    dragging: 0, px: 0, py: 0, pinch: 0, vTheta: 0, vPhi: 0,
-  };
-  const ORBIT_HOME = { theta: null, phi: null, dist: null };
-  function syncOrbitFromCamera() {
-    const off = camera.position.clone().sub(orbit.target);
-    orbit.dist = Math.max(orbit.minD, Math.min(orbit.maxD, off.length()));
-    orbit.phi = Math.acos(Math.max(-1, Math.min(1, off.y / (off.length() || 1))));
-    orbit.theta = Math.atan2(off.x, off.z);
-  }
-  function applyOrbit() {
-    const sp = Math.sin(orbit.phi), cp = Math.cos(orbit.phi);
-    camera.position.set(
-      orbit.target.x + orbit.dist * sp * Math.sin(orbit.theta),
-      orbit.target.y + orbit.dist * cp,
-      orbit.target.z + orbit.dist * sp * Math.cos(orbit.theta)
-    );
-    camera.lookAt(orbit.target);
-    camera.userData.look = orbit.target.clone();
-  }
-  orbit.target.set(LOOK_AT.x, LOOK_AT.y, LOOK_AT.z);
-  syncOrbitFromCamera();
   {
     const el = renderer.domElement;
-    const clampPhi = function () { orbit.phi = Math.max(0.35, Math.min(Math.PI / 2.08, orbit.phi)); };
     // chạm (không kéo) → hit test screen-space: vật gần nhất trong bán kính px
     let tapAt = null;
     function tapTest(e) {
@@ -3237,40 +3222,16 @@ export async function mountMarket(host) {
       }
       return best;
     }
+    // tap = pointerdown/up gần như không dời chuột (<6px); xoay/zoom để OrbitControls lo
     el.addEventListener('pointerdown', function (e) {
-      if (!orbit.on) return;
-      orbit.dragging = e.button === 2 ? 2 : 1;
-      orbit.px = e.clientX; orbit.py = e.clientY;
-      orbit.vTheta = 0; orbit.vPhi = 0;
       tapAt = { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 };
-      try { el.setPointerCapture(e.pointerId); } catch (err) { /* cũ */ }
     });
     el.addEventListener('pointermove', function (e) {
-      if (!orbit.on || !orbit.dragging) return;
-      const dx = e.clientX - orbit.px, dy = e.clientY - orbit.py;
-      orbit.px = e.clientX; orbit.py = e.clientY;
-      if (tapAt) tapAt.moved += Math.abs(dx) + Math.abs(dy);
-      if (orbit.dragging === 2) {
-        // pan: dịch target theo mặt phẳng ngang + lên xuống
-        const sc = orbit.dist * 0.0016;
-        const rt = new THREE.Vector3().subVectors(camera.position, orbit.target).cross(camera.up).normalize();
-        orbit.target.addScaledVector(rt, -dx * sc);
-        orbit.target.y = Math.max(0.5, Math.min(4.0, orbit.target.y + dy * sc));
-        orbit.target.x = Math.max(-7, Math.min(7, orbit.target.x));
-        orbit.target.z = Math.max(-6, Math.min(8, orbit.target.z));
-      } else {
-        orbit.vTheta = -dx * 0.0052;
-        orbit.vPhi = -dy * 0.0045;
-        orbit.theta += orbit.vTheta;
-        orbit.phi += orbit.vPhi;
-        clampPhi();
-      }
-      if (fly) fly = null;   // user cầm lái thì bỏ tween
+      if (!tapAt) return;
+      tapAt.moved += Math.abs(e.clientX - tapAt.x) + Math.abs(e.clientY - tapAt.y);
+      tapAt.x = e.clientX; tapAt.y = e.clientY;
     });
     const stop = function (e) {
-      orbit.dragging = 0;
-      try { el.releasePointerCapture(e.pointerId); } catch (err) { /* cũ */ }
-      // chạm ngắn + gần như không di chuyển = tap, không phải kéo xoay
       if (tapAt && e.type === 'pointerup' && tapAt.moved < 6 && performance.now() - tapAt.t < 450) {
         const hit = tapTest(e);
         if (hit && typeof onTap === 'function') onTap(hit);
@@ -3280,25 +3241,6 @@ export async function mountMarket(host) {
     el.addEventListener('pointerup', stop);
     el.addEventListener('pointercancel', stop);
     el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    el.addEventListener('wheel', function (e) {
-      if (!orbit.on) return;
-      e.preventDefault();
-      orbit.dist = Math.max(orbit.minD, Math.min(orbit.maxD, orbit.dist * (1 + Math.sign(e.deltaY) * 0.09)));
-      if (fly) fly = null;
-    }, { passive: false });
-    // 2 ngón: pinch zoom
-    el.addEventListener('touchmove', function (e) {
-      if (!orbit.on || e.touches.length !== 2) return;
-      e.preventDefault();
-      const a = e.touches[0], b = e.touches[1];
-      const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-      if (orbit.pinch) {
-        orbit.dist = Math.max(orbit.minD, Math.min(orbit.maxD, orbit.dist * (orbit.pinch / d)));
-        if (fly) fly = null;
-      }
-      orbit.pinch = d;
-    }, { passive: false });
-    el.addEventListener('touchend', function () { orbit.pinch = 0; });
   }
 
   function bez(p0, p1, p2, p3, u, out) {
@@ -3370,7 +3312,7 @@ export async function mountMarket(host) {
       }
       arr.needsUpdate = true;
     }
-    // camera: đang bay tới quán, hoặc lắc rất nhẹ ở cảnh tổng
+    // camera: đang bay tới quán, hoặc OrbitControls tự xoay/zoom (có damping) ở cảnh tổng
     if (fly) {
       fly.t += dt / fly.dur;
       const u = ease(Math.min(1, fly.t));
@@ -3379,17 +3321,18 @@ export async function mountMarket(host) {
       camera.position.copy(_camPos);
       camera.lookAt(_tmpLook);
       camera.userData.look = _tmpLook.clone();
-      if (fly.t >= 1) fly = null;
-    } else {
-      // quán tính nhẹ sau khi vuốt, rồi áp orbit (user xoay/pan/zoom tự do)
-      if (!orbit.dragging) {
-        orbit.theta += orbit.vTheta;
-        orbit.phi += orbit.vPhi;
-        orbit.vTheta *= 0.90; orbit.vPhi *= 0.90;
-        if (orbit.phi < 0.35) { orbit.phi = 0.35; orbit.vPhi = 0; }
-        if (orbit.phi > Math.PI / 2.08) { orbit.phi = Math.PI / 2.08; orbit.vPhi = 0; }
+      if (fly.t >= 1) {
+        // bay xong: OrbitControls nhận đúng khung đích, nếu không nó sẽ kéo camera về khung cũ
+        if (ctl) { ctl.target.copy(fly.l3); ctl.update(); }
+        fly = null;
       }
-      applyOrbit();
+    } else if (ctl) {
+      // giới hạn pan: không cho kéo target ra khỏi khu chợ
+      ctl.target.x = Math.max(-7, Math.min(7, ctl.target.x));
+      ctl.target.z = Math.max(-6, Math.min(8, ctl.target.z));
+      ctl.target.y = Math.max(0.5, Math.min(4.0, ctl.target.y));
+      ctl.update();
+      camera.userData.look = ctl.target.clone();
     }
     for (let i = 0; i < props.length; i++) {
       const p = props[i];
@@ -3434,19 +3377,35 @@ export async function mountMarket(host) {
     },
     mode: function () { return camMode; },
     resetView: function () { flyTo(-1, 1.0); },
+    // debug/chụp ảnh: đặt góc nhìn thay cho OrbitControls
     orbit: function (o) {
+      const base = ctl ? ctl.target : LOOK_AT;
+      const off = camera.position.clone().sub(base);
+      const len = off.length() || 1;
+      let theta = Math.atan2(off.x, off.z);
+      let phi = Math.acos(Math.max(-1, Math.min(1, off.y / len)));
+      let dist = len;
+      let target = base.clone();
       if (o) {
-        if (typeof o.theta === 'number') orbit.theta = o.theta;
-        if (typeof o.phi === 'number') orbit.phi = Math.max(0.35, Math.min(Math.PI / 2.08, o.phi));
-        if (typeof o.minD === 'number') orbit.minD = o.minD;
-        if (typeof o.dist === 'number') orbit.dist = Math.max(orbit.minD, Math.min(orbit.maxD, o.dist));
-        if (o.target) orbit.target.set(o.target[0], o.target[1], o.target[2]);
+        if (typeof o.theta === 'number') theta = o.theta;
+        if (typeof o.phi === 'number') phi = Math.max(0.35, Math.min(Math.PI / 2.08, o.phi));
+        if (typeof o.dist === 'number') dist = Math.max(0.5, o.dist);
+        if (o.target) target = new THREE.Vector3(o.target[0], o.target[1], o.target[2]);
+        camera.position.set(
+          target.x + dist * Math.sin(phi) * Math.sin(theta),
+          target.y + dist * Math.cos(phi),
+          target.z + dist * Math.sin(phi) * Math.cos(theta)
+        );
+        camera.lookAt(target);
+        camera.userData.look = target.clone();
+        if (ctl) { ctl.target.copy(target); ctl.update(); }
         fly = null; camMode = 'focus';
       }
-      return { theta: orbit.theta, phi: orbit.phi, dist: orbit.dist, target: orbit.target.toArray() };
+      return { theta: theta, phi: phi, dist: dist, target: target.toArray() };
     },
     dispose: function () {
       running = false; cancelAnimationFrame(raf);
+      if (ctl) { try { ctl.dispose(); } catch (e) { /* cũ */ } ctl = null; }
       try { if (ro) ro.disconnect(); } catch (e) { /* cũ */ }
       if (onWin) window.removeEventListener('resize', onWin);
       scene.traverse(function (o) {
