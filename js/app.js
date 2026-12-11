@@ -1346,6 +1346,12 @@ const EVENT_NEWS = {
     body: 'Chợ quê đêm 30 Tết: giải đố các gánh hàng để kiếm vàng, rồi chọn một mâm cỗ. Đủ mâm thưởng 300 điểm.',
     page: './docs/tet-market-ui.html',
   },
+  fish: {
+    icon: '🐟',
+    title: 'Sự kiện mới: Cá Lớn Nuốt Cá Bé',
+    body: 'Bốn vùng biển, mỗi vùng mười câu. Nuốt cá mang đáp án đúng để lớn lên — cá mập thì đừng chạm. Qua vùng này mới mở vùng sau.',
+    page: './docs/fish-event.html',
+  },
 };
 async function checkEventNews() {
   const s = getState();
@@ -1490,6 +1496,7 @@ function eventHomeCard() {
     { type: 'winter12', id: 'event-open-winter', icon: '🎄', title: '12 Đêm Giáng Sinh đang mở', sub: 'Mỗi đêm một bộ câu · vòng quanh thế giới' },
     { type: 'sponza', id: 'event-open-sponza', icon: '🏛️', title: 'Ngôi Đền Không Tên đang mở', sub: 'Bốn vật phát sáng · mỗi vật một bài đố' },
     { type: 'tet', id: 'event-open-tet', icon: '🧧', title: 'Phiên chợ Tết đang mở', sub: 'Giải đố gánh hàng · chọn mâm cỗ' },
+    { type: 'fish', id: 'event-open-fish', icon: '🐟', title: 'Cá Lớn Nuốt Cá Bé đang mở', sub: 'Bốn vùng biển · nuốt đáp án đúng' },
   ].filter((p) => eventOpen(p.type));
   const pageCards = pages.map((p) => {
     const c = cd(p.type);

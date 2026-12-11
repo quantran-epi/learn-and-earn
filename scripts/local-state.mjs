@@ -9,6 +9,7 @@ import { VUNG1_POOL, regionSet, passMark, regionOf } from './vung1-pool.mjs';
 import { scoredOf, quotaLeftDaily as quotaLeft, quotaTakeDaily as quotaTake, QUOTA } from '../js/quota.js';
 import { winterNight, winter12PassMark, sponzaSet, SPONZA_ITEMS, SPONZA_PASS, SPONZA_PIECE, SPONZA_FINAL } from '../js/event-pools.js';
 import { tetTray, tetNpc, tetSet, tetCoinsFor, tetDish, tetDishInTray, TET_TRAY_TOTAL, TET_MAX_COINS } from '../js/tet-data.js';
+import { fishSet, fishZone, FISH_ZONES, FISH_PASS, FISH_PIECE, FISH_FINAL, FISH_QUESTIONS } from '../js/fish-data.js';
 
 // Đủ mâm cỗ → +300 điểm game, MỘT lần/sự kiện (độc lập quota ngày).
 export const TET_TRAY_REWARD = 300;
@@ -63,6 +64,7 @@ export const EMPTY_STATE = () => ({
   tet: { coins: 0, tray: '', bought: [], done: {}, rewardAt: 0 },
   regionTry: {},     // số lượt đã chơi mỗi địa danh — quyết định bộ câu (server rút, client không tự chọn)
   winter12: { done: {} },   // 12 Đêm: { done: { <đêm>: {right,total,at} } }
+  fish: { done: {}, try: {}, rewardAt: 0 }, // Cá Lớn: { done: {<vùng>}, try: {<vùng>: n}, rewardAt }
   sponza: { found: {}, finalAt: 0 }, // Ngôi Đền: { found: { <vật>: {...} }, finalAt }
   // Sự kiện, TỔNG QUÁT theo loại: { [eventType]: { on: ts, data: {...} } }. Rỗng = user không thấy gì.
   // Thêm loại event mới = thêm một khoá, không phải sửa schema.
@@ -100,6 +102,12 @@ export const EVENT_TYPES = [
     id: 'tet',
     name: 'Phiên chợ Tết',
     desc: 'Chợ quê đêm 30 Tết: giải đố các gánh hàng để kiếm vàng, chọn một mâm cỗ. Đủ mâm thưởng 300 điểm.',
+    status: 'new',
+  },
+  {
+    id: 'fish',
+    name: 'Cá Lớn Nuốt Cá Bé',
+    desc: 'Bốn vùng biển, mỗi vùng mười câu tiếng Anh. Nuốt cá mang đáp án đúng để lớn lên. Đủ bốn vùng thưởng 200 điểm.',
     status: 'new',
   },
 ];
@@ -360,6 +368,11 @@ export function readState(data, userId) {
   state.regionTry = isObj(state.regionTry) ? state.regionTry : {};
   state.winter12 = isObj(state.winter12) ? state.winter12 : { done: {} };
   if (!isObj(state.winter12.done)) state.winter12.done = {};
+  state.fish = isObj(state.fish) ? state.fish : { done: {}, try: {}, rewardAt: 0 };
+  if (!isObj(state.fish.done)) state.fish.done = {};
+  if (!isObj(state.fish.try)) state.fish.try = {};
+  // rewardAt là MỐC THỜI GIAN (ms) — không dùng num() vì nó cap 1e7, cắt mất timestamp.
+  state.fish.rewardAt = Number.isFinite(state.fish.rewardAt) ? Math.max(0, Math.floor(state.fish.rewardAt)) : 0;
   state.sponza = isObj(state.sponza) ? state.sponza : { found: {}, finalAt: 0 };
   state.tet = isObj(state.tet) ? state.tet : { coins: 0, tray: '', bought: [], done: {}, rewardAt: 0 };
   state.tet.coins = num(state.tet.coins);
@@ -975,6 +988,62 @@ export function applyAction(data, userId, action, actionId) {
     } else {
       gained = 0;   // trượt, hoặc đêm này đã xong → không cộng đôi
     }
+  } else if (a.type === 'fish') {
+    // Cá Lớn Nuốt Cá Bé. Client gửi {vùng, {câuId: đáp án}}; server rút LẠI đúng bộ câu
+    // của lượt đó (seed vùng+số lần thử, js/fish-data.js) rồi chấm. Vùng mở tuần
+    // tự, mỗi vùng cộng một lần, đủ 4 cộng +200 một lần (chép khung winter12).
+    const zone = fishZone(a.zone);
+    if (!zone) throw new Error('Vùng không hợp lệ');
+    if (!isObj(state.events?.fish) || !state.events.fish.on || !eventLive('fish')) throw new Error('Sự kiện chưa mở cho tài khoản này');
+    const f = isObj(state.fish) ? state.fish : (state.fish = { done: {}, try: {}, rewardAt: 0 });
+    f.done = isObj(f.done) ? f.done : {};
+    f.try = isObj(f.try) ? f.try : {};
+    const test = state.events.fish.data?.test === true;
+    if (!test) {
+      for (const z of FISH_ZONES) if (z.n < zone.n && !f.done[z.n]) throw new Error('Vùng trước chưa xong — làm lần lượt nhé');
+    }
+    const tries = Math.max(0, Math.floor(Number(f.try[zone.n]) || 0));
+    const picked = isObj(a.answers) ? a.answers : {};
+    const given = Object.keys(picked).sort();
+    // Người chơi có thể hết tim / hết giờ giữa chừng → chỉ gửi các câu ĐÃ trả lời.
+    // Chấp nhận tập con của bộ câu (không thể gian: bỏ câu chỉ làm giảm số câu đúng).
+    const subsetOf = (s) => {
+      const ids = new Set(s.map((q) => q.id));
+      return given.length > 0 && given.length <= s.length && given.every((id) => ids.has(id));
+    };
+    // Máy thứ hai có thể giữ số lượt cũ hơn server → chấp nhận bộ của try-1/try/try+1.
+    const set = [tries, tries + 1, tries - 1]
+      .filter((t) => t >= 0)
+      .map((t) => fishSet(zone.n, t))
+      .find(subsetOf);
+    if (!set) throw new Error('Bộ câu trả lời không khớp lượt chơi này');
+    for (const q of set) {
+      if (!(q.id in picked)) continue;   // câu chưa kịp trả lời
+      const v = picked[q.id];
+      if (!Number.isInteger(v) || v < 0 || v >= q.options.length) throw new Error('Đáp án không hợp lệ');
+      total++;
+      if (v === q.answer) correct++;
+    }
+    // Qua vùng = trả lời ĐỦ 10 câu và đúng >=7. Bỏ dở (hết tim/giờ) chỉ ghi lượt trượt.
+    passed = total === FISH_QUESTIONS && correct >= FISH_PASS;
+    if (passed && !f.done[zone.n]) {
+      f.done[zone.n] = { right: correct, total, at: Date.now() };
+      touchDay(state);
+      gained = Math.round(FISH_PIECE * rate);
+      state.xp = num(state.xp) + gained;
+      why = `Cá Lớn — vùng ${zone.n} ${zone.name}`;
+      if (FISH_ZONES.every((z) => f.done[z.n]) && !f.rewardAt) {
+        f.rewardAt = Date.now();
+        bonus = Math.round(FISH_FINAL * rate);
+        gained += bonus;
+        state.xp = num(state.xp) + bonus;
+        why = `${why} + đủ bốn vùng`;
+      }
+    } else if (!passed) {
+      // Trượt: xoay sang bộ câu kế, không cộng điểm (làm lại không giới hạn).
+      f.try[zone.n] = tries + 1;
+    }
+    // Qua vùng đã xong trước đó = làm lại: chỉ trả right/total cho UI, 0 điểm.
   } else if (a.type === 'sponza') {
     // Ngôi Đền Không Tên. Mỗi vật là 1 bài 5 câu (CHỈ Toán + Tiếng Anh, sếp chốt
     // 2026-12-10). Đúng từ SPONZA_PASS câu là mở mảnh; đủ 4 mảnh mở bí mật cuối.

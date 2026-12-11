@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<title>Cá Lớn Nuốt Cá Bé</title>
+<style>
+  :root{
+    --sp1:4px; --sp2:8px; --sp3:12px; --sp4:16px; --sp5:24px;
+    --bg:#04121d; --surf:#0b2030; --surf2:#123049; --line:#1d4a6b;
+    --fg:#e9f6ff; --soft:#8fb3c9; --gold:#ffd166; --sea:#3fb6e0;
+    --ok:#5fe08d; --bad:#ff7b7b; --shark:#a46cf0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none}
+  body{display:flex;flex-direction:column;height:100dvh;padding:0 0 env(safe-area-inset-bottom,0)}
+  button{font:inherit;color:inherit}
+
+  /* ---------- thanh trên ---------- */
+  .top{position:relative;z-index:5;display:flex;align-items:center;gap:var(--sp2);
+    padding:var(--sp2) var(--sp3);padding-top:calc(var(--sp2) + env(safe-area-inset-top,0));
+    background:linear-gradient(#04121d,#04121de0);border-bottom:1px solid var(--line)}
+  .back{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--soft);text-decoration:none;
+    background:rgba(255,255,255,.06);border:1px solid var(--line);padding:6px 10px;border-radius:999px;min-height:36px;
+    display:inline-flex;align-items:center}
+  .zone{flex:1 1 auto;min-width:0;font-size:13px;font-weight:700;line-height:1.25}
+  .zone small{display:block;font-size:11px;color:var(--soft);font-weight:600}
+  .hearts{flex:0 0 auto;font-size:15px;letter-spacing:1px}
+  .hearts i{font-style:normal;opacity:.28}
+  .hearts i.on{opacity:1}
+  .timer{flex:0 0 auto;font-size:13px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+  .help{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);
+    background:rgba(255,255,255,.06);font-size:16px;font-weight:800;color:var(--soft);cursor:pointer}
+
+  /* ---------- câu hỏi ---------- */
+  .qbox{position:relative;z-index:4;padding:var(--sp3) var(--sp4) var(--sp2);background:rgba(4,18,29,.92);border-bottom:1px solid var(--line)}
+  .qcount{font-size:11px;font-weight:700;letter-spacing:1.2px;color:var(--soft);text-transform:uppercase}
+  .qtext{margin:var(--sp1) 0 0;font-size:16px;line-height:1.4;font-weight:600}
+  .qwhy{font-size:12px;color:var(--soft);margin-top:var(--sp2);line-height:1.45}
+  .qwhy b{color:var(--fg)}
+
+  /* ---------- biển ---------- */
+  .sea{position:relative;flex:1 1 auto;min-height:0;width:100%;max-width:760px;margin:0 auto}
+  #cv{display:block;width:100%;height:100%;touch-action:none}
+
+  /* ---------- lớp phủ ---------- */
+  .overlay{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;
+    padding:var(--sp4);background:rgba(2,8,14,.86);backdrop-filter:blur(3px)}
+  .overlay.open{display:flex}
+  .card{width:100%;max-width:420px;max-height:100%;overflow:auto;background:var(--surf);
+    border:1px solid var(--line);border-radius:18px;padding:var(--sp4) var(--sp4) var(--sp5)}
+  .card h2{margin:0 0 var(--sp2);font-size:17px}
+  .card p{margin:0 0 var(--sp2);font-size:13.5px;line-height:1.55;color:var(--fg)}
+  .card ul{margin:0 0 var(--sp3);padding-left:18px}
+  .card li{font-size:13.5px;line-height:1.55;margin-bottom:6px}
+  .card .muted{color:var(--soft);font-size:12.5px}
+  .btn{display:block;width:100%;min-height:48px;margin-top:var(--sp3);border-radius:12px;border:1px solid var(--line);
+    background:rgba(255,255,255,.06);font-size:14px;font-weight:700;cursor:pointer}
+  .btn.primary{background:linear-gradient(180deg,#2ea6d6,#1b7ba8);border-color:#3fc2f0;color:#04121d}
+  .btn:disabled{opacity:.5;cursor:default}
+  .big{text-align:center;font-size:34px;font-weight:900;color:var(--gold);margin:var(--sp2) 0;font-variant-numeric:tabular-nums}
+  .row{display:flex;gap:var(--sp2)}
+  .row .btn{flex:1 1 0}
+  .toast{position:fixed;left:50%;top:56%;transform:translate(-50%,-50%);z-index:40;
+    font-size:26px;font-weight:900;color:var(--ok);pointer-events:none;opacity:0;transition:opacity .18s}
+  .toast.show{opacity:1}
+  .hold{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;pointer-events:none;text-align:center;padding:var(--sp4)}
+  .hold b{font-size:44px;font-weight:900;color:var(--fg);text-shadow:0 3px 18px #000}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <a class="back" href="../index.html">← Về app</a>
+  <div class="zone" id="zoneName">Đầm Nông<small id="scoreLine">Đã xong 0/4 vùng</small></div>
+  <div class="hearts" id="hearts" aria-label="Mạng"></div>
+  <div class="timer" id="timer">75</div>
+  <button class="help" id="help" type="button" aria-label="Luật chơi">?</button>
+</div>
+
+<div class="qbox">
+  <div class="qcount" id="qcount">Câu 1 / 10</div>
+  <p class="qtext" id="qtext">…</p>
+  <div class="qwhy" id="qwhy"></div>
+</div>
+
+<div class="sea">
+  <canvas id="cv"></canvas>
+  <div class="hold" id="hold"><b></b></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Luật chơi -->
+<div class="overlay" id="rules">
+  <div class="card">
+    <h2>Luật chơi</h2>
+    <p>Mỗi vùng có 10 câu tiếng Anh. Câu hỏi ở trên, đáp án nằm trên lưng những con cá.</p>
+    <ul>
+      <li>Bơi vào cá mang <b>đáp án đúng</b> → nuốt được, cá của bạn lớn thêm.</li>
+      <li>Bơi vào cá <b>đáp án sai</b> → mất 1 tim.</li>
+      <li>Cá <b>mập tím</b> chạm vào là mất 1 tim. Cá mập to hơn bạn thì nó ăn bạn.</li>
+    </ul>
+    <p class="muted">Bạn có <b>3 tim</b> và <b>75 giây</b>. Đúng <b>7/10 câu</b> là qua vùng, mở vùng kế.</p>
+    <p class="muted">Chạm hoặc kéo trên biển để bơi.</p>
+    <button class="btn primary" id="rulesOk" type="button">Đã hiểu, bắt đầu chơi</button>
+  </div>
+</div>
+
+<!-- Kết quả -->
+<div class="overlay" id="result">
+  <div class="card">
+    <h2 id="rTitle">Xong vùng</h2>
+    <div class="big" id="rPts">+30</div>
+    <p id="rNote" class="muted"></p>
+    <div class="row">
+      <button class="btn" id="rHome" type="button">Về app</button>
+      <button class="btn primary" id="rGo" type="button">Vùng tiếp</button>
+    </div>
+  </div>
+</div>
+
+
+<script type="module" src="../js/fish-game.js"></script>
+</body>
+</html>
