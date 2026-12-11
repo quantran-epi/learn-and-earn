@@ -398,9 +398,10 @@ assert.equal(otherSubject.gained, 25, 'limit is per subject');
 const randomExam = makeExam(localData, localUserId, 'english');
 const randomPoints = localApply(localData, localUserId, { type: 'exam', subject: 'english', answers: allCorrect(randomExam) }, 'local-5');
 assert.equal(randomPoints.gained, Math.round(randomExam.length * 2 * comboFactor(randomExam.length, randomExam.length, randomExam.length)), 'random exam pays 2 points per correct answer + combo');
-// Đề đã phát: làm lại trong ngày vẫn được nhưng chỉ ×0.5 (sếp chốt 2026-12-11).
+// Đề đã phát: làm lại trong ngày vẫn tính đủ điểm, chỉ bị quota 3 đề/môn chặn.
+// (Luật khoá 10 ngày + ×0.5 đã bỏ 2026-12-11: đề luôn random nên gần như không chạy.)
 const randomReplay = localApply(localData, localUserId, { type: 'exam', subject: 'english', answers: allCorrect(randomExam) }, 'local-replay');
-assert.equal(randomReplay.gained, Math.round(randomExam.length * 2 * comboFactor(randomExam.length, randomExam.length, randomExam.length) / 2), 'same-day replay of the same exam pays half');
+assert.equal(randomReplay.gained, Math.round(randomExam.length * 2 * comboFactor(randomExam.length, randomExam.length, randomExam.length)), 'same-day replay of the same exam pays full while quota lasts');
 // Đề lạ (không do server phát) bị chặn — không còn đường "đề fix cứng".
 assert.throws(() => localApply(localData, '555777999', { type: 'exam', subject: 'math', answers: { [mathLesson.questions[0].id]: mathLesson.questions[0].answer } }, 'local-forged'), /Đề thi không hợp lệ/, 'unissued exam rejected');
 const localExam = makeExam(localData, '555777999', 'math');

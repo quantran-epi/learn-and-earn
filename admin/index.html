@@ -127,7 +127,9 @@
 
     <div id="tab-lessons" hidden>
       <div class="rw-search-wrap">
-        <input id="l-user" type="search" placeholder="Lọc theo user (để trống = tất cả)" aria-label="Lọc theo user" autocomplete="off">
+        <select id="l-user" aria-label="Lọc theo user">
+          <option value="">Tất cả user</option>
+        </select>
       </div>
       <p id="l-sum" class="muted sm" role="status"></p>
       <div id="l-top" class="card" hidden></div>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chợ quê đêm 30 Tết</title>
+<link rel="icon" href="data:,">
+<style>
+  html,body{margin:0;height:100%;background:#161029;overflow:hidden}
+  #view{position:fixed;inset:0}
+  #view canvas{display:block;width:100%;height:100%}
+  #note{position:fixed;left:12px;bottom:10px;font:12px/1.4 ui-monospace,monospace;color:#a99bc4;z-index:5}
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="view"></div>
+<p id="note"></p>
+<script type="module">
+import { mountMarket } from '../js/tet-market.js';
+
+const note = document.getElementById('note');
+function boot() {
+  mountMarket(document.getElementById('view')).then(function (m) {
+    window.__market = m;
+    note.textContent = 'chợ quê · đêm 30 Tết';
+  }).catch(function (e) {
+    note.textContent = 'Lỗi: ' + e.message;
+    console.error(e);
+  });
+}
+boot();
+
+window.__fps = () => new Promise((res) => {
+  const ts = []; let n = 0;
+  const f = (t) => { ts.push(t); if (++n < 120) requestAnimationFrame(f); else {
+    const d = []; for (let i = 1; i < ts.length; i++) d.push(ts[i] - ts[i - 1]);
+    d.sort((a, b) => a - b);
+    res({ avg: +(1000 / (d.reduce((a, b) => a + b, 0) / d.length)).toFixed(1),
+          p95: +d[Math.floor(d.length * 0.95)].toFixed(2), worst: +d[d.length - 1].toFixed(2) });
+  } };
+  requestAnimationFrame(f);
+});
+</script>
+</body>
+</html>

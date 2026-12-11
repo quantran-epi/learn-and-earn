@@ -37,3 +37,16 @@
 | v6eiffel | Tháp Eiffel | Jebulon | CC0 ([deed](http://creativecommons.org/publicdomain/zero/1.0/deed.en)) | [Commons](https://commons.wikimedia.org/wiki/File:Tour_Eiffel_vue_du_Champ-de-Mars.jpg) |
 
 License dùng: CC0, Public domain, CC BY 2.0/3.0/4.0, CC BY-SA 2.0/3.0/4.0. Ghi công bắt buộc với CC BY/CC BY-SA; giữ nguyên link tới trang file gốc.
+
+# Model NPC chợ Tết (3D)
+
+`assets/npc/*.glb` — Quaternius, **CC0 1.0** (public domain, không cần ghi nguồn nhưng ghi cho minh bạch).
+Đóng gói lại bằng `gltfpack` (meshopt) từ bộ gốc Standard: texture 512 JPEG, bỏ kênh màu/normal thừa.
+
+| File | Nội dung | Gốc |
+|---|---|---|
+| `male.glb`, `female.glb` | "Universal Base Characters" — thân có rig 65 bone | https://quaternius.com/packs/universalbasecharacters.html |
+| `hair_*.glb` | 5 kiểu tóc cùng rig (buns/long/beard/buzzed/simpleparted) | cùng bộ trên |
+| `clips.glb` | 4 clip idle trích từ "Universal Animation Library" (Crouch/Sitting/Idle/Walk) | https://quaternius.com/packs/universalanimationlibrary.html |
+
+Đồ Việt (mũ, khăn, râu, áo, quạt, rổ, mâm) dựng bằng code trong `js/tet-market.js`, không phải asset ngoài.

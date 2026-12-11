@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <title>12 Đêm Giáng Sinh Vòng Quanh Thế Giới</title>
 <style>
   :root{
@@ -92,6 +92,9 @@
   #scene button{font:600 13px/1 inherit;padding:var(--sp-2) var(--sp-3);border-radius:10px;
     background:rgba(12,20,32,.9);color:#cfe2f5;border:1px solid rgba(140,180,220,.35);cursor:pointer}
   #scene button.primary{background:#2a6fa8;color:#fff;border-color:#3d8cc4}
+  #scene button.ghost{background:transparent;border-color:transparent;color:#9db4c9;
+    font-weight:500;padding:var(--sp-2) 6px;text-decoration:underline;text-underline-offset:3px}
+  #scene button.ghost:hover{color:#cfe2f5;background:transparent}
   #scene .czoom{position:absolute;left:0;right:0;top:0;z-index:2;opacity:0;transition:opacity .6s}
   #scene .czoom.on{opacity:1}
   /* chặn zoom cuộn chuột trên canvas cảnh nhưng vẫn cho cuộn trang khi overlay đóng */
@@ -203,8 +206,8 @@
   <div class="scbar">
     <span class="scname" id="scname"></span>
     <span>
-      <button type="button" id="scskip">Vào bài</button>
       <button type="button" class="primary" id="scgo">Bắt đầu</button>
+      <button type="button" class="ghost" id="scskip">Bỏ qua cảnh</button>
     </span>
   </div>
 </div>
@@ -353,7 +356,7 @@ function closeScene() {
   $('scv').innerHTML = '';
 }
 
-/* Mở cảnh của đêm (nếu có) rồi vào quiz. Bấm "Vào bài" bỏ qua phần dựng cảnh. */
+/* Mở cảnh của đêm (nếu có) rồi vào quiz. Bấm "Bỏ qua cảnh" để vào bài ngay. */
 async function openNight(night) {
   // popup nhiệm vụ trước, rồi mới tới cảnh/quiz
   missionPopup(night).then((go) => { if (go) openSceneOrQuiz(night); });
@@ -383,7 +386,7 @@ function missionPopup(night) {
   });
 }
 
-/* Mở cảnh của đêm (nếu có) rồi vào quiz. Bấm "Vào bài" bỏ qua phần dựng cảnh. */
+/* Mở cảnh của đêm (nếu có) rồi vào quiz. Bấm "Bỏ qua cảnh" để vào bài ngay. */
 async function openSceneOrQuiz(night) {
   const region = NIGHT_REGION[night.n];
   if (!region) { startNight(night); return; }
@@ -566,6 +569,10 @@ function blockZoom(el, { allowScroll = false } = {}) {
 blockZoom($('scene'));
 blockZoom($('scv'));
 blockZoom($('jview') && $('jview').parentElement, { allowScroll: true });
+// Chặn pinch-zoom cả trang (Chrome mới bỏ qua user-scalable=no nên cần listener thật)
+document.addEventListener('touchmove', (e) => { if (e.touches.length >= 2) e.preventDefault(); }, { passive: false });
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+document.addEventListener('gesturechange', (e) => e.preventDefault());
 
 renderList();
 

@@ -5,6 +5,7 @@ import { levelFor, nextLevel, isRewardUnlocked, rewardGate, daysFor, LEVELS, mas
 import { chaptersOf, chapterKey, missionsFor, missionProgress, rankOfLevel, collectionOf, CARD_RANKS, CARD_RANK_ORDER, SET_THEMES, LIFE_BOX, periodMissions } from './progress.js';
 import { startTour, tourSeen } from './tour.js';
 import { eventCountdown } from './event-countdown.js';
+import { quotaLeftDaily as quotaLeft } from './quota.js';
 
 
 // Gợi ý ngắn cho từng mức hộp, hiển thị dưới tên.
@@ -745,6 +746,37 @@ function startQuiz(questions, mode, stepId = null, title = '', chapterIdx = null
     setTimeout(() => $('#reg-name')?.focus(), 120);
     return;
   }
+  // Hết quota tính điểm hôm nay → báo trước, KHÔNG chặn cứng. Server vẫn là nơi quyết
+  // (lượt vượt quota vẫn lưu tiến trình nhưng 0 điểm); modal này chỉ để user khỏi bất ngờ.
+  const quotaMode = mode === 'exam' ? 'exam' : mode === 'boss' ? 'boss' : 'lesson';
+  if (quotaLeft(getState().daily, quotaMode, view.subject) <= 0) {
+    quotaModal(quotaMode, view.subject).then((go) => { if (go) launchQuiz(questions, mode, stepId, title, chapterIdx); });
+    return;
+  }
+  launchQuiz(questions, mode, stepId, title, chapterIdx);
+}
+
+// Nội dung 3 biến thể quota. Chữ do sếp duyệt 2026-12-11.
+function quotaModal(mode, subject) {
+  const sname = SUBJECTS[subject]?.name || 'này';
+  const cfg = {
+    lesson: {
+      title: 'Hết lượt tính điểm hôm nay',
+      body: `Hôm nay bạn đã dùng hết 2 lượt tính điểm môn ${sname}. Vẫn làm được để ôn tập — điểm và nhiệm vụ sẽ không cộng, mai lại có lượt mới.`,
+    },
+    exam: {
+      title: 'Hết lượt tính điểm hôm nay',
+      body: `Hôm nay bạn đã làm hết 3 đề ${sname} được tính điểm. Vẫn làm được để ôn luyện — điểm sẽ không cộng, mai lại có lượt mới.`,
+    },
+    boss: {
+      title: 'Hết lượt tính điểm boss hôm nay',
+      body: 'Hôm nay bạn đã được tính điểm 1 lượt boss. Vẫn chơi được để luyện — điểm sẽ không cộng, mai lại có lượt mới.',
+    },
+  }[mode];
+  return confirmDialog({ icon: '⏳', title: cfg.title, body: cfg.body, confirm: 'Vẫn ôn tập', cancel: 'Thôi, để mai' });
+}
+
+function launchQuiz(questions, mode, stepId, title, chapterIdx) {
   if (offlineNow()) toast('⚠ Mất kết nối server — làm xong sẽ không lưu được điểm');
   view.quiz = { questions, mode, stepId, title, chapterIdx, randomExam: mode === 'exam' && title === 'Thử thách ngẫu nhiên', actionId: actionId(), index: 0, picked: null, answers: {}, correct: 0, combo: 0, total: questions.length, answered: false, done: false, gaining: false, saveError: false };
   show(mode === 'exam' ? 'exam' : 'practice');
@@ -888,7 +920,12 @@ async function submitQuiz(q) {
     const gained = Number(res.gained) || 0;
     q.cheer = gained > 0 ? nextCheerGained() : nextCheerPlain();
     q.cheerKind = gained > 0 ? 'big' : 'soft';
-    toast(res.duplicate ? 'Điểm đã được lưu trước đó ✓' : res.limited ? (res.limitReason === 'examLock' ? 'Đề này đang trong 10 ngày khoá — vẫn lưu tiến trình, chưa cộng điểm' : 'Môn này đã đủ 2 lượt tính điểm hôm nay. Vẫn lưu tiến trình nhé') : `+${res.gained} điểm ✦${comboMsg}`);
+    const limitText = {
+      lessonSlots: 'Môn này đã đủ 2 lượt tính điểm hôm nay. Vẫn lưu tiến trình nhé',
+      examSlots: 'Môn này đã đủ 3 đề tính điểm hôm nay. Vẫn lưu tiến trình nhé',
+      bossSlots: 'Hôm nay đã tính điểm 1 lượt boss rồi. Vẫn lưu tiến trình nhé',
+    }[res.limitReason] || 'Đã hết lượt tính điểm hôm nay. Vẫn lưu tiến trình nhé';
+    toast(res.duplicate ? 'Điểm đã được lưu trước đó ✓' : res.limited ? limitText : `+${res.gained} điểm ✦${comboMsg}`);
   } catch (err) {
     q.saveError = true;
     toast(`Chưa lưu được: ${err.message}. Bấm “Lưu lại điểm” khi có mạng.`);
@@ -914,7 +951,11 @@ function renderResult(target) {
   const drawn = q.card || null;
   const rankMeta = drawn ? RANK_META[drawn.rank] : null;
   $(target).innerHTML = `
-    <div class="card result-hero ${q.mode === 'boss' ? 'is-boss' : ''}"><div class="star">${hero}</div><div class="big-score">${pct}%</div><p class="muted">${q.correct}/${q.total} câu đúng · ${q.saveError ? '<b style="color:#B4261F">chưa lưu điểm</b>' : `+${q.gained || 0} điểm ✦`}${q.limited ? (q.limitReason === 'examLock' ? ' · đề đang khoá 10 ngày' : ' · hết lượt tính điểm') : ''}</p>
+    <div class="card result-hero ${q.mode === 'boss' ? 'is-boss' : ''}"><div class="star">${hero}</div><div class="big-score">${pct}%</div><p class="muted">${q.correct}/${q.total} câu đúng · ${q.saveError ? '<b style="color:#B4261F">chưa lưu điểm</b>' : `+${q.gained || 0} điểm ✦`}${q.limited ? ` · ${{
+        lessonSlots: 'hết 2 lượt tính điểm môn này',
+        examSlots: 'hết 3 đề tính điểm môn này',
+        bossSlots: 'hết lượt tính điểm boss hôm nay',
+      }[q.limitReason] || 'hết lượt tính điểm'}` : ''}</p>
       ${q.maxStreak >= 3 ? `<p class="combo-line">🔥 Chuỗi đúng dài nhất: ${q.maxStreak} câu${q.combo > 1 ? ` · thưởng combo x${q.combo}` : ''}</p>` : ''}
       ${q.cheer ? `<p class="result-cheer ${q.cheerKind === 'big' ? 'is-big' : 'is-soft'}">${esc(q.cheer)}</p>` : ''}
       ${q.mode === 'boss' ? `<p class="boss-verdict">${bossWin === null ? 'Chưa xác nhận được — lưu lại điểm để biết kết quả.' : bossWin ? (q.boss?.firstClear ? `🐲 Hạ gục boss chương! Thưởng +${q.boss.bonus} ✦` : '🐲 Hạ gục boss lần nữa! Lần này chỉ để luyện tay — thưởng chỉ có ở lần đầu.') : 'Boss vẫn còn đó — cần đúng từ 80% để hạ gục. Học thêm rồi quay lại nhé!'}</p>` : ''}
@@ -961,10 +1002,15 @@ function renderExam() {
   const s = getState();
   // Màn thử thách có môn RIÊNG, không ăn theo môn đang chọn ở Lộ trình.
   const examSubject = SUBJECTS[view.examSubject] ? view.examSubject : 'math';
+  // Quota tính điểm: hiện ngay cạnh nút để user biết trước, không bấm xong mới biết.
+  const exLeft = quotaLeft(s.daily, 'exam', examSubject);
+  const exQuotaLine = exLeft > 0
+    ? `Còn ${exLeft}/3 lượt tính điểm môn ${esc(SUBJECTS[examSubject].name)} hôm nay`
+    : `Hết lượt tính điểm môn ${esc(SUBJECTS[examSubject].name)} hôm nay — vẫn làm được, không cộng điểm`;
   $('#screen-exam').innerHTML = `
     <div class="section-head"><div><h2>Thử thách</h2><p>Thử sức với đề 10 câu ngẫu nhiên · mỗi câu đúng được 2 ✦. Làm nhiều cho quen tay, đây là đề luyện chứ không phải thi thật đâu nhé.</p></div></div>
     <div class="card subject-echo"><span class="se-emoji" aria-hidden="true">${SUBJECTS[examSubject].emoji}</span><span class="se-copy"><b>Đang thử thách môn ${esc(SUBJECTS[examSubject].name)}</b><small>Đổi môn ở nút trên cùng bên phải</small></span><button class="btn btn-ghost" id="exam-change-subject" type="button">Đổi</button></div>
-    <div class="card"><h3>${SUBJECTS[examSubject].emoji} ${SUBJECTS[examSubject].name} · đề 10 câu, mỗi lần một khác</h3><p class="muted" style="margin:8px 0 14px">Câu hỏi rải đều các chuyên đề lớp 9, làm riết là thấy quen.</p><button class="btn btn-block" id="start-exam" type="button">Bắt đầu →</button><p class="tiny muted" style="margin-top:12px">Đề luyện trắc nghiệm ngắn để nhớ kiến thức nhanh và kiếm điểm — không phải đề kiểm tra thật.</p></div>
+    <div class="card"><h3>${SUBJECTS[examSubject].emoji} ${SUBJECTS[examSubject].name} · đề 10 câu, mỗi lần một khác</h3><p class="muted" style="margin:8px 0 14px">Câu hỏi rải đều các chuyên đề lớp 9, làm riết là thấy quen.</p><button class="btn btn-block" id="start-exam" type="button">Bắt đầu →</button><p class="tiny muted" style="margin-top:12px" id="exam-quota">${exQuotaLine}</p><p class="tiny muted" style="margin-top:6px">Đề luyện trắc nghiệm ngắn để nhớ kiến thức nhanh và kiếm điểm — không phải đề kiểm tra thật.</p></div>
     <div class="section-head" style="margin-top:22px"><div><h3>Lần chơi gần đây</h3></div></div>
     <div class="history-list">${s.history.length ? s.history.slice(0, 8).map((h) => `<div class="history-row"><span>${SUBJECTS[h.subject]?.name || h.subject} · ${new Date(h.at).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}</span><b>${h.score}%</b></div>`).join('') : '<div class="card muted">Chưa thi lần nào. Bấm “Bắt đầu” để thử sức xem sao!</div>'}</div>`;
   document.querySelectorAll('[data-exam-subject]').forEach((b) => { b.onclick = () => { view.examSubject = b.dataset.examSubject; view.quiz = null; render(); }; });

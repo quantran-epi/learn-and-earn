@@ -322,12 +322,14 @@
     var t = types.find(function (x) { return x.id === evType; });
     $('ev-type-desc').textContent = t ? (t.desc || '') : '';
   }
-  // Hộp khung ngày: mở trước mỗi lần push, điền sẵn khung đã lưu để sửa đè.
+  // Hộp khung ngày: mở trước mỗi lần push, điền sẵn khung ĐÃ LƯU CỦA USER ĐÓ
+  // (khung ngày là riêng từng user — sửa của người này không đè người kia).
   // Rỗng cả hai = không khung = push ngay được.
   var evPushUid = '';
   function openEvWindow(uid) {
     evPushUid = uid;
-    var w = (state.eventWindows || {})[evType] || {};
+    var u = (state.users || []).find(function (x) { return x.id === uid; });
+    var w = (uid && u && u.windows && u.windows[evType]) || (state.eventWindows || {})[evType] || {};
     $('ev-start').value = w.startAt || '';
     $('ev-end').value = w.endAt || '';
     $('evwin-meta').textContent = evType + (uid ? ' · ' + uid : '');
@@ -351,7 +353,7 @@
     var btnLabel = btn.textContent;
     btn.textContent = 'Đang lưu…';
     var restore = function () { btn.disabled = false; btn.textContent = btnLabel; };
-    api('event-window', { type: evType, startAt: startAt, endAt: endAt }).then(function (res) {
+    api('event-window', { type: evType, userId: evPushUid, startAt: startAt, endAt: endAt }).then(function (res) {
       if (!res.body.ok) {
         restore();
         msg.className = 'msg bad';
@@ -700,12 +702,25 @@
     }, function () {});
   }
 
-  $('l-user').oninput = function () {
-    lessonUser = this.value.trim();
-    clearTimeout(lessonTimer);
-    // Gõ tới đâu tải tới đó, gộp 300ms để không bắn request mỗi phím.
-    lessonTimer = setTimeout(loadLessons, 300);
+  $('l-user').onchange = function () {
+    lessonUser = this.value || '';
+    loadLessons();
   };
+  // Danh sách user cho dropdown, dựng lại mỗi lần load() vì user có thể đổi.
+  // Giữ lựa chọn hiện tại nếu user còn; user bị xoá thì về "Tất cả user".
+  function renderLessonUsers() {
+    var sel = $('l-user');
+    if (!sel) return;
+    var us = state.users || [];
+    var keep = lessonUser;
+    sel.innerHTML = '<option value="">Tất cả user</option>' + us.map(function (u) {
+      var mark = u.all ? '🧪 ' : '';
+      return '<option value="' + esc(u.id) + '">' + mark + esc(u.id) + ' · ' + u.xp + '✦</option>';
+    }).join('');
+    if (keep && us.some(function (u) { return u.id === keep; })) sel.value = keep;
+    else { sel.value = ''; lessonUser = ''; }
+    sel.disabled = us.length === 0;
+  }
 
   // ---------- Điểm: sổ cái từng lần cộng/trừ, lọc user + thời gian ----------
   var points = null;
@@ -838,6 +853,7 @@
       renderEvents();
       renderBackup();
       renderConfig();
+      renderLessonUsers();
       if (view()) loadActivity();
       if (view() === 'lessons') loadLessons();
       if (view() === 'points') loadPoints();

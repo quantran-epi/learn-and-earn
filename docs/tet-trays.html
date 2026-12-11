@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>3 mâm cỗ Tết — 3D</title>
+<link rel="icon" href="data:,">
+<style>
+  html,body{margin:0;height:100%;background:#1a1020;overflow:hidden;font-family:system-ui,sans-serif}
+  #view{position:fixed;inset:0}
+  #view canvas{display:block;width:100%;height:100%}
+  #bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;z-index:5;flex-wrap:wrap;justify-content:center;padding:0 12px}
+  #bar button{appearance:none;border:1px solid #a8623a;background:rgba(60,24,18,.82);color:#ffd9a8;font:600 13px/1 system-ui,sans-serif;padding:10px 14px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px)}
+  @media (max-width:480px){
+    #bar{gap:6px;bottom:12px}
+    #bar button{padding:9px 10px;font-size:12px}
+  }
+  #bar button.on{background:#c8401f;color:#fff4dc;border-color:#ffb066}
+  #title{position:fixed;left:0;right:0;top:12px;text-align:center;color:#ffe0b0;font:600 15px/1.4 system-ui,sans-serif;z-index:5;text-shadow:0 1px 8px #000;padding:0 20px;pointer-events:none}
+  #title small{display:block;width:100%;box-sizing:border-box;padding:0 22px;margin:2px auto 0;font-weight:400;font-size:12px;color:#d8b48c;white-space:normal}
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="title"></div>
+<div id="bar"></div>
+<script type="module">
+import * as THREE from 'three';
+import { renderTray, TRAYS, trayMeta } from '../js/tet-trays.js';
+
+const host = document.getElementById('view');
+const bar = document.getElementById('bar');
+const titleEl = document.getElementById('title');
+
+const scene = new THREE.Scene();
+const NIGHT = 0x241428;
+scene.background = new THREE.Color(NIGHT);
+scene.fog = new THREE.Fog(NIGHT, 22, 60);
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+host.appendChild(renderer.domElement);
+
+function tex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+/* bàn gỗ + phông tối ấm */
+{
+  const wood = tex(256, 256, (g, w, h) => {
+    g.fillStyle = '#4a2c1a'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 32) {
+      g.fillStyle = 'rgba(' + (60 + (y % 64 ? 8 : 0)) + ',34,18,.55)'; g.fillRect(0, y, w, 30);
+      for (let i = 0; i < 40; i++) g.fillStyle = 'rgba(20,10,6,' + (0.05 + Math.random() * 0.12) + ')', g.fillRect(Math.random() * w, y + Math.random() * 30, 30 + Math.random() * 90, 1.4);
+    }
+  });
+  wood.wrapS = wood.wrapT = THREE.RepeatWrapping; wood.repeat.set(8, 8);
+  const t = new THREE.Mesh(new THREE.CircleGeometry(20, 44), new THREE.MeshLambertMaterial({ map: wood, color: 0x8a5a3c }));
+  t.rotation.x = -Math.PI / 2; t.position.y = -0.06; scene.add(t);
+  // vệt sáng ấm trên bàn (AO đèn lồng)
+  const glowTex = tex(64, 64, (g) => {
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,170,90,.9)'); gr.addColorStop(1, 'rgba(255,170,90,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  });
+  const gm = new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending });
+  for (let i = 0; i < 5; i++) {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), gm);
+    p.rotation.x = -Math.PI / 2; p.position.set(-4 + i * 2, -0.055, 1.2 + (i % 2) * 0.4);
+    p.scale.setScalar(2.4); scene.add(p);
+  }
+  // sao trời
+  const n = 260, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    pos[i * 3] = (Math.random() - 0.5) * 40; pos[i * 3 + 1] = 4 + Math.random() * 12; pos[i * 3 + 2] = -8 - Math.random() * 12;
+  }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xcfd6ff, size: 0.08, transparent: true, opacity: 0.7, depthWrite: false, fog: false })));
+}
+
+/* 3 mâm đặt cạnh nhau */
+const SPACING = 3.6;
+const trays = [];
+TRAYS.forEach((meta, i) => {
+  const t = renderTray(scene, meta.id);
+  t.position.set((i - 1) * SPACING, 0, 0);
+  trays.push(t);
+});
+
+/* trăng + sương + đèn nền */
+{
+  const moonTex = tex(128, 128, (g) => {
+    const gr = g.createRadialGradient(64, 64, 8, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(255,248,228,1)'); gr.addColorStop(0.45, 'rgba(255,240,200,.5)'); gr.addColorStop(1, 'rgba(255,240,200,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  });
+  const sm = new THREE.SpriteMaterial({ map: moonTex, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending });
+  const moon = new THREE.Sprite(sm); moon.position.set(-6, 6.2, -9); moon.scale.set(4.4, 4.4, 1); scene.add(moon);
+  // đèn lồng treo 2 bên + quầng ấm, lấp khoảng trời trống
+  const lampGlow = tex(64, 64, (g) => {
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,150,70,.85)'); gr.addColorStop(0.5, 'rgba(255,120,50,.28)'); gr.addColorStop(1, 'rgba(255,120,50,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  });
+  const lampM = new THREE.MeshBasicMaterial({ color: 0xe8452a });
+  const glowM = new THREE.SpriteMaterial({ map: lampGlow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+  const lampGroups = [];
+  [-1, 1].forEach((s) => {
+    const lg = new THREE.Group(); lg.userData.side = s; scene.add(lg); lampGroups.push(lg);
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.30, 12, 10), lampM);
+    lamp.scale.set(1, 1.25, 1); lg.add(lamp);
+    // vai lồng + gân dọc
+    const rimM = new THREE.MeshLambertMaterial({ color: 0xb0842a });
+    [0.36, -0.36].forEach((dy) => {
+      const r = new THREE.Mesh(new THREE.TorusGeometry(0.235, 0.022, 5, 16), rimM);
+      r.rotation.x = Math.PI / 2; r.position.y = dy; lg.add(r);
+    });
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.8, 4), rimM);
+    cord.position.y = 0.62; lg.add(cord);
+    const glow = new THREE.Sprite(glowM); glow.position.z = 0.12; glow.scale.set(2.6, 2.6, 1); lg.add(glow);
+  });
+  // đặt lồng theo khung: dọc thì gần giữa trên; ngang chỉ hiện ở khung "cả 3 mâm" (không đè tiêu đề)
+  window.__placeLamps = function (portrait, show) {
+    for (let i = 0; i < lampGroups.length; i++) {
+      const s = lampGroups[i].userData.side;
+      lampGroups[i].visible = show;
+      if (portrait) lampGroups[i].position.set(s * 1.05, 1.15, -2.4);
+      else lampGroups[i].position.set(s * 2.6, 1.5, -3.8);
+    }
+  };
+  window.__placeLamps(false, true);
+  scene.add(new THREE.HemisphereLight(0xffd8b0, 0x3a2010, 1.05));
+  const key = new THREE.DirectionalLight(0xf0e8ff, 0.55); key.position.set(-5, 8, 4); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xffa860, 0.5); fill.position.set(4, 4, 5); scene.add(fill);
+}
+
+/* camera */
+let view = 'all';
+function framing() {
+  const w = host.clientWidth || 1, h = host.clientHeight || 1;
+  camera.aspect = w / h;
+  const target = view === 'all' ? new THREE.Vector3(0, 0.35, 0) : trays[TRAYS.findIndex((t) => t.id === view)].position.clone().setY(0.35);
+  const portrait = camera.aspect < 1;
+  if (window.__placeLamps) window.__placeLamps(portrait, view === 'all' || portrait);
+  const halfW = view === 'all' ? 5.15 : (portrait ? 1.34 : 1.62);
+  const halfH = view === 'all' ? 2.05 : (portrait ? 1.06 : 1.28);
+  const tanHalf = Math.tan(21 * Math.PI / 180);
+  const pad = portrait ? 1.04 : 1;
+  const dist = Math.max(halfW * pad / tanHalf / camera.aspect, halfH / tanHalf);
+  const ty = target.y + (portrait ? 0.04 : 0);
+  camera.position.set(target.x, ty + dist * 0.40, target.z + dist * 0.94);
+  camera.lookAt(target.x, ty, target.z);
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false);
+}
+
+function setView(v) {
+  view = v;
+  trays.forEach((t) => { t.visible = v === 'all' || v === t.name; });
+  framing();
+  titleEl.innerHTML = v === 'all'
+    ? 'Ba mâm cỗ Tết<small>chọn một mâm cho lễ Tất Niên</small>'
+    : (function () { const m = trayMeta(v); return m.name + '<small>' + m.story + '</small>'; })();
+  [].forEach.call(bar.children, (b) => b.classList.toggle('on', b.dataset.v === v));
+}
+
+(function () {
+  const mk = (v, label) => {
+    const b = document.createElement('button'); b.textContent = label; b.dataset.v = v;
+    b.onclick = () => setView(v); bar.appendChild(b);
+  };
+  mk('all', 'Cả 3 mâm');
+  TRAYS.forEach((t, i) => mk(t.id, (i + 1) + '. ' + t.name));
+})();
+
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => framing()).observe(host);
+else window.addEventListener('resize', () => framing());
+
+/* vòng lặp */
+const clock = new THREE.Clock();
+let elapsed = 0, raf = 0;
+function tick() {
+  raf = requestAnimationFrame(tick);
+  const dt = Math.min(clock.getDelta(), 0.05); elapsed += dt;
+  for (let i = 0; i < trays.length; i++) trays[i].userData.update(elapsed);
+  renderer.render(scene, camera);
+}
+
+const q = new URLSearchParams(location.search);
+// khung dọc: 3 mâm cạnh nhau quá nhỏ → mặc định mở mâm 1
+setView(q.get('tray') || (window.innerWidth < 560 ? 'tray-1' : 'all'));
+if (q.get('only')) {
+  const only = q.get('only').split(',');
+  trays.forEach((t) => t.traverse((o) => {
+    if (o.parent && o.parent === t && o.name && only.indexOf(o.name) < 0) o.visible = false;
+  }));
+}
+if (q.get('inspect')) {
+  // soi 1 món cận cảnh — gắn vào framing để ResizeObserver không ghi đè
+  const want = q.get('inspect');
+  let found = null;
+  trays.forEach((t) => t.traverse((o) => {
+    if (o.parent === t && o.name && o.name !== want) o.visible = false;
+    else if (o.parent === t && o.name === want && t.visible && !found) found = o;
+  }));
+  framing = function () {
+    const w = host.clientWidth || 1, h = host.clientHeight || 1;
+    camera.aspect = w / h;
+    scene.updateMatrixWorld(true);
+    const p = new THREE.Vector3(0, 0.13, 0);
+    if (found) found.getWorldPosition(p);
+    camera.position.set(p.x, 0.85, p.z + 1.25);
+    camera.lookAt(p.x, 0.14, p.z);
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+    if (q.get('dbg')) titleEl.textContent = 'cam ' + camera.position.toArray().map((n) => n.toFixed(2)) + ' tgt ' + p.toArray().map((n) => n.toFixed(2));
+  };
+  framing();
+}
+tick();
+
+window.__traysScene = scene;
+window.__trays = trays;
+window.__renderer = renderer;
+window.__setView = setView;
+window.__fps = () => new Promise((res) => {
+  const ts = []; let n = 0;
+  const f = (t) => { ts.push(t); if (++n < 120) requestAnimationFrame(f); else {
+    const d = []; for (let i = 1; i < ts.length; i++) d.push(ts[i] - ts[i - 1]);
+    d.sort((a, b) => a - b);
+    res({ avg: +(1000 / (d.reduce((a, b) => a + b, 0) / d.length)).toFixed(1),
+          p95: +d[Math.floor(d.length * 0.95)].toFixed(2), worst: +d[d.length - 1].toFixed(2) });
+  } };
+  requestAnimationFrame(f);
+});
+</script>
+</body>
+</html>

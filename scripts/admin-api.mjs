@@ -4,7 +4,7 @@
 import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyCheerEdit, applyRewardEdit, activeCheers, eventPhase, eventPhaseOpen, givePoints, logPoints, newData, promotionsOf, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState, EVENT_TYPES, isEventType, REGION_PIECES, regionOf } from './local-state.mjs';
+import { applyCheerEdit, applyRewardEdit, activeCheers, eventPhase, eventPhaseFor, eventPhaseOpen, givePoints, logPoints, newData, promotionsOf, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState, EVENT_TYPES, isEventType, REGION_PIECES, regionOf } from './local-state.mjs';
 import { summarize } from './lesson-log.mjs';
 
 // Cùng quy ước id user với app: số Telegram hoặc "u:<tên>".
@@ -231,9 +231,13 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
         const test = all;   // giữ tên cũ cho chỗ khác; `all` là tên thật từ giờ
         // Loại event user này đang bật cờ test (state.events[type].data.test) — UI vẽ checkbox.
         const testTypes = events.filter((t) => st.events[t].data?.test === true);
+        // Khung ngày RIÊNG của user (từng loại). Admin prefill modal push bằng cái này.
+        const windows = Object.fromEntries(events
+          .filter((t) => st.events[t].data?.window)
+          .map((t) => [t, st.events[t].data.window]));
         return {
           id, xp: Number(st.xp) || 0, streak: Number(st.streak) || 0, activeDays: Number(st.activeDays) || 0,
-          events, regions, all, test, testTypes,
+          events, regions, all, test, testTypes, windows,
           lastOrder: last ? { name: last.name || '', cost: last.cost || 0, at: last.at || 0, fulfilled: !!last.fulfilled } : null,
         };
       }).sort((a, b) => b.xp - a.xp);
@@ -489,16 +493,16 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       // PUSH: bật event + mọi vùng hiện có cho user, rồi xoá dấu "đã xem popup" để lần mở app
       // kế tiếp app hiện lại thông báo. Push khác bật/tắt ở chỗ có thông báo thật.
       if (body?.push === true) {
-        // Ngoài khung ngày thì không push: user sẽ thấy sự kiện nhưng bấm vào bị chặn.
-        const phase = eventPhase(data.config, type);
-        if (!eventPhaseOpen(phase)) {
-          return json(res, { ok: false, error: phase === 'upcoming' ? 'Sự kiện chưa tới ngày bắt đầu — kiểm tra lại khung ngày' : 'Sự kiện đã hết hạn — kiểm tra lại khung ngày' }, 400);
-        }
+        // Ngoài khung ngày của CHÍNH user đó thì không push (khung là per-user).
         const stamp = Date.now();
         let changed = 0;
+        const skipped = [];
+        let skipPhase = '';
         for (const uid of ids) {
           if (!USER_RE.test(uid) || !data.users[uid]) continue;
           const st = readState(data, uid);
+          const phase = eventPhaseFor(st, data.config, type);
+          if (!eventPhaseOpen(phase)) { skipped.push(uid); skipPhase = skipPhase || phase; continue; }
           st.events = st.events && typeof st.events === 'object' ? st.events : {};
           const cur = st.events[type] && typeof st.events[type] === 'object' ? st.events[type] : { on: 0, data: {} };
           cur.on = cur.on || stamp;
@@ -515,12 +519,17 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
           writeState(data, uid, st);
           changed++;
         }
-        if (!changed) return json(res, { ok: false, error: 'Không có user hợp lệ' }, 400);
+        if (!changed) {
+          const why = skipPhase === 'upcoming' ? 'Sự kiện chưa tới ngày bắt đầu — kiểm tra lại khung ngày'
+            : skipPhase === 'expired' ? 'Sự kiện đã hết hạn — kiểm tra lại khung ngày'
+            : skipPhase ? 'Sự kiện ngoài khung ngày của user — kiểm tra lại khung ngày' : 'Không có user hợp lệ';
+          return json(res, { ok: false, error: why }, 400);
+        }
         data.config.configV = (Number(data.config.configV) || 0) + 1;
         data.admin.log.push({ at: stamp, action: 'event-push:' + type + (body?.all ? '/all' : ''), users: changed, ip });
         if (data.admin.log.length > LOG_MAX) data.admin.log = data.admin.log.slice(-LOG_MAX);
         save();
-        return json(res, { ok: true, pushed: changed, type, all: body?.all === true });
+        return json(res, { ok: true, pushed: changed, type, all: body?.all === true, skipped });
       }
       // Chỉ đổi cờ "user test", không đụng vùng nào đang mở.
       if (body?.testOnly === true) {
@@ -599,6 +608,30 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
         return json(res, { ok: false, error: 'Ngày phải có dạng YYYY-MM-DD' }, 400);
       }
       if (startAt && endAt && endAt < startAt) return json(res, { ok: false, error: 'Ngày kết thúc phải sau ngày bắt đầu' }, 400);
+      // Khung ngày RIÊNG TỪNG USER (sếp bắt bug 2026-12-11: 2 user push cùng loại
+      // event với khung khác nhau thì người sau đè người trước). Không có userId =
+      // ghi khung chung trong config (dữ liệu cũ / mặc định cho user chưa có khung).
+      const uid = String(body?.userId || '');
+      if (uid) {
+        if (!USER_RE.test(uid) || !data.users[uid]) return json(res, { ok: false, error: 'User không hợp lệ' }, 400);
+        const st = readState(data, uid);
+        st.events = st.events && typeof st.events === 'object' ? st.events : {};
+        // Admin lưu khung TRƯỚC rồi mới push (modal đặt khung → push). User chưa bật
+        // loại này thì tạo vỏ {on:0} để gắn khung; applyAction vẫn chặn vì thiếu `.on`.
+        const cur = st.events[type] && typeof st.events[type] === 'object' ? st.events[type] : { on: 0, data: {} };
+        cur.data = cur.data && typeof cur.data === 'object' ? cur.data : {};
+        if (!startAt && !endAt) delete cur.data.window;
+        else cur.data.window = { startAt, endAt };
+        // Không còn khung và cũng chưa bật → không để lại vỏ rỗng.
+        if (cur.on || cur.data.window) st.events[type] = cur;
+        else delete st.events[type];
+        writeState(data, uid, st);
+        data.config.configV = (Number(data.config.configV) || 0) + 1;
+        data.admin.log.push({ at: Date.now(), action: 'event-window:' + type + '/' + uid, startAt, endAt, ip });
+        if (data.admin.log.length > LOG_MAX) data.admin.log = data.admin.log.slice(-LOG_MAX);
+        save();
+        return json(res, { ok: true, type, userId: uid, window: cur.data.window || null });
+      }
       data.config.eventWindows = data.config.eventWindows && typeof data.config.eventWindows === 'object' ? data.config.eventWindows : {};
       if (!startAt && !endAt) delete data.config.eventWindows[type];
       else data.config.eventWindows[type] = { startAt, endAt };

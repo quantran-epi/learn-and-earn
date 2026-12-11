@@ -2,7 +2,7 @@
 // trước/sau khung bị chặn ở server, trong khung cho chạy, endAt tính cả ngày.
 // Chạy: node scripts/eventwindow-selftest.mjs   (KHÔNG đụng scripts/data.json)
 import assert from 'node:assert/strict';
-import { newData, applyAction, readState, eventWindow, eventPhase, eventPhaseOpen, vnToday, isoAddDays } from './local-state.mjs';
+import { newData, applyAction, readState, eventWindow, eventPhase, eventPhaseFor, eventPhaseOpen, eventWindowsFor, vnToday, isoAddDays, userEventWindow } from './local-state.mjs';
 import { createAdmin } from './admin-api.mjs';
 import { sponzaSet } from '../js/event-pools.js';
 
@@ -99,4 +99,36 @@ assert.equal(r.pushed, 1);
 delete adata.config.eventWindows;
 assert.equal((await push()).ok, true);
 
-console.log('eventwindow-selftest: OK — không khung = luôn mở, endAt tính cả ngày, applyAction + admin push chặn ngoài khung, khung lưu vào config.eventWindows');
+/* ===== KHUNG NGÀY RIÊNG TỪNG USER (sếp bắt bug 2026-12-11) =====
+   Trước: `config.eventWindows[type]` dùng chung → user B push đè khung của user A. */
+{
+  const d = newData();
+  const A = 'u:ewA', B = 'u:ewB', C = 'u:ewC';
+  for (const id of [A, B, C]) { d.users[id] = readState(d, id); d.users[id].events = { sponza: { on: Date.now(), data: {} } }; }
+  d.users[A].events.sponza.data.window = { startAt: DAYS['-2'], endAt: DAYS['-1'] };   // đã hết hạn
+  d.users[B].events.sponza.data.window = { startAt: DAYS['+1'], endAt: DAYS['+2'] };   // chưa tới
+  // C chưa có khung riêng.
+  assert.equal(eventPhaseFor(readState(d, A), d.config, 'sponza'), 'expired', 'A hết hạn');
+  assert.equal(eventPhaseFor(readState(d, B), d.config, 'sponza'), 'upcoming', 'B chưa tới');
+  assert.equal(eventPhaseFor(readState(d, C), d.config, 'sponza'), 'open', 'C chưa có khung = mở');
+  // Fallback khung chung khi user chưa có khung riêng.
+  d.config.eventWindows = { sponza: { startAt: DAYS['+1'], endAt: '' } };
+  assert.equal(eventPhaseFor(readState(d, C), d.config, 'sponza'), 'upcoming', 'C rơi về khung chung');
+  assert.equal(eventPhaseFor(readState(d, A), d.config, 'sponza'), 'expired', 'A vẫn giữ khung riêng, không bị khung chung đè');
+  delete d.config.eventWindows;
+  // A bị chặn, B bị chặn, C chạy được — cùng một loại event.
+  const mk = (id) => applyAction(d, id, { type: 'sponza', itemId: 'lantern', answers: ANSWERS }, id + '-win');
+  assert.throws(() => mk(A), /^Error: Sự kiện chưa mở cho tài khoản này$/);
+  assert.throws(() => mk(B), /^Error: Sự kiện chưa mở cho tài khoản này$/);
+  assert.ok(mk(C).gained > 0, 'C không có khung → chấm được');
+  // Gỡ event A → khung của A mất theo, B còn nguyên.
+  delete d.users[A].events.sponza;
+  assert.equal(userEventWindow(readState(d, A), d.config, 'sponza'), null, 'gỡ event = mất khung');
+  assert.deepEqual(userEventWindow(readState(d, B), d.config, 'sponza'), { startAt: DAYS['+1'], endAt: DAYS['+2'] });
+  // eventWindowsFor: mỗi user chỉ thấy khung của mình.
+  assert.equal(eventWindowsFor(readState(d, A), d.config).sponza, undefined);
+  assert.deepEqual(eventWindowsFor(readState(d, B), d.config).sponza, { startAt: DAYS['+1'], endAt: DAYS['+2'] });
+  assert.deepEqual(Object.keys(eventWindowsFor(readState(d, C), d.config)), [], 'C không có khung nào');
+}
+
+console.log('eventwindow-selftest: OK — không khung = luôn mở, endAt tính cả ngày, applyAction + admin push chặn ngoài khung, khung RIÊNG từng user (không đè nhau), fallback khung chung, gỡ event = mất khung');

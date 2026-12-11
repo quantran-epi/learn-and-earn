@@ -6,6 +6,7 @@ import { STEPS } from '../js/content.js';
 import { buildExam } from '../js/exam.js';
 import { chaptersOf, chapterKey, comboFactor, rankOfLevel, rollCard, cardsInRank, missionsFor, missionProgress, emptyCounters, collectionOf, setStatus, themeById, allSetsReady, LIFE_BOX, periodMissions, weekKey, monthKey } from '../js/progress.js';
 import { VUNG1_POOL, regionSet, passMark, regionOf } from './vung1-pool.mjs';
+import { scoredOf, quotaLeftDaily as quotaLeft, quotaTakeDaily as quotaTake, QUOTA } from '../js/quota.js';
 import { winterNight, winter12PassMark, sponzaSet, SPONZA_ITEMS, SPONZA_PASS, SPONZA_PIECE, SPONZA_FINAL } from '../js/event-pools.js';
 const CORS = {};
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -53,7 +54,7 @@ const setKey = (ids) => [...ids].sort().join(',');
 export const EMPTY_STATE = () => ({
   xp: 0, streak: 0, activeDays: 0, lastActiveDay: '', lastVisitDay: '', gifts: [],
   daily: { date: '', done: 0, goal: 3, scored: {}, counters: emptyCounters(), claimed: [] },
-  progress: {}, chapters: {}, cardCopies: {}, spentCards: {}, lifeBoxClaimed: false, lastExamIds: {}, issuedExams: [], examDays: {},
+  progress: {}, chapters: {}, cardCopies: {}, spentCards: {}, lifeBoxClaimed: false, lastExamIds: {}, issuedExams: {},
   regions: {},
   regionTry: {},     // số lượt đã chơi mỗi địa danh — quyết định bộ câu (server rút, client không tự chọn)
   winter12: { done: {} },   // 12 Đêm: { done: { <đêm>: {right,total,at} } }
@@ -156,6 +157,36 @@ export function eventPhase(config, type, today = vnToday()) {
   if (w.endAt && today > w.endAt) return 'expired';
   return 'active';
 }
+// Khung ngày RIÊNG của một user: state.events[type].data.window. Rơi về khung chung
+// trong config (dữ liệu cũ, admin đặt trước khi tách per-user) nếu user chưa có.
+export function userEventWindow(state, config, type) {
+  const w = isObj(state?.events?.[type]?.data) ? state.events[type].data.window : null;
+  if (isObj(w)) {
+    const startAt = typeof w.startAt === 'string' && ISO_DAY_RE.test(w.startAt) ? w.startAt : '';
+    const endAt = typeof w.endAt === 'string' && ISO_DAY_RE.test(w.endAt) ? w.endAt : '';
+    if (startAt || endAt) return { startAt, endAt };
+  }
+  return eventWindow(config, type);
+}
+const phaseOf = (w, today) => {
+  if (!w) return 'open';
+  if (w.startAt && today < w.startAt) return 'upcoming';
+  if (w.endAt && today > w.endAt) return 'expired';
+  return 'active';
+};
+// Phase theo user (có khung riêng thì dùng khung riêng). Server chấm điểm dùng hàm này.
+export function eventPhaseFor(state, config, type, today = vnToday()) {
+  return phaseOf(userEventWindow(state, config, type), today);
+}
+// Toàn bộ khung ngày đã resolve cho 1 user — client đọc để vẽ đếm ngược.
+export function eventWindowsFor(state, config) {
+  const out = {};
+  for (const t of EVENT_TYPES) {
+    const w = userEventWindow(state, config, t.id);
+    if (w) out[t.id] = w;
+  }
+  return out;
+}
 export const eventPhaseOpen = (phase) => phase === 'open' || phase === 'active';
 // Cộng/trừ ngày trên chuỗi ISO 'YYYY-MM-DD' (lịch VN). Dùng cho luật lặp đề.
 // Cộng ở giữa trưa UTC rồi lấy lại theo giờ VN — tránh lệch biên ngày khi đổi giờ.
@@ -163,29 +194,10 @@ export const isoAddDays = (iso, days) => {
   const t = Date.parse(`${iso}T12:00:00Z`);
   return new Date(t + days * 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
 };
-// Luật lặp đề (sếp chốt 2026-12-11). Thuần, dễ test.
-// Cách hiểu đã chọn: "luyện 2 NGÀY LIÊN TIẾP" = hôm nay và hôm qua đều làm đề này.
-//   - Ngày thứ 2 liên tiếp: vẫn được điểm, NHƯNG mở khoá từ hôm sau.
-//   - 10 NGÀY KẾ TIẾP (ngày 2 +1 … ngày 2 +10): làm được nhưng KHÔNG cộng điểm
-//     (gồm cả "ngày thứ 3 liên tiếp"). Từ ngày 2 +11 điểm cộng lại bình thường.
-//   - Hết khoá (today >= until): bộ đếm liên tiếp RESET về 0, hôm đó là ngày 1 của chu kỳ mới.
-//   - Cùng một đề làm lần thứ 2 trong CÙNG NGÀY (đã được điểm hôm nay) → chỉ tính ×0.5.
-// Trả { blocked, half, rec } — rec là bản ghi mới (không mutate đầu vào).
-export function examRepeatRule(prev, today) {
-  const rec = isObj(prev) ? { last: '', run: 0, until: '', scoredDay: '', ...prev } : { last: '', run: 0, until: '', scoredDay: '' };
-  if (rec.until && today >= rec.until) { rec.last = ''; rec.run = 0; rec.until = ''; rec.scoredDay = ''; }
-  const consecutive = !!rec.last && rec.last === isoAddDays(today, -1);
-  let blocked = false;
-  if (rec.until && today < rec.until) blocked = true;            // đang trong 10 ngày khoá
-  else if (consecutive && num(rec.run) >= 2) blocked = true;     // ngày thứ 3 liên tiếp
-  const half = !blocked && rec.scoredDay === today;              // cùng đề, lần 2 trong ngày
-  if (!blocked && rec.last !== today) {
-    rec.run = consecutive ? num(rec.run) + 1 : 1;
-    rec.last = today;
-    if (rec.run >= 2) rec.until = isoAddDays(today, 11);         // 2 ngày liền → khoá 10 ngày kế
-  }
-  return { blocked, half, rec };
-}
+// ===== Quota tính điểm trong ngày =====
+// Luật nằm ở js/quota.js để client và server dùng CHUNG một nguồn (client vẽ modal
+// "hết lượt" bằng đúng hàm server chấm). Ở đây chỉ re-export cho tiện import.
+export { QUOTA, scoredOf, quotaLeft, quotaTake };
 
 export function newData() {
   return { config: { rewards: DEFAULT_REWARDS.map((r) => ({ ...r })), rate: 1, promotions: [], cheers: [...DEFAULT_CHEERS], configV: 1, shopV: 1 }, users: {}, logins: {}, sessions: {}, idem: {} };
@@ -323,7 +335,8 @@ export function readState(data, userId) {
   const base = EMPTY_STATE();
   const state = { ...base, ...saved };
   state.daily = isObj(saved.daily) ? { ...base.daily, ...saved.daily } : base.daily;
-  state.daily.scored = isObj(state.daily.scored) ? state.daily.scored : {};
+  // Quota mới: { lesson: {môn: n}, exam: {môn: n}, boss: n }. Dạng cũ { môn: n } = bài luyện.
+  state.daily.scored = scoredOf(state.daily);
   state.daily.counters = isObj(state.daily.counters) ? { ...emptyCounters(), ...state.daily.counters } : emptyCounters();
   if (!Array.isArray(state.daily.counters.subjects)) state.daily.counters.subjects = [];
   if (!Array.isArray(state.daily.claimed)) state.daily.claimed = [];
@@ -360,18 +373,10 @@ export function readState(data, userId) {
   delete state.claimedSets; // mô hình cũ: đổi cả bộ một lần
   state.lastExamIds = isObj(state.lastExamIds) ? state.lastExamIds : {};
   state.issuedExams = Array.isArray(state.issuedExams) ? state.issuedExams : [];
-  // Luật lặp đề: { <setKey đề>: { last: 'YYYY-MM-DD', run: số ngày liên tiếp, until: 'YYYY-MM-DD' chờ tới } }.
-  // Dữ liệu cũ (usedExamSets) đã bỏ — khoá mới tự dựng, không crash.
+  // Luật khoá 10 ngày cho đề đã bỏ (sếp chốt 2026-12-11): đề luôn random mỗi lần nên
+  // luật gần như không chạy mà lại khó hiểu. Bỏ hẳn khoá dữ liệu cũ, không crash.
   delete state.usedExamSets;
-  state.examDays = isObj(state.examDays) ? state.examDays : {};
-  {
-    // Mỗi đề ngẫu nhiên là một khoá mới ⇒ phải dọn, không thì phình mãi.
-    // Giữ: đề còn trong 10 ngày khoá, hoặc vừa luyện hôm nay. Còn lại vô dụng (chuỗi đã đứt).
-    const today = vnToday();
-    for (const [k, e] of Object.entries(state.examDays)) {
-      if (!isObj(e) || (!(e.until && today < e.until) && e.last !== today)) delete state.examDays[k];
-    }
-  }
+  delete state.examDays;
   for (const key of ['rewards', 'redemptions', 'history', 'gifts']) if (!Array.isArray(state[key])) state[key] = [];
   // Kỳ tuần/tháng: sang kỳ mới thì bộ đếm và danh sách đã nhận tự reset.
   const wk = weekKey();
@@ -547,14 +552,14 @@ export function applyAction(data, userId, action, actionId) {
   const a = action || {};
   // Event chỉ mở khi user được bật VÀ khung ngày của loại đó đang trong hạn.
   // Cùng một câu lỗi cho mọi lý do — không lộ "sắp mở" hay "đã hết hạn" ra client.
-  const eventLive = (type) => eventPhaseOpen(eventPhase(config, type));
+  const eventLive = (type) => eventPhaseOpen(eventPhaseFor(state, config, type));
   let items = [];     // chi tiết đáp án của lượt làm bài này (chỉ để ghi nhật ký)
   let attempt = null; // dòng nhật ký lượt làm bài (admin trace), null nếu không phải lượt làm bài
   let gained = 0;
   let spend = 0;      // số điểm BỊ TRỪ (mua quà) — ghi sổ cái âm, không đụng `gained`
   let extra = 0;      // điểm cộng ngoài `gained` (thưởng boss lần đầu) — chỉ để ghi sổ cái
   let why = '';       // lý do ghi kèm sổ cái điểm (admin đọc)
-  let limitReason = '';  // '' | 'slots' (hết 2 lượt) | 'examLock' (đề đang 10 ngày khoá)
+  let limitReason = '';  // '' | 'lessonSlots' | 'examSlots' | 'bossSlots' (hết quota tính điểm)
   let limited = false;
   let correct = 0;
   let total = 0;
@@ -634,29 +639,26 @@ export function applyAction(data, userId, action, actionId) {
     // ---- Tính điểm TRƯỚC khi ghi tiến trình: quyết định lượt này có "tính" hay không,
     // rồi mới cộng bộ đếm nhiệm vụ cho đúng lượt tính điểm (sếp chốt 2026-12-11, phương án B).
     state.daily.scored ||= {};
-    const used = num(state.daily.scored[subject]);
+    // Quota riêng theo loại (sếp chốt 2026-12-11): bài luyện 2/môn, đề 3/môn,
+    // boss 1/ngày TỔNG. Vượt quota = vẫn lưu tiến trình, 0 điểm, không bơm nhiệm vụ.
+    const quotaMode = a.type === 'exam' ? 'exam' : a.type === 'boss' ? 'boss' : 'lesson';
+    const used = QUOTA[quotaMode] - quotaLeft(state.daily, quotaMode, subject);
     // Combo chỉ nhân cho đề thi: bài học đã thưởng theo sao (cố định), boss thưởng cố định.
     combo = a.type === 'exam' ? comboFactor(maxStreak, total, correct) : 1;
     let base = a.type === 'complete'
       ? (firstOfStep ? 10 + stars * 5 : stars * 5)
       : a.type === 'boss' ? 0 : correct * 2;
-    // Đề thi: 2 luật chồng lên nhau (xem examRepeatRule ở trên).
-    let repeatBlocked = false;
-    if (a.type === 'exam' && issuedKey) {
-      const r = examRepeatRule(state.examDays[issuedKey], state.daily.date);
-      state.examDays[issuedKey] = r.rec;
-      repeatBlocked = r.blocked;
-      if (r.half) base = base / 2;   // cùng đề, lần 2 trong ngày
-    }
     const candidate = Math.round(base * combo * rate);
-    const counted = candidate > 0 && used < 2 && !repeatBlocked;
+    const counted = candidate > 0 && used < QUOTA[quotaMode];
     if (counted) {
-      state.daily.scored[subject] = used + 1;
+      state.daily.scored = quotaTake(state.daily, quotaMode, subject);
       gained = candidate;
       state.xp = num(state.xp) + gained;
-      if (a.type === 'exam' && issuedKey) state.examDays[issuedKey].scoredDay = state.daily.date;
       bumpTurnCounters();
-    } else if (candidate > 0) { limited = true; limitReason = repeatBlocked ? 'examLock' : 'slots'; }
+    } else if (candidate > 0) {
+      limited = true;
+      limitReason = quotaMode === 'exam' ? 'examSlots' : quotaMode === 'boss' ? 'bossSlots' : 'lessonSlots';
+    }
     // ---- Cập nhật tiến trình (luôn lưu, kể cả lượt không tính điểm).
     if (a.type === 'complete') {
       const key = stepKey;
@@ -689,12 +691,19 @@ export function applyAction(data, userId, action, actionId) {
       const passed = pct >= 80;
       const prev = state.chapters[bossChapter] || { cleared: false };
       // cleared = thắng lượt NÀY (để UI hiện đúng kết quả); bonus chỉ lần đầu phá chương.
-      const firstClear = passed && !prev.cleared;
+      // Quota boss: 1 lượt tính điểm/ngày TỔNG (mọi chương mọi môn). Boss thứ 2 vẫn
+      // qua được, vẫn ghi cleared, nhưng 0 thưởng + limitReason='bossSlots'.
+      const firstClear = passed && !prev.cleared && quotaLeft(state.daily, 'boss', subject) > 0;
       // Chơi lại chỉ để chơi: không cộng điểm, không đếm vào nhiệm vụ boss lần nữa.
       if (firstClear) {
+        state.daily.scored = quotaTake(state.daily, 'boss', subject);
         state.daily.counters.bosses = num(state.daily.counters.bosses) + 1;
         state.periods.week.bosses = num(state.periods.week.bosses) + 1;
         state.periods.month.bosses = num(state.periods.month.bosses) + 1;
+      } else if (passed && !prev.cleared) {
+        // Qua lần đầu nhưng hết quota boss hôm nay.
+        limited = true;
+        limitReason = 'bossSlots';
       }
       if (passed) {
         // Giữ hạng sao cao nhất cho huy hiệu chương.
@@ -710,7 +719,7 @@ export function applyAction(data, userId, action, actionId) {
       stepTitle: a.type === 'boss' ? `Boss chương ${Number(a.chapterIdx) + 1}` : stepTitle,
       correct, total, maxStreak, gained, items,
     };
-    why = `${SUBJECT_NAMES[subject] || subject} · ${correct}/${total}${attempt.stepTitle ? ` · ${attempt.stepTitle}` : ''}${repeatBlocked ? ' (đề đang trong 10 ngày khoá)' : gained ? '' : ' (không cộng)'}`.slice(0, 60);
+    why = `${SUBJECT_NAMES[subject] || subject} · ${correct}/${total}${attempt.stepTitle ? ` · ${attempt.stepTitle}` : ''}${gained ? '' : ' (không cộng)'}`.slice(0, 60);
   } else if (a.type === 'claimSet') {
     // Đổi thưởng bộ: tiêu 1 bản mỗi loại thẻ trong bộ. Bản trùng còn lại dùng cho lần sau.
     const themeId = clean(a.setId, 40);

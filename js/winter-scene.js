@@ -1052,9 +1052,20 @@ export async function mountScene(host, opts) {
 
       // Vành sương che mép dưới của 3 dải (mép cắt chéo lộ ở mốc sát chùa): cyl hở
       // bán kính NGOÀI các dải, bán trong suốt, màu trời → mép dải chìm vào sương.
+      // ĐỈNH phải TAN DẦN: đỉnh cylinder cứng nằm trên tầm mắt → hiện thành dải xanh
+      // nhạt phẳng cắt ngang trời (sếp bắt 2026-12-11). alphaMap gradient dọc trục.
+      const mg = new Uint8Array(2 * 64 * 4);
+      for (let y = 0; y < 64; y++) {
+        const t = y / 63;                       // 0 = đáy, 1 = đỉnh (map v lật trong THREE)
+        const a = Math.round(255 * (1 - smoothstep(0.55, 1, t)) * 0.6);
+        for (let x = 0; x < 2; x++) { const o = (y * 2 + x) * 4; mg[o] = mg[o + 1] = mg[o + 2] = a; mg[o + 3] = 255; }
+      }
+      const mistTex = new THREE.DataTexture(mg, 2, 64, THREE.RGBAFormat);
+      mistTex.magFilter = THREE.LinearFilter; mistTex.minFilter = THREE.LinearFilter;
+      mistTex.needsUpdate = true;
       const mist = new THREE.Mesh(
         new THREE.CylinderGeometry(SIZE * 2.05, SIZE * 2.05, SIZE * 1.5, 64, 1, true),
-        new THREE.MeshBasicMaterial({ color: R.fog, transparent: true, opacity: 0.6,
+        new THREE.MeshBasicMaterial({ color: R.fog, transparent: true, alphaMap: mistTex,
           side: THREE.BackSide, fog: false, depthWrite: false }));
       // đáy -1.0×SIZE, đỉnh +0.5×SIZE (ngay dưới mắt camera) → phủ hết silhouette dải.
       mist.position.y = -SIZE * 0.25;
@@ -1699,18 +1710,43 @@ export async function mountScene(host, opts) {
     const curve = new THREE.CatmullRomCurve3(ring, true, 'catmullrom', 0.5);
     const p = new THREE.Vector3(), l = new THREE.Vector3(), fwd = new THREE.Vector3();
     const tx = R.target ? SIZE * R.target[0] : null;
+    // Điểm đường bay + cao độ đất lấy TRƯỚC, rồi mới làm mượt đất.
+    // Lý do: groundY() là lưới gồ ghề, Math.max(p.y, g + clr) cắt cứng theo TỪNG mẫu
+    // → cao độ camera nhảy theo địa hình, rung dọc (sếp bắt 2026-12-11).
+    const bx = new Float32Array(FLY_N), by = new Float32Array(FLY_N), bz = new Float32Array(FLY_N);
+    const bg = new Float32Array(FLY_N);
+    for (let i = 0; i < FLY_N; i++) {
+      curve.getPoint(i / FLY_N, p);
+      bx[i] = p.x; by[i] = p.y; bz[i] = p.z;
+      bg[i] = groundY(p.x, p.z);
+    }
+    // Mặt đất làm mượt: max trong cửa sổ trượt (không tụt xuống dưới địa hình thật)
+    // rồi trung bình cùng cửa sổ (bỏ bậc thang của max). 720 mẫu/vòng, ±4 ≈ 2° cung.
+    const GW = 4, gMax = new Float32Array(FLY_N), gSmooth = new Float32Array(FLY_N);
+    for (let i = 0; i < FLY_N; i++) {
+      let m = -Infinity;
+      for (let k = -GW; k <= GW; k++) m = Math.max(m, bg[(i + k + FLY_N) % FLY_N]);
+      gMax[i] = m;
+    }
+    for (let i = 0; i < FLY_N; i++) {
+      let s = 0;
+      for (let k = -GW; k <= GW; k++) s += gMax[(i + k + FLY_N) % FLY_N];
+      gSmooth[i] = s / (2 * GW + 1);
+    }
     for (let i = 0; i < FLY_N; i++) {
       const u = i / FLY_N;
-      curve.getPoint(u, p);
-      // không chui vào đất — vùng có clearance riêng thì lướt sát hơn (137 m)
-      const g = groundY(p.x, p.z);
-      // Gần mốc đặc biệt thì hạ clearance xuống sát đất để nhìn ngang công trình.
-      let clr = R.clearance || 0.02;
+      p.set(bx[i], by[i], bz[i]);
+      const g = bg[i];                       // cao độ THẬT ở điểm này (dùng cho look-at)
+      // Gần mốc đặc biệt thì hạ clearance để nhìn ngang công trình. Trộn bằng
+      // smoothstep: trước đây cắt cứng ở d=0.05 → camera giật đúng lúc vào/ra mốc.
+      const base = R.clearance || 0.02;
+      let near = 0;
       for (const sp of special) {
         let d = Math.abs(u - sp.u); if (d > 0.5) d = 1 - d;
-        if (d < 0.05) clr = Math.min(clr, 0.006);
+        near = Math.max(near, 1 - smoothstep(0.015, 0.05, d));
       }
-      const y = Math.max(p.y, g + SIZE * clr);
+      const clr = base + (Math.min(base, 0.006) - base) * near;
+      const y = Math.max(p.y, gSmooth[i] + SIZE * clr);
       flyPos[i * 3] = p.x; flyPos[i * 3 + 1] = y; flyPos[i * 3 + 2] = p.z;
       // nhìn vào tâm vùng, hơi lệch theo hướng bay để khung không chết
       if (tx !== null) {
