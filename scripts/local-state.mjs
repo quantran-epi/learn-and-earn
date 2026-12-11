@@ -9,6 +9,7 @@ import { VUNG1_POOL, regionSet, passMark, regionOf } from './vung1-pool.mjs';
 import { scoredOf, quotaLeftDaily as quotaLeft, quotaTakeDaily as quotaTake, QUOTA } from '../js/quota.js';
 import { winterNight, winter12PassMark, sponzaSet, SPONZA_ITEMS, SPONZA_PASS, SPONZA_PIECE, SPONZA_FINAL } from '../js/event-pools.js';
 import { tetTray, tetNpc, tetSet, tetCoinsFor, tetDish, tetDishInTray, TET_TRAY_TOTAL, TET_MAX_COINS } from '../js/tet-data.js';
+import { tetLixiRoll, tetLixiOffer, tetLixiIndexOk } from '../js/tet-lixi.js';
 import { fishSet, fishZone, FISH_ZONES, FISH_PASS, FISH_PIECE, FISH_FINAL, FISH_QUESTIONS } from '../js/fish-data.js';
 
 // Đủ mâm cỗ → +300 điểm game, MỘT lần/sự kiện (độc lập quota ngày).
@@ -61,7 +62,7 @@ export const EMPTY_STATE = () => ({
   daily: { date: '', done: 0, goal: 3, scored: {}, counters: emptyCounters(), claimed: [] },
   progress: {}, chapters: {}, cardCopies: {}, spentCards: {}, lifeBoxClaimed: false, lastExamIds: {}, issuedExams: {},
   regions: {},
-  tet: { coins: 0, tray: '', bought: [], done: {}, rewardAt: 0 },
+  tet: { coins: 0, tray: '', bought: [], done: {}, rewardAt: 0, lixi: [] },
   regionTry: {},     // số lượt đã chơi mỗi địa danh — quyết định bộ câu (server rút, client không tự chọn)
   winter12: { done: {} },   // 12 Đêm: { done: { <đêm>: {right,total,at} } }
   fish: { done: {}, try: {}, rewardAt: 0 }, // Cá Lớn: { done: {<vùng>}, try: {<vùng>: n}, rewardAt }
@@ -379,6 +380,7 @@ export function readState(data, userId) {
   state.tet.tray = typeof state.tet.tray === 'string' ? state.tet.tray : '';
   if (!Array.isArray(state.tet.bought)) state.tet.bought = [];
   if (!isObj(state.tet.done)) state.tet.done = {};
+  if (!Array.isArray(state.tet.lixi)) state.tet.lixi = [];
   if (!isObj(state.sponza.found)) state.sponza.found = {};
   state.events = isObj(state.events) ? state.events : {};
   // Migrate mô hình cũ state.event = { v1: ts } sang state.events.treasure_land.
@@ -575,7 +577,7 @@ export function applyAction(data, userId, action, actionId) {
     const prev = data.idem[idemKey];
     // Trả lại correct/total đã lưu để client không hiện 0% khi mạng đứt sau khi ghi thành công.
     // gained = 0: lần này không cộng thêm điểm.
-    return { duplicate: true, gained: 0, limited: !!prev.limited, limitReason: prev.limitReason || '', correct: prev.correct ?? 0, total: prev.total ?? 0, maxStreak: prev.maxStreak ?? 0, combo: prev.combo ?? 1, opened: prev.opened ?? null, boss: prev.boss ?? null, card: prev.card ?? null, lifeBox: prev.lifeBox ?? null, passed: prev.passed ?? null, piece: prev.piece ?? null, bonus: prev.bonus ?? 0, gift: prev.gift ?? null, missions: prev.missions, state: stateForClient(readState(data, userId), userId) };
+    return { duplicate: true, gained: 0, limited: !!prev.limited, limitReason: prev.limitReason || '', correct: prev.correct ?? 0, total: prev.total ?? 0, maxStreak: prev.maxStreak ?? 0, combo: prev.combo ?? 1, opened: prev.opened ?? null, boss: prev.boss ?? null, card: prev.card ?? null, lifeBox: prev.lifeBox ?? null, passed: prev.passed ?? null, piece: prev.piece ?? null, bonus: prev.bonus ?? 0, gift: prev.gift ?? null, lixi: prev.lixi ?? null, missions: prev.missions, state: stateForClient(readState(data, userId), userId) };
   }
   const state = readState(data, userId);
   const a = action || {};
@@ -603,6 +605,7 @@ export function applyAction(data, userId, action, actionId) {
   let piece = null;  // event vùng đất: mảnh ghép vừa rơi + đã mở chuyện vùng / đủ 6 vùng chưa
   let bonus = 0;     // điểm chuyện đặc biệt (+200 / +1000) để client biết mở hiệu ứng
   let gift = null;   // event vùng đất: quà thật của địa danh vừa mở bức tranh
+  let lixiOut = null; // Tết: kết quả mở bao lì xì (null = không phải lượt mở bao)
   if (a.type === 'complete' || a.type === 'exam' || a.type === 'boss') {
     const subject = clean(a.subject, 20);
     if (!SUBJECTS.includes(subject)) throw new Error('Môn không hợp lệ');
@@ -1094,7 +1097,36 @@ export function applyAction(data, userId, action, actionId) {
     tet.coins = num(tet.coins);
     tet.bought = Array.isArray(tet.bought) ? tet.bought.map(String) : [];
     tet.done = isObj(tet.done) ? tet.done : {};
-    if (op === 'tray') {
+    if (op === 'lixi') {
+      // Bao lì xì: quay TẤT ĐỊNH từ (userId, mốc bật event, index bao) — client không
+      // chọn được kết quả, mở lại app cũng không quay lại. Mỗi bao 1 lần/sự kiện.
+      const idx = Number(a.index);
+      if (!tetLixiIndexOk(idx)) throw new Error('Bao lì xì không hợp lệ');
+      if (tet.lixi.indexOf(idx) >= 0) throw new Error('Bao này đã nhận rồi');
+      const roll = tetLixiRoll(`${userId}|${state.events.tet.on}|${idx}`);
+      tet.lixi.push(idx);
+      lixiOut = { kind: roll.kind, amount: roll.amount || 0, name: '', icon: '', offer: roll.offer || '' };
+      if (roll.kind === 'xp') {
+        gained = Math.round(roll.amount * rate);
+        state.xp = num(state.xp) + gained;
+        lixiOut.amount = gained;
+        why = `Tết — lì xì +${gained} điểm`;
+      } else if (roll.kind === 'gift') {
+        const off = tetLixiOffer(roll.offer);
+        const item = effectiveRewards(config).find((r) => r.id === roll.offer);
+        if (!item || !off) throw new Error('Quà lì xì không có trong danh mục');
+        if (!state.rewards.includes(item.id)) state.rewards = [...state.rewards, item.id].slice(-200);
+        state.redemptions = [...state.redemptions, {
+          rid: `order-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          rewardId: item.id, name: item.name, icon: item.icon, cost: num(item.cost),
+          fromLixi: true, at: Date.now(), fulfilled: false, fulfilledAt: 0,
+        }].slice(-200);
+        lixiOut.name = item.name; lixiOut.icon = item.icon;
+        why = `Tết — lì xì ${item.name}`;
+      } else {
+        why = 'Tết — lì xì rỗng';
+      }
+    } else if (op === 'tray') {
       const trayId = clean(a.trayId, 20);
       const tray = tetTray(trayId);
       if (!tray) throw new Error('Mâm không hợp lệ');
@@ -1187,8 +1219,8 @@ export function applyAction(data, userId, action, actionId) {
   const missions = missionsFor(state.daily.date, userId).map((m) => ({ ...m, progress: missionProgress(m, state.daily.counters), claimed: state.daily.claimed.includes(m.id) }));
   // Lưu cả kết quả phụ trong idem: nếu client gửi lại (mất mạng) thì vẫn hiện đúng
   // boss/card/hộp thay vì "boss thua" oan.
-  if (idemKey) data.idem[idemKey] = { at: Date.now(), gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, missions };
-  return { duplicate: false, gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, missions, attempt, state: stateForClient(state, userId) };
+  if (idemKey) data.idem[idemKey] = { at: Date.now(), gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, lixi: lixiOut, missions };
+  return { duplicate: false, gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, lixi: lixiOut, missions, attempt, state: stateForClient(state, userId) };
 }
 
 // Admin sửa quà qua bot: chỉ đổi tên/giá/icon, giữ nguyên id và lịch sử đơn.
