@@ -893,9 +893,13 @@ export async function mountMarket(host) {
   /* ---------- NPC 3D: giải phẫu đầy đủ, trang phục nhiều lớp, 6 dáng ---------- */
   const stallInfo = [];
   {
-    // 1 material chung + vertex color → mỗi người chỉ 4–5 mesh
-    const npcMat = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 26, specular: 0x2a2620, emissive: 0x0e0b07 });
-    mats.push(npcMat);
+    // 1 material chung + vertex color → mỗi người chỉ 4–5 mesh.
+    // Toon 3 bậc (LUT 1×3) = mảng màu phẳng kiểu cartoon, thay vì khối bóng trơn "nhựa".
+    const toonLUT = new THREE.DataTexture(new Uint8Array([70, 150, 255]), 3, 1, THREE.RedFormat);
+    toonLUT.needsUpdate = true; toonLUT.minFilter = toonLUT.magFilter = THREE.NearestFilter;
+    const npcMat = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonLUT });
+    const outlineMat = new THREE.MeshBasicMaterial({ color: 0x1a1410, side: THREE.BackSide });
+    mats.push(npcMat, outlineMat);
     const BROW = 0x2a1c16, LIP = 0x8a3b34, BLUSH = 0xd98a80, EYE = 0x1a1210, SANDAL = 0x3a2a1c;
 
     // gộp nhiều mảnh (geometry + ma trận + màu) thành 1 geometry có vertex color
@@ -942,6 +946,20 @@ export async function mountMarket(host) {
       geos.push(geo);
       return new THREE.Mesh(geo, npcMat);
     }
+    // Viền đen kiểu anime: bản sao BackSide phóng 3% quanh tâm geometry.
+    function addOutline(mesh, grow) {
+      const g = mesh.geometry.clone();
+      g.computeBoundingBox();
+      const c = g.boundingBox.getCenter(new THREE.Vector3());
+      g.translate(-c.x, -c.y, -c.z); g.scale(1 + (grow || 0.03), 1 + (grow || 0.03), 1 + (grow || 0.03));
+      g.translate(c.x, c.y, c.z);
+      const o = new THREE.Mesh(g, outlineMat);
+      o.position.copy(mesh.position); o.quaternion.copy(mesh.quaternion); o.scale.copy(mesh.scale);
+      geos.push(g);
+      mesh.parent.add(o);
+      return o;
+    }
+
     function kit() {
       const list = [];
       const o = new THREE.Object3D();
@@ -1196,42 +1214,163 @@ export async function mountMarket(host) {
     }
 
     // dựng 1 người → Group: legs + upper(chest+head+armR)
-    function figure(cfg) {
-      const c = {
-        skin: cfg.skin, shirt: cfg.shirt, pants: cfg.pants, hair: cfg.hair,
-        brow: cfg.brow, collar: cfg.collar, hatColor: cfg.hatColor, nonColor: cfg.nonColor,
-        beardColor: cfg.beardColor, sandal: cfg.sandal,
-      };
-      const o = { dress: cfg.dress, hat: cfg.hat, beard: cfg.beard, bald: cfg.bald };
-      const hipY = cfg.hipY;
+    // ---- chibi (sếp chốt 2026-12-11): đầu ~1/3 chiều cao, thân 1/3, chân 1/3 ----
+    // Trả cùng shape userData {legs, upper, head, armR, foreR} để idle cũ chạy nguyên.
+    function chibiFigure(cfg) {
+      const c = cfg;
+      const H = cfg.scale ? 1.2 * cfg.scale : 1.2;   // cao tổng; đầu 0.42
+      const seated = cfg.pose === 'squat' || cfg.pose === 'seat';
+      const hipY = H * (seated ? 0.20 : 0.34);
+      const bodyH = H * 0.28;
+      const headR = H * 0.175;                        // bán kính sọ
       const root = new THREE.Group();
-      const legs = legsM(c, hipY, cfg.pose);
-      root.add(legs);
-      const upper = new THREE.Group();
-      root.add(upper);
+
+      // chân: 2 capsule mập, chibi không khuỷu/gối
+      const legs = new THREE.Group(); root.add(legs);
+      const lk = kit();
+      [-1, 1].forEach(function (sd) {
+        const x = sd * H * 0.055;
+        if (seated) {
+          // ngồi xổm: đùi ngang + cẳng đứng, vẫn 1 khối capsule mỗi bên
+          lk.add(new THREE.CapsuleGeometry(H * 0.048, H * 0.09, 4, 10), c.pants, x, hipY * 0.75, H * 0.03, Math.PI / 2.2, 0, 0);
+          lk.add(new THREE.CapsuleGeometry(H * 0.045, hipY * 0.75 - H * 0.09, 4, 10), c.pants, x, hipY * 0.36, H * 0.075);
+          lk.add(new THREE.SphereGeometry(H * 0.055, 12, 9), c.sandal || 0x3a2a1c, x, H * 0.02, H * 0.10, 0, 0, 0, 1, 0.55, 1.35);
+        } else {
+          lk.add(new THREE.CapsuleGeometry(H * 0.048, H * 0.16, 4, 10), c.pants, x, hipY * 0.6, 0);
+          lk.add(new THREE.SphereGeometry(H * 0.055, 12, 9), c.sandal || 0x3a2a1c, x, H * 0.028, H * 0.018, 0, 0, 0, 1, 0.55, 1.4);
+        }
+      });
+      const legMesh = mergeParts(lk.list); legs.add(legMesh);
+
+      const upper = new THREE.Group(); root.add(upper);
       const k = kit();
-      const shoulderY = torso(k, c, hipY, o);
-      armStatic(k, c, shoulderY, cfg.armsL || 'down', !!cfg.armR);
-      const chest = mergeParts(k.list);
-      upper.add(chest);
-      const head = headM(c, o);
-      head.position.set(0, shoulderY + 0.09, 0);
+      const shoulderY = hipY + bodyH;
+      // thân: capsule thon + 2 vai cầu mềm
+      k.add(new THREE.CapsuleGeometry(H * 0.115, bodyH * 0.62, 5, 14), c.shirt, 0, hipY + bodyH * 0.52, 0, 0, 0, 0, 1, 1, 0.9);
+      k.add(new THREE.SphereGeometry(H * 0.115, 16, 12), c.shirt, 0, shoulderY, 0, 0, 0, 0, 1, 0.72, 0.9);
+      // tay: capsule mập buông + bàn tay cầu
+      [-1, 1].forEach(function (sd) {
+        k.add(new THREE.CapsuleGeometry(H * 0.042, bodyH * 0.5, 4, 10), c.shirt, sd * H * 0.135, shoulderY - bodyH * 0.34, 0.005, 0, 0, -sd * 0.16);
+        k.add(new THREE.SphereGeometry(H * 0.045, 12, 9), c.skin, sd * H * 0.165, shoulderY - bodyH * 0.68, 0.012);
+      });
+      // áo the: vạt rộng che thân
+      if (c.dress === 'the') {
+        k.add(new THREE.CylinderGeometry(H * 0.125, H * 0.16, bodyH * 1.25, 16, 1, true), c.shirt, 0, hipY + bodyH * 0.3, 0);
+      }
+      const bodyMesh = mergeParts(k.list);
+      upper.add(bodyMesh);
+      addOutline(bodyMesh, 0.025);
+
+      // ---- đầu ----
+      const head = new THREE.Group();
+      head.position.set(0, shoulderY + headR * 0.72, 0);
+      const hk = kit(), bk = kit();
+      const R = headR;
+      // sọ hơi dẹt
+      hk.add(new THREE.SphereGeometry(R, 20, 14), c.skin, 0, 0, 0, 0, 0, 0, 1, 0.95, 0.98);
+      // mắt to đen bóng + highlight
+      [-1, 1].forEach(function (sd) {
+        // tròng đen to hơi dài + mống mắt nâu + 2 đốm sáng (to trên trái, nhỏ dưới phải)
+        // z đặt theo mặt cầu (bán kính z = 0.98R) để không bị chìm vào sọ
+        hk.add(new THREE.SphereGeometry(R * 0.125, 16, 12), 0x14100e, sd * R * 0.34, R * 0.02, R * 0.94, 0, 0, 0, 1, 1.25, 0.6);
+        hk.add(new THREE.SphereGeometry(R * 0.075, 12, 9), 0x6b4526, sd * R * 0.34, -R * 0.04, R * 1.0, 0, 0, 0, 1, 1.05, 0.35);
+        hk.add(new THREE.SphereGeometry(R * 0.045, 8, 6), 0xffffff, sd * R * 0.34 - R * 0.05, R * 0.10, R * 1.03);
+        hk.add(new THREE.SphereGeometry(R * 0.022, 7, 5), 0xe8f0ff, sd * R * 0.34 + R * 0.05, -R * 0.10, R * 1.03);
+        // lông mi: 2 que mảnh nghiêng ra ngoài
+        hk.add(new THREE.BoxGeometry(R * 0.12, R * 0.022, R * 0.025), 0x14100e, sd * R * 0.44, R * 0.16, R * 0.97, 0, 0, -sd * 0.55);
+        hk.add(new THREE.BoxGeometry(R * 0.09, R * 0.02, R * 0.025), 0x14100e, sd * R * 0.5, R * 0.22, R * 0.96, 0, 0, -sd * 0.95);
+        if (c.brow) hk.add(new THREE.BoxGeometry(R * 0.3, R * 0.045, R * 0.05), c.brow, sd * R * 0.34, R * 0.33, R * 0.93, 0, 0, -sd * 0.12);
+        // má hồng: thấu kính dẹt cắm gần hết vào sọ, mesh RIÊNG không viền (viền BackSide sẽ thành vòng đen)
+        bk.add(new THREE.SphereGeometry(R * 0.21, 12, 9), 0xe0736a, sd * R * 0.56, -R * 0.24, R * 0.77, 0, 0, 0, 1, 0.72, 0.05);
+      });
+      // miệng: cung cười rõ hơn (2 torus chồng cho nét dày)
+      hk.add(new THREE.TorusGeometry(R * 0.15, R * 0.028, 6, 14, Math.PI * 0.85), 0x7d2f2a, 0, -R * 0.28, R * 0.95, 0.3, 0, Math.PI * 1.08);
+      hk.add(new THREE.TorusGeometry(R * 0.15, R * 0.02, 5, 14, Math.PI * 0.55), 0x9c3f36, 0, -R * 0.29, R * 0.96, 0.3, 0, Math.PI * 1.24);
+      // tóc: nền ôm sọ + 5 khối dẹt xếp lệch → có khối như tóc chibi, không chỉ như mũ
+      hk.add(new THREE.SphereGeometry(R * 1.05, 18, 12, 0, 6.2832, 0, 1.9), c.hair, 0, R * 0.03, -R * 0.1, 0, 0, 0, 1, 1, 0.95);
+      [[0, 0.55, 0.15, 0.62, -0.12], [-0.5, 0.42, -0.18, 0.5, 0.15], [0.5, 0.45, -0.14, 0.52, -0.18],
+       [-0.22, 0.62, -0.5, 0.46, 0.05], [0.26, 0.6, -0.46, 0.44, -0.08]].forEach(function (q) {
+        hk.add(new THREE.SphereGeometry(R * q[3], 12, 9), c.hair, q[0] * R, q[1] * R, q[2] * R,
+          0, 0, q[4], 1.15, 0.62, 1.0);
+      });
+      const headMesh = mergeParts(hk.list);
+      head.add(headMesh);
+      addOutline(headMesh, 0.025);   // viền quanh cả đầu (đã gồm mắt/miệng/tóc vẽ đè)
+      // má hồng tách riêng: không có viền đen
+      const blushMesh = mergeParts(bk.list);
+      head.add(blushMesh);
+
+      // ---- mũ/khăn Việt (dựng theo bán kính sọ R) ----
+      const mk = kit();
+      const hc = c.hatColor || 0x1a1820, nc = c.nonColor || 0xd8b878;
+      const top = R * 0.92;
+      if (c.hat === 'khan-van') {                    // bà Tư: khăn vấn
+        mk.add(new THREE.TorusGeometry(R * 0.92, R * 0.16, 7, 18), hc, 0, top * 0.42, -R * 0.02, Math.PI / 2, 0, 0);
+        mk.add(new THREE.TorusGeometry(R * 0.86, R * 0.14, 7, 18), hc, 0, top * 0.66, -R * 0.02, Math.PI / 2, 0, 0);
+        mk.add(new THREE.SphereGeometry(R * 0.62, 14, 10, 0, 6.2832, 0, 1.55), hc, 0, top * 0.5, -R * 0.02, 0, 0, 0, 1.02, 0.75, 1.02);
+        mk.add(new THREE.SphereGeometry(R * 0.22, 10, 8), hc, 0, top * 0.5, -R * 0.95);
+      } else if (c.hat === 'xep') {                  // cụ Đồ: khăn xếp vuông
+        mk.add(new THREE.BoxGeometry(R * 1.35, R * 0.5, R * 1.3), hc, 0, top * 0.75, 0, 0, 0.1, 0);
+        mk.add(new THREE.BoxGeometry(R * 1.15, R * 0.3, R * 1.1), hc, 0, top * 1.05, 0, 0, -0.08, 0);
+      } else if (c.hat === 'mo-qua') {                // cô Hạnh: khăn mỏ quạ = 2 dải xuôi sau
+        mk.add(new THREE.TorusGeometry(R * 0.95, R * 0.12, 6, 16), hc, 0, top * 0.5, 0, Math.PI / 2, 0, 0);
+        [-1, 1].forEach(function (sd) {
+          mk.add(new THREE.CapsuleGeometry(R * 0.09, R * 0.55, 3, 8), hc, sd * R * 0.35, top * 0.35, -R * 0.85, -0.5, 0, sd * 0.18);
+        });
+      } else if (c.hat === 'non') {                   // chú Bảy: nón lá
+        mk.add(new THREE.ConeGeometry(R * 1.85, R * 0.85, 20), nc, 0, top * 0.95, 0);
+        mk.add(new THREE.TorusGeometry(R * 1.78, R * 0.035, 5, 20), 0xa8894e, 0, top * 0.62, 0, Math.PI / 2, 0, 0);
+      } else if (c.hat === 'pigtail') {               // bé Na: 2 bím
+        [-1, 1].forEach(function (sd) {
+          mk.add(new THREE.SphereGeometry(R * 0.3, 12, 9), c.hair, sd * R * 0.9, top * 0.62, -R * 0.1);
+          mk.add(new THREE.SphereGeometry(R * 0.22, 10, 8), c.hair, sd * R * 1.12, top * 0.2, -R * 0.25);
+          mk.add(new THREE.TorusGeometry(R * 0.16, R * 0.06, 5, 10), 0xd8443c, sd * R * 0.98, top * 0.45, -R * 0.16, Math.PI / 2, 0, 0);
+        });
+      }
+      if (c.beard) {                                   // cụ Đồ: râu 3 lớp
+        const bc = c.beardColor || 0xe6e2da;
+        mk.add(new THREE.SphereGeometry(R * 0.5, 14, 10, 0, 6.2832, 0, 1.4), bc, 0, -R * 0.52, R * 0.42, 0, 0, 0, 1, 1.35, 0.7);
+        mk.add(new THREE.ConeGeometry(R * 0.3, R * 0.7, 12), bc, 0, -R * 1.0, R * 0.5, 0.25, 0, 0);
+        [-1, 1].forEach(function (sd) {
+          mk.add(new THREE.CapsuleGeometry(R * 0.04, R * 0.16, 2, 6), bc, sd * R * 0.18, -R * 0.42, R * 0.82, 0, 0, sd * 1.0);
+        });
+      }
+      const hatMesh = mergeParts(mk.list);
+      head.add(hatMesh);
       upper.add(head);
+
+      // tay phải động (phe/quạt/chấm bút): group riêng ở vai phải
       let armR = null, foreR = null;
-      if (cfg.armR) {
-        armR = armM(c, cfg.armR);
-        armR.position.set(0.163, shoulderY - 0.02, 0);
+      if (c.armR) {
+        armR = new THREE.Group();
+        armR.position.set(H * 0.14, shoulderY - bodyH * 0.1, 0);
+        const ak = kit();
+        ak.add(new THREE.CapsuleGeometry(H * 0.045, bodyH * 0.42, 4, 10), c.shirt, 0, -bodyH * 0.28, 0);
+        ak.add(new THREE.SphereGeometry(H * 0.047, 12, 9), c.skin, 0, -bodyH * 0.58, 0);
+        armR.add(mergeParts(ak.list));
         upper.add(armR);
-        if (cfg.foreR) {
-          foreR = foreM(c, cfg.foreR);
-          foreR.position.set(0, -0.2, 0);
+        if (c.foreR) {
+          foreR = new THREE.Group();
+          foreR.position.set(0, -bodyH * 0.5, 0);
+          const fk = kit();
+          fk.add(new THREE.CapsuleGeometry(H * 0.042, bodyH * 0.38, 4, 10), c.shirt, 0, -bodyH * 0.2, 0);
+          fk.add(new THREE.SphereGeometry(H * 0.044, 12, 9), c.skin, 0, -bodyH * 0.44, 0);
+          if (c.foreR.brush) {
+            fk.add(new THREE.CylinderGeometry(0.005, 0.007, 0.2, 6), 0x6a4a2a, 0, -bodyH * 0.5, 0.055, 0.6, 0, 0);
+          }
+          foreR.add(mergeParts(fk.list));
           armR.add(foreR);
         }
+        if (c.wave) armR.rotation.set(-0.3, 0.1, 1.95);
+        else if (c.fanAnim) armR.rotation.set(-2.05, 0, 0.55);
+        else armR.rotation.set(0, 0, 0.12);
       }
-      if (cfg.hunch) { upper.rotation.x = 0.14; head.rotation.x = -0.06; }
-      root.userData = { legs: legs, upper: upper, head: head, armR: armR, foreR: foreR, shoulderY: shoulderY };
+      if (c.hunch) upper.rotation.x = 0.08;
+      root.userData = { legs: legs, upper: upper, head: head, armR: armR, foreR: foreR, shoulderY: shoulderY, chibi: true };
       return root;
     }
+
+    function figure(cfg) { return chibiFigure(cfg); }
 
     const NPC_SHAPE = [      { // 0 · Bà Tư — già, ngồi xổm bên thúng bánh chưng, khăn vấn, áo bà ba
         skin: 0xe8bd97, shirt: 0x8a3f52, pants: 0x4a3630, hair: 0xaea79f, collar: 0x6f2f42, belt: 0x2e2320,
@@ -1281,6 +1420,7 @@ export async function mountMarket(host) {
       if (cfg.scale) f.scale.setScalar(cfg.scale);
       holder.add(f); scene.add(holder);
       f.userData.holder = holder;
+      f.userData.who = who;                       // debug/chụp ảnh: biết figure nào là NPC nào
       const u = f.userData;
       // seed theo vị trí → mỗi NPC nhịp + pha riêng, không "robot đồng loạt"
       const seed = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
@@ -1309,10 +1449,11 @@ export async function mountMarket(host) {
             u.armR.rotation.x += (lag * 0.05 - u.armR.rotation.x) * 0.08;   // tay buông đu đưa
           }
         }
-        if (who === 3) f.position.y = Math.max(0, eased(t, fq(1.8), p0)) * 0.012;  // chú Bảy nhún tại chỗ
+        // chibi: nhún dọc + đầu nghiêng (sếp chốt)
+        f.position.y = Math.max(0, eased(t, fq(1.8), p0)) * 0.008;
+        u.head.rotation.z = eased(t, fq(0.6), p0 + 0.8) * 0.06;
       } });
       // Model GLB thật (Quaternius CC0). Không tải được → giữ figure primitive.
-      upgradeToGlb(holder, f, cfg, who);
       return f;
     }
 
@@ -2385,7 +2526,7 @@ export async function mountMarket(host) {
 
   /* ---------- đèn ---------- */
   {
-    const hemi = new THREE.HemisphereLight(0x4c3a72, 0x2a1c12, 1.05); scene.add(hemi);
+    const hemi = new THREE.HemisphereLight(0x5a4585, 0x33241a, 1.3); scene.add(hemi);   // toon cần nền sáng hơn
     const moon = new THREE.DirectionalLight(0xa9bde8, 0.6); moon.position.set(-8, 12, 7); scene.add(moon);
     // 2 PointLight ấm (đèn lồng) — không thêm nữa để giữ 60fps
     const l1 = new THREE.PointLight(0xffa050, 30, 16, 2.0); l1.position.set(-2.4, 2.7, 1.2); scene.add(l1);
@@ -2394,7 +2535,7 @@ export async function mountMarket(host) {
     const fire = new THREE.PointLight(0xff7a2a, 8, 4.5, 2.0); fire.position.set(-1.55, 0.7, 2.5); scene.add(fire);
     props.push({ update: function (t) { fire.intensity = 7 + Math.sin(t * 8.3) * 1.6 + Math.sin(t * 13.7) * 0.9; } });
     // rim light lạnh từ sau — tách silhouette NPC khỏi nền tối (không đổ bóng, rẻ)
-    const rim = new THREE.DirectionalLight(0x8fa6d8, 0.42);
+    const rim = new THREE.DirectionalLight(0x9db6ee, 0.62);
     rim.position.set(-5, 4.2, -8); scene.add(rim);
     if (wantShadow) {
       // 1 đèn chính đổ bóng (desktop). Mobile: AO decal + vệt sáng lo bóng.
