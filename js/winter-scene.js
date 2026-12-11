@@ -14,39 +14,45 @@ import * as THREE from 'three';
 const REGIONS = {
   alaska: {
     dem: 'lituya_dem.json', lat: 58.6355, lon: -137.5733,
-    vert: 3.4, exposure: 1.15,
+    vert: 1.25, exposure: 1.15, sun: 0xffe7c8, sunI: 2.4, hemi: 0x9fc0e8, hemiI: 1.15,
     sky: [0x050a18, 0x0c2136, 0x2a5f7a], fog: 0x1d4a63, fogD: 0.55,
     rock: 0x4a4a52, rockHi: 0x6d675c, rockDark: 0x22262e,
     snow: 0xf2f8ff, snowShade: 0x9db4d4, valley: 0x8d9aa4,
-    snowPx: { line: 60, soft: 210, slope: 0.62, minAmt: 0.30 },
-    aurora: true, pines: 1400, shards: 0, ice: 0,
+    snowPx: { line: 260, soft: 150, slope: 0.48, minAmt: 0.05 },
+    aurora: true, pines: 300, shards: 0, ice: 0, water: { color: 0x123c52 }, camH: 0.78, camD: 0.64, lookY: 0.72,
   },
   kailash: {
     dem: 'kailash_range_dem.json', lat: 31.0667, lon: 81.3167,
-    vert: 2.8, exposure: 0.82,
+    vert: 1.45, exposure: 0.92, sun: 0xffe8cf, sunI: 2.1, hemi: 0xa9b4e0, hemiI: 0.90,
     sky: [0x03060f, 0x1e2447, 0x3a4362], fog: 0x3a4362, fogD: 0.016 * 25.2,
     rock: 0x6b6154, rockHi: 0x93877a, rockDark: 0x2a241d,
     snow: 0xfbfdff, snowShade: 0x8fa4cc, valley: 0x7d7565,
-    snowPx: { line: 5350, soft: 300, slope: 0.52, minAmt: 0.04 },
-    aurora: false, pines: 0, shards: 0, ice: 0, flags: true, lakes: true, clouds: true,
+    snowPx: { line: 5750, soft: 240, slope: 0.46, minAmt: 0.0 },
+    aurora: false, pines: 0, shards: 0, ice: 0, flags: true, lakes: true, clouds: true, camH: 0.75, camD: 0.62,
   },
   baikal: {
     dem: 'baikal_dem.json', lat: 53.5587, lon: 108.1650,
-    vert: 3.2, exposure: 1.05,
+    vert: 1.8, exposure: 1.00, sun: 0xe8f2ff, sunI: 2.0, hemi: 0x9dc4e8, hemiI: 0.50, moon: true,
     sky: [0x04070f, 0x0a1426, 0x1d3550], fog: 0x142a44, fogD: 0.55,
-    rock: 0x4a5162, rockHi: 0x77809a, rockDark: 0x1c2430,
-    snow: 0xeaf6ff, snowShade: 0x9cbfd8, valley: 0x7b8a92,
-    snowPx: { line: 480, soft: 180, slope: 0.62, minAmt: 0.28 },
-    aurora: false, pines: 900, shards: 0, ice: 420,
+    rock: 0x76889a, rockHi: 0xa8bcc9, rockDark: 0x2b3944,
+    snow: 0xeef4f8, snowShade: 0x9cbfd8, valley: 0x9db3bd,
+    snowPx: { line: 540, soft: 170, slope: 0.52, minAmt: 0.10 },
+    iceColor: 0x1d6fae, bump: 0.06, nrmS: 0.14, sunPos: [0.40, 0.33, 0.68], mist: 0.95,
+    // Camera RIÊNG cho Baikal: hồ nằm nửa trái-dem, nên vòng bay chung (quay quanh tâm)
+    // chỉ thấy băng ở góc khung. Hạ mắt xuống sát mặt hồ, nhìn chéo qua băng về phía bờ
+    // → băng chiếm nửa TRƯỚC khung, tuyết bờ chỉ ở nền xa (sếp yêu cầu 2026-12-11).
+    orbit: [[-0.36, 0.10, -0.42], [-0.22, 0.06, -0.24], [-0.08, 0.09, -0.10], [-0.26, 0.14, 0.02]],
+    target: [0.10, 0.50, 0.22],
+    aurora: false, pines: 2200, shards: 0, ice: 0, iceSheet: true, camH: 0.78, camD: 0.64, lookY: 0.72,
   },
   mauson: {
     dem: 'mauson_dem.json', lat: 21.8441, lon: 106.9801,
-    vert: 1.45, exposure: 1.05,
+    vert: 1.9, exposure: 1.05, sun: 0xfff0da, sunI: 2.2, hemi: 0xa8c4e0, hemiI: 1.10,
     sky: [0x060b16, 0x122334, 0x37566a], fog: 0x27455c, fogD: 0.55,
     rock: 0x5a5a5e, rockHi: 0x8b8578, rockDark: 0x272a2c,
     snow: 0xf4fbff, snowShade: 0xa3bcd6, valley: 0x3b4a3c,
-    snowPx: { line: 900, soft: 220, slope: 0.64, minAmt: 0.22 },
-    aurora: false, pines: 1800, shards: 0, ice: 0, temple: true,
+    snowPx: { line: 1250, soft: 160, slope: 0.44, minAmt: 0.0 },
+    aurora: false, pines: 3200, shards: 0, ice: 0, temple: true, mist: 3.2, camH: 0.45, camD: 0.68,
   },
 };
 
@@ -110,12 +116,15 @@ export async function mountScene(host, opts) {
     // Sương phải theo TỶ LỆ cạnh vùng: hằng số tuyệt đối thì Alaska (7.6 km) không che
   // nổi mép lưới, còn Kailash (25 km) thì xoá sạch núi. 2.0/SIZE cho mép lưới ~95% sương
   // và núi gần chỉ ~9% — đúng tỷ lệ của winter-kailash-dem.html.
-  scene.fog = new THREE.FogExp2(R.fog, 1.6 / SIZE);
+  scene.fog = new THREE.FogExp2(R.fog, (R.mist || 1.6) / SIZE);
   const camera = new THREE.PerspectiveCamera(55, 1, 0.01, SIZE * 40);
 
-  scene.add(new THREE.HemisphereLight(0x9fb4d0, 0x2a2a26, 0.34));
-  const sun = new THREE.DirectionalLight(0xfff2e0, 3.4);
-  sun.position.set(3.15, 2.15, -1.45);
+  scene.add(new THREE.HemisphereLight(R.hemi, 0x2a2a26, R.hemiI));
+  // hướng nguồn sáng chính. Baikal đặt trăng ở phía trước khung (camera nhìn +z) để
+  // trăng HIỆN TRONG ẢNH và bóng đổ ra xa — sếp đòi "nguồn sáng chính rõ" 2026-12-11.
+  const sunDir = R.sunPos || [3.15, 2.15, -1.45];
+  const sun = new THREE.DirectionalLight(R.sun, R.sunI);
+  sun.position.set(sunDir[0], sunDir[1], sunDir[2]);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   const sc = sun.shadow.camera;
@@ -127,10 +136,36 @@ export async function mountScene(host, opts) {
   sun.shadow.bias = -0.0002;
   sun.shadow.normalBias = SIZE * 0.004;
   scene.add(sun);
+  // Baikal: trăng sáng là nguồn chính → đổ bóng mềm trên tuyết, tách sáng/tối.
+  let moonDisc = null;
+  const _msp = R.sunPos || [3.15, 2.15, -1.45];
+  const moonDir = new THREE.Vector3(_msp[0], _msp[1], _msp[2]).normalize();
+  if (R.moon) {
+    moonDisc = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: (() => {
+        const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+        const cx2 = cv.getContext('2d');
+        const gr = cx2.createRadialGradient(64, 64, 0, 64, 64, 64);
+        gr.addColorStop(0, 'rgba(255,255,245,1)');
+        gr.addColorStop(0.32, 'rgba(240,248,255,.95)');
+        gr.addColorStop(0.42, 'rgba(200,225,255,.30)');
+        gr.addColorStop(1, 'rgba(160,200,255,0)');
+        cx2.fillStyle = gr; cx2.fillRect(0, 0, 128, 128);
+        const t2 = new THREE.CanvasTexture(cv); t2.colorSpace = THREE.SRGBColorSpace;
+        return t2;
+      })(),
+      transparent: true, depthWrite: false, fog: false,
+    }));
+    // trăng đặt CÙNG HƯỚNG với nguồn sáng chính → đĩa trăng nằm trong khung và bóng
+    // tuyết đổ ra xa trăng, đúng vật lý. Toạ độ cố định nên đặt theo sunPos đã chuẩn hoá.
+    moonDisc.scale.setScalar(SIZE * 0.085);
+    moonDisc.position.set(moonDir.x * SIZE * 1.5, moonDir.y * SIZE * 1.5, moonDir.z * SIZE * 1.5);
+    scene.add(moonDisc);
+  }
   const rim = new THREE.DirectionalLight(0xa9b4e0, 0.70);
   rim.position.set(2.4, 0.9, -2.2);
   scene.add(rim);
-  const bounce = new THREE.DirectionalLight(0x8fa6d8, 0.55);
+  const bounce = new THREE.DirectionalLight(0x8fa6d8, R.iceSheet ? 0.45 : 0.55);
   bounce.position.set(-0.6, -1.0, -1.6);
   scene.add(bounce);
   // đèn phụ hắt vào vách tối (bay vòng qua nhiều hướng → phải sáng cả 4 phía)
@@ -196,7 +231,7 @@ export async function mountScene(host, opts) {
           vec3 rnd  = vec3(hash(cell), hash(cell + 17.0), hash(cell + 43.0));
           stars += smoothstep(radius, 0.0, length(f - rnd)) * step(thresh, hash(cell + 91.0)) * power;
         }
-        stars *= smoothstep(0.47, 0.62, h);
+        stars *= smoothstep(0.47, 0.62, h) * (0.85 + 0.35 * (1.0 - abs(dist)));
         col += vec3(0.88, 0.92, 1.0) * stars;
         {
           vec3 cell = floor(dir * 70.0), f = fract(dir * 70.0);
@@ -281,6 +316,12 @@ export async function mountScene(host, opts) {
   {
     const cellM = DEM.cell || 20;
     const microAmp = Math.min(60, cellM * 0.85) * KM * R.vert;
+    const lakeRef = DEM.lake || (hMin + 20);
+    const onLake = (x, z) => {
+      const i = clamp(Math.round((x / SIZE + 0.5) * (N - 1)), 0, N - 1);
+      const j = clamp(Math.round((z / SIZE + 0.5) * (N - 1)), 0, N - 1);
+      return H(i, j) < lakeRef + 6;
+    };
     for (let j = 0; j <= GS; j++) {
       for (let i = 0; i <= GS; i++) {
         const vi = j * (GS + 1) + i;
@@ -290,7 +331,10 @@ export async function mountScene(host, opts) {
         const n1 = (fbm(x * f * 1.8, z * f * 1.8, 4) - 0.5) * 2;
         const n2 = (fbm(x * f * 4.2 + 31, z * f * 4.2 - 17, 3) - 0.5) * 2;
         const rough = 0.35 + 0.65 * Math.min(1, Math.abs(n1) * 1.6);
-        pos.setY(vi, pos.getY(vi) + (n1 * 0.7 + n2 * 0.3) * microAmp * rough * inner[vi]);
+        // TRÊN MẶT BĂNG: gờ đá với biên độ ~nửa chiều cao camera → đọc thành "tuyết
+        // lốm đốm trắng", không phải băng. Mặt hồ đông phải phẳng gần tuyệt đối.
+        const iceF = R.iceSheet && onLake(x, z) ? 0.06 : 1;
+        pos.setY(vi, pos.getY(vi) + (n1 * 0.7 + n2 * 0.3) * microAmp * rough * inner[vi] * iceF);
         // vành ngoài: vành phẳng tuyệt đối hiện ra thành "dải xám có hoa văn lưới" ở góc
         // khung (coordinator bắt được 2026-12-11). Thêm đồi gợn để nó đọc thành địa hình
         // xa chìm trong sương, không phải tấm phẳng.
@@ -337,12 +381,36 @@ export async function mountScene(host, opts) {
   }
 
   /* màu: đá + tuyết theo cao độ thật + độ dốc */
+  /* Ô này có phải mặt băng hồ không (dùng cho MASK vật liệu và cho scatter cây).
+     Một hàm duy nhất để cây không bao giờ mọc trên băng — lỗi sếp bắt 2026-12-11. */
+  const lakeM = DEM.lake || (hMin + 20);
+  function iceAt(i, j) {
+    if (!R.iceSheet) return 0;
+    // CHỈ theo cao độ. Trước đây còn đòi độ dốc ~0 → đáy hồ nhấp nhô để lại lỗ trắng
+    // (tuyết lọt qua) giữa mặt băng, mắt đọc thành "băng lấm chấm" (sếp bắt 2026-12-11).
+    return 1 - smoothstep(1, 6, H(i, j) - lakeM);
+  }
+  // Nội suy song tuyến iceAt theo toạ độ thế giới: màu băng và điều kiện trồng cây PHẢI
+  // đọc CÙNG một mask. Trước đây màu dùng độ dốc pháp tuyến của lưới (đã làm mượt) còn
+  // cây dùng độ dốc DEM thô → cây đứng giữa vùng tô xanh (sếp bắt 2026-12-11).
+  function iceAtUV(x, z) {
+    const fx = clamp((x / SIZE + 0.5) * (N - 1), 0, N - 1);
+    const fz = clamp((z / SIZE + 0.5) * (N - 1), 0, N - 1);
+    const i0 = Math.floor(fx), j0 = Math.floor(fz);
+    const i1 = Math.min(N - 1, i0 + 1), j1 = Math.min(N - 1, j0 + 1);
+    const tx = fx - i0, tz = fz - j0;
+    return (iceAt(i0, j0) * (1 - tx) + iceAt(i1, j0) * tx) * (1 - tz)
+         + (iceAt(i0, j1) * (1 - tx) + iceAt(i1, j1) * tx) * tz;
+  }
+
   const nrm = geo.attributes.normal;
   const colors = new Float32Array(pos.count * 3);
   const cRock = new THREE.Color(R.rock), cRockHi = new THREE.Color(R.rockHi);
   const cRockDark = new THREE.Color(R.rockDark), cSnow = new THREE.Color(R.snow);
   const cSnowShade = new THREE.Color(R.snowShade), cValley = new THREE.Color(R.valley);
   const cRim = new THREE.Color(R.fog);
+  const cIce = new THREE.Color(R.iceColor || 0x2a86c9);
+  const cShore = new THREE.Color(0x5c4b3d);   // đá ướt ven bờ
   const tmp = new THREE.Color();
   const colorAttr = new THREE.BufferAttribute(colors, 3);
   geo.setAttribute('color', colorAttr);
@@ -361,16 +429,55 @@ export async function mountScene(host, opts) {
       tmp.lerp(cSnowShade, Math.min(1, amt * 1.4) * 0.55);
       tmp.lerp(cSnow, amt);
     }
+    // BAIKAL: dải thấp + phẳng = mặt hồ đóng băng, tô băng ngọc. Tô ở vertex color
+    // thay vì đặt một tấm plane: plane khổng lồ cắt ngang đảo DEM thành "đảo bay"
+    // (đã thấy trong ảnh kiểm 2026-12-11).
+    if (R.iceSheet) {
+      const wx = pos.getX(vi), wz = pos.getZ(vi);
+      const iceT = iceAtUV(wx, wz);
+      const dh = h - lakeM;
+      // viền bờ: dải đá ướt nâu-xám ngay trên mặt hồ. Không có dải này, xanh chạm
+      // trắng trực tiếp → mắt đọc thành một khối (sếp bắt 2026-12-11).
+      const shoreT = smoothstep(1, 5, dh) * (1 - smoothstep(12, 24, dh));
+      if (iceT > 0) tmp.lerp(cIce, Math.min(1, iceT * 3.0));
+      // Vân nứt KHÔNG tô bằng vertex color: lưới 32 m/ô, vết nứt thật mảnh hơn một ô
+      // nên mỗi đỉnh thành chấm ngẫu nhiên → mipmap gộp lại thi gan trắng lốm đốm
+      // (ảnh kiểm 2026-12-11). Vết nứt rời rạc dùng tấm plane instanced bên dưới.
+      if (shoreT > 0) tmp.lerp(cShore, shoreT * 0.8 * (1 - iceT));
+    }
     if (inner[vi] < 1) tmp.lerp(cRim, Math.pow(1 - inner[vi], 1.6) * 0.95);
     colors[vi * 3] = tmp.r; colors[vi * 3 + 1] = tmp.g; colors[vi * 3 + 2] = tmp.b;
   }
   colorAttr.needsUpdate = true;
 
+  /* Mask độ bóng: băng hồ BÓNG (ướt, phản chiếu trời), tuyết bờ MỜ (khô). three đọc
+     roughnessMap.G + metalnessMap.B → đóng gói cả hai vào 1 texture N×N. Không có mask
+     thì cả lưới chung roughness 0.95 → băng và tuyết cùng một vẻ (sếp chê 2026-12-11). */
+  let iceMask = null;
+  if (R.iceSheet) {
+    const md = new Uint8Array(N * N * 4);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const ice = iceAt(i, j);
+      const o = (j * N + i) * 4;
+      md[o] = 255;
+      md[o + 1] = Math.round(255 - ice * 30);         // roughness: băng 0.88, tuyết 1.0
+
+      md[o + 2] = 0;                                   // metalness 0: băng đêm là sương
+      // giá, KHÔNG phải gương. metal>0 + trăng thẳng trục nhìn = vệt lóa cháy trắng
+      // cả dải giữa khung, mất hẳn màu ngọc (ảnh kiểm 2026-12-11).
+      md[o + 3] = 255;
+    }
+    iceMask = new THREE.DataTexture(md, N, N, THREE.RGBAFormat);
+    iceMask.needsUpdate = true;
+  }
+
   const terrain = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
-    vertexColors: true, normalMap: TEX.nrm, roughnessMap: TEX.rgh,
-    bumpMap: BTEX, bumpScale: 0.35,
-    normalScale: new THREE.Vector2(0.62, 0.62),
-    roughness: 0.95, metalness: 0.02,
+    vertexColors: true, normalMap: TEX.nrm,
+    roughnessMap: iceMask || TEX.rgh,
+    metalnessMap: iceMask || null,
+    bumpMap: BTEX, bumpScale: R.bump || 0.35,
+    normalScale: new THREE.Vector2(R.nrmS || 0.62, R.nrmS || 0.62),
+    roughness: iceMask ? 1.0 : 0.95, metalness: iceMask ? 1.0 : 0.02,
   }));
   terrain.receiveShadow = true; terrain.castShadow = true;
   scene.add(terrain);
@@ -435,7 +542,10 @@ export async function mountScene(host, opts) {
       const hz = H(i, clamp(j + 1, 0, N - 1)) - H(i, clamp(j - 1, 0, N - 1));
       const cell = DEM.cell || 20;
       const slope = Math.min(1, Math.hypot(hx, hz) / (2 * cell) * 0.9);
-      if (slope > maxSlope) continue;      const s = minS + Math.random() * (maxS - minS);
+      if (slope > maxSlope) continue;
+      // Biên loại trừ rộng hơn mask (0.005) — mask mượt nên ngưỡng 0.04 vẫn để cây lọt ven băng.
+      if (iceAt(i, j) > 0.005) continue;
+      const s = minS + Math.random() * (maxS - minS);
       dummy.position.set(x, groundY(x, z) + (yBias || 0) * s, z);
       dummy.rotation.set(0, Math.random() * 6.28, 0);
       dummy.scale.setScalar(s);
@@ -459,6 +569,76 @@ export async function mountScene(host, opts) {
       color: 0x515661, roughness: 0.9, flatShading: true,
     }), SIZE * 0.0007, SIZE * 0.0018, 0.85, -0.62);
   }
+  /* Alaska = VỊNH: mặt nước lớn ở cao độ thấp của vùng (mực nước = hMin + 8 m).
+     Không có mặt nước thì Alaska chỉ là "đồi tuyết", không đọc ra vịnh hẹp. */
+  if (R.water) {
+    const wy = yOf(hMin + 8);
+    const wmat = new THREE.MeshStandardMaterial({
+      color: R.water.color, roughness: 0.08, metalness: 0.45,
+      emissive: 0x0a2333, emissiveIntensity: 0.7, transparent: true, opacity: 0.96,
+    });
+    const wm = new THREE.Mesh(new THREE.PlaneGeometry(SIZE * 1.35, SIZE * 1.35), wmat);
+    wm.rotation.x = -Math.PI / 2;
+    wm.position.set(0, wy, 0);
+    scene.add(wm);
+    props.push(wm);
+    // vệt sóng bạc
+    const striping = new THREE.PlaneGeometry(SIZE * 0.06, SIZE * 0.0035);
+    const smat = new THREE.MeshBasicMaterial({ color: 0xbfe4ff, transparent: true, opacity: 0.32, depthWrite: false });
+    const foams = new THREE.InstancedMesh(striping, smat, 70);
+    let pn = 0;
+    for (let k = 0; k < 500 && pn < 70; k++) {
+      const x = (Math.random() - 0.5) * SIZE * 1.2;
+      const z = (Math.random() - 0.5) * SIZE * 1.2;
+      if (groundY(x, z) > wy - 1) continue;              // chỉ trên mặt nước
+      dummy.position.set(x, wy + 0.02, z);
+      dummy.rotation.set(-Math.PI / 2, Math.random() * 6.28, 0);
+      const sc = 0.5 + Math.random();
+      dummy.scale.set(sc, sc, 1);
+      dummy.updateMatrix();
+      foams.setMatrixAt(pn++, dummy.matrix);
+    }
+    foams.count = pn;
+    foams.instanceMatrix.needsUpdate = true;
+    scene.add(foams);
+    props.push(foams);
+  }
+
+  /* Baikal: vết nứt trắng trên mặt băng — chỉ đặt trên ô PHẲNG ở đúng mực hồ,
+     và xoay bằng quaternion (Euler (-90, yaw, 0) làm vết nứt dựng đứng). */
+  if (R.iceSheet) {
+    const lakeM = DEM.lake || (hMin + 20);
+    const cell = DEM.cell || 20;
+    const crackGeo2 = new THREE.PlaneGeometry(1, 0.035);
+    const crackMat2 = new THREE.MeshBasicMaterial({ color: 0xeafaff, transparent: true, opacity: 0.62, depthWrite: false });
+    const cracks2 = new THREE.InstancedMesh(crackGeo2, crackMat2, 90);
+    const qFlat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
+    const qYaw = new THREE.Quaternion();
+    let cn = 0;
+    for (let k = 0; k < 3000 && cn < 90; k++) {
+      const x = (Math.random() - 0.5) * SIZE * 0.9;
+      const z = (Math.random() - 0.5) * SIZE * 0.9;
+      const i = clamp(Math.round((x / SIZE + 0.5) * (N - 1)), 0, N - 1);
+      const j = clamp(Math.round((z / SIZE + 0.5) * (N - 1)), 0, N - 1);
+      if (Math.abs(H(i, j) - lakeM) > 3) continue;
+      if (iceAt(i, j) < 0.5) continue;          // cùng mask với màu băng
+      const hx = H(clamp(i + 1, 0, N - 1), j) - H(clamp(i - 1, 0, N - 1), j);
+      const hz = H(i, clamp(j + 1, 0, N - 1)) - H(i, clamp(j - 1, 0, N - 1));
+      if (Math.hypot(hx, hz) / (2 * cell) > 0.03) continue;
+      qYaw.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.random() * 6.28);
+      dummy.position.set(x, yOf(lakeM) + 0.02, z);
+      dummy.quaternion.copy(qYaw).multiply(qFlat);
+      const sc = SIZE * (0.05 + Math.random() * 0.20);
+      dummy.scale.set(sc, sc, 1);
+      dummy.updateMatrix();
+      cracks2.setMatrixAt(cn++, dummy.matrix);
+    }
+    cracks2.count = cn;
+    cracks2.instanceMatrix.needsUpdate = true;
+    scene.add(cracks2);
+    props.push(cracks2);
+  }
+
   if (R.ice) {
     const ig = new THREE.PlaneGeometry(1, 0.12);
     const inst = new THREE.InstancedMesh(ig, new THREE.MeshStandardMaterial({
@@ -647,11 +827,17 @@ export async function mountScene(host, opts) {
   // Mốc chung cho MỌI vùng: camera nổi trên mặt đất theo cả bề ngang (SIZE) lẫn chênh cao
   // (RELIEF) — chỉ dùng một trong hai thì vùng phẳng (Alaska) bị cắt cụt, vùng cao
   // (Kailash) thì lơ lửng. Nhìn vào tâm vùng ở ~1/4 chênh cao, bán kính vòng = 0.62 cạnh vùng.
-  const eyeBase = BASE + RELIEF * 0.55 + SIZE * 0.13;
-  const lookY = BASE + RELIEF * 0.25;
+  // Bố cục theo draft (winter-region-view.html SHOTS[0]): mắt cao 0.72×RELIEF, cách tâm
+  // 0.58×SPAN, nhìn vào tầm 0.50×RELIEF, FOV 52 — khung NGANG rộng, chân trời thấp.
+  // Trước đây tôi đặt mắt cao 0.55×RELIEF + 0.13×SIZE và nhìn xuống → núi chiếm kín khung.
+  const eyeBase = BASE + RELIEF * (R.camH || 0.72);
+  const lookY = BASE + RELIEF * (R.lookY || 0.50);
   {
-    const S = Math.max(SIZE * 0.31, RELIEF * 0.95);
-    const pts = [
+    const S = SIZE * (R.camD || 0.58) * 0.5;
+    const pts = R.orbit
+      // Vùng có orbit riêng: toạ độ theo tỷ lệ cạnh vùng (x,z) + phần chênh cao (y).
+      ? R.orbit.map(([x, y, z]) => [SIZE * x, y, SIZE * z])
+      : [
       [-S * 1.75, 0.04, S * 1.30],
       [-S * 0.80, 0.12, S * 1.20],
       [S * 0.50, 0.02, S * 1.62],
@@ -659,9 +845,13 @@ export async function mountScene(host, opts) {
       [S * 1.45, 0.16, -S * 1.32],
       [-S * 0.60, 0.06, -S * 1.72],
     ];
-    const ring = pts.map(([x, dy, z]) => new THREE.Vector3(x, eyeBase + RELIEF * dy, z));
+    const ring = R.orbit
+      // orbit riêng: y là tỷ lệ chênh cao TÍNH TỪ ĐÁY (mặt hồ), không cộng camH
+      ? pts.map(([x, y, z]) => new THREE.Vector3(x, BASE + RELIEF * y, z))
+      : pts.map(([x, dy, z]) => new THREE.Vector3(x, eyeBase + RELIEF * dy, z));
     const curve = new THREE.CatmullRomCurve3(ring, true, 'catmullrom', 0.5);
     const p = new THREE.Vector3(), l = new THREE.Vector3();
+    const tx = R.target ? SIZE * R.target[0] : null;
     for (let i = 0; i < FLY_N; i++) {
       const u = i / FLY_N;
       curve.getPoint(u, p);
@@ -669,7 +859,8 @@ export async function mountScene(host, opts) {
       const y = Math.max(p.y, groundY(p.x, p.z) + SIZE * 0.02);
       flyPos[i * 3] = p.x; flyPos[i * 3 + 1] = y; flyPos[i * 3 + 2] = p.z;
       // nhìn vào tâm vùng, hơi lệch theo hướng bay để khung không chết
-      l.set(p.x * 0.16, lookY + RELIEF * 0.10, p.z * 0.16);
+      if (tx !== null) l.set(tx, BASE + RELIEF * R.target[1], SIZE * R.target[2]);
+      else l.set(p.x * 0.16, lookY + RELIEF * 0.10, p.z * 0.16);
       flyLook[i * 3] = l.x; flyLook[i * 3 + 1] = l.y; flyLook[i * 3 + 2] = l.z;
     }
   }
@@ -699,10 +890,12 @@ export async function mountScene(host, opts) {
       flyLook[a + 1] + (flyLook[b + 1] - flyLook[a + 1]) * t,
       flyLook[a + 2] + (flyLook[b + 2] - flyLook[a + 2]) * t);
     camera.position.copy(_fp);
-    camera.fov = camera.aspect < 1 ? 74 : 58;
+    camera.fov = camera.aspect < 1 ? 66 : 52;
     camera.updateProjectionMatrix();
     camera.lookAt(_fl);
     sky.position.copy(camera.position);
+    // trăng bám camera (như bầu trời): xa vô cực thì không được trôi khỏi khung khi bay
+    if (moonDisc) moonDisc.position.copy(camera.position).addScaledVector(moonDir, SIZE * 1.8);
   }
 
   function resize() {
