@@ -166,6 +166,43 @@
     background:rgba(24,10,10,.94);border:1px solid #d0523c;color:#ffc9c0;font:600 12.5px/1.4 system-ui,sans-serif;
     padding:11px 15px;border-radius:12px;max-width:84vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
   #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ---- mở bao lì xì: lắc → bóc → hiện quà ---- */
+  #lx-ov{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 45%,rgba(90,20,16,.72),rgba(8,3,12,.9))}
+  #lx-ov.on{display:flex}
+  .lx-card{width:min(86vw,320px);text-align:center;position:relative}
+  .lx-env{width:132px;height:186px;margin:0 auto;position:relative;border-radius:10px;
+    background:linear-gradient(160deg,#e0261c,#b3130e 62%,#8e0d0a);
+    box-shadow:0 18px 46px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,214,120,.55);
+    transform-origin:50% 100%;animation:lxShake .5s ease-in-out 2}
+  .lx-env::before{content:"";position:absolute;inset:10px 10px auto;height:70px;
+    background:linear-gradient(180deg,#f7d272,#e0ab35);border-radius:6px 6px 40% 40%/6px 6px 26px 26px}
+  .lx-env i{position:absolute;left:0;right:0;top:30px;font:800 40px/1 serif;font-style:normal;
+    color:#b3130e;letter-spacing:0}
+  .lx-env b{position:absolute;left:0;right:0;bottom:16px;font:700 13px/1 system-ui,sans-serif;color:#ffe6a8;letter-spacing:.14em}
+  .lx-env.open{animation:lxOpen .55s cubic-bezier(.3,1.4,.4,1) forwards}
+  @keyframes lxShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+  @keyframes lxOpen{0%{transform:scale(1)}40%{transform:scale(1.09) rotate(-2deg)}100%{transform:scale(.72) translateY(26px);opacity:0}}
+  .lx-res{opacity:0;transform:translateY(10px);transition:opacity .3s,transform .3s}
+  .lx-res.on{opacity:1;transform:none}
+  .lx-res .ic{font-size:52px;line-height:1;display:block;margin:0 0 6px;
+    filter:drop-shadow(0 6px 18px rgba(255,180,60,.5))}
+  .lx-res .ttl{font:800 20px/1.25 system-ui,sans-serif;color:#ffd166;text-shadow:0 2px 16px rgba(255,150,60,.5)}
+  .lx-res .sub{font-size:13px;color:#e6c49a;margin:7px 0 0;line-height:1.5}
+  .lx-res.empty .ttl{color:#c9a98a;text-shadow:none}
+  .lx-close{appearance:none;cursor:pointer;margin-top:18px;border:1px solid #ffb066;background:#b52a20;color:#fff4dc;
+    font:700 14px/1 system-ui,sans-serif;padding:13px 26px;border-radius:999px;opacity:0;transition:opacity .3s}
+  .lx-close.on{opacity:1}
+  /* hạt vàng bắn ra khi có thưởng */
+  .lx-sp{position:absolute;left:50%;top:46%;width:7px;height:7px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,#fff3c4,#ffb52e 70%,transparent 72%);animation:lxSp .9s ease-out forwards}
+  @keyframes lxSp{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}
+    100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2);opacity:0}}
+  @media (prefers-reduced-motion:reduce){
+    .lx-env,.lx-env.open,.lx-sp{animation:none}
+    .lx-env.open{opacity:0}
+  }
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
@@ -217,6 +254,14 @@
   </div>
 </div>
 
+<div id="lx-ov" role="dialog" aria-modal="true" aria-label="Mở bao lì xì">
+  <div class="lx-card">
+    <div class="lx-env" id="lx-env"><i>福</i><b>LÌ XÌ</b></div>
+    <div class="lx-res" id="lx-res"></div>
+    <button class="lx-close" type="button" id="lx-close">Đóng</button>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script type="module">
@@ -226,7 +271,7 @@ import { TET_TRAYS, tetTray, tetQuiz, tetNpc } from '../js/tet-data.js';
 import { renderTray, disposeTray } from '../js/tet-trays.js';
 import { eventSession, eventState, eventAction } from '../js/event-api.js';
 import { floatGain } from '../js/event-fx.js';
-import { createTetAudio } from '../js/tet-audio.js';
+import { createTetMusic } from '../js/tet-audio.js';
 
 var $ = function (s) { return document.querySelector(s); };
 function esc(s) {
@@ -300,6 +345,8 @@ function tetFrom(r) {
 
 async function boot() {
   m = await mountMarket(view);
+  window.__m = m;                 // debug/chụp ảnh: toạ độ bao, khung nhìn
+  window.__openLixi = openLixi;   // debug/chụp ảnh thẻ mở bao
   session = await eventSession();
   if (!session) $('#banner').classList.add('on');
   if (session) {
@@ -320,9 +367,87 @@ async function boot() {
   }
   buildStalls();
   hud();
+  // bao đã nhận từ phiên trước → ẩn ngay (server là nguồn sự thật)
+  if (tet.lixi && m.hideLixiClaimed) m.hideLixiClaimed(tet.lixi);
+  // chạm vào vật trong cảnh 3D (lì xì, bảng câu đố)
+  m.onTap(function (hit) {
+    if (hit.id === 'quiz') { m.flyTo(2, 0.9); openSheet('cau-doi'); return; }
+    if (hit.id === 'lixi') claimLixi(hit);
+  });
   if (!tet.tray) openPicker();
   else if (allBought()) showEnd(false);
 }
+
+/* ---------- lì xì: chạm trúng → server quay → hiệu ứng mở bao ---------- */
+var claiming = false;
+async function claimLixi(hit) {
+  if (!session) { toast('Cần đăng ký để nhận lì xì'); return; }
+  if (claiming) return;
+  claiming = true;
+  var r = await eventAction(session, { type: 'tet', op: 'lixi', index: hit.index });
+  claiming = false;
+  if (!r.ok) { toast(r.error || 'Không nhận được lì xì'); return; }
+  m.hideLixi(hit.index);               // server đã ghi nhận mới ẩn — lỗi mạng thì bao còn nguyên
+  var t = r.data.state && r.data.state.tet;
+  if (t) { tet = t; hud(true); }
+  var gained = r.data.gained || 0;
+  if (gained > 0) floatGain(gained, 'lì xì');
+  openLixi(r.data.lixi || { kind: 'empty' }, gained);
+}
+
+/* Thẻ mở bao: lắc 2 nhịp → bóc → hiện kết quả. Không chặn gì nếu JS/CSS lỗi. */
+function openLixi(res, gained) {
+  var ov = $('#lx-ov'), env = $('#lx-env'), box = $('#lx-res'), btn = $('#lx-close');
+  if (!ov) { toast(gained > 0 ? 'Nhận lì xì +' + gained + ' vàng' : 'Lì xì rỗng'); return; }
+  var slow = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  env.classList.remove('open');
+  box.classList.remove('on');
+  btn.classList.remove('on');
+  box.innerHTML = '';
+  ov.classList.add('on');
+
+  var empty = res.kind === 'empty';
+  var icon = empty ? '🈳' : (res.kind === 'gift' ? (res.icon || '🎁') : '✦');
+  var ttl = empty ? 'Bao rỗng!' : (res.kind === 'gift' ? esc(res.name || 'Quà') : '+' + gained + ' điểm');
+  var sub = empty ? 'Không sao — còn bao khác trong chợ.'
+    : (res.kind === 'gift' ? 'Đã thêm vào mục Quà của bạn, xem trong app.'
+      : 'Điểm đã cộng vào tài khoản.');
+
+  var done = function () {
+    box.innerHTML = '<span class="ic" aria-hidden="true">' + icon + '</span>' +
+      '<div class="ttl" id="lx-ttl">' + ttl + '</div><p class="sub">' + sub + '</p>';
+    box.className = 'lx-res on' + (empty ? ' empty' : '');
+    btn.classList.add('on');
+    if (!empty) sparkle(box);
+  };
+
+  if (slow) { done(); return; }
+  env.classList.add('open');
+  setTimeout(done, 560);
+}
+
+/* hạt vàng bắn ra — DOM thuần, tự xoá */
+function sparkle(box) {
+  var n = 16;
+  for (var i = 0; i < n; i++) {
+    var sp = document.createElement('span');
+    sp.className = 'lx-sp';
+    var a = (i / n) * 6.2832 + Math.random() * 0.4, d = 46 + Math.random() * 62;
+    sp.style.setProperty('--dx', (Math.cos(a) * d).toFixed(1) + 'px');
+    sp.style.setProperty('--dy', (Math.sin(a) * d - 22).toFixed(1) + 'px');
+    sp.style.animationDelay = (i * 18) + 'ms';
+    box.appendChild(sp);
+    (function (el) { setTimeout(function () { el.remove(); }, 1200); })(sp);
+  }
+}
+
+function closeLixi() {
+  var ov = $('#lx-ov');
+  if (ov) ov.classList.remove('on');
+  $('#lx-env').classList.remove('open');
+}
+$('#lx-close').addEventListener('click', closeLixi);
+$('#lx-ov').addEventListener('click', function (e) { if (e.target === this) closeLixi(); });
 
 /* ---------- dải quán ---------- */
 function buildStalls() {
@@ -784,7 +909,7 @@ $('#back').addEventListener('click', function () { location.href = '../index.htm
 $('#btn-grid').addEventListener('click', openGrid);
 
 /* ---------- âm thanh Tết (tổng hợp, khởi động từ 1 cú bấm) ---------- */
-var audio = createTetAudio();
+var audio = createTetMusic('../assets/audio/tet-theme.m4a');
 var audioOn = localStorage.getItem('tet-audio') === 'on';
 function paintAudio() {
   var b = $('#btn-audio');
