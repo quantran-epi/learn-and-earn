@@ -2,13 +2,13 @@
 import { MATH_STEPS } from './content-math.js';
 import { PHYSICS_STEPS } from './content-physics.js';
 import { ENGLISH_STEPS } from './content-english.js';
-import { MATH_EXTRA_LESSONS, MATH_EXTRA_EXAMS } from './content-math-extra.js';
-import { PHYSICS_EXTRA_LESSONS, PHYSICS_EXTRA_EXAMS } from './content-physics-extra.js';
-import { ENGLISH_EXTRA_LESSONS, ENGLISH_EXTRA_EXAMS } from './content-english-extra.js';
-import { EXTRA_STEPS, EXTRA_EXAMS as USER_EXTRA_EXAMS } from './content-extra.js';
-import { EXPANSION_STEPS, EXPANSION_EXAMS } from './content-expansion.js';
+import { MATH_EXTRA_LESSONS } from './content-math-extra.js';
+import { PHYSICS_EXTRA_LESSONS } from './content-physics-extra.js';
+import { ENGLISH_EXTRA_LESSONS } from './content-english-extra.js';
+import { EXTRA_STEPS } from './content-extra.js';
+import { EXPANSION_STEPS } from './content-expansion.js';
 
-export const EXTRA_EXAMS = [...MATH_EXTRA_EXAMS, ...PHYSICS_EXTRA_EXAMS, ...ENGLISH_EXTRA_EXAMS, ...EXPANSION_EXAMS, ...USER_EXTRA_EXAMS];
+// Đề thi thử CHỈ dùng đề trộn ngẫu nhiên (sếp chốt 2026-12-11) — không còn đề fix cứng.
 
 export const SUBJECTS = {
   math: { name: 'Toán', emoji: '🧮', color: '#6C5CE7' },

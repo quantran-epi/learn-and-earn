@@ -1,0 +1,102 @@
+// Kiểm khung thời gian sự kiện (config.eventWindows): không có khung = luôn mở,
+// trước/sau khung bị chặn ở server, trong khung cho chạy, endAt tính cả ngày.
+// Chạy: node scripts/eventwindow-selftest.mjs   (KHÔNG đụng scripts/data.json)
+import assert from 'node:assert/strict';
+import { newData, applyAction, readState, eventWindow, eventPhase, eventPhaseOpen, vnToday, isoAddDays } from './local-state.mjs';
+import { createAdmin } from './admin-api.mjs';
+import { sponzaSet } from '../js/event-pools.js';
+
+const today = vnToday();
+const DAYS = { '-2': isoAddDays(today, -2), '-1': isoAddDays(today, -1), today, '+1': isoAddDays(today, 1), '+2': isoAddDays(today, 2) };
+
+// 1) Không có khung / config cũ / giá trị rác -> 'open', không crash.
+assert.equal(eventWindow({}, 'tet'), null);
+assert.equal(eventPhase({}, 'tet'), 'open');
+assert.equal(eventPhase({ eventWindows: null }, 'tet'), 'open');
+assert.equal(eventPhase({ eventWindows: { tet: 'rác' } }, 'tet'), 'open');
+assert.equal(eventPhase({ eventWindows: { tet: { startAt: 'hôm qua', endAt: 42 } } }, 'tet'), 'open', 'ngày sai dạng bị bỏ qua');
+assert.equal(eventWindow({ eventWindows: { tet: { startAt: DAYS['-1'], endAt: 'xx' } } }, 'tet').endAt, '');
+assert.equal(eventPhaseOpen('open'), true);
+assert.equal(eventPhaseOpen('active'), true);
+assert.equal(eventPhaseOpen('upcoming'), false);
+assert.equal(eventPhaseOpen('expired'), false);
+// readState với dữ liệu cũ (không có eventWindows) vẫn chạy.
+const old = newData();
+old.users['u:old'] = { xp: 5, events: { tet: { on: 1, data: {} } } };
+assert.doesNotThrow(() => readState(old, 'u:old'));
+
+// 2) Pha theo ngày.
+assert.equal(eventPhase({ eventWindows: { tet: { startAt: DAYS['+1'], endAt: '' } } }, 'tet'), 'upcoming');
+assert.equal(eventPhase({ eventWindows: { tet: { startAt: '', endAt: DAYS['-1'] } } }, 'tet'), 'expired');
+assert.equal(eventPhase({ eventWindows: { tet: { startAt: DAYS.today, endAt: DAYS.today } } }, 'tet'), 'active', 'endAt tính cả ngày');
+assert.equal(eventPhase({ eventWindows: { tet: { startAt: DAYS['-1'], endAt: DAYS['+1'] } } }, 'tet'), 'active');
+assert.equal(eventPhase({ eventWindows: { tet: { startAt: DAYS['+2'] } } }, 'tet'), 'upcoming');
+assert.equal(eventPhase({ eventWindows: { tet: { endAt: DAYS['-2'] } } }, 'tet'), 'expired');
+
+// 3) applyAction: sự kiện bật nhưng ngoài khung -> chặn, cùng câu lỗi như chưa mở.
+// Dùng sponza làm loại mẫu: nó vẫn còn trong EVENT_TYPES và có handler thật.
+const data = newData();
+const uid = 'u:ewt';
+data.users[uid] = readState(data, uid);
+data.users[uid].events = { sponza: { on: Date.now(), data: {} } };
+const ANSWERS = Object.fromEntries(sponzaSet('lantern').map((q) => [q.id, q.answer]));
+const find = (id) => ({ type: 'sponza', itemId: 'lantern', answers: ANSWERS });
+data.config.eventWindows = { sponza: { startAt: DAYS['+1'], endAt: DAYS['+2'] } };
+assert.throws(() => applyAction(data, uid, find(), 'w1'), /^Error: Sự kiện chưa mở cho tài khoản này$/);
+data.config.eventWindows = { sponza: { startAt: DAYS['-2'], endAt: DAYS['-1'] } };
+assert.throws(() => applyAction(data, uid, find(), 'w2'), /^Error: Sự kiện chưa mở cho tài khoản này$/);
+// Trong khung -> chạy được. endAt hôm nay vẫn mở.
+data.config.eventWindows = { sponza: { startAt: DAYS['-1'], endAt: DAYS.today } };
+const ok = applyAction(data, uid, find(), 'w3');
+assert.ok(ok.gained > 0, 'trong khung thì chấm bình thường');
+assert.ok(readState(data, uid).sponza.found.lantern, 'mảnh được ghi');
+
+// 4) Admin: lưu/đọc lại khung, từ chối endAt < startAt, chặn push ngoài khung.
+const adata = newData();
+adata.users[uid] = readState(adata, uid);
+const sent = [];
+const admin = createAdmin({
+  data: adata, save: () => {}, send: async (t) => { sent.push(t); }, readState,
+  activePromo: () => null, adminDir: new URL('../admin', import.meta.url).pathname,
+  backup: null, presence: null, lessonLog: null,
+});
+const mkRes = () => { const o = { status: 0, headers: {}, body: '' }; return { o, writeHead(s, h) { o.status = s; Object.assign(o.headers, h || {}); return this; }, end(c) { o.body = c == null ? '' : String(c); } }; };
+const XFF = { 'x-forwarded-for': '203.0.113.12', 'x-forwarded-proto': 'https' };
+const post = async (url, body, headers = XFF) => { const res = mkRes(); await admin.post({ method: 'POST', url, headers, socket: {}, on() {}, destroy() {} }, res, new URL(url, 'http://x'), body); return res; };
+const J = (r) => JSON.parse(r.o.body);
+await post('/admin/api/otp', {});
+const code = sent[0].match(/(\d{6})/)[1];
+const login = await post('/admin/api/login', { code });
+const auth = { ...XFF, cookie: login.o.headers['Set-Cookie'].split(';')[0], 'x-admin-token': J(login).csrf };
+const save = (body) => post('/admin/api/event-window', body, auth).then(J);
+
+assert.equal((await save({ type: 'sponza', startAt: DAYS['-1'], endAt: DAYS['+1'] })).ok, true);
+assert.deepEqual(adata.config.eventWindows.sponza, { startAt: DAYS['-1'], endAt: DAYS['+1'] }, 'lưu đúng vào data.config.eventWindows');
+assert.equal(eventPhase(adata.config, 'sponza'), 'active');
+assert.equal((await save({ type: 'sponza', startAt: DAYS['+1'], endAt: DAYS['-1'] })).ok, false, 'endAt < startAt bị từ chối');
+assert.equal((await save({ type: 'sponza', startAt: '11/12/2026', endAt: '' })).ok, false, 'ngày sai dạng bị từ chối');
+assert.equal((await save({ type: 'khong-co', startAt: DAYS.today, endAt: '' })).ok, false, 'loại lạ bị từ chối');
+// Rỗng cả hai = bỏ khung.
+assert.equal((await save({ type: 'sponza', startAt: '', endAt: '' })).ok, true);
+assert.equal(adata.config.eventWindows.sponza, undefined);
+assert.equal(eventPhase(adata.config, 'sponza'), 'open');
+
+// Push: ngoài khung bị chặn, trong khung cho push.
+const push = (all) => post('/admin/api/event', { type: 'sponza', userIds: [uid], push: true, all: !!all }, auth).then(J);
+adata.config.eventWindows = { sponza: { startAt: DAYS['+1'], endAt: DAYS['+2'] } };
+let r = await push();
+assert.equal(r.ok, false);
+assert.match(r.error, /chưa tới ngày bắt đầu/);
+adata.config.eventWindows = { sponza: { startAt: DAYS['-2'], endAt: DAYS['-1'] } };
+r = await push();
+assert.equal(r.ok, false);
+assert.match(r.error, /hết hạn/);
+adata.config.eventWindows = { sponza: { startAt: DAYS['-1'], endAt: DAYS.today } };
+r = await push();
+assert.equal(r.ok, true);
+assert.equal(r.pushed, 1);
+// Bỏ khung -> push lại được (hành vi cũ).
+delete adata.config.eventWindows;
+assert.equal((await push()).ok, true);
+
+console.log('eventwindow-selftest: OK — không khung = luôn mở, endAt tính cả ngày, applyAction + admin push chặn ngoài khung, khung lưu vào config.eventWindows');

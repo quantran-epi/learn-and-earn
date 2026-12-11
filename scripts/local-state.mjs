@@ -2,7 +2,7 @@
 import { DEFAULT_REWARDS, DEFAULT_CHEERS, rollMysteryBox } from '../js/rewards.js';
 import { fromBox } from '../js/mystery-box.js';
 import { levelFor, isRewardUnlocked, daysFor, rewardGate, maskedRewardIds } from '../js/levels.js';
-import { EXTRA_EXAMS, STEPS } from '../js/content.js';
+import { STEPS } from '../js/content.js';
 import { buildExam } from '../js/exam.js';
 import { chaptersOf, chapterKey, comboFactor, rankOfLevel, rollCard, cardsInRank, missionsFor, missionProgress, emptyCounters, collectionOf, setStatus, themeById, allSetsReady, LIFE_BOX, periodMissions, weekKey, monthKey } from '../js/progress.js';
 import { VUNG1_POOL, regionSet, passMark, regionOf } from './vung1-pool.mjs';
@@ -15,9 +15,6 @@ export { DEFAULT_REWARDS };
 const QUESTION_INDEX = new Map();
 for (const [subject, steps] of Object.entries(STEPS)) {
   for (const step of steps) for (const q of step.questions) QUESTION_INDEX.set(q.id, { q, subject });
-}
-for (const exam of EXTRA_EXAMS) {
-  for (const q of exam.questions) QUESTION_INDEX.set(q.id, { q, subject: exam.subject, fixedExam: true });
 }
 const SUBJECTS = ['math', 'physics', 'english'];
 
@@ -38,7 +35,6 @@ function gradeAnswers(subject, answers, expectedIds = null) {
   let total = 0;
   let maxStreak = 0;
   let run = 0;
-  let fixedExam = false;
   // Chi tiết từng câu để ghi nhật ký cho admin: câu nào, chọn gì, đúng không.
   const items = [];
   for (const [id, value] of entries) {
@@ -47,18 +43,17 @@ function gradeAnswers(subject, answers, expectedIds = null) {
       throw new Error('Đáp án không hợp lệ');
     }
     total++;
-    if (found.fixedExam) fixedExam = true;
     const ok = value === found.q.answer;
     if (ok) { correct++; run++; maxStreak = Math.max(maxStreak, run); } else run = 0;
     items.push({ id: String(id), q: clean(found.q.q, 160), picked: value, answer: found.q.answer, ok });
   }
-  return { correct, total, maxStreak, fixedExam, items };
+  return { correct, total, maxStreak, items };
 }
 const setKey = (ids) => [...ids].sort().join(',');
 export const EMPTY_STATE = () => ({
   xp: 0, streak: 0, activeDays: 0, lastActiveDay: '', lastVisitDay: '', gifts: [],
   daily: { date: '', done: 0, goal: 3, scored: {}, counters: emptyCounters(), claimed: [] },
-  progress: {}, chapters: {}, cardCopies: {}, spentCards: {}, lifeBoxClaimed: false, lastExamIds: {}, issuedExams: [], usedExamSets: [],
+  progress: {}, chapters: {}, cardCopies: {}, spentCards: {}, lifeBoxClaimed: false, lastExamIds: {}, issuedExams: [], examDays: {},
   regions: {},
   regionTry: {},     // số lượt đã chơi mỗi địa danh — quyết định bộ câu (server rút, client không tự chọn)
   winter12: { done: {} },   // 12 Đêm: { done: { <đêm>: {right,total,at} } }
@@ -142,6 +137,55 @@ const clean = (s, n = 80) => String(s ?? '').slice(0, n);
 const num = (v, max = 1e7) => Number.isFinite(v) && v >= 0 ? Math.min(v, max) : 0;
 export const day = (ts) => ts ? new Date(ts).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : '—';
 export const vnToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+// Khung thời gian của một loại event, admin đặt trong config.eventWindows[type]
+// (ngày lịch VN 'YYYY-MM-DD', endAt TÍNH CẢ NGÀY). Không có khung = null = luôn mở.
+// So sánh chuỗi ISO an toàn vì cùng múi giờ với vnToday().
+const ISO_DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+export function eventWindow(config, type) {
+  const w = isObj(config?.eventWindows) ? config.eventWindows[type] : null;
+  if (!isObj(w)) return null;
+  const startAt = typeof w.startAt === 'string' && ISO_DAY_RE.test(w.startAt) ? w.startAt : '';
+  const endAt = typeof w.endAt === 'string' && ISO_DAY_RE.test(w.endAt) ? w.endAt : '';
+  return startAt || endAt ? { startAt, endAt } : null;
+}
+// 'upcoming' | 'active' | 'expired', hoặc 'open' khi chưa đặt khung (dữ liệu cũ).
+export function eventPhase(config, type, today = vnToday()) {
+  const w = eventWindow(config, type);
+  if (!w) return 'open';
+  if (w.startAt && today < w.startAt) return 'upcoming';
+  if (w.endAt && today > w.endAt) return 'expired';
+  return 'active';
+}
+export const eventPhaseOpen = (phase) => phase === 'open' || phase === 'active';
+// Cộng/trừ ngày trên chuỗi ISO 'YYYY-MM-DD' (lịch VN). Dùng cho luật lặp đề.
+// Cộng ở giữa trưa UTC rồi lấy lại theo giờ VN — tránh lệch biên ngày khi đổi giờ.
+export const isoAddDays = (iso, days) => {
+  const t = Date.parse(`${iso}T12:00:00Z`);
+  return new Date(t + days * 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+};
+// Luật lặp đề (sếp chốt 2026-12-11). Thuần, dễ test.
+// Cách hiểu đã chọn: "luyện 2 NGÀY LIÊN TIẾP" = hôm nay và hôm qua đều làm đề này.
+//   - Ngày thứ 2 liên tiếp: vẫn được điểm, NHƯNG mở khoá từ hôm sau.
+//   - 10 NGÀY KẾ TIẾP (ngày 2 +1 … ngày 2 +10): làm được nhưng KHÔNG cộng điểm
+//     (gồm cả "ngày thứ 3 liên tiếp"). Từ ngày 2 +11 điểm cộng lại bình thường.
+//   - Hết khoá (today >= until): bộ đếm liên tiếp RESET về 0, hôm đó là ngày 1 của chu kỳ mới.
+//   - Cùng một đề làm lần thứ 2 trong CÙNG NGÀY (đã được điểm hôm nay) → chỉ tính ×0.5.
+// Trả { blocked, half, rec } — rec là bản ghi mới (không mutate đầu vào).
+export function examRepeatRule(prev, today) {
+  const rec = isObj(prev) ? { last: '', run: 0, until: '', scoredDay: '', ...prev } : { last: '', run: 0, until: '', scoredDay: '' };
+  if (rec.until && today >= rec.until) { rec.last = ''; rec.run = 0; rec.until = ''; rec.scoredDay = ''; }
+  const consecutive = !!rec.last && rec.last === isoAddDays(today, -1);
+  let blocked = false;
+  if (rec.until && today < rec.until) blocked = true;            // đang trong 10 ngày khoá
+  else if (consecutive && num(rec.run) >= 2) blocked = true;     // ngày thứ 3 liên tiếp
+  const half = !blocked && rec.scoredDay === today;              // cùng đề, lần 2 trong ngày
+  if (!blocked && rec.last !== today) {
+    rec.run = consecutive ? num(rec.run) + 1 : 1;
+    rec.last = today;
+    if (rec.run >= 2) rec.until = isoAddDays(today, 11);         // 2 ngày liền → khoá 10 ngày kế
+  }
+  return { blocked, half, rec };
+}
 
 export function newData() {
   return { config: { rewards: DEFAULT_REWARDS.map((r) => ({ ...r })), rate: 1, promotions: [], cheers: [...DEFAULT_CHEERS], configV: 1, shopV: 1 }, users: {}, logins: {}, sessions: {}, idem: {} };
@@ -269,7 +313,7 @@ export function makeExam(data, userId, subject) {
   }
   const ids = questions.map((q) => q.id);
   state.lastExamIds[subject] = ids;
-  state.issuedExams = [...state.issuedExams.filter((e) => isObj(e) && Array.isArray(e.ids) && e.subject !== subject), { subject, ids, key: setKey(ids), at: Date.now() }].slice(-20);
+  state.issuedExams = [...state.issuedExams, { subject, ids, key: setKey(ids), at: Date.now() }].slice(-20);
   writeState(data, userId, state);
   return questions;
 }
@@ -316,7 +360,18 @@ export function readState(data, userId) {
   delete state.claimedSets; // mô hình cũ: đổi cả bộ một lần
   state.lastExamIds = isObj(state.lastExamIds) ? state.lastExamIds : {};
   state.issuedExams = Array.isArray(state.issuedExams) ? state.issuedExams : [];
-  state.usedExamSets = Array.isArray(state.usedExamSets) ? state.usedExamSets : [];
+  // Luật lặp đề: { <setKey đề>: { last: 'YYYY-MM-DD', run: số ngày liên tiếp, until: 'YYYY-MM-DD' chờ tới } }.
+  // Dữ liệu cũ (usedExamSets) đã bỏ — khoá mới tự dựng, không crash.
+  delete state.usedExamSets;
+  state.examDays = isObj(state.examDays) ? state.examDays : {};
+  {
+    // Mỗi đề ngẫu nhiên là một khoá mới ⇒ phải dọn, không thì phình mãi.
+    // Giữ: đề còn trong 10 ngày khoá, hoặc vừa luyện hôm nay. Còn lại vô dụng (chuỗi đã đứt).
+    const today = vnToday();
+    for (const [k, e] of Object.entries(state.examDays)) {
+      if (!isObj(e) || (!(e.until && today < e.until) && e.last !== today)) delete state.examDays[k];
+    }
+  }
   for (const key of ['rewards', 'redemptions', 'history', 'gifts']) if (!Array.isArray(state[key])) state[key] = [];
   // Kỳ tuần/tháng: sang kỳ mới thì bộ đếm và danh sách đã nhận tự reset.
   const wk = weekKey();
@@ -486,16 +541,20 @@ export function applyAction(data, userId, action, actionId) {
     const prev = data.idem[idemKey];
     // Trả lại correct/total đã lưu để client không hiện 0% khi mạng đứt sau khi ghi thành công.
     // gained = 0: lần này không cộng thêm điểm.
-    return { duplicate: true, gained: 0, limited: !!prev.limited, correct: prev.correct ?? 0, total: prev.total ?? 0, maxStreak: prev.maxStreak ?? 0, combo: prev.combo ?? 1, opened: prev.opened ?? null, boss: prev.boss ?? null, card: prev.card ?? null, lifeBox: prev.lifeBox ?? null, passed: prev.passed ?? null, piece: prev.piece ?? null, bonus: prev.bonus ?? 0, gift: prev.gift ?? null, missions: prev.missions, state: stateForClient(readState(data, userId), userId) };
+    return { duplicate: true, gained: 0, limited: !!prev.limited, limitReason: prev.limitReason || '', correct: prev.correct ?? 0, total: prev.total ?? 0, maxStreak: prev.maxStreak ?? 0, combo: prev.combo ?? 1, opened: prev.opened ?? null, boss: prev.boss ?? null, card: prev.card ?? null, lifeBox: prev.lifeBox ?? null, passed: prev.passed ?? null, piece: prev.piece ?? null, bonus: prev.bonus ?? 0, gift: prev.gift ?? null, missions: prev.missions, state: stateForClient(readState(data, userId), userId) };
   }
   const state = readState(data, userId);
   const a = action || {};
+  // Event chỉ mở khi user được bật VÀ khung ngày của loại đó đang trong hạn.
+  // Cùng một câu lỗi cho mọi lý do — không lộ "sắp mở" hay "đã hết hạn" ra client.
+  const eventLive = (type) => eventPhaseOpen(eventPhase(config, type));
   let items = [];     // chi tiết đáp án của lượt làm bài này (chỉ để ghi nhật ký)
   let attempt = null; // dòng nhật ký lượt làm bài (admin trace), null nếu không phải lượt làm bài
   let gained = 0;
   let spend = 0;      // số điểm BỊ TRỪ (mua quà) — ghi sổ cái âm, không đụng `gained`
   let extra = 0;      // điểm cộng ngoài `gained` (thưởng boss lần đầu) — chỉ để ghi sổ cái
   let why = '';       // lý do ghi kèm sổ cái điểm (admin đọc)
+  let limitReason = '';  // '' | 'slots' (hết 2 lượt) | 'examLock' (đề đang 10 ngày khoá)
   let limited = false;
   let correct = 0;
   let total = 0;
@@ -533,15 +592,15 @@ export function applyAction(data, userId, action, actionId) {
       if (!doneAll) throw new Error('Học hết các bài trong chương trước đã nhé');
       expectedIds = new Set(chapter.steps.flatMap((s) => s.questions.map((q) => q.id)));
     } else {
+      // Đề thi thử CHỈ dùng đề trộn ngẫu nhiên do server phát (sếp chốt 2026-12-11).
+      // Đề cũ vẫn chấp nhận làm lại (luật lặp bên dưới xử lý điểm), miễn còn trong 20 đề gần nhất.
       const ids = a.answers && typeof a.answers === 'object' && !Array.isArray(a.answers) ? Object.keys(a.answers) : [];
-      const fixed = EXTRA_EXAMS.find((e) => e.subject === subject && setKey(e.questions.map((q) => q.id)) === setKey(ids));
-      const issued = !fixed && state.issuedExams.find((e) => isObj(e) && e.subject === subject && e.key === setKey(ids) && Array.isArray(e.ids) && !state.usedExamSets.includes(e.key));
-      if (!fixed && !issued) throw new Error('Đề thi không hợp lệ hoặc đã dùng');
-      expectedIds = fixed ? fixed.questions.map((q) => q.id) : issued.ids;
-      issuedKey = issued ? issued.key : null;
+      const issued = state.issuedExams.find((e) => isObj(e) && e.subject === subject && e.key === setKey(ids) && Array.isArray(e.ids));
+      if (!issued) throw new Error('Đề thi không hợp lệ hoặc đã dùng');
+      expectedIds = issued.ids;
+      issuedKey = issued.key;
     }
-    ({ correct, total, maxStreak, fixedExam, items } = gradeAnswers(subject, a.answers, expectedIds));
-    if (issuedKey && !state.usedExamSets.includes(issuedKey)) state.usedExamSets = [...state.usedExamSets, issuedKey].slice(-200);
+    ({ correct, total, maxStreak, items } = gradeAnswers(subject, a.answers, expectedIds));
     const pct = Math.round((correct / total) * 100);
     const stars = pct >= 90 ? 3 : pct >= 60 ? 2 : pct > 0 ? 1 : 0;
     touchDay(state);
@@ -550,11 +609,14 @@ export function applyAction(data, userId, action, actionId) {
     // Bộ đếm nhiệm vụ ngày. Boss không cộng "correct/bestStreak" (đánh lại vô hạn sẽ cày
     // nhiệm vụ quá nhanh) nhưng được tính riêng cho nhiệm vụ "hạ boss".
     // Cộng vào cả bộ đếm ngày lẫn tuần/tháng (tuần/tháng reset riêng theo kỳ).
+    // CHỈ cộng cho lượt thật sự được tính điểm (xem `counted` bên dưới) — luyện thêm
+    // không còn bơm nhiệm vụ (sếp chốt 2026-12-11, phương án B).
     const buckets = [state.daily.counters, state.periods.week, state.periods.month];
     const bump = (field, n = 1) => { for (const b of buckets) b[field] = num(b[field]) + n; };
     const raise = (field, n) => { for (const b of buckets) b[field] = Math.max(num(b[field]), n); };
     const markSubject = () => { for (const b of buckets) if (!b.subjects.includes(subject)) b.subjects = [...b.subjects, subject]; };
-    if (a.type !== 'boss') {
+    const bumpTurnCounters = () => {
+      if (a.type === 'boss') return;
       bump('correct', correct);
       raise('bestStreak', maxStreak);
       markSubject();
@@ -564,18 +626,45 @@ export function applyAction(data, userId, action, actionId) {
       if (correct === total && total >= 4) bump('perfect');
       // Phút học: mỗi câu ~1 phút, chặn trần 60 phút/lượt để không cày thời gian.
       bump('minutes', Math.min(60, total));
-    }
+    };
     const stepKey = `${subject}:${clean(a.stepId, 60)}`;
     // Đúng 100% là điều kiện mở thẻ; mỗi bài chỉ rơi thẻ 1 lần (bấm lại không farm).
     const cardReady = a.type === 'complete' && correct === total && total > 0;
     const firstOfStep = a.type === 'complete' && (state.progress[stepKey]?.stars || 0) === 0 && stars > 0;
+    // ---- Tính điểm TRƯỚC khi ghi tiến trình: quyết định lượt này có "tính" hay không,
+    // rồi mới cộng bộ đếm nhiệm vụ cho đúng lượt tính điểm (sếp chốt 2026-12-11, phương án B).
+    state.daily.scored ||= {};
+    const used = num(state.daily.scored[subject]);
+    // Combo chỉ nhân cho đề thi: bài học đã thưởng theo sao (cố định), boss thưởng cố định.
+    combo = a.type === 'exam' ? comboFactor(maxStreak, total, correct) : 1;
+    let base = a.type === 'complete'
+      ? (firstOfStep ? 10 + stars * 5 : stars * 5)
+      : a.type === 'boss' ? 0 : correct * 2;
+    // Đề thi: 2 luật chồng lên nhau (xem examRepeatRule ở trên).
+    let repeatBlocked = false;
+    if (a.type === 'exam' && issuedKey) {
+      const r = examRepeatRule(state.examDays[issuedKey], state.daily.date);
+      state.examDays[issuedKey] = r.rec;
+      repeatBlocked = r.blocked;
+      if (r.half) base = base / 2;   // cùng đề, lần 2 trong ngày
+    }
+    const candidate = Math.round(base * combo * rate);
+    const counted = candidate > 0 && used < 2 && !repeatBlocked;
+    if (counted) {
+      state.daily.scored[subject] = used + 1;
+      gained = candidate;
+      state.xp = num(state.xp) + gained;
+      if (a.type === 'exam' && issuedKey) state.examDays[issuedKey].scoredDay = state.daily.date;
+      bumpTurnCounters();
+    } else if (candidate > 0) { limited = true; limitReason = repeatBlocked ? 'examLock' : 'slots'; }
+    // ---- Cập nhật tiến trình (luôn lưu, kể cả lượt không tính điểm).
     if (a.type === 'complete') {
       const key = stepKey;
       const prev = state.progress[key] || { stars: 0, best: 0 };
       // Giữ nguyên cờ perfect: làm lại bài (kể cả sai vài câu) không được làm mất thẻ đã nhặt.
       state.progress[key] = { stars: Math.max(prev.stars, stars), best: Math.max(prev.best, stars) };
       if (prev.perfect) state.progress[key].perfect = true;
-      if (firstOfStep) bump('lessons');
+      if (firstOfStep && counted) bump('lessons');
       if (cardReady && !prev.perfect) {
         state.progress[key].perfect = true;
         // Lần đúng 100% đầu tiên: mở ngẫu nhiên 1 thẻ của rank bài (Dễ/Trung bình/Khó),
@@ -585,8 +674,10 @@ export function applyAction(data, userId, action, actionId) {
         const pick = rollCard(rank, state.cardCopies);
         if (pick) {
           state.cardCopies[pick.key] = (Number(state.cardCopies[pick.key]) || 0) + 1;
-          bump('cards');
-          if (rank === 'hard') bump('hardCards');
+          if (counted) {
+            bump('cards');
+            if (rank === 'hard') bump('hardCards');
+          }
           card = { key: pick.key, name: pick.card.name, emoji: pick.card.emoji, themeId: pick.theme.id, themeTitle: pick.theme.title, themeIcon: pick.theme.icon, rank, isNew: state.cardCopies[pick.key] === 1 };
         }
       }
@@ -612,20 +703,6 @@ export function applyAction(data, userId, action, actionId) {
       boss = { chapter: bossChapter, cleared: passed, firstClear, bonus: firstClear ? Math.round(40 * rate) : 0 };
       if (firstClear) { state.xp = num(state.xp) + boss.bonus; extra += boss.bonus; }
     }
-    state.daily.scored ||= {};
-    const used = num(state.daily.scored[subject]);
-    // Combo chỉ nhân cho đề thi: bài học đã thưởng theo sao (cố định), boss thưởng cố định.
-    combo = a.type === 'exam' ? comboFactor(maxStreak, total, correct) : 1;
-    // Bài đã học rồi vẫn cộng điểm luyện theo sao (không còn thưởng "bài mới").
-    const base = a.type === 'complete'
-      ? (firstOfStep ? 10 + stars * 5 : stars * 5)
-      : a.type === 'boss' ? 0 : correct * (fixedExam ? 1 : 2);
-    const candidate = Math.round(base * combo * rate);
-    if (candidate > 0 && used < 2) {
-      state.daily.scored[subject] = used + 1;
-      gained = candidate;
-      state.xp = num(state.xp) + gained;
-    } else if (candidate > 0) limited = true;
     // Nhật ký cho admin: một dòng/lượt, kèm từng câu đã chọn. Server ghi ra file riêng.
     attempt = {
       at: Date.now(), userId, mode: a.type, subject,
@@ -633,7 +710,7 @@ export function applyAction(data, userId, action, actionId) {
       stepTitle: a.type === 'boss' ? `Boss chương ${Number(a.chapterIdx) + 1}` : stepTitle,
       correct, total, maxStreak, gained, items,
     };
-    why = `${SUBJECT_NAMES[subject] || subject} · ${correct}/${total}${attempt.stepTitle ? ` · ${attempt.stepTitle}` : ''}${gained ? '' : ' (không cộng)'}`.slice(0, 60);
+    why = `${SUBJECT_NAMES[subject] || subject} · ${correct}/${total}${attempt.stepTitle ? ` · ${attempt.stepTitle}` : ''}${repeatBlocked ? ' (đề đang trong 10 ngày khoá)' : gained ? '' : ' (không cộng)'}`.slice(0, 60);
   } else if (a.type === 'claimSet') {
     // Đổi thưởng bộ: tiêu 1 bản mỗi loại thẻ trong bộ. Bản trùng còn lại dùng cho lần sau.
     const themeId = clean(a.setId, 40);
@@ -748,7 +825,7 @@ export function applyAction(data, userId, action, actionId) {
     const region = regionOf(id);
     if (!REGION_PIECES[id]) throw new Error('Địa danh không hợp lệ');
     // Event không phải tính năng thường trực: admin bật cho từng user (events.treasure_land.on).
-    if (!isObj(state.events?.treasure_land) || !state.events.treasure_land.on) throw new Error('Sự kiện chưa mở cho tài khoản này');
+    if (!isObj(state.events?.treasure_land) || !state.events.treasure_land.on || !eventLive('treasure_land')) throw new Error('Sự kiện chưa mở cho tài khoản này');
     // Mỗi vùng admin bật riêng — trừ user test (data.all): coi như mọi vùng đã mở, kể cả
     // vùng thêm sau này, nên không phải sửa state khi thêm vùng mới.
     const tlData = state.events.treasure_land.data || {};
@@ -841,11 +918,15 @@ export function applyAction(data, userId, action, actionId) {
     const night = winterNight(a.night);
     if (!night) throw new Error('Đêm không hợp lệ');
     // Event không phải tính năng thường trực: admin bật cho từng user (events.winter12.on).
-    if (!isObj(state.events?.winter12) || !state.events.winter12.on) throw new Error('Sự kiện chưa mở cho tài khoản này');
+    if (!isObj(state.events?.winter12) || !state.events.winter12.on || !eventLive('winter12')) throw new Error('Sự kiện chưa mở cho tài khoản này');
     const w = isObj(state.winter12) ? state.winter12 : (state.winter12 = { done: {} });
     w.done = isObj(w.done) ? w.done : {};
-    for (let k = 1; k < night.n; k++) {
-      if (!w.done[k]) throw new Error('Đêm trước chưa xong — làm lần lượt nhé');
+    // Cờ test: admin bật cho tài khoản test để làm đêm bất kỳ, không phải tuần tự.
+    // Vẫn chấm đúng bộ câu của đêm và vẫn không cộng đôi một đêm.
+    if (state.events.winter12.data?.test !== true) {
+      for (let k = 1; k < night.n; k++) {
+        if (!w.done[k]) throw new Error('Đêm trước chưa xong — làm lần lượt nhé');
+      }
     }
     const picked = isObj(a.answers) ? a.answers : {};
     const given = Object.keys(picked).sort();
@@ -875,7 +956,7 @@ export function applyAction(data, userId, action, actionId) {
     const itemId = clean(a.itemId, 20);
     const set = sponzaSet(itemId);
     if (!set.length) throw new Error('Vật không hợp lệ');
-    if (!isObj(state.events?.sponza) || !state.events.sponza.on) throw new Error('Sự kiện chưa mở cho tài khoản này');
+    if (!isObj(state.events?.sponza) || !state.events.sponza.on || !eventLive('sponza')) throw new Error('Sự kiện chưa mở cho tài khoản này');
     const sp = isObj(state.sponza) ? state.sponza : (state.sponza = { found: {} });
     sp.found = isObj(sp.found) ? sp.found : {};
     const answers = isObj(a.answers) ? a.answers : {};
@@ -941,8 +1022,8 @@ export function applyAction(data, userId, action, actionId) {
   const missions = missionsFor(state.daily.date, userId).map((m) => ({ ...m, progress: missionProgress(m, state.daily.counters), claimed: state.daily.claimed.includes(m.id) }));
   // Lưu cả kết quả phụ trong idem: nếu client gửi lại (mất mạng) thì vẫn hiện đúng
   // boss/card/hộp thay vì "boss thua" oan.
-  if (idemKey) data.idem[idemKey] = { at: Date.now(), gained, limited, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, missions };
-  return { duplicate: false, gained, limited, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, missions, attempt, state: stateForClient(state, userId) };
+  if (idemKey) data.idem[idemKey] = { at: Date.now(), gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, missions };
+  return { duplicate: false, gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, missions, attempt, state: stateForClient(state, userId) };
 }
 
 // Admin sửa quà qua bot: chỉ đổi tên/giá/icon, giữ nguyên id và lịch sử đơn.

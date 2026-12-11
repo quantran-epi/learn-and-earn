@@ -924,9 +924,9 @@ createServer(async (req, res) => {
       save();
     }
     const gifts = (state.gifts || []).filter((g) => g && !g.seen);
-    return sendJson(res, { ok: true, state: stateForClient(state, userId), dailyVisit: visitGain, gifts, cheers: activeCheers(config), rewards: clientRewards(config, userId, state), rate: config.rate, ...promoFields(state, config), configV: String(config.configV), ...shopFields(state, config) }, 200, origin);
+    return sendJson(res, { ok: true, state: stateForClient(state, userId), dailyVisit: visitGain, gifts, cheers: activeCheers(config), rewards: clientRewards(config, userId, state), rate: config.rate, eventWindows: config.eventWindows || {}, ...promoFields(state, config), configV: String(config.configV), ...shopFields(state, config) }, 200, origin);
   }
-  if (type === 'ping') { presence.touch(userId); return sendJson(res, { ok: true, cheers: activeCheers(config), rewards: clientRewards(config, userId, readState(data, userId)), rate: config.rate, ...promoFields(readState(data, userId), config), configV: String(config.configV), ...shopFields(readState(data, userId), config) }, 200, origin); }
+  if (type === 'ping') { presence.touch(userId); return sendJson(res, { ok: true, cheers: activeCheers(config), rewards: clientRewards(config, userId, readState(data, userId)), rate: config.rate, eventWindows: config.eventWindows || {}, ...promoFields(readState(data, userId), config), configV: String(config.configV), ...shopFields(readState(data, userId), config) }, 200, origin); }
   if (type === 'action') {
     try {
       const out = applyAction(data, userId, body.action, clean(body.actionId, 80));
@@ -939,7 +939,7 @@ createServer(async (req, res) => {
       }
       const fresh = readState(data, userId);
       const { attempt: _logged, ...clientOut } = out;   // attempt chỉ dành cho nhật ký, không trả về app
-      return sendJson(res, { ok: true, ...clientOut, rewards: clientRewards(config, userId, fresh), rate: config.rate, ...promoFields(fresh, config), ...shopFields(fresh, config) }, 200, origin);
+      return sendJson(res, { ok: true, ...clientOut, rewards: clientRewards(config, userId, fresh), rate: config.rate, eventWindows: config.eventWindows || {}, ...promoFields(fresh, config), ...shopFields(fresh, config) }, 200, origin);
     } catch (err) { return sendJson(res, { ok: false, error: err.message }, 400, origin); }
   }
   return sendJson(res, { ok: false, error: 'invalid payload' }, 400, origin);

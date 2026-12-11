@@ -321,7 +321,34 @@
     sel.onchange = function () { evType = this.value; renderEvents(); };
     var t = types.find(function (x) { return x.id === evType; });
     $('ev-type-desc').textContent = t ? (t.desc || '') : '';
+    renderEventWindow();
   }
+  // Khung ngày của loại đang chọn: 2 ô date + nút Lưu. Rỗng cả hai = luôn mở.
+  function renderEventWindow() {
+    var w = (state.eventWindows || {})[evType] || {};
+    $('ev-start').value = w.startAt || '';
+    $('ev-end').value = w.endAt || '';
+    $('ev-window-msg').textContent = '';
+    $('ev-window-msg').className = 'muted sm';
+  }
+  $('ev-window-save').onclick = function () {
+    var btn = this;
+    var startAt = $('ev-start').value || '';
+    var endAt = $('ev-end').value || '';
+    var msg = $('ev-window-msg');
+    if (startAt && endAt && endAt < startAt) {
+      msg.className = 'msg bad';
+      msg.textContent = 'Ngày kết thúc phải sau ngày bắt đầu';
+      return;
+    }
+    btn.disabled = true;
+    api('event-window', { type: evType, startAt: startAt, endAt: endAt }).then(function (res) {
+      btn.disabled = false;
+      if (!res.body.ok) { msg.className = 'msg bad'; msg.textContent = res.body.error || 'Chưa lưu được'; return; }
+      note(startAt || endAt ? 'Đã lưu khung ngày cho ' + evType : 'Đã bỏ khung ngày của ' + evType);
+      load();
+    }, function () { btn.disabled = false; msg.className = 'msg bad'; msg.textContent = 'Lỗi mạng'; });
+  };
   function pushOne(uid, btn) {
     btn.disabled = true;
     var all = $('ev-allflag') && $('ev-allflag').checked;
@@ -337,17 +364,32 @@
     var us = state.users || [];
     $('ev-users').innerHTML = us.map(function (u) {
       var on = evOn(u);
+      var isTest = (u.testTypes || []).indexOf(evType) >= 0;
       return '<li class="item ev-row">'
         + '<span class="item-main"><span class="item-name">' + esc(u.id) + (u.all ? ' 🧪' : '') + '</span>'
         + '<span class="item-sub">' + u.xp + '\u2726 · ' + (on ? 'đang bật' : 'chưa bật') + '</span></span>'
         + (on
-          ? '<span class="ev-state is-on">Đang bật</span>'
+          ? '<label class="ev-test-lb"><input type="checkbox" data-ev-test="' + esc(u.id) + '"' + (isTest ? ' checked' : '') + '> Chế độ test</label>'
           : '<button class="btn-sm" type="button" data-ev-push="' + esc(u.id) + '">Push</button>')
         + '</li>';
     }).join('') || '<li class="muted sm">Chưa có user.</li>';
     $('ev-users').querySelectorAll('[data-ev-push]').forEach(function (b) {
       b.onclick = function () { pushOne(b.getAttribute('data-ev-push'), b); };
     });
+    $('ev-users').querySelectorAll('[data-ev-test]').forEach(function (cb) {
+      cb.onchange = function () { testOne(cb.getAttribute('data-ev-test'), cb); };
+    });
+  }
+  // Bật/tắt cờ test của loại đang chọn cho 1 user. Chỉ đổi cờ, không đụng vùng đang mở.
+  function testOne(uid, cb) {
+    var want = cb.checked;
+    cb.disabled = true;
+    api('event', { type: evType, userId: uid, testOnly: true, test: want }).then(function (res) {
+      cb.disabled = false;
+      if (!res.body.ok) { cb.checked = !want; return note(res.body.error || 'Chưa đổi được cờ test', true); }
+      note(want ? 'Đã bật chế độ test cho ' + uid : 'Đã tắt chế độ test cho ' + uid);
+      load();
+    }, function () { cb.disabled = false; cb.checked = !want; note('Lỗi mạng', true); });
   }
 
   var giving = null;

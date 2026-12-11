@@ -1,4 +1,4 @@
-import { SUBJECTS, REWARDS, EXTRA_EXAMS } from './content.js';
+import { SUBJECTS, REWARDS } from './content.js';
 import { loadContentCache, syncContent, getSteps, getGrades } from './content-source.js';
 import { getState, loadState, saveState, subscribe, applyServer } from './store.js';
 import { levelFor, nextLevel, isRewardUnlocked, rewardGate, daysFor, LEVELS, maskedRewardIds } from './levels.js';
@@ -67,7 +67,23 @@ window.addEventListener('appinstalled', () => { installedPWA = true; deferredPro
 // Loại mới chỉ cần thêm vào EVENT_NEWS (popup) + màn hình riêng; loại lạ không hiện gì.
 // `type` BẮT BUỘC: trước đây có default 'treasure_land' nên chỗ nào gọi eventOpen() trống
 // sẽ kiểm nhầm trạng thái event vùng đất cho cả event mới (bug 2026-12-10).
-const eventOpen = (type) => !!getState().events?.[type]?.on;
+// Khung ngày của loại event do admin đặt ({ [type]: {startAt,endAt} }, ngày VN, endAt tính cả ngày).
+// Không có khung = luôn mở (dữ liệu cũ). Giá trị lạ bị bỏ qua, không làm vỡ UI.
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+function eventWindowPhase(type) {
+  const w = getState().eventWindows?.[type];
+  const startAt = typeof w?.startAt === 'string' && DAY_RE.test(w.startAt) ? w.startAt : '';
+  const endAt = typeof w?.endAt === 'string' && DAY_RE.test(w.endAt) ? w.endAt : '';
+  if (!startAt && !endAt) return 'open';
+  const today = todayKey();
+  if (startAt && today < startAt) return 'upcoming';
+  if (endAt && today > endAt) return 'expired';
+  return 'active';
+}
+const eventOpen = (type) => {
+  const phase = eventWindowPhase(type);
+  return !!getState().events?.[type]?.on && (phase === 'open' || phase === 'active');
+};
 const EVENT_TREASURE = 'treasure_land';
 // Vùng nào thuộc loại "vùng đất" đang được bật cho user này.
 // data.all = user test: mọi vùng coi như mở, kể cả vùng thêm sau này.
@@ -325,7 +341,6 @@ function pointsHelpDialog() {
       <tbody>
         <tr><td>Mở app mỗi ngày</td><td>+5✦</td></tr>
         <tr><td>Học xong một bài</td><td>5–25✦</td></tr>
-        <tr><td>Đề có sẵn, mỗi câu đúng</td><td>1✦</td></tr>
         <tr><td>Đề ngẫu nhiên, mỗi câu đúng</td><td>2✦</td></tr>
         <tr><td>Thắng boss chương, lần đầu mỗi chương</td><td>+40✦</td></tr>
         <tr><td>Nhiệm vụ ngày</td><td>15–40✦</td></tr>
@@ -335,6 +350,7 @@ function pointsHelpDialog() {
     </table>
     <p class="confirm-body">Làm đề mà đúng liền một mạch thì được thưởng thêm — càng liền càng cao, tối đa ×1.25.</p>
     <p class="confirm-body">Mỗi môn chỉ tính điểm <b>2 lượt mỗi ngày</b>. Làm thêm vẫn lưu tiến trình, chỉ là không cộng điểm nữa — mai lại có lượt mới.</p>
+    <p class="confirm-body">Một đề đã luyện <b>2 ngày liền nhau</b> thì <b>10 ngày sau mới lại được cộng điểm</b> cho đề đó (vẫn làm được, chỉ không cộng). Làm lại cùng một đề ngay trong ngày chỉ được nửa điểm.</p>
     <p class="confirm-body streak-help-note">Điểm đã kiếm thì không mất, chỉ trừ khi bạn đổi quà.</p>`,
   });
 }
@@ -855,6 +871,7 @@ async function submitQuiz(q) {
     q.correct = res.correct ?? 0;
     q.total = res.total ?? q.questions.length;
     q.limited = !!res.limited;
+    q.limitReason = res.limitReason || '';
     q.combo = res.combo || 1;
     q.maxStreak = res.maxStreak || 0;
     q.boss = res.boss || null;
@@ -868,7 +885,7 @@ async function submitQuiz(q) {
     const gained = Number(res.gained) || 0;
     q.cheer = gained > 0 ? nextCheerGained() : nextCheerPlain();
     q.cheerKind = gained > 0 ? 'big' : 'soft';
-    toast(res.duplicate ? 'Điểm đã được lưu trước đó ✓' : res.limited ? `Môn này đã đủ 2 lượt tính điểm hôm nay. Vẫn lưu tiến trình nhé` : `+${res.gained} điểm ✦${comboMsg}`);
+    toast(res.duplicate ? 'Điểm đã được lưu trước đó ✓' : res.limited ? (res.limitReason === 'examLock' ? 'Đề này đang trong 10 ngày khoá — vẫn lưu tiến trình, chưa cộng điểm' : 'Môn này đã đủ 2 lượt tính điểm hôm nay. Vẫn lưu tiến trình nhé') : `+${res.gained} điểm ✦${comboMsg}`);
   } catch (err) {
     q.saveError = true;
     toast(`Chưa lưu được: ${err.message}. Bấm “Lưu lại điểm” khi có mạng.`);
@@ -894,7 +911,7 @@ function renderResult(target) {
   const drawn = q.card || null;
   const rankMeta = drawn ? RANK_META[drawn.rank] : null;
   $(target).innerHTML = `
-    <div class="card result-hero ${q.mode === 'boss' ? 'is-boss' : ''}"><div class="star">${hero}</div><div class="big-score">${pct}%</div><p class="muted">${q.correct}/${q.total} câu đúng · ${q.saveError ? '<b style="color:#B4261F">chưa lưu điểm</b>' : `+${q.gained || 0} điểm ✦`}${q.limited ? ' · hết lượt tính điểm' : ''}</p>
+    <div class="card result-hero ${q.mode === 'boss' ? 'is-boss' : ''}"><div class="star">${hero}</div><div class="big-score">${pct}%</div><p class="muted">${q.correct}/${q.total} câu đúng · ${q.saveError ? '<b style="color:#B4261F">chưa lưu điểm</b>' : `+${q.gained || 0} điểm ✦`}${q.limited ? (q.limitReason === 'examLock' ? ' · đề đang khoá 10 ngày' : ' · hết lượt tính điểm') : ''}</p>
       ${q.maxStreak >= 3 ? `<p class="combo-line">🔥 Chuỗi đúng dài nhất: ${q.maxStreak} câu${q.combo > 1 ? ` · thưởng combo x${q.combo}` : ''}</p>` : ''}
       ${q.cheer ? `<p class="result-cheer ${q.cheerKind === 'big' ? 'is-big' : 'is-soft'}">${esc(q.cheer)}</p>` : ''}
       ${q.mode === 'boss' ? `<p class="boss-verdict">${bossWin === null ? 'Chưa xác nhận được — lưu lại điểm để biết kết quả.' : bossWin ? (q.boss?.firstClear ? `🐲 Hạ gục boss chương! Thưởng +${q.boss.bonus} ✦` : '🐲 Hạ gục boss lần nữa! Lần này chỉ để luyện tay — thưởng chỉ có ở lần đầu.') : 'Boss vẫn còn đó — cần đúng từ 80% để hạ gục. Học thêm rồi quay lại nhé!'}</p>` : ''}
@@ -941,12 +958,10 @@ function renderExam() {
   const s = getState();
   // Màn thử thách có môn RIÊNG, không ăn theo môn đang chọn ở Lộ trình.
   const examSubject = SUBJECTS[view.examSubject] ? view.examSubject : 'math';
-  const extraExams = EXTRA_EXAMS.filter((e) => e.subject === examSubject && Array.isArray(e.questions) && e.questions.length);
   $('#screen-exam').innerHTML = `
-    <div class="section-head"><div><h2>Thử thách</h2><p>Thử sức với đề 10 câu ngẫu nhiên hoặc đề 15 câu có sẵn · mỗi câu đúng được 2 ✦. Làm nhiều cho quen tay, đây là đề luyện chứ không phải thi thật đâu nhé.</p></div></div>
+    <div class="section-head"><div><h2>Thử thách</h2><p>Thử sức với đề 10 câu ngẫu nhiên · mỗi câu đúng được 2 ✦. Làm nhiều cho quen tay, đây là đề luyện chứ không phải thi thật đâu nhé.</p></div></div>
     <div class="card subject-echo"><span class="se-emoji" aria-hidden="true">${SUBJECTS[examSubject].emoji}</span><span class="se-copy"><b>Đang thử thách môn ${esc(SUBJECTS[examSubject].name)}</b><small>Đổi môn ở nút trên cùng bên phải</small></span><button class="btn btn-ghost" id="exam-change-subject" type="button">Đổi</button></div>
     <div class="card"><h3>${SUBJECTS[examSubject].emoji} ${SUBJECTS[examSubject].name} · đề 10 câu, mỗi lần một khác</h3><p class="muted" style="margin:8px 0 14px">Câu hỏi rải đều các chuyên đề lớp 9, làm riết là thấy quen.</p><button class="btn btn-block" id="start-exam" type="button">Bắt đầu →</button><p class="tiny muted" style="margin-top:12px">Đề luyện trắc nghiệm ngắn để nhớ kiến thức nhanh và kiếm điểm — không phải đề kiểm tra thật.</p></div>
-    ${extraExams.length ? `<div class="section-head" style="margin-top:22px"><div><h3>Đề có sẵn</h3><p>Làm đi làm lại thoải mái, mỗi lần một đề</p></div></div><div class="card">${extraExams.map((e) => `<button class="btn btn-ghost btn-block" type="button" data-extra-exam="${esc(e.id)}" style="margin-top:8px">${esc(e.emoji || '📝')} ${esc(e.title)} · ${e.questions.length} câu</button>`).join('')}</div>` : ''}
     <div class="section-head" style="margin-top:22px"><div><h3>Lần chơi gần đây</h3></div></div>
     <div class="history-list">${s.history.length ? s.history.slice(0, 8).map((h) => `<div class="history-row"><span>${SUBJECTS[h.subject]?.name || h.subject} · ${new Date(h.at).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}</span><b>${h.score}%</b></div>`).join('') : '<div class="card muted">Chưa thi lần nào. Bấm “Bắt đầu” để thử sức xem sao!</div>'}</div>`;
   document.querySelectorAll('[data-exam-subject]').forEach((b) => { b.onclick = () => { view.examSubject = b.dataset.examSubject; view.quiz = null; render(); }; });
@@ -960,10 +975,6 @@ function renderExam() {
     catch (err) { toast(err.message); }
     finally { if (button.isConnected) button.disabled = false; }
   };
-  document.querySelectorAll('[data-extra-exam]').forEach((b) => { b.onclick = () => {
-    const e = extraExams.find((x) => x.id === b.dataset.extraExam);
-    if (e) { view.subject = examSubject; startQuiz(e.questions, 'exam', null, e.title); }
-  }; });
 }
 
 function myGifts(s) {

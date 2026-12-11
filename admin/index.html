@@ -106,6 +106,17 @@
         <select id="ev-type" aria-label="Chọn sự kiện"></select>
       </label>
       <p id="ev-type-desc" class="muted sm"></p>
+      <h3 class="ev-h">Khung thời gian</h3>
+      <div class="ev-window">
+        <label class="field">Bắt đầu
+          <input type="date" id="ev-start" aria-label="Ngày bắt đầu sự kiện">
+        </label>
+        <label class="field">Kết thúc (tính cả ngày)
+          <input type="date" id="ev-end" aria-label="Ngày kết thúc sự kiện">
+        </label>
+        <button class="btn btn-sm" type="button" id="ev-window-save">Lưu khung ngày</button>
+      </div>
+      <p id="ev-window-msg" class="muted sm"></p>
       <h3 class="ev-h">2. Người nhận</h3>
       <label class="muted sm ev-all-flag">
         <input type="checkbox" id="ev-allflag"> Kèm cờ user test (mở hết event + vùng)

@@ -4,7 +4,7 @@
 import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyCheerEdit, applyRewardEdit, activeCheers, givePoints, logPoints, newData, promotionsOf, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState, EVENT_TYPES, isEventType, REGION_PIECES, regionOf } from './local-state.mjs';
+import { applyCheerEdit, applyRewardEdit, activeCheers, eventPhase, eventPhaseOpen, givePoints, logPoints, newData, promotionsOf, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState, EVENT_TYPES, isEventType, REGION_PIECES, regionOf } from './local-state.mjs';
 import { summarize } from './lesson-log.mjs';
 
 // Cùng quy ước id user với app: số Telegram hoặc "u:<tên>".
@@ -58,6 +58,12 @@ const cookieOf = (req, name) => {
   }
   return '';
 };
+
+// Tắt cờ test: bỏ dấu lần +300 phát sinh khi test, không đụng điểm/vàng/món đã mua.
+export function clearTestMark(state) {
+  const tt = state && state.tet;
+  if (tt && typeof tt === 'object') delete tt.rewardTest;
+}
 
 export function createAdmin({ data, save, send, readState, activePromo, adminDir, backup, presence, lessonLog }) {
   const sessions = new Map();  // sid -> { at, csrf }
@@ -223,9 +229,11 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
         const regions = Object.fromEntries(events.map((t) => [t, Object.keys(st.events[t].data?.regions || {})]));
         const all = events.some((t) => st.events[t].data?.all === true);
         const test = all;   // giữ tên cũ cho chỗ khác; `all` là tên thật từ giờ
+        // Loại event user này đang bật cờ test (state.events[type].data.test) — UI vẽ checkbox.
+        const testTypes = events.filter((t) => st.events[t].data?.test === true);
         return {
           id, xp: Number(st.xp) || 0, streak: Number(st.streak) || 0, activeDays: Number(st.activeDays) || 0,
-          events, regions, all, test,
+          events, regions, all, test, testTypes,
           lastOrder: last ? { name: last.name || '', cost: last.cost || 0, at: last.at || 0, fulfilled: !!last.fulfilled } : null,
         };
       }).sort((a, b) => b.xp - a.xp);
@@ -240,7 +248,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
         state: p.endsAt <= now ? 'expired' : 'running',
         rewardNames: p.scope === 'all' ? [] : p.ids.slice(0, 4).map((id) => (data.config.rewards || []).find((r) => r.id === id)?.name || id),
       })).sort((a, b) => b.endsAt - a.endsAt);
-      return json(res, { ok: true, rewards, users, eventTypes, regions, rate: data.config.rate, cheers: activeCheers(data.config), promo: activePromo(data.config), promotions, configV: data.config.configV, shopV: data.config.shopV, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null } });
+      return json(res, { ok: true, rewards, users, eventTypes, regions, rate: data.config.rate, cheers: activeCheers(data.config), promo: activePromo(data.config), promotions, configV: data.config.configV, shopV: data.config.shopV, eventWindows: data.config.eventWindows || {}, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null } });
     }
     return denied(res);
   }
@@ -481,6 +489,11 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       // PUSH: bật event + mọi vùng hiện có cho user, rồi xoá dấu "đã xem popup" để lần mở app
       // kế tiếp app hiện lại thông báo. Push khác bật/tắt ở chỗ có thông báo thật.
       if (body?.push === true) {
+        // Ngoài khung ngày thì không push: user sẽ thấy sự kiện nhưng bấm vào bị chặn.
+        const phase = eventPhase(data.config, type);
+        if (!eventPhaseOpen(phase)) {
+          return json(res, { ok: false, error: phase === 'upcoming' ? 'Sự kiện chưa tới ngày bắt đầu — kiểm tra lại khung ngày' : 'Sự kiện đã hết hạn — kiểm tra lại khung ngày' }, 400);
+        }
         const stamp = Date.now();
         let changed = 0;
         for (const uid of ids) {
@@ -519,7 +532,13 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
           const cur = st.events && st.events[type];
           if (!cur || !cur.on) return json(res, { ok: false, error: 'Mở ít nhất một vùng cho user này trước' }, 400);
           cur.data = cur.data && typeof cur.data === 'object' ? cur.data : {};
-          if (on) cur.data.test = true; else delete cur.data.test;
+          if (on) cur.data.test = true;
+          else {
+            delete cur.data.test;
+            // Tắt cờ test = bỏ dấu lần +300 phát sinh khi test. Chỉ xoá cờ dấu,
+            // KHÔNG đụng điểm/vàng/món đã mua.
+            clearTestMark(st);
+          }
           writeState(data, uid, st);
           changed++;
         }
@@ -566,6 +585,28 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       if (data.admin.log.length > LOG_MAX) data.admin.log = data.admin.log.slice(-LOG_MAX);
       save();
       return json(res, { ok: true, changed, on, type, region });
+    }
+
+    if (route === 'event-window') {
+      // Khung ngày của 1 loại event ('YYYY-MM-DD', giờ VN, endAt tính cả ngày).
+      // Cả hai rỗng = bỏ khung (luôn mở như dữ liệu cũ).
+      const type = String(body?.type || '');
+      if (!isEventType(type)) return json(res, { ok: false, error: 'Loại event không hợp lệ' }, 400);
+      const dayRe = /^\d{4}-\d{2}-\d{2}$/;
+      const startAt = String(body?.startAt || '').trim();
+      const endAt = String(body?.endAt || '').trim();
+      if ((startAt && !dayRe.test(startAt)) || (endAt && !dayRe.test(endAt))) {
+        return json(res, { ok: false, error: 'Ngày phải có dạng YYYY-MM-DD' }, 400);
+      }
+      if (startAt && endAt && endAt < startAt) return json(res, { ok: false, error: 'Ngày kết thúc phải sau ngày bắt đầu' }, 400);
+      data.config.eventWindows = data.config.eventWindows && typeof data.config.eventWindows === 'object' ? data.config.eventWindows : {};
+      if (!startAt && !endAt) delete data.config.eventWindows[type];
+      else data.config.eventWindows[type] = { startAt, endAt };
+      data.config.configV = (Number(data.config.configV) || 0) + 1;  // app nạp lại khung ngay lần ping kế
+      data.admin.log.push({ at: Date.now(), action: 'event-window:' + type, startAt, endAt, ip });
+      if (data.admin.log.length > LOG_MAX) data.admin.log = data.admin.log.slice(-LOG_MAX);
+      save();
+      return json(res, { ok: true, type, window: data.config.eventWindows[type] || null });
     }
 
     if (route === 'cheer') {

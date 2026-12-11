@@ -22,6 +22,7 @@ const defaultState = () => ({
   progress: {},
   regions: {},      // tiến trình event vùng đất: { [landmarkId]: { story, painting } }
   events: {},       // server bật loại event nào: { treasure_land: { on, data:{regions:{v1:ts}} } }
+  eventWindows: {}, // khung ngày của từng loại (server): { [type]: { startAt, endAt } } — thiếu = luôn mở
   eventSeen: [],    // id vùng đã báo popup — cùng cơ chế promoSeenIds (server giữ)
   regionTry: {},    // số lượt đã trượt mỗi địa danh — quyết định bộ câu (server giữ)
   owned: [],
@@ -83,6 +84,7 @@ export function applyServer(data) {
   if (server.regions && typeof server.regions === 'object') state.regions = server.regions;
   if (server.events && typeof server.events === 'object') state.events = server.events;
   else if (server.events === undefined && data.state) state.events = {};
+  if (data.eventWindows && typeof data.eventWindows === 'object') state.eventWindows = data.eventWindows;
   if (Array.isArray(server.eventSeen)) state.eventSeen = server.eventSeen;
   if (server.regionTry && typeof server.regionTry === 'object') state.regionTry = server.regionTry;
   if (Array.isArray(server.rewards)) state.owned = server.rewards;

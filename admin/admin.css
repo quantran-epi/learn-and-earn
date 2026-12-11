@@ -43,7 +43,7 @@ html, body { overflow-x: hidden; overflow-x: clip; }
 #code { font-size: 24px; letter-spacing: 8px; text-align: center; font-variant-numeric: tabular-nums; }
 /* :not([type]) bắt các ô input không ghi type (mã OTP, câu khích lệ, seed, tên quà):
    thiếu nó chúng rơi về style trình duyệt, cao 26px trong khi ô bên cạnh cao 46px. */
-input[type=search], input[type=number], input[type=text], input:not([type]), #d-name, #d-icon, select {
+input[type=search], input[type=number], input[type=text], input[type=date], input:not([type]), #d-name, #d-icon, select {
   width: 100%; min-height: 46px; padding: 0 var(--sp-4); border-radius: 14px;
   border: 1px solid var(--line); background: var(--card); color: var(--ink);
 }
@@ -147,6 +147,7 @@ details.card[open] summary { margin-bottom: var(--sp-3); }
 .ev-row { cursor: default; }
 .ev-state { flex: 0 0 auto; font-size: 12px; font-weight: 700; color: var(--green, #16a35e); }
 .ev-row input { flex: 0 0 auto; }
+.ev-test-lb { flex: 0 0 auto; display: flex; align-items: center; gap: var(--sp-2); font-size: 12px; font-weight: 700; cursor: pointer; }
 .ev-row .item-name { white-space: normal; }
 /* Cờ user test trong .ev-actions: thay inline style cũ (gap 6, margin lệch). */
 .ev-all-flag { display: flex; align-items: center; gap: var(--sp-2); margin: 0 0 0 auto; }
@@ -159,5 +160,8 @@ details.card[open] summary { margin-bottom: var(--sp-3); }
 }
 /* Tab Event (công cụ push): tiêu đề bước + khoảng cách cho dễ đọc */
 .ev-h { margin: var(--sp-4) 0 var(--sp-2); font-size: 15px; }
+/* Khung ngày: 2 ô ngày cạnh nhau, nút Lưu xuống hàng dưới ở máy hẹp. */
+.ev-window { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-2); align-items: end; }
+.ev-window .btn { grid-column: 1 / -1; width: 100%; }
 #tab-events .item { margin-bottom: var(--sp-2); }
 #ev-push:disabled { opacity: .6; }

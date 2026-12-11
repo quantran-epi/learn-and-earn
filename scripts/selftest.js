@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const { STEPS, SUBJECTS, REWARDS, EXTRA_EXAMS } = await import(new URL('../js/content.js', import.meta.url));
+const contentModule = await import(new URL('../js/content.js', import.meta.url));
+const { STEPS, SUBJECTS, REWARDS } = contentModule;
 const { REWARD_PRESETS } = await import(new URL('../js/rewards.js', import.meta.url));
 const { LEVELS, levelFor, levelForCost, isRewardUnlocked, maskedRewardIds } = await import(new URL('../js/levels.js', import.meta.url));
 const { rollMysteryBox, MYSTERY_BOXES } = await import(new URL('../js/mystery-box.js', import.meta.url));
@@ -57,17 +58,8 @@ for (const [subject, steps] of Object.entries(STEPS)) {
 }
 assert.ok(lessons >= 145, `content too small: ${lessons} lessons`);
 assert.ok(questions >= 650, `content too small: ${questions} questions`);
-for (const exam of EXTRA_EXAMS) {
-  assert.match(exam.id || '', ID_RE, 'exam id must be a fixed literal');
-  assert.ok(!allExamIds.has(exam.id), `duplicate exam id ${exam.id}`);
-  allExamIds.add(exam.id);
-  assert.ok(SUBJECTS[exam.subject], `exam ${exam.id}: unknown subject`);
-  assert.ok(exam.title && Array.isArray(exam.questions) && exam.questions.length, `exam ${exam.id}: incomplete`);
-  validateQuestions(exam.questions, exam.id);
-}
-const examQuestions = EXTRA_EXAMS.reduce((n, e) => n + e.questions.length, 0);
-assert.ok(EXTRA_EXAMS.length >= 9, `too few fixed exams: ${EXTRA_EXAMS.length}`);
-assert.ok(examQuestions >= 135, `too few fixed exam questions: ${examQuestions}`);
+// Đề thi thử CHỈ dùng đề trộn ngẫu nhiên (sếp chốt 2026-12-11): content không còn đề fix cứng.
+assert.ok(!('EXTRA_EXAMS' in contentModule), 'js/content.js must no longer export fixed EXTRA_EXAMS');
 assert.equal(new Set(REWARDS.map((r) => r.id)).size, REWARDS.length, 'duplicate reward ids');
 assert.equal(new Set(REWARDS.map((r) => r.name.toLowerCase())).size, REWARDS.length, 'duplicate reward names');
 assert.ok(REWARDS.every((r) => r.cost > 0), 'reward cost must be positive');
@@ -406,15 +398,18 @@ assert.equal(otherSubject.gained, 25, 'limit is per subject');
 const randomExam = makeExam(localData, localUserId, 'english');
 const randomPoints = localApply(localData, localUserId, { type: 'exam', subject: 'english', answers: allCorrect(randomExam) }, 'local-5');
 assert.equal(randomPoints.gained, Math.round(randomExam.length * 2 * comboFactor(randomExam.length, randomExam.length, randomExam.length)), 'random exam pays 2 points per correct answer + combo');
-assert.throws(() => localApply(localData, localUserId, { type: 'exam', subject: 'english', answers: allCorrect(randomExam) }, 'local-replay'), /Đề thi không hợp lệ hoặc đã dùng/, 'issued exam cannot be replayed');
-const fixedExam = EXTRA_EXAMS.find((e) => e.subject === 'math');
-const fixedPoints = localApply(localData, '555777999', { type: 'exam', subject: 'math', answers: allCorrect(fixedExam.questions) }, 'local-6');
-assert.equal(fixedPoints.gained, expectCombo(fixedExam.questions.length, fixedExam.questions), 'fixed exam pays 1 point per correct answer + combo');
-assert.throws(() => localApply(localData, '555777999', { type: 'exam', subject: 'math', answers: { [fixedExam.questions[0].id]: 99 } }, 'local-7'), /Đề thi không hợp lệ/, 'partial forged exam rejected');
+// Đề đã phát: làm lại trong ngày vẫn được nhưng chỉ ×0.5 (sếp chốt 2026-12-11).
+const randomReplay = localApply(localData, localUserId, { type: 'exam', subject: 'english', answers: allCorrect(randomExam) }, 'local-replay');
+assert.equal(randomReplay.gained, Math.round(randomExam.length * 2 * comboFactor(randomExam.length, randomExam.length, randomExam.length) / 2), 'same-day replay of the same exam pays half');
+// Đề lạ (không do server phát) bị chặn — không còn đường "đề fix cứng".
+assert.throws(() => localApply(localData, '555777999', { type: 'exam', subject: 'math', answers: { [mathLesson.questions[0].id]: mathLesson.questions[0].answer } }, 'local-forged'), /Đề thi không hợp lệ/, 'unissued exam rejected');
+const localExam = makeExam(localData, '555777999', 'math');
+const examPoints = localApply(localData, '555777999', { type: 'exam', subject: 'math', answers: allCorrect(localExam) }, 'local-6');
+assert.equal(examPoints.gained, Math.round(localExam.length * 2 * comboFactor(localExam.length, localExam.length, localExam.length)), 'random exam pays 2 points per correct answer + combo');
 assert.throws(() => localApply(localData, '555777999', { type: 'complete', subject: 'math', stepId: 'fake-step', answers: { [mathLesson.questions[0].id]: 1 } }, 'local-fake'), /Bài học không hợp lệ/, 'fake step rejected');
-localData.config.rewards = [{ id: 'test', icon: '🎁', name: 'Quà test', cost: fixedExam.questions.length }];
+localData.config.rewards = [{ id: 'test', icon: '🎁', name: 'Quà test', cost: localExam.length }];
 const localBuy = localApply(localData, '555777999', { type: 'buy', rewardId: 'test' }, 'local-8');
-assert.equal(localBuy.state.xp, fixedPoints.gained - fixedExam.questions.length, 'buy deducts cost, leftover from combo stays');
+assert.equal(localBuy.state.xp, examPoints.gained - localExam.length, 'buy deducts cost, leftover from combo stays');
 assert.equal(localBuy.state.redemptions[0].fulfilled, false);
 // Nhật ký thu nhập: mỗi lần cộng điểm ghi 1 dòng {userId,type,gained,at,after}; không cộng thì không ghi.
 assert.ok(Array.isArray(localData.xpLog) && localData.xpLog.length > 0, 'xpLog must record gained points');
@@ -821,4 +816,4 @@ promoData.config.promo = { percent: 20, endsAt: Date.now() - 1 };
 assert.equal(activePromo(promoData.config), null, 'expired promo inactive');
 assert.equal(effectiveRewards(promoData.config).at(0).cost, 100, 'expired promo restores cost');
 
-console.log(`OK — ${Object.keys(STEPS).length} môn, ${lessons} bài, ${questions} câu, ${EXTRA_EXAMS.length} đề/${examQuestions} câu, worker login/server-state/admin/inline-button/AI-bridge checks passed`);
+console.log(`OK — ${Object.keys(STEPS).length} môn, ${lessons} bài, ${questions} câu, đề thi ngẫu nhiên (bỏ đề fix cứng), worker login/server-state/admin/inline-button/AI-bridge checks passed`);
