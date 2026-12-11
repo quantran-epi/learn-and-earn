@@ -8,6 +8,10 @@ import { chaptersOf, chapterKey, comboFactor, rankOfLevel, rollCard, cardsInRank
 import { VUNG1_POOL, regionSet, passMark, regionOf } from './vung1-pool.mjs';
 import { scoredOf, quotaLeftDaily as quotaLeft, quotaTakeDaily as quotaTake, QUOTA } from '../js/quota.js';
 import { winterNight, winter12PassMark, sponzaSet, SPONZA_ITEMS, SPONZA_PASS, SPONZA_PIECE, SPONZA_FINAL } from '../js/event-pools.js';
+import { tetTray, tetNpc, tetSet, tetCoinsFor, tetDish, tetDishInTray, TET_TRAY_TOTAL, TET_MAX_COINS } from '../js/tet-data.js';
+
+// Đủ mâm cỗ → +300 điểm game, MỘT lần/sự kiện (độc lập quota ngày).
+export const TET_TRAY_REWARD = 300;
 const CORS = {};
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 export { DEFAULT_REWARDS };
@@ -56,6 +60,7 @@ export const EMPTY_STATE = () => ({
   daily: { date: '', done: 0, goal: 3, scored: {}, counters: emptyCounters(), claimed: [] },
   progress: {}, chapters: {}, cardCopies: {}, spentCards: {}, lifeBoxClaimed: false, lastExamIds: {}, issuedExams: {},
   regions: {},
+  tet: { coins: 0, tray: '', bought: [], done: {}, rewardAt: 0 },
   regionTry: {},     // số lượt đã chơi mỗi địa danh — quyết định bộ câu (server rút, client không tự chọn)
   winter12: { done: {} },   // 12 Đêm: { done: { <đêm>: {right,total,at} } }
   sponza: { found: {}, finalAt: 0 }, // Ngôi Đền: { found: { <vật>: {...} }, finalAt }
@@ -89,6 +94,12 @@ export const EVENT_TYPES = [
     id: 'sponza',
     name: 'Ngôi Đền Không Tên',
     desc: 'Bốn vật phát sáng trong khu đền bỏ hoang; giải đủ bốn bài để mở bí mật cuối.',
+    status: 'new',
+  },
+  {
+    id: 'tet',
+    name: 'Phiên chợ Tết',
+    desc: 'Chợ quê đêm 30 Tết: giải đố các gánh hàng để kiếm vàng, chọn một mâm cỗ. Đủ mâm thưởng 300 điểm.',
     status: 'new',
   },
 ];
@@ -350,6 +361,11 @@ export function readState(data, userId) {
   state.winter12 = isObj(state.winter12) ? state.winter12 : { done: {} };
   if (!isObj(state.winter12.done)) state.winter12.done = {};
   state.sponza = isObj(state.sponza) ? state.sponza : { found: {}, finalAt: 0 };
+  state.tet = isObj(state.tet) ? state.tet : { coins: 0, tray: '', bought: [], done: {}, rewardAt: 0 };
+  state.tet.coins = num(state.tet.coins);
+  state.tet.tray = typeof state.tet.tray === 'string' ? state.tet.tray : '';
+  if (!Array.isArray(state.tet.bought)) state.tet.bought = [];
+  if (!isObj(state.tet.done)) state.tet.done = {};
   if (!isObj(state.sponza.found)) state.sponza.found = {};
   state.events = isObj(state.events) ? state.events : {};
   // Migrate mô hình cũ state.event = { v1: ts } sang state.events.treasure_land.
@@ -995,6 +1011,77 @@ export function applyAction(data, userId, action, actionId) {
         why = `${why} + bí mật cuối`;
       }
     }
+  } else if (a.type === 'tet') {
+    /* Phiên Chợ Cuối Năm. Hợp đồng đầy đủ nằm ở scripts/tet-selftest.mjs và
+       scripts/testflag-selftest.mjs. Tóm tắt:
+       - op 'tray': chọn 1 trong 3 mâm, 1 lần. Cờ test thì đổi được nhiều lần + cộng sẵn 200 vàng.
+       - op 'npc': 4 câu Toán/Anh do SERVER rút (tetSet), lần đầu 4×5 + 15 thưởng, làm lại 0.
+       - op 'buy': chỉ mua món thuộc mâm đã chọn, trừ đúng giá; mua đủ mâm +300 điểm MỘT lần/event.
+       Mâm là thưởng một lần, ĐỘC LẬP quota ngày (sếp chốt 2026-12-11). */
+    const op = clean(a.op, 10);
+    if (!isObj(state.events?.tet) || !state.events.tet.on || !eventLive('tet')) throw new Error('Sự kiện chưa mở cho tài khoản này');
+    const test = state.events.tet.data?.test === true;
+    const tet = isObj(state.tet) ? state.tet : (state.tet = { coins: 0, tray: '', bought: [], done: {}, rewardAt: 0 });
+    tet.coins = num(tet.coins);
+    tet.bought = Array.isArray(tet.bought) ? tet.bought.map(String) : [];
+    tet.done = isObj(tet.done) ? tet.done : {};
+    if (op === 'tray') {
+      const trayId = clean(a.trayId, 20);
+      const tray = tetTray(trayId);
+      if (!tray) throw new Error('Mâm không hợp lệ');
+      if (tet.tray === trayId) throw new Error('Bạn đã chọn mâm này rồi');
+      if (tet.tray && !test) throw new Error('Đã chọn mâm rồi — không đổi được');
+      // Test: đổi mâm nhiều lần, lần đầu cộng sẵn 200 vàng để thử mua hết mâm.
+      if (test && !tet.tray) tet.coins = Math.max(tet.coins, TET_TRAY_TOTAL);
+      tet.tray = trayId;
+      why = `Tết — chọn ${tray.name}`;
+    } else if (op === 'npc') {
+      const npc = tetNpc(clean(a.npcId, 20));
+      if (!npc) throw new Error('NPC không hợp lệ');
+      const set = tetSet(npc.id);
+      const answers = isObj(a.answers) ? a.answers : {};
+      const given = Object.keys(answers).sort();
+      const expected = set.map((q) => q.id).sort();
+      if (given.length !== expected.length || expected.some((id, i) => id !== given[i])) throw new Error('Đáp án không khớp bài này');
+      let right = 0;
+      for (const q of set) {
+        const got = answers[q.id];
+        if (!Number.isInteger(got) || got < 0 || got >= q.options.length) throw new Error('Đáp án không hợp lệ');
+        if (got === q.answer) right++;
+      }
+      const firstTime = !isObj(tet.done[npc.id]);
+      // Lần đầu cộng vàng (đúng × 5 + 15 thưởng hoàn thành, không phạt câu sai).
+      // Làm lại chỉ ghi đè số câu đúng để UI hiện, KHÔNG cộng thêm.
+      const coins = firstTime ? tetCoinsFor(right, true) : 0;
+      if (firstTime) { tet.coins += coins; gained = coins; }
+      tet.done[npc.id] = { right, total: set.length, at: Date.now() };
+      passed = right === set.length;
+      why = `Tết — ${npc.name} ${right}/${set.length}${firstTime ? '' : ' (làm lại)'}`;
+    } else if (op === 'buy') {
+      const dishId = clean(a.dishId, 30);
+      const dish = tetDish(dishId);
+      if (!dish) throw new Error('Món không hợp lệ');
+      if (!tet.tray) throw new Error('Chọn mâm trước đã');
+      if (!tetDishInTray(tet.tray, dish.id)) throw new Error('Món không thuộc mâm đã chọn');
+      if (tet.bought.includes(dish.id)) throw new Error('Món này đã mua rồi');
+      if (tet.coins < dish.cost) throw new Error(`Còn thiếu ${dish.cost - tet.coins} vàng`);
+      tet.coins -= dish.cost;
+      tet.bought.push(dish.id);
+      // Đủ cả mâm → +300 điểm, đúng MỘT lần cho cả sự kiện (không theo quota ngày).
+      const tray = tetTray(tet.tray);
+      if (tray && !tet.rewardAt && tray.dishes.every((d) => tet.bought.includes(d.id))) {
+        tet.rewardAt = Date.now();
+        bonus = Math.round(TET_TRAY_REWARD * rate);
+        gained += bonus;
+        state.xp = num(state.xp) + bonus;
+        piece = { tray: tray.id };
+        if (test) tet.rewardTest = true;
+        why = `Tết — đủ ${tray.name}`;
+      } else {
+        why = `Tết — mua ${dish.name}`;
+      }
+    } else throw new Error('Thao tác Tết không hợp lệ');
+    // stateForClient trả nguyên state.tet nên client đọc { coins, tray, bought, done, rewardTest }.
   } else if (a.type === 'ackGift') {
     const gid = clean(a.giftId, 60);
     const hit = (state.gifts || []).filter((x) => isObj(x) && (gid === '*' || x.id === gid));

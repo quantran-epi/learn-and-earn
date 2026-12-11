@@ -1340,6 +1340,12 @@ const EVENT_NEWS = {
     body: 'Một ngôi đền hoang, bốn vật phát sáng. Lại gần, giải đúng bài của mỗi vật để mở một mảnh — đủ bốn mảnh thì mở được bí mật cuối.',
     page: './docs/sponza-secret.html',
   },
+  tet: {
+    icon: '🧧',
+    title: 'Sự kiện mới: Phiên chợ Tết',
+    body: 'Chợ quê đêm 30 Tết: giải đố các gánh hàng để kiếm vàng, rồi chọn một mâm cỗ. Đủ mâm thưởng 300 điểm.',
+    page: './docs/tet-market-ui.html',
+  },
 };
 async function checkEventNews() {
   const s = getState();
@@ -1483,6 +1489,7 @@ function eventHomeCard() {
   const pages = [
     { type: 'winter12', id: 'event-open-winter', icon: '🎄', title: '12 Đêm Giáng Sinh đang mở', sub: 'Mỗi đêm một bộ câu · vòng quanh thế giới' },
     { type: 'sponza', id: 'event-open-sponza', icon: '🏛️', title: 'Ngôi Đền Không Tên đang mở', sub: 'Bốn vật phát sáng · mỗi vật một bài đố' },
+    { type: 'tet', id: 'event-open-tet', icon: '🧧', title: 'Phiên chợ Tết đang mở', sub: 'Giải đố gánh hàng · chọn mâm cỗ' },
   ].filter((p) => eventOpen(p.type));
   const pageCards = pages.map((p) => {
     const c = cd(p.type);
