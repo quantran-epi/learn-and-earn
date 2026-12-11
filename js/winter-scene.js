@@ -50,6 +50,21 @@ const REGIONS = {
     snowPx: { line: 5820, soft: 260, slope: 0.55, minAmt: 0.0 },
     mw: 1.5, mist: 1.1, bump: 0.45, nrmS: 0.80,
     sunPos: [0.42, 0.30, 0.68],
+    // Vòng bay RIÊNG, nằm TRONG mép DEM (DEM thật ±12.6 km, lưới mở rộng chỉ tới
+    // ±17.9 km). Vòng mặc định có bán kính 0.59×SIZE ≈ 15 km → camera mở màn đứng
+    // TRÊN vành đất chế thêm, dốc xuống, ngoài dãy núi → cả khối đọc thành "hòn đảo
+    // lơ lửng" (sếp bắt 2026-12-11). 6 mốc dưới đây ở bán kính ~0.45×SIZE ≈ 11 km,
+    // y = cao độ MẶT ĐẤT tại chỗ + ~0.15×RELIEF (khoảng 400 m trên sườn) ⇒ luôn đứng
+    // trong núi, chân trời kín bốn phía. Số đo python: ground_frac 0.17–0.63.
+    orbit: [
+      [0.371, 0.53, 0.254],    // đất 0.27 → mắt 0.53
+      [-0.034, 0.44, 0.449],   // đất 0.17 → mắt 0.44 (mốc thấp, lướt sườn)
+      [-0.406, 0.60, 0.195],   // đất 0.39 → mắt 0.60
+      [-0.371, 0.79, -0.254],  // đất 0.63 → mắt 0.79
+      [0.034, 0.72, -0.449],   // đất 0.56 → mắt 0.72
+      [0.406, 0.69, -0.195],   // đất 0.53 → mắt 0.69
+    ],
+    target: [0.02, 0.62, 0.02], targetFollow: 0.45,
     aurora: false, pines: 0, shards: 0, ice: 0, flags: true, lakes: true, clouds: true, camH: 0.72, camD: 0.62,
   },
   baikal: {
@@ -260,12 +275,43 @@ export async function mountScene(host, opts) {
       c: { value: new THREE.Color(R.sky[2]) },
       mw: { value: R.mw || 1.0 },
       aur: { value: R.aurora ? 1.0 : 0.0 },
+      t: { value: 0 },
     },
     vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
     fragmentShader: `
-      varying vec3 vP; uniform vec3 a,b,c; uniform float mw, aur;
+      varying vec3 vP; uniform vec3 a,b,c; uniform float mw, aur, t;
       float hash(vec3 p){ return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453); }
       float hash2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+      // Hash KHÔNG dùng sin cho sao. sin-hash mất chính xác khi toạ độ ô lớn
+      // (scale 620 → |x| ≈ 1e5, float32 sai số ~1e-2 → nhân 43758 thì fract lệch
+      // CÓ QUY LUẬT theo lưới ô) ⇒ sao xếp thành hàng/cột đều nhau, đọc thành
+      // "dải sao thẳng tắp" (sếp bắt 2026-12-11). Integer-mix giữ phân bố đều.
+      float hashA(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+      // ---- Sao: lưới ô KINH–VĨ ĐỘ (2 chiều trên cầu) ----
+      // floor(dir*scale) là lưới LẬP PHƯƠNG 3D; chiếu lên cầu, các mặt phẳng của khối
+      // cắt nhau thành vòng cung/hàng đều đặn — đúng "dải sao thẳng tắp" sếp thấy
+      // (2026-12-11). Lưới 2D theo (az, el) không sinh vòng cung.
+      // Khoảng cách đo bằng GÓC THẬT: Δaz nhân cos(el) (gần cực thì vòng kinh tuyến
+      // hẹp lại), nếu không sao gần thiên đỉnh bị kéo thành nan hoa. Bán kính bị kẹp
+      // theo 40% ô cục bộ để quầng không tràn ra ngoài ô (tràn = tàn dư mép ô).
+      #define SPI 3.14159265
+      float starCell(vec3 d, float nAz, float nEl, float thresh, float radRad, float seed, float tt){
+        float el = asin(clamp(d.y, -1.0, 1.0));
+        vec2 uv = vec2(atan(d.z, d.x) / (2.0 * SPI) + 0.5, el / SPI + 0.5) * vec2(nAz, nEl);
+        vec2 cell = floor(uv), f = fract(uv);
+        vec3 k = vec3(cell, seed);
+        float mag = hashA(k + 3.0);
+        if (mag < thresh) return 0.0;
+        vec2 rnd = vec2(hashA(k + 11.0), hashA(k + 19.0)) * 0.5 + 0.25;   // nửa giữa ô
+        // độ lệch khỏi tâm sao quy ra GÓC THẬT (radian): Δaz×cos(el), Δel
+        float da = (f.x - rnd.x) * (2.0 * SPI / nAz) * max(0.08, cos(el));
+        float de = (f.y - rnd.y) * (SPI / nEl);
+        float cellAng = SPI / nEl;                                   // cạnh ô theo vĩ độ
+        float rad = min(radRad, cellAng * 0.4);                      // kẹp theo ô cục bộ
+        float gain = 0.6 + 0.4 * hashA(k + 29.0);
+        float tw = 0.88 + 0.12 * sin(tt * (1.3 + 2.7 * hashA(k + 37.0)) + mag * 40.0);
+        return smoothstep(rad * gain, 0.0, length(vec2(da, de))) * tw;
+      }
       float n3(vec3 p){
         vec3 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
         float n = 0.0;
@@ -293,30 +339,24 @@ export async function mountScene(host, opts) {
         float bandMask = (band + halo) * (1.0 - dust * 0.55);
         vec3 mwCol = mix(vec3(0.34,0.44,0.72), vec3(0.92,0.86,0.74), band);
         col += mwCol * bandMask * cloud * 0.22 * mw;
-        float dense = hash(floor(dir * 1500.0));
-        col += vec3(0.90,0.92,1.0) * bandMask * smoothstep(0.982, 1.0, dense) * 0.55 * mw;
-        float grain = hash2(floor(dir.xz * 900.0) + floor(dir.y * 900.0));
-        col += vec3(0.85,0.88,1.0) * bandMask * smoothstep(0.9950, 1.0, grain) * 0.20 * mw;
+        // Hạt mịn trong dải Ngân Hà: cũng dùng lưới kinh–vĩ độ như sao, chỉ khác
+        // mật độ và bị nhân bandMask. Bản cũ tô sáng cả khối lưới 3D ⇒ ô vuông.
+        col += vec3(0.90,0.92,1.0) * bandMask * mw * 0.55 * starCell(dir, 1100.0, 550.0, 0.93, 0.0018, 5.0, t);
+        col += vec3(0.85,0.88,1.0) * bandMask * mw * 0.20 * starCell(dir, 1700.0, 850.0, 0.93, 0.0016, 6.0, t);
 
+        // Sao: 3 tầng mật độ, lưới kinh–vĩ độ. Cỡ ô tính theo pixel: ở 900 px cao,
+        // fov 52° ⇒ ~992 px/rad. Ô vĩ độ = π/nEl rad, ô kinh độ = 2π/nAz rad; đặt
+        // nAz = 2·nEl để ô VUÔNG trên màn hình. Ô 12 / 7 / 4.5 px ⇒
+        // nEl 260 / 445 / 693 và nAz 520 / 890 / 1386. radius ~1.5 px = 0.0015 rad.
         float stars = 0.0;
-        for (int layer = 0; layer < 3; layer++) {
-          float scale  = layer == 0 ? 150.0 : (layer == 1 ? 300.0 : 620.0);
-          float thresh = layer == 0 ? 0.55   : (layer == 1 ? 0.42   : 0.30);
-          float radius = layer == 0 ? 0.085  : (layer == 1 ? 0.070  : 0.055);
-          float power  = layer == 0 ? 0.95   : (layer == 1 ? 0.50   : 0.22);
-          vec3 cell = floor(dir * scale), f = fract(dir * scale);
-          vec3 rnd  = vec3(hash(cell), hash(cell + 17.0), hash(cell + 43.0));
-          stars += smoothstep(radius, 0.0, length(f - rnd)) * step(thresh, hash(cell + 91.0)) * power;
-        }
-        stars *= smoothstep(0.47, 0.62, h) * (0.85 + 0.35 * (1.0 - abs(dist)));
+        stars += starCell(dir,  520.0,  260.0, 0.980, 0.0022, 1.0, t) * 1.00;
+        stars += starCell(dir,  890.0,  445.0, 0.995, 0.0017, 2.0, t) * 0.45;
+        stars += starCell(dir, 1386.0,  693.0, 0.990, 0.0015, 3.0, t) * 0.18;
+        // thưa dần về chân trời (mật độ + cường độ giảm), không cắt phựt
+        stars *= smoothstep(0.46, 0.70, h) * (0.75 + 0.45 * (1.0 - abs(dist)));
         col += vec3(0.88, 0.92, 1.0) * stars;
-        {
-          vec3 cell = floor(dir * 70.0), f = fract(dir * 70.0);
-          vec3 rnd  = vec3(hash(cell + 3.0), hash(cell + 29.0), hash(cell + 61.0));
-          float d   = length(f - rnd);
-          float present = step(0.55, hash(cell + 131.0));
-          col += vec3(0.95, 0.96, 1.0) * (smoothstep(0.075, 0.0, d) + smoothstep(0.20, 0.0, d) * 0.10) * present * smoothstep(0.50, 0.66, h);
-        }
+        // sao sáng lẻ: cùng lưới kinh–vĩ độ, tầng thưa + quầng rộng
+        col += vec3(0.95, 0.96, 1.0) * smoothstep(0.50, 0.66, h) * starCell(dir, 150.0, 75.0, 0.975, 0.0045, 4.0, t);
 
         /* cực quang: dải dọc theo phương bắc, chỉ bật cho Alaska (aur=1) */
         if (aur > 0.5) {
@@ -332,6 +372,7 @@ export async function mountScene(host, opts) {
   }));
   sky.renderOrder = -1;
   scene.add(sky);
+  const skyMat = sky.material;             // cần uniform t cho twinkle
 
   /* ---------- texture đá CC0 ---------- */
   // Thêm 3 texture thật (Poly Haven CC0) cho chùa: ngói, gỗ, đá xây. Màu phẳng
@@ -1835,6 +1876,7 @@ export async function mountScene(host, opts) {
     const dt = Math.min(clock.getDelta(), 0.05);
     elapsed += dt;
     if (waterMat) waterMat.uniforms.uTime.value = elapsed;
+    skyMat.uniforms.t.value = elapsed;        // twinkle sao
     if (dt) applyFly(dt);
     for (const s of snowLayers) {
       const arr = s.pts.geometry.attributes.position;
