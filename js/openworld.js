@@ -91,7 +91,7 @@ function buildRing(ring, cx, cz) {
   // Bảng màu sáng hơn hẳn bản trước (0.055 → bệt đen); rock tách khỏi cỏ rõ.
   // Rừng nhiệt đới: xanh là CHỦ ĐẠO, đá chỉ lộ trên vách dốc, tuyết chỉ trên đỉnh thật cao.
   const grassLo = [0.055, 0.135, 0.055], grassHi = [0.105, 0.205, 0.085];
-  const rock = [0.46, 0.44, 0.40], snow = [0.86, 0.90, 0.96];
+  const rock = [0.42, 0.40, 0.37], snow = [0.86, 0.90, 0.99];   // 1.05 quá trắng, mất khối
   for (let k = 0; k <= rows; k++) {
     const t = k / rows;
     const r = r0 * Math.pow(r1 / r0, t);          // giãn theo log → gần dày, xa thưa
@@ -111,7 +111,12 @@ function buildRing(ring, cx, cz) {
       cr += (grassHi[0] - cr) * g2; cg += (grassHi[1] - cg) * g2; cb += (grassHi[2] - cb) * g2;
       const rk = clamp((slope / VERT - 0.72) / 0.42, 0, 1);   // >36° bắt đầu lộ đá, >57° đá hẳn
       cr += (rock[0] - cr) * rk; cg += (rock[1] - cg) * rk; cb += (rock[2] - cb) * rk;
-      const sn = clamp((real - 1500) / 380, 0, 1) * (1 - clamp((slope / VERT - 1.9) / 0.8, 0, 1));
+      // Tuyết không phủ vách đứng: dốc > ~40° vẫn lộ đá, cho khối núi có vân.
+      // DEM 292 m ở 20 km quá mượt → khối tuyết thành tấm trắng phẳng; thêm vân đá
+      // dạng sóng để mắt đọc ra "núi" chứ không phải bức tường (0 draw call thêm).
+      const snowRib = 0.5 + 0.5 * Math.sin((x * 0.021 + z * 0.017) * 3.0);
+      const sn = clamp((real - 1300) / 260, 0, 1) * (1 - clamp((slope / VERT - 1.60) / 0.55, 0, 1))
+               * (1 - 0.45 * clamp((snowRib - 0.55) / 0.4, 0, 1) * clamp(real / 1800, 0, 1));
       cr += (snow[0] - cr) * sn; cg += (snow[1] - cg) * sn; cb += (snow[2] - cb) * sn;
       // Sông: xanh nước, hơi sáng hơn cỏ để đọc được ở 300 m.
       const wtr = wetAt(x, z);
@@ -218,26 +223,39 @@ export async function mountOpenWorld(host, opts) {
   canvas.style.display = 'block';
   canvas.style.touchAction = 'none';
 
-  // Sương phải TRÙNG màu chân trời của skydome (uniform c = 0x1d3550), nếu sáng hơn thì
-// rặng xa bị sương nhuộm thành dải xám ngang (sếp thấy ở ảnh 1500 m 2026-12-12).
-  const MIST = 0x1d3550;
+  // MIST phải bằng MÀU SKY THỰC SỰ RENDER RA ở chân trời, không phải màu uniform.
+  // Đo ảnh 1500 m: uniform c = 0x1d3550 nhưng qua tone mapping + colorspace sky ra
+  // #072546, còn fog pha thẳng ra #1d3550 → dải xám ngang sáng hơn trời. Đo rồi đặt
+  // MIST = #072546; đổi tonemapping/exposure thì phải đo lại.
+  // Chân trời phải SÁNG hơn địa hình đã pha sương thì mới không thành băng ngang.
+  // Đo ảnh: terrain có sương ở 40–60 % ra lum 56–60, trời cũ = 33 → dải sáng. Đặt sương
+  // = màu chân trời MỚI (lum ~66) thì mọi khoảng cách đều ≤ trời. Trời đêm thật cũng có
+  // dải sáng ở chân trời (tán xạ) — Kailash cũng vậy.
+  // Sương = đúng màu chân trời, và CẢ HAI đều không tonemap nên render ra cùng một
+  // mã màu. Sương tối hơn trời = ban đêm đúng nghĩa (sếp: sương đêm không được sáng hơn trời).
+  const MIST = 0x0a1f33;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(MIST);
   // Sương tuyến tính tới 25 km: mép vành xa (40 km) luôn bị nuốt, không bao giờ thấy chân trời cắt.
   // Sương bắt đầu từ 3 km (trước là 250 m → cả mặt đất gần cũng bị pha sương, đọc ra 'mờ tịt').
-  scene.fog = new THREE.Fog(MIST, 2500, 26000);   // xa 26 km: rặng 10–20 km có độ sâu rõ
+  // far 26 km để rặng 10–20 km còn lớp lớp. Nhưng sương CHỈ ĐỦ 50–70 % ở khoảng đó thì
+  // địa hình xanh trộn với sương ra SÁNG HƠN trời (đo: lum 57 vs 33) → vẫn là băng ngang.
+  // near 4 km để gần không bị bạc; far giữ 26 km nhưng xem lại nếu band quay lại.
+  scene.fog = new THREE.Fog(MIST, 5000, 46000);   // 46 km: khối núi 20–25 km còn đọc được (sếp yêu cầu)
   const camera = new THREE.PerspectiveCamera(58, 1, 1, FAR_PLANE);   // 58° như Kailash-ish: ít méo, chi tiết to hơn
   camera.rotation.order = 'YXZ';
 
   scene.add(new THREE.HemisphereLight(0x9fb4cc, 0x2a3324, 0.85));
   scene.add(new THREE.AmbientLight(0x3a4a5c, 0.55));   // tán cây phía khuất không đen tuyền
-  const sunDir = new THREE.Vector3(0.42, 0.55, 0.2).normalize();
+  // Trăng THẤP (cao độ ~17°): nguồn sáng nghiêng tạo mảng sáng/tối lớn trên sườn —
+  // đây là thứ cho chiều sâu mạnh nhất mà 0 draw call thêm (sếp 2026-12-12).
+  const sunDir = new THREE.Vector3(-0.62, 0.30, 0.72).normalize();
   const sun = new THREE.DirectionalLight(0xa8bcd8, 1.70);   // trăng — đủ mạnh để bắt khối
   sun.position.copy(sunDir).multiplyScalar(1000);
   scene.add(sun);
   // Rim + fill như winter-scene: khối núi có viền sáng, vách không bệt một màu.
-  const rim = new THREE.DirectionalLight(0x9fb6d8, 0.55);
-  rim.position.set(2.4, 0.9, -2.2);
+  const rim = new THREE.DirectionalLight(0x9fb6d8, 0.80);
+  rim.position.set(2.4, 0.55, -2.2);
   scene.add(rim);
   const fill = new THREE.DirectionalLight(0x6f86a8, 0.30);
   fill.position.set(-2.6, 1.2, 2.0);
@@ -253,8 +271,8 @@ export async function mountOpenWorld(host, opts) {
     uniforms: {
       a: { value: new THREE.Color(0x04070f) },        // thiên đỉnh tối
       b: { value: new THREE.Color(0x0a1426) },
-      c: { value: new THREE.Color(0x1d3550) },        // chân trời
-      mw: { value: 1.25 },
+      c: { value: new THREE.Color(MIST) },            // chân trời === sương
+      mw: { value: 1.45 },   // dải hẹp + halo mỏng rồi thì 1.45 đã rất rõ, không bông
       aur: { value: 0.0 },
       t: { value: 0 },
     },
@@ -294,23 +312,28 @@ export async function mountOpenWorld(host, opts) {
       void main(){
         vec3 dir = normalize(vP);
         float h = dir.y*0.5+0.5;
-        // Chân trời phải giữ màu c lâu hơn (0.50→0.60): sương cảnh dùng ĐÚNG màu c,
-        // nếu sky tối đi ngay trên đường chân trời thì rặng xa bị sương nhuộm thành
-        // DẢI XÁM ngang (sếp thấy ở ảnh 1500 m 2026-12-12).
-        vec3 col = mix(c, b, smoothstep(0.60,0.80,h));
-        col = mix(col, a, smoothstep(0.74,0.99,h));
-        col = mix(c, col, smoothstep(0.38,0.58,h));
+        // h = dir.y*0.5+0.5 → đường chân trời là h=0.5. Sương cảnh = đúng màu c, nên sky
+        // PHẢI giữ nguyên c suốt từ h=0 tới ~0.56; trước đây có thêm
+        // mix(c, col, smoothstep(0.38,0.58,h)) làm h=0.5 chỉ còn 50 % c → trời tối hơn
+        // sương đúng một dải ngay trên rặng (sếp thấy 2026-12-12). Bỏ dòng đó.
+        vec3 col = mix(c, b, smoothstep(0.56,0.82,h));
+        col = mix(col, a, smoothstep(0.76,0.99,h));
         // --- Ngân Hà ---
         vec3 bandN = normalize(vec3(0.62, 0.58, 0.0));
         float dist = dot(dir, bandN);
-        float band = exp(-pow(dist * 4.2, 2.0));
-        float halo = exp(-pow(dist * 1.9, 2.0)) * 0.26;
-        float dust = smoothstep(0.012, 0.055, abs(dist)) * 0.50;
-        float cloud = fbm3(dir * 9.0) * 0.60 + fbm3(dir * 26.0) * 0.40;
-        cloud = smoothstep(0.38, 0.72, cloud);
-        float bandMask = (band + halo) * (1.0 - dust * 0.55);
-        vec3 mwCol = mix(vec3(0.34,0.44,0.72), vec3(0.92,0.86,0.74), band);
-        col += mwCol * bandMask * cloud * 0.24 * mw;
+        // Dải hẹp + làn bụi tối dọc giữa. fbm chỉ được ĐIỀU CHỈNH độ sáng trong dải
+        // (0.45..1.0), không được tự tạo khối sáng — nếu không nó đọc ra đám mây bông.
+        float band = exp(-pow(dist * 7.5, 2.0));
+        float halo = exp(-pow(dist * 3.0, 2.0)) * 0.07;   // halo mỏng: 0.16 làm thành mây
+        float dustN = fbm3(vec3(dir.x * 4.0, dir.y * 9.0, dir.z * 4.0));
+        float dust = smoothstep(0.30, 0.62, dustN) * exp(-pow(dist * 9.0, 2.0));
+        // Tần số CAO + biên độ THẤP = hạt, không phải mây tích. Ở 4–6 octave tần số thấp
+        // mắt đọc ra 'mây'; hạt mịn mới đọc ra 'dải sao dày'.
+        float cloudN = fbm3(dir * 55.0) * 0.7 + fbm3(dir * 130.0) * 0.3;
+        float cloud = 0.62 + 0.38 * smoothstep(0.35, 0.65, cloudN);
+        float bandMask = (band + halo) * (1.0 - dust * 0.85);
+        vec3 mwCol = mix(vec3(0.34, 0.44, 0.72), vec3(1.00, 0.96, 0.88), band);
+        col += mwCol * bandMask * cloud * 0.62 * mw;
         col += vec3(0.90,0.92,1.0) * bandMask * mw * 0.55 * starCell(dir, 1100.0, 550.0, 0.93, 0.0018, 5.0, t);
         col += vec3(0.85,0.88,1.0) * bandMask * mw * 0.20 * starCell(dir, 1700.0, 850.0, 0.93, 0.0016, 6.0, t);
         // --- Sao: 3 tầng mật độ ---
@@ -322,9 +345,9 @@ export async function mountOpenWorld(host, opts) {
         col += vec3(0.88, 0.92, 1.0) * stars;
         col += vec3(0.95, 0.96, 1.0) * smoothstep(0.50, 0.66, h) * starCell(dir, 150.0, 75.0, 0.975, 0.0045, 4.0, t);
         gl_FragColor = vec4(col, 1.0);
-        // ShaderMaterial KHÔNG tự chạy tone mapping: thiếu dòng này thì chân trời (không
-        // tonemap) sáng/tối khác sương cảnh (ACES) → dải xám ngang ở ảnh 26–30 km.
-        #include <tonemapping_fragment>
+        // KHÔNG tonemap: three chèn fog_fragment SAU tonemapping, nên sương luôn ở dạng
+        // chưa tonemap. Sky không tonemap → chân trời sky ra đúng màu uniform MIST, khớp
+        // tuyệt đối với sương. Có tonemap thì trời tối hơn sương → dải ngang.
         #include <colorspace_fragment>
       }`,
   }));

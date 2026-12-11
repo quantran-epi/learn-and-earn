@@ -61,7 +61,7 @@ function fineAt(x, z) {
 // Phóng đại chiều đứng — ĐÚNG cách Kailash/Mẫu Sơn làm (winter-scene R.vert 1.8–2.1).
 // SRTM cell 292 m ở tỉ lệ 432 km cho relief quá thoải, đọc ra "đồi búp bê"; ×1.55 trả
 // lại cảm giác núi. Mọi thứ đọc cao độ qua đây (lưới, prop, camera) nên vẫn khớp tuyệt đối.
-export const VERT = 1.55;
+export const VERT = 2.05;   // như Mẫu Sơn (winter-scene 2.1): relieve 432 km đọc ra NÚI
 
 // Chi tiết bề mặt (không phải địa hình bịa): gồ ghề 60–400 m mà SRTM cell 292 m cắt mất.
 // ±12 m, TẤT ĐỊNH theo (x,z) → vẫn là hàm thuần, mọi chỗ đọc cùng một giá trị.
