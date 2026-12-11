@@ -360,7 +360,12 @@ export async function mountScene(host, opts) {
       // được 2026-12-11). Đồi gợn + sương đọc ra thành dãy núi xa.
       const far = 1 - s;
       const ridgeFar = (fbm(pos.getX(vi) * 1.1 / Math.max(1, SIZE), pos.getZ(vi) * 1.1 / Math.max(1, SIZE), 4) - 0.5) * SIZE * 0.16 * far;
-      pos.setY(vi, yOf(demAtUV(pos.getX(vi), pos.getZ(vi))) * s + (rimY + ridgeFar) * (1 - s));
+      // Đáy hồ hạ xuống DƯỚI mực nước: nếu để cao độ DEM thật (nhấp nhô ±30 m) thì
+      // có ô nhô lên trên mặt nước (nước "tràn" lên bờ) và có ô tụt sâu (mặt nước
+      // lơ lửng). Ép đáy phẳng dưới mực nước thì địa hình luôn che nước ở bờ.
+      const isLakeV = lakeMask && waterAt(pos.getX(vi), pos.getZ(vi));
+      const yT = isLakeV ? yOf(wyM) - SIZE * 0.010 : yOf(demAtUV(pos.getX(vi), pos.getZ(vi)));
+      pos.setY(vi, yT * s + (rimY + ridgeFar) * (1 - s));
     }
   }
   /* micro-relief: thêm gờ đá để ánh sáng bắt khối. Biên độ theo bước lưới. */
@@ -638,7 +643,11 @@ export async function mountScene(host, opts) {
     const wm = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE), wmat);
     waterMat = wmat;
     wm.rotation.x = -Math.PI / 2;
-    wm.position.set(0, yOf(wyM) + SIZE * 0.004, 0);
+    // HẠ mặt nước xuống DƯỚI mực nước một chút, không nâng lên: nâng lên thì ở mọi
+      // ô có cao độ sát mực nước, tấm phẳng nổi TRÊN bờ/vành băng → nước tràn lên
+      // băng (sếp bắt 2026-12-11). Hạ xuống thì địa hình (luôn ≥ mực nước quanh bờ)
+      // luôn che nước, mép nước nằm dưới chân bờ.
+      wm.position.set(0, yOf(wyM), 0);
     wm.receiveShadow = false; wm.castShadow = false;
     scene.add(wm);
   }
