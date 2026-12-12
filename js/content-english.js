@@ -186,7 +186,7 @@ export const ENGLISH_STEPS = [
     formula: 'was/were + V-ing  |  used to + V',
     questions: [
       { id: 'e11-q1', q: 'While I ___ TV, the power went off.', options: ['watch', 'was watching', 'have watched', 'am watching'], answer: 1, why: 'Hành động đang diễn ra làm nền sau “while” dùng quá khứ tiếp diễn: was watching. Loại “watch” chưa chia; “have watched” sai thì; “am watching” là hiện tại tiếp diễn, không hợp với “went off”.' },
-      { id: 'e11-q2', q: 'While they ___ dinner, the phone rang.', options: ['had', 'were having', 'have', 'will have'], answer: 1, why: 'While + quá khứ tiếp diễn → were having.' },
+      { id: 'e11-q2', q: 'While they ___ dinner, the phone rang.', options: ['having', 'were having', 'have', 'will have'], answer: 1, why: 'Hành động đang diễn ra làm nền sau “while” dùng quá khứ tiếp diễn: were having. Loại “having” vì thiếu be; loại “have” và “will have” vì sai thì.' },
       { id: 'e11-q3', q: 'I ___ in this town when I was a child.', options: ['used to live', 'am used to live', 'use to living', 'was used living'], answer: 0, why: 'Thói quen cũ → used to live.' },
       { id: 'e11-q4', q: "She didn't ___ coffee before, but now she does.", options: ['used to drink', 'use to drink', 'used drink', 'using to drink'], answer: 1, why: 'Sau didn\'t dùng use to, bỏ d: didn\'t use to drink.' },
     ],

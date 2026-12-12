@@ -319,7 +319,7 @@ window.VUNG1_POOL = {
     {id:"e26-q3",q:"The boy, ___ won the prize, is my cousin.",a:["whom","who","that","which"],i:1,why:"Không định nghĩa, chỉ người làm chủ ngữ → who; không dùng that."},
     {id:"e43-q5",q:"Please ___ your phone during the film.",a:["switch on","switch off","put on","turn up"],i:1,why:"Tắt điện thoại trong rạp → switch off."},
     {id:"e46-q3",q:"Unless it rains, we ___ the trip tomorrow.",a:["would enjoy","will enjoy","enjoy","enjoyed"],i:1,why:"Unless = if not; mệnh đề chính của loại 1 dùng will enjoy."},
-    {id:"e73-q2",q:"Report the sentence: “I will help you,” he said to me.",a:["He said he would help you.","He said he will help me.","He said he would help me.","He says he would help me."],i:2,why:"will → would và you → me: he said he would help me. Loại “will” vì chưa lùi thì; loại “help you” vì chưa đổi đại từ; loại “says” vì sai thì."}
+    {id:"e73-q2",q:"Report the sentence: “I will help you,” he said to me.",a:["He said he would help you.","He said he helps me.","He said he would help me.","He says he would help me."],i:2,why:"will → would và you → me: he said he would help me. Loại “he helps me” vì sai thì trong câu tường thuật quá khứ; loại “help you” vì chưa đổi đại từ; loại “says” vì sai thì tường thuật."}
     ]
   },
   v3cuchi: {
@@ -712,7 +712,7 @@ window.VUNG1_POOL = {
     {id:"e15-q1",q:"The work must ___ before Friday.",a:["is finishing","be finished","finish","finished"],i:1,why:"Modal + bị động → must be finished."},
     {id:"e18-q4",q:"He spoke ___ during the meeting. (polite)",a:["polite","politeness","politely","impolite"],i:2,why:"Trạng từ sửa động từ spoke → politely."},
     {id:"e33-q3",q:"The classroom ___ every day.",a:["cleans","has cleaned","cleaned","is cleaned"],i:3,why:"Phòng học được dọn → bị động hiện tại → is cleaned."},
-    {id:"e36-q3",q:"She goes to ___ school by bike every day.",a:["any","an","a","no article"],i:3,why:"go to school là cụm chỉ hoạt động học tập, không dùng mạo từ."},
+    {id:"e36-q3",q:"She goes to ___ bed at ten every night.",a:["any","an","a","no article"],i:3,why:"go to bed là cụm chỉ hoạt động đi ngủ, không dùng mạo từ. Loại “a” và “an” vì không nói “go to a bed” trong nghĩa này; loại “any” vì any không đứng trước danh từ số ít ở câu khẳng định."},
     {id:"e39-q3",q:"He worked hard, ___ he passed the exam.",a:["although","so","but","however"],i:1,why:"Làm việc chăm chỉ nên đậu bài: kết quả → so."},
     {id:"e42-q4",q:"Please ___ your homework before the deadline.",a:["put off","hand in","hand out","look after"],i:1,why:"Nộp bài → hand in; hand out là phát bài."},
     {id:"e56-q1",q:"The match was cancelled ___ the field was flooded.",a:["although","because of","however","because"],i:3,why:"Sau because là một mệnh đề có chủ ngữ và động từ."},

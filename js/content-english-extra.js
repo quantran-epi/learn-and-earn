@@ -144,7 +144,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     questions: [
       { id: 'e36-q1', q: 'I saw ___ eagle flying over the lake for the first time.', options: ['a', 'an', 'the', 'some'], answer: 1, why: '“for the first time” là lần đầu nhắc tới, và eagle bắt đầu bằng âm /iː/ → an eagle. Loại “a” vì sai mạo từ trước nguyên âm; loại “the” vì chưa xác định; loại “some” vì không dùng với danh từ đếm được số ít.' },
       { id: 'e36-q2', q: '___ water in this bottle is cold.', options: ['A', 'An', 'The', 'Few'], answer: 2, why: 'Nước trong chai này đã xác định → The water. “A/An” sai vì water không đếm được; “Few” chỉ đi với danh từ đếm được số nhiều.' },
-      { id: 'e36-q3', q: 'She goes to ___ school by bike every day.', options: ['a', 'an', 'any', 'no article'], answer: 3, why: 'go to school là cụm chỉ hoạt động học tập, không dùng mạo từ.' },
+      { id: 'e36-q3', q: 'She goes to ___ bed at ten every night.', options: ['a', 'an', 'any', 'no article'], answer: 3, why: 'go to bed là cụm chỉ hoạt động đi ngủ, không dùng mạo từ. Loại “a” và “an” vì không nói “go to a bed” trong nghĩa này; loại “any” vì any không đứng trước danh từ số ít ở câu khẳng định.' },
       { id: 'e36-q4', q: 'It is ___ hour’s walk to the station.', options: ['a', 'an', 'the', 'any'], answer: 1, why: 'hour bắt đầu bằng nguyên âm /aʊ/ (h câm) → an. Loại “a” vì sai âm; “the” vì chưa xác định; “any” vô nghĩa ở đây.' },
       { id: 'e36-q5', q: 'Which noun is uncountable?', options: ['Advice', 'Suggestion', 'Applicant', 'Interview'], answer: 0, why: 'advice là danh từ không đếm được; không nói "an advice".' },
     ],
@@ -322,7 +322,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     formula: 'If + V(s), will V · If + V2, would V · Unless + V(s), will V',
     questions: [
       { id: 'e46-q1', q: 'If I ___ you, I would apologise.', options: ['am', 'were', 'had been', 'will be'], answer: 1, why: 'Câu điều kiện loại 2 dùng were cho mọi ngôi: If I were you.' },
-      { id: 'e46-q2', q: 'If she took the bus, she ___ late.', options: ['isn’t', 'wouldn’t be', 'won’t be', 'wasn’t'], answer: 1, why: 'Điều kiện loại 2: If + V2, would + V → wouldn’t be.' },
+      { id: 'e46-q2', q: 'If she took the bus tomorrow, she ___ late.', options: ['isn’t', 'wouldn’t be', 'won’t be', 'wasn’t'], answer: 1, why: 'Có “tomorrow” nhưng mệnh đề if dùng V2 → điều kiện loại 2 (giả định): would + V → wouldn’t be. Loại “isn’t”, “won’t be” vì sai cấu trúc loại 2; loại “wasn’t” vì không dùng quá khứ đơn ở mệnh đề chính.' },
       { id: 'e46-q3', q: 'Unless it rains, we ___ the trip tomorrow.', options: ['will enjoy', 'enjoy', 'enjoyed', 'would enjoy'], answer: 0, why: 'Unless = if not; mệnh đề chính của loại 1 dùng will enjoy.' },
       { id: 'e46-q4', q: 'I would help you if I ___ time now.', options: ['have', 'had', 'will have', 'had had'], answer: 1, why: 'now chỉ hiện tại giả định → điều kiện loại 2: had.' },
       { id: 'e46-q5', q: 'If they ___ early, they will get good seats.', options: ['arrive', 'arrives', 'will arrive', 'arrived'], answer: 0, why: 'Điều kiện loại 1: mệnh đề if dùng hiện tại đơn, chủ ngữ số nhiều "they" nên dùng arrive; không dùng will trong mệnh đề if.' },

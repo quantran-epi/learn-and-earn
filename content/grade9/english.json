@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "3acfbcc65d",
+  "version": "52ba3845b9",
   "steps": [
     {
       "id": "e6",
@@ -237,12 +237,12 @@
           "q": "While they ___ dinner, the phone rang.",
           "options": [
             "will have",
-            "had",
+            "having",
             "have",
             "were having"
           ],
           "answer": 3,
-          "why": "While + quá khứ tiếp diễn → were having."
+          "why": "Hành động đang diễn ra làm nền sau “while” dùng quá khứ tiếp diễn: were having. Loại “having” vì thiếu be; loại “have” và “will have” vì sai thì."
         },
         {
           "id": "e11-q3",
@@ -2392,7 +2392,7 @@
         },
         {
           "id": "e36-q3",
-          "q": "She goes to ___ school by bike every day.",
+          "q": "She goes to ___ bed at ten every night.",
           "options": [
             "any",
             "an",
@@ -2400,7 +2400,7 @@
             "no article"
           ],
           "answer": 3,
-          "why": "go to school là cụm chỉ hoạt động học tập, không dùng mạo từ."
+          "why": "go to bed là cụm chỉ hoạt động đi ngủ, không dùng mạo từ. Loại “a” và “an” vì không nói “go to a bed” trong nghĩa này; loại “any” vì any không đứng trước danh từ số ít ở câu khẳng định."
         },
         {
           "id": "e36-q4",
@@ -3025,15 +3025,15 @@
       "questions": [
         {
           "id": "e54-q1",
-          "q": "People grow rice in the fields. → Rice ___ in the fields.",
+          "q": "People grow rice in the fields. → Rice ___ by farmers in the fields.",
           "options": [
             "is growing",
-            "grows",
+            "has grew",
             "is grown",
             "grew"
           ],
           "answer": 2,
-          "why": "Hiện tại bị động: is + V3 (grown)."
+          "why": "Có “by farmers” nên chủ ngữ Rice nhận hành động: bị động hiện tại is grown. Loại “has grew” vì sai dạng V3; loại “is growing” là chủ động; loại “grew” vì sai thì và thiếu be."
         },
         {
           "id": "e54-q2",
@@ -3595,7 +3595,7 @@
       "questions": [
         {
           "id": "e68-q1",
-          "q": "Choose the correct word: We should ___ plastic bottles instead of throwing them away.",
+          "q": "Choose the correct word: We should ___ plastic bottles instead of throwing them away, so they can be made into new products.",
           "options": [
             "destroy",
             "recycle",
@@ -3603,7 +3603,7 @@
             "pollute"
           ],
           "answer": 1,
-          "why": "recycle nghĩa là tái chế, đúng ý câu. Loại “pollute” là gây ô nhiễm; loại “destroy” là phá hủy; loại “burn” là đốt, trái với bảo vệ môi trường."
+          "why": "“made into new products” buộc nghĩa tái chế → recycle. Loại “pollute” là gây ô nhiễm; loại “destroy” là phá hủy; loại “burn” là đốt — không tạo ra sản phẩm mới."
         },
         {
           "id": "e68-q2",
@@ -3631,7 +3631,7 @@
         },
         {
           "id": "e68-q4",
-          "q": "Choose the correct word: We need to ___ the amount of waste we produce.",
+          "q": "Choose the correct word: We need to ___ the amount of waste we produce to protect the environment.",
           "options": [
             "expand",
             "increase",
@@ -3639,7 +3639,7 @@
             "reduce"
           ],
           "answer": 3,
-          "why": "reduce nghĩa là giảm, đúng với bảo vệ môi trường. Loại “increase”, “expand”, “raise” đều nghĩa là tăng hoặc mở rộng, trái nghĩa với ý câu."
+          "why": "Có “to protect the environment” buộc nghĩa giảm → reduce. Loại “increase” và “raise” nghĩa là tăng; “expand” nghĩa là mở rộng — đều trái với bảo vệ môi trường."
         },
         {
           "id": "e68-q5",
@@ -5018,7 +5018,7 @@
         },
         {
           "id": "e46-q2",
-          "q": "If she took the bus, she ___ late.",
+          "q": "If she took the bus tomorrow, she ___ late.",
           "options": [
             "wouldn’t be",
             "wasn’t",
@@ -5026,7 +5026,7 @@
             "won’t be"
           ],
           "answer": 0,
-          "why": "Điều kiện loại 2: If + V2, would + V → wouldn’t be."
+          "why": "Có “tomorrow” nhưng mệnh đề if dùng V2 → điều kiện loại 2 (giả định): would + V → wouldn’t be. Loại “isn’t”, “won’t be” vì sai cấu trúc loại 2; loại “wasn’t” vì không dùng quá khứ đơn ở mệnh đề chính."
         },
         {
           "id": "e46-q3",
@@ -5325,12 +5325,12 @@
           "q": "Report the sentence: “I will help you,” he said to me.",
           "options": [
             "He said he would help you.",
-            "He said he will help me.",
+            "He said he helps me.",
             "He said he would help me.",
             "He says he would help me."
           ],
           "answer": 2,
-          "why": "will → would và you → me: he said he would help me. Loại “will” vì chưa lùi thì; loại “help you” vì chưa đổi đại từ; loại “says” vì sai thì."
+          "why": "will → would và you → me: he said he would help me. Loại “he helps me” vì sai thì trong câu tường thuật quá khứ; loại “help you” vì chưa đổi đại từ; loại “says” vì sai thì tường thuật."
         },
         {
           "id": "e73-q3",

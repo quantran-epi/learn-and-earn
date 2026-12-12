@@ -369,7 +369,7 @@ export const EXPANSION_STEPS = {
       ],
       formula: 'be + V3',
       questions: [
-        { id: 'e54-q1', q: 'People grow rice in the fields. → Rice ___ in the fields.', options: ['is grown', 'grows', 'is growing', 'grew'], answer: 0, why: 'Hiện tại bị động: is + V3 (grown).' },
+        { id: 'e54-q1', q: 'People grow rice in the fields. → Rice ___ by farmers in the fields.', options: ['is grown', 'has grew', 'is growing', 'grew'], answer: 0, why: 'Có “by farmers” nên chủ ngữ Rice nhận hành động: bị động hiện tại is grown. Loại “has grew” vì sai dạng V3; loại “is growing” là chủ động; loại “grew” vì sai thì và thiếu be.' },
         { id: 'e54-q2', q: 'Someone built this school in 1990. → This school ___ in 1990.', options: ['is built', 'was built', 'builds', 'has built'], answer: 1, why: 'Mốc 1990 → quá khứ bị động: was built.' },
         { id: 'e54-q3', q: 'The windows ___ every morning.', options: ['cleans', 'are cleaned', 'cleaned', 'are cleaning'], answer: 1, why: 'Cửa số được lau → hiện tại bị động: are cleaned.' },
         { id: 'e54-q4', q: 'V3 của "write" là?', options: ['wrote', 'written', 'writing', 'writes'], answer: 1, why: 'write – wrote – written.' },
