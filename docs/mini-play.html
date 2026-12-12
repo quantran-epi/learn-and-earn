@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<title>Minigame</title>
+<style>
+  :root{
+    --sp1:4px; --sp2:8px; --sp3:12px; --sp4:16px; --sp5:24px;
+    --bg:#F7F6FB; --card:#fff; --line:#E6E2F2; --ink:#241C3D; --soft:#6E6789;
+    --purple:#6C4CE0; --purple-dark:#4A2FA8; --green:#16794A; --red:#D64545;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  body{padding:0 0 env(safe-area-inset-bottom,0)}
+  main{max-width:520px;margin:0 auto;padding:var(--sp3) var(--sp4) var(--sp5)}
+  .top{display:flex;align-items:center;gap:var(--sp2);padding:var(--sp2) 0}
+  .back{flex:0 0 auto;font-size:13px;font-weight:700;color:var(--soft);text-decoration:none;
+    background:#fff;border:1px solid var(--line);padding:8px 12px;border-radius:999px}
+  .top h1{flex:1;min-width:0;margin:0;font-size:18px;font-weight:800}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:var(--sp4);margin-bottom:var(--sp3)}
+  p{margin:0 0 var(--sp2);line-height:1.5}
+  .muted{color:var(--soft);font-size:13px}
+  .btn{display:block;width:100%;min-height:52px;border:0;border-radius:16px;
+    background:linear-gradient(135deg,#7C5CFF,#5B3BD6);color:#fff;font:inherit;font-weight:800;font-size:16px;
+    box-shadow:0 8px 20px rgba(108,76,224,.28);transition:transform .12s ease}
+  .btn:active:not(:disabled){transform:scale(.98)}
+  .btn:disabled{opacity:.45}
+  .btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .lvl{display:flex;flex-direction:column;gap:var(--sp2);margin:var(--sp3) 0}
+  .lvl button{display:flex;align-items:center;gap:var(--sp2);text-align:left;min-height:56px;padding:0 var(--sp4);
+    border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit}
+  .lvl button[aria-pressed=true]{border-color:var(--purple);box-shadow:0 0 0 2px rgba(108,76,224,.2)}
+  .lvl b{font-size:15px}
+  .lvl small{color:var(--soft);font-size:12px;font-weight:600}
+  .lvl .grow{flex:1;display:flex;flex-direction:column;gap:1px}
+  .hud{display:flex;align-items:center;gap:var(--sp4);margin:var(--sp1) 0 var(--sp3)}
+  .ring{position:relative;flex:0 0 auto;width:72px;height:72px}
+  .ring svg{width:72px;height:72px;transform:rotate(-90deg)}
+  .ring circle{fill:none;stroke-width:6;stroke-linecap:round}
+  .ring .track{stroke:#EDE9F8}
+  .ring .bar{stroke:var(--purple);stroke-dasharray:188.5;stroke-dashoffset:0}
+  .ring.low .bar{stroke:var(--red)}
+  .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:800}
+  .hud-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .turn{font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--purple);text-transform:uppercase}
+  .hud-txt b{font-size:15px}
+  .meaning{display:flex;gap:8px;align-items:flex-start;background:#F6F3FF;border-radius:12px;
+    padding:10px 12px;font-size:13.5px;color:#463C66;margin:0 0 14px}
+  .meaning b{color:var(--purple-dark)}
+  .slots{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:6px 0 14px}
+  .slot{width:40px;height:48px;border-radius:11px;border:2px dashed #D9D2EE;background:#FBF9FF;
+    display:grid;place-items:center;font-size:20px;font-weight:800;text-transform:uppercase;color:var(--purple-dark);
+    padding:0;font-family:inherit}
+  .slot.open{border-style:solid;border-color:#C9BFF0;background:#F1ECFF}
+  .slot.filled{border-style:solid;border-color:var(--purple);background:#fff;box-shadow:0 4px 12px rgba(108,76,224,.16);color:var(--ink)}
+  .slot.cursor{border-color:var(--purple);box-shadow:0 0 0 3px rgba(108,76,224,.14);background:#fff}
+  .keys{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:4px}
+  .key{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;
+    font:inherit;font-size:15px;font-weight:800;text-transform:uppercase;color:var(--ink);padding:0}
+  .key.wide{grid-column:span 3}
+  .pool{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+  .lt{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;
+    display:grid;place-items:center;font:inherit;font-size:18px;font-weight:800;text-transform:uppercase;color:var(--ink);padding:0;
+    box-shadow:0 4px 10px rgba(62,48,120,.08)}
+  .lt.used{opacity:.28}
+  .speaker{display:grid;place-items:center;gap:6px;margin:8px 0 14px}
+  .speaker button{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;font-size:44px;border:0;
+    background:linear-gradient(135deg,#7C5CFF,#5B3BD6);color:#fff;box-shadow:0 12px 28px rgba(108,76,224,.3)}
+  .speaker .cap{font-size:12.5px;font-weight:700;color:var(--soft)}
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 16px;border-radius:14px;
+    border:2px solid var(--line);background:#fff;font:inherit;font-size:15px;font-weight:700;text-align:left;color:var(--ink)}
+  .opt .k{flex:0 0 auto;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;
+    background:#F4F1FC;color:var(--purple-dark);font-size:12px;font-weight:800}
+  .opt.ok{border-color:#2EC4A6;background:#EDFAF5}
+  .opt.bad{border-color:#E9A0A0;background:#FDF1F1}
+  .msg{min-height:20px;font-size:13px;font-weight:700;color:var(--green);margin:10px 0 0}
+  .msg.bad{color:var(--red)}
+  .hero{font-size:52px;text-align:center;margin:6px 0 4px}
+  .center{text-align:center}
+  .end-title{font-size:22px;font-weight:800;text-align:center;margin:0 0 6px}
+  .end-body{text-align:center;font-size:14px;color:var(--soft);margin:0 0 14px}
+  .end-body b{color:var(--ink);font-size:16px}
+  .progress{display:flex;gap:6px;justify-content:center;margin:14px 0 0}
+  .dot{width:10px;height:10px;border-radius:50%;background:#DCD5F0}
+  .dot.on{background:#2EC4A6}
+  .dot.now{background:var(--purple);box-shadow:0 0 0 3px rgba(108,76,224,.18)}
+  .close-row{display:flex;gap:10px;margin-top:10px}
+  .close-row .btn{flex:1}
+  .gain{position:fixed;left:50%;top:32%;transform:translateX(-50%);z-index:60;pointer-events:none;
+    font-size:34px;font-weight:900;color:#C98A00;text-shadow:0 2px 0 #fff;animation:gainUp 1.4s ease-out forwards}
+  @keyframes gainUp{0%{opacity:0;transform:translate(-50%,20px) scale(.7)}30%{opacity:1;transform:translate(-50%,-10px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-70px) scale(1)}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a class="back" href="../index.html#minigames">← Minigame</a><h1 id="v-title">Minigame</h1></div>
+
+  <section id="v-start" class="card" hidden>
+    <p class="muted" id="v-intro"></p>
+    <div class="lvl" id="v-levels"></div>
+    <p class="muted" id="v-turns"></p>
+    <button class="btn" id="v-go" type="button">Bắt đầu</button>
+  </section>
+
+  <section id="v-play" class="card" hidden>
+    <div class="hud">
+      <div class="ring" id="v-ring-wrap" aria-hidden="true">
+        <svg viewBox="0 0 72 72"><circle class="track" cx="36" cy="36" r="30"/><circle class="bar" id="v-ring" cx="36" cy="36" r="30"/></svg>
+        <b id="v-secs">30</b>
+      </div>
+      <div class="hud-txt">
+        <span class="turn" id="v-step">Từ 1/5</span>
+        <b id="v-prompt">Đoán các chữ cái còn thiếu</b>
+        <span class="muted" id="v-hint-line"></span>
+      </div>
+    </div>
+    <div class="meaning" id="v-meaning"><span id="v-vi"></span></div>
+
+    <!-- wordfill -->
+    <div id="v-wordfill" hidden>
+      <div class="slots" id="v-wf-slots"></div>
+      <div class="keys" id="v-wf-keys"></div>
+      <button class="btn" id="v-wf-check" type="button" style="margin-top:12px">Kiểm tra</button>
+    </div>
+
+    <!-- listen -->
+    <div id="v-listen" hidden>
+      <div class="speaker"><button id="v-speak" type="button" aria-label="Nghe lại">🔊</button><span class="cap">Bấm để nghe lại</span></div>
+      <div class="opts" id="v-opts"></div>
+      <p class="muted" id="v-listen-note" hidden></p>
+    </div>
+
+    <!-- scramble -->
+    <div id="v-scramble" hidden>
+      <div class="slots" id="v-sc-slots"></div>
+      <div class="pool" id="v-sc-pool"></div>
+      <button class="btn btn-ghost" id="v-sc-hint" type="button" style="margin-top:12px">Gợi ý</button>
+      <button class="btn" id="v-sc-check" type="button" style="margin-top:8px">Kiểm tra</button>
+    </div>
+
+    <p class="msg" id="v-msg" role="status"></p>
+    <div class="progress" id="v-progress"></div>
+  </section>
+
+  <section id="v-end" class="card center" hidden>
+    <div class="hero" id="v-end-ico">🎉</div>
+    <h2 class="end-title" id="v-end-title"></h2>
+    <p class="end-body" id="v-end-body"></p>
+    <p class="muted" id="v-end-turns"></p>
+    <button class="btn" id="v-again" type="button">Chơi lại</button>
+    <button class="btn btn-ghost" id="v-close" type="button" style="margin-top:10px">Về danh sách</button>
+  </section>
+
+  <section id="v-block" class="card center" hidden>
+    <div class="hero">🔒</div>
+    <div id="v-block-body"></div>
+    <a class="btn btn-ghost" href="../index.html#minigames" style="margin-top:12px;text-align:center;line-height:52px;text-decoration:none">Về danh sách</a>
+  </section>
+</main>
+<script type="module" src="../js/mini-play.js"></script>
+</body>
+</html>

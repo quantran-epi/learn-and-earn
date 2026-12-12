@@ -17,9 +17,10 @@ export const CHAIN_RECENT_MAX = 20;
 // Lịch nằm ở data.config.minigames (server, sửa được qua admin) — KHÔNG hard-code rải rác.
 // days = các thứ mở, 0 = CN, 1 = T2 … 6 = T7 (giờ VN).
 export const MINIGAMES = [
-  { id: 'chain', name: 'Nối từ tiếng Anh', icon: '🔤', desc: 'Nối từ bằng chữ cái cuối, 30 giây mỗi từ.', daily: CHAIN_DAILY_TURNS },
+  { id: 'chain', name: 'Nối từ tiếng Anh', icon: '🔗', desc: 'Nối từ bằng chữ cái cuối, 30 giây mỗi từ.', daily: CHAIN_DAILY_TURNS },
+  ...MINI_GAME_LIST,
 ];
-export const MINIGAME_DEFAULT_SCHEDULE = { chain: [6, 0] };   // thứ 7 + CN
+export const MINIGAME_DEFAULT_SCHEDULE = { chain: [6, 0], wordfill: [2, 4], listen: [2, 4], scramble: [3, 5] };
 
 const DAY_LABEL = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 const dayOrder = (d) => (d === 0 ? 7 : d);                    // tuần Việt bắt đầu T2, CN cuối
@@ -65,6 +66,8 @@ export const CHAIN_START_WORDS = [
   'candle', 'engine', 'hunter', 'jumper', 'kitten', 'lemon', 'mango', 'needle', 'ocean',
   'parrot', 'puzzle', 'rabbit', 'saddle', 'tunnel', 'umbrella', 'violin', 'walnut', 'yogurt',
 ];
+
+import { MINI_GAME_LIST } from './mini-games.mjs';
 
 const DAY_MS = 86_400_000;
 const vnToday = (ts) => new Date(ts).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });

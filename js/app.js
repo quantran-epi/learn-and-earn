@@ -1359,7 +1359,8 @@ function renderMinigames() {
     }).join('')}
     ${games && games.length < 2 ? `<div class="mini-soon"><b>Sắp có game mới</b><span>Đang chuẩn bị thêm trò chơi — quay lại nhé.</span></div>` : ''}`;
   el.querySelectorAll('[data-mini]').forEach((b) => {
-    b.onclick = () => location.assign('./docs/word-chain.html');
+    const id = b.getAttribute('data-mini');
+    b.onclick = () => location.assign(id === 'chain' ? './docs/word-chain.html' : `./docs/mini-play.html?g=${encodeURIComponent(id)}`);
   });
   // Vào lại màn này thì đọc lại số lượt (vừa chơi xong / admin vừa tặng); dữ liệu cũ vẽ ngay
   // trước để màn không nhấp nháy trống.

@@ -13,6 +13,7 @@ import { createBackup } from './backup.mjs';
 import { createPresence } from './presence.mjs';
 import { createLessonLog } from './lesson-log.mjs';
 import { chainOf, chainForClient, startRun, userTurn, aiTurn, turnsLeft, MINIGAMES, scheduleOf, scheduleLabel, isOpenToday, nextOpenLabel } from './word-chain.mjs';
+import { GAMES, turnsLeftOf, startGame, submit, giveUp, useHint, msLeft, gameOf } from './mini-games.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const contentDir = join(here, '..', 'content');
@@ -937,7 +938,7 @@ createServer(async (req, res) => {
         id: g.id, name: g.name, icon: g.icon, desc: g.desc, daily: g.daily,
         days, schedule: scheduleLabel(days), open,
         nextOpen: open ? 'hôm nay' : nextOpenLabel(days, now),
-        turnsLeft: st ? turnsLeft(st, now) : null,
+        turnsLeft: st ? (g.id === 'chain' ? turnsLeft(st, now) : turnsLeftOf(st, g.id, now)) : null,
         // Lời mời admin push cho CHÍNH user này (chưa xem). Fail-closed: không có = null.
         invite: st && st.miniInvites && st.miniInvites[g.id] && st.miniInvites[g.id].seen === false
           ? { at: st.miniInvites[g.id].at } : null,
@@ -1018,6 +1019,90 @@ createServer(async (req, res) => {
       writeState(data, chainUser, st);
       if (err?.code === 'ai') return sendJson(res, { ok: false, code: 'ai', error: err.message, retry: true, turnsLeft: turnsLeft(st, now) }, 200, origin);
       return sendJson(res, { ok: false, code: err?.code || '', error: err.message, turnsLeft: turnsLeft(st, now) }, 400, origin);
+    }
+  }
+
+  const extraHint = (g, v) => g === 'wordfill' ? `${v.rounds} từ · ${v.len[0]}–${v.len[1]} chữ · mở ${v.reveal} chữ · ${Math.round(v.ms / 1000)} giây`
+    : g === 'listen' ? `${v.rounds} câu · ${v.options} lựa chọn · ${Math.round(v.ms / 1000)} giây`
+      : `${v.rounds} từ · ${v.len[0]}–${v.len[1]} chữ · ${v.hints} gợi ý · ${Math.round(v.ms / 1000)} giây`;
+
+  if (url.pathname === '/mini') {
+    // 3 game mới (wordfill, listen, scramble). Cùng luật hạ tầng với /chain: trừ lượt lúc
+    // start, hạn chốt tại lúc NHẬN request, lịch mở do server quyết, thắng cộng điểm 1 lần.
+    const mUser = sessionUser();
+    if (!mUser) return sendJson(res, { ok: false, error: 'Chưa đăng nhập' }, 401, origin);
+    const now = Date.now();
+    const game = clean(body.op ? body.game : '', 12);
+    const op = clean(body.op, 10);
+    if (!GAMES[game]) return sendJson(res, { ok: false, error: 'Game không hợp lệ' }, 400, origin);
+    const hits = (data.askHits[mUser] || []).filter((t) => now - t < 60_000);
+    if (hits.length >= 40) return sendJson(res, { ok: false, error: 'Chậm chút nhé — bạn bấm hơi nhanh' }, 429, origin);
+    data.askHits[mUser] = [...hits, now];
+    const mst = readState(data, mUser);
+    const cfgOpen = () => isOpenToday(data.config, game, now);
+    const award = (w) => {
+      const rate = typeof data.config.rate === 'number' ? data.config.rate : 1;
+      const gained = Math.round(w.gained * rate);
+      mst.xp = Math.min(1e7, Math.max(0, Math.round(Number(mst.xp) || 0)) + gained);
+      logPoints(data, mUser, game, gained, mst.xp, `${GAMES[game].name} — ${w.level} ${w.rounds} từ`);
+      return { ...w, gained, xp: mst.xp };
+    };
+    // KHÔNG gửi đáp án xuống client với game gõ/xếp (chỉ gửi mặt nạ). Game nghe buộc phải
+    // gửi từ để trình duyệt đọc — giới hạn đã biết, chấp nhận vì đây là game học.
+    const publicRound = (r) => {
+      if (!r) return null;
+      const { word, ...rest } = r;
+      return game === 'listen' ? r : rest;
+    };
+    const view = (r, extra) => ({
+      ok: true,
+      game,
+      turnsLeft: turnsLeftOf(mst, game, now),
+      msLeft: msLeft(r, now),
+      run: r ? { id: r.id, level: r.level, idx: r.idx, rounds: r.rounds.length } : null,
+      round: publicRound(r ? r.rounds[r.idx] : null),
+      ...extra,
+    });
+    try {
+      if (op === 'state') {
+        const lv = GAMES[game].levels;
+        const levels = Object.fromEntries(Object.entries(lv).map(([k, v]) => [k, {
+          name: v.name, points: v.points,
+          blurb: extraHint(game, v),
+        }]));
+        const r = gameOf(mst, game, now).run;
+        if (!r) return sendJson(res, { ok: true, game, turnsLeft: turnsLeftOf(mst, game, now), levels, intro: GAMES[game].desc }, 200, origin);
+        if (r && now > Number(r.deadlineAt)) { giveUp(mst, game, now); writeState(data, mUser, mst); save(); return sendJson(res, { ...view(null), expired: true }, 200, origin); }
+        return sendJson(res, view(r), 200, origin);
+      }
+      if (op === 'start' || op === 'answer' || op === 'hint') {
+        if (!cfgOpen()) return sendJson(res, { ok: false, code: 'closed', error: `Game chỉ mở ${scheduleLabel(scheduleOf(data.config, game))}`, turnsLeft: turnsLeftOf(mst, game, now) }, 403, origin);
+      }
+      if (op === 'start') {
+        const { run, resumed } = startGame(mst, game, clean(body.level, 10), now);
+        writeState(data, mUser, mst); save();
+        return sendJson(res, { ...view(run), resumed }, 200, origin);
+      }
+      if (op === 'hint') {
+        const round = useHint(mst, game, now);
+        writeState(data, mUser, mst); save();
+        const r2 = gameOf(mst, game, now).run;
+        return sendJson(res, view(r2), 200, origin);
+      }
+      if (op === 'answer') {
+        const out = submit(mst, game, body.value, now);
+        if (out.won) { const w = award(out); writeState(data, mUser, mst); save(); return sendJson(res, { ...view(null), ...w }, 200, origin); }
+        writeState(data, mUser, mst); save();
+        return sendJson(res, view(gameOf(mst, game, now).run, out), 200, origin);
+      }
+      if (op === 'giveUp') {
+        giveUp(mst, game, now); writeState(data, mUser, mst); save();
+        return sendJson(res, { ok: true, turnsLeft: turnsLeftOf(mst, game, now) }, 200, origin);
+      }
+      return sendJson(res, { ok: false, error: 'Thao tác không hợp lệ' }, 400, origin);
+    } catch (err) {
+      writeState(data, mUser, mst); save();
+      return sendJson(res, { ok: false, code: err?.code || '', error: err.message, turnsLeft: turnsLeftOf(mst, game, now) }, err?.code === 'timeout' ? 200 : 400, origin);
     }
   }
 
