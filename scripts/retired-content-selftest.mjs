@@ -5,15 +5,19 @@
 // RETIRED_QUESTIONS (vẫn chấm được, không phát đề mới), step gỡ ra giữ chỗ trong STEPS với
 // cờ `hidden` (không xáo chương, boss chương không đổi nội dung).
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { newData, readState, applyAction, makeExam } from './local-state.mjs';
 import { STEPS, VISIBLE_STEPS, RETIRED_QUESTIONS, HIDDEN_STEP_IDS } from '../js/content.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
-// 1) Đề thật đã phát cho 2 user chính: nộp lại phải chấm được, đủ số câu, không throw.
-const real = JSON.parse(readFileSync(`${root}scripts/data.json`, 'utf8'));
+// 1) Đề ĐÃ PHÁT (nếu có data thật trên máy này): nộp lại phải chấm được, đủ số câu.
+// `scripts/data.json` KHÔNG nằm trong git (là data thật của user) nên trên CI file này
+// không tồn tại — bỏ qua phần 1 ở đó, các phần còn lại vẫn kiểm đủ. (CI từng đỏ vì thiếu
+// đúng chỗ này.)
+const realFile = `${root}scripts/data.json`;
+const real = existsSync(realFile) ? JSON.parse(readFileSync(realFile, 'utf8')) : { users: {} };
 const data = newData();
 const uid = 'u:retiredtest';
 data.users[uid] = readState(data, uid);
@@ -74,4 +78,5 @@ for (const [subject, list] of Object.entries(RETIRED_QUESTIONS)) {
 }
 
 const retired = Object.values(RETIRED_QUESTIONS).reduce((n, a) => n + a.length, 0);
-console.log(`Câu gỡ giữ để chấm: ${retired} · step ẩn: ${HIDDEN_STEP_IDS.size} · nộp lại ${exams} đề cũ OK · đề mới 60 lượt sạch — OK`);
+const examNote = existsSync(realFile) ? `nộp lại ${exams} đề cũ OK` : 'không có data.json (CI) — bỏ qua đề cũ';
+console.log(`Câu gỡ giữ để chấm: ${retired} · step ẩn: ${HIDDEN_STEP_IDS.size} · ${examNote} · đề mới 60 lượt sạch — OK`);
