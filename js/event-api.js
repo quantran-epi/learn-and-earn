@@ -8,7 +8,7 @@ export async function eventSession() {
   try {
     const auth = await get('auth:v1');
     if (!auth || !auth.token) return null;
-    return { endpoint: auth.endpoint || DEFAULT_ENDPOINT, token: auth.token };
+    return { endpoint: auth.endpoint || DEFAULT_ENDPOINT, token: auth.token, userId: String(auth.userId || '') };
   } catch { return null; }
 }
 

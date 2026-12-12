@@ -22,6 +22,25 @@ import {
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
+// Nhiễu 2D TẦN SỐ THẤP cho MẢNG màu — KHÔNG phụ thuộc cao độ. Bảng màu theo cao độ
+// không phá được mảng ở tầm gần (cả khung nằm trong 2 dải liền kề → mắt đọc ra "1 màu",
+// sếp chê 2026-12-12). Đây là thứ tạo đốm đất trống / cỏ khô / đá lộ rải rác bất kể độ cao.
+const mhash = (i, k) => {
+  let s = Math.imul(i | 0, 374761393) + Math.imul(k | 0, 668265263) + 0x9e3779b9;
+  s = Math.imul(s ^ (s >>> 13), 1274126177);
+  return ((s ^ (s >>> 16)) >>> 0) / 4294967296;
+};
+function mnoise(x, z, wl, seed) {
+  const a = x / wl + seed * 37.1, b = z / wl - seed * 21.7;
+  const i = Math.floor(a), k = Math.floor(b);
+  const tx = a - i, tz = b - k;
+  const u = tx * tx * (3 - 2 * tx), v = tz * tz * (3 - 2 * tz);
+  const s0 = seed * 7919;
+  const n00 = mhash(i + s0, k), n10 = mhash(i + 1 + s0, k);
+  const n01 = mhash(i + s0, k + 1), n11 = mhash(i + 1 + s0, k + 1);
+  return (n00 * (1 - u) + n10 * u) * (1 - v) + (n01 * (1 - u) + n11 * u) * v;
+}
+
 /* ---------- nạp DEM (SRTM thật, 222 km) ---------- */
 async function loadWorldDEM(base, progress) {
   const res = await fetch(base + 'vietnam_dem_440km.json');
@@ -94,15 +113,19 @@ function buildRing(ring, cx, cz) {
   // Màu lấy theo địa hình Việt Nam: đồng bằng lúa, đồi cỏ khô, núi thông, đá vôi sáng.
   // Mốc phải theo PHÂN BỐ CAO ĐỘ THẬT của vùng nhìn (đo: 1400–1800 m chiếm 70 % khung
   // vista), không theo cảm tính — đặt tuyết ở 1300 m là biến nửa khung thành màu bạc.
+  // VÙNG THẤP (0–500 m) LẤY BẢNG MÀU ẤM CỦA CHỢ TẾT — nâu gỗ, cam đất, vàng rơm, đỏ son.
+  // Sếp khen chợ Tết và chê open world "xanh ô-liu lạnh"; lạnh chỉ bắt đầu từ 500 m.
   const BANDS = [
-    { h: 60,   c: [0.215, 0.255, 0.105] },   // 0–60: đồng bằng — xanh lúa non
-    { h: 200,  c: [0.270, 0.215, 0.115] },   // đất phù sa / đất nâu
-    { h: 450,  c: [0.140, 0.205, 0.065] },   // 60–450: đồi — lá đậm
-    { h: 700,  c: [0.300, 0.270, 0.120] },   // cỏ khô mùa đông (vàng rơm)
-    { h: 1000, c: [0.058, 0.125, 0.070] },   // 450–1000: núi thấp — thông đậm
-    { h: 1450, c: [0.090, 0.165, 0.075] },   // 1000–1450: rừng kín, xanh già
-    { h: 1750, c: [0.245, 0.230, 0.150] },   // 1450–1750: cỏ núi cao ngả vàng nâu
-    { h: 2050, c: [0.330, 0.320, 0.300] },   // 1750+: đá lộ
+    { h: 0,    c: [0.353, 0.259, 0.149] },   // #5a4226 đất nâu ấm (đồng bằng)
+    { h: 90,   c: [0.541, 0.416, 0.239] },   // #8a6a3d đất nâu sáng / đường đất
+    { h: 200,  c: [0.659, 0.537, 0.290] },   // #a8894a cỏ vàng rơm
+    { h: 330,  c: [0.478, 0.353, 0.208] },   // #7a5a35 đất đỏ — vạt trượt, bờ ruộng
+    { h: 500,  c: [0.330, 0.310, 0.110] },   // 200–500: cỏ ấm ngả vàng, CHƯA lạnh
+    { h: 750,  c: [0.180, 0.255, 0.095] },   // chuyển sang xanh ấm
+    { h: 1000, c: [0.100, 0.180, 0.105] },   // 750–1000: xanh lạnh hơn
+    { h: 1450, c: [0.090, 0.165, 0.090] },   // rừng kín, xanh già
+    { h: 1750, c: [0.245, 0.230, 0.150] },   // cỏ núi cao ngả vàng nâu
+    { h: 2050, c: [0.330, 0.320, 0.300] },   // đá lộ
   ];
   const rock = [0.52, 0.50, 0.45], snow = [0.86, 0.90, 0.99];   // đá vôi VN sáng, không phải bazan
   for (let k = 0; k <= rows; k++) {
@@ -137,11 +160,25 @@ function buildRing(ring, cx, cz) {
       const cn = 0.88 + 0.24 * (0.5 + 0.5 * Math.sin(x * 0.0131 + z * 0.0097)
         * Math.sin(x * 0.0029 - z * 0.0041));
       cr *= cn; cg *= cn; cb *= cn;
+      // --- PHÁ MẢNG bằng nhiễu 2D, KHÔNG theo cao độ (sếp: tầm 30 m vẫn "một màu") ---
+      // 1) đất trống / vết trượt: mảng nâu-đỏ, bước sóng 900 m, chuyển sắc mềm.
+      const bare = clamp((mnoise(x, z, 900, 1) - 0.52) / 0.26, 0, 1);
+      cr += (0.30 - cr) * bare * 0.85; cg += (0.22 - cg) * bare * 0.85; cb += (0.13 - cb) * bare * 0.85;
+      // 2) cỏ khô: mảng vàng rơm, bước sóng 520 m, lệch pha với (1).
+      const dry = clamp((mnoise(x, z, 520, 2) - 0.55) / 0.28, 0, 1);
+      cr += (0.36 - cr) * dry * 0.70; cg += (0.32 - cg) * dry * 0.70; cb += (0.14 - cb) * dry * 0.70;
+      // 3) đá lộ trên sườn THOẢI: cùng ngưỡng dốc nhưng cộng thêm mảng nhiễu 380 m.
+      const rk = clamp((slope / VERT - 0.72) / 0.42, 0, 1);   // >36° bắt đầu lộ đá, >57° đá hẳn
+      // Mảng đá lộ ở tầm gần dùng màu ĐẤT ĐÁ ẤM, không dùng rock[0.52] (đá vôi trắng —
+      // ở 30 m nó thành mảng phấn trắng, ảnh kiểm 2026-12-12).
+      const patch = clamp((mnoise(x, z, 380, 3) - 0.68) / 0.14, 0, 1) * 0.55;
+      const rocky = Math.max(rk, patch);
+      cr += (rock[0] - cr) * rocky; cg += (rock[1] - cg) * rocky; cb += (rock[2] - cb) * rocky;
+      // vết đất đá ấm chồng lên (chỉ ở mảng nhiễu, không đụng vách dốc thật)
+      cr += (0.34 - cr) * patch * 0.6; cg += (0.30 - cg) * patch * 0.6; cb += (0.24 - cb) * patch * 0.6;
       // Đẩy bão hoà: kéo mỗi kênh ra xa mức xám của nó → hết cảm giác "xanh ngọc mờ".
       const lum = (cr + cg + cb) / 3;
       cr = lum + (cr - lum) * 1.45; cg = lum + (cg - lum) * 1.45; cb = lum + (cb - lum) * 1.45;
-      const rk = clamp((slope / VERT - 0.72) / 0.42, 0, 1);   // >36° bắt đầu lộ đá, >57° đá hẳn
-      cr += (rock[0] - cr) * rk; cg += (rock[1] - cg) * rk; cb += (rock[2] - cb) * rk;
       // Tuyết không phủ vách đứng: dốc > ~40° vẫn lộ đá, cho khối núi có vân.
       // DEM 292 m ở 20 km quá mượt → khối tuyết thành tấm trắng phẳng; thêm vân đá
       // dạng sóng để mắt đọc ra "núi" chứ không phải bức tường (0 draw call thêm).

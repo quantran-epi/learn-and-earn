@@ -54,6 +54,40 @@ let questionLock = false;   // đã trả lời câu hiện tại, đang chuyể
 let answers = {};           // {câuId: đáp án} — gửi server chấm
 let correctCount = 0;
 let turnEnded = false;   // chặn endTurn chạy 2 lần (hết giờ + hết tim cùng frame)
+let combo = 0;           // chuỗi ăn liên tiếp
+let comboT = 0;          // thời điểm ăn gần nhất (ms) — quá 2s là đứt combo
+let bestCombo = 0;
+let shake = 0;           // 0..1, giảm dần; mỗi frame dịch canvas
+let bossKilled = false;  // cá trùm của câu hiện tại đã bị ăn (chỉ khi đủ combo)
+
+/* ---------- âm thanh (WebAudio oscillator, 0 file; Chrome cũ dùng webkitAudioContext) ---------- */
+let actx = null;
+function audio() {
+  if (actx) return actx;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  try { actx = new AC(); } catch { actx = null; }
+  return actx;
+}
+// Một nốt ngắn: type sóng, tần số, thời lượng. Người gọi quyết định giai điệu.
+function beep(freq, dur, type, gain) {
+  const a = audio();
+  if (!a) return;
+  if (a.state === 'suspended') { try { a.resume(); } catch { } }
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type || 'sine';
+  o.frequency.value = freq;
+  g.gain.value = 0.0001;
+  o.connect(g); g.connect(a.destination);
+  const t = a.currentTime;
+  g.gain.exponentialRampToValueAtTime(gain == null ? 0.14 : gain, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+const sfxEat = () => { beep(660, 0.09, 'triangle', 0.12); setTimeout(() => beep(990, 0.1, 'triangle', 0.1), 55); };
+const sfxBad = () => { beep(180, 0.22, 'sawtooth', 0.13); setTimeout(() => beep(120, 0.25, 'sawtooth', 0.11), 90); };
+const sfxBoss = () => { beep(300, 0.12, 'square', 0.12); setTimeout(() => beep(420, 0.12, 'square', 0.1), 80); setTimeout(() => beep(620, 0.18, 'square', 0.1), 160); };
+const sfxWin = () => { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.16, 'triangle', 0.11), i * 110)); };
 
 /* ---------- canvas ---------- */
 const cv = $('cv');

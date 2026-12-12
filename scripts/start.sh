@@ -10,7 +10,16 @@ if ! tailscale status >/dev/null 2>&1; then
   exit 1
 fi
 
-if ! tailscale funnel status 2>/dev/null | grep -q "http://127.0.0.1:$PORT"; then
+# Funnel phải trỏ vào proxy tĩnh 8901 khi proxy đang sống (nó forward POST xuống
+# 8787 và phục vụ file tĩnh docs/, index.html). Chỉ bật funnel cho 8787 nếu KHÔNG
+# có proxy — bật 8787 trong khi proxy sống sẽ làm mất toàn bộ file tĩnh (404 hàng loạt).
+PROXY_PORT=${PROXY_PORT:-8901}
+if tailscale funnel status 2>/dev/null | grep -q "http://127.0.0.1:$PROXY_PORT"; then
+  :   # funnel đã trỏ proxy — để yên
+elif lsof -nP -iTCP:"$PROXY_PORT" -sTCP:LISTEN >/dev/null 2>&1; then
+  echo "Funnel đang trỏ chỗ khác nhưng proxy :$PROXY_PORT sống — trỏ lại proxy ..."
+  tailscale funnel --bg --yes --set-path=/ "$PROXY_PORT"
+elif ! tailscale funnel status 2>/dev/null | grep -q "http://127.0.0.1:$PORT"; then
   echo "Bật Funnel cho :$PORT ..."
   tailscale funnel --bg --yes "$PORT"
 fi
