@@ -435,7 +435,7 @@ window.VUNG1_POOL = {
     {id:"p5-q4",q:"Tiếng động phát ra cách người nghe 340 m. Biết vận tốc âm trong không khí là 340 m/s. Người đó nghe thấy sau bao lâu?",a:["3,4 s","34 s","1 s","0,1 s"],i:2,why:"t = s/v = 340/340 = 1 s."},
     {id:"p27-q1",q:"Máy phát điện chuyển hóa năng lượng nào thành điện năng?",a:["Hóa năng","Cơ năng","Nhiệt năng","Quang năng"],i:1,why:"Quay roto (cơ năng) trong từ trường sinh dòng điện."},
     {id:"p46-q4",q:"Vật tiến lại gần gương phẳng 10 cm. Ảnh của vật thay đổi thế nào?",a:["Cũng tiến lại gần gương 10 cm","Lùi xa gương 10 cm","Không dịch chuyển","Phóng đại gấp đôi"],i:0,why:"Ảnh luôn đối xứng với vật qua gương nên dịch cùng một đoạn."},
-    {id:"p48-q4",q:"Cuộn dây quay trong từ trường sinh ra dòng điện. Đó là hiện tượng gì?",a:["Quán tính","Dẫn nhiệt","Phản xạ ánh sáng","Cảm ứng điện từ"],i:3,why:"Từ thông qua cuộn biến thiên nên xuất hiện dòng cảm ứng."}
+    {id:"p48-q4",q:"Cuộn dây quay trong từ trường sinh ra dòng điện. Đó là hiện tượng gì?",a:["Quán tính","Dẫn nhiệt","Phản xạ ánh sáng","Cảm ứng điện từ"],i:3,why:"Quay cuộn dây trong từ trường làm từ trường qua cuộn biến thiên nên xuất hiện dòng cảm ứng."}
     ]
   },
   v3pacbo: {

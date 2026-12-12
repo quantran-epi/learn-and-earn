@@ -1,18 +1,24 @@
 // Quét TỪ KHOÁ kiến thức ngoài lớp 9 trên nội dung ĐANG HIỂN THỊ.
 // Vì sao có file này: 2 lần liền câu ngoài chương trình bị bỏ sót khi đọc bằng mắt
 // (p7-q2/p54-q4, rồi p47-q1). Grep rẻ hơn và không bỏ sót.
-// Hit nào > 0 thì in ra kèm id câu để người rà quyết giữ/sửa/bỏ — KHÔNG tự fail,
-// vì có thuật ngữ trùng chữ nhưng đúng lớp 9 (xem ALLOW bên dưới).
+// QUÉT CẢ idea/facts/formula, không chỉ câu hỏi: 3 lần liền kiến thức ngoài lớp 9 nằm ở
+// phần mô tả của step chứ không ở câu hỏi (p48 facts "máy biến áp", m57 "quy tắc nhân",
+// m18 "độc lập") — quét chỉ câu hỏi thì lọt sạch.
 import assert from 'node:assert/strict';
-import { VISIBLE_STEPS } from '../js/content.js';
+import { STEPS, VISIBLE_STEPS } from '../js/content.js';
 
 // Từ khoá chỉ thuộc lớp 10+ (Toán) / lớp 11+ (Lý).
 const MATH = ['đạo hàm', 'tích phân', 'logarit', 'ma trận', 'số phức', 'nghiệm phức',
   'đường tiệm cận', 'nguyên hàm', 'cực trị', 'vectơ', 'cấp số', 'tổ hợp', 'chỉnh hợp', 'hoán vị',
   // lớp 10–11, đã lọt vào bank 2 lần (m46-q3 phương tích, m18-q4 quy tắc nhân) — vòng 6
-  'phương tích', 'định thức', 'xác suất có điều kiện', 'độc lập', 'quy tắc cộng xác suất'];
+  'phương tích', 'định thức', 'xác suất có điều kiện', 'độc lập', 'quy tắc cộng xác suất',
+  // vòng 7: m57 còn nguyên bản copy của m18 → thêm cụm cụ thể, không chỉ từ đơn
+  'quy tắc nhân', 'nhân xác suất', 'biến cố độc lập', 'cộng xác suất', 'cosec'];
 const PHYS = ['phản xạ toàn phần', 'góc tới hạn', 'chiết suất tuyệt đối', 'suất điện động',
-  'điện trở trong', 'định luật ôm cho toàn mạch', 'sóng dừng', 'giao thoa', 'nhiệt động lực học'];
+  'điện trở trong', 'định luật ôm cho toàn mạch', 'sóng dừng', 'giao thoa', 'nhiệt động lực học',
+  // vòng 6: các cụm phải bỏ khỏi Lý 9
+  'máy biến áp', 'sin i / sin r', 'sin i/sin r', '1/f = 1/d', 'từ thông', 'cosα',
+  'f = k·Δl', 'u = a/q', 'u = a / q'];
 
 // Thuật ngữ trùng chữ nhưng ĐÚNG lớp 9 — đã đọc tay từng câu (xem knowledge-review-log.md).
 const ALLOW = new Map([
@@ -23,11 +29,17 @@ const hits = [];
 for (const [subject, steps] of Object.entries(VISIBLE_STEPS)) {
   const keys = subject === 'math' ? MATH : subject === 'physics' ? PHYS : [];
   for (const step of steps) {
+    if (ALLOW.has(`${subject}/${step.id}`)) continue;
+    // Phần MÔ TẢ của step (idea/facts/formula/title) — đây là chỗ 3 lần liền bị lọt.
+    const meta = [step.title, step.idea, step.formula, ...(step.facts || [])].join(' ').toLowerCase();
+    for (const k of keys) {
+      if (meta.includes(k)) hits.push(`${subject}/${step.id} META: "${k}" — ${String(step.title).slice(0, 50)}`);
+    }
     for (const q of step.questions) {
       const blob = [q.q, q.why || '', ...q.options].join(' ').toLowerCase();
       for (const k of keys) {
         if (!blob.includes(k)) continue;
-        if (ALLOW.has(`${subject}/${step.id}`) || ALLOW.has(`${subject}/${q.id}`)) continue;
+        if (ALLOW.has(`${subject}/${q.id}`)) continue;
         hits.push(`${subject}/${q.id}: "${k}" — ${q.q.slice(0, 70)}`);
       }
     }
@@ -37,4 +49,20 @@ for (const [subject, steps] of Object.entries(VISIBLE_STEPS)) {
 if (hits.length) console.log('NGHI VẤN ngoài lớp 9:\n' + hits.join('\n'));
 assert.equal(hits.length, 0, `${hits.length} câu chứa từ khoá ngoài chương trình lớp 9`);
 const n = Object.values(VISIBLE_STEPS).reduce((a, s) => a + s.reduce((b, x) => b + x.questions.length, 0), 0);
-console.log(`Quét từ khoá ngoài lớp 9: ${n} câu hiển thị · 0 hit (Toán ${MATH.length} từ khoá, Lý ${PHYS.length}) — OK`);
+
+// Step ĐANG ẨN vẫn được export vào content/grade9/*.json (kèm cờ hidden) — client lọc cờ
+// đó ra nên user không thấy, NHƯNG nội dung vẫn nằm trong file phát xuống trình duyệt.
+// Ẩn là để gỡ khỏi chương trình, nên step ẩn còn kiến thức lớp 10+ là nợ kỹ thuật: in ra
+// nhưng không fail (nội dung đã ẩn, không dạy ai).
+const hiddenHits = [];
+for (const [subject, steps] of Object.entries(STEPS)) {
+  const keys = subject === 'math' ? MATH : subject === 'physics' ? PHYS : [];
+  for (const step of steps) {
+    if (!step.hidden) continue;
+    const meta = [step.title, step.idea, step.formula, ...(step.facts || [])].join(' ').toLowerCase();
+    for (const k of keys) if (meta.includes(k)) hiddenHits.push(`${subject}/${step.id} (ẩn): "${k}"`);
+  }
+}
+if (hiddenHits.length) console.log(`Step ĐANG ẨN còn từ khoá lớp 10+ (không fail, chỉ để dọn dần):\n  ${hiddenHits.join('\n  ')}`);
+
+console.log(`Quét từ khoá ngoài lớp 9: ${n} câu hiển thị · 0 hit (Toán ${MATH.length} từ khoá, Lý ${PHYS.length}) · ${hiddenHits.length} chỗ ở step ẩn — OK`);

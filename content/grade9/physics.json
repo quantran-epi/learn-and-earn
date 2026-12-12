@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "physics",
-  "version": "df15e5f29c",
+  "version": "255ed49684",
   "steps": [
     {
       "id": "p1",
@@ -3551,7 +3551,7 @@
         "Thấu kính hội tụ: vật ngoài 2f cho ảnh thật nhỏ; vật giữa f và 2f cho ảnh thật lớn.",
         "Vật trong tiêu cự cho ảnh ảo, cùng chiều, phóng đại — đó là nguyên lý kính lúp."
       ],
-      "formula": "Nâng cao: 1/f = 1/d + 1/d′ (lớp 9 chỉ cần tính chất ảnh)",
+      "formula": "Thấu kính hội tụ: vật ngoài tiêu cự cho ảnh thật, ngược chiều",
       "questions": [
         {
           "id": "p47-q1",
@@ -3675,7 +3675,7 @@
             "Cảm ứng điện từ"
           ],
           "answer": 3,
-          "why": "Từ thông qua cuộn biến thiên nên xuất hiện dòng cảm ứng."
+          "why": "Quay cuộn dây trong từ trường làm từ trường qua cuộn biến thiên nên xuất hiện dòng cảm ứng."
         }
       ]
     },

@@ -334,7 +334,7 @@ export const PHYSICS_EXTRA_LESSONS = [
       'Thấu kính hội tụ: vật ngoài 2f cho ảnh thật nhỏ; vật giữa f và 2f cho ảnh thật lớn.',
       'Vật trong tiêu cự cho ảnh ảo, cùng chiều, phóng đại — đó là nguyên lý kính lúp.',
     ],
-    formula: 'Nâng cao: 1/f = 1/d + 1/d′ (lớp 9 chỉ cần tính chất ảnh)',
+    formula: 'Thấu kính hội tụ: vật ngoài tiêu cự cho ảnh thật, ngược chiều',
     questions: [
       { id: 'p47-q1', q: 'Ánh sáng truyền từ nước sang không khí. So với tia tới, tia khúc xạ?', options: ['Lệch về pháp tuyến', 'Lệch xa pháp tuyến', 'Không đổi hướng', 'Dừng hẳn'], answer: 1, why: 'Nước chiết quang hơn không khí, ánh sáng đi sang môi trường kém chiết quang hơn nên tia khúc xạ lệch xa pháp tuyến. Loại “lệch về pháp tuyến” vì đó là chiều ngược lại; “không đổi hướng” và “dừng hẳn” sai hiện tượng.' },
       { id: 'p47-q2', q: 'Ánh sáng truyền từ không khí vào nước. So với tia tới, tia khúc xạ nằm ở đâu?', options: ['Cùng phía pháp tuyến, gần pháp tuyến hơn', 'Khác phía pháp tuyến, gần pháp tuyến hơn', 'Khác phía pháp tuyến, xa pháp tuyến hơn', 'Trùng với tia tới'], answer: 1, why: 'Tia khúc xạ nằm trong mặt phẳng tới và ở bên kia pháp tuyến so với tia tới; nước chiết quang hơn không khí nên tia khúc xạ gần pháp tuyến hơn tia tới. Loại “cùng phía pháp tuyến” vì đó là phản xạ; loại “xa pháp tuyến hơn” vì ngược chiều lệch; loại “trùng tia tới” vì ánh sáng đổi hướng khi qua mặt phân cách.' },
@@ -357,7 +357,7 @@ export const PHYSICS_EXTRA_LESSONS = [
       { id: 'p48-q1', q: 'Đặt cực Bắc của kim nam châm nhỏ gần cực Nam của một nam châm thẳng. Cực Bắc của kim hướng về đâu?', options: ['Về cực Bắc của nam châm', 'Về cực Nam của nam châm', 'Luôn hướng lên trời', 'Không xác định được'], answer: 1, why: 'Cực Bắc của kim theo chiều từ trường, hướng vào cực S của nam châm.' },
       { id: 'p48-q2', q: 'Dây có dòng điện đặt trong từ trường chịu lực. Cách nào làm đổi chiều lực đó?', options: ['Đổi chiều dòng điện hoặc chiều từ trường', 'Làm dây dài hơn', 'Giảm cường độ dòng điện', 'Đổi màu vỏ dây'], answer: 0, why: 'Chiều lực phụ thuộc chiều dòng và chiều từ trường.' },
       { id: 'p48-q3', q: 'Làm thế nào để tăng từ tính của nam châm điện?', options: ['Giảm số vòng cuộn dây', 'Tăng dòng điện qua cuộn dây', 'Ngắt dòng điện qua cuộn', 'Thay dây đồng bằng dây nhựa'], answer: 1, why: 'Từ trường tỉ lệ với số vòng dây và cường độ dòng điện.' },
-      { id: 'p48-q4', q: 'Cuộn dây quay trong từ trường sinh ra dòng điện. Đó là hiện tượng gì?', options: ['Cảm ứng điện từ', 'Phản xạ ánh sáng', 'Dẫn nhiệt', 'Quán tính'], answer: 0, why: 'Từ thông qua cuộn biến thiên nên xuất hiện dòng cảm ứng.' },
+      { id: 'p48-q4', q: 'Cuộn dây quay trong từ trường sinh ra dòng điện. Đó là hiện tượng gì?', options: ['Cảm ứng điện từ', 'Phản xạ ánh sáng', 'Dẫn nhiệt', 'Quán tính'], answer: 0, why: 'Quay cuộn dây trong từ trường làm từ trường qua cuộn biến thiên nên xuất hiện dòng cảm ứng.' },
     ],
   },
 ];
