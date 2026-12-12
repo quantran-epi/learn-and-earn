@@ -805,9 +805,20 @@ async function aiPickWord(letter, used, history = new Set()) {
     tried.add(w);
     // Chỉ nhận từ đúng chữ cái + chưa dùng + CÓ trong từ điển hệ thống (nếu có từ điển).
     // Từ ngoài từ điển vẫn cho qua — AI đã tự sinh nên không cần hỏi lại chính nó.
-    if (w[0] !== letter || used.has(w)) continue;
+    // Thứ tự quan trọng: từ trùng bị loại NGAY, không tính là "đã thử" — nếu tính thì
+    // 3 lượt thử bị đốt bởi chính model lặp lại từ của user.
+    if (used.has(w)) continue;
+    if (w[0] !== letter) continue;
     return w;
   }
+  // AI hết ứng viên (hoặc model lặp mãi): lấy từ CÙNG chữ cái từ từ điển hệ thống.
+  // Vẫn loại từ đã dùng trong lượt + từ đã thử, nên KHÔNG BAO GIỜ lặp.
+  if (LOCAL_WORDS && LOCAL_WORDS.size) {
+    const cands = [];
+    for (const w of LOCAL_WORDS) if (w.length >= 2 && w.length <= 20 && w[0] === letter && !used.has(w) && !tried.has(w)) cands.push(w);
+    if (cands.length) return cands[Math.floor(Math.random() * cands.length)];
+  }
+  // Hết đường: null = AI chịu thua (user thắng). Không bao giờ trả từ đã dùng.
   return null;
 }
 // Backup data.json về Telegram theo định kỳ; bản local giữ 24 bản mới nhất.

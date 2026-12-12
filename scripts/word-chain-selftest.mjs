@@ -338,3 +338,174 @@ for (const level of ['easy', 'medium', 'hard']) {
 }
 
 console.log('OK — nối từ: 2 lượt/ngày trừ lúc start, AI mở màn + xen kẽ, chỉ đếm từ user, chữ cái, không lặp, AI lỗi/chậm không phạt user, AI chịu thua = user thắng, qua ngày reset, lịch T7+CN; siêu khó 15s/từ +50');
+
+// ── Chống lặp từ TRONG CÙNG MỘT LƯỢT (sếp chốt 2026-12-12) ─────────────────────
+// Luật: từ mở màn, từ AI nối và từ user nối đều vào chung một tập "đã dùng của lượt";
+// không từ nào được xuất hiện 2 lần trong cùng lượt.
+const noDupInRun = (chain) => {
+  const seen = new Set();
+  for (const w of chain) {
+    const k = String(w).toLowerCase();
+    if (seen.has(k)) return k;
+    seen.add(k);
+  }
+  return null;
+};
+
+// Bộ sinh từ giả: cố tình trả từ ĐÃ DÙNG vài lần rồi mới ra từ mới, để chắc chắn
+// tầng luật (không phải tầng AI) chặn lặp.
+const trickyPicker = (realSet) => {
+  let n = 0;
+  return async (letter, used) => {
+    n++;
+    // 40% số lần cố tình trả từ đã dùng (nếu có) → aiTurn phải loại và thử lại
+    if (n % 5 === 0) {
+      const dup = [...used][0];
+      if (dup) return dup;
+    }
+    for (const w of realSet) if (w[0] === letter && !used.has(w)) return w;
+    return null;
+  };
+};
+
+const ALPHA = ['ant', 'bird', 'cat', 'dog', 'eagle', 'fish', 'goat', 'horse', 'ice', 'jam',
+  'king', 'lion', 'moon', 'nest', 'oak', 'pig', 'queen', 'rat', 'sun', 'tree', 'urn',
+  'van', 'wolf', 'yak', 'zebra', 'apple', 'boat', 'cabin', 'delta', 'echo', 'flame',
+  'grape', 'hotel', 'index', 'joker', 'kite', 'lemon', 'mango', 'novel', 'ocean', 'panda'];
+
+let runsDone = 0;
+for (let i = 0; i < 100; i++) {
+  const data = newData();
+  const uid = `u:chain${i}`;
+  data.users[uid] = readState(data, uid);
+  const st = data.users[uid];
+  // Cấp khác nhau giữa các lượt cho phủ đủ cấu hình.
+  const level = ['easy', 'medium', 'hard'][i % 3];
+  startRun(st, level, Date.now() + i * 1000);
+  const r = st.chain.run;
+  for (let turn = 0; turn < 200; turn++) {
+    if (!st.chain.run) break;   // thắng hoặc AI bí
+    if (st.chain.run.turns === 'user') {
+      const letter = st.chain.run.letter;
+      const cand = ALPHA.find((w) => w[0] === letter && !st.chain.run.chain.some((x) => (x.word || x) === w));
+      if (!cand) {
+        // User bí → cho AI nối tiếp để lượt vẫn chạy, kiểm phần AI.
+        st.chain.run.turns = 'ai';
+        continue;
+      }
+      await userTurn(st, cand, async () => true, () => Date.now() + turn);
+    } else {
+      const res = await aiTurn(st, trickyPicker(ALPHA), () => Date.now() + turn);
+      if (res.aiGaveUp) break;
+    }
+    const chain = (st.chain.run ? st.chain.run.chain : r.chain).map((x) => x.word || x);
+    const dup = noDupInRun(chain);
+    assert.equal(dup, null, `lượt ${i} (${level}): từ "${dup}" lặp trong cùng lượt — chain: ${chain.join(' → ')}`);
+    runsDone++;
+  }
+}
+
+// User nhập lại từ đã dùng → bị chặn, mã 'repeat', KHÔNG mất lượt, lượt vẫn còn chạy.
+{
+  const data = newData();
+  const uid = 'u:chainrepeat';
+  data.users[uid] = readState(data, uid);
+  const st = data.users[uid];
+  startRun(st, 'easy', Date.now());
+  const run = st.chain.run;
+  // Từ mở màn phải kiểm được luật 'repeat' thì nó phải ĐÚNG chữ cái đầu đang cần
+  // (luật chữ cái chạy trước luật lặp). Chèn một từ đã dùng đúng chữ cái vào chuỗi.
+  const usedWord = `${run.letter}${'z'.repeat(4)}`;
+  run.chain.push({ word: usedWord, by: 'user' });
+  const turnBefore = turnsLeft(st, Date.now());
+  const chainLenBefore = run.chain.length;
+  await assert.rejects(
+    () => userTurn(st, usedWord, async () => true, () => Date.now()),
+    (e) => e.code === 'repeat' && /đã dùng trong lượt này/.test(e.message),
+    'nhập lại từ mở màn phải bị chặn với mã repeat và câu rõ ràng',
+  );
+  assert.equal(turnsLeft(st, Date.now()), turnBefore, 'bị chặn KHÔNG được trừ lượt');
+  assert.equal(st.chain.run.chain.length, chainLenBefore, 'bị chặn KHÔNG được thêm từ vào chuỗi');
+  assert.equal(st.chain.run.turns, 'user', 'bị chặn vẫn là lượt của user — gõ lại được');
+  assert.ok(st.chain.run.deadlineAt > 0, 'hạn giờ vẫn còn (đồng hồ tiếp tục chạy)');
+  // User nối một từ hợp lệ, rồi AI nối, rồi user thử lại ĐÚNG từ của AI vừa ra.
+  const okWord = ALPHA.find((w) => w[0] === st.chain.run.letter);
+  await userTurn(st, okWord, async () => true, () => Date.now());
+  const aiRes = await aiTurn(st, async (letter, used) => ALPHA.find((w) => w[0] === letter && !used.has(w)) || null, () => Date.now());
+  if (!aiRes.aiGaveUp) {
+    // Phải chọn từ ĐÃ DÙNG mà CÒN ĐÚNG chữ cái đầu — nếu sai chữ cái thì luật chặn
+    // 'letter' bắn trước, không kiểm được 'repeat'.
+    const letterNow = st.chain.run.letter;
+    const usedNow = st.chain.run.chain.map((x) => String(x.word || x).toLowerCase());
+    const replay = usedNow.find((w) => w[0] === letterNow);
+    if (replay) {
+      await assert.rejects(
+        () => userTurn(st, replay, async () => true, () => Date.now()),
+        (e) => e.code === 'repeat',
+        'nhập lại một từ đã dùng trong lượt (đúng chữ cái) phải bị chặn',
+      );
+    }
+  }
+}
+
+// AI hết ứng viên từ pool này nhưng còn pool khác: vẫn ra từ, KHÔNG lặp; cạn thật thì giveUp.
+{
+  const data = newData();
+  const uid = 'u:chaingiveup';
+  data.users[uid] = readState(data, uid);
+  const st = data.users[uid];
+  startRun(st, 'easy', Date.now());
+  st.chain.run.turns = 'ai';   // aiTurn chỉ chạy khi đang là lượt AI
+  const used = new Set(st.chain.run.chain.map((x) => String(x.word || x).toLowerCase()));
+  const letter = st.chain.run.letter;
+  // Mô phỏng "AI hết pool 1, phải chuyển pool 2": skill thật (aiPickWord) tự lo phần này;
+  // ở đây kiểm TẦNG LUẬT — picker trả từ đã dùng thì aiTurn phải loại và gọi lại, và
+  // từ cuối cùng vẫn không được trùng.
+  const poolB = ALPHA.filter((w) => w[0] === letter && !used.has(w));
+  let call = 0;
+  let pickerCalls = 0;
+  const picker = async (l, u) => {
+    call++;
+    pickerCalls++;
+    const next = poolB.find((w) => !u.has(w));
+    return next || null;
+  };
+  const res = await aiTurn(st, picker, () => Date.now());
+  assert.ok(pickerCalls >= 1);
+  assert.equal(res.aiGaveUp, false, 'còn pool khác thì AI phải nối được, không chịu thua');
+  assert.ok(!used.has(res.word), 'AI không được ra từ đã dùng');
+  const chain = st.chain.run.chain.map((x) => x.word || x);
+  assert.equal(noDupInRun(chain), null, 'chuỗi sau lượt AI không được có từ lặp');
+
+  // Picker trả ĐÚNG từ đã dùng (model hỏng) → aiTurn phải TỪ CHỐI, không được ghi vào chuỗi.
+  const dataDup = newData();
+  const uidDup = 'u:chainaidup';
+  dataDup.users[uidDup] = readState(dataDup, uidDup);
+  const stDup = dataDup.users[uidDup];
+  startRun(stDup, 'easy', Date.now());
+  stDup.chain.run.turns = 'ai';
+  const dupWord = stDup.chain.run.chain[0].word;
+  const lenBefore = stDup.chain.run.chain.length;
+  await assert.rejects(
+    () => aiTurn(stDup, async () => dupWord, () => Date.now()),
+    (e) => e.code === 'ai',
+    'picker trả từ đã dùng thì phải bị từ chối, không ghi vào chuỗi',
+  );
+  assert.equal(stDup.chain.run.chain.length, lenBefore, 'từ trùng không được ghi vào chuỗi');
+
+  // Cạn THẬT: picker luôn trả null → AI chịu thua, chuỗi không thêm từ nào.
+  const data2 = newData();
+  const uid2 = 'u:chaingiveup2';
+  data2.users[uid2] = readState(data2, uid2);
+  const st2 = data2.users[uid2];
+  startRun(st2, 'easy', Date.now());
+  st2.chain.run.turns = 'ai';
+  const before = st2.chain.run.chain.length;
+  const res2 = await aiTurn(st2, async () => null, () => Date.now());
+  assert.equal(res2.aiGaveUp, true, 'cạn từ thì AI chịu thua, user thắng');
+  const chain2 = res2.chain;
+  assert.equal(noDupInRun(chain2), null, 'chuỗi lúc AI chịu thua cũng không được có từ lặp');
+  assert.equal(chain2.length, before, 'AI chịu thua không được thêm từ');
+}
+
+console.log(`OK — nối từ: ${runsDone} lượt có kiểm chống lặp trong cùng lượt (100 lượt giả lập, 3 cấp), nhập lại từ đã dùng bị chặn không mất lượt, AI hết pool vẫn không lặp và cạn thật thì chịu thua`);

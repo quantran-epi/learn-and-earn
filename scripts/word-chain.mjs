@@ -204,8 +204,10 @@ export async function userTurn(state, word, english, now = () => Date.now()) {
   if (r.turns !== 'user') { const e = new Error('Đang là lượt của AI'); e.code = 'notyourturn'; throw e; }
   const w = String(word || '').trim().toLowerCase();
   if (!/^[a-z]{2,20}$/.test(w)) { const e = new Error('Chỉ dùng chữ cái tiếng Anh, 2–20 ký tự'); e.code = 'format'; throw e; }
+  // Kiểm LẶP trước kiểm chữ cái: người chơi gõ lại từ đã dùng thì câu "đã dùng trong lượt
+  // này rồi" hữu ích hơn "phải bắt đầu bằng chữ T". (Format vẫn kiểm trước tiên.)
+  if (usedWords(r).has(w)) { const e = new Error('Từ này đã dùng trong lượt này rồi'); e.code = 'repeat'; throw e; }
   if (w[0] !== r.letter) { const e = new Error(`Phải bắt đầu bằng chữ ${r.letter.toUpperCase()}`); e.code = 'letter'; throw e; }
-  if (usedWords(r).has(w)) { const e = new Error('Từ này đã dùng rồi'); e.code = 'repeat'; throw e; }
 
   // Hạn đã được chốt tại THỜI ĐIỂM SERVER NHẬN từ (t0), trước khi gọi AI. AI chấm chậm
   // không làm mất lượt (sếp chốt 2026-12-12).
