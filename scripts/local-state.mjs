@@ -54,7 +54,13 @@ function gradeAnswers(subject, answers, expectedIds = null) {
     total++;
     const ok = value === found.q.answer;
     if (ok) { correct++; run++; maxStreak = Math.max(maxStreak, run); } else run = 0;
-    items.push({ id: String(id), q: clean(found.q.q, 160), picked: value, answer: found.q.answer, ok });
+    // Lưu NỘI DUNG phương án, không chỉ chỉ số: vị trí phương án được xáo theo seed câu
+    // nên chỉ số cũ sẽ trỏ sai nếu sau này đổi cách xáo. Bản ghi cũ không có 2 field này
+    // thì admin hiện "—" thay vì đoán sai chữ cái.
+    items.push({
+      id: String(id), q: clean(found.q.q, 160), picked: value, answer: found.q.answer, ok,
+      pickedText: clean(found.q.options[value], 80), answerText: clean(found.q.options[found.q.answer], 80),
+    });
   }
   return { correct, total, maxStreak, items };
 }

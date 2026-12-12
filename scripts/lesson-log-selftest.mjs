@@ -50,6 +50,11 @@ assert.equal(out.attempt.stepId, step.id);
 assert.equal(out.attempt.items.length, step.questions.length);
 assert.equal(out.attempt.correct, step.questions.length);
 assert.deepEqual(out.attempt.items[0], { ...out.attempt.items[0], ok: true, answer: step.questions[0].answer, picked: step.questions[0].answer });
+// Nhật ký phải lưu NỘI DUNG phương án: vị trí phương án bị xáo theo seed câu, nên chỉ số
+// trong bản ghi cũ có thể trỏ sang phương án khác. Admin đọc theo nội dung mới đúng.
+const q0 = step.questions[0];
+assert.equal(out.attempt.items[0].pickedText, q0.options[q0.answer]);
+assert.equal(out.attempt.items[0].answerText, q0.options[q0.answer]);
 // Không phải lượt làm bài (mua quà...) thì không có attempt.
 const data2 = newData();
 data2.users[uid] = readState(data2, uid);

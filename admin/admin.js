@@ -913,7 +913,10 @@
       var rows = (e.items || []).map(function (it) {
         return '<div class="lesson-q ' + (it.ok ? 'is-ok' : 'is-bad') + '">'
           + '<span class="lesson-q-main">' + esc(it.q || it.id) + '</span>'
-          + '<span class="lesson-q-tag">' + (it.ok ? '✓' : '✗') + ' chọn ' + 'ABCD'[it.picked] + ' · đáp án ' + 'ABCD'[it.answer] + '</span></div>';
+          // Bản ghi cũ chỉ có chỉ số, mà chỉ số đã bị xáo lại ⇒ không đoán, hiện "—".
+          + '<span class="lesson-q-tag">' + (it.ok ? '✓' : '✗')
+          + ' chọn ' + esc(it.pickedText == null ? '—' : it.pickedText)
+          + ' · đáp án ' + esc(it.answerText == null ? '—' : it.answerText) + '</span></div>';
       }).join('');
       return '<li class="item item-static lesson-item"><div class="item-main">'
         + '<div class="lesson-title"><b>' + esc(MODE_LABEL[e.mode] || e.mode) + '</b> · ' + esc(SUBJECT_LABEL[e.subject] || e.subject) + (e.stepTitle ? ' · ' + esc(e.stepTitle) : '') + '</div>'
