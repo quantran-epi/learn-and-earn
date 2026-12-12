@@ -47,3 +47,11 @@
 .no-gap .gift-card { padding: 6px 2px 6px 14px; }
 .no-gap .gift-card > * { margin: 6px 12px 6px 0; }
 .no-gap .gift-card > .gift-sell { margin-left: auto; }
+
+/* .mini-kcard-name — gap 8px, flex-wrap, align-items: center (tên game + badge).
+   Margin đối xứng 4px trên/dưới để align-items: center căn đúng margin box. */
+.no-gap .mini-kcard-name > * { margin: 4px 8px 4px 0; }
+
+/* .mini-meta — gap 6px, flex-wrap, align-items mặc định (stretch): lề dư dưới/dòng cuối
+   không nhìn thấy vì container không có nền. */
+.no-gap .mini-meta > * { margin: 0 6px 6px 0; }

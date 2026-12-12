@@ -82,4 +82,9 @@
 .promo-rows { grid-gap: 10px; }
 .no-gap .promo-row > *:not(:first-child):not([hidden]) { margin-left: 12px; }
 .no-gap .promo-row-main > *:not(:first-child):not([hidden]) { margin-top: 2px; }
+.no-gap .mini-kcard-top > *:not(:first-child):not([hidden]) { margin-left: 14px; }
+.no-gap .mini-kcard-foot > *:not(:first-child):not([hidden]) { margin-left: 10px; }
+.no-gap .mini-soon > *:not(:first-child):not([hidden]) { margin-top: 3px; }
+.no-gap .ai-load > *:not(:first-child):not([hidden]) { margin-left: 12px; }
+.no-gap .ai-load .dots > *:not(:first-child):not([hidden]) { margin-left: 5px; }
 @media (min-width: 1200px) { .collection-chapters { grid-row-gap: 0; grid-column-gap: 16px; } }
