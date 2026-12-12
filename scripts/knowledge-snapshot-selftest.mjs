@@ -15,8 +15,11 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const snapFile = `${root}scripts/knowledge-snapshot.json`;
 const { STEPS } = await import(`${root}js/content.js`);
 
+// Băm dạng CHUẨN: phương án sắp xếp theo chữ cái + nội dung đáp án đúng.
+// Nhờ vậy xáo vị trí phương án (deterministic theo id) không làm snapshot đỏ,
+// nhưng sửa đề / sửa phương án / đổi đáp án đúng thì vẫn đỏ ngay.
 const hashOf = (q) => createHash('sha256')
-  .update(JSON.stringify([q.q, q.options, q.answer, q.why]))
+  .update(JSON.stringify([q.q, [...q.options].sort(), q.options[q.answer], q.why]))
   .digest('hex').slice(0, 16);
 
 const now = {};

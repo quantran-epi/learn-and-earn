@@ -21,48 +21,48 @@
           "id": "e6-q1",
           "q": "Từ nào có cách phát âm -ed khác với các từ còn lại?",
           "options": [
-            "worked",
             "washed",
             "wanted",
-            "liked"
+            "liked",
+            "worked"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "wanted đọc /ɪd/; ba từ kia đọc /t/. Mẹo: sau âm /t/, /d/ thì -ed đọc /ɪd/."
         },
         {
           "id": "e6-q2",
           "q": "Trọng âm của từ enjoy rơi vào âm tiết nào?",
           "options": [
-            "1",
-            "2",
+            "Không có",
             "3",
-            "Không có"
+            "2",
+            "1"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "enJOY — nhấn âm tiết thứ 2. Đọc thử: en-JOY!"
         },
         {
           "id": "e6-q3",
           "q": "Câu hỏi ngữ âm thường kiểm tra điều gì?",
           "options": [
-            "Ngữ pháp",
-            "Phát âm & trọng âm",
             "Từ vựng chuyên ngành",
-            "Viết đoạn"
+            "Ngữ pháp",
+            "Viết đoạn",
+            "Phát âm & trọng âm"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Ngữ âm hỏi cách đọc và chỗ nhấn âm, không hỏi thì động từ."
         },
         {
           "id": "e6-q4",
           "q": "Từ boxes có âm -s đọc là?",
           "options": [
-            "/s/",
-            "/z/",
             "/ɪz/",
-            "/d/"
+            "/d/",
+            "/z/",
+            "/s/"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "Sau /s/, /z/, /tʃ/, /dʒ/ thì -s đọc /ɪz/: boxES."
         }
       ]
@@ -84,60 +84,60 @@
           "id": "e1-q1",
           "q": "She ___ to school every day.",
           "options": [
-            "go",
             "goes",
+            "is go",
             "going",
-            "is go"
+            "go"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "every day là thói quen; She là ngôi 3 số ít → goes."
         },
         {
           "id": "e1-q2",
           "q": "Look! The dog ___ after the cat.",
           "options": [
-            "runs",
-            "is running",
             "ran",
-            "run"
+            "run",
+            "runs",
+            "is running"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Look! báo hiệu hành động đang xảy ra → is running."
         },
         {
           "id": "e1-q3",
           "q": "They ___ football on Sundays.",
           "options": [
-            "play",
             "plays",
-            "are playing",
-            "played"
+            "played",
+            "play",
+            "are playing"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "They là số nhiều + thói quen → play, không thêm s."
         },
         {
           "id": "e1-q4",
           "q": "Which sentence is correct?",
           "options": [
-            "I am knowing him",
             "I know him",
             "I am know him",
+            "I am knowing him",
             "I knows him"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Know là động từ trạng thái: dùng I know him, bỏ am."
         },
         {
           "id": "e1-q5",
           "q": "He ___ TV now.",
           "options": [
-            "watch",
-            "watches",
             "is watching",
-            "watched"
+            "watches",
+            "watched",
+            "watch"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "now → đang diễn ra → is watching."
         }
       ]
@@ -160,36 +160,36 @@
           "id": "e10-q1",
           "q": "I think we ___ the museum tomorrow.",
           "options": [
+            "visited",
             "visit",
             "will visit",
-            "visited",
             "visits"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "I think + tomorrow → dự đoán tương lai: will visit."
         },
         {
           "id": "e10-q2",
           "q": "Look at the clouds! It ___ rain.",
           "options": [
-            "rains",
-            "is going to",
+            "has",
             "was",
-            "has"
+            "is going to",
+            "rains"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Có dấu hiệu nhìn thấy trước → be going to."
         },
         {
           "id": "e10-q3",
           "q": "This box is heavy. I ___ help you.",
           "options": [
-            "will",
-            "am",
             "was",
-            "have"
+            "have",
+            "will",
+            "am"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Quyết định ngay lúc nói → will, không phải kế hoạch cũ."
         },
         {
@@ -197,9 +197,9 @@
           "q": "Our flight ___ at 6 p.m. according to the timetable.",
           "options": [
             "leaves",
-            "would leave",
             "left",
-            "is left"
+            "is left",
+            "would leave"
           ],
           "answer": 0,
           "why": "Lịch trình cố định dùng present simple: leaves."
@@ -224,48 +224,48 @@
           "id": "e11-q1",
           "q": "I ___ TV when the power went off.",
           "options": [
-            "watch",
             "was watching",
-            "have watched",
-            "watched"
+            "watch",
+            "watched",
+            "have watched"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Hành động đang dở thì mất điện → was watching."
         },
         {
           "id": "e11-q2",
           "q": "While they ___ dinner, the phone rang.",
           "options": [
+            "will have",
             "had",
-            "were having",
             "have",
-            "will have"
+            "were having"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "While + quá khứ tiếp diễn → were having."
         },
         {
           "id": "e11-q3",
           "q": "I ___ in this town when I was a child.",
           "options": [
-            "used to live",
-            "am used to live",
+            "was used living",
             "use to living",
-            "was used living"
+            "used to live",
+            "am used to live"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Thói quen cũ → used to live."
         },
         {
           "id": "e11-q4",
           "q": "She didn't ___ coffee before, but now she does.",
           "options": [
-            "used to drink",
             "use to drink",
             "used drink",
+            "used to drink",
             "using to drink"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Sau didn't dùng use to, bỏ d: didn't use to drink."
         }
       ]
@@ -288,24 +288,24 @@
           "id": "e12-q1",
           "q": "We will meet ___ 8 a.m. ___ Monday.",
           "options": [
+            "on / at",
             "in / on",
             "at / on",
-            "on / at",
             "at / in"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "at 8 a.m. (giờ), on Monday (ngày)."
         },
         {
           "id": "e12-q2",
           "q": "The cat jumped ___ the table.",
           "options": [
-            "onto",
-            "into",
             "in",
-            "at"
+            "into",
+            "at",
+            "onto"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Nhảy lên mặt bàn → onto."
         },
         {
@@ -313,23 +313,23 @@
           "q": "She has lived here ___ 2020.",
           "options": [
             "for",
-            "since",
             "from",
+            "since",
             "during"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "2020 là mốc → since."
         },
         {
           "id": "e12-q4",
           "q": "The picture is ___ the wall.",
           "options": [
-            "on",
-            "in",
             "at",
-            "to"
+            "to",
+            "in",
+            "on"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Tranh treo trên mặt tường → on the wall."
         }
       ]
@@ -365,23 +365,23 @@
           "q": "We ___ our grandparents last weekend.",
           "options": [
             "visit",
-            "visits",
             "visited",
-            "have visited"
+            "have visited",
+            "visits"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "last weekend là mốc quá khứ cụ thể → visited, không dùng have visited."
         },
         {
           "id": "e29-q3",
           "q": "Which word is a clear signal for the past simple?",
           "options": [
-            "Yesterday",
-            "Now",
+            "Always",
             "Tomorrow",
-            "Always"
+            "Now",
+            "Yesterday"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Yesterday chỉ thời điểm đã xong; now là hiện tại tiếp diễn, always là thói quen."
         },
         {
@@ -389,11 +389,11 @@
           "q": "He ___ up at six o’clock every morning.",
           "options": [
             "get",
-            "gets",
+            "is getting",
             "got",
-            "is getting"
+            "gets"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "every morning là thói quen; He là ngôi 3 số ít → gets up."
         },
         {
@@ -401,8 +401,8 @@
           "q": "Bees ___ honey; that is a natural fact.",
           "options": [
             "make",
-            "makes",
             "made",
+            "makes",
             "are making"
           ],
           "answer": 0,
@@ -428,34 +428,34 @@
           "id": "e30-q1",
           "q": "I ___ this book three times so far.",
           "options": [
-            "read",
             "have read",
+            "read",
             "am reading",
             "had read"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "so far tính đến hiện tại → have read; đọc V3 của read vẫn viết read."
         },
         {
           "id": "e30-q2",
           "q": "She ___ to London in 2019 and has lived there since.",
           "options": [
-            "moves",
             "moved",
             "has moved",
-            "is moving"
+            "is moving",
+            "moves"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "in 2019 là mốc cụ thể → moved; mệnh đề sau mới dùng has lived."
         },
         {
           "id": "e30-q3",
           "q": "Have you ___ your homework yet?",
           "options": [
-            "do",
+            "doing",
             "did",
             "done",
-            "doing"
+            "do"
           ],
           "answer": 2,
           "why": "Cấu trúc have + V3 → done; yet thường đứng cuối câu hỏi."
@@ -464,24 +464,24 @@
           "id": "e30-q4",
           "q": "They have been friends ___ they were children.",
           "options": [
+            "during",
             "for",
-            "since",
             "from",
-            "during"
+            "since"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "since + mệnh đề quá khứ chỉ điểm bắt đầu: since they were children."
         },
         {
           "id": "e30-q5",
           "q": "The train has just ___.",
           "options": [
+            "arrives",
             "arrive",
-            "arrived",
             "arriving",
-            "arrives"
+            "arrived"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "has just + V3 → arrived; just là dấu hiệu hiện tại hoàn thành."
         }
       ]
@@ -504,36 +504,36 @@
           "id": "e31-q1",
           "q": "Everything is booked: we ___ to Hue on Friday.",
           "options": [
+            "flew",
             "are flying",
             "would fly",
-            "flew",
             "flies"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Everything is booked → lịch đã xếp cụ thể → are flying."
         },
         {
           "id": "e31-q2",
           "q": "This bag looks heavy. I ___ carry it for you.",
           "options": [
-            "will",
             "am",
             "was",
+            "will",
             "have"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Quyết định ngay lúc nói → will carry."
         },
         {
           "id": "e31-q3",
           "q": "The sky is full of grey clouds. It ___ snow soon.",
           "options": [
+            "was going to",
             "snows",
             "is going to",
-            "was going to",
             "snowed"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Có bằng chứng nhìn thấy trước (mây xám) → dự đoán tương lai gần bằng is going to snow."
         },
         {
@@ -541,9 +541,9 @@
           "q": "The conference ___ at 9 a.m. tomorrow according to the programme.",
           "options": [
             "starts",
-            "would start",
+            "has started",
             "started",
-            "has started"
+            "would start"
           ],
           "answer": 0,
           "why": "Theo chương trình/lịch trình cố định dùng hiện tại đơn: starts."
@@ -553,11 +553,11 @@
           "q": "I think robots ___ more useful in the future.",
           "options": [
             "become",
-            "became",
             "will become",
+            "became",
             "are becoming"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "I think + in the future → dự đoán tương lai → will become."
         }
       ]
@@ -580,48 +580,48 @@
           "id": "e32-q1",
           "q": "Students ___ bring their ID cards to the exam; it is compulsory.",
           "options": [
-            "must",
             "may",
             "might",
-            "needn’t"
+            "needn’t",
+            "must"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "compulsory = bắt buộc → must."
         },
         {
           "id": "e32-q2",
           "q": "You ___ smoke here. It is forbidden.",
           "options": [
-            "mustn’t",
             "don’t have to",
+            "mustn’t",
             "may",
             "could"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "forbidden = bị cấm → mustn’t; don’t have to chỉ là không cần."
         },
         {
           "id": "e32-q3",
           "q": "___ you pass me the salt, please?",
           "options": [
-            "Could",
             "Must",
             "Should",
+            "Could",
             "Need"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Could you...? là cách nhờ lịch sự; các modal kia không hợp ngữ cảnh này."
         },
         {
           "id": "e32-q4",
           "q": "He ___ ride a bike when he was six.",
           "options": [
-            "can",
             "could",
+            "can",
             "may",
             "must"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Năng lực quá khứ → could, không dùng can."
         },
         {
@@ -629,9 +629,9 @@
           "q": "You ___ worry about the test; we have prepared well.",
           "options": [
             "needn’t",
-            "must",
             "couldn’t",
-            "can’t"
+            "can’t",
+            "must"
           ],
           "answer": 0,
           "why": "Không cần lo vì đã chuẩn bị kỹ → needn’t worry. Loại “must” vì must mang nghĩa bắt buộc, trái hẳn ý câu."
@@ -655,21 +655,21 @@
           "id": "e49-q1",
           "q": "My brother ___ football every weekend.",
           "options": [
-            "play",
-            "plays",
             "playing",
-            "is play"
+            "is play",
+            "plays",
+            "play"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Ngôi thứ ba số ít hiện tại đơn thêm -s: plays."
         },
         {
           "id": "e49-q2",
           "q": "___ your sister work at the weekend?",
           "options": [
-            "Do",
-            "Does",
             "Is",
+            "Does",
+            "Do",
             "Are"
           ],
           "answer": 1,
@@ -679,10 +679,10 @@
           "id": "e49-q3",
           "q": "We don't ___ TV on school nights.",
           "options": [
-            "watches",
+            "watched",
             "watch",
-            "watching",
-            "watched"
+            "watches",
+            "watching"
           ],
           "answer": 1,
           "why": "Sau don't dùng động từ nguyên mẫu."
@@ -691,12 +691,12 @@
           "id": "e49-q4",
           "q": "Which word signals a habit?",
           "options": [
+            "now",
             "yesterday",
-            "every day",
             "tomorrow",
-            "now"
+            "every day"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "every day chỉ thói quen lặp lại."
         }
       ]
@@ -718,24 +718,24 @@
           "id": "e50-q1",
           "q": "The team ___ the report last Friday.",
           "options": [
-            "finish",
             "finished",
+            "are finishing",
             "finishes",
-            "are finishing"
+            "finish"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "last Friday là dấu hiệu quá khứ đơn."
         },
         {
           "id": "e50-q2",
           "q": "He didn't ___ his homework yesterday.",
           "options": [
+            "doing",
             "do",
             "did",
-            "does",
-            "doing"
+            "does"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Sau didn't dùng động từ nguyên mẫu."
         },
         {
@@ -743,11 +743,11 @@
           "q": "___ you visit Hue last summer?",
           "options": [
             "Do",
-            "Did",
             "Are",
+            "Did",
             "Have"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Câu hỏi về thời điểm quá khứ dùng Did."
         },
         {
@@ -755,11 +755,11 @@
           "q": "Quá khứ của \"eat\" là?",
           "options": [
             "eated",
-            "ate",
+            "eats",
             "eaten",
-            "eats"
+            "ate"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Eat là động từ bất quy tắc: eat – ate – eaten."
         }
       ]
@@ -781,10 +781,10 @@
           "id": "e53-q1",
           "q": "My new phone is ___ than my old one.",
           "options": [
-            "expensive",
-            "more expensive",
             "most expensive",
-            "the most expensive"
+            "more expensive",
+            "the most expensive",
+            "expensive"
           ],
           "answer": 1,
           "why": "So sánh hơn tính từ dài dùng more ... than."
@@ -793,34 +793,34 @@
           "id": "e53-q2",
           "q": "This is ___ book I have ever read.",
           "options": [
-            "interesting",
             "the most interesting",
             "more interesting",
-            "most interesting"
+            "most interesting",
+            "interesting"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "So sánh nhất tính từ dài dùng the most."
         },
         {
           "id": "e53-q3",
           "q": "So sánh hơn của \"bad\" là?",
           "options": [
+            "more bad",
             "badder",
             "worse",
-            "more bad",
             "worst"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Bad là bất quy tắc: worse."
         },
         {
           "id": "e53-q4",
           "q": "My bag is ___ than yours.",
           "options": [
-            "heavy",
+            "more heavier",
             "heavier",
-            "heaviest",
-            "more heavier"
+            "heavy",
+            "heaviest"
           ],
           "answer": 1,
           "why": "Heavy là tính từ ngắn, so sánh hơn là heavier."
@@ -844,10 +844,10 @@
           "id": "e55-q1",
           "q": "This bicycle is my sister's. It's ___.",
           "options": [
-            "her",
-            "hers",
             "she",
-            "herself"
+            "hers",
+            "herself",
+            "her"
           ],
           "answer": 1,
           "why": "Đại từ sở hữu hers thay cho her bicycle."
@@ -857,11 +857,11 @@
           "q": "This gift is from ___.",
           "options": [
             "I",
-            "me",
             "my",
+            "me",
             "mine"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Sau giới từ from dùng đại từ tân ngữ me."
         },
         {
@@ -869,11 +869,11 @@
           "q": "___ name is Lan.",
           "options": [
             "She",
-            "Her",
+            "Him",
             "Hers",
-            "Him"
+            "Her"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Trước danh từ name dùng tính từ sở hữu Her."
         },
         {
@@ -909,8 +909,8 @@
           "options": [
             "Dear Sir",
             "Hi Nam,",
-            "To whom it may concern",
-            "Respectfully"
+            "Respectfully",
+            "To whom it may concern"
           ],
           "answer": 1,
           "why": "Hi + tên dùng cho bạn bè."
@@ -919,22 +919,22 @@
           "id": "e58-q2",
           "q": "Câu kết thân mật phù hợp là?",
           "options": [
-            "Take care,",
-            "Sincerely yours",
+            "Hello",
             "Dear you",
-            "Hello"
+            "Take care,",
+            "Sincerely yours"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Take care phù hợp email thân mật."
         },
         {
           "id": "e58-q3",
           "q": "Email nói về chuyến đi tuần trước nên dùng thì nào?",
           "options": [
-            "Present simple",
-            "Past simple",
             "Future simple",
-            "Present continuous"
+            "Past simple",
+            "Present continuous",
+            "Present simple"
           ],
           "answer": 1,
           "why": "Tuần trước là mốc quá khứ."
@@ -943,12 +943,12 @@
           "id": "e58-q4",
           "q": "Câu nào rõ ràng nhất?",
           "options": [
-            "Tomorrow I go park",
             "I will go to the park tomorrow",
+            "Tomorrow I go park",
             "Park tomorrow I",
             "Go park tomorrow"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Câu đúng ngữ pháp và có đủ chủ ngữ, động từ, địa điểm."
         }
       ]
@@ -971,60 +971,60 @@
           "id": "e59-q1",
           "q": "Choose the correct form: My sister ___ the piano every evening.",
           "options": [
-            "play",
-            "plays",
+            "is play",
             "playing",
-            "is play"
+            "play",
+            "plays"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "“My sister” là ngôi thứ ba số ít, thì hiện tại đơn nên thêm -s: plays. Loại “play” vì thiếu -s; loại “playing” vì thiếu trợ động từ; loại “is play” vì sai cấu trúc."
         },
         {
           "id": "e59-q2",
           "q": "Choose the correct form: The bus ___ at 6 a.m. every day.",
           "options": [
-            "leaves",
-            "leave",
             "leaving",
-            "is leave"
+            "leave",
+            "is leave",
+            "leaves"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "“The bus” là số ít nên động từ thêm -s: leaves. Loại “leave” vì chưa chia; loại “leaving” vì thiếu trợ động từ; loại “is leave” vì sai ngữ pháp."
         },
         {
           "id": "e59-q3",
           "q": "Which sentence is correct with the negative form?",
           "options": [
-            "He doesn’t likes coffee.",
             "He doesn’t like coffee.",
-            "He don’t like coffee.",
-            "He not like coffee."
+            "He doesn’t likes coffee.",
+            "He not like coffee.",
+            "He don’t like coffee."
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Sau doesn’t dùng động từ nguyên mẫu: doesn’t like. Loại “doesn’t likes” vì thừa -s; loại “don’t” vì sai trợ động từ với he; loại “not like” vì thiếu trợ động từ."
         },
         {
           "id": "e59-q4",
           "q": "Choose the correct form: Nam ___ to school by bike.",
           "options": [
-            "go",
             "goes",
+            "gone",
             "going",
-            "gone"
+            "go"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "“Nam” là số ít, hiện tại đơn nên dùng goes. Loại “go” vì chưa chia; loại “going” vì thiếu trợ động từ; loại “gone” là quá khứ phân từ."
         },
         {
           "id": "e59-q5",
           "q": "Choose the correct form: My parents ___ in a small village.",
           "options": [
-            "lives",
-            "live",
             "is living",
-            "living"
+            "living",
+            "live",
+            "lives"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "“My parents” là số nhiều nên dùng live, không thêm -s. Loại “lives” vì chia như số ít; loại “is living” vì sai trợ động từ và thì; loại “living” vì thiếu trợ động từ."
         }
       ]
@@ -1049,8 +1049,8 @@
           "options": [
             "see",
             "saw",
-            "seen",
-            "seeing"
+            "seeing",
+            "seen"
           ],
           "answer": 1,
           "why": "“last night” là mốc quá khứ nên dùng V2 của see là saw. Loại “see” vì chưa chia; loại “seen” là V3, chỉ dùng sau have/has; loại “seeing” vì thiếu trợ động từ."
@@ -1059,34 +1059,34 @@
           "id": "e60-q2",
           "q": "Choose the correct form: She ___ a new phone yesterday.",
           "options": [
-            "buy",
             "buys",
             "bought",
-            "buyed"
+            "buyed",
+            "buy"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "Quá khứ của buy là bought. Loại “buy” vì chưa chia thì; loại “buys” là hiện tại đơn; loại “buyed” vì buy là động từ bất quy tắc, không thêm -ed."
         },
         {
           "id": "e60-q3",
           "q": "Choose the correct form: They ___ to Da Lat last summer.",
           "options": [
+            "gone",
             "go",
             "went",
-            "gone",
             "going"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "“last summer” là mốc quá khứ nên dùng went. Loại “go” vì chưa chia; loại “gone” là V3; loại “going” vì thiếu trợ động từ."
         },
         {
           "id": "e60-q4",
           "q": "Which sentence uses the past simple correctly?",
           "options": [
-            "I didn’t saw him.",
-            "I didn’t see him.",
             "I don’t saw him.",
-            "I not saw him."
+            "I didn’t see him.",
+            "I not saw him.",
+            "I didn’t saw him."
           ],
           "answer": 1,
           "why": "Sau didn’t dùng động từ nguyên mẫu: didn’t see. Loại “didn’t saw” vì dùng V2 sau trợ động từ; loại “don’t saw” vì sai trợ động từ và sai dạng; loại “not saw” vì thiếu trợ động từ."
@@ -1095,12 +1095,12 @@
           "id": "e60-q5",
           "q": "Choose the correct form: ___ you finish your homework yesterday?",
           "options": [
-            "Do",
             "Did",
+            "Do",
             "Are",
             "Have"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "“yesterday” là mốc quá khứ nên câu hỏi dùng Did. Loại “Do” vì đó là hiện tại; loại “Are” vì không đi với động từ thường; loại “Have” vì không hợp với mốc quá khứ cụ thể."
         }
       ]
@@ -1124,11 +1124,11 @@
           "q": "Choose the correct form: This road is ___ than that one.",
           "options": [
             "wide",
-            "wider",
             "widest",
-            "more wide"
+            "more wide",
+            "wider"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "So sánh hơn với tính từ ngắn: wider. Loại “wide” vì thiếu so sánh; loại “widest” là so sánh nhất; loại “more wide” vì wide là tính từ ngắn."
         },
         {
@@ -1136,44 +1136,44 @@
           "q": "Choose the correct form: She is the ___ runner in my class.",
           "options": [
             "fast",
-            "faster",
             "fastest",
+            "faster",
             "most fast"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "So sánh nhất với tính từ ngắn: the fastest. Loại “fast” vì thiếu so sánh; loại “faster” là so sánh hơn; loại “most fast” vì fast là tính từ ngắn, không dùng most."
         },
         {
           "id": "e65-q3",
           "q": "Choose the correct form: My bag is not as ___ as yours.",
           "options": [
-            "heavy",
             "heavier",
-            "heaviest",
-            "more heavy"
+            "more heavy",
+            "heavy",
+            "heaviest"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Cấu trúc so sánh bằng dùng tính từ nguyên dạng: as heavy as. Loại “heavier” và “heaviest” vì cấu trúc as … as không dùng so sánh hơn/nhất; loại “more heavy” sai dạng."
         },
         {
           "id": "e65-q4",
           "q": "Choose the correct form: This is the ___ film I have ever seen.",
           "options": [
-            "bad",
             "worse",
-            "worst",
-            "baddest"
+            "bad",
+            "baddest",
+            "worst"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "So sánh nhất của bad là worst. Loại “bad” vì thiếu so sánh; loại “worse” là so sánh hơn; loại “baddest” vì bad là bất quy tắc."
         },
         {
           "id": "e65-q5",
           "q": "Choose the correct form: Health is ___ than money.",
           "options": [
-            "important",
-            "more important",
             "most important",
+            "more important",
+            "important",
             "the most important"
           ],
           "answer": 1,
@@ -1211,36 +1211,36 @@
           "id": "e66-q2",
           "q": "Choose the correct preposition: The meeting starts ___ 8 o’clock.",
           "options": [
-            "in",
-            "on",
             "at",
-            "for"
+            "in",
+            "for",
+            "on"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "Trước giờ cụ thể dùng at: at 8 o’clock. Loại “in”, “on” vì dùng cho khoảng thời gian rộng hơn; loại “for” vì chỉ khoảng kéo dài."
         },
         {
           "id": "e66-q3",
           "q": "Choose the correct preposition: My birthday is ___ March.",
           "options": [
-            "in",
-            "on",
+            "by",
             "at",
-            "by"
+            "on",
+            "in"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Trước tên tháng dùng in: in March. Loại “on” vì on cần ngày cụ thể; loại “at” vì at dùng cho giờ; loại “by” mang nghĩa hạn chót."
         },
         {
           "id": "e66-q4",
           "q": "Choose the correct preposition: Finish the report ___ Friday; Saturday is too late.",
           "options": [
+            "by",
             "until",
             "since",
-            "during",
-            "by"
+            "during"
           ],
-          "answer": 3,
+          "answer": 0,
           "why": "“by Friday” là hạn chót: xong trước hoặc muộn nhất thứ Sáu. Loại “until” vì until cần hành động kéo dài liên tục; loại “since” vì since cần mốc bắt đầu; loại “during” vì during đi với danh từ chỉ khoảng thời gian."
         },
         {
@@ -1249,8 +1249,8 @@
           "options": [
             "by",
             "on",
-            "in",
-            "with"
+            "with",
+            "in"
           ],
           "answer": 0,
           "why": "by bike là cụm cố định, không dùng mạo từ trước bike. Vẫn nói on my bike / on a bike; chỉ “on bike” (thiếu mạo từ) là sai. “in” dùng cho ô tô, taxi; “with” chỉ đi cùng ai."
@@ -1275,60 +1275,60 @@
           "id": "e69-q1",
           "q": "Choose the correct word: A person who treats sick people is a ___.",
           "options": [
-            "architect",
             "doctor",
             "lawyer",
+            "architect",
             "engineer"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "doctor = bác sĩ, người điều trị bệnh nhân. Loại architect là kiến trúc sư, lawyer là luật sư, engineer là kỹ sư: đều không chữa bệnh."
         },
         {
           "id": "e69-q2",
           "q": "Choose the correct phrase: Students must study hard to ___ the final exam.",
           "options": [
-            "pass",
             "pass by",
+            "pass",
             "pass through",
             "pass over"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "pass an exam nghĩa là thi đỗ. Loại pass by là đi ngang qua; pass through là đi xuyên qua; pass over là bỏ qua."
         },
         {
           "id": "e69-q3",
           "q": "Choose the correct word: After secondary school, many students go to ___.",
           "options": [
-            "a hospital",
             "a factory",
             "high school",
+            "a hospital",
             "a newsroom"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "Lộ trình học là secondary school rồi tới high school. Ba phương án còn lại là nơi làm việc, không phải cấp học tiếp theo."
         },
         {
           "id": "e69-q4",
           "q": "Choose the correct word: A doctor usually works in a ___.",
           "options": [
-            "hospital",
-            "factory",
             "newsroom",
+            "factory",
+            "hospital",
             "language centre"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Bác sĩ làm việc ở hospital. Loại factory là nhà máy; newsroom là phòng biên tập; language centre không phải nơi làm của bác sĩ."
         },
         {
           "id": "e69-q5",
           "q": "Choose the correct verb: She ___ from university last year.",
           "options": [
+            "ended",
             "graduated",
-            "finished",
             "completed",
-            "ended"
+            "finished"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Cụm cố định là graduate from university, tốt nghiệp đại học. Loại finished, completed, ended tuy đúng nghĩa chung nhưng không đi với “from university” theo cụm chuẩn."
         }
       ]
@@ -1351,11 +1351,11 @@
           "q": "I ___ my homework last night.",
           "options": [
             "finish",
-            "finished",
             "have finished",
+            "finished",
             "finishes"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "last night là mốc cụ thể → past simple: finished."
         },
         {
@@ -1363,21 +1363,21 @@
           "q": "She ___ in this city since 2020.",
           "options": [
             "lives",
+            "is living",
             "lived",
-            "has lived",
-            "is living"
+            "has lived"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "since + mốc thời gian → present perfect: has lived."
         },
         {
           "id": "e2-q3",
           "q": "Have you ___ this film yet?",
           "options": [
-            "see",
+            "seeing",
             "saw",
             "seen",
-            "seeing"
+            "see"
           ],
           "answer": 2,
           "why": "have + V3: seen. yet thường đứng cuối câu hỏi."
@@ -1386,24 +1386,24 @@
           "id": "e2-q4",
           "q": "We ___ to Da Lat last summer.",
           "options": [
-            "go",
             "went",
             "have gone",
+            "go",
             "goes"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "last summer → quá khứ → went."
         },
         {
           "id": "e2-q5",
           "q": "They have lived here ___ 5 years.",
           "options": [
-            "since",
-            "for",
             "from",
-            "during"
+            "during",
+            "for",
+            "since"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "for + khoảng thời gian (5 years); since + mốc (2020)."
         }
       ]
@@ -1426,12 +1426,12 @@
           "id": "e7-q1",
           "q": "Từ nào chỉ di sản?",
           "options": [
+            "horizon",
             "heritage",
             "habit",
-            "harvest",
-            "horizon"
+            "harvest"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "heritage = di sản; đừng nhầm với habit = thói quen."
         },
         {
@@ -1439,35 +1439,35 @@
           "q": "Cụm nào nói về bảo vệ môi trường?",
           "options": [
             "book a ticket",
-            "reduce waste",
             "apply for a job",
-            "make a wish"
+            "make a wish",
+            "reduce waste"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "reduce waste = giảm rác thải, rất \"xanh\"."
         },
         {
           "id": "e7-q3",
           "q": "Từ destination nghĩa là gì?",
           "options": [
-            "Điểm đến",
-            "Khách sạn",
             "Vé máy bay",
-            "Lịch trình"
+            "Khách sạn",
+            "Lịch trình",
+            "Điểm đến"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "destination = điểm đến / nơi bạn định đến."
         },
         {
           "id": "e7-q4",
           "q": "Động từ phù hợp: We should ___ plastic bags several times.",
           "options": [
-            "reuse",
             "pollute",
+            "destroy",
             "waste",
-            "destroy"
+            "reuse"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "reuse = dùng lại nhiều lần, hợp với ngữ cảnh bảo vệ môi trường."
         }
       ]
@@ -1490,9 +1490,9 @@
           "id": "e3-q1",
           "q": "The letter ___ by Mary yesterday.",
           "options": [
-            "writes",
-            "was written",
             "is written",
+            "was written",
+            "writes",
             "wrote"
           ],
           "answer": 1,
@@ -1502,36 +1502,36 @@
           "id": "e3-q2",
           "q": "English ___ in many countries.",
           "options": [
-            "speaks",
-            "is spoken",
+            "is speaking",
             "spoke",
-            "is speaking"
+            "speaks",
+            "is spoken"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Hiện tại, bị động → is spoken."
         },
         {
           "id": "e3-q3",
           "q": "The bridge ___ next year.",
           "options": [
-            "will build",
             "will be built",
-            "is built",
-            "built"
+            "will build",
+            "built",
+            "is built"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "next year + bị động → will be built."
         },
         {
           "id": "e3-q4",
           "q": "She sings very ___.",
           "options": [
-            "beautiful",
+            "beautifull",
             "beauty",
-            "beautifully",
-            "beautifull"
+            "beautiful",
+            "beautifully"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "Cần trạng từ bổ nghĩa cho động từ sings → beautifully."
         },
         {
@@ -1566,12 +1566,12 @@
           "id": "e13-q1",
           "q": "This book is ___ than that one.",
           "options": [
+            "most interesting",
             "interesting",
             "more interesting",
-            "most interesting",
             "interestinger"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "interesting dài → more interesting than."
         },
         {
@@ -1579,11 +1579,11 @@
           "q": "Mount Everest is ___ mountain in the world.",
           "options": [
             "high",
-            "higher",
             "the highest",
+            "higher",
             "highest"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "So sánh nhất có the: the highest."
         },
         {
@@ -1591,9 +1591,9 @@
           "q": "The sooner you start, ___ you finish.",
           "options": [
             "the sooner",
+            "more sooner",
             "sooner",
-            "the soonest",
-            "more sooner"
+            "the soonest"
           ],
           "answer": 0,
           "why": "Cấu trúc song song: The sooner..., the sooner..."
@@ -1602,12 +1602,12 @@
           "id": "e13-q4",
           "q": "My house is twice ___ yours.",
           "options": [
-            "as big as",
-            "bigger",
             "as big",
-            "more big"
+            "more big",
+            "bigger",
+            "as big as"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Gấp đôi → twice as big as."
         }
       ]
@@ -1631,23 +1631,23 @@
           "q": "I need ___ water.",
           "options": [
             "a",
-            "an",
             "some",
-            "many"
+            "many",
+            "an"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "water không đếm được → some water."
         },
         {
           "id": "e14-q2",
           "q": "She is ___ honest girl.",
           "options": [
-            "a",
-            "an",
+            "no article",
             "the",
-            "no article"
+            "an",
+            "a"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Chữ h câm; honest bắt đầu bằng âm /ɒ/ → an."
         },
         {
@@ -1655,9 +1655,9 @@
           "q": "There ___ some milk in the fridge.",
           "options": [
             "is",
+            "has",
             "are",
-            "have",
-            "has"
+            "have"
           ],
           "answer": 0,
           "why": "milk không đếm được → There is."
@@ -1667,11 +1667,11 @@
           "q": "I bought ___ apples and ___ bread.",
           "options": [
             "a / a",
-            "some / some",
             "many / a",
-            "an / some"
+            "an / some",
+            "some / some"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "apples số nhiều và bread không đếm được → some / some."
         }
       ]
@@ -1694,10 +1694,10 @@
           "id": "e15-q1",
           "q": "The work must ___ before Friday.",
           "options": [
-            "finish",
+            "is finishing",
             "be finished",
-            "finished",
-            "is finishing"
+            "finish",
+            "finished"
           ],
           "answer": 1,
           "why": "Modal + bị động → must be finished."
@@ -1707,35 +1707,35 @@
           "q": "The problem has ___ by the team.",
           "options": [
             "solve",
-            "solved",
             "been solved",
-            "being solved"
+            "being solved",
+            "solved"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "Hiện tại hoàn thành bị động → has been solved."
         },
         {
           "id": "e15-q3",
           "q": "The bridge ___ ten years ago.",
           "options": [
-            "has built",
-            "was built",
             "is building",
-            "builds"
+            "has built",
+            "builds",
+            "was built"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Mốc quá khứ ten years ago → bị động quá khứ: was built."
         },
         {
           "id": "e15-q4",
           "q": "The letter ___ by the manager now.",
           "options": [
-            "is being typed",
             "is typing",
             "was typed",
+            "is being typed",
             "will type"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "now + bị động tiếp diễn → is being typed."
         }
       ]
@@ -1759,8 +1759,8 @@
           "q": "You ___ wear a helmet when riding a motorbike.",
           "options": [
             "must",
-            "might",
             "can",
+            "might",
             "would"
           ],
           "answer": 0,
@@ -1771,35 +1771,35 @@
           "q": "___ I come in, please?",
           "options": [
             "Am",
-            "May",
             "Will",
+            "May",
             "Need"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Xin phép lịch sự → May I come in, please? Loại “Will” vì will I come in là hỏi về tương lai, không phải xin phép; loại “Need” vì need I come in là hỏi sự cần thiết; “Am” sai vì không có động từ chính đi kèm."
         },
         {
           "id": "e16-q3",
           "q": "He ___ swim when he was five.",
           "options": [
-            "can",
             "could",
+            "must",
             "may",
-            "must"
+            "can"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Năng lực quá khứ → could."
         },
         {
           "id": "e16-q4",
           "q": "You ___ see a doctor if the pain continues.",
           "options": [
-            "should",
+            "could not",
             "must not",
             "need not",
-            "could not"
+            "should"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Đây là lời khuyên → should."
         }
       ]
@@ -1822,12 +1822,12 @@
           "id": "e17-q1",
           "q": "If you heat water to 100°C at normal pressure, it ___.",
           "options": [
-            "boils",
             "boiled",
-            "has boiled",
-            "would boil"
+            "boils",
+            "would boil",
+            "has boiled"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Sự thật tự nhiên, luôn đúng → điều kiện loại 0: boils. Loại “has boiled” vì hiện tại hoàn thành không dùng cho quy luật; loại “boiled” là quá khứ; loại “would boil” là loại 2."
         },
         {
@@ -1835,35 +1835,35 @@
           "q": "If it rains tomorrow, we ___ the picnic.",
           "options": [
             "cancel",
-            "will cancel",
+            "would cancel",
             "cancelled",
-            "would cancel"
+            "will cancel"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Loại 1: mệnh đề chính dùng will cancel."
         },
         {
           "id": "e17-q3",
           "q": "If she ___ the train, she will be late.",
           "options": [
+            "missed",
             "miss",
             "misses",
-            "will miss",
-            "missed"
+            "will miss"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Sau If dùng present simple; She → misses."
         },
         {
           "id": "e17-q4",
           "q": "Call me if you ___ any problems.",
           "options": [
-            "have",
             "will have",
             "had",
-            "having"
+            "having",
+            "have"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Mệnh đề if dùng have, dù câu chính là mệnh lệnh."
         }
       ]
@@ -1887,11 +1887,11 @@
           "q": "The new law will ___ the environment. (protect)",
           "options": [
             "protection",
-            "protect",
             "protective",
-            "protected"
+            "protected",
+            "protect"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Sau will cần động từ nguyên mẫu → protect."
         },
         {
@@ -1910,12 +1910,12 @@
           "id": "e18-q3",
           "q": "It is ___ to walk alone at night. (danger)",
           "options": [
-            "dangerously",
+            "dangerous",
             "endanger",
             "danger",
-            "dangerous"
+            "dangerously"
           ],
-          "answer": 3,
+          "answer": 0,
           "why": "Sau It is cần tính từ → dangerous."
         },
         {
@@ -1923,11 +1923,11 @@
           "q": "He spoke ___ during the meeting. (polite)",
           "options": [
             "polite",
-            "politely",
             "politeness",
+            "politely",
             "impolite"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Trạng từ sửa động từ spoke → politely."
         }
       ]
@@ -1950,12 +1950,12 @@
           "id": "e19-q1",
           "q": "I like tea, ___ my brother prefers coffee.",
           "options": [
-            "and",
-            "but",
             "so",
-            "because"
+            "because",
+            "and",
+            "but"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Hai ý đối lập → but."
         },
         {
@@ -1963,9 +1963,9 @@
           "q": "He was tired, ___ he went to bed early.",
           "options": [
             "so",
+            "however",
             "but",
-            "although",
-            "however"
+            "although"
           ],
           "answer": 0,
           "why": "Mệt nên đi ngủ sớm → so chỉ kết quả."
@@ -1974,24 +1974,24 @@
           "id": "e19-q3",
           "q": "___ it rained, we enjoyed the trip.",
           "options": [
-            "Although",
             "Because",
             "However",
-            "Therefore"
+            "Therefore",
+            "Although"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Mưa nhưng vẫn vui → Although."
         },
         {
           "id": "e19-q4",
           "q": "I stayed home ___ I felt sick.",
           "options": [
-            "because",
+            "but",
             "so",
             "although",
-            "but"
+            "because"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Ở nhà là kết quả, lý do là ốm → because."
         }
       ]
@@ -2014,24 +2014,24 @@
           "id": "e20-q1",
           "q": "You need to ___ for a job before the interview.",
           "options": [
-            "apply",
             "adapt",
-            "adopt",
-            "appeal"
+            "apply",
+            "appeal",
+            "adopt"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "apply for a job = nộp hồ sơ xin việc."
         },
         {
           "id": "e20-q2",
           "q": "A person who designs buildings is an ___.",
           "options": [
-            "engineer",
-            "architect",
             "accountant",
-            "artist"
+            "artist",
+            "engineer",
+            "architect"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "architect = kiến trúc sư, người thiết kế công trình."
         },
         {
@@ -2039,9 +2039,9 @@
           "q": "Students must ___ assignments on time.",
           "options": [
             "hand in",
-            "hand out",
             "turn off",
-            "put off"
+            "put off",
+            "hand out"
           ],
           "answer": 0,
           "why": "hand in = nộp bài; hand out là phát bài."
@@ -2050,12 +2050,12 @@
           "id": "e20-q4",
           "q": "She wants a job with a good ___.",
           "options": [
-            "salary",
             "suitcase",
+            "sample",
             "sausage",
-            "sample"
+            "salary"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "salary = lương, hợp với ngữ cảnh tìm việc."
         }
       ]
@@ -2078,22 +2078,22 @@
           "id": "e21-q1",
           "q": "Please ___ your phone before the meeting.",
           "options": [
-            "switch off",
-            "switch on",
             "look after",
-            "put up"
+            "put up",
+            "switch on",
+            "switch off"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Trong cuộc họp thì tắt điện thoại → switch off."
         },
         {
           "id": "e21-q2",
           "q": "I bought a new ___ to charge my laptop.",
           "options": [
+            "charge",
             "charging",
-            "charged",
             "charger",
-            "charge"
+            "charged"
           ],
           "answer": 2,
           "why": "Cần danh từ chỉ vật → charger (sạc)."
@@ -2102,12 +2102,12 @@
           "id": "e21-q3",
           "q": "You should wash your hands to prevent ___.",
           "options": [
-            "infection",
             "infect",
+            "infecting",
             "infectious",
-            "infecting"
+            "infection"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Sau prevent cần danh từ → infection."
         },
         {
@@ -2115,11 +2115,11 @@
           "q": "Regular exercise helps you stay ___.",
           "options": [
             "fitness",
+            "fitly",
             "fit",
-            "fitting",
-            "fitly"
+            "fitting"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "stay + tính từ → stay fit."
         }
       ]
@@ -2142,10 +2142,10 @@
           "id": "e33-q1",
           "q": "Rice ___ by farmers in the Mekong Delta every year.",
           "options": [
-            "grows",
+            "is growing",
             "is grown",
-            "grew",
-            "is growing"
+            "grows",
+            "grew"
           ],
           "answer": 1,
           "why": "Lúa nhận hành động “được trồng” (có tác nhân by farmers) → bị động hiện tại → is grown. “grows” và “is growing” là chủ động nên sai ở đây."
@@ -2154,12 +2154,12 @@
           "id": "e33-q2",
           "q": "The window ___ by a strong wind last night.",
           "options": [
-            "breaks",
-            "broke",
             "was broken",
-            "has broken"
+            "has broken",
+            "broke",
+            "breaks"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "last night + bị động → was broken."
         },
         {
@@ -2167,35 +2167,35 @@
           "q": "The classroom ___ every day.",
           "options": [
             "cleans",
-            "is cleaned",
+            "has cleaned",
             "cleaned",
-            "has cleaned"
+            "is cleaned"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Phòng học được dọn → bị động hiện tại → is cleaned."
         },
         {
           "id": "e33-q4",
           "q": "Which sentence is passive?",
           "options": [
-            "The chef cooked dinner.",
-            "Dinner was cooked by the chef.",
+            "The chef will cook dinner.",
             "The chef is cooking dinner.",
-            "The chef will cook dinner."
+            "Dinner was cooked by the chef.",
+            "The chef cooked dinner."
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Câu bị động có dạng be + V3: dinner was cooked."
         },
         {
           "id": "e33-q5",
           "q": "This song ___ by millions of people last year.",
           "options": [
-            "listened",
             "was listened to",
+            "listens",
             "is listened to",
-            "listens"
+            "listened"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "last year → quá khứ; listen to có giới từ, bị động vẫn giữ to: was listened to."
         }
       ]
@@ -2218,10 +2218,10 @@
           "id": "e34-q1",
           "q": "The report ___ before the meeting started.",
           "options": [
-            "finished",
+            "is finishing",
             "was finished",
             "has finished",
-            "is finishing"
+            "finished"
           ],
           "answer": 1,
           "why": "Mốc quá khứ started; báo cáo được hoàn thành → bị động quá khứ was finished."
@@ -2230,36 +2230,36 @@
           "id": "e34-q2",
           "q": "Your homework must ___ before class.",
           "options": [
-            "hand in",
             "be handed in",
+            "is handed in",
             "handed in",
-            "is handed in"
+            "hand in"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Modal + bị động → must be handed in, không viết must is."
         },
         {
           "id": "e34-q3",
           "q": "The road ___ at the moment, so please take another route.",
           "options": [
+            "is being repaired",
             "repairs",
             "is repairing",
-            "is being repaired",
             "was repaired"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "at the moment + bị động tiếp diễn → is being repaired."
         },
         {
           "id": "e34-q4",
           "q": "By next month, the new library ___.",
           "options": [
-            "will finish",
             "will be finished",
-            "has finished",
-            "finished"
+            "finished",
+            "will finish",
+            "has finished"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Mốc tương lai By next month + bị động → will be finished."
         },
         {
@@ -2268,10 +2268,10 @@
           "options": [
             "catches",
             "caught",
-            "was caught",
-            "has caught"
+            "has caught",
+            "was caught"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "yesterday là mốc quá khứ; bị động → was caught."
         }
       ]
@@ -2294,36 +2294,36 @@
           "id": "e35-q1",
           "q": "This exercise is ___ than the previous one.",
           "options": [
-            "easy",
             "easier",
-            "easiest",
-            "more easier"
+            "more easier",
+            "easy",
+            "easiest"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "easy là tính từ ngắn → easier than; không viết more easier."
         },
         {
           "id": "e35-q2",
           "q": "Of the three cities, Hue is ___ in spring.",
           "options": [
-            "beautiful",
             "more beautiful",
             "the most beautiful",
-            "most beautiful"
+            "most beautiful",
+            "beautiful"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "So sánh ba đối tượng trở lên → the most beautiful."
         },
         {
           "id": "e35-q3",
           "q": "The weather is getting ___.",
           "options": [
-            "cold and cold",
-            "colder and colder",
             "the colder the colder",
-            "more cold and more cold"
+            "more cold and more cold",
+            "colder and colder",
+            "cold and cold"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Mẫu \"comparative + and + comparative\" → colder and colder."
         },
         {
@@ -2331,23 +2331,23 @@
           "q": "She speaks English ___ her teacher.",
           "options": [
             "as fluent as",
+            "so fluently as",
             "as fluently as",
-            "more fluently",
-            "so fluently as"
+            "more fluently"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Cần trạng từ sửa speaks → as fluently as; so...as chỉ dùng trong phủ định."
         },
         {
           "id": "e35-q5",
           "q": "The harder you work, ___ results you get.",
           "options": [
+            "the more better",
             "the better",
             "better",
-            "the best",
-            "the more better"
+            "the best"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Cấu trúc song song: The harder..., the better results..."
         }
       ]
@@ -2372,8 +2372,8 @@
           "options": [
             "a",
             "an",
-            "the",
-            "no article"
+            "no article",
+            "the"
           ],
           "answer": 1,
           "why": "eagle bắt đầu bằng âm /iː/ → an eagle."
@@ -2382,8 +2382,8 @@
           "id": "e36-q2",
           "q": "___ water in this bottle is cold.",
           "options": [
-            "A",
             "An",
+            "A",
             "The",
             "No article"
           ],
@@ -2394,9 +2394,9 @@
           "id": "e36-q3",
           "q": "She goes to ___ school by bike every day.",
           "options": [
-            "a",
-            "an",
             "any",
+            "an",
+            "a",
             "no article"
           ],
           "answer": 3,
@@ -2407,23 +2407,23 @@
           "q": "It is ___ hour’s walk to the station.",
           "options": [
             "a",
+            "one",
             "an",
-            "the",
-            "one"
+            "the"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "hour bắt đầu bằng âm /aʊə/ dù viết bằng chữ h → an hour’s walk."
         },
         {
           "id": "e36-q5",
           "q": "Which noun is uncountable?",
           "options": [
+            "Interview",
             "Advice",
             "Suggestion",
-            "Applicant",
-            "Interview"
+            "Applicant"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "advice là danh từ không đếm được; không nói \"an advice\"."
         }
       ]
@@ -2446,48 +2446,48 @@
           "id": "e37-q1",
           "q": "She is interested ___ learning Vietnamese.",
           "options": [
-            "in",
             "on",
             "at",
-            "with"
+            "with",
+            "in"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Cụm cố định: interested in + V-ing."
         },
         {
           "id": "e37-q2",
           "q": "He is good ___ maths.",
           "options": [
-            "at",
-            "in",
+            "for",
             "on",
-            "for"
+            "at",
+            "in"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Giỏi môn gì → good at; good for chỉ có lợi cho."
         },
         {
           "id": "e37-q3",
           "q": "I am looking forward ___ your reply.",
           "options": [
-            "to",
             "at",
+            "on",
             "for",
-            "on"
+            "to"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "look forward to là cụm cố định, luôn có to."
         },
         {
           "id": "e37-q4",
           "q": "We arrived ___ Hanoi late at night.",
           "options": [
-            "in",
             "at",
+            "to",
             "on",
-            "to"
+            "in"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Đi đến thành phố → arrive in Hanoi; arrive at dùng cho nơi cụ thể."
         },
         {
@@ -2495,9 +2495,9 @@
           "q": "She apologised ___ being late.",
           "options": [
             "for",
-            "to",
+            "with",
             "about",
-            "with"
+            "to"
           ],
           "answer": 0,
           "why": "apologise for + V-ing = xin lỗi vì đã làm gì."
@@ -2522,9 +2522,9 @@
           "id": "e38-q1",
           "q": "This pen is not mine. It is ___.",
           "options": [
-            "her",
-            "hers",
             "she",
+            "hers",
+            "her",
             "herself"
           ],
           "answer": 1,
@@ -2534,24 +2534,24 @@
           "id": "e38-q2",
           "q": "The children made the cake ___.",
           "options": [
-            "themselves",
             "itself",
+            "ourselves",
             "himself",
-            "ourselves"
+            "themselves"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Chủ ngữ The children tự làm bánh → phản thân số nhiều themselves."
         },
         {
           "id": "e38-q3",
           "q": "___ of my parents is a doctor; they are both teachers.",
           "options": [
-            "Neither",
-            "Both",
             "Either",
-            "All"
+            "All",
+            "Both",
+            "Neither"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Cả hai đều không làm bác sĩ → neither, đi với động từ số ít is."
         },
         {
@@ -2559,9 +2559,9 @@
           "q": "I introduced ___ to the new classmates.",
           "options": [
             "myself",
-            "me",
+            "mine",
             "my",
-            "mine"
+            "me"
           ],
           "answer": 0,
           "why": "Tôi giới thiệu chính mình → phản thân myself."
@@ -2570,10 +2570,10 @@
           "id": "e38-q5",
           "q": "The bag belongs to Tom. It is ___.",
           "options": [
-            "him",
+            "himself",
             "his",
-            "he",
-            "himself"
+            "him",
+            "he"
           ],
           "answer": 1,
           "why": "belongs to Tom → chiếc túi là của anh ấy → his."
@@ -2598,12 +2598,12 @@
           "id": "e39-q1",
           "q": "___ he is young, he has a lot of experience.",
           "options": [
-            "Although",
             "Because",
-            "So",
-            "Therefore"
+            "Therefore",
+            "Although",
+            "So"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Trẻ nhưng giàu kinh nghiệm → nhượng bộ → Although."
         },
         {
@@ -2611,9 +2611,9 @@
           "q": "It was raining hard; ___, we decided to go out.",
           "options": [
             "however",
+            "moreover",
             "therefore",
-            "besides",
-            "moreover"
+            "besides"
           ],
           "answer": 0,
           "why": "Mưa to nhưng vẫn đi → ý đối lập → however."
@@ -2622,12 +2622,12 @@
           "id": "e39-q3",
           "q": "He worked hard, ___ he passed the exam.",
           "options": [
+            "although",
             "so",
             "but",
-            "although",
             "however"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Làm việc chăm chỉ nên đậu bài: kết quả → so."
         },
         {
@@ -2646,12 +2646,12 @@
           "id": "e39-q5",
           "q": "Choose the correct word: ___ the rain, we went hiking.",
           "options": [
-            "Despite",
-            "Although",
+            "However",
             "Because",
-            "However"
+            "Although",
+            "Despite"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Sau chỗ trống là cụm danh từ the rain → Despite; Although cần một mệnh đề."
         }
       ]
@@ -2674,45 +2674,45 @@
           "id": "e40-q1",
           "q": "___ the heavy rain, the match was postponed.",
           "options": [
-            "Because of",
             "Because",
             "Although of",
-            "Though"
+            "Though",
+            "Because of"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "the heavy rain là cụm danh từ và mưa là nguyên nhân hoãn trận đấu → Because of. Loại “Because” vì sau nó phải là mệnh đề; loại “Although of” vì although không đi với of; loại “Though” vì though cũng cần mệnh đề."
         },
         {
           "id": "e40-q2",
           "q": "He stayed at home ___ he had a fever.",
           "options": [
-            "because",
             "because of",
+            "owing to",
             "due to",
-            "owing to"
+            "because"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Sau chỗ trống là mệnh đề có chủ ngữ và động từ → because."
         },
         {
           "id": "e40-q3",
           "q": "The flight was delayed ___ bad weather.",
           "options": [
+            "although",
             "because",
             "because of",
-            "although",
             "however"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "bad weather là cụm danh từ → because of."
         },
         {
           "id": "e40-q4",
           "q": "She saved money ___ buy a new laptop.",
           "options": [
-            "so that",
-            "in order to",
             "because",
+            "in order to",
+            "so that",
             "although"
           ],
           "answer": 1,
@@ -2722,12 +2722,12 @@
           "id": "e40-q5",
           "q": "We spoke quietly ___ not to wake the baby.",
           "options": [
-            "in order for",
-            "so as",
             "in order to wake",
-            "so that"
+            "in order for",
+            "so that",
+            "so as"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Mẫu phủ định mục đích là so as not to + V."
         }
       ]
@@ -2750,10 +2750,10 @@
           "id": "e41-q1",
           "q": "His advice was very ___. (use)",
           "options": [
-            "use",
-            "useful",
             "usefully",
-            "usefulness"
+            "useful",
+            "usefulness",
+            "use"
           ],
           "answer": 1,
           "why": "Sau very cần tính từ → useful."
@@ -2762,12 +2762,12 @@
           "id": "e41-q2",
           "q": "The ___ of the new road has reduced traffic jams. (construct)",
           "options": [
-            "construct",
             "construction",
+            "constructively",
             "constructive",
-            "constructively"
+            "construct"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Sau The và trước of cần danh từ → construction."
         },
         {
@@ -2776,22 +2776,22 @@
           "options": [
             "safe",
             "safely",
-            "unsafe",
-            "safety"
+            "safety",
+            "unsafe"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "Ý nghĩa là không an toàn → unsafe, đứng sau It is."
         },
         {
           "id": "e41-q4",
           "q": "She treated the guests ___. (kind)",
           "options": [
-            "kind",
-            "kindly",
             "kindness",
-            "unkind"
+            "unkind",
+            "kind",
+            "kindly"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Trạng từ sửa động từ treated → kindly."
         },
         {
@@ -2799,11 +2799,11 @@
           "q": "The new machine needs regular ___. (maintain)",
           "options": [
             "maintain",
-            "maintenance",
             "maintaining",
+            "maintenance",
             "maintained"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Sau tính từ regular cần danh từ → maintenance."
         }
       ]
@@ -2826,60 +2826,60 @@
           "id": "e42-q1",
           "q": "She always ___ notes carefully during lectures.",
           "options": [
-            "takes",
-            "writes",
+            "gives",
             "does",
-            "gives"
+            "writes",
+            "takes"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Cụm cố định take notes = ghi chép. Loại “writes” vì write notes không phải cụm chuẩn bằng take notes; loại “does” và “gives” vì không tạo cụm với notes."
         },
         {
           "id": "e42-q2",
           "q": "You have ___ great progress this term.",
           "options": [
-            "made",
             "done",
             "taken",
-            "got"
+            "got",
+            "made"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "make progress = tiến bộ; hiện tại hoàn thành → made."
         },
         {
           "id": "e42-q3",
           "q": "He works as a ___ in a large company.",
           "options": [
-            "employ",
             "employee",
-            "employment",
-            "employer"
+            "employer",
+            "employ",
+            "employment"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "works as + danh từ chỉ người làm thuê → employee."
         },
         {
           "id": "e42-q4",
           "q": "Please ___ your homework before the deadline.",
           "options": [
+            "put off",
             "hand in",
             "hand out",
-            "put off",
             "look after"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Nộp bài → hand in; hand out là phát bài."
         },
         {
           "id": "e42-q5",
           "q": "The company will ___ a new product next month.",
           "options": [
-            "launch",
             "lift",
+            "lend",
             "land",
-            "lend"
+            "launch"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Ra mắt sản phẩm → launch a product."
         }
       ]
@@ -2902,47 +2902,47 @@
           "q": "I ___ that museum three times so far.",
           "options": [
             "visit",
-            "visited",
             "have visited",
+            "visited",
             "am visiting"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "Nói về trải nghiệm đến nay dùng have visited."
         },
         {
           "id": "e51-q2",
           "q": "Our school has been here ___ 2005.",
           "options": [
+            "at",
             "for",
-            "since",
             "in",
-            "at"
+            "since"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Since đi với mốc thời gian bắt đầu."
         },
         {
           "id": "e51-q3",
           "q": "Have you cleaned your room ___?",
           "options": [
+            "ago",
             "already",
-            "yet",
             "still",
-            "ago"
+            "yet"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Yet đứng cuối câu hỏi/phủ định."
         },
         {
           "id": "e51-q4",
           "q": "Câu nào đúng?",
           "options": [
+            "I am meet him last week.",
             "I have met him last week.",
-            "I met him last week.",
             "I meet him last week.",
-            "I am meet him last week."
+            "I met him last week."
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Có mốc quá khứ cụ thể last week phải dùng past simple."
         }
       ]
@@ -2964,24 +2964,24 @@
           "id": "e52-q1",
           "q": "The phone is ringing. I ___ answer it.",
           "options": [
-            "will",
             "would",
-            "answered",
-            "was answering"
+            "was answering",
+            "will",
+            "answered"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Quyết định ngay lúc nói dùng will."
         },
         {
           "id": "e52-q2",
           "q": "We ___ visit the museum tomorrow. We already bought the tickets.",
           "options": [
-            "was",
-            "are going to",
+            "have",
             "did",
-            "have"
+            "are going to",
+            "was"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Kế hoạch đã chuẩn bị từ trước dùng going to."
         },
         {
@@ -2989,23 +2989,23 @@
           "q": "The sky is dark and windy. It ___ soon.",
           "options": [
             "was storming",
-            "is going to storm",
             "stormed",
-            "storms"
+            "storms",
+            "is going to storm"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Có dấu hiệu hiện tại rõ ràng dùng going to storm."
         },
         {
           "id": "e52-q4",
           "q": "Sau will dùng dạng nào?",
           "options": [
-            "V-ing",
             "V-ed",
             "V nguyên mẫu",
-            "to V"
+            "to V",
+            "V-ing"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "will + động từ nguyên mẫu không có to."
         }
       ]
@@ -3027,46 +3027,46 @@
           "id": "e54-q1",
           "q": "People grow rice in the fields. → Rice ___ in the fields.",
           "options": [
-            "is grown",
-            "grows",
             "is growing",
+            "grows",
+            "is grown",
             "grew"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Hiện tại bị động: is + V3 (grown)."
         },
         {
           "id": "e54-q2",
           "q": "Someone built this school in 1990. → This school ___ in 1990.",
           "options": [
+            "has built",
             "is built",
             "was built",
-            "builds",
-            "has built"
+            "builds"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Mốc 1990 → quá khứ bị động: was built."
         },
         {
           "id": "e54-q3",
           "q": "The windows ___ every morning.",
           "options": [
+            "cleaned",
             "cleans",
             "are cleaned",
-            "cleaned",
             "are cleaning"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Cửa số được lau → hiện tại bị động: are cleaned."
         },
         {
           "id": "e54-q4",
           "q": "V3 của \"write\" là?",
           "options": [
-            "wrote",
-            "written",
             "writing",
-            "writes"
+            "written",
+            "writes",
+            "wrote"
           ],
           "answer": 1,
           "why": "write – wrote – written."
@@ -3090,48 +3090,48 @@
           "id": "e56-q1",
           "q": "The match was cancelled ___ the field was flooded.",
           "options": [
-            "because",
-            "because of",
             "although",
-            "however"
+            "because of",
+            "however",
+            "because"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Sau because là một mệnh đề có chủ ngữ và động từ."
         },
         {
           "id": "e56-q2",
           "q": "___ he is tired, he keeps working.",
           "options": [
-            "Because",
-            "Although",
+            "Because of",
             "However",
-            "Because of"
+            "Because",
+            "Although"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Câu mang nghĩa nhượng bộ: dù mệt nhưng vẫn làm việc."
         },
         {
           "id": "e56-q3",
           "q": "The road was closed. ___, we arrived on time.",
           "options": [
-            "Because",
-            "Although",
             "However",
-            "So"
+            "So",
+            "Because",
+            "Although"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "However nêu sự đối lập giữa hai câu."
         },
         {
           "id": "e56-q4",
           "q": "The flight was cancelled ___ the storm.",
           "options": [
-            "because",
-            "because of",
             "although",
-            "however"
+            "however",
+            "because",
+            "because of"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Sau because of là cụm danh từ the storm."
         }
       ]
@@ -3153,48 +3153,48 @@
           "id": "e57-q1",
           "q": "Cách đọc để tìm nhanh một tên riêng trong bài là?",
           "options": [
-            "Skimming",
-            "Scanning",
             "Predicting",
-            "Summarising"
+            "Skimming",
+            "Summarising",
+            "Scanning"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Scanning tìm chi tiết cụ thể như tên, ngày, số."
         },
         {
           "id": "e57-q2",
           "q": "Bài đọc: \"Lan goes to school at 6.30.\" Câu hỏi: What time does Lan go to school? Đáp án là?",
           "options": [
-            "At 6.00",
             "At 6.30",
             "At 7.00",
-            "At 8.00"
+            "At 8.00",
+            "At 6.00"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Thông tin trực tiếp trong bài là 6.30."
         },
         {
           "id": "e57-q3",
           "q": "Nếu câu hỏi có \"NOT\", bạn nên?",
           "options": [
-            "Chọn câu đúng bài",
-            "Chọn câu không đúng bài",
+            "Chọn câu dài nhất",
             "Bỏ qua câu hỏi",
-            "Chọn câu dài nhất"
+            "Chọn câu không đúng bài",
+            "Chọn câu đúng bài"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "NOT yêu cầu tìm thông tin trái với bài."
         },
         {
           "id": "e57-q4",
           "q": "Đáp án có cùng từ với bài đọc luôn đúng không?",
           "options": [
-            "Luôn đúng",
             "Chưa chắc, cần đối chiếu ngữ cảnh",
-            "Luôn sai",
-            "Không cần đọc bài"
+            "Không cần đọc bài",
+            "Luôn đúng",
+            "Luôn sai"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Bài đọc thường dùng bẫy lặp từ nhưng sai ngữ cảnh."
         }
       ]
@@ -3217,22 +3217,22 @@
           "id": "e61-q1",
           "q": "Choose the correct form: We ___ each other since we were children.",
           "options": [
-            "know",
-            "knew",
             "have known",
-            "are knowing"
+            "are knowing",
+            "know",
+            "knew"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "“since we were children” báo hành động bắt đầu trong quá khứ và kéo đến nay → hiện tại hoàn thành: have known. Loại “know” và “knew” vì thiếu ý kéo dài tới hiện tại; loại “are knowing” vì know là động từ trạng thái, không dùng tiếp diễn."
         },
         {
           "id": "e61-q2",
           "q": "Choose the correct word: I have known him ___ ten years.",
           "options": [
-            "since",
+            "during",
             "for",
-            "from",
-            "during"
+            "since",
+            "from"
           ],
           "answer": 1,
           "why": "“ten years” là khoảng thời gian nên dùng for. Loại “since” vì since cần một mốc; loại “from” và “during” không dùng với khoảng thời gian trong thì này."
@@ -3241,36 +3241,36 @@
           "id": "e61-q3",
           "q": "Choose the correct form: She has ___ in this company for five years.",
           "options": [
-            "work",
-            "worked",
             "working",
-            "works"
+            "work",
+            "works",
+            "worked"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Sau has phải là V3 (quá khứ phân từ): worked. Loại “work” và “works” vì đó là dạng nguyên mẫu/chia hiện tại; loại “working” vì thiếu trợ động từ be."
         },
         {
           "id": "e61-q4",
           "q": "Which sentence about yesterday is correct?",
           "options": [
-            "I have seen him yesterday.",
             "I saw him yesterday.",
+            "I am seeing him yesterday.",
             "I have saw him yesterday.",
-            "I am seeing him yesterday."
+            "I have seen him yesterday."
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "“yesterday” là mốc đã kết thúc nên dùng quá khứ đơn saw. Loại “have seen” và “have saw” vì hiện tại hoàn thành không đi với yesterday; loại “am seeing” vì sai thì."
         },
         {
           "id": "e61-q5",
           "q": "Choose the correct form: They ___ already finished their project, so they can relax now.",
           "options": [
-            "has",
             "have",
-            "having",
-            "to have"
+            "has",
+            "to have",
+            "having"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "“They” số nhiều và “can relax now” nối kết quả với hiện tại nên dùng hiện tại hoàn thành have finished. Loại “has” vì chia cho số ít; loại “having” và “to have” vì không làm trợ động từ trong câu này."
         }
       ]
@@ -3293,36 +3293,36 @@
           "id": "e62-q1",
           "q": "Choose the correct passive form: Rice ___ in the Mekong Delta.",
           "options": [
+            "grown",
             "grows",
             "is grown",
-            "is growing",
-            "grown"
+            "is growing"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Rice nhận hành động “được trồng” nên dùng bị động hiện tại: is grown. Loại “grows” là chủ động; loại “is growing” là tiếp diễn chủ động; loại “grown” vì thiếu be."
         },
         {
           "id": "e62-q2",
           "q": "Choose the correct passive form: The house ___ in 1990.",
           "options": [
-            "built",
             "was built",
-            "is built",
-            "is building"
+            "is building",
+            "built",
+            "is built"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Mốc 1990 là quá khứ, ngôi nhà nhận hành động nên dùng was built. Loại “built” là chủ động quá khứ; loại “is built” là hiện tại; loại “is building” là chủ động tiếp diễn."
         },
         {
           "id": "e62-q3",
           "q": "Choose the correct passive form: These toys ___ in China.",
           "options": [
-            "make",
-            "are made",
+            "are making",
             "made",
-            "are making"
+            "are made",
+            "make"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Chủ ngữ số nhiều nhận hành động nên dùng are made. Loại “make” và “made” là chủ động; loại “are making” là chủ động tiếp diễn."
         },
         {
@@ -3330,23 +3330,23 @@
           "q": "Which sentence has a passive verb?",
           "options": [
             "The chef cooks dinner.",
-            "Dinner is cooked by the chef.",
             "The chef is cooking dinner.",
-            "The chef has cooked dinner."
+            "The chef has cooked dinner.",
+            "Dinner is cooked by the chef."
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "“Dinner is cooked” có be + V3 nên là bị động. Ba câu còn lại đều chủ động vì chủ ngữ “the chef” tự thực hiện hành động."
         },
         {
           "id": "e62-q5",
           "q": "Choose the correct passive form: The letter ___ yesterday.",
           "options": [
+            "sends",
             "sent",
             "was sent",
-            "is sent",
-            "sends"
+            "is sent"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "“yesterday” là quá khứ nên dùng was sent. Loại “sent” là chủ động; loại “is sent” là hiện tại; loại “sends” vừa sai thì vừa sai thể."
         }
       ]
@@ -3369,12 +3369,12 @@
           "id": "e63-q1",
           "q": "Choose the correct word: The man ___ lives next door is a doctor.",
           "options": [
-            "which",
             "who",
             "whose",
+            "which",
             "where"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "“The man” là người làm chủ ngữ nên dùng who. Loại “which” chỉ dùng cho vật; loại “whose” cần danh từ sở hữu theo sau; loại “where” chỉ nơi chốn."
         },
         {
@@ -3382,47 +3382,47 @@
           "q": "Choose the correct word: This is the book ___ I bought yesterday.",
           "options": [
             "who",
-            "whose",
             "which",
-            "where"
+            "where",
+            "whose"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "“the book” là vật nên dùng which. Loại “who” vì chỉ người; loại “whose” thiếu danh từ sở hữu; loại “where” chỉ nơi chốn."
         },
         {
           "id": "e63-q3",
           "q": "Choose the correct word: The girl ___ bag was stolen is crying.",
           "options": [
-            "who",
             "which",
-            "whose",
-            "that"
+            "that",
+            "who",
+            "whose"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "Cần đại từ sở hữu đứng trước danh từ “bag” nên dùng whose. Loại “who” và “that” không chỉ sở hữu; loại “which” vì chỉ vật."
         },
         {
           "id": "e63-q4",
           "q": "Choose the correct word: I know a boy ___ speaks three languages.",
           "options": [
+            "who",
             "which",
             "whose",
-            "who",
             "where"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "“a boy” là người làm chủ ngữ nên dùng who. Loại “which” chỉ vật; loại “whose” cần danh từ theo sau; loại “where” chỉ nơi chốn."
         },
         {
           "id": "e63-q5",
           "q": "Which relative pronoun can refer to both people and things?",
           "options": [
+            "whose",
             "who",
             "which",
-            "that",
-            "whose"
+            "that"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "that dùng được cho cả người và vật trong mệnh đề xác định. Loại “who” vì chỉ người; loại “which” vì chỉ vật; loại “whose” vì chỉ sở hữu."
         }
       ]
@@ -3445,12 +3445,12 @@
           "id": "e64-q1",
           "q": "Choose the correct form: If it ___ hard, the match will be cancelled.",
           "options": [
+            "is raining",
             "rains",
             "will rain",
-            "rained",
-            "is raining"
+            "rained"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Mệnh đề if loại 1 dùng hiện tại đơn: rains. Loại “will rain” vì không dùng will trong mệnh đề if; loại “rained” là loại 2; loại “is raining” sai thì."
         },
         {
@@ -3469,10 +3469,10 @@
           "id": "e64-q3",
           "q": "Choose the correct form: If she studies hard, she ___ the exam.",
           "options": [
-            "passes",
+            "would pass",
             "will pass",
-            "passed",
-            "would pass"
+            "passes",
+            "passed"
           ],
           "answer": 1,
           "why": "Câu điều kiện loại 1 nên mệnh đề chính là will pass. Loại “passes” vì thiếu will; loại “passed” và “would pass” thuộc loại 2, sai nghĩa."
@@ -3481,12 +3481,12 @@
           "id": "e64-q4",
           "q": "Choose the correct form: They would travel more if they ___ more money.",
           "options": [
-            "have",
-            "had",
+            "are having",
             "will have",
-            "are having"
+            "have",
+            "had"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Loại 2: mệnh đề if dùng quá khứ đơn had. Loại “have” và “are having” vì đó là loại 1; loại “will have” vì không dùng will sau if."
         },
         {
@@ -3494,8 +3494,8 @@
           "q": "Which sentence means the same as “If you don’t hurry, you will be late”?",
           "options": [
             "Unless you hurry, you will be late.",
-            "Unless you don’t hurry, you will be late.",
             "If you hurry, you will be late.",
+            "Unless you don’t hurry, you will be late.",
             "Unless you will hurry, you are late."
           ],
           "answer": 0,
@@ -3521,36 +3521,36 @@
           "id": "e67-q1",
           "q": "Choose the correct noun: The ___ of the internet has changed our lives.",
           "options": [
-            "invent",
             "invention",
+            "inventing",
             "inventor",
-            "inventing"
+            "invent"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Cần danh từ chỉ sự việc: invention. Loại “invent” là động từ; loại “inventor” chỉ người phát minh; loại “inventing” là dạng V-ing, không dùng sau “the … of”."
         },
         {
           "id": "e67-q2",
           "q": "Choose the correct noun: Her ___ makes everyone around her happy.",
           "options": [
-            "kind",
-            "kindly",
+            "kinder",
             "kindness",
-            "kinder"
+            "kindly",
+            "kind"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "Cần danh từ chỉ phẩm chất: kindness. Loại “kind” là tính từ; loại “kindly” là trạng từ; loại “kinder” là so sánh hơn."
         },
         {
           "id": "e67-q3",
           "q": "Choose the correct noun: The company plans to increase ___.",
           "options": [
-            "produce",
             "production",
             "productive",
-            "productively"
+            "productively",
+            "produce"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Cần danh từ chỉ hoạt động sản xuất: production. Loại “produce” là động từ (hoặc danh từ chỉ nông sản); loại “productive” là tính từ; loại “productively” là trạng từ."
         },
         {
@@ -3569,10 +3569,10 @@
           "id": "e67-q5",
           "q": "Choose the correct noun: His ___ of the problem surprised us.",
           "options": [
-            "explain",
+            "explained",
             "explanation",
             "explanatory",
-            "explained"
+            "explain"
           ],
           "answer": 1,
           "why": "Danh từ của explain là explanation. Loại “explain” là động từ; loại “explanatory” là tính từ; loại “explained” là dạng quá khứ."
@@ -3597,58 +3597,58 @@
           "id": "e68-q1",
           "q": "Choose the correct word: We should ___ plastic bottles instead of throwing them away.",
           "options": [
-            "recycle",
-            "pollute",
             "destroy",
-            "burn"
+            "recycle",
+            "burn",
+            "pollute"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "recycle nghĩa là tái chế, đúng ý câu. Loại “pollute” là gây ô nhiễm; loại “destroy” là phá hủy; loại “burn” là đốt, trái với bảo vệ môi trường."
         },
         {
           "id": "e68-q2",
           "q": "Choose the correct word: Air ___ is a serious problem in big cities.",
           "options": [
-            "pollution",
             "pollute",
-            "polluted",
-            "polluting"
+            "pollution",
+            "polluting",
+            "polluted"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "air pollution là danh từ ghép (noun + noun): air bổ nghĩa cho pollution, air không phải tính từ. Loại “pollute” là động từ; “polluted” và “polluting” là tính từ, sai sau air."
         },
         {
           "id": "e68-q3",
           "q": "Choose the correct word: Solar energy is a form of ___ energy.",
           "options": [
-            "renewable",
             "renewed",
-            "renewing",
-            "renew"
+            "renewable",
+            "renew",
+            "renewing"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Cụm cố định là renewable energy, năng lượng tái tạo. Loại “renewed” mang nghĩa đã được làm mới lại; loại “renewing” và “renew” sai dạng từ."
         },
         {
           "id": "e68-q4",
           "q": "Choose the correct word: We need to ___ the amount of waste we produce.",
           "options": [
-            "increase",
-            "reduce",
             "expand",
-            "raise"
+            "increase",
+            "raise",
+            "reduce"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "reduce nghĩa là giảm, đúng với bảo vệ môi trường. Loại “increase”, “expand”, “raise” đều nghĩa là tăng hoặc mở rộng, trái nghĩa với ý câu."
         },
         {
           "id": "e68-q5",
           "q": "Choose the correct word: The rising temperature of the Earth is called global ___.",
           "options": [
-            "warm",
+            "warmly",
             "warmth",
             "warming",
-            "warmly"
+            "warm"
           ],
           "answer": 2,
           "why": "Cụm cố định là global warming, sự nóng lên toàn cầu. Loại “warm” là tính từ; loại “warmth” là danh từ chỉ sự ấm áp; loại “warmly” là trạng từ."
@@ -3673,10 +3673,10 @@
           "id": "e70-q1",
           "q": "Choose the correct word: I need to ___ new songs so I can listen offline.",
           "options": [
-            "install",
+            "break",
             "download",
             "delete",
-            "break"
+            "install"
           ],
           "answer": 1,
           "why": "“listen offline” cần tải nhạc về máy nên dùng download. Loại install là cài đặt phần mềm; delete là xóa; break là làm vỡ, không liên quan."
@@ -3685,24 +3685,24 @@
           "id": "e70-q2",
           "q": "Choose the correct form: People who work too hard often ___ from headaches.",
           "options": [
-            "suffer",
-            "suffering",
+            "suffers",
             "suffered",
-            "suffers"
+            "suffering",
+            "suffer"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Chủ ngữ “People” số nhiều, thì hiện tại đơn nên dùng suffer. Loại “suffering” vì thiếu trợ động từ; loại “suffered” là quá khứ; loại “suffers” vì thêm -s cho chủ ngữ số nhiều."
         },
         {
           "id": "e70-q3",
           "q": "Choose the correct word: Eating a ___ diet keeps you healthy.",
           "options": [
-            "balanced",
             "balance",
             "balancing",
-            "balancedly"
+            "balancedly",
+            "balanced"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Cụm cố định là a balanced diet, chế độ ăn cân bằng. Loại “balance” là danh từ/động từ; loại “balancing” sai dạng; loại “balancedly” không tồn tại."
         },
         {
@@ -3723,8 +3723,8 @@
           "options": [
             "fit",
             "fitness",
-            "fitting",
-            "fitted"
+            "fitted",
+            "fitting"
           ],
           "answer": 0,
           "why": "Cụm cố định là keep fit, giữ dáng khỏe. Loại “fitness” là danh từ, không đi sau keep trong cụm này; loại “fitting” và “fitted” sai dạng."
@@ -3750,8 +3750,8 @@
           "q": "Choose the correct form: You ___ see a doctor if you feel sick.",
           "options": [
             "should",
-            "shoulds",
             "to should",
+            "shoulds",
             "shoulding"
           ],
           "answer": 0,
@@ -3761,12 +3761,12 @@
           "id": "e71-q2",
           "q": "Choose the correct form: She ___ swim very well when she was five.",
           "options": [
-            "can",
-            "could",
+            "should",
             "must",
-            "should"
+            "could",
+            "can"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Khả năng trong quá khứ dùng could: could swim. Loại “can” là hiện tại; loại “must” là bắt buộc; loại “should” là lời khuyên."
         },
         {
@@ -3774,9 +3774,9 @@
           "q": "Choose the correct form: Students ___ wear uniforms at this school. It is a rule.",
           "options": [
             "must",
-            "might",
+            "may",
             "could",
-            "may"
+            "might"
           ],
           "answer": 0,
           "why": "Quy định bắt buộc dùng must. Loại “might” là có thể; loại “could” là khả năng quá khứ; loại “may” là xin phép hoặc có thể."
@@ -3785,24 +3785,24 @@
           "id": "e71-q4",
           "q": "Choose the correct form: It ___ rain later, so take an umbrella.",
           "options": [
+            "need",
             "might",
-            "must",
             "shall",
-            "need"
+            "must"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Dự đoán khả năng dùng might: might rain. Loại “must” vì must là bắt buộc hoặc suy luận chắc chắn; loại “shall” vì câu này dự đoán khả năng, không dùng shall; loại “need” vì need không đi với động từ nguyên mẫu trần theo cách này."
         },
         {
           "id": "e71-q5",
           "q": "Which sentence uses the modal can correctly?",
           "options": [
-            "He can plays the guitar.",
             "He can play the guitar.",
-            "He cans play the guitar.",
-            "He can to play the guitar."
+            "He can to play the guitar.",
+            "He can plays the guitar.",
+            "He cans play the guitar."
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Sau modal can dùng động từ nguyên mẫu: can play. Loại “can plays” vì thêm -s; loại “cans” vì modal không chia; loại “can to play” vì thừa to."
         }
       ]
@@ -3825,21 +3825,21 @@
           "id": "e74-q1",
           "q": "Choose the correct word: ___ it was raining, we went out.",
           "options": [
-            "Although",
             "Because",
-            "So",
-            "Therefore"
+            "Therefore",
+            "Although",
+            "So"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Quan hệ tương phản cần although: tuy trời mưa, chúng tôi vẫn ra ngoài. Loại “Because” vì chỉ nguyên nhân; loại “So” và “Therefore” vì chỉ kết quả."
         },
         {
           "id": "e74-q2",
           "q": "Choose the correct word: He stayed home ___ he was ill.",
           "options": [
-            "although",
-            "because",
             "so",
+            "because",
+            "although",
             "however"
           ],
           "answer": 1,
@@ -3850,11 +3850,11 @@
           "q": "Choose the correct word: It was late, ___ we went to bed.",
           "options": [
             "although",
-            "because",
             "so",
+            "because",
             "however"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "Vế sau là kết quả nên dùng so: muộn rồi nên đi ngủ. Loại “although” là tương phản; loại “because” là nguyên nhân; loại “however” không nối trực tiếp hai mệnh đề theo cách này."
         },
         {
@@ -3862,21 +3862,21 @@
           "q": "Choose the correct word: She studied hard; ___, she passed the exam.",
           "options": [
             "although",
-            "because",
+            "therefore",
             "however",
-            "therefore"
+            "because"
           ],
-          "answer": 3,
+          "answer": 1,
           "why": "“therefore” nghĩa là vì vậy, nối nguyên nhân với kết quả. Loại “however” là tuy nhiên; loại “although” và “because” là liên từ cần mệnh đề đi kèm, không đứng sau dấu chấm phẩy như trạng từ nối."
         },
         {
           "id": "e74-q5",
           "q": "Choose the correct word: We stayed inside ___ the heavy rain.",
           "options": [
-            "although",
+            "so",
             "because of",
             "because",
-            "so"
+            "although"
           ],
           "answer": 1,
           "why": "“the heavy rain” là cụm danh từ nên dùng because of. Loại “because” vì cần mệnh đề; loại “although” là tương phản; loại “so” là kết quả."
@@ -3902,21 +3902,21 @@
           "q": "Choose the correct verb: You should ___ an effort to arrive on time.",
           "options": [
             "do",
-            "make",
             "take",
+            "make",
             "have"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Cụm cố định là make an effort, cố gắng. Loại “do”, “take”, “have”: cả ba đều không tạo cụm chuẩn với effort, take an effort không phải cách nói tự nhiên."
         },
         {
           "id": "e75-q2",
           "q": "Choose the correct verb: I need to ___ my homework tonight.",
           "options": [
-            "make",
+            "have",
             "do",
-            "take",
-            "have"
+            "make",
+            "take"
           ],
           "answer": 1,
           "why": "Cụm cố định là do homework, làm bài tập. Loại “make” vì make dùng cho sản phẩm tạo ra; loại “take” và “have” không đi với homework."
@@ -3925,20 +3925,20 @@
           "id": "e75-q3",
           "q": "Choose the correct verb: Let’s ___ a photo of the sunset.",
           "options": [
+            "take",
             "do",
             "make",
-            "take",
             "have"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "Cụm cố định là take a photo, chụp ảnh. Loại “do”, “make”, “have” không tạo thành cụm chuẩn với a photo."
         },
         {
           "id": "e75-q4",
           "q": "Choose the correct verb: We usually ___ breakfast at seven.",
           "options": [
-            "do",
             "give",
+            "do",
             "take",
             "have"
           ],
@@ -3977,58 +3977,58 @@
           "id": "e77-q1",
           "q": "Which sentence is the best topic sentence for a paragraph about reading?",
           "options": [
+            "Books are made of paper.",
             "I read a book yesterday.",
-            "Reading is a good habit for students.",
             "My brother likes football.",
-            "Books are made of paper."
+            "Reading is a good habit for students."
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Câu chủ đề phải nêu ý bao quát của cả đoạn: Reading is a good habit for students. Loại “I read a book yesterday” chỉ là chi tiết; loại “My brother likes football” lạc đề; loại “Books are made of paper” là chi tiết nhỏ."
         },
         {
           "id": "e77-q2",
           "q": "Which connector shows a result?",
           "options": [
-            "Furthermore",
-            "Therefore",
             "However",
-            "For example"
+            "For example",
+            "Therefore",
+            "Furthermore"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Therefore nghĩa là vì vậy, chỉ kết quả. Loại Furthermore là bổ sung; However là tương phản; For example là ví dụ."
         },
         {
           "id": "e77-q3",
           "q": "Which sentence best concludes a paragraph about exercise?",
           "options": [
-            "Exercise is more than just a habit.",
             "For instance, running is cheap.",
             "In short, exercise improves both health and mood.",
+            "Exercise is more than just a habit.",
             "Some people like swimming."
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "Câu kết tóm tắt được ý chính, dùng “In short”. Loại “For instance” là ví dụ; loại “Some people like swimming” chỉ là chi tiết; loại “more than just a habit” mơ hồ, không tóm tắt được."
         },
         {
           "id": "e77-q4",
           "q": "Which connector adds an extra idea?",
           "options": [
-            "In addition",
-            "Because",
             "Although",
-            "So"
+            "In addition",
+            "So",
+            "Because"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "In addition nghĩa là thêm vào đó, bổ sung ý. Loại Because là nguyên nhân; Although là tương phản; So là kết quả."
         },
         {
           "id": "e77-q5",
           "q": "Which sentence has the clearest structure?",
           "options": [
-            "Reading books is useful it helps you learn new words and relax.",
-            "Reading books is useful because it helps you learn new words and relax.",
             "Reading books is useful, it helps you learn new words, relax.",
-            "Reading books useful it helps learn new words relax."
+            "Reading books is useful because it helps you learn new words and relax.",
+            "Reading books useful it helps learn new words relax.",
+            "Reading books is useful it helps you learn new words and relax."
           ],
           "answer": 1,
           "why": "Câu dùng because để nối hai mệnh đề rõ ràng. Loại câu đầu vì thiếu từ nối; loại câu thứ ba vì nối bằng dấu phẩy tạo câu ghép sai; loại câu cuối vì thiếu động từ và từ nối."
@@ -4053,60 +4053,60 @@
           "id": "e4-q1",
           "q": "If it ___ tomorrow, we will stay home.",
           "options": [
+            "rained",
             "rain",
-            "rains",
             "will rain",
-            "rained"
+            "rains"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Loại 1: mệnh đề if dùng present simple → rains."
         },
         {
           "id": "e4-q2",
           "q": "If I ___ rich, I would travel a lot.",
           "options": [
+            "were",
             "am",
             "is",
-            "were",
             "will be"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "Loại 2 dùng were cho mọi ngôi: If I were you."
         },
         {
           "id": "e4-q3",
           "q": "Yesterday he said that he ___ busy.",
           "options": [
+            "are",
             "is",
             "was",
-            "will be",
-            "are"
+            "will be"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Có mốc quá khứ Yesterday và tường thuật lùi thì: is → was."
         },
         {
           "id": "e4-q4",
           "q": "Do you know where ___?",
           "options": [
-            "is he",
             "he is",
+            "is he",
             "he was is",
             "was he"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Câu hỏi gián tiếp: chủ ngữ trước, động từ sau → he is."
         },
         {
           "id": "e4-q5",
           "q": "If you study hard, you ___ the exam.",
           "options": [
-            "pass",
             "will pass",
             "passed",
+            "pass",
             "would pass"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Mệnh đề chính của loại 1 dùng will → will pass."
         }
       ]
@@ -4129,12 +4129,12 @@
           "id": "e8-q1",
           "q": "The man ___ is talking to Mary is my teacher.",
           "options": [
-            "which",
-            "who",
             "whose",
-            "where"
+            "where",
+            "which",
+            "who"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Chỉ người làm chủ ngữ → who."
         },
         {
@@ -4142,35 +4142,35 @@
           "q": "The book ___ I bought yesterday is interesting.",
           "options": [
             "who",
-            "whose",
             "which",
-            "where"
+            "where",
+            "whose"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "Chỉ vật → which (hoặc that)."
         },
         {
           "id": "e8-q3",
           "q": "At that time she said that she ___ tired.",
           "options": [
-            "is",
             "was",
-            "has been",
-            "will be"
+            "is",
+            "will be",
+            "has been"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "At that time là mốc quá khứ; tường thuật lùi thì am/is → was."
         },
         {
           "id": "e8-q4",
           "q": "Câu nào có mệnh đề quan hệ KHÔNG định nghĩa?",
           "options": [
+            "The book which you gave me is great.",
             "The girl who sits next to me is Ann.",
             "My sister, who lives in Hanoi, is a nurse.",
-            "The book which you gave me is great.",
             "I know a man who can help."
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Có dấu phẩy hai bên → mệnh đề không định nghĩa."
         }
       ]
@@ -4193,12 +4193,12 @@
           "id": "e5-q1",
           "q": "Trong câu Although it rained, we went out, từ although nghĩa là gì?",
           "options": [
-            "Vì",
             "Mặc dù",
             "Sau khi",
+            "Vì",
             "Nếu"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Although chỉ nhượng bộ: mặc dù. Trời mưa nhưng vẫn đi."
         },
         {
@@ -4207,8 +4207,8 @@
           "options": [
             "I am 15.",
             "I'm fine, thanks.",
-            "It is Monday.",
-            "My name is Ann."
+            "My name is Ann.",
+            "It is Monday."
           ],
           "answer": 1,
           "why": "Hỏi thăm sức khỏe → \"I'm fine, thanks.\" là câu mẫu."
@@ -4217,36 +4217,36 @@
           "id": "e5-q3",
           "q": "Khi làm rớt bút của một người bạn, bạn nói gì?",
           "options": [
-            "Thank you",
             "Sorry",
-            "Goodbye",
-            "Please"
+            "Thank you",
+            "Please",
+            "Goodbye"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Xin lỗi bằng Sorry — ngắn gọn mà đủ lịch sự."
         },
         {
           "id": "e5-q4",
           "q": "Cách đọc lướt để nắm ý chính gọi là gì?",
           "options": [
-            "Scanning",
-            "Skimming",
             "Writing",
-            "Listening"
+            "Listening",
+            "Scanning",
+            "Skimming"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Skimming lướt nhanh tiêu đề và câu đầu để bắt ý chính."
         },
         {
           "id": "e5-q5",
           "q": "Từ however trong bài đọc báo hiệu điều gì?",
           "options": [
-            "Nguyên nhân",
-            "Đối lập",
             "Thời gian",
-            "Ví dụ"
+            "Nguyên nhân",
+            "Ví dụ",
+            "Đối lập"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "However giống but: chuyển hướng ý đang nói."
         }
       ]
@@ -4269,12 +4269,12 @@
           "id": "e9-q1",
           "q": "Cách đọc để tìm thông tin cụ thể (ngày, tên) là gì?",
           "options": [
+            "Drafting",
             "Skimming",
             "Scanning",
-            "Listening",
-            "Drafting"
+            "Listening"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Scanning \"quét\" tìm chi tiết như mắt tìm số điện thoại."
         },
         {
@@ -4282,11 +4282,11 @@
           "q": "Từ However báo hiệu gì?",
           "options": [
             "Nguyên nhân",
+            "Ví dụ",
             "Sự đối lập",
-            "Thời gian",
-            "Ví dụ"
+            "Thời gian"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "However tương tự but: ý sau quay sang hướng khác."
         },
         {
@@ -4294,8 +4294,8 @@
           "q": "Cấu trúc đoạn văn nên có gì?",
           "options": [
             "Mở – thân – kết",
-            "Chỉ thân bài",
             "Chỉ kết luận",
+            "Chỉ thân bài",
             "Không cần cấu trúc"
           ],
           "answer": 0,
@@ -4305,12 +4305,12 @@
           "id": "e9-q4",
           "q": "Sau khi viết xong nên làm gì?",
           "options": [
-            "Nộp ngay",
-            "Kiểm tra thì/số nhiều/dấu câu",
             "Xóa câu mở đầu",
-            "Thêm từ khó"
+            "Thêm từ khó",
+            "Nộp ngay",
+            "Kiểm tra thì/số nhiều/dấu câu"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Một lần rà soát lỗi thường gặp cứu điểm nhiều hơn thêm từ khó."
         }
       ]
@@ -4333,10 +4333,10 @@
           "id": "e22-q1",
           "q": "By the time I arrived, the film ___.",
           "options": [
-            "started",
+            "will start",
             "had started",
             "has started",
-            "will start"
+            "started"
           ],
           "answer": 1,
           "why": "Phim bắt đầu trước cả khi tôi tới → had started."
@@ -4347,8 +4347,8 @@
           "options": [
             "come",
             "came",
-            "will come",
-            "are coming"
+            "are coming",
+            "will come"
           ],
           "answer": 1,
           "why": "Rời đi (had left) xảy ra trước, đến (came) xảy ra sau; cả hai đều ở quá khứ nên before + quá khứ đơn came."
@@ -4357,21 +4357,21 @@
           "id": "e22-q3",
           "q": "By the end of this term, we ___ ten units.",
           "options": [
+            "have finished",
             "finish",
-            "will have finished",
             "finished",
-            "have finished"
+            "will have finished"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "By the end of + tương lai → will have finished."
         },
         {
           "id": "e22-q4",
           "q": "By 5 p.m. yesterday, they ___ the report.",
           "options": [
-            "finish",
-            "had finished",
             "have finished",
+            "had finished",
+            "finish",
             "will finish"
           ],
           "answer": 1,
@@ -4409,36 +4409,36 @@
           "id": "e23-q2",
           "q": "He ___ be at the library; I saw him at the gym.",
           "options": [
+            "should",
             "must",
             "can't",
-            "may",
-            "should"
+            "may"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Bạn vừa thấy ở phòng gym → chắc chắn không ở thư viện."
         },
         {
           "id": "e23-q3",
           "q": "This ___ be Tom's bag — his name is on it.",
           "options": [
-            "can't",
             "might",
-            "must",
-            "need not"
+            "need not",
+            "can't",
+            "must"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "Có tên trên túi → must be, gần như chắc chắn."
         },
         {
           "id": "e23-q4",
           "q": "You ___ park here. Look at the no-parking sign.",
           "options": [
+            "would",
             "must not",
-            "might",
             "could",
-            "would"
+            "might"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Biển cấm đậu xe → must not = không được phép."
         }
       ]
@@ -4462,47 +4462,47 @@
           "q": "If I ___ more time, I would travel.",
           "options": [
             "have",
-            "had",
+            "had had",
             "will have",
-            "had had"
+            "had"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Tưởng tượng hiện tại → loại 2: had."
         },
         {
           "id": "e24-q2",
           "q": "If he had studied harder, he ___ the exam.",
           "options": [
+            "passes",
             "would pass",
             "would have passed",
-            "passes",
             "passed"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Tiếc nuối quá khứ → would have passed."
         },
         {
           "id": "e24-q3",
           "q": "If she ___ the truth, she would be upset.",
           "options": [
-            "knew",
             "had known",
+            "will know",
             "knows",
-            "will know"
+            "knew"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Tưởng tượng hiện tại → điều kiện loại 2: knew."
         },
         {
           "id": "e24-q4",
           "q": "I wouldn't have missed the bus if I ___ earlier.",
           "options": [
+            "had left",
             "leave",
             "left",
-            "had left",
             "would leave"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "Câu chính dùng wouldn't have missed → if dùng had left."
         }
       ]
@@ -4525,12 +4525,12 @@
           "id": "e25-q1",
           "q": "He told me ___ the door.",
           "options": [
-            "close",
             "to close",
-            "closing",
-            "closed"
+            "close",
+            "closed",
+            "closing"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "told + tân ngữ + to V → to close."
         },
         {
@@ -4539,8 +4539,8 @@
           "options": [
             "that",
             "if",
-            "what",
-            "which"
+            "which",
+            "what"
           ],
           "answer": 1,
           "why": "Câu hỏi có/không → asked if."
@@ -4549,24 +4549,24 @@
           "id": "e25-q3",
           "q": "The teacher said, 'Don't talk.' → She told us ___.",
           "options": [
-            "not to talk",
+            "to not talking",
             "don't talk",
-            "not talk",
-            "to not talking"
+            "not to talk",
+            "not talk"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Mệnh lệnh phủ định → told us not to talk."
         },
         {
           "id": "e25-q4",
           "q": "He said yesterday, 'I am busy.' → He said he ___ busy.",
           "options": [
-            "is",
             "was",
-            "has been",
-            "will be"
+            "is",
+            "will be",
+            "has been"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Có mốc quá khứ yesterday; lùi thì am → was."
         }
       ]
@@ -4591,10 +4591,10 @@
           "options": [
             "who",
             "which",
-            "whose",
-            "where"
+            "where",
+            "whose"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "car thuộc về người phụ nữ → whose car."
         },
         {
@@ -4602,35 +4602,35 @@
           "q": "The house ___ we visited is very old.",
           "options": [
             "where",
-            "which",
             "who",
+            "which",
             "whose"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "visited cần tân ngữ chỉ vật → which (có thể bỏ)."
         },
         {
           "id": "e26-q3",
           "q": "The boy, ___ won the prize, is my cousin.",
           "options": [
-            "that",
-            "which",
+            "whom",
             "who",
-            "whom"
+            "that",
+            "which"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "Không định nghĩa, chỉ người làm chủ ngữ → who; không dùng that."
         },
         {
           "id": "e26-q4",
           "q": "The man ___ spoke to you is our principal.",
           "options": [
-            "who",
-            "which",
             "where",
-            "whose"
+            "whose",
+            "which",
+            "who"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Chỉ người làm chủ ngữ → who."
         }
       ]
@@ -4665,12 +4665,12 @@
           "id": "e27-q2",
           "q": "She ___ up smoking last year.",
           "options": [
-            "gave",
             "made",
             "took",
-            "set"
+            "set",
+            "gave"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "give up smoking = bỏ hút thuốc; quá khứ → gave."
         },
         {
@@ -4678,9 +4678,9 @@
           "q": "Which phrase means 'start a journey'?",
           "options": [
             "set off",
+            "look after",
             "put off",
-            "turn off",
-            "look after"
+            "turn off"
           ],
           "answer": 0,
           "why": "set off = xuất phát; put off là hoãn lại."
@@ -4691,8 +4691,8 @@
           "options": [
             "meet",
             "meeting",
-            "met",
-            "meets"
+            "meets",
+            "met"
           ],
           "answer": 1,
           "why": "Sau look forward to dùng V-ing → meeting."
@@ -4718,21 +4718,21 @@
           "q": "Which opening suits a formal email?",
           "options": [
             "Hi mate,",
-            "Dear Mr. Smith,",
+            "Hey there,",
             "Yo!",
-            "Hey there,"
+            "Dear Mr. Smith,"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Dear + họ/tên là cách mở đầu trang trọng."
         },
         {
           "id": "e28-q2",
           "q": "Which sentence closes a formal email best?",
           "options": [
-            "See ya!",
+            "Take care!",
             "Yours sincerely,",
             "Bye now!",
-            "Take care!"
+            "See ya!"
           ],
           "answer": 1,
           "why": "Yours sincerely, là lời kết trang trọng, các câu kia thân mật."
@@ -4741,12 +4741,12 @@
           "id": "e28-q3",
           "q": "A good paragraph usually has...",
           "options": [
-            "topic sentence, supporting sentences, closing sentence",
             "only examples",
-            "only a title",
-            "questions only"
+            "topic sentence, supporting sentences, closing sentence",
+            "questions only",
+            "only a title"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Ba phần giúp đoạn văn mạch lạc, dễ đọc."
         },
         {
@@ -4755,8 +4755,8 @@
           "options": [
             "I live in a small town near the river.",
             "It has a market and a park.",
-            "People often walk there.",
-            "I love it very much."
+            "I love it very much.",
+            "People often walk there."
           ],
           "answer": 0,
           "why": "Câu đầu nêu ý chính; các câu sau chỉ là chi tiết/supporting ideas."
@@ -4782,9 +4782,9 @@
           "q": "Don’t ___ until tomorrow what you can do today.",
           "options": [
             "put off",
-            "put on",
             "put up",
-            "put away"
+            "put away",
+            "put on"
           ],
           "answer": 0,
           "why": "put off = hoãn lại, đúng với lời khuyên làm việc ngay."
@@ -4795,8 +4795,8 @@
           "options": [
             "set off",
             "gave up",
-            "turned off",
-            "looked after"
+            "looked after",
+            "turned off"
           ],
           "answer": 0,
           "why": "Khởi hành sớm để bắt tàu → set off."
@@ -4806,9 +4806,9 @@
           "q": "Can you ___ the children while I am out?",
           "options": [
             "look after",
+            "look into",
             "look for",
-            "look up",
-            "look into"
+            "look up"
           ],
           "answer": 0,
           "why": "Chăm sóc trẻ → look after."
@@ -4817,24 +4817,24 @@
           "id": "e43-q4",
           "q": "She ___ smoking after her doctor’s advice.",
           "options": [
-            "gave up",
             "gave in",
+            "gave out",
             "gave away",
-            "gave out"
+            "gave up"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Bỏ hút thuốc → give up smoking, quá khứ → gave up."
         },
         {
           "id": "e43-q5",
           "q": "Please ___ your phone during the film.",
           "options": [
-            "switch off",
             "switch on",
-            "turn up",
-            "put on"
+            "switch off",
+            "put on",
+            "turn up"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Tắt điện thoại trong rạp → switch off."
         }
       ]
@@ -4869,22 +4869,22 @@
           "id": "e44-q2",
           "q": "This is the village ___ I was born.",
           "options": [
-            "which",
-            "where",
+            "that",
             "who",
-            "that"
+            "which",
+            "where"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Chỉ nơi sinh ra và không có giới từ → where."
         },
         {
           "id": "e44-q3",
           "q": "The office, ___ windows face the park, is quiet.",
           "options": [
-            "who",
-            "whose",
             "which",
-            "whom"
+            "whose",
+            "whom",
+            "who"
           ],
           "answer": 1,
           "why": "windows thuộc về văn phòng → whose windows."
@@ -4894,9 +4894,9 @@
           "q": "The results ___ were announced yesterday surprised the whole class.",
           "options": [
             "which",
-            "who",
             "whom",
-            "whose"
+            "whose",
+            "who"
           ],
           "answer": 0,
           "why": "Chỉ vật làm chủ ngữ trong mệnh đề quan hệ → which."
@@ -4907,8 +4907,8 @@
           "options": [
             "standing there",
             "stood there",
-            "who standing there",
-            "stands there"
+            "stands there",
+            "who standing there"
           ],
           "answer": 0,
           "why": "Rút gọn từ \"who is standing there\" → standing there."
@@ -4933,12 +4933,12 @@
           "id": "e45-q1",
           "q": "She asked me ___ I had finished the report.",
           "options": [
-            "if",
-            "that",
             "what",
-            "which"
+            "which",
+            "if",
+            "that"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Câu hỏi có/không → asked if."
         },
         {
@@ -4957,36 +4957,36 @@
           "id": "e45-q3",
           "q": "He said that he ___ there the previous day.",
           "options": [
-            "is",
             "was",
+            "will be",
             "has been",
-            "will be"
+            "is"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Câu tường thuật lùi thì: is → was; the previous day thay cho yesterday."
         },
         {
           "id": "e45-q4",
           "q": "They asked us ___ make noise.",
           "options": [
-            "not to",
-            "no",
             "don’t",
-            "not"
+            "not",
+            "no",
+            "not to"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Mệnh lệnh phủ định → asked us not to make noise."
         },
         {
           "id": "e45-q5",
           "q": "She said, “I will call you tomorrow.” → She said she ___ call me the next day.",
           "options": [
-            "will",
             "would",
-            "can",
-            "shall"
+            "shall",
+            "will",
+            "can"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Lùi thì will → would, tomorrow → the next day."
         }
       ]
@@ -5008,36 +5008,36 @@
           "id": "e46-q1",
           "q": "If I ___ you, I would apologise.",
           "options": [
-            "am",
-            "were",
+            "will be",
             "had been",
-            "will be"
+            "am",
+            "were"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Câu điều kiện loại 2 dùng were cho mọi ngôi: If I were you."
         },
         {
           "id": "e46-q2",
           "q": "If she took the bus, she ___ late.",
           "options": [
-            "isn’t",
             "wouldn’t be",
-            "won’t be",
-            "wasn’t"
+            "wasn’t",
+            "isn’t",
+            "won’t be"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Điều kiện loại 2: If + V2, would + V → wouldn’t be."
         },
         {
           "id": "e46-q3",
           "q": "Unless it rains, we ___ the trip tomorrow.",
           "options": [
+            "would enjoy",
             "will enjoy",
             "enjoy",
-            "enjoyed",
-            "would enjoy"
+            "enjoyed"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Unless = if not; mệnh đề chính của loại 1 dùng will enjoy."
         },
         {
@@ -5045,23 +5045,23 @@
           "q": "I would help you if I ___ time now.",
           "options": [
             "have",
-            "had",
+            "had had",
             "will have",
-            "had had"
+            "had"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "now chỉ hiện tại giả định → điều kiện loại 2: had."
         },
         {
           "id": "e46-q5",
           "q": "If they ___ early, they will get good seats.",
           "options": [
-            "arrive",
             "arrives",
+            "arrive",
             "will arrive",
             "arrived"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Điều kiện loại 1: mệnh đề if dùng hiện tại đơn, chủ ngữ số nhiều \"they\" nên dùng arrive; không dùng will trong mệnh đề if."
         }
       ]
@@ -5085,9 +5085,9 @@
           "q": "Passage: Lan walks to school every day. It takes 15 minutes. She likes it because it is good exercise. What is the main idea?",
           "options": [
             "Lan's walk to school",
-            "Lan's favourite subject",
+            "A football match",
             "A busy market",
-            "A football match"
+            "Lan's favourite subject"
           ],
           "answer": 0,
           "why": "Cả đoạn nói về việc Lan đi bộ đến trường."
@@ -5096,24 +5096,24 @@
           "id": "e47-q2",
           "q": "Passage: Lan walks to school every day. It takes 15 minutes. She likes it because it is good exercise. In the passage, \"it\" in \"It takes 15 minutes\" refers to...",
           "options": [
-            "the walk",
             "the school building",
             "the exercise",
-            "the day"
+            "the day",
+            "the walk"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "It thay thế việc đi bộ đến trường ở câu trước."
         },
         {
           "id": "e47-q3",
           "q": "Passage: Lan walks to school every day. It takes 15 minutes. She likes it because it is good exercise. Which detail from the passage is correct?",
           "options": [
+            "She hates it",
             "15 minutes",
-            "50 minutes",
             "by bus",
-            "She hates it"
+            "50 minutes"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Chi tiết đúng: It takes 15 minutes."
         },
         {
@@ -5121,9 +5121,9 @@
           "q": "Skimming a passage helps you find...",
           "options": [
             "the main idea",
+            "the author’s address",
             "every detail",
-            "all the dates",
-            "the author’s address"
+            "all the dates"
           ],
           "answer": 0,
           "why": "Skimming là đọc lướt để nắm ý chính, không phải quét từng chi tiết."
@@ -5132,12 +5132,12 @@
           "id": "e47-q5",
           "q": "The word “they” in a passage usually refers to...",
           "options": [
-            "a plural noun mentioned before",
-            "the writer only",
             "the title",
-            "a future event"
+            "a future event",
+            "a plural noun mentioned before",
+            "the writer only"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Đại từ thay thế danh từ số nhiều đã xuất hiện trước đó."
         }
       ]
@@ -5161,9 +5161,9 @@
           "q": "Which sentence is grammatically correct?",
           "options": [
             "He is used to wake up early.",
-            "He used to waking up early.",
+            "He use to wake up early.",
             "He is used to waking up early.",
-            "He use to wake up early."
+            "He used to waking up early."
           ],
           "answer": 2,
           "why": "be used to + V-ing = đã quen với việc; dùng waking."
@@ -5172,48 +5172,48 @@
           "id": "e48-q2",
           "q": "Choose the correct sentence.",
           "options": [
-            "I have seen him yesterday.",
             "I saw him yesterday.",
-            "I have saw him yesterday.",
-            "I am seeing him yesterday."
+            "I am seeing him yesterday.",
+            "I have seen him yesterday.",
+            "I have saw him yesterday."
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "yesterday là mốc quá khứ cụ thể → past simple saw."
         },
         {
           "id": "e48-q3",
           "q": "Which phrase uses “much” correctly?",
           "options": [
-            "much informations",
             "much information",
+            "much informations",
             "many information",
             "a information"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "information không đếm được → much information, không thêm -s hay a."
         },
         {
           "id": "e48-q4",
           "q": "Find the correct version of: “She said me that she was busy.”",
           "options": [
-            "She told me that she was busy.",
             "She said to me that she is busy.",
+            "She told me that she was busy.",
             "She said me that she is busy.",
             "She tells me that she was busy."
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Không nói said me; dùng told me và giữ lùi thì was."
         },
         {
           "id": "e48-q5",
           "q": "The students ___ their books out when the teacher arrived.",
           "options": [
-            "take",
-            "took",
+            "has taken",
             "were taking",
-            "has taken"
+            "take",
+            "took"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "Hành động đang xảy ra bị ngắt bởi một mốc quá khứ → quá khứ tiếp diễn were taking."
         }
       ]
@@ -5237,35 +5237,35 @@
           "q": "Choose the correct form: I wish I ___ taller.",
           "options": [
             "am",
-            "be",
             "were",
+            "be",
             "will be"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "Câu ước trái hiện tại dùng were cho mọi ngôi: I wish I were taller. Loại “am” và “will be” vì không lùi thì; loại “be” vì thiếu chia thì."
         },
         {
           "id": "e72-q2",
           "q": "Choose the correct form: I wish I ___ the answer now.",
           "options": [
-            "know",
             "knew",
             "known",
-            "will know"
+            "will know",
+            "know"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Ước trái hiện tại dùng quá khứ đơn: knew. Loại “know” vì không lùi thì; loại “known” là V3, thiếu have; loại “will know” vì wish không đi với will."
         },
         {
           "id": "e72-q3",
           "q": "Choose the correct form: She wishes she ___ harder for the test last week.",
           "options": [
-            "studies",
+            "will study",
             "studied",
-            "had studied",
-            "will study"
+            "studies",
+            "had studied"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "Ước trái quá khứ dùng had + V3: had studied. Loại “studies” và “will study” vì sai thì; loại “studied” chỉ là quá khứ đơn, dùng cho ước trái hiện tại."
         },
         {
@@ -5286,8 +5286,8 @@
           "options": [
             "I wish I had a car.",
             "I wish I had had a car.",
-            "I wish I will have a car.",
-            "I wish I have a car."
+            "I wish I have a car.",
+            "I wish I will have a car."
           ],
           "answer": 0,
           "why": "wish + quá khứ đơn (had) diễn tả ước trái hiện tại. Loại “had had” là ước trái quá khứ; loại “will have” vì wish không dùng will; loại “have” vì không lùi thì."
@@ -5312,24 +5312,24 @@
           "id": "e73-q1",
           "q": "Report the sentence: “I am tired,” she said.",
           "options": [
-            "She said she is tired.",
-            "She said she was tired.",
             "She said I was tired.",
-            "She says she was tired."
+            "She said she is tired.",
+            "She says she was tired.",
+            "She said she was tired."
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Lùi thì am → was và đổi I → she: she said she was tired. Loại “is” vì chưa lùi thì; loại “I was” vì chưa đổi đại từ; loại “says” vì sai thì tường thuật."
         },
         {
           "id": "e73-q2",
           "q": "Report the sentence: “I will help you,” he said.",
           "options": [
+            "He said he would help you.",
             "He said he will help me.",
             "He said he would help me.",
-            "He said he would help you.",
             "He says he would help me."
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "will → would và you → me: he said he would help me. Loại “will” vì chưa lùi thì; loại “help you” vì chưa đổi đại từ; loại “says” vì sai thì."
         },
         {
@@ -5337,9 +5337,9 @@
           "q": "Report the question: “Do you like coffee?” she asked me.",
           "options": [
             "She asked me if I liked coffee.",
-            "She asked me do I like coffee.",
+            "She asked me that I liked coffee.",
             "She asked me if I like coffee.",
-            "She asked me that I liked coffee."
+            "She asked me do I like coffee."
           ],
           "answer": 0,
           "why": "Câu hỏi yes/no dùng if và lùi thì like → liked: she asked me if I liked coffee. Loại “do I like” vì giữ đảo ngữ; loại “if I like” vì chưa lùi thì; loại “that” vì that dùng cho câu kể, không cho câu hỏi."
@@ -5348,24 +5348,24 @@
           "id": "e73-q4",
           "q": "Report the sentence: “I saw him yesterday,” she said.",
           "options": [
-            "She said she saw him the next day.",
             "She said she had seen him the day before.",
+            "She said she saw him tomorrow.",
             "She said she has seen him yesterday.",
-            "She said she saw him tomorrow."
+            "She said she saw him the next day."
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Quá khứ đơn lùi thành quá khứ hoàn thành, yesterday → the day before. Loại “saw” vì chưa lùi thì; loại “has seen” vì sai thì; loại “tomorrow” vì đổi thời gian sai."
         },
         {
           "id": "e73-q5",
           "q": "Report the question: “Where do you live?” he asked.",
           "options": [
-            "He asked where do I live.",
             "He asked where I lived.",
-            "He asked where did I live.",
-            "He asked where I live."
+            "He asked where I live.",
+            "He asked where do I live.",
+            "He asked where did I live."
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Câu hỏi gián tiếp không đảo ngữ và lùi thì: where I lived. Loại “do I live” và “did I live” vì còn đảo ngữ; loại “I live” vì chưa lùi thì."
         }
       ]
@@ -5388,24 +5388,24 @@
           "id": "e76-q1",
           "q": "Read: “Mai walks to school every day. It takes her twenty minutes. She says walking keeps her healthy and saves money.” What is the text mainly about?",
           "options": [
-            "Mai’s school subjects",
             "Why Mai walks to school",
             "Mai’s favourite sport",
+            "Mai’s school subjects",
             "Mai’s family"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Đoạn văn nêu việc Mai đi bộ và lý do: tốt cho sức khỏe, tiết kiệm tiền. Loại “school subjects”, “favourite sport”, “family” vì đoạn văn không nhắc tới."
         },
         {
           "id": "e76-q2",
           "q": "Read: “Mai walks to school every day. It takes her twenty minutes.” How long does it take Mai to walk to school?",
           "options": [
+            "Twenty minutes",
             "Ten minutes",
             "Fifteen minutes",
-            "Twenty minutes",
             "Thirty minutes"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "Bài ghi rõ “twenty minutes”. Ba phương án còn lại là các con số không xuất hiện trong đoạn."
         },
         {
@@ -5424,24 +5424,24 @@
           "id": "e76-q4",
           "q": "Read: “Lan wanted to buy a bike, so she saved money for six months.” Why did Lan save money?",
           "options": [
+            "To help her friend",
             "To buy a bike",
-            "To go on holiday",
             "To pay for school",
-            "To help her friend"
+            "To go on holiday"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Câu nêu rõ Lan tiết kiệm để mua xe đạp. Ba phương án còn lại không có trong đoạn văn."
         },
         {
           "id": "e76-q5",
           "q": "Read: “Plastic bags are cheap and convenient. Scientists say they take hundreds of years to break down.” What can we infer about plastic bags?",
           "options": [
-            "They are good for the environment.",
             "They cause long-term pollution.",
-            "They disappear quickly.",
-            "They are expensive."
+            "They are good for the environment.",
+            "They are expensive.",
+            "They disappear quickly."
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Mất hàng trăm năm phân hủy nghĩa là gây ô nhiễm lâu dài. Loại “good for the environment” và “disappear quickly” trái với đoạn; loại “expensive” trái với “cheap”."
         }
       ]
@@ -5464,60 +5464,60 @@
           "id": "e78-q1",
           "q": "Choose the correct word: She has worked here ___ three years.",
           "options": [
-            "since",
             "for",
-            "from",
-            "during"
+            "during",
+            "since",
+            "from"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "“three years” là khoảng thời gian nên dùng for. Loại since vì cần mốc; loại from và during không dùng với khoảng thời gian trong thì này."
         },
         {
           "id": "e78-q2",
           "q": "Choose the correct word: There isn’t ___ time left.",
           "options": [
-            "many",
             "much",
-            "a few",
-            "few"
+            "few",
+            "many",
+            "a few"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "time là danh từ không đếm được nên dùng much. Loại many vì chỉ dùng với danh từ đếm được; loại a few và few vì few cũng chỉ đi với danh từ đếm được."
         },
         {
           "id": "e78-q3",
           "q": "Choose the correct verb: He ___ me he would come.",
           "options": [
-            "said",
-            "told",
             "spoke",
-            "talked"
+            "talked",
+            "told",
+            "said"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Cấu trúc tell + người: told me. Loại said vì say không nhận tân ngữ chỉ người trực tiếp; loại spoke và talked vì không đi với “me + mệnh đề” theo cấu trúc này."
         },
         {
           "id": "e78-q4",
           "q": "Choose the correct word: She hurt ___ while cooking.",
           "options": [
-            "her",
-            "hers",
+            "she",
             "herself",
-            "she"
+            "her",
+            "hers"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "Chủ ngữ và tân ngữ cùng một người nên dùng đại từ phản thân herself. Loại her vì tự làm đau chính mình; loại hers là đại từ sở hữu; loại she là chủ ngữ."
         },
         {
           "id": "e78-q5",
           "q": "Which sentence uses since and for correctly?",
           "options": [
+            "I live here since five years.",
             "I have lived here since five years.",
             "I have lived here for five years.",
-            "I live here since five years.",
             "I am living here for five years."
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "for + khoảng thời gian, và thì hiện tại hoàn thành dùng với since/for. Loại “since five years” vì since cần mốc; loại “live” vì sai thì; loại “am living” vì sai thì với for + khoảng thời gian."
         }
       ]

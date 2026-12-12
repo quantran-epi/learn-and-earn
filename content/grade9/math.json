@@ -21,21 +21,21 @@
           "id": "m1-q1",
           "q": "Cặp (2; 1) là nghiệm của phương trình nào?",
           "options": [
-            "x + y = 4",
-            "x + 2y = 4",
             "2x − y = 5",
-            "x − y = 0"
+            "x − y = 0",
+            "x + 2y = 4",
+            "x + y = 4"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Thay x = 2, y = 1: 2 + 2·1 = 4. Đúng."
         },
         {
           "id": "m1-q2",
           "q": "Hệ {x + y = 5; x − y = 1} có nghiệm là?",
           "options": [
-            "(2; 3)",
-            "(3; 2)",
             "(4; 1)",
+            "(3; 2)",
+            "(2; 3)",
             "(1; 4)"
           ],
           "answer": 1,
@@ -45,12 +45,12 @@
           "id": "m1-q3",
           "q": "Phương trình x + 2y = 4 có bao nhiêu nghiệm?",
           "options": [
+            "vô số",
             "1",
             "2",
-            "vô số",
             "0"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "Mỗi giá trị x cho một giá trị y tương ứng."
         },
         {
@@ -69,12 +69,12 @@
           "id": "m1-q5",
           "q": "Hai đường thẳng song song thì hệ tương ứng có?",
           "options": [
-            "1 nghiệm",
             "vô số nghiệm",
-            "vô nghiệm",
-            "2 nghiệm"
+            "2 nghiệm",
+            "1 nghiệm",
+            "vô nghiệm"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "Hai đường thẳng song song không cắt nhau nên hệ vô nghiệm."
         }
       ]
@@ -96,24 +96,24 @@
           "id": "m2-q1",
           "q": "Giá trị của √25 là bao nhiêu?",
           "options": [
-            "4",
             "5",
+            "6,25",
             "±5",
-            "6,25"
+            "4"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Ký hiệu √ chỉ căn không âm, nên √25 = 5 (−5 cũng là căn bậc hai của 25)."
         },
         {
           "id": "m2-q2",
           "q": "√((−7)²) bằng bao nhiêu?",
           "options": [
-            "−7",
             "7",
             "49",
+            "−7",
             "Không xác định"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "√(a²) = |a| = |−7| = 7."
         },
         {
@@ -121,8 +121,8 @@
           "q": "Rút gọn √12.",
           "options": [
             "2√3",
-            "3√2",
             "4√3",
+            "3√2",
             "6"
           ],
           "answer": 0,
@@ -132,10 +132,10 @@
           "id": "m2-q4",
           "q": "Tính √18 − √8.",
           "options": [
-            "√10",
+            "10",
             "√2",
             "2√2",
-            "10"
+            "√10"
           ],
           "answer": 1,
           "why": "√18 = 3√2, √8 = 2√2, hiệu bằng √2."
@@ -144,10 +144,10 @@
           "id": "m2-q5",
           "q": "Giá trị của ∛(−8) là?",
           "options": [
-            "2",
+            "−4",
             "−2",
             "không tồn tại",
-            "−4"
+            "2"
           ],
           "answer": 1,
           "why": "(−2)³ = −8 nên ∛(−8) = −2."
@@ -171,10 +171,10 @@
           "id": "m7-q1",
           "q": "Gieo xúc xắc cân đối, xác suất mặt chẵn là?",
           "options": [
-            "1/6",
             "1/3",
+            "2/3",
             "1/2",
-            "2/3"
+            "1/6"
           ],
           "answer": 2,
           "why": "Có 3 mặt chẵn trên 6 mặt: 3/6 = 1/2."
@@ -183,10 +183,10 @@
           "id": "m7-q2",
           "q": "Túi có 3 bi đỏ, 2 bi xanh. Rút ngẫu nhiên 1 bi, xác suất bi đỏ?",
           "options": [
-            "2/5",
+            "3/2",
             "3/5",
-            "1/2",
-            "3/2"
+            "2/5",
+            "1/2"
           ],
           "answer": 1,
           "why": "3 đỏ / 5 tổng = 3/5."
@@ -196,23 +196,23 @@
           "q": "P(E) = 0,3. Xác suất biến cố đối lập là?",
           "options": [
             "0,3",
+            "0",
             "0,7",
-            "1,3",
-            "0"
+            "1,3"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Biến cố đối lập có xác suất 1 − P(E); vì 0,3 + 0,7 = 1 nên đáp án là 0,7."
         },
         {
           "id": "m7-q4",
           "q": "Tần số ứng với các giá trị là 5; 2; 7; 10. Cỡ mẫu là?",
           "options": [
-            "10",
             "24",
             "5",
-            "7"
+            "7",
+            "10"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Cỡ mẫu = tổng tần số = 5 + 2 + 7 + 10 = 24."
         }
       ]
@@ -234,36 +234,36 @@
           "id": "m30-q1",
           "q": "Khẳng định nào đúng về √36?",
           "options": [
-            "√36 = 6",
             "√36 = −6",
+            "√36 không có nghĩa",
             "√36 = ±6",
-            "√36 không có nghĩa"
+            "√36 = 6"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Ký hiệu √ chỉ căn không âm, nên √36 = 6."
         },
         {
           "id": "m30-q2",
           "q": "Tính √((−9)²).",
           "options": [
+            "81",
             "−9",
-            "9",
             "−81",
-            "81"
+            "9"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "√(a²) = |a| = |−9| = 9."
         },
         {
           "id": "m30-q3",
           "q": "Với x < 0, rút gọn √(x²).",
           "options": [
-            "x",
             "−x",
             "x²",
-            "Không xác định"
+            "Không xác định",
+            "x"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Vì x âm nên |x| = −x, do đó √(x²) = −x > 0."
         },
         {
@@ -271,9 +271,9 @@
           "q": "Rút gọn √50 về dạng a√b với b nhỏ nhất.",
           "options": [
             "5√2",
+            "25√2",
             "2√5",
-            "10√5",
-            "25√2"
+            "10√5"
           ],
           "answer": 0,
           "why": "√50 = √(25·2) = 5√2."
@@ -282,12 +282,12 @@
           "id": "m30-q5",
           "q": "Giá trị của ∛(−27) là bao nhiêu?",
           "options": [
-            "3",
             "−3",
+            "−9",
             "Không tồn tại",
-            "−9"
+            "3"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "(−3)³ = −27 nên ∛(−27) = −3."
         }
       ]
@@ -309,60 +309,60 @@
           "id": "m31-q1",
           "q": "Rút gọn √48.",
           "options": [
-            "4√3",
-            "3√4",
             "16√3",
-            "8√3"
+            "3√4",
+            "8√3",
+            "4√3"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "√48 = √(16·3) = 4√3."
         },
         {
           "id": "m31-q2",
           "q": "Tính 2√3 + 5√3.",
           "options": [
-            "7√6",
-            "7√3",
+            "10√6",
             "10√3",
-            "10√6"
+            "7√6",
+            "7√3"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Các căn đồng dạng nên cộng hệ số: (2 + 5)√3 = 7√3."
         },
         {
           "id": "m31-q3",
           "q": "Trục căn thức ở mẫu của 2/√5 cho kết quả nào?",
           "options": [
-            "2√5/5",
-            "√5/10",
             "2√5",
-            "√5/5"
+            "√5/5",
+            "√5/10",
+            "2√5/5"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Nhân cả tử và mẫu với √5: 2√5/5."
         },
         {
           "id": "m31-q4",
           "q": "Tính (√7 + √3)(√7 − √3).",
           "options": [
-            "4",
             "10",
             "√4",
+            "4",
             "49 − 9"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Dùng (A + B)(A − B) = A² − B² = 7 − 3 = 4."
         },
         {
           "id": "m31-q5",
           "q": "Rút gọn √(16x²) với x ≥ 0.",
           "options": [
-            "4x",
             "−4x",
-            "16x",
-            "4|x|"
+            "4x",
+            "4|x|",
+            "16x"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "√(16x²) = 4|x| = 4x vì x ≥ 0."
         }
       ]
@@ -384,60 +384,60 @@
           "id": "m32-q1",
           "q": "Giải phương trình 5x − 10 = 0.",
           "options": [
-            "x = −2",
-            "x = 0",
             "x = 2",
-            "x = 10"
+            "x = 10",
+            "x = 0",
+            "x = −2"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "Chuyển −10 sang phải được 5x = 10, chia hai vế cho 5 được x = 2."
         },
         {
           "id": "m32-q2",
           "q": "Nghiệm của 3(x − 2) = 2x + 1 là?",
           "options": [
-            "x = 5",
-            "x = 7",
+            "x = 3",
             "x = −7",
-            "x = 3"
+            "x = 7",
+            "x = 5"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "3x − 6 = 2x + 1 suy ra x = 7."
         },
         {
           "id": "m32-q3",
           "q": "Phương trình 0x = 4 có bao nhiêu nghiệm?",
           "options": [
-            "0",
-            "1",
             "2",
-            "Vô số"
+            "Vô số",
+            "1",
+            "0"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "0x luôn bằng 0, không thể bằng 4 nên vô nghiệm."
         },
         {
           "id": "m32-q4",
           "q": "Giải (x + 1)/2 = (2x − 1)/3.",
           "options": [
-            "x = 3",
             "x = 4",
-            "x = 5",
-            "x = 6"
+            "x = 3",
+            "x = 6",
+            "x = 5"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "Nhân chéo: 3(x + 1) = 2(2x − 1) → 3x + 3 = 4x − 2 → x = 5."
         },
         {
           "id": "m32-q5",
           "q": "Giá trị x thỏa mãn 0,2x + 0,6 = 2 là?",
           "options": [
-            "7",
             "9",
+            "7",
             "10",
             "13"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "0,2x = 1,4 nên x = 1,4/0,2 = 7."
         }
       ]
@@ -459,12 +459,12 @@
           "id": "m33-q1",
           "q": "Tập nghiệm của 4x ≥ 12 là?",
           "options": [
-            "x ≥ 3",
-            "x ≤ 3",
             "x > 3",
-            "x < 3"
+            "x < 3",
+            "x ≥ 3",
+            "x ≤ 3"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Chia cho 4 > 0 nên giữ chiều: x ≥ 3."
         },
         {
@@ -472,11 +472,11 @@
           "q": "Giải −3x < 9.",
           "options": [
             "x < −3",
-            "x > −3",
+            "x > 3",
             "x < 3",
-            "x > 3"
+            "x > −3"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Chia cho −3 < 0 nên đổi chiều: x > −3."
         },
         {
@@ -484,8 +484,8 @@
           "q": "Tập nghiệm của 2x + 5 > 1 là?",
           "options": [
             "x > −2",
-            "x < −2",
             "x > 3",
+            "x < −2",
             "x < 3"
           ],
           "answer": 0,
@@ -508,11 +508,11 @@
           "q": "Khoảng nào biểu diễn tập nghiệm −1 < x ≤ 2?",
           "options": [
             "[−1; 2]",
-            "(−1; 2)",
             "(−1; 2]",
+            "(−1; 2)",
             "[−1; 2)"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "Đầu trái lấy mũ tròn vì không chứa −1, đầu phải lấy vuông vì chứa 2."
         }
       ]
@@ -534,48 +534,48 @@
           "id": "m50-q1",
           "q": "Phương trình x² − 9x + 20 = 0 có các hệ số a, b, c là?",
           "options": [
+            "0; −9; 20",
             "1; 9; 20",
             "1; −9; 20",
-            "1; −9; −20",
-            "0; −9; 20"
+            "1; −9; −20"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Dạng ax² + bx + c = 0 nên a = 1, b = −9, c = 20."
         },
         {
           "id": "m50-q2",
           "q": "Tính Δ của x² − 4x + 4 = 0.",
           "options": [
-            "0",
-            "4",
             "16",
-            "32"
+            "0",
+            "32",
+            "4"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Δ = (−4)² − 4·1·4 = 16 − 16 = 0."
         },
         {
           "id": "m50-q3",
           "q": "Phương trình 2x² + 3x = 0 có c bằng bao nhiêu?",
           "options": [
-            "3",
-            "2",
             "0",
-            "−3"
+            "−3",
+            "2",
+            "3"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "Viết 2x² + 3x + 0 = 0 nên c = 0."
         },
         {
           "id": "m50-q4",
           "q": "Phương trình 2x² + 3x + 4 = 0 có mấy nghiệm thực?",
           "options": [
-            "2",
+            "Không xác định",
             "1",
-            "0",
-            "Không xác định"
+            "2",
+            "0"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "Δ = 9 − 4·2·4 = −23 < 0 nên vô nghiệm thực."
         }
       ]
@@ -597,48 +597,48 @@
           "id": "m52-q1",
           "q": "Đường thẳng y = 5x − 4 cắt trục tung tại điểm nào?",
           "options": [
-            "(0; 5)",
             "(0; −4)",
+            "(4; 0)",
             "(5; 0)",
-            "(4; 0)"
+            "(0; 5)"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Đặt x = 0 thì y = −4."
         },
         {
           "id": "m52-q2",
           "q": "Hàm số y = −5x + 2 đồng biến hay nghịch biến?",
           "options": [
-            "Đồng biến",
             "Nghịch biến",
-            "Không đổi",
-            "Không xác định"
+            "Đồng biến",
+            "Không xác định",
+            "Không đổi"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Hệ số góc a = −5 < 0 nên hàm nghịch biến."
         },
         {
           "id": "m52-q3",
           "q": "Đường thẳng y = ax + 3 đi qua (2; 9). Tìm a.",
           "options": [
-            "2",
             "3",
+            "2",
             "5",
             "7"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "9 = 2a + 3 nên a = 3."
         },
         {
           "id": "m52-q4",
           "q": "Hai đường thẳng y = 2x + 1 và y = 2x − 4 có vị trí nào?",
           "options": [
-            "Cắt nhau",
             "Song song",
             "Trùng nhau",
+            "Cắt nhau",
             "Vuông góc"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Cùng hệ số góc 2, khác hệ số tự do nên song song."
         }
       ]
@@ -660,48 +660,48 @@
           "id": "m53-q1",
           "q": "Biểu đồ ghi điểm 7: 2 học sinh, 8: 3 học sinh, 9: 1 học sinh. Tổng số học sinh là?",
           "options": [
-            "5",
             "6",
-            "7",
-            "8"
+            "5",
+            "8",
+            "7"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "2 + 3 + 1 = 6 học sinh."
         },
         {
           "id": "m53-q2",
           "q": "Biểu đồ ghi điểm 7: 2 học sinh, 8: 3 học sinh, 9: 1 học sinh. Điểm trung bình làm tròn đến một chữ số thập phân là?",
           "options": [
+            "8,2",
             "7,5",
-            "7,8",
             "8,0",
-            "8,2"
+            "7,8"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "(7·2 + 8·3 + 9·1)/6 = 47/6 ≈ 7,83, làm tròn 7,8."
         },
         {
           "id": "m53-q3",
           "q": "Biểu đồ ghi điểm 7: 2 học sinh, 8: 3 học sinh, 9: 1 học sinh. Mốt của bảng điểm là?",
           "options": [
-            "7",
             "8",
             "9",
+            "7",
             "Không có"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Điểm 8 có tần số 3, cao nhất."
         },
         {
           "id": "m53-q4",
           "q": "Biểu đồ ghi điểm 7: 2 học sinh, 8: 3 học sinh, 9: 1 học sinh. Tỉ lệ học sinh đạt 9 điểm là?",
           "options": [
+            "1/2",
             "1/6",
             "1/3",
-            "1/2",
             "2/3"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Có 1 học sinh đạt 9 trong tổng 6 em nên tỉ lệ 1/6."
         }
       ]
@@ -724,60 +724,60 @@
           "id": "m59-q1",
           "q": "Nghiệm của phương trình x² − 8x + 15 = 0 là?",
           "options": [
-            "3 và 5",
-            "−3 và −5",
             "1 và 15",
+            "−3 và −5",
+            "3 và 5",
             "2 và 6"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Δ = 64 − 60 = 4 nên x = (8 ± 2)/2 = 5 và 3. Loại −3 và −5 vì tổng bằng −8; loại 1 và 15 vì tích bằng 15 nhưng tổng bằng 16; loại 2 và 6 vì tích bằng 12."
         },
         {
           "id": "m59-q2",
           "q": "Phương trình x² + 4x + 4 = 0 có nghiệm như thế nào?",
           "options": [
-            "Hai nghiệm 2 và −2",
             "Nghiệm kép x = 2",
-            "Nghiệm kép x = −2",
-            "Vô nghiệm"
+            "Vô nghiệm",
+            "Hai nghiệm 2 và −2",
+            "Nghiệm kép x = −2"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "Δ = 16 − 16 = 0 nên có nghiệm kép x = −b/(2a) = −4/2 = −2. Loại “2 và −2” vì Δ = 0 chứ không dương; loại x = 2 vì sai dấu; loại “vô nghiệm” vì chỉ đúng khi Δ < 0."
         },
         {
           "id": "m59-q3",
           "q": "Biệt thức Δ của phương trình 3x² − 2x + 1 = 0 bằng?",
           "options": [
-            "8",
+            "−8",
             "4",
-            "−4",
-            "−8"
+            "8",
+            "−4"
           ],
-          "answer": 3,
+          "answer": 0,
           "why": "Δ = b² − 4ac = (−2)² − 4·3·1 = 4 − 12 = −8. Loại 8 vì bỏ dấu trừ của kết quả; loại 4 vì quên trừ 4ac; loại −4 vì tính nhầm 4ac = 8."
         },
         {
           "id": "m59-q4",
           "q": "Phương trình x² − 2x − 3 = 0 có hai nghiệm là?",
           "options": [
-            "−3 và 1",
             "3 và −1",
+            "−3 và −1",
             "3 và 1",
-            "−3 và −1"
+            "−3 và 1"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Δ = 4 + 12 = 16 nên x = (2 ± 4)/2 = 3 và −1. Loại −3 và 1 vì tổng bằng −2; loại 3 và 1 vì tích bằng 3 chứ không phải −3; loại −3 và −1 vì tổng bằng −4."
         },
         {
           "id": "m59-q5",
           "q": "Phương trình x² − 3x + 5 = 0 có bao nhiêu nghiệm thực?",
           "options": [
-            "1",
-            "2",
+            "Vô số",
             "0",
-            "Vô số"
+            "1",
+            "2"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "Δ = (−3)² − 4·1·5 = 9 − 20 = −11 < 0 nên không có nghiệm thực. Loại 1 vì chỉ đúng khi Δ = 0; loại 2 vì chỉ đúng khi Δ > 0; loại “vô số” vì phương trình bậc hai không thể có vô số nghiệm."
         }
       ]
@@ -812,21 +812,21 @@
           "id": "m61-q2",
           "q": "Rút gọn √(3/4).",
           "options": [
-            "3/2",
             "√3/2",
+            "3/2",
             "√3/4",
             "2√3"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "√(3/4) = √3/√4 = √3/2. Loại 3/2 vì bỏ mất căn ở tử; loại √3/4 vì để mẫu chưa lấy căn; loại 2√3 vì đảo vị trí tử và mẫu."
         },
         {
           "id": "m61-q3",
           "q": "Trục căn thức ở mẫu của biểu thức 1/√2 được?",
           "options": [
-            "√2",
             "1/2",
             "2√2",
+            "√2",
             "√2/2"
           ],
           "answer": 3,
@@ -836,22 +836,22 @@
           "id": "m61-q4",
           "q": "Tính √12·√3.",
           "options": [
-            "36",
-            "6",
+            "12",
             "√15",
-            "12"
+            "6",
+            "36"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "√12·√3 = √36 = 6. Loại 36 vì quên lấy căn; loại √15 vì cộng trong căn; loại 12 vì lấy 12·3 rồi chia 3."
         },
         {
           "id": "m61-q5",
           "q": "Tính √50 − √18.",
           "options": [
+            "2",
             "8√2",
-            "4√2",
             "2√2",
-            "2"
+            "4√2"
           ],
           "answer": 2,
           "why": "√50 = 5√2 và √18 = 3√2 nên hiệu là 2√2. Loại 8√2 vì cộng thay vì trừ; loại 4√2 vì tính √50 = 7√2; loại 2 vì bỏ mất √2."
@@ -875,46 +875,46 @@
           "id": "m3-q1",
           "q": "Giải 3x > 6.",
           "options": [
+            "x < 6",
             "x > 2",
             "x < 2",
-            "x > 3",
-            "x < 6"
+            "x > 3"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Chia cả hai vế cho 3 > 0, không đổi chiều: x > 2."
         },
         {
           "id": "m3-q2",
           "q": "Giải −2x > 4.",
           "options": [
-            "x > −2",
             "x < −2",
+            "x > −2",
             "x > 2",
             "x < 2"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Chia cho −2 < 0 nên đổi chiều: x < −2."
         },
         {
           "id": "m3-q3",
           "q": "Tập nghiệm của x + 1 ≤ 3 là?",
           "options": [
+            "x ≥ 4",
             "x ≤ 2",
             "x ≥ 2",
-            "x ≤ 4",
-            "x ≥ 4"
+            "x ≤ 4"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Trừ 1 hai vế: x ≤ 2."
         },
         {
           "id": "m3-q4",
           "q": "Số nhỏ nhất thỏa mãn 2x − 1 ≥ 5 là?",
           "options": [
-            "2",
+            "5",
             "3",
             "4",
-            "5"
+            "2"
           ],
           "answer": 1,
           "why": "2x ≥ 6 → x ≥ 3; số nhỏ nhất thỏa mãn là 3."
@@ -923,12 +923,12 @@
           "id": "m3-q5",
           "q": "Giải −x + 3 < 1.",
           "options": [
-            "x < 2",
             "x > 2",
+            "x > 4",
             "x < 4",
-            "x > 4"
+            "x < 2"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "−x < −2, nhân −1 đổi chiều: x > 2."
         }
       ]
@@ -952,58 +952,58 @@
           "options": [
             "x = 2",
             "x = −3",
-            "x = 2 hoặc x = −3",
-            "x = 6"
+            "x = 6",
+            "x = 2 hoặc x = −3"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "Tích bằng 0 khi một thừa số bằng 0."
         },
         {
           "id": "m8-q2",
           "q": "Điều kiện xác định của 1/(x − 3) là?",
           "options": [
-            "x ≠ 3",
+            "mọi x",
             "x > 3",
             "x = 3",
-            "mọi x"
+            "x ≠ 3"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Mẫu x − 3 phải khác 0."
         },
         {
           "id": "m8-q3",
           "q": "Giải (2x − 1)/(x + 2) = 0.",
           "options": [
-            "x = 1/2",
-            "x = −2",
             "x = 0",
-            "vô nghiệm"
+            "vô nghiệm",
+            "x = −2",
+            "x = 1/2"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Tử bằng 0: 2x − 1 = 0 → x = 1/2, thỏa điều kiện x ≠ −2."
         },
         {
           "id": "m8-q4",
           "q": "Tập nghiệm đầy đủ của x² − 9 = 0 là?",
           "options": [
-            "3",
-            "−3",
+            "9",
             "3 và −3",
-            "9"
+            "3",
+            "−3"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "x² − 9 = (x − 3)(x + 3) = 0."
         },
         {
           "id": "m8-q5",
           "q": "Vì sao phải kiểm tra nghiệm sau khi bình phương?",
           "options": [
+            "Để đổi dấu",
             "Để có thêm nghiệm",
-            "Vì có thể sinh nghiệm lạ",
             "Không cần",
-            "Để đổi dấu"
+            "Vì có thể sinh nghiệm lạ"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Bình phương có thể làm mất dấu, tạo nghiệm không thỏa phương trình ban đầu."
         }
       ]
@@ -1025,36 +1025,36 @@
           "id": "m9-q1",
           "q": "Rút gọn √(9x²) với x ≥ 0.",
           "options": [
-            "3x",
             "−3x",
             "9x",
+            "3x",
             "3x + 6"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "√9 · √x² = 3|x| = 3x vì x ≥ 0."
         },
         {
           "id": "m9-q2",
           "q": "Trục căn thức ở mẫu của 1/√3 được?",
           "options": [
-            "√3/3",
             "3",
             "√3",
+            "√3/3",
             "1/3"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Nhân cả tử mẫu với √3: √3/3."
         },
         {
           "id": "m9-q3",
           "q": "Tính (√5 + √2)(√5 − √2).",
           "options": [
-            "3",
-            "7",
             "√3",
+            "7",
+            "3",
             "25 − 4"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "A² − B² = 5 − 2 = 3."
         },
         {
@@ -1062,9 +1062,9 @@
           "q": "√x có nghĩa khi?",
           "options": [
             "x ≥ 0",
-            "x > 0",
+            "x ≤ 0",
             "mọi x",
-            "x ≤ 0"
+            "x > 0"
           ],
           "answer": 0,
           "why": "Căn bậc hai cần biểu thức dưới căn không âm."
@@ -1089,36 +1089,36 @@
           "id": "m4-q1",
           "q": "Tam giác vuông ABC tại B. sin A bằng?",
           "options": [
-            "AB/AC",
-            "BC/AC",
+            "AC/BC",
             "AB/BC",
-            "AC/BC"
+            "BC/AC",
+            "AB/AC"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Đối góc A là BC, cạnh huyền là AC."
         },
         {
           "id": "m4-q2",
           "q": "Biết sin A = 0,6 và cạnh huyền 10. Cạnh đối góc A dài?",
           "options": [
-            "4",
             "6",
+            "16",
             "8",
-            "16"
+            "4"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Cạnh đối = 10 · 0,6 = 6."
         },
         {
           "id": "m4-q3",
           "q": "Nếu sin A = 3/5 thì cos A bằng?",
           "options": [
-            "3/4",
-            "4/5",
+            "2/5",
             "5/3",
-            "2/5"
+            "3/4",
+            "4/5"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "cos² = 1 − 9/25 = 16/25 → cos A = 4/5."
         },
         {
@@ -1126,9 +1126,9 @@
           "q": "Tam giác vuông có hai cạnh góc vuông 3 cm và 4 cm. Cạnh huyền bằng?",
           "options": [
             "5",
+            "12",
             "6",
-            "7",
-            "12"
+            "7"
           ],
           "answer": 0,
           "why": "Theo Py-ta-go: √(9 + 16) = 5."
@@ -1137,12 +1137,12 @@
           "id": "m4-q5",
           "q": "tan A = 1 với góc nhọn A khi A bằng?",
           "options": [
-            "30°",
             "45°",
             "60°",
+            "30°",
             "90°"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Trong tam giác vuông cân hai cạnh góc vuông bằng nhau nên tan A = 1; đúng với góc nhọn A = 45°."
         }
       ]
@@ -1164,12 +1164,12 @@
           "id": "m34-q1",
           "q": "Cặp số nào là nghiệm của hệ {x + y = 6; x − y = 2}?",
           "options": [
-            "(4; 2)",
             "(2; 4)",
             "(3; 3)",
+            "(4; 2)",
             "(5; 1)"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Cộng hai phương trình được 2x = 8 nên x = 4, suy ra y = 2."
         },
         {
@@ -1178,46 +1178,46 @@
           "options": [
             "2",
             "3",
-            "4",
-            "6"
+            "6",
+            "4"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "Thay y = 2x vào x + y = 12: 3x = 12 nên x = 4."
         },
         {
           "id": "m34-q3",
           "q": "Dùng cộng đại số cho hệ {2x + 3y = 7; 2x − 3y = 1}. Tìm y.",
           "options": [
-            "1",
+            "4",
             "2",
-            "3",
-            "4"
+            "1",
+            "3"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Trừ hai phương trình: 6y = 6 nên y = 1."
         },
         {
           "id": "m34-q4",
           "q": "Hai số có tổng 24 và hiệu 8. Số nhỏ là?",
           "options": [
-            "6",
-            "8",
+            "16",
             "12",
-            "16"
+            "6",
+            "8"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Gọi x > y: x + y = 24, x − y = 8 → y = (24 − 8)/2 = 8."
         },
         {
           "id": "m34-q5",
           "q": "Hệ {2x + y = 5; 4x + 2y = 10} có bao nhiêu nghiệm?",
           "options": [
+            "Vô số",
             "0",
-            "1",
             "2",
-            "Vô số"
+            "1"
           ],
-          "answer": 3,
+          "answer": 0,
           "why": "Phương trình thứ hai gấp đôi phương trình thứ nhất nên hai đường thẳng trùng nhau."
         }
       ]
@@ -1239,36 +1239,36 @@
           "id": "m35-q1",
           "q": "Mua 3 quyển vở và 2 bút hết 44 nghìn; mua 2 quyển vở và 3 bút hết 41 nghìn. Giá một quyển vở là bao nhiêu nghìn đồng?",
           "options": [
-            "8",
             "9",
-            "10",
-            "11"
+            "8",
+            "11",
+            "10"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "Gọi vở x, bút y: 3x + 2y = 44, 2x + 3y = 41. Giải được x = 10, y = 7."
         },
         {
           "id": "m35-q2",
           "q": "Hai xe đi ngược hướng từ cùng một bến, vận tốc 40 km/h và 50 km/h. Sau 2 giờ chúng cách nhau bao nhiêu km?",
           "options": [
-            "90",
-            "100",
             "180",
+            "100",
+            "90",
             "200"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "Vận tốc tương đối là 40 + 50 = 90 km/h; sau 2 giờ cách 180 km."
         },
         {
           "id": "m35-q3",
           "q": "Một tổng số 30 học sinh chia thành 2 nhóm, nhóm này nhiều hơn nhóm kia 4 em. Nhóm ít có bao nhiêu em?",
           "options": [
-            "11",
             "13",
-            "15",
-            "17"
+            "17",
+            "11",
+            "15"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Gọi nhóm ít là x: x + (x + 4) = 30 → x = 13."
         },
         {
@@ -1276,23 +1276,23 @@
           "q": "Một cửa hàng bán áo 200 nghìn và quần 150 nghìn. Bạn Lan mua tổng 5 món hết 900 nghìn. Lan mua mấy áo?",
           "options": [
             "1",
-            "2",
             "3",
-            "4"
+            "4",
+            "2"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "Gọi áo x, quần y: x + y = 5, 200x + 150y = 900 → x = 3."
         },
         {
           "id": "m35-q5",
           "q": "Trong bài toán lập hệ, việc kiểm tra nghiệm nhằm mục đích gì?",
           "options": [
+            "Rút gọn căn thức",
             "Tăng số ẩn",
-            "Loại nghiệm không phù hợp thực tế",
             "Đổi hệ số góc",
-            "Rút gọn căn thức"
+            "Loại nghiệm không phù hợp thực tế"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Nghiệm toán học có thể âm hoặc không nguyên, không phù hợp với số đồ vật, số người."
         }
       ]
@@ -1326,22 +1326,22 @@
           "id": "m36-q2",
           "q": "Đường thẳng y = 4x − 8 cắt trục Ox tại điểm nào?",
           "options": [
-            "(0; −8)",
-            "(2; 0)",
+            "(0; 2)",
             "(−2; 0)",
-            "(0; 2)"
+            "(0; −8)",
+            "(2; 0)"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Đặt y = 0: 4x − 8 = 0 → x = 2."
         },
         {
           "id": "m36-q3",
           "q": "Đường thẳng nào song song với y = −2x + 5?",
           "options": [
-            "y = 2x + 5",
+            "y = 5x − 2",
             "y = −2x − 1",
-            "y = (−1/2)x + 5",
-            "y = 5x − 2"
+            "y = 2x + 5",
+            "y = (−1/2)x + 5"
           ],
           "answer": 1,
           "why": "Song song thì cùng hệ số góc a = −2, khác b: chỉ y = −2x − 1 thoả. Loại y = 2x + 5 vì a = 2; loại y = (−1/2)x + 5 vì a = −1/2; loại y = 5x − 2 vì a = 5."
@@ -1350,12 +1350,12 @@
           "id": "m36-q4",
           "q": "Hệ số góc của đường thẳng qua A(1; 2) và B(3; 8) là?",
           "options": [
-            "2",
             "3",
             "4",
+            "2",
             "6"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "a = (8 − 2)/(3 − 1) = 6/2 = 3."
         },
         {
@@ -1389,48 +1389,48 @@
           "id": "m37-q1",
           "q": "Tính Δ của phương trình x² − 5x + 6 = 0.",
           "options": [
-            "1",
-            "5",
+            "49",
             "25",
-            "49"
+            "5",
+            "1"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Δ = b² − 4ac; với a = 1, b = −5, c = 6 được 25 − 24 = 1."
         },
         {
           "id": "m37-q2",
           "q": "Phương trình 2x² − 4x + 2 = 0 có mấy nghiệm thực?",
           "options": [
-            "0",
             "1",
+            "Vô số",
             "2",
-            "Vô số"
+            "0"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Δ = 16 − 16 = 0 nên có nghiệm kép x = 1."
         },
         {
           "id": "m37-q3",
           "q": "Nghiệm kép của x² + 6x + 9 = 0 là?",
           "options": [
-            "x = 3",
-            "x = −3",
+            "x = −9",
             "x = 9",
-            "x = −9"
+            "x = −3",
+            "x = 3"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "x² + 6x + 9 = (x + 3)² nên nghiệm kép là x = −3."
         },
         {
           "id": "m37-q4",
           "q": "Phương trình nào vô nghiệm thực?",
           "options": [
-            "x² − 3x + 2 = 0",
-            "x² + 2x + 1 = 0",
             "x² + x + 2 = 0",
-            "x² − 4 = 0"
+            "x² + 2x + 1 = 0",
+            "x² − 4 = 0",
+            "x² − 3x + 2 = 0"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "Ở phương trình x² + x + 2 = 0, Δ = 1 − 8 = −7 < 0."
         },
         {
@@ -1439,8 +1439,8 @@
           "options": [
             "2",
             "3",
-            "5",
-            "−3"
+            "−3",
+            "5"
           ],
           "answer": 1,
           "why": "Thay x = 2: 4 + 2k − 10 = 0 → 2k = 6 → k = 3."
@@ -1464,12 +1464,12 @@
           "id": "m38-q1",
           "q": "Cho x² − 8x + 15 = 0 có hai nghiệm x₁, x₂. Tính x₁ + x₂.",
           "options": [
-            "−8",
-            "8",
+            "−15",
             "15",
-            "−15"
+            "−8",
+            "8"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Theo Viète, x₁ + x₂ = −b/a = 8."
         },
         {
@@ -1477,35 +1477,35 @@
           "q": "Cho 3x² + 6x − 7 = 0. Tính tích hai nghiệm.",
           "options": [
             "7/3",
-            "−7/3",
             "2",
-            "−2"
+            "−2",
+            "−7/3"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Viète: tích hai nghiệm bằng c/a; với a = 3, c = −7 nên x₁x₂ = −7/3."
         },
         {
           "id": "m38-q3",
           "q": "Biết S = x₁ + x₂ = 6 và P = x₁x₂ = 5. Tính x₁² + x₂².",
           "options": [
-            "26",
+            "46",
             "31",
             "36",
-            "46"
+            "26"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "S² − 2P = 36 − 10 = 26."
         },
         {
           "id": "m38-q4",
           "q": "Hai nghiệm của x² − 5x + 6 = 0 là x₁, x₂. Tính 1/x₁ + 1/x₂.",
           "options": [
+            "1/6",
             "5/6",
             "6/5",
-            "1/6",
             "11/6"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "1/x₁ + 1/x₂ = S/P = 5/6."
         },
         {
@@ -1539,60 +1539,60 @@
           "id": "m39-q1",
           "q": "Giải phương trình √(x + 7) = 4.",
           "options": [
-            "x = 9",
-            "x = 11",
             "x = 16",
-            "x = 23"
+            "x = 9",
+            "x = 23",
+            "x = 11"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Cần x + 7 ≥ 0; bình phương: x + 7 = 16 nên x = 9, thỏa mãn."
         },
         {
           "id": "m39-q2",
           "q": "Giải phương trình √(3x − 2) = x − 2.",
           "options": [
-            "x = 1",
             "x = 2",
             "x = 4",
-            "x = 6"
+            "x = 6",
+            "x = 1"
           ],
-          "answer": 3,
+          "answer": 2,
           "why": "Cần x ≥ 2. Bình phương: 3x − 2 = (x − 2)² → x = 1 hoặc 6; x = 1 bị loại, x = 6 thỏa mãn."
         },
         {
           "id": "m39-q3",
           "q": "Tập nghiệm đầy đủ của phương trình √(x² − 4x + 4) = 3 là?",
           "options": [
-            "x = 5",
-            "x = −1",
+            "x = 3",
             "x = 5 hoặc x = −1",
-            "x = 3"
+            "x = 5",
+            "x = −1"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "Vế trái là |x − 2| = 3 nên x − 2 = ±3, suy ra x = 5 hoặc x = −1."
         },
         {
           "id": "m39-q4",
           "q": "Giải √(x + 5) = 3.",
           "options": [
-            "x = 5",
-            "x = 13",
             "x = 25",
-            "x = 81"
+            "x = 81",
+            "x = 13",
+            "x = 5"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "Cô lập căn: √x = 5 → x = 25."
         },
         {
           "id": "m39-q5",
           "q": "Giải phương trình √(x + 1) + √(x + 6) = 5.",
           "options": [
-            "x = −1",
             "x = 0",
-            "x = 3",
-            "x = 8"
+            "x = −1",
+            "x = 8",
+            "x = 3"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "Đặt a = √(x + 1), b = √(x + 6). Có b² − a² = 5 và a + b = 5 nên b − a = 1; suy ra b = 3, a = 2, do đó x = 3."
         }
       ]
@@ -1615,22 +1615,22 @@
           "id": "m43-q1",
           "q": "Trong tam giác ABC, M là trung điểm của BC. AM được gọi là gì?",
           "options": [
-            "Đường cao",
             "Đường phân giác",
             "Đường trung tuyến",
-            "Đường trung trực"
+            "Đường trung trực",
+            "Đường cao"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "Đoạn nối đỉnh A với trung điểm cạnh đối là đường trung tuyến."
         },
         {
           "id": "m43-q2",
           "q": "Trọng tâm G của tam giác ABC chia trung tuyến AM với AG:GM bằng bao nhiêu?",
           "options": [
-            "1:1",
+            "1:2",
             "2:1",
-            "3:1",
-            "1:2"
+            "1:1",
+            "3:1"
           ],
           "answer": 1,
           "why": "Trọng tâm cách đỉnh một đoạn gấp đôi đoạn tới trung điểm cạnh."
@@ -1639,12 +1639,12 @@
           "id": "m43-q3",
           "q": "Tam giác có đáy 8 cm và đường cao tương ứng 5 cm. Diện tích là?",
           "options": [
-            "13 cm²",
-            "20 cm²",
             "40 cm²",
-            "80 cm²"
+            "80 cm²",
+            "20 cm²",
+            "13 cm²"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Diện tích tam giác bằng nửa tích đáy và chiều cao: ½·8·5 = 20 cm²."
         },
         {
@@ -1652,23 +1652,23 @@
           "q": "Phân giác góc A cắt BC tại D. Nếu AB = 6, AC = 3 thì BD:DC bằng?",
           "options": [
             "1:2",
+            "6:1",
             "2:1",
-            "3:1",
-            "6:1"
+            "3:1"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Theo định lý phân giác, BD/DC = AB/AC = 6/3 = 2."
         },
         {
           "id": "m43-q5",
           "q": "Đường trung trực của đoạn AB là đường thẳng?",
           "options": [
-            "Qua trung điểm AB và vuông góc AB",
+            "Chia góc A làm đôi",
             "Qua A và vuông góc AB",
-            "Nối A với trung điểm BC",
-            "Chia góc A làm đôi"
+            "Qua trung điểm AB và vuông góc AB",
+            "Nối A với trung điểm BC"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Đường trung trực đi qua trung điểm đoạn và vuông góc với đoạn đó."
         }
       ]
@@ -1691,24 +1691,24 @@
           "id": "m44-q1",
           "q": "Tam giác vuông có hai cạnh góc vuông 6 và 8. Cạnh huyền dài?",
           "options": [
-            "10",
             "12",
+            "10",
             "14",
             "16"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Theo Py-ta-go: c = √(6² + 8²) = √100 = 10."
         },
         {
           "id": "m44-q2",
           "q": "ABC vuông tại A, AH là đường cao xuống BC. Biết BH = 4, HC = 9. Tính AH.",
           "options": [
-            "5",
             "6",
-            "9",
-            "13"
+            "13",
+            "5",
+            "9"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "AH² = BH·HC = 36 nên AH = 6."
         },
         {
@@ -1716,32 +1716,32 @@
           "q": "Trong tam giác vuông ABC tại C, biết AB = 13, AC = 5. Tính BC.",
           "options": [
             "8",
-            "10",
             "12",
-            "18"
+            "18",
+            "10"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "BC² = AB² − AC² = 169 − 25 = 144 nên BC = 12."
         },
         {
           "id": "m44-q4",
           "q": "Tam giác vuông ABC tại B có sin A = 5/13. Tính cos A.",
           "options": [
-            "5/12",
             "8/13",
-            "12/13",
-            "13/5"
+            "13/5",
+            "5/12",
+            "12/13"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "cos² A = 1 − 25/169 = 144/169 nên cos A = 12/13."
         },
         {
           "id": "m44-q5",
           "q": "ABC vuông tại A, AH vuông góc BC, BH = 3 và BC = 12. Tính AB.",
           "options": [
-            "4",
-            "6",
             "8",
+            "6",
+            "4",
             "36"
           ],
           "answer": 1,
@@ -1767,10 +1767,10 @@
           "id": "m45-q1",
           "q": "Tam giác ABC vuông tại B. Tỉ số nào bằng cos A?",
           "options": [
-            "BC/AC",
+            "AC/AB",
             "AB/AC",
             "BC/AB",
-            "AC/AB"
+            "BC/AC"
           ],
           "answer": 1,
           "why": "Cạnh kề góc A là AB, cạnh huyền là AC."
@@ -1779,12 +1779,12 @@
           "id": "m45-q2",
           "q": "Biết tan A = 3/4 với A nhọn. Tính sin A.",
           "options": [
+            "3/4",
             "3/5",
             "4/5",
-            "3/4",
             "5/3"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Đối : kề : huyền = 3 : 4 : 5 nên sin A = 3/5."
         },
         {
@@ -1803,24 +1803,24 @@
           "id": "m45-q4",
           "q": "Nếu cos A = 0,8 và A nhọn thì sin A bằng?",
           "options": [
-            "0,2",
             "0,4",
             "0,6",
-            "1,2"
+            "1,2",
+            "0,2"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "sin² A = 1 − 0,64 = 0,36 nên sin A = 0,6."
         },
         {
           "id": "m45-q5",
           "q": "Biểu thức sin²20° + cos²20° bằng?",
           "options": [
+            "2",
             "0",
             "1",
-            "20°",
-            "2"
+            "20°"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Áp dụng đồng nhất lượng giác sin²A + cos²A = 1."
         }
       ]
@@ -1842,48 +1842,48 @@
           "id": "m51-q1",
           "q": "Hai nghiệm của x² − 7x + 10 = 0 có tổng và tích là?",
           "options": [
-            "7; 10",
             "−7; 10",
-            "7; −10",
-            "10; 7"
+            "10; 7",
+            "7; 10",
+            "7; −10"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "S = −b = 7, P = c = 10."
         },
         {
           "id": "m51-q2",
           "q": "Với S = 7, P = 10, tính x₁² + x₂².",
           "options": [
-            "19",
-            "29",
             "39",
-            "49"
+            "49",
+            "29",
+            "19"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "x₁² + x₂² = S² − 2P = 49 − 20 = 29."
         },
         {
           "id": "m51-q3",
           "q": "Cho phương trình x² − 3x − 4 = 0. Tính 1/x₁ + 1/x₂.",
           "options": [
-            "−3/4",
             "3/4",
+            "−4/3",
             "4/3",
-            "−4/3"
+            "−3/4"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "S = 3, P = −4 nên S/P = −3/4."
         },
         {
           "id": "m51-q4",
           "q": "Biểu thức nào dùng Viète được ngay?",
           "options": [
-            "x₁ + 2x₂",
-            "x₁² + x₂²",
             "3x₁ − x₂",
-            "x₁/x₂"
+            "x₁/x₂",
+            "x₁² + x₂²",
+            "x₁ + 2x₂"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "x₁² + x₂² đối xứng qua hai nghiệm nên biểu được theo S, P."
         }
       ]
@@ -1905,34 +1905,34 @@
           "id": "m54-q1",
           "q": "Thuê xe 100k rồi 20k mỗi km. Hàm chi phí theo x km là?",
           "options": [
-            "100 + 20x",
-            "20 + 100x",
+            "100x + 20",
             "120x",
-            "100x + 20"
+            "20 + 100x",
+            "100 + 20x"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Cố định 100k, mỗi km thêm 20k."
         },
         {
           "id": "m54-q2",
           "q": "Thuê xe 100k rồi 20k mỗi km. Đi 5 km hết bao nhiêu?",
           "options": [
-            "100k",
             "120k",
-            "200k",
-            "220k"
+            "220k",
+            "100k",
+            "200k"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "Thay x = 5 vào C(x) = 100 + 20x: 100 + 100 = 200k."
         },
         {
           "id": "m54-q3",
           "q": "Thuê xe 100k rồi 20k mỗi km. Có 220k thì đi được tối đa bao nhiêu km?",
           "options": [
-            "5",
-            "6",
             "7",
-            "11"
+            "6",
+            "11",
+            "5"
           ],
           "answer": 1,
           "why": "100 + 20x ≤ 220 → x ≤ 6."
@@ -1941,12 +1941,12 @@
           "id": "m54-q4",
           "q": "Chi phí 100k cố định cộng 20k mỗi km, thu 50k cho mỗi km đi được (kể cả km đầu). Cần ít nhất bao nhiêu km để có lãi?",
           "options": [
-            "3 km",
-            "4 km",
+            "6 km",
             "5 km",
-            "6 km"
+            "4 km",
+            "3 km"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Doanh thu 50x lớn hơn chi phí 100 + 20x khi x > 10/3, nên số km nguyên nhỏ nhất là 4."
         }
       ]
@@ -1968,12 +1968,12 @@
           "id": "m57-q1",
           "q": "Gieo xúc xắc công bằng, xác suất mặt 6 là?",
           "options": [
-            "1/2",
-            "1/3",
             "1/6",
+            "1/3",
+            "1/2",
             "6"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "Có 6 mặt đồng khả năng nên P = 1/6."
         },
         {
@@ -1981,35 +1981,35 @@
           "q": "Gieo đồng xu 2 lần. Xác suất cả hai lần đều mặt sấp là?",
           "options": [
             "1/2",
-            "1/3",
             "1/4",
+            "1/3",
             "1/8"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "Hai lần gieo độc lập nên nhân xác suất: 1/2 · 1/2 = 1/4."
         },
         {
           "id": "m57-q3",
           "q": "Túi có 1 bi đỏ, 4 bi xanh. Rút ngẫu nhiên 1 bi, xác suất bi xanh là?",
           "options": [
-            "1/5",
-            "2/5",
             "3/5",
-            "4/5"
+            "2/5",
+            "4/5",
+            "1/5"
           ],
-          "answer": 3,
+          "answer": 2,
           "why": "Có 4 bi xanh trên tổng 5 bi."
         },
         {
           "id": "m57-q4",
           "q": "Túi có 1 bi đỏ, 4 bi xanh. Rút 1 bi rồi hoàn lại, rút thêm 1 bi. Xác suất cả hai lần đều đỏ là?",
           "options": [
-            "1/25",
             "6/25",
             "3/5",
+            "1/25",
             "1/5"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Mỗi lần P(đỏ) = 1/5. Hai lần độc lập (có hoàn lại) nên nhân lại: 1/5 · 1/5 = 1/25."
         }
       ]
@@ -2032,36 +2032,36 @@
           "id": "m60-q1",
           "q": "Phương trình x² − 7x + 10 = 0 có tổng hai nghiệm bằng?",
           "options": [
-            "−7",
+            "−10",
             "10",
-            "7",
-            "−10"
+            "−7",
+            "7"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "Tổng nghiệm = −b/a = 7. Loại −7 vì lấy sai dấu; loại 10 là tích hai nghiệm; loại −10 sai cả giá trị lẫn ý nghĩa."
         },
         {
           "id": "m60-q2",
           "q": "Phương trình x² − 3x − 4 = 0 có tích hai nghiệm bằng?",
           "options": [
+            "−3",
             "3",
             "−4",
-            "4",
-            "−3"
+            "4"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Tích nghiệm = c/a = −4. Loại 3 vì đó là −b; loại 4 vì bỏ dấu trừ của c; loại −3 vì đó là b, không phải tích."
         },
         {
           "id": "m60-q3",
           "q": "Phương trình nào nhận 2 và 5 làm nghiệm?",
           "options": [
-            "x² − 7x − 10 = 0",
             "x² + 7x + 10 = 0",
             "x² − 10x + 7 = 0",
-            "x² − 7x + 10 = 0"
+            "x² − 7x + 10 = 0",
+            "x² − 7x − 10 = 0"
           ],
-          "answer": 3,
+          "answer": 2,
           "why": "Tổng bằng 7, tích bằng 10 nên phương trình là x² − 7x + 10 = 0. Loại “x² − 7x − 10” vì tích phải là +10; loại “x² + 7x + 10” vì tổng hai nghiệm phải là 7, không phải −7; loại “x² − 10x + 7” vì đã đảo tổng thành tích."
         },
         {
@@ -2069,8 +2069,8 @@
           "q": "Cho x² − 6x + 5 = 0 có hai nghiệm x₁, x₂. Giá trị x₁² + x₂² bằng?",
           "options": [
             "26",
-            "16",
             "36",
+            "16",
             "11"
           ],
           "answer": 0,
@@ -2082,10 +2082,10 @@
           "options": [
             "2",
             "0",
-            "1",
-            "−1"
+            "−1",
+            "1"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "Nghiệm kép khi Δ = 4 − 4m = 0, suy ra m = 1. Loại 2 vì cho Δ = −4; loại 0 vì cho Δ = 4, hai nghiệm phân biệt; loại −1 vì cho Δ = 8."
         }
       ]
@@ -2108,24 +2108,24 @@
           "id": "m62-q1",
           "q": "Giải hệ {3x + y = 7; x + y = 3}. Nghiệm là?",
           "options": [
-            "(1; 2)",
             "(2; 1)",
+            "(1; 2)",
             "(2; 3)",
             "(4; −5)"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Trừ hai phương trình: 2x = 4 nên x = 2, thay vào x + y = 3 được y = 1. Loại (1; 2) vì 3x + y = 5; loại (2; 3) vì x + y = 5; loại (4; −5) không thỏa phương trình thứ hai."
         },
         {
           "id": "m62-q2",
           "q": "Hệ {2x + 3y = 12; 2x − y = 4} có nghiệm là?",
           "options": [
-            "(2; 3)",
-            "(3; 2)",
+            "(6; 0)",
             "(3; −2)",
-            "(6; 0)"
+            "(2; 3)",
+            "(3; 2)"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Trừ hai phương trình: 4y = 8 nên y = 2, thay vào 2x − y = 4 được x = 3. Loại (2; 3) vì 2x + 3y = 13; loại (3; −2) vì 2x − y = 8; loại (6; 0) vì 2x − y = 12."
         },
         {
@@ -2133,8 +2133,8 @@
           "q": "Hệ {x + 2y = 8; 3x − 2y = 0} có nghiệm là?",
           "options": [
             "(2; 3)",
-            "(3; 2)",
             "(4; 2)",
+            "(3; 2)",
             "(1; 3)"
           ],
           "answer": 0,
@@ -2144,22 +2144,22 @@
           "id": "m62-q4",
           "q": "Hệ {2x + y = 5; 4x + 2y = 9} có bao nhiêu nghiệm?",
           "options": [
-            "0",
+            "Vô số",
             "1",
-            "2",
-            "Vô số"
+            "0",
+            "2"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Nhân phương trình đầu với 2 được 4x + 2y = 10, khác 9 nên hai đường song song, hệ vô nghiệm. Loại 1 và 2 vì hệ không cắt nhau; loại “vô số” vì vế phải không trùng nhau (10 ≠ 9)."
         },
         {
           "id": "m62-q5",
           "q": "Hệ {x − y = 4; 2x + y = 5} có nghiệm là?",
           "options": [
+            "(3; 1)",
             "(−1; 3)",
-            "(1; 3)",
             "(3; −1)",
-            "(3; 1)"
+            "(1; 3)"
           ],
           "answer": 2,
           "why": "Cộng hai phương trình: 3x = 9 nên x = 3, suy ra y = x − 4 = −1. Loại (−1; 3) vì x − y = −4; loại (1; 3) vì x − y = −2; loại (3; 1) vì x − y = 2."
@@ -2185,35 +2185,35 @@
           "q": "Nghiệm của bất phương trình 2x − 6 > 0 là?",
           "options": [
             "x < 3",
-            "x > 3",
             "x > −3",
-            "x < −3"
+            "x < −3",
+            "x > 3"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Chuyển vế: 2x > 6, chia 2 là số dương nên x > 3. Loại x < 3 vì đổi chiều sai; loại x > −3 và x < −3 vì chuyển vế sai dấu của 6."
         },
         {
           "id": "m63-q2",
           "q": "Nghiệm của bất phương trình −3x ≥ 9 là?",
           "options": [
-            "x ≥ −3",
-            "x ≤ −3",
+            "x ≤ 3",
             "x ≥ 3",
-            "x ≤ 3"
+            "x ≥ −3",
+            "x ≤ −3"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Chia hai vế cho −3 phải đổi chiều: x ≤ −3. Loại x ≥ −3 vì quên đổi chiều; loại x ≥ 3 và x ≤ 3 vì bỏ mất dấu trừ của 9."
         },
         {
           "id": "m63-q3",
           "q": "Nghiệm của bất phương trình 4x + 8 ≤ 0 là?",
           "options": [
-            "x ≤ −2",
+            "x ≥ 2",
             "x ≥ −2",
-            "x ≤ 2",
-            "x ≥ 2"
+            "x ≤ −2",
+            "x ≤ 2"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "4x ≤ −8 nên x ≤ −2. Loại x ≥ −2 vì đổi chiều sai; loại x ≤ 2 và x ≥ 2 vì chuyển 8 sang vế phải thành +8."
         },
         {
@@ -2221,9 +2221,9 @@
           "q": "Số nào sau đây là nghiệm của bất phương trình 5x − 4 < 6?",
           "options": [
             "1",
+            "4",
             "2",
-            "3",
-            "4"
+            "3"
           ],
           "answer": 0,
           "why": "5x < 10 nên x < 2, chỉ số 1 thỏa. Loại 2 vì 5·2 − 4 = 6, không nhỏ hơn 6; loại 3 và 4 vì vế trái còn lớn hơn nữa."
@@ -2232,12 +2232,12 @@
           "id": "m63-q5",
           "q": "Nghiệm của bất phương trình x/2 + 1 > 3 là?",
           "options": [
-            "x < 4",
-            "x > 4",
             "x > 2",
-            "x < 2"
+            "x < 2",
+            "x < 4",
+            "x > 4"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "x/2 > 2 nên x > 4. Loại x < 4 vì đổi chiều sai; loại x > 2 vì quên nhân 2; loại x < 2 sai cả chiều lẫn hệ số."
         }
       ]
@@ -2260,10 +2260,10 @@
           "id": "m64-q1",
           "q": "Hàm số y = −2x + 3 có tính chất nào?",
           "options": [
-            "Đồng biến trên ℝ",
-            "Nghịch biến trên ℝ",
             "Không xác định trên ℝ",
-            "Đồng biến khi x > 0"
+            "Nghịch biến trên ℝ",
+            "Đồng biến khi x > 0",
+            "Đồng biến trên ℝ"
           ],
           "answer": 1,
           "why": "a = −2 < 0 nên nghịch biến trên ℝ. Loại “đồng biến” vì dấu a âm; loại “không xác định” vì hàm bậc nhất xác định với mọi x; loại “khi x > 0” vì tính đơn điệu không phụ thuộc vào x."
@@ -2272,24 +2272,24 @@
           "id": "m64-q2",
           "q": "Đường thẳng y = 3x + 1 cắt trục tung tại điểm nào?",
           "options": [
-            "(1; 0)",
-            "(0; 1)",
             "(0; 3)",
-            "(−1/3; 0)"
+            "(−1/3; 0)",
+            "(1; 0)",
+            "(0; 1)"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Cho x = 0 được y = 1 nên điểm (0; 1). Loại (1; 0) vì nhầm giá trị tung và hoành; loại (0; 3) vì lấy a thay cho b; loại (−1/3; 0) là giao với trục hoành."
         },
         {
           "id": "m64-q3",
           "q": "Hai đường thẳng y = −x + 3 và y = −x + 7 quan hệ thế nào?",
           "options": [
-            "Song song",
-            "Cắt nhau tại một điểm",
+            "Vuông góc",
             "Trùng nhau",
-            "Vuông góc"
+            "Song song",
+            "Cắt nhau tại một điểm"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Cùng a = −1 và khác b (3 ≠ 7) nên song song. Loại “cắt nhau” vì hệ số góc bằng nhau; loại “trùng nhau” vì b khác; loại “vuông góc” vì (−1)·(−1) ≠ −1."
         },
         {
@@ -2309,11 +2309,11 @@
           "q": "Đường thẳng y = 5x − 2 đi qua điểm nào?",
           "options": [
             "(1; 7)",
-            "(2; 9)",
             "(1; 3)",
-            "(0; 2)"
+            "(0; 2)",
+            "(2; 9)"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "Thay x = 1 được y = 3 nên đi qua (1; 3). Loại (1; 7) vì 5·1 − 2 = 3 không phải 7; loại (2; 9) vì 5·2 − 2 = 8; loại (0; 2) vì tung độ gốc là −2."
         }
       ]
@@ -2338,34 +2338,34 @@
           "options": [
             "cạnh kề chia cạnh huyền",
             "cạnh đối chia cạnh kề",
-            "cạnh đối chia cạnh huyền",
-            "cạnh huyền chia cạnh đối"
+            "cạnh huyền chia cạnh đối",
+            "cạnh đối chia cạnh huyền"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "sin = đối/huyền. Loại “kề/huyền” vì đó là cos; loại “đối/kề” vì đó là tan; loại “huyền/đối” vì nghịch đảo của sin (cosec)."
         },
         {
           "id": "m65-q2",
           "q": "Tam giác ABC vuông tại A, BC = 10 cm, góc B = 30°. Độ dài AC bằng?",
           "options": [
-            "5 cm",
+            "10 cm",
             "5√3 cm",
-            "10/√3 cm",
-            "10 cm"
+            "5 cm",
+            "10/√3 cm"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "AC là cạnh đối của góc B nên AC = BC·sin 30° = 10·0,5 = 5 cm. Loại 5√3 vì đó là AB = BC·cos 30°; loại 10/√3 vì lẫn tan; loại 10 vì lấy bằng cạnh huyền."
         },
         {
           "id": "m65-q3",
           "q": "Giá trị của tan 45° bằng?",
           "options": [
-            "0",
-            "1",
             "√2",
-            "1/2"
+            "1/2",
+            "0",
+            "1"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "tan 45° = 1 vì hai cạnh góc vuông bằng nhau. Loại 0 là sin 0°; loại √2 là giá trị của sin 45° nhân đôi; loại 1/2 là sin 30°."
         },
         {
@@ -2374,8 +2374,8 @@
           "options": [
             "√3/2",
             "1/2",
-            "√2/2",
-            "1"
+            "1",
+            "√2/2"
           ],
           "answer": 1,
           "why": "cos 60° = 1/2. Loại √3/2 là sin 60°; loại √2/2 là cos 45°; loại 1 là cos 0°."
@@ -2412,12 +2412,12 @@
           "id": "m67-q1",
           "q": "Trung bình cộng của các số 4, 6, 8, 10 là?",
           "options": [
-            "6",
             "7",
+            "28",
             "8",
-            "28"
+            "6"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Tổng bằng 28, chia 4 được 7. Loại 6 vì lấy trung bình của 4 và 8; loại 8 vì 8 chỉ là số đứng thứ ba khi xếp tăng dần, không phải trung bình cộng; loại 28 là tổng mà quên chia."
         },
         {
@@ -2426,8 +2426,8 @@
           "options": [
             "5",
             "7",
-            "9",
-            "35"
+            "35",
+            "9"
           ],
           "answer": 1,
           "why": "Dãy đã sắp xếp, giá trị giữa là 7. Loại 5 và 9 là hai giá trị kề giữa; loại 35 là tổng các số."
@@ -2436,24 +2436,24 @@
           "id": "m67-q3",
           "q": "Mốt của dãy 2, 3, 3, 4, 5 là?",
           "options": [
-            "2",
             "3",
+            "2",
             "4",
             "5"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Giá trị 3 xuất hiện hai lần, nhiều hơn mọi giá trị khác nên là mốt. Loại 2, 4, 5 vì mỗi giá trị chỉ xuất hiện một lần."
         },
         {
           "id": "m67-q4",
           "q": "Dãy 1, 2, 3, 4, 5 có trung bình bằng 3. Thêm giá trị 9 vào dãy, trung bình mới bằng?",
           "options": [
-            "3",
             "4",
-            "5",
-            "6"
+            "6",
+            "3",
+            "5"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Tổng cũ 15, thêm 9 được 24, chia 6 được 4. Loại 3 vì giữ nguyên trung bình cũ; loại 5 vì lấy (3 + 9)/2 sai; loại 6 vì chia nhầm số lượng."
         },
         {
@@ -2461,11 +2461,11 @@
           "q": "Số đặc trưng nào ít bị kéo lệch nhất khi dãy có một giá trị ngoại lai rất lớn?",
           "options": [
             "Trung bình cộng",
+            "Giá trị lớn nhất",
             "Tổng các giá trị",
-            "Trung vị",
-            "Giá trị lớn nhất"
+            "Trung vị"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "Trung vị chỉ phụ thuộc thứ tự nên ngoại lai không kéo lệch. Loại trung bình cộng và tổng vì đều cộng trực tiếp giá trị lớn; loại giá trị lớn nhất vì ngoại lai chính là nó."
         }
       ]
@@ -2488,12 +2488,12 @@
           "id": "m5-q1",
           "q": "Tiếp tuyến tại A của đường tròn (O) vuông góc với?",
           "options": [
-            "OA",
-            "AB bất kỳ",
             "đường kính không đi qua A",
+            "AB bất kỳ",
+            "OA",
             "cung AB"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Tiếp tuyến vuông góc với bán kính OA tại điểm tiếp xúc A."
         },
         {
@@ -2501,9 +2501,9 @@
           "q": "Góc ở tâm chắn cung 100°. Góc nội tiếp chắn cung đó bằng?",
           "options": [
             "50°",
+            "80°",
             "100°",
-            "200°",
-            "80°"
+            "200°"
           ],
           "answer": 0,
           "why": "Góc nội tiếp = nửa góc ở tâm = 50°."
@@ -2512,10 +2512,10 @@
           "id": "m5-q3",
           "q": "Tứ giác nội tiếp có một góc 70°. Góc đối diện bằng?",
           "options": [
-            "70°",
+            "140°",
             "110°",
-            "20°",
-            "140°"
+            "70°",
+            "20°"
           ],
           "answer": 1,
           "why": "Hai góc đối bổ sung: 180° − 70° = 110°."
@@ -2524,12 +2524,12 @@
           "id": "m5-q4",
           "q": "Chu vi đường tròn bán kính 3 là?",
           "options": [
-            "3π",
             "6π",
+            "3π",
             "9π",
             "12π"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Chu vi đường tròn C = 2πr; thay r = 3 được C = 2π·3 = 6π."
         },
         {
@@ -2537,11 +2537,11 @@
           "q": "Đường thẳng cách tâm 5, bán kính 4. Đường thẳng đó?",
           "options": [
             "cắt đường tròn",
-            "tiếp xúc",
             "không cắt",
+            "tiếp xúc",
             "nằm trong"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "Khoảng cách 5 > bán kính 4 nên không cắt."
         }
       ]
@@ -2564,10 +2564,10 @@
           "id": "m10-q1",
           "q": "Tứ giác nội tiếp có góc A = 80°. Góc C bằng?",
           "options": [
-            "80°",
-            "100°",
             "20°",
-            "160°"
+            "100°",
+            "160°",
+            "80°"
           ],
           "answer": 1,
           "why": "A + C = 180° → C = 100°."
@@ -2576,12 +2576,12 @@
           "id": "m10-q2",
           "q": "Đa giác đều 6 cạnh có góc ở tâm bằng?",
           "options": [
-            "30°",
             "60°",
             "90°",
+            "30°",
             "120°"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Chia đều 360° quanh tâm cho 6 đỉnh: 360° : 6 = 60° mỗi góc ở tâm."
         },
         {
@@ -2601,11 +2601,11 @@
           "q": "Điều kiện để tứ giác nội tiếp là?",
           "options": [
             "Hai góc đối bằng nhau",
-            "Tổng hai góc đối bằng 180°",
+            "Có một góc vuông",
             "Bốn cạnh bằng nhau",
-            "Có một góc vuông"
+            "Tổng hai góc đối bằng 180°"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Dấu hiệu kinh điển: tổng hai góc đối bằng 180°."
         }
       ]
@@ -2628,48 +2628,48 @@
           "id": "m11-q1",
           "q": "Thể tích hình trụ r = 2, h = 3 là?",
           "options": [
-            "6π",
             "12π",
-            "18π",
-            "24π"
+            "6π",
+            "24π",
+            "18π"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Thể tích trụ V = πr²h; thay r = 2, h = 3 được π·4·3 = 12π."
         },
         {
           "id": "m11-q2",
           "q": "Thể tích hình nón r = 3, h = 4 là?",
           "options": [
-            "12π",
-            "36π",
+            "3π",
             "9π",
-            "3π"
+            "36π",
+            "12π"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "V = 1/3·π·9·4 = 12π."
         },
         {
           "id": "m11-q3",
           "q": "Diện tích mặt cầu bán kính 2 là?",
           "options": [
-            "4π",
             "8π",
-            "16π",
-            "32π"
+            "4π",
+            "32π",
+            "16π"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "Diện tích mặt cầu S = 4πr²; thay r = 2 được 4π·4 = 16π."
         },
         {
           "id": "m11-q4",
           "q": "Lon hình trụ r = 5 cm, h = 10 cm chứa bao nhiêu ml? (π ≈ 3,14)",
           "options": [
-            "250 ml",
             "785 ml",
             "1 570 ml",
+            "250 ml",
             "3 140 ml"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "V = π·5²·10 ≈ 785 cm³ = 785 ml."
         }
       ]
@@ -2692,24 +2692,24 @@
           "id": "m6-q1",
           "q": "Phương trình x² − 5x + 6 = 0 có hai nghiệm là?",
           "options": [
-            "1 và 6",
             "2 và 3",
-            "−2 và −3",
-            "0 và 5"
+            "0 và 5",
+            "1 và 6",
+            "−2 và −3"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Tích 6, tổng 5 → 2 và 3."
         },
         {
           "id": "m6-q2",
           "q": "Δ của x² + 2x + 1 bằng?",
           "options": [
-            "0",
             "1",
+            "0",
             "4",
             "8"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Δ = 4 − 4 = 0, nghiệm kép x = −1."
         },
         {
@@ -2717,33 +2717,33 @@
           "q": "Phương trình x² + x + 1 = 0 có mấy nghiệm thực?",
           "options": [
             "2",
-            "1",
             "0",
-            "vô số"
+            "vô số",
+            "1"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "Δ = 1 − 4 = −3 < 0, vô nghiệm."
         },
         {
           "id": "m6-q4",
           "q": "Theo Viète, tổng nghiệm của 2x² − 6x + 3 = 0 là?",
           "options": [
-            "3",
             "−3",
+            "3",
             "6",
             "1,5"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "x₁ + x₂ = −b/a = 6/2 = 3."
         },
         {
           "id": "m6-q5",
           "q": "Đồ thị y = −2x² có bề lõm?",
           "options": [
-            "Lên",
+            "Không phải parabol",
             "Xuống",
             "Ngang",
-            "Không phải parabol"
+            "Lên"
           ],
           "answer": 1,
           "why": "a = −2 < 0 nên parabol quay bề lõm xuống."
@@ -2769,9 +2769,9 @@
           "q": "Giải hệ {x + y = 9; x − y = 3}. Tìm y.",
           "options": [
             "3",
-            "6",
+            "12",
             "9",
-            "12"
+            "6"
           ],
           "answer": 0,
           "why": "Cộng hai phương trình: 2x = 12 → x = 6, suy ra y = 3."
@@ -2780,22 +2780,22 @@
           "id": "m12-q2",
           "q": "Hệ {2x + 3y = 12; x = y + 1}. Giá trị y là?",
           "options": [
-            "1",
-            "2",
+            "4",
             "3",
-            "4"
+            "1",
+            "2"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Thay x = y + 1: 2(y + 1) + 3y = 12 → 5y = 10 → y = 2."
         },
         {
           "id": "m12-q3",
           "q": "Cộng đại số hệ {3x + 2y = 8; x − 2y = 0}. Tìm x.",
           "options": [
-            "1",
+            "8",
             "2",
-            "4",
-            "8"
+            "1",
+            "4"
           ],
           "answer": 1,
           "why": "Cộng hai phương trình: 4x = 8 → x = 2."
@@ -2804,12 +2804,12 @@
           "id": "m12-q4",
           "q": "Hai số có tổng 30 và hiệu 6. Số lớn là?",
           "options": [
-            "12",
-            "16",
+            "24",
             "18",
-            "24"
+            "12",
+            "16"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "Gọi x > y: x + y = 30, x − y = 6 → 2x = 36 → x = 18."
         }
       ]
@@ -2845,11 +2845,11 @@
           "q": "Giải √(x + 4) = 5.",
           "options": [
             "1",
+            "29",
             "9",
-            "21",
-            "29"
+            "21"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "x + 4 = 25 → x = 21."
         },
         {
@@ -2857,9 +2857,9 @@
           "q": "Giải √(2x − 3) = x − 3.",
           "options": [
             "2",
-            "3",
+            "2 và 6",
             "6",
-            "2 và 6"
+            "3"
           ],
           "answer": 2,
           "why": "Cần x ≥ 3. Bình phương cho x = 2 hoặc 6; x = 2 làm vế phải âm nên bị loại."
@@ -2868,10 +2868,10 @@
           "id": "m13-q4",
           "q": "Giải √x + 2 = 5 (căn chỉ trên x).",
           "options": [
-            "3",
             "7",
+            "25",
             "9",
-            "25"
+            "3"
           ],
           "answer": 2,
           "why": "Chuyển 2 sang vế phải: √x = 3, bình phương hai vế được x = 9 (thỏa x ≥ 0)."
@@ -2880,12 +2880,12 @@
           "id": "m13-q5",
           "q": "Tập nghiệm đầy đủ của phương trình √(x²) = 4 là?",
           "options": [
-            "4",
             "−4",
-            "4 và −4",
-            "16"
+            "16",
+            "4",
+            "4 và −4"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "√(x²) = |x| = 4 → x = 4 hoặc x = −4."
         }
       ]
@@ -2908,57 +2908,57 @@
           "id": "m14-q1",
           "q": "Phương trình x² − 7x + 12 = 0 có hai nghiệm là?",
           "options": [
+            "1 và 12",
             "2 và 6",
             "3 và 4",
-            "−3 và −4",
-            "1 và 12"
+            "−3 và −4"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Tích 12, tổng 7 → 3 và 4."
         },
         {
           "id": "m14-q2",
           "q": "Δ của phương trình 2x² − 4x + 1 bằng?",
           "options": [
+            "16",
             "4",
             "8",
-            "12",
-            "16"
+            "12"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Δ = (−4)² − 4·2·1 = 16 − 8 = 8."
         },
         {
           "id": "m14-q3",
           "q": "Theo Viète, tích nghiệm của 3x² + 6x − 5 = 0 là?",
           "options": [
-            "5/3",
-            "−5/3",
+            "−2",
             "2",
-            "−2"
+            "−5/3",
+            "5/3"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Viète: tích hai nghiệm bằng c/a; ở đây a = 3, c = −5 nên x₁x₂ = −5/3."
         },
         {
           "id": "m14-q4",
           "q": "Phương trình nào có nghiệm kép x = 2?",
           "options": [
-            "x² − 4x + 4 = 0",
             "x² − 4x + 3 = 0",
             "x² + 4x + 4 = 0",
-            "x² − 2x + 1 = 0"
+            "x² − 2x + 1 = 0",
+            "x² − 4x + 4 = 0"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "(x − 2)² = x² − 4x + 4."
         },
         {
           "id": "m14-q5",
           "q": "Biết x₁ + x₂ = 5, x₁x₂ = 6. Tính x₁² + x₂².",
           "options": [
-            "11",
-            "13",
             "19",
+            "13",
+            "11",
             "25"
           ],
           "answer": 1,
@@ -2984,48 +2984,48 @@
           "id": "m15-q1",
           "q": "Giải x² − 5x + 6 < 0.",
           "options": [
-            "x < 2 hoặc x > 3",
             "2 < x < 3",
+            "x < 2 hoặc x > 3",
             "x > 2",
             "x < 3"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Hai nghiệm 2 và 3, a > 0 nên tam thức âm giữa chúng."
         },
         {
           "id": "m15-q2",
           "q": "Giải x² − 9 ≥ 0.",
           "options": [
-            "−3 ≤ x ≤ 3",
             "x ≤ −3 hoặc x ≥ 3",
-            "x ≥ 3",
-            "x ≤ −3"
+            "−3 ≤ x ≤ 3",
+            "x ≤ −3",
+            "x ≥ 3"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "x² ≥ 9 → x ≤ −3 hoặc x ≥ 3."
         },
         {
           "id": "m15-q3",
           "q": "Tam thức x² + x + 1 có dấu gì với mọi x?",
           "options": [
+            "Bằng 0 tại một điểm",
             "Luôn dương",
-            "Luôn âm",
             "Đổi dấu",
-            "Bằng 0 tại một điểm"
+            "Luôn âm"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Δ = −3 < 0 và a = 1 > 0 nên f(x) > 0 với mọi x."
         },
         {
           "id": "m15-q4",
           "q": "Giải −x² + 4 > 0.",
           "options": [
-            "x < −2 hoặc x > 2",
-            "−2 < x < 2",
             "x > 2",
-            "x < −2"
+            "x < −2",
+            "−2 < x < 2",
+            "x < −2 hoặc x > 2"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Tương đương x² < 4 → −2 < x < 2."
         },
         {
@@ -3033,11 +3033,11 @@
           "q": "Tập nghiệm của (x − 1)² > 0 là?",
           "options": [
             "mọi x",
+            "vô nghiệm",
             "x ≠ 1",
-            "x > 1",
-            "vô nghiệm"
+            "x > 1"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Bình phương không âm và chỉ bằng 0 tại x = 1."
         }
       ]
@@ -3061,8 +3061,8 @@
           "q": "Đỉnh của parabol y = x² − 2x + 3 là?",
           "options": [
             "(1; 2)",
-            "(−1; 2)",
             "(1; 3)",
+            "(−1; 2)",
             "(2; 1)"
           ],
           "answer": 0,
@@ -3072,21 +3072,21 @@
           "id": "m16-q2",
           "q": "Parabol y = −x² + 4x có bề lõm?",
           "options": [
-            "Lên",
-            "Xuống",
             "Ngang",
-            "Không xác định"
+            "Không xác định",
+            "Lên",
+            "Xuống"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "a = −1 < 0 nên parabol lõm xuống."
         },
         {
           "id": "m16-q3",
           "q": "Trục đối xứng của y = 2x² + 8x + 1 là?",
           "options": [
-            "x = 2",
-            "x = −2",
             "x = 4",
+            "x = −2",
+            "x = 2",
             "x = −4"
           ],
           "answer": 1,
@@ -3096,12 +3096,12 @@
           "id": "m16-q4",
           "q": "Đồ thị y = x² − 4 cắt trục Ox tại?",
           "options": [
-            "(2; 0) và (−2; 0)",
+            "không cắt",
             "(4; 0) và (−4; 0)",
-            "(0; −4)",
-            "không cắt"
+            "(2; 0) và (−2; 0)",
+            "(0; −4)"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "x² − 4 = 0 → x = ±2."
         }
       ]
@@ -3124,10 +3124,10 @@
           "id": "m17-q1",
           "q": "Dãy 2; 4; 6; 8 có trung bình cộng bằng?",
           "options": [
-            "4",
-            "5",
             "6",
-            "20"
+            "5",
+            "20",
+            "4"
           ],
           "answer": 1,
           "why": "(2 + 4 + 6 + 8)/4 = 20/4 = 5."
@@ -3137,11 +3137,11 @@
           "q": "Dãy 3; 1; 4; 1; 5 có trung vị là?",
           "options": [
             "1",
-            "3",
+            "5",
             "4",
-            "5"
+            "3"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Sắp xếp: 1; 1; 3; 4; 5. Giữa là 3."
         },
         {
@@ -3149,23 +3149,23 @@
           "q": "Dãy 2; 2; 3; 5; 5; 5 có mốt là?",
           "options": [
             "2",
-            "3",
+            "5",
             "4",
-            "5"
+            "3"
           ],
-          "answer": 3,
+          "answer": 1,
           "why": "Giá trị 5 xuất hiện 3 lần, nhiều nhất."
         },
         {
           "id": "m17-q4",
           "q": "Dãy 4; 6; 8; 10 có trung vị là?",
           "options": [
+            "8",
             "6",
             "7",
-            "8",
             "9"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Dãy đã sắp xếp, 4 số nên trung vị là trung bình cộng hai số giữa: (6 + 8)/2 = 7."
         }
       ]
@@ -3188,12 +3188,12 @@
           "id": "m18-q1",
           "q": "Gieo hai xúc xắc, xác suất tổng bằng 2 là?",
           "options": [
-            "1/36",
             "1/18",
+            "1/12",
             "1/6",
-            "1/12"
+            "1/36"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Chỉ có kết quả (1; 1) trong 36 kết quả."
         },
         {
@@ -3201,21 +3201,21 @@
           "q": "Gieo hai xúc xắc, xác suất có ít nhất một mặt 6 là?",
           "options": [
             "1/36",
-            "5/36",
             "11/36",
-            "1/6"
+            "1/6",
+            "5/36"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "1 − P(cả hai không ra 6) = 1 − (5/6)² = 11/36."
         },
         {
           "id": "m18-q3",
           "q": "Túi có 4 bi đỏ, 6 bi xanh. Rút có hoàn lại hai lần, xác suất cả hai đều đỏ là?",
           "options": [
-            "2/5",
+            "8/25",
             "4/25",
             "1/5",
-            "8/25"
+            "2/5"
           ],
           "answer": 1,
           "why": "(4/10) · (4/10) = 4/25."
@@ -3224,12 +3224,12 @@
           "id": "m18-q4",
           "q": "P(A) = 0,4; P(B) = 0,3; A và B độc lập. P(A và B) bằng?",
           "options": [
-            "0,1",
-            "0,12",
             "0,7",
-            "0,42"
+            "0,42",
+            "0,12",
+            "0,1"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Hai biến cố độc lập nên nhân xác suất: P(A và B) = 0,4 · 0,3 = 0,12."
         }
       ]
@@ -3252,36 +3252,36 @@
           "id": "m19-q1",
           "q": "Khoảng cách giữa A(1; 2) và B(4; 6) là?",
           "options": [
-            "3",
-            "4",
             "5",
-            "7"
+            "7",
+            "3",
+            "4"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "AB = √(3² + 4²) = √25 = 5."
         },
         {
           "id": "m19-q2",
           "q": "Trung điểm của A(2; 3) và B(6; 7) là?",
           "options": [
-            "(4; 5)",
+            "(2; 2)",
             "(3; 4)",
-            "(8; 10)",
-            "(2; 2)"
+            "(4; 5)",
+            "(8; 10)"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "((2 + 6)/2 ; (3 + 7)/2) = (4; 5)."
         },
         {
           "id": "m19-q3",
           "q": "Điểm nào thuộc góc phần tư thứ ba?",
           "options": [
-            "(1; 2)",
-            "(−1; 2)",
             "(−1; −2)",
+            "(−1; 2)",
+            "(1; 2)",
             "(1; −2)"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "Góc phần tư thứ ba có cả x và y âm."
         },
         {
@@ -3289,11 +3289,11 @@
           "q": "Điểm M(0; −3) nằm trên?",
           "options": [
             "trục Ox",
-            "trục Oy",
             "góc phần tư thứ nhất",
-            "góc phần tư thứ tư"
+            "góc phần tư thứ tư",
+            "trục Oy"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Hoành độ bằng 0 nên điểm nằm trên trục Oy."
         }
       ]
@@ -3316,24 +3316,24 @@
           "id": "m20-q1",
           "q": "Đường thẳng y = 2x − 3 cắt trục Oy tại?",
           "options": [
-            "(0; −3)",
             "(0; 3)",
-            "(2; −3)",
-            "(−3; 0)"
+            "(−3; 0)",
+            "(0; −3)",
+            "(2; −3)"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Đặt x = 0 thì y = −3."
         },
         {
           "id": "m20-q2",
           "q": "Hệ số góc của đường thẳng qua A(0; 1) và B(2; 5) là?",
           "options": [
-            "1",
             "2",
+            "1",
             "4",
             "1/2"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "a = (5 − 1)/(2 − 0) = 2."
         },
         {
@@ -3381,9 +3381,9 @@
           "q": "Vectơ AB với A(1; 2), B(4; 6) có tọa độ là?",
           "options": [
             "(3; 4)",
-            "(5; 8)",
             "(−3; −4)",
-            "(4; 6)"
+            "(4; 6)",
+            "(5; 8)"
           ],
           "answer": 0,
           "why": "AB = (4 − 1 ; 6 − 2) = (3; 4)."
@@ -3392,34 +3392,34 @@
           "id": "m21-q2",
           "q": "Độ dài của vectơ (3; 4) là?",
           "options": [
-            "7",
-            "12",
             "25",
-            "5"
+            "12",
+            "5",
+            "7"
           ],
-          "answer": 3,
+          "answer": 2,
           "why": "|(3; 4)| = √(3² + 4²) = 5."
         },
         {
           "id": "m21-q3",
           "q": "Cho a = (1; 2) và b = (3; −1). Tổng a + b là?",
           "options": [
-            "(4; 1)",
+            "(3; −2)",
             "(2; 3)",
-            "(−2; 3)",
-            "(3; −2)"
+            "(4; 1)",
+            "(−2; 3)"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Cộng tọa độ: (1 + 3 ; 2 − 1) = (4; 1)."
         },
         {
           "id": "m21-q4",
           "q": "Vectơ nào cùng hướng với (2; 3)?",
           "options": [
-            "(3; 2)",
+            "(2; −3)",
             "(−2; −3)",
             "(4; 6)",
-            "(2; −3)"
+            "(3; 2)"
           ],
           "answer": 2,
           "why": "(4; 6) = 2·(2; 3) nên cùng hướng."
@@ -3446,8 +3446,8 @@
           "options": [
             "(5; 4)",
             "(1; 6)",
-            "(5; 6)",
-            "(1; 4)"
+            "(1; 4)",
+            "(5; 6)"
           ],
           "answer": 0,
           "why": "Cộng tọa độ: (3 + 2 ; 5 − 1) = (5; 4)."
@@ -3457,8 +3457,8 @@
           "q": "Quay điểm A(1; 0) quanh O một góc 90° theo chiều dương thành?",
           "options": [
             "(0; −1)",
-            "(−1; 0)",
             "(1; 0)",
+            "(−1; 0)",
             "(0; 1)"
           ],
           "answer": 3,
@@ -3468,22 +3468,22 @@
           "id": "m22-q3",
           "q": "Đối xứng điểm B(−2; 3) qua trục Ox được?",
           "options": [
-            "(2; 3)",
             "(−2; −3)",
+            "(−2; 3)",
             "(2; −3)",
-            "(−2; 3)"
+            "(2; 3)"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Đổi dấu tung độ, giữ nguyên hoành độ."
         },
         {
           "id": "m22-q4",
           "q": "Phép biến hình nào giữ nguyên mọi khoảng cách?",
           "options": [
-            "Phép co",
-            "Phép tịnh tiến",
             "Phép phóng to",
-            "Tất cả"
+            "Phép tịnh tiến",
+            "Tất cả",
+            "Phép co"
           ],
           "answer": 1,
           "why": "Tịnh tiến là phép đẳng cự."
@@ -3508,48 +3508,48 @@
           "id": "m23-q1",
           "q": "Cấp số cộng 3; 7; 11; ... có công sai là?",
           "options": [
-            "3",
-            "4",
             "7",
-            "11"
+            "3",
+            "11",
+            "4"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "7 − 3 = 4 và 11 − 7 = 4."
         },
         {
           "id": "m23-q2",
           "q": "Số hạng thứ 10 của dãy 2; 5; 8; ... là?",
           "options": [
-            "26",
-            "29",
             "30",
-            "32"
+            "32",
+            "29",
+            "26"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Cấp số cộng với u₁ = 2, công sai d = 3; u₁₀ = u₁ + 9d = 2 + 27 = 29."
         },
         {
           "id": "m23-q3",
           "q": "Tổng 10 số hạng đầu của dãy 1; 3; 5; ... là?",
           "options": [
+            "121",
             "50",
             "81",
-            "100",
-            "121"
+            "100"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "u₁₀ = 19, S₁₀ = 10(1 + 19)/2 = 100."
         },
         {
           "id": "m23-q4",
           "q": "Dãy nào là cấp số cộng?",
           "options": [
-            "2; 4; 8; 16",
-            "1; 3; 6; 10",
             "5; 10; 15; 20",
+            "1; 3; 6; 10",
+            "2; 4; 8; 16",
             "1; 1; 2; 3"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "Hiệu giữa các số hạng liên tiếp đều bằng 5."
         }
       ]
@@ -3572,22 +3572,22 @@
           "id": "m24-q1",
           "q": "Cấp số nhân 2; 6; 18; ... có công bội là?",
           "options": [
-            "2",
             "3",
+            "12",
             "6",
-            "12"
+            "2"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "6/2 = 3 và 18/6 = 3."
         },
         {
           "id": "m24-q2",
           "q": "Số hạng thứ 5 của dãy 3; 6; 12; ... là?",
           "options": [
+            "96",
             "24",
-            "36",
             "48",
-            "96"
+            "36"
           ],
           "answer": 2,
           "why": "Cấp số nhân với u₁ = 3, công bội q = 2; u₅ = 3·2⁴ = 3·16 = 48."
@@ -3596,24 +3596,24 @@
           "id": "m24-q3",
           "q": "Dãy nào là cấp số nhân?",
           "options": [
-            "1; 2; 3; 4",
-            "2; 4; 8; 16",
             "1; 4; 9; 16",
-            "3; 6; 9; 12"
+            "3; 6; 9; 12",
+            "2; 4; 8; 16",
+            "1; 2; 3; 4"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Tỉ giữa hai số hạng liên tiếp luôn bằng 2."
         },
         {
           "id": "m24-q4",
           "q": "Tích bốn số hạng 1; 2; 4; 8 bằng?",
           "options": [
-            "15",
-            "16",
             "32",
-            "64"
+            "64",
+            "15",
+            "16"
           ],
-          "answer": 3,
+          "answer": 1,
           "why": "Nhân lần lượt bốn số hạng: 1·2 = 2, 2·4 = 8, 8·8 = 64."
         }
       ]
@@ -3636,12 +3636,12 @@
           "id": "m25-q1",
           "q": "Với y = 2x + 1, giá trị tại x = 3 là?",
           "options": [
+            "7",
             "5",
             "6",
-            "7",
             "9"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "Thay x = 3 vào công thức: f(3) = 2·3 + 1 = 6 + 1 = 7."
         },
         {
@@ -3649,33 +3649,33 @@
           "q": "Điểm nào thuộc đồ thị y = x² − 1?",
           "options": [
             "(0; 1)",
-            "(1; 0)",
             "(2; 5)",
-            "(−1; 2)"
+            "(−1; 2)",
+            "(1; 0)"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Tại x = 1 thì y = 1 − 1 = 0."
         },
         {
           "id": "m25-q3",
           "q": "Hàm số nào có đồ thị là đường thẳng?",
           "options": [
+            "y = 1/x",
             "y = x²",
             "y = 3x − 2",
-            "y = 1/x",
             "y = x³"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "y = 3x − 2 là hàm số bậc nhất."
         },
         {
           "id": "m25-q4",
           "q": "Hàm số nào đồng biến trên ℝ?",
           "options": [
-            "y = −2x + 1",
+            "y = 1/x",
             "y = 2x + 1",
             "y = −x²",
-            "y = 1/x"
+            "y = −2x + 1"
           ],
           "answer": 1,
           "why": "Hệ số góc 2 > 0 nên hàm tăng khi x tăng."
@@ -3700,10 +3700,10 @@
           "id": "m26-q1",
           "q": "Hai tam giác đồng dạng có tỉ số từ tam giác nhỏ sang lớn bằng 2. Chu vi tam giác nhỏ là 12 thì chu vi tam giác lớn là?",
           "options": [
+            "48",
             "14",
-            "18",
             "24",
-            "48"
+            "18"
           ],
           "answer": 2,
           "why": "Chu vi tỉ lệ theo tỉ số đồng dạng: 12·2 = 24."
@@ -3712,10 +3712,10 @@
           "id": "m26-q2",
           "q": "Tỉ số đồng dạng là 3, diện tích tam giác nhỏ là 5. Diện tích tam giác lớn là?",
           "options": [
-            "8",
+            "135",
             "45",
             "15",
-            "135"
+            "8"
           ],
           "answer": 1,
           "why": "Diện tích tỉ lệ theo bình phương: 5·3² = 45."
@@ -3736,12 +3736,12 @@
           "id": "m26-q4",
           "q": "Dấu hiệu nào đủ để kết luận hai tam giác đồng dạng?",
           "options": [
-            "Một góc bằng nhau",
+            "Hai cạnh bằng nhau",
             "Chu vi bằng nhau",
-            "Ba cạnh tỉ lệ",
-            "Hai cạnh bằng nhau"
+            "Một góc bằng nhau",
+            "Ba cạnh tỉ lệ"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "Ba cạnh tỉ lệ là dấu hiệu đồng dạng cạnh–cạnh–cạnh."
         }
       ]
@@ -3764,48 +3764,48 @@
           "id": "m27-q1",
           "q": "Góc nội tiếp chắn cung 120° bằng?",
           "options": [
-            "60°",
-            "120°",
             "240°",
-            "30°"
+            "60°",
+            "30°",
+            "120°"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Góc nội tiếp bằng nửa số đo cung: 120°/2 = 60°."
         },
         {
           "id": "m27-q2",
           "q": "Góc nội tiếp chắn một đường kính bằng?",
           "options": [
-            "45°",
             "60°",
-            "90°",
-            "180°"
+            "45°",
+            "180°",
+            "90°"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "Đường kính chắn cung 180°, nửa cung là 90°."
         },
         {
           "id": "m27-q3",
           "q": "Tiếp tuyến MA = 6, cát tuyến qua M cắt đường tròn tại B, C với MB = 4. Tính MC.",
           "options": [
-            "8",
-            "9",
+            "12",
             "10",
-            "12"
+            "8",
+            "9"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "MA² = MB·MC → 36 = 4·MC → MC = 9."
         },
         {
           "id": "m27-q4",
           "q": "Hai tiếp tuyến từ M chạm đường tròn tại A, B và góc AMB = 70°. Cung nhỏ AB đo?",
           "options": [
-            "70°",
+            "140°",
             "90°",
-            "110°",
-            "140°"
+            "70°",
+            "110°"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "Cung nhỏ AB = 180° − 70° = 110°."
         }
       ]
@@ -3829,11 +3829,11 @@
           "q": "Lăng trụ có đáy diện tích 12 và chiều cao 5. Thể tích là?",
           "options": [
             "17",
+            "120",
             "24",
-            "60",
-            "120"
+            "60"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "Thể tích lăng trụ bằng diện tích đáy nhân chiều cao: V = 12·5 = 60."
         },
         {
@@ -3842,8 +3842,8 @@
           "options": [
             "12",
             "24",
-            "48",
-            "72"
+            "72",
+            "48"
           ],
           "answer": 1,
           "why": "V = (1/3)·24·3 = 24."
@@ -3852,21 +3852,21 @@
           "id": "m28-q3",
           "q": "Khối hộp chữ nhật 2 × 3 × 4 có thể tích là?",
           "options": [
-            "9",
-            "12",
+            "48",
             "24",
-            "48"
+            "12",
+            "9"
           ],
-          "answer": 2,
+          "answer": 1,
           "why": "Thể tích hình hộp chữ nhật là tích ba kích thước: 2·3·4 = 24."
         },
         {
           "id": "m28-q4",
           "q": "Khối lập phương cạnh 3 có diện tích toàn phần là?",
           "options": [
-            "18",
             "27",
             "36",
+            "18",
             "54"
           ],
           "answer": 3,
@@ -3876,12 +3876,12 @@
           "id": "m28-q5",
           "q": "Chóp có thể tích 40 và đáy diện tích 8. Chiều cao là?",
           "options": [
-            "5",
-            "10",
             "15",
-            "20"
+            "5",
+            "20",
+            "10"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "40 = (1/3)·8·h → h = 15."
         }
       ]
@@ -3904,22 +3904,22 @@
           "id": "m29-q1",
           "q": "Có 3 áo và 4 quần. Chọn một bộ gồm một áo và một quần có mấy cách?",
           "options": [
-            "7",
-            "12",
             "9",
-            "24"
+            "7",
+            "24",
+            "12"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Theo quy tắc nhân: 3·4 = 12 cách."
         },
         {
           "id": "m29-q2",
           "q": "Gieo một xúc xắc hai lần. Số kết quả có thứ tự là?",
           "options": [
+            "64",
             "6",
-            "12",
             "36",
-            "64"
+            "12"
           ],
           "answer": 2,
           "why": "Mỗi lần có 6 kết quả: 6·6 = 36."
@@ -3929,23 +3929,23 @@
           "q": "Chọn 2 bạn trong 4 bạn, không kể thứ tự. Có mấy cách?",
           "options": [
             "4",
-            "6",
             "8",
-            "12"
+            "12",
+            "6"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "C(4; 2) = 4·3/(2·1) = 6."
         },
         {
           "id": "m29-q4",
           "q": "Dùng các chữ số 1; 2; 3 để lập số có ba chữ số khác nhau. Có mấy số?",
           "options": [
-            "3",
             "6",
-            "9",
-            "27"
+            "3",
+            "27",
+            "9"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Số hoán vị của 3 chữ số là 3! = 6."
         }
       ]
@@ -3967,36 +3967,36 @@
           "id": "m40-q1",
           "q": "Tìm m để x² − 4x + m = 0 có nghiệm kép.",
           "options": [
-            "m = 2",
             "m = 4",
+            "m = 2",
             "m = 8",
             "m = 16"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Δ = 16 − 4m = 0 → m = 4."
         },
         {
           "id": "m40-q2",
           "q": "Tìm điều kiện của m để x² − 2x + m = 0 có hai nghiệm thực phân biệt.",
           "options": [
-            "m < 1",
             "m ≤ 1",
-            "m > 1",
-            "m ≥ 1"
+            "m < 1",
+            "m ≥ 1",
+            "m > 1"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Δ = 4 − 4m > 0 → m < 1."
         },
         {
           "id": "m40-q3",
           "q": "Cho x² − 5x + m = 0 có hai nghiệm x₁, x₂. Tìm m để x₁x₂ = 6.",
           "options": [
-            "m = 5",
             "m = 6",
             "m = −6",
+            "m = 5",
             "m = 11"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Theo Viète, x₁x₂ = m nên m = 6; khi đó Δ = 25 − 24 > 0."
         },
         {
@@ -4005,8 +4005,8 @@
           "options": [
             "m = 1",
             "m ≠ 1",
-            "m > 1",
-            "m ≠ 0"
+            "m ≠ 0",
+            "m > 1"
           ],
           "answer": 1,
           "why": "Hệ số x² phải khác 0: m − 1 ≠ 0 → m ≠ 1."
@@ -4015,12 +4015,12 @@
           "id": "m40-q5",
           "q": "Cho x² − (m + 1)x + m = 0. Tính tổng hai nghiệm theo m.",
           "options": [
+            "m",
             "m + 1",
             "−m − 1",
-            "m",
             "−m"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Tổng hai nghiệm bằng −b/a = m + 1."
         }
       ]
@@ -4042,12 +4042,12 @@
           "id": "m41-q1",
           "q": "Giải bất phương trình x² − x − 6 < 0.",
           "options": [
-            "x < −2 hoặc x > 3",
             "−2 < x < 3",
             "x > 3",
-            "x < −2"
+            "x < −2",
+            "x < −2 hoặc x > 3"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Hai nghiệm là −2 và 3; a > 0 nên tam thức âm giữa hai nghiệm."
         },
         {
@@ -4055,11 +4055,11 @@
           "q": "Tập nghiệm của x² + 4x + 4 ≥ 0 là?",
           "options": [
             "x ≠ −2",
-            "Mọi x",
             "x ≥ −2",
-            "x ≤ −2"
+            "x ≤ −2",
+            "Mọi x"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "x² + 4x + 4 = (x + 2)² ≥ 0 với mọi x."
         },
         {
@@ -4068,8 +4068,8 @@
           "options": [
             "1 ≤ x ≤ 3",
             "x ≤ 1 hoặc x ≥ 3",
-            "x ≥ 3",
-            "Mọi x"
+            "Mọi x",
+            "x ≥ 3"
           ],
           "answer": 0,
           "why": "Nhân hai vế với −1 phải đổi chiều: x² − 4x + 3 ≤ 0, tức (x − 1)(x − 3) ≤ 0, nên 1 ≤ x ≤ 3."
@@ -4080,8 +4080,8 @@
           "options": [
             "Luôn dương",
             "Luôn âm",
-            "Đổi dấu",
-            "Bằng 0 tại hai điểm"
+            "Bằng 0 tại hai điểm",
+            "Đổi dấu"
           ],
           "answer": 0,
           "why": "Δ = 9 − 40 < 0 và a = 2 > 0 nên tam thức luôn dương."
@@ -4090,10 +4090,10 @@
           "id": "m41-q5",
           "q": "Giải (x − 1)(x + 4) > 0.",
           "options": [
-            "−4 < x < 1",
+            "x < −4",
             "x < −4 hoặc x > 1",
-            "x > 1",
-            "x < −4"
+            "−4 < x < 1",
+            "x > 1"
           ],
           "answer": 1,
           "why": "Hai nghiệm là 1 và −4, hệ số x² dương nên tam thức dương ngoài hai nghiệm."
@@ -4118,60 +4118,60 @@
           "id": "m42-q1",
           "q": "Tìm tọa độ đỉnh của parabol y = x² − 4x + 7.",
           "options": [
-            "(2; 3)",
             "(−2; 3)",
+            "(2; 3)",
             "(2; 7)",
             "(4; 7)"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "x = −(−4)/(2·1) = 2, y = 4 − 8 + 7 = 3."
         },
         {
           "id": "m42-q2",
           "q": "Trục đối xứng của parabol y = −2x² + 8x + 1 là?",
           "options": [
-            "x = −2",
             "x = 2",
             "x = 4",
+            "x = −2",
             "x = 8"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "x = −b/(2a) = −8/(−4) = 2."
         },
         {
           "id": "m42-q3",
           "q": "Parabol y = −x² + 2x + 3 cắt trục Ox tại những điểm nào?",
           "options": [
-            "(1; 0) và (3; 0)",
             "(−1; 0) và (3; 0)",
+            "(1; 0) và (3; 0)",
             "(0; 3) và (0; 0)",
             "Không cắt Ox"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Giải −x² + 2x + 3 = 0 cho x = −1 và x = 3."
         },
         {
           "id": "m42-q4",
           "q": "Parabol y = 3x² + 2x − 5 cắt trục Oy tại điểm nào?",
           "options": [
-            "(0; 5)",
             "(0; −5)",
+            "(0; 5)",
             "(3; 0)",
             "(1; 0)"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Đặt x = 0 thì y = c = −5."
         },
         {
           "id": "m42-q5",
           "q": "Parabol y = −x² + 4x − 5 nằm hoàn toàn phía nào so với trục Ox?",
           "options": [
+            "Cắt Ox tại hai điểm",
             "Phía trên",
             "Phía dưới",
-            "Cắt Ox tại hai điểm",
             "Chạm Ox tại một điểm"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Δ = 16 − 20 = −4 < 0 và a < 0 nên parabol luôn nằm dưới Ox."
         }
       ]
@@ -4194,48 +4194,48 @@
           "id": "m46-q1",
           "q": "Trên đường tròn (O), góc nội tiếp chắn cung AB đo 130°. Góc đó bằng?",
           "options": [
+            "260°",
             "50°",
             "65°",
-            "130°",
-            "260°"
+            "130°"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Góc nội tiếp bằng nửa số đo cung: 130°/2 = 65°."
         },
         {
           "id": "m46-q2",
           "q": "ABCD là tứ giác nội tiếp (O). Biết góc A = 72°. Tính góc C.",
           "options": [
-            "72°",
             "108°",
+            "18°",
             "144°",
-            "18°"
+            "72°"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Tứ giác nội tiếp có hai góc đối bổ sung: 180° − 72° = 108°."
         },
         {
           "id": "m46-q3",
           "q": "Từ điểm M ngoài (O) kẻ tiếp tuyến MA (A là điểm tiếp xúc) và cát tuyến MBC với MB = 3, MC = 12. Tính MA.",
           "options": [
-            "4",
             "6",
-            "9",
-            "36"
+            "36",
+            "4",
+            "9"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "MA² = MB·MC = 36 nên MA = 6."
         },
         {
           "id": "m46-q4",
           "q": "Hai tiếp tuyến từ M chạm (O) tại A và B. Biết MA = 7 thì MB bằng?",
           "options": [
-            "3,5",
-            "7",
+            "49",
             "14",
-            "49"
+            "7",
+            "3,5"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Hai tiếp tuyến từ cùng một điểm ngoài đường tròn có độ dài bằng nhau."
         },
         {
@@ -4244,8 +4244,8 @@
           "options": [
             "Cát tuyến",
             "Tiếp tuyến",
-            "Đường kính",
-            "Không cắt"
+            "Không cắt",
+            "Đường kính"
           ],
           "answer": 1,
           "why": "Khoảng cách từ tâm đến đường thẳng bằng bán kính thì đường thẳng tiếp xúc đường tròn."
@@ -4270,48 +4270,48 @@
           "id": "m47-q1",
           "q": "Tứ giác ABCD nội tiếp có góc B = 115°. Tính góc D.",
           "options": [
+            "115°",
             "55°",
             "65°",
-            "115°",
             "230°"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "B + D = 180° nên D = 180° − 115° = 65°."
         },
         {
           "id": "m47-q2",
           "q": "Đa giác đều 12 cạnh có góc ở tâm bằng?",
           "options": [
-            "12°",
-            "24°",
             "30°",
-            "60°"
+            "60°",
+            "12°",
+            "24°"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "Chia đều 360° quanh tâm cho 12 đỉnh: 360° : 12 = 30° mỗi góc ở tâm."
         },
         {
           "id": "m47-q3",
           "q": "Mỗi góc trong của ngũ giác đều bằng?",
           "options": [
-            "72°",
-            "108°",
             "120°",
-            "144°"
+            "72°",
+            "144°",
+            "108°"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "(5 − 2)·180°/5 = 108°."
         },
         {
           "id": "m47-q4",
           "q": "Dấu hiệu nào đủ kết luận tứ giác ABCD nội tiếp?",
           "options": [
+            "AC vuông góc BD",
             "AB = CD",
             "A + C = 180°",
-            "A = B",
-            "AC vuông góc BD"
+            "A = B"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Tổng hai góc đối bằng 180° là dấu hiệu nhận biết tứ giác nội tiếp."
         },
         {
@@ -4319,9 +4319,9 @@
           "q": "Tứ giác nội tiếp ABCD có góc ngoài tại B bằng 80°. Góc D bằng?",
           "options": [
             "80°",
-            "100°",
             "10°",
-            "160°"
+            "160°",
+            "100°"
           ],
           "answer": 0,
           "why": "Góc ngoài tại B bằng góc trong đối diện D."
@@ -4347,20 +4347,20 @@
           "q": "Dãy điểm 7; 8; 6; 9; 5 có trung bình cộng bằng?",
           "options": [
             "6",
-            "7",
             "8",
-            "9"
+            "9",
+            "7"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "(7 + 8 + 6 + 9 + 5)/5 = 35/5 = 7."
         },
         {
           "id": "m48-q2",
           "q": "Dãy 4; 9; 2; 7; 5 có trung vị là?",
           "options": [
-            "4",
-            "5",
             "7",
+            "5",
+            "4",
             "9"
           ],
           "answer": 1,
@@ -4370,12 +4370,12 @@
           "id": "m48-q3",
           "q": "Dãy 3; 4; 4; 6; 6; 6; 8 có mốt là?",
           "options": [
+            "6",
             "3",
             "4",
-            "6",
             "8"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "Giá trị 6 xuất hiện 3 lần, nhiều nhất."
         },
         {
@@ -4384,8 +4384,8 @@
           "options": [
             "12",
             "13",
-            "14",
-            "15"
+            "15",
+            "14"
           ],
           "answer": 1,
           "why": "Có chẵn giá trị nên trung vị là (12 + 14)/2 = 13."
@@ -4395,9 +4395,9 @@
           "q": "Trong bảng tần số, giá trị 8 xuất hiện 6 lần trong mẫu 30. Tần số tương đối là?",
           "options": [
             "0,2",
-            "0,3",
             "0,6",
-            "5"
+            "5",
+            "0,3"
           ],
           "answer": 0,
           "why": "6/30 = 0,2, tức 20%."
@@ -4423,23 +4423,23 @@
           "q": "Khi làm bài trắc nghiệm, bước nên làm đầu tiên là gì?",
           "options": [
             "Đoán đáp án",
+            "Bỏ qua câu khó",
             "Đọc kỹ đề và xác định dữ kiện",
-            "Chọn đáp án dài nhất",
-            "Bỏ qua câu khó"
+            "Chọn đáp án dài nhất"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Hiểu đúng đề và dữ kiện giúp tránh chọn nhầm phương án dù biết công thức."
         },
         {
           "id": "m49-q2",
           "q": "Giải phương trình có ẩn ở mẫu, việc bắt buộc là?",
           "options": [
+            "Bỏ qua nghiệm lạ",
             "Bình phương hai vế",
-            "Tìm điều kiện xác định",
             "Nhân cả hai vế với x",
-            "Bỏ qua nghiệm lạ"
+            "Tìm điều kiện xác định"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Mẫu phải khác 0, nên phải đặt điều kiện xác định trước khi giải."
         },
         {
@@ -4448,8 +4448,8 @@
           "options": [
             "Kết luận ngay",
             "Kiểm tra nghiệm trong phương trình ban đầu",
-            "Cộng thêm một nghiệm",
-            "Đổi dấu tất cả nghiệm"
+            "Đổi dấu tất cả nghiệm",
+            "Cộng thêm một nghiệm"
           ],
           "answer": 1,
           "why": "Bình phương có thể sinh nghiệm lạ không thỏa phương trình ban đầu."
@@ -4458,12 +4458,12 @@
           "id": "m49-q4",
           "q": "Bài hình học cho góc nội tiếp chắn một cung. Công thức nên nhớ trước là?",
           "options": [
-            "Góc nội tiếp = nửa số đo cung",
             "Góc nội tiếp = số đo cung",
+            "Góc nội tiếp = nửa số đo cung",
             "Góc nội tiếp = gấp đôi cung",
             "Góc nội tiếp = 180° trừ cung"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Đây là định lý nền tảng cho hầu hết bài toán góc trên đường tròn."
         },
         {
@@ -4471,11 +4471,11 @@
           "q": "Chiến lược phân bổ thời gian hợp lý cho một đề thi là?",
           "options": [
             "Làm câu cuối trước",
-            "Làm câu chắc trước, câu khó sau",
             "Dành đều thời gian cho mỗi câu",
-            "Không kiểm tra lại bài"
+            "Không kiểm tra lại bài",
+            "Làm câu chắc trước, câu khó sau"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Giải các câu chắc trước giúp lấy điểm tối đa và giữ thời gian cho câu khó."
         }
       ]
@@ -4498,11 +4498,11 @@
           "q": "MA tiếp xúc đường tròn (O) tại A. Góc OAM bằng bao nhiêu?",
           "options": [
             "30°",
+            "180°",
             "60°",
-            "90°",
-            "180°"
+            "90°"
           ],
-          "answer": 2,
+          "answer": 3,
           "why": "Bán kính OA vuông góc tiếp tuyến AM."
         },
         {
@@ -4510,35 +4510,35 @@
           "q": "Đường tròn bán kính 5, điểm M cách O là 13. Độ dài tiếp tuyến MA là?",
           "options": [
             "8",
-            "12",
+            "18",
             "13",
-            "18"
+            "12"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "MA = √(13² − 5²) = √144 = 12."
         },
         {
           "id": "m55-q3",
           "q": "Hai tiếp tuyến từ M chạm tại A, B. MA = 9 thì MB bằng?",
           "options": [
-            "9",
-            "18",
+            "Không xác định",
             "81",
-            "Không xác định"
+            "9",
+            "18"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Hai tiếp tuyến từ cùng một điểm ngoài bằng nhau nên MB = MA = 9."
         },
         {
           "id": "m55-q4",
           "q": "Khoảng cách từ O đến một tiếp tuyến của (O; 4) là?",
           "options": [
-            "2",
             "4",
             "8",
+            "2",
             "16"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Tiếp tuyến cách tâm đúng một bán kính."
         }
       ]
@@ -4560,48 +4560,48 @@
           "id": "m56-q1",
           "q": "Góc nội tiếp chắn cung 150°. Số đo góc là?",
           "options": [
-            "75°",
             "150°",
+            "75°",
             "300°",
             "37,5°"
           ],
-          "answer": 0,
+          "answer": 1,
           "why": "Góc nội tiếp bằng nửa số đo cung bị chắn: 150° : 2 = 75°."
         },
         {
           "id": "m56-q2",
           "q": "Góc ở tâm chắn cung 80°. Số đo góc nội tiếp chắn cùng cung là?",
           "options": [
-            "20°",
             "40°",
             "80°",
-            "160°"
+            "160°",
+            "20°"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Góc nội tiếp bằng nửa góc ở tâm cùng cung: 80/2 = 40°."
         },
         {
           "id": "m56-q3",
           "q": "Tứ giác ABCD nội tiếp, góc B = 110°. Góc D bằng?",
           "options": [
-            "70°",
-            "110°",
+            "20°",
             "140°",
-            "20°"
+            "70°",
+            "110°"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Hai góc đối bổ sung: 180° − 110° = 70°."
         },
         {
           "id": "m56-q4",
           "q": "Góc tạo bởi tiếp tuyến và dây cung chắn cung 100°. Góc đó bằng?",
           "options": [
-            "50°",
             "100°",
             "200°",
+            "50°",
             "25°"
           ],
-          "answer": 0,
+          "answer": 2,
           "why": "Góc tiếp tuyến–dây cung bằng nửa số đo cung chắn."
         }
       ]
@@ -4623,48 +4623,48 @@
           "id": "m58-q1",
           "q": "Bài có nhiều ý nhỏ, cách trình bày để lấy điểm tối đa là gì?",
           "options": [
-            "Chỉ ghi đáp án cuối",
-            "Ghi rõ điều kiện và lập luận cho từng ý",
             "Bỏ các ý trung gian",
-            "Viết thật dài không cần đúng"
+            "Chỉ ghi đáp án cuối",
+            "Viết thật dài không cần đúng",
+            "Ghi rõ điều kiện và lập luận cho từng ý"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Điểm nằm ở lập luận từng ý, không chỉ kết quả cuối."
         },
         {
           "id": "m58-q2",
           "q": "Bài toán có tham số m, bước đầu nên làm gì?",
           "options": [
-            "Thay ngay m = 0",
             "Xác định điều kiện với m",
-            "Bỏ qua tham số",
-            "Chọn m tùy ý"
+            "Thay ngay m = 0",
+            "Chọn m tùy ý",
+            "Bỏ qua tham số"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Điều kiện với m giới hạn nghiệm hợp lệ."
         },
         {
           "id": "m58-q3",
           "q": "Hỏi \"chứng minh ba điểm thẳng hàng\", cần làm gì?",
           "options": [
-            "Chỉ cần nhìn hình",
             "Chứng minh góc bằng 180° hoặc cùng nằm trên một đường thẳng",
+            "Chỉ cần nhìn hình",
             "Đo bằng thước",
             "Chọn ngẫu nhiên"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Phải có lập luận, không dựa vào hình vẽ."
         },
         {
           "id": "m58-q4",
           "q": "Khi còn 5 phút cho bài cuối mà chưa xong, nên làm gì?",
           "options": [
-            "Bỏ trắng bài cuối",
-            "Ghi các ý đã làm được và kiểm tra lại điều kiện",
+            "Xóa các ý đã viết",
             "Đoán một đáp án rồi nộp",
-            "Xóa các ý đã viết"
+            "Ghi các ý đã làm được và kiểm tra lại điều kiện",
+            "Bỏ trắng bài cuối"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "Ghi được ý nào chắc giúp lấy điểm từng phần, đừng bỏ trắng."
         }
       ]
@@ -4687,60 +4687,60 @@
           "id": "m66-q1",
           "q": "Góc nội tiếp chắn cung 80° có số đo bằng?",
           "options": [
-            "80°",
             "40°",
-            "160°",
-            "20°"
+            "20°",
+            "80°",
+            "160°"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Góc nội tiếp bằng nửa cung bị chắn: 80°/2 = 40°. Loại 80° vì lấy bằng cung; loại 160° vì nhân đôi; loại 20° vì chia 4."
         },
         {
           "id": "m66-q2",
           "q": "Góc nội tiếp chắn nửa đường tròn có số đo bằng?",
           "options": [
+            "90°",
             "45°",
             "60°",
-            "90°",
             "180°"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "Nửa đường tròn là 180° nên góc nội tiếp bằng 90°. Loại 45° vì chia đôi thêm lần nữa; loại 60° không có cơ sở; loại 180° là số đo cung chứ không phải góc."
         },
         {
           "id": "m66-q3",
           "q": "Tiếp tuyến của đường tròn tại một điểm có quan hệ gì với bán kính đi qua điểm đó?",
           "options": [
-            "Song song",
-            "Trùng nhau",
             "Vuông góc",
-            "Tạo góc 45°"
+            "Tạo góc 45°",
+            "Song song",
+            "Trùng nhau"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "Tiếp tuyến vuông góc với bán kính tại tiếp điểm. Loại “song song” và “trùng nhau” vì tiếp tuyến chỉ chạm đường tròn tại một điểm; loại “45°” không đúng định nghĩa."
         },
         {
           "id": "m66-q4",
           "q": "Tứ giác ABCD nội tiếp đường tròn. Điều kiện nào luôn đúng?",
           "options": [
-            "Góc A + góc C = 180°",
-            "Góc A + góc B = 180°",
             "AB = CD",
-            "AC = BD"
+            "AC = BD",
+            "Góc A + góc B = 180°",
+            "Góc A + góc C = 180°"
           ],
-          "answer": 0,
+          "answer": 3,
           "why": "Hai góc đối của tứ giác nội tiếp bù nhau nên A + C = 180°. Loại A + B vì A và B là hai góc kề; loại AB = CD và AC = BD không được bảo đảm cho tứ giác nội tiếp bất kỳ."
         },
         {
           "id": "m66-q5",
           "q": "Từ điểm M nằm ngoài đường tròn kẻ hai tiếp tuyến MA, MB. Kết luận nào đúng?",
           "options": [
-            "MA > MB",
             "MA = MB",
             "MA < MB",
-            "MA = 2·MB"
+            "MA = 2·MB",
+            "MA > MB"
           ],
-          "answer": 1,
+          "answer": 0,
           "why": "Hai tiếp tuyến kẻ từ một điểm ngoài đường tròn có độ dài bằng nhau: MA = MB. Ba phương án còn lại đều khẳng định hai tiếp tuyến khác độ dài, trái với tính chất này."
         }
       ]
@@ -4763,8 +4763,8 @@
           "id": "m68-q1",
           "q": "An mua 2 bút và 3 quyển vở hết 21 000 đồng; Bình mua 1 bút và 2 quyển vở hết 13 000 đồng. Giá một quyển vở là?",
           "options": [
-            "3 000 đồng",
             "4 000 đồng",
+            "3 000 đồng",
             "5 000 đồng",
             "6 000 đồng"
           ],
@@ -4775,21 +4775,21 @@
           "id": "m68-q2",
           "q": "Tổng hai số bằng 25, hiệu của chúng bằng 7. Số lớn là?",
           "options": [
-            "9",
-            "14",
             "16",
+            "14",
+            "9",
             "18"
           ],
-          "answer": 2,
+          "answer": 0,
           "why": "x + y = 25 và x − y = 7; cộng lại được 2x = 32 nên x = 16. Loại 9 là số nhỏ; loại 14 và 18 không thỏa đồng thời cả tổng và hiệu."
         },
         {
           "id": "m68-q3",
           "q": "Hình chữ nhật có chu vi 30 cm, chiều dài hơn chiều rộng 3 cm. Diện tích bằng?",
           "options": [
-            "36 cm²",
-            "54 cm²",
             "45 cm²",
+            "54 cm²",
+            "36 cm²",
             "50 cm²"
           ],
           "answer": 1,
@@ -4799,10 +4799,10 @@
           "id": "m68-q4",
           "q": "Ba lần chiều dài cộng hai lần chiều rộng bằng 46 m; chiều dài hơn chiều rộng 2 m. Chiều rộng bằng?",
           "options": [
+            "10 m",
             "6 m",
-            "7 m",
             "8 m",
-            "10 m"
+            "7 m"
           ],
           "answer": 2,
           "why": "d = r + 2 nên 3(r + 2) + 2r = 46, được 5r = 40, r = 8 m. Loại 10 là chiều dài; loại 6 và 7 thay vào không được 46."
@@ -4811,12 +4811,12 @@
           "id": "m68-q5",
           "q": "Hai số có tổng 40 và hai lần số thứ nhất trừ số thứ hai bằng 5. Số thứ nhất là?",
           "options": [
+            "25",
             "10",
             "15",
-            "25",
             "30"
           ],
-          "answer": 1,
+          "answer": 2,
           "why": "x + y = 40 và 2x − y = 5; cộng lại được 3x = 45 nên x = 15. Loại 25 là số thứ hai; loại 10 và 30 không thỏa 2x − y = 5."
         }
       ]
