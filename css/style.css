@@ -1854,7 +1854,15 @@ html.tour-open, html.tour-open body { overflow: hidden; }
 /* Nhãn số lượt còn lại (server tính, đã gồm lượt admin tặng). */
 .mini-tag.is-left { background: #E4F7EC; color: #16794A; }
 .mini-tag.is-none { background: #FDECEC; color: #B23B3B; }
-.mini-kcard-foot { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.mini-cards {
+  display: inline-block; margin-left: 8px; padding: 5px 12px; border-radius: 999px;
+  background: #FFF4E0; color: #8A5A00; border: 1px solid #FFE3B0;
+  font-size: calc(12px * var(--fsc, 1)); font-weight: 800;
+}
+.mini-kcard-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.mini-go.mini-card {
+  background: linear-gradient(135deg, #FFB648, #E08900); box-shadow: 0 6px 16px rgba(224, 137, 0, .26);
+}
 .mini-go {
   flex: 0 0 auto; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px;
   background: linear-gradient(135deg, #7C5CFF, #5B3BD6); color: #fff; font: inherit; font-weight: 800;

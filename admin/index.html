@@ -48,6 +48,7 @@
         <button data-nav="activity" type="button"><span aria-hidden="true">🟢</span> Hoạt động</button>
         <p class="nav-group">Trò chơi</p>
         <button data-nav="minigames" type="button"><span aria-hidden="true">🎮</span> Minigame</button>
+        <button data-nav="cards" type="button"><span aria-hidden="true">🎴</span> Thẻ bài</button>
         <button data-nav="events" type="button"><span aria-hidden="true">🎪</span> Event</button>
         <p class="nav-group">Hệ thống</p>
         <button data-nav="config" type="button"><span aria-hidden="true">⚙️</span> Cấu hình</button>
@@ -110,6 +111,14 @@
       <h2 class="scr-title">Minigame</h2>
       <p class="muted sm">Mỗi game một lịch mở riêng. Tặng lượt và sửa lịch ngay tại đây.</p>
       <ul id="mg-list" class="list"></ul>
+    </div>
+
+    <div id="scr-cards" hidden>
+      <h2 class="scr-title">Thẻ bài</h2>
+      <p class="muted sm">1 thẻ = 1 lượt chơi minigame bất kỳ game đang mở. Nhiệm vụ thưởng thẻ (tối đa 2/ngày), lên cấp +1 thẻ/cấp.</p>
+      <ul id="card-users" class="list"></ul>
+      <h3 class="scr-sub">Lần tiêu / nhận gần nhất</h3>
+      <ul id="card-log" class="list"></ul>
     </div>
 
     <div id="scr-promo" hidden>

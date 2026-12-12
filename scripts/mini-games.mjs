@@ -49,10 +49,10 @@ export const GAMES = {
     id: 'scramble', name: 'Xếp chữ', icon: '🔤', daily: 2,
     desc: 'Xếp các chữ cái lộn xộn thành từ tiếng Anh đúng.',
     levels: {
-      easy: { name: 'Dễ', rounds: 5, ms: 30000, points: 15, hints: 3, len: [4, 5] },
-      medium: { name: 'Trung bình', rounds: 5, ms: 20000, points: 20, hints: 2, len: [6, 7] },
+      easy: { name: 'Dễ', rounds: 5, ms: 30000, points: 15, hints: 1, len: [4, 5] },
+      medium: { name: 'Trung bình', rounds: 5, ms: 20000, points: 20, hints: 1, len: [6, 7] },
       hard: { name: 'Khó', rounds: 5, ms: 15000, points: 30, hints: 1, len: [8, 10] },
-      super: { name: 'Siêu cấp', rounds: 5, ms: 15000, points: 50, hints: 0, len: [9, 12] },
+      super: { name: 'Siêu cấp', rounds: 5, ms: 15000, points: 50, hints: 1, len: [9, 12] },
     },
   },
 };
@@ -139,6 +139,71 @@ export function turnsLeftOf(state, id, now = Date.now()) {
   return Math.max(0, GAMES[id].daily + c.bonus - c.used);
 }
 
+// ---------- Thẻ bài: 1 thẻ = 1 lượt chơi thêm, dùng NGAY cho lượt đó ----------
+// Không cộng vào `bonus` (không mang sang ngày khác), không tăng `used`: hết thẻ là hết.
+export const CARD_MAX = 99;
+export const cardsOf = (state) => Math.min(CARD_MAX, num(state.cards));
+// Cộng/trừ thẻ tại server. Trả số thẻ còn lại; ném lỗi khi không đủ.
+export function addCards(state, n) {
+  state.cards = Math.min(CARD_MAX, Math.max(0, cardsOf(state) + Math.round(Number(n) || 0)));
+  return state.cards;
+}
+export function takeCard(state) {
+  const left = cardsOf(state);
+  if (left <= 0) { const e = new Error('Bạn chưa có thẻ. Hoàn thành nhiệm vụ để kiếm thêm.'); e.code = 'nocards'; throw e; }
+  state.cards = left - 1;
+  return state.cards;
+}
+
+// ---------- Nhiệm vụ thưởng thẻ (sếp chốt 2026-12-12) ----------
+// Chỉ 2 nhiệm vụ đề, mỗi cái 1 thẻ, TRẦN 2 thẻ/ngày từ nhiệm vụ. Đếm bằng counter thật
+// server đã có (exams = đề thử thách xong, lessons = bài luyện xong), reset theo ngày VN.
+export const CARD_DAILY_CAP = 2;
+export const CARD_MISSIONS = [
+  { id: 'exam2', name: 'Làm 2 đề thử thách', metric: 'exams', target: 2, cards: 1, icon: '📝' },
+  { id: 'lesson5', name: 'Làm 5 đề luyện', metric: 'lessons', target: 5, cards: 1, icon: '📖' },
+];
+function cardDay(state, now) {
+  const day = vnToday(now);
+  if (!isObj(state.cardDay) || state.cardDay.day !== day) state.cardDay = { day, claims: [], awarded: 0 };
+  state.cardDay.claims = Array.isArray(state.cardDay.claims) ? state.cardDay.claims.filter((x) => typeof x === 'string') : [];
+  state.cardDay.awarded = num(state.cardDay.awarded);
+  return state.cardDay;
+}
+export function cardMissionsForClient(state, counters = {}, now = Date.now()) {
+  const d = cardDay(state, now);
+  return CARD_MISSIONS.map((m) => ({
+    id: m.id, name: m.name, icon: m.icon, cards: m.cards, target: m.target,
+    progress: Math.min(m.target, Math.max(0, num(counters[m.metric]))),
+    claimed: d.claims.includes(m.id),
+  }));
+}
+// Nhận thưởng: idempotent 1 lần/ngày/nhiệm vụ, chặn khi chưa xong hoặc đã đủ trần 2/ngày.
+export function claimCardMission(state, id, counters = {}, now = Date.now()) {
+  const d = cardDay(state, now);
+  const m = CARD_MISSIONS.find((x) => x.id === id);
+  if (!m) { const e = new Error('Nhiệm vụ không hợp lệ'); e.code = 'mission'; throw e; }
+  if (d.claims.includes(id)) { const e = new Error('Nhiệm vụ này đã nhận thưởng rồi'); e.code = 'claimed'; throw e; }
+  if (num(counters[m.metric]) < m.target) { const e = new Error('Chưa hoàn thành nhiệm vụ này'); e.code = 'unfinished'; throw e; }
+  if (d.awarded + m.cards > CARD_DAILY_CAP) { const e = new Error('Hôm nay đã nhận đủ thẻ từ nhiệm vụ'); e.code = 'cap'; throw e; }
+  d.claims = [...d.claims, id];
+  d.awarded += m.cards;
+  addCards(state, m.cards);
+  return { cards: cardsOf(state), awarded: d.awarded, gained: m.cards };
+}
+// Lên cấp: +1 thẻ mỗi cấp, MỘT lần đời/user (state.cardAwardLv = cấp cao nhất đã thưởng).
+// Nguồn riêng, KHÔNG tính vào trần 2 thẻ/ngày (chỉ xảy ra vài lần đời).
+export function awardLevelCards(state, lv) {
+  const lvNum = Math.max(1, num(lv));
+  const prev = num(state.cardAwardLv);
+  if (!prev) { state.cardAwardLv = lvNum; return 0; }   // lần đầu: đánh dấu, không thưởng cấp cũ
+  if (lvNum <= prev) return 0;
+  const gained = Math.min(lvNum, 8) - prev > 0 ? Math.min(lvNum, 8) - prev : 0;
+  state.cardAwardLv = Math.min(lvNum, 8);
+  if (gained) addCards(state, gained);
+  return gained;
+}
+
 // ---------- Mặt nạ hiển thị ----------
 function maskOf(word, reveal, rnd = Math.random) {
   const idx = word.split('').map((_, i) => i);
@@ -168,36 +233,59 @@ function roundFor(game, lv, level, used, fresh, rnd = Math.random) {
 }
 
 // ---------- Bắt đầu ----------
-export function startGame(state, game, level, now = Date.now()) {
+// `withCard`: hết lượt ngày thì tiêu 1 thẻ để mở đúng lượt này (server trừ thẻ, không
+// đụng turns/bonus). Client KHÔNG tự khai còn lượt — server luôn tính lại.
+export function startGame(state, game, level, now = Date.now(), opts = {}) {
   const def = GAMES[game];
   const lv = def && def.levels[level];
   if (!lv) { const e = new Error('Mức không hợp lệ'); e.code = 'level'; throw e; }
   const c = gameOf(state, game, now);
-  if (c.run && now <= num(c.run.deadlineAt)) return { run: c.run, resumed: true };
-  if (Math.max(0, def.daily + c.bonus - c.used) <= 0) { const e = new Error('Hết lượt hôm nay'); e.code = 'turns'; throw e; }
+  if (c.run && now <= num(c.run.deadlineAt)) return { run: c.run, resumed: true, card: false };
+  const left = Math.max(0, def.daily + c.bonus - c.used);
+  let card = false;
+  if (left <= 0) {
+    if (!opts.withCard) { const e = new Error('Hết lượt hôm nay'); e.code = 'turns'; throw e; }
+    takeCard(state);   // ném 'nocards' khi không đủ thẻ
+    card = true;
+  }
   const used = new Set();
   // Từ của user này ở game này: cấm trùng; 12 từ gần nhất cũng né để không thấy lặp liền.
   const fresh = new Set([...usedOf(state, game), ...recentOf(state, game)]);
   const rounds = [];
   for (let i = 0; i < lv.rounds; i++) rounds.push(roundFor(game, lv, level, used, fresh));
   remember(state, game, rounds.map((r) => r.word));
-  c.used += 1;
-  c.run = { id: `${game}-${now.toString(36)}-${Math.floor(Math.random() * 1296).toString(36)}`, level, rounds, idx: 0, deadlineAt: now + lv.ms, startedAt: now, budgetMs: lv.ms };
-  return { run: c.run, resumed: false };
+  // Lượt mua bằng thẻ không tính vào `used` (không ăn lượt ngày hôm sau, không đụng bonus).
+  if (!card) c.used += 1;
+  c.run = { id: `${game}-${now.toString(36)}-${Math.floor(Math.random() * 1296).toString(36)}`, level, rounds, idx: 0, deadlineAt: now + lv.ms, startedAt: now, budgetMs: lv.ms, card };
+  return { run: c.run, resumed: false, card };
 }
 
-// Mở gợi ý cho 1 ô của Xếp chữ (trừ trên server).
-export function useHint(state, game, now = Date.now()) {
+// Gợi ý: MỖI CÂU một lần, mở ĐÚNG 1 chữ (sếp chốt 2026-12-12). `hintsLeft` nằm trên từng
+// round nên reload câu đang chơi vẫn bị chặn; sang câu mới tự có lại.
+export const HINT_COST = 3;
+// `paid`: mua thêm 1 gợi ý bằng 3 điểm (khi đã dùng hết gợi ý miễn phí của câu).
+export function useHint(state, game, now = Date.now(), paid = false) {
   const c = gameOf(state, game, now);
   const r = c.run;
   if (!r) return null;
   const round = r.rounds[r.idx];
-  if (!round || round.hintsLeft <= 0) return null;
+  if (!round) return null;
+  // Từ ≤4 chữ: 1 chữ gợi ý là gần như cho không đáp án -> không gợi ý (sếp chốt 2026-12-12).
+  if (round.word.length <= 4) { const e = new Error('Từ này ngắn, không cần gợi ý'); e.code = 'nohint'; throw e; }
+  if (round.hintsLeft <= 0) {
+    if (!paid) return null;
+    // Gợi ý trả điểm: trừ xp tại server, không âm, log 'hint' ở route.
+    const xp = num(state.xp);
+    if (xp < HINT_COST) { const e = new Error('Bạn cần 3 điểm để đổi 1 gợi ý'); e.code = 'nopoints'; throw e; }
+    state.xp = xp - HINT_COST;
+    round.hintsLeft = 1;
+  }
   const i = round.mask.findIndex((ch) => !ch);
   if (i < 0) return null;
   round.mask[i] = round.word[i];
   round.hintsLeft -= 1;
-  return round;
+  round.hintUsed = true;   // câu này đã dùng gợi ý
+  return { ...round, hintUsed: true, paid: !!paid };
 }
 
 // ---------- Trả lời ----------

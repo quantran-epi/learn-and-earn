@@ -4,7 +4,7 @@
 import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyCheerEdit, applyRewardEdit, activeCheers, eventPhase, eventPhaseFor, eventPhaseOpen, givePoints, logPoints, newData, promotionsOf, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState, EVENT_TYPES, isEventType, REGION_PIECES, regionOf } from './local-state.mjs';
+import { applyCheerEdit, applyRewardEdit, activeCheers, eventPhase, eventPhaseFor, eventPhaseOpen, givePoints, logCards, logPoints, newData, promotionsOf, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState, EVENT_TYPES, isEventType, REGION_PIECES, regionOf } from './local-state.mjs';
 import { summarize } from './lesson-log.mjs';
 import { chainOf, turnsLeft, MINIGAMES, scheduleLabel, scheduleOf as configSchedule } from './word-chain.mjs';
 
@@ -238,6 +238,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
           .map((t) => [t, st.events[t].data.window]));
         return {
           id, xp: Number(st.xp) || 0, streak: Number(st.streak) || 0, activeDays: Number(st.activeDays) || 0,
+          cards: Number(st.cards) || 0,
           events, regions, all, test, testTypes, windows,
           lastOrder: last ? { name: last.name || '', cost: last.cost || 0, at: last.at || 0, fulfilled: !!last.fulfilled } : null,
         };
@@ -253,7 +254,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
         state: p.endsAt <= now ? 'expired' : 'running',
         rewardNames: p.scope === 'all' ? [] : p.ids.slice(0, 4).map((id) => (data.config.rewards || []).find((r) => r.id === id)?.name || id),
       })).sort((a, b) => b.endsAt - a.endsAt);
-      return json(res, { ok: true, rewards, users, eventTypes, regions, rate: data.config.rate, cheers: activeCheers(data.config), promo: activePromo(data.config), promotions, configV: data.config.configV, shopV: data.config.shopV, eventWindows: data.config.eventWindows || {}, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null }, minigames: MINIGAMES.map((g) => ({ id: g.id, name: g.name, daily: g.daily, days: configSchedule(data.config, g.id) })) });
+      return json(res, { ok: true, rewards, users, eventTypes, regions, rate: data.config.rate, cheers: activeCheers(data.config), promo: activePromo(data.config), promotions, configV: data.config.configV, shopV: data.config.shopV, eventWindows: data.config.eventWindows || {}, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null }, minigames: MINIGAMES.map((g) => ({ id: g.id, name: g.name, daily: g.daily, days: configSchedule(data.config, g.id) })), cardLog: (data.cardLog || []).slice(-200).reverse() });
     }
     return denied(res);
   }
@@ -501,6 +502,24 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       return json(res, { ok: true, id, days, schedule: scheduleLabel(days) });
     }
 
+    if (route === 'gift-cards') {
+      // Admin tặng thẻ bài: server cộng, ghi sổ thẻ, không tin số client gửi ngoài khoảng.
+      const ids = [...new Set((Array.isArray(body?.userIds) ? body.userIds : []).map(String))].filter((u) => USER_RE.test(u) && data.users[u]);
+      const n = Math.max(1, Math.min(20, Math.round(Number(body?.count) || 1)));
+      if (!ids.length) return json(res, { ok: false, error: 'Chọn ít nhất một người nhận' }, 400);
+      const sent = [];
+      for (const uid of ids) {
+        const st = readState(data, uid);
+        st.cards = Math.min(99, (Number(st.cards) || 0) + n);
+        writeState(data, uid, st);
+        logCards(data, uid, n, st.cards, 'Admin tặng thẻ');
+        sent.push({ userId: uid, cards: st.cards });
+      }
+      data.admin.log.push({ at: Date.now(), action: 'gift-cards', n, userIds: ids, ip });
+      if (data.admin.log.length > LOG_MAX) data.admin.log = data.admin.log.slice(-LOG_MAX);
+      save();
+      return json(res, { ok: true, sent });
+    }
     if (route === 'minigame-notify') {
       // Gửi lời mời chơi minigame tới TỪNG user (per-user, fail-closed). KHÔNG đụng lịch
       // mở game: ngoài lịch server vẫn chặn 403, client tự đưa user về danh sách.

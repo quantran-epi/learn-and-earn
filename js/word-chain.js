@@ -165,18 +165,42 @@ function paintTurns(n) {
   if (Number.isFinite(num) && num <= 0) $('v-go').disabled = true;
 }
 
-async function startGame() {
+async function startGame(withCard = false) {
+  if (withCard !== true) withCard = false;
   $('v-go').disabled = true;
-  const r = await call('start', { level: view.level });
+  const r = await call('start', { level: view.level, withCard });
   $('v-go').disabled = false;
   if (!r.ok) {
-    if (r.error && r.error.startsWith('Game chỉ mở')) return block(r.error);
-    if (r.error && r.error.startsWith('Hết lượt')) return block('Hết lượt hôm nay', 'Mai quay lại nhé.');
+    if (r.code === 'closed' || (r.error && r.error.startsWith('Game chỉ mở'))) return block(r.error);
+    if (r.code === 'turns' || (r.error && r.error.startsWith('Hết lượt'))) return outOfTurns(r.data);
+    if (r.code === 'nocards') return outOfTurns(r.data, true);
     return setMsg(r.error || 'Chưa bắt đầu được', 'bad');
   }
+  paintCards(r.data.cards);
   view.turnMs = (r.data.levels || []).find((l) => l.id === view.level)?.turnMs || 30000;
   paintPlay(r.data.run);
   paintTurns(r.data.turnsLeft);
+}
+
+// Thẻ bài: server giữ số + trừ khi start. Client chỉ hiện.
+function paintCards(n) {
+  view.cards = Number(n) || 0;
+  for (const id of ['v-cards', 'v-cards-play']) {
+    const el = $(id);
+    if (el) { el.textContent = `🎴 Thẻ bài: ${view.cards}`; el.hidden = false; }
+  }
+}
+
+function outOfTurns(d, noCards = false) {
+  if (d && d.cards != null) paintCards(d.cards);
+  block('Hết lượt hôm nay', view.cards > 0
+    ? `Bạn còn ${view.cards} thẻ bài. Đổi 1 thẻ để chơi thêm một lượt.`
+    : (noCards ? 'Bạn chưa có thẻ. Hoàn thành nhiệm vụ để kiếm thêm.' : 'Mai quay lại nhé — hoặc nhận thẻ từ nhiệm vụ.'));
+  const btn = $('v-block-card');
+  if (!btn) return;
+  btn.hidden = !(view.cards > 0);
+  btn.textContent = 'Dùng 1 thẻ để chơi thêm';
+  btn.onclick = () => startGame(true);
 }
 
 function block(title, sub = '') {
@@ -260,7 +284,7 @@ $('v-yes').onclick = async () => {
   paintPlay(d.run);
 };
 
-$('v-go').onclick = startGame;
+$('v-go').onclick = () => startGame(false);
 $('v-again').onclick = () => { show('v-start'); startGame(); };
 $('v-close').onclick = () => location.assign('../index.html#minigames');
 
@@ -272,6 +296,7 @@ $('v-close').onclick = () => location.assign('../index.html#minigames');
   if (!r.ok) { block(r.error || 'Không tải được', 'Kiểm tra kết nối rồi thử lại.'); return; }
   const d = r.data;
   paintLevels(d.levels || []);
+  if (d.cards != null) paintCards(d.cards);
   if (d.run) return paintPlay(d.run);
   show('v-start');
   paintTurns(d.turnsLeft);

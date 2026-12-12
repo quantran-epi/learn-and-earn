@@ -40,7 +40,7 @@ let nGrid = 0;
 let nWrapped = 0;
 // Container flex-wrap do người viết tay ở css/legacy-fixes.css. Thêm tên class vào đây
 // khi thêm container wrap mới, kèm rule bù tương ứng.
-const handledWrapped = ['.collection-row', '.gift-card', '.topbar', '.mini-kcard-name', '.mini-meta'];
+const handledWrapped = ['.collection-row', '.gift-card', '.topbar', '.mini-kcard-name', '.mini-meta', '.mini-kcard-foot'];
 const missingWrapped = [];
 
 const emit = (rule, media) => {

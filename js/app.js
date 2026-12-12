@@ -415,6 +415,33 @@ function missionRow(m, s, { button = true } = {}) {
   </li>`;
 }
 
+// Nhiệm vụ thưởng THẺ BÀI (2 nhiệm vụ đề, trần 2 thẻ/ngày). Server kiểm tiến độ + nhận.
+function missionCardRow(m) {
+  const done = m.progress >= m.target;
+  return `<li class="mission ${m.claimed ? 'is-claimed' : done ? 'is-done' : ''}">
+    <span class="mission-emoji">${m.icon || '🎴'}</span>
+    <span class="mission-main">
+      <span class="mission-top"><b>${esc(m.name)}</b><span class="mission-band band-week">Thẻ</span></span>
+      <span class="mission-bar"><span class="fill" style="width:${Math.min(100, (m.progress / m.target) * 100)}%"></span></span>
+      <small class="muted">${m.progress}/${m.target} · thưởng 1 thẻ</small>
+    </span>
+    ${m.claimed ? '<span class="mission-tag">✅ Đã nhận</span>'
+      : done ? `<button class="btn mission-claim" type="button" data-cardclaim="${esc(m.id)}">Nhận 1 thẻ</button>`
+        : `<span class="mission-tag">${m.progress}/${m.target}</span>`}
+  </li>`;
+}
+function wireCardClaim() {
+  document.querySelectorAll('[data-cardclaim]').forEach((b) => { b.onclick = async () => {
+    if (b.disabled) return;
+    b.disabled = true;
+    try {
+      const res = await api('action', { action: { type: 'claimCardMission', missionId: b.dataset.cardclaim }, actionId: actionId() });
+      applyServer(res); stateRevision++; await saveState(); renderStats(); render();
+      toast(`🎴 Nhận 1 thẻ · còn ${res.cards || 0} thẻ`);
+    } catch (err) { toast(`Chưa nhận được: ${err.message}`); render(); }
+  }; });
+}
+
 function wireMissionClaim() {
   document.querySelectorAll('[data-claim]').forEach((b) => { b.onclick = async () => {
     if (b.disabled) return;
@@ -448,6 +475,11 @@ function renderMissions() {
       ${claimable ? `<div class="missions-callout">${claimable} nhiệm vụ đã xong — nhận thưởng ngay bên dưới! 👇</div>` : ''}
     </div>
     <div class="card missions-card">
+      <div class="missions-group-title">🎴 Thẻ bài <small class="muted">· tối đa 2 thẻ/ngày</small></div>
+      <p class="muted">🎴 Thẻ bài: ${Number(s.cards) || 0}</p>
+      <ul class="missions-list">${(s.cardMissions || []).map((m) => missionCardRow(m)).join('')}</ul>
+    </div>
+    <div class="card missions-card">
       <div class="missions-group-title">☀️ Hôm nay <small class="muted">· đổi mới mỗi ngày</small></div>
       <ul class="missions-list">${missions.map((m) => missionRow(m, s)).join('')}</ul>
     </div>
@@ -461,6 +493,7 @@ function renderMissions() {
     </div>
     <div class="card" style="margin-top:12px"><small class="muted"><b>Cách chơi:</b> mỗi ngày 3 nhiệm vụ (1 dễ, 1 vừa, 1 khó), mỗi tuần và mỗi tháng thêm 1 nhiệm vụ lớn thưởng cao. Cứ học bình thường — đọc bài, luyện, thử thách, hạ boss, mở thẻ — là tự nhiên hoàn thành. Mốc ngày reset hằng ngày, mốc tuần reset thứ Hai, mốc tháng reset đầu tháng.</small></div>`;
   wireMissionClaim();
+  wireCardClaim();
 }
 
 function homeMissionsCard(s) {
@@ -1295,6 +1328,7 @@ function paintPromoFab() {
 // Lịch mở do server quyết (POST /minigames), client chỉ hiển thị. Ngoài lịch vẫn liệt kê,
 // nút disable + lý do; server cũng chặn ở /chain nên không thể lách bằng cách gọi thẳng.
 let miniData = null;
+let miniCards = 0;
 let miniLoadedAt = 0;
 async function loadMinigames() {
   const endpoint = getState().endpoint;
@@ -1305,9 +1339,21 @@ async function loadMinigames() {
       body: JSON.stringify({ token: getState().token }),
     });
     const data = await res.json();
-    if (data && data.ok) { miniData = data.games; miniLoadedAt = Date.now(); }
+    if (data && data.ok) { miniData = data.games; miniCards = Number(data.cards) || 0; miniLoadedAt = Date.now(); }
   } catch { /* mất mạng: giữ dữ liệu cũ, màn vẫn vẽ được */ }
   return miniData;
+}
+
+// POST tới /mini hoặc /chain: dùng chung cho nút "Dùng 1 thẻ" trong màn danh sách.
+async function miniPost(path, payload) {
+  const endpoint = getState().endpoint;
+  try {
+    const res = await fetch(`${endpoint}${path}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...payload, token: getState().token }),
+    });
+    return await res.json().catch(() => ({ ok: false, error: `HTTP ${res.status}` }));
+  } catch { return { ok: false, error: 'Không kết nối được server' }; }
 }
 
 // Số lượt còn lại do server tính (đã gồm lượt admin tặng). Lượt đã trừ lúc bắt đầu chơi,
@@ -1329,6 +1375,7 @@ function renderMinigames() {
       <h2>Minigame</h2>
       <p class="muted">Mỗi game mở theo lịch riêng. Chọn một game để chơi.</p>
       <span class="mini-count">${esc(head)}</span>
+      <span class="mini-cards">🎴 Thẻ bài: ${miniCards}</span>
     </div>
     ${!games ? '<div class="mini-skel" aria-hidden="true"></div>' : games.map((g) => {
       const ready = g.open && (g.turnsLeft === null || g.turnsLeft > 0);
@@ -1354,7 +1401,8 @@ function renderMinigames() {
           ${ready
             ? `<button class="mini-go" type="button" data-mini="${esc(g.id)}">Chơi →</button>`
             : `<button class="mini-go" type="button" disabled>${esc(g.open ? 'Hết lượt' : 'Chưa mở')}</button>
-               <span class="mini-why">${esc(g.open ? 'Hết lượt hôm nay' : closedWhy)}</span>`}
+               <span class="mini-why">${esc(g.open ? 'Hết lượt hôm nay' : closedWhy)}</span>
+               ${g.open && g.turnsLeft === 0 && miniCards > 0 ? `<button class="mini-go mini-card" type="button" data-minicard="${esc(g.id)}">Dùng 1 thẻ để chơi thêm</button>` : ''}`}
         </div>
       </article>`;
     }).join('')}
@@ -1362,6 +1410,33 @@ function renderMinigames() {
   el.querySelectorAll('[data-mini]').forEach((b) => {
     const id = b.getAttribute('data-mini');
     b.onclick = () => location.assign(id === 'chain' ? './docs/word-chain.html' : `./docs/mini-play.html?g=${encodeURIComponent(id)}`);
+  });
+  // Hết lượt: đổi 1 thẻ lấy 1 lượt của đúng game đó (server kiểm lịch + trừ thẻ).
+  el.querySelectorAll('[data-minicard]').forEach((b) => {
+    b.onclick = async () => {
+      const id = b.getAttribute('data-minicard');
+      const g = (miniData || []).find((x) => x.id === id) || { name: 'game' };
+      const go = await confirmDialog({
+        icon: '🎴', title: 'Dùng 1 thẻ?',
+        body: `Đổi 1 thẻ lấy 1 lượt ${g.name} hôm nay. Bạn còn ${miniCards} thẻ.`,
+        confirm: 'Dùng thẻ', cancel: 'Để sau',
+      });
+      if (!go) return;
+      b.disabled = true;
+      try {
+        const res = await miniPost(id === 'chain' ? '/chain' : '/mini', id === 'chain'
+          ? { token: getState().token, op: 'start', level: 'easy', withCard: true }
+          : { token: getState().token, game: id, op: 'start', level: 'easy', withCard: true });
+        if (!res.ok) throw new Error(res.error || 'Chưa dùng được thẻ');
+        // Server nhận rồi: sang trang chơi, lượt đã mở sẵn (vào trang sẽ resume, không trừ thêm).
+        miniLoadedAt = 0;
+        location.assign(id === 'chain' ? './docs/word-chain.html?card=1' : `./docs/mini-play.html?g=${encodeURIComponent(id)}&card=1`);
+      } catch (err) {
+        b.disabled = false;
+        toast(err.message);
+        loadMinigames().then(() => { if (view.name === 'minigames') renderMinigames(); });
+      }
+    };
   });
   // Vào lại màn này thì đọc lại số lượt (vừa chơi xong / admin vừa tặng); dữ liệu cũ vẽ ngay
   // trước để màn không nhấp nháy trống.

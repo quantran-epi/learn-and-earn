@@ -55,3 +55,7 @@
 /* .mini-meta — gap 6px, flex-wrap, align-items mặc định (stretch): lề dư dưới/dòng cuối
    không nhìn thấy vì container không có nền. */
 .no-gap .mini-meta > * { margin: 0 6px 6px 0; }
+
+/* .mini-kcard-foot — gap 10px, flex-wrap (nút Chơi + lý do + nút Dùng thẻ), align-items center.
+   Margin đối xứng 5px trên/dưới để align-items: center căn đúng margin box. */
+.no-gap .mini-kcard-foot > * { margin: 5px 10px 5px 0; }

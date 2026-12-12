@@ -2,6 +2,7 @@
 import { DEFAULT_REWARDS, DEFAULT_CHEERS, rollMysteryBox } from '../js/rewards.js';
 import { fromBox } from '../js/mystery-box.js';
 import { levelFor, isRewardUnlocked, daysFor, rewardGate, maskedRewardIds } from '../js/levels.js';
+import { claimCardMission, cardMissionsForClient, cardsOf, awardLevelCards, addCards } from './mini-games.mjs';
 import { STEPS } from '../js/content.js';
 import { buildExam } from '../js/exam.js';
 import { chaptersOf, chapterKey, comboFactor, rankOfLevel, rollCard, cardsInRank, missionsFor, missionProgress, emptyCounters, collectionOf, setStatus, themeById, allSetsReady, LIFE_BOX, periodMissions, weekKey, monthKey } from '../js/progress.js';
@@ -76,6 +77,10 @@ export const EMPTY_STATE = () => ({
   // Lời mời chơi minigame do admin push, RIÊNG từng user: { <gameId>: { at, seen:false } }.
   // Fail-closed: không có khoá = không thấy modal. Lịch mở game KHÔNG bị đụng tới.
   miniInvites: null,
+  // Thẻ bài: 1 thẻ = 1 lượt chơi thêm của bất kỳ game đang mở hôm đó. Không reset theo ngày.
+  cards: 0,
+  cardAwardLv: 0,    // cấp cao nhất đã thưởng thẻ (chống thưởng lại khi reload)
+  cardDay: null,     // { day, claims:[nhiệm vụ đã nhận], awarded: thẻ nhiệm vụ hôm nay }
 
   rewards: [], redemptions: [], history: [],
   // Bộ đếm nhiệm vụ tuần/tháng: KHÔNG reset theo ngày, reset khi sang kỳ mới.
@@ -413,6 +418,10 @@ export function readState(data, userId) {
   for (const [gid, arr] of Object.entries(state.miniUsed)) {
     state.miniUsed[gid] = Array.isArray(arr) ? arr.filter((w) => typeof w === 'string' && /^[a-z]{2,20}$/.test(w)).slice(-2000) : [];
   }
+  // Thẻ bài: số nguyên 0..99, server giữ. Client chỉ đọc.
+  state.cards = Math.min(99, num(state.cards));
+  state.cardAwardLv = Math.min(8, num(state.cardAwardLv));
+  state.cardDay = isObj(state.cardDay) ? { ...state.cardDay } : null;
   for (const [gid, inv] of Object.entries(state.miniInvites)) {
     if (!isObj(inv) || !(Number(inv.at) > 0)) { delete state.miniInvites[gid]; continue; }
     state.miniInvites[gid] = { at: Number(inv.at), seen: inv.seen === true };
@@ -455,6 +464,16 @@ export function writeState(data, userId, state) {
 // Sổ cái điểm: MỘT dòng mỗi lần số dư đổi (cộng hoặc tiêu), kèm số dư sau khi đổi.
 // Chỉ ghi thêm — không đụng logic chấm điểm. 20k dòng ≈ 1 năm, đủ để admin tra ngược.
 export const LEDGER_MAX = 20000;
+// Sổ thẻ bài: mỗi lần số thẻ đổi (nhiệm vụ / admin tặng / tiêu) ghi 1 dòng để admin tra.
+// Không nằm trong state user (file data.json đã backup Telegram) — chỉ thêm, cap 5000.
+export const CARD_LOG_MAX = 5000;
+export function logCards(data, userId, delta, after, why = '') {
+  const d = Math.round(Number(delta) || 0);
+  if (!d) return;
+  data.cardLog ||= [];
+  data.cardLog.push({ userId, delta: d, at: Date.now(), after: Math.max(0, Math.round(Number(after) || 0)), why: String(why || '').slice(0, 80) });
+  if (data.cardLog.length > CARD_LOG_MAX) data.cardLog = data.cardLog.slice(-CARD_LOG_MAX);
+}
 export function logPoints(data, userId, type, gained, after, why = '') {
   const delta = Math.round(Number(gained) || 0);
   if (!delta) return;
@@ -581,7 +600,8 @@ export function stateForClient(state, userId) {
     return { ...m, progress: missionProgress(m, counters), claimed: claimed.includes(m.id) };
   });
   const collection = collectionOf(state.cardCopies, state.spentCards);
-  return { ...state, streak: streakForClient(state), daily, missions, periodMissions: periods, collection, allSetsReady: allSetsReady(state.cardCopies, state.spentCards), lifeBox: LIFE_BOX, shopV: shopVersionOf(state) };
+  const cardMissions = cardMissionsForClient(state, daily.counters);
+  return { ...state, streak: streakForClient(state), daily, missions, cardMissions, cards: cardsOf(state), periodMissions: periods, collection, allSetsReady: allSetsReady(state.cardCopies, state.spentCards), lifeBox: LIFE_BOX, shopV: shopVersionOf(state) };
 }
 
 // Bản "danh mục quà" user đã được báo gần nhất — dedupe theo từng user.
@@ -599,6 +619,7 @@ export function applyAction(data, userId, action, actionId) {
   }
   const state = readState(data, userId);
   const a = action || {};
+
   // Event chỉ mở khi user được bật VÀ khung ngày của loại đó đang trong hạn.
   // Cùng một câu lỗi cho mọi lý do — không lộ "sắp mở" hay "đã hết hạn" ra client.
   const eventLive = (type) => eventPhaseOpen(eventPhaseFor(state, config, type));
@@ -608,6 +629,7 @@ export function applyAction(data, userId, action, actionId) {
   let spend = 0;      // số điểm BỊ TRỪ (mua quà) — ghi sổ cái âm, không đụng `gained`
   let extra = 0;      // điểm cộng ngoài `gained` (thưởng boss lần đầu) — chỉ để ghi sổ cái
   let why = '';       // lý do ghi kèm sổ cái điểm (admin đọc)
+  let cardGain = 0;   // thẻ bài vừa nhận từ nhiệm vụ (ghi sổ thẻ, không phải điểm)
   let limitReason = '';  // '' | 'lessonSlots' | 'examSlots' | 'bossSlots' (hết quota tính điểm)
   let limited = false;
   let correct = 0;
@@ -801,8 +823,14 @@ export function applyAction(data, userId, action, actionId) {
     }].slice(-200);
     state.lifeBoxClaimed = true;
     lifeBox = { kind: 'life', title: LIFE_BOX.name, item: { id: item.id, name: item.name, icon: item.icon, cost: num(item.cost) } };
-  } else if (a.type === 'claimMission') {
-    touchDay(state);
+  } else if (a.type === 'claimCardMission') {
+    // Nhiệm vụ thưởng thẻ bài (sếp chốt 2026-12-12): 2 nhiệm vụ đề, trần 2 thẻ/ngày,
+    // idempotent 1 lần/ngày/nhiệm vụ. Đếm bằng counter thật, server tự kiểm.
+    const out = claimCardMission(state, clean(a.missionId, 20), state.daily.counters);
+    gained = 0;
+    why = `Nhiệm vụ thẻ: ${clean(a.missionId, 20)}`;
+    cardGain = out.gained;
+  } else if (a.type === 'claimMission') {    touchDay(state);
     const mid = clean(a.missionId, 20);
     const period = clean(a.period, 10) || 'day';
     if (!['day', 'week', 'month'].includes(period)) throw new Error('Nhiệm vụ không hợp lệ');
@@ -1236,14 +1264,20 @@ export function applyAction(data, userId, action, actionId) {
     const seen = String(a.version || '');
     state.rewardNewV = /^\d+$/.test(seen) ? seen : String(config.shopV || '');
   } else throw new Error('Hành động không hợp lệ');
+  // Lên cấp -> +1 thẻ/cấp, MỘT lần đời/user (state.cardAwardLv). Nguồn riêng, không tính
+  // trần 2 thẻ/ngày. Tính SAU hành động vì ngày hoạt động/streak vừa có thể đổi.
+  const lvGain = awardLevelCards(state, levelFor(state.activeDays || 0, state.streak || 0).lv);
   writeState(data, userId, state);
+  if (lvGain) logCards(data, userId, lvGain, state.cards, 'Lên cấp');
   // Sổ cái điểm: mỗi lần số dư đổi đều ghi 1 dòng (cộng và tiêu), kèm số dư sau cùng.
   logPoints(data, userId, a.type || 'other', gained + extra - spend, state.xp, why);
   const missions = missionsFor(state.daily.date, userId).map((m) => ({ ...m, progress: missionProgress(m, state.daily.counters), claimed: state.daily.claimed.includes(m.id) }));
   // Lưu cả kết quả phụ trong idem: nếu client gửi lại (mất mạng) thì vẫn hiện đúng
   // boss/card/hộp thay vì "boss thua" oan.
   if (idemKey) data.idem[idemKey] = { at: Date.now(), gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, lixi: lixiOut, missions };
-  return { duplicate: false, gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, lixi: lixiOut, missions, attempt, state: stateForClient(state, userId) };
+  // Sổ thẻ: nhiệm vụ thưởng thẻ ghi ở đây để admin tra (không đụng sổ điểm).
+  if (cardGain) logCards(data, userId, cardGain, state.cards, why);
+  return { duplicate: false, gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, lixi: lixiOut, missions, cardGain, cards: state.cards, attempt, state: stateForClient(state, userId) };
 }
 
 // Admin sửa quà qua bot: chỉ đổi tên/giá/icon, giữ nguyên id và lịch sử đơn.

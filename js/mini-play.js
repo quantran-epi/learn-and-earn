@@ -50,6 +50,15 @@ function startTimer() {
   view.timer = setInterval(paint, 200);
 }
 
+// Thẻ bài (server giữ): hiện trên đầu trang, không tự tính/trừ ở client.
+function paintCards(n) {
+  view.cards = Number(n) || 0;
+  for (const id of ['v-cards', 'v-cards-play']) {
+    const el = $(id);
+    if (el) { el.textContent = `🎴 Thẻ bài: ${view.cards}`; el.hidden = false; }
+  }
+}
+
 function paintTurns(n) {
   const label = Number.isFinite(Number(n)) ? (n > 0 ? `Còn ${n} lượt hôm nay` : 'Hết lượt hôm nay') : '';
   $('v-turns').textContent = label;
@@ -146,8 +155,14 @@ function paintScramble(round) {
         paint();
       };
     });
-    $('v-sc-hint').textContent = round.hintsLeft > 0 ? `Gợi ý (còn ${round.hintsLeft})` : 'Hết gợi ý';
-    $('v-sc-hint').disabled = !(round.hintsLeft > 0);
+    // Mỗi CÂU 1 gợi ý, mở đúng 1 chữ; sang câu mới có lại (cờ nằm trên round ở server).
+    // Từ ≤4 chữ: gợi ý 1 chữ là cho không đáp án -> không cho (server cũng chặn 'nohint').
+    const short = (Number(round.len) || 0) <= 4;
+    // Free hết mới cho mua bằng điểm (3 điểm/gợi ý, server trừ).
+    $('v-sc-hint').hidden = short;
+    $('v-sc-hint').textContent = round.hintsLeft > 0 ? 'Gợi ý' : 'Đổi 3 điểm lấy gợi ý';
+    $('v-sc-hint').disabled = false;
+    $('v-sc-hint').dataset.paid = round.hintsLeft > 0 ? '' : '1';
   };
   view.picked = [];
   view.scPickOf = [];
@@ -238,22 +253,28 @@ $('v-sc-check').onclick = () => {
 };
 $('v-sc-hint').onclick = async function () {
   this.disabled = true;
-  const r = await call('hint');
+  const paid = this.dataset.paid === '1';
+  this.disabled = true;
+  const r = await call('hint', paid ? { paid: true } : {});
   if (!r.ok) { this.disabled = false; return setMsg(r.error || 'Chưa mở được gợi ý'); }
+  if (paid) setMsg('Đã đổi 3 điểm lấy 1 gợi ý', false);
   paintRound(r.data.round, { idx: r.data.run.idx, rounds: r.data.run.rounds });
 };
 
 // ---------- Bắt đầu / kết thúc ----------
-async function start(level) {
+async function start(level, withCard = false) {
   $('v-go').disabled = true;
-  const r = await call('start', { level });
+  const r = await call('start', { level, withCard });
   $('v-go').disabled = false;
   if (!r.ok) {
     if (r.code === 'closed' || (r.error && r.error.startsWith('Game chỉ mở'))) return block(r.error);
-    if (r.error && r.error.startsWith('Hết lượt')) return block('Hết lượt hôm nay', 'Mai quay lại nhé.');
+    if (r.code === 'turns' || (r.error && r.error.startsWith('Hết lượt'))) return outOfTurns(r.data);
+    if (r.code === 'nocards') return outOfTurns(r.data, true);
     return setMsg(r.error || 'Chưa bắt đầu được');
   }
   const d = r.data;
+  if (!d.resumed) view.attempt = (view.attempt || 0) + 1;   // chống double-click khi tiêu thẻ
+  paintCards(d.cards);
   view.ms = d.msLeft;
   view.deadline = serverNow() + d.msLeft;
   show('v-play');
@@ -285,6 +306,19 @@ function finish(d) {
 function block(title, sub = '') {
   show('v-block');
   $('v-block-body').innerHTML = `<b>${esc(title)}</b>${sub ? `<br><span class="muted">${esc(sub)}</span>` : ''}`;
+  $('v-block-card').hidden = true;
+}
+
+// Hết lượt: đổi 1 thẻ lấy đúng 1 lượt của game này (server kiểm + trừ). 0 thẻ thì nói rõ.
+function outOfTurns(d, noCards = false) {
+  if (d && d.cards != null) paintCards(d.cards);
+  block('Hết lượt hôm nay', view.cards > 0
+    ? `Bạn còn ${view.cards} thẻ bài. Đổi 1 thẻ để chơi thêm một lượt.`
+    : (noCards ? 'Bạn chưa có thẻ. Hoàn thành nhiệm vụ để kiếm thêm.' : 'Mai quay lại nhé — hoặc nhận thẻ từ nhiệm vụ.'));
+  const btn = $('v-block-card');
+  btn.hidden = !(view.cards > 0);
+  btn.textContent = `Dùng 1 thẻ để chơi thêm`;
+  btn.onclick = () => start(view.level, true);
 }
 
 $('v-go').onclick = () => start(view.level);
@@ -300,6 +334,7 @@ $('v-close').onclick = () => location.assign('../index.html#minigames');
   const d = r.data;
   view.gameName = TITLES[GAME];
   paintLevels(d.levels || {});
+  if (d.cards != null) paintCards(d.cards);
   $('v-intro').textContent = d.intro || '';
   if (d.run) {
     view.ms = d.msLeft; view.deadline = serverNow() + d.msLeft;

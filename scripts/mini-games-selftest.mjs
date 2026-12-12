@@ -103,7 +103,7 @@ const seq = (vals) => { let i = 0; return () => vals[i++ % vals.length]; };
     for (const r of run.rounds) {
       assert.notEqual(r.letters.join(''), r.word, 'chữ xáo KHÁC thứ tự đáp án');
       assert.deepEqual([...r.letters].sort(), [...r.word].sort(), 'đủ chữ cái');
-      assert.equal(r.hintsLeft, GAMES.scramble.levels[level].hints, 'số gợi ý đúng mức');
+      assert.equal(r.hintsLeft, 1, 'mọi mức: đúng 1 gợi ý mỗi câu');
     }
   }
 }
@@ -153,13 +153,34 @@ for (const [id, g] of Object.entries(GAMES)) {
   assert.equal(turnsLeftOf(s, 'listen', NOON + 100), GAMES.listen.daily - 1, 'không hoàn lượt');
 }
 
-// --- hint (scramble): trừ trên server, hết thì thôi ---
+// --- gợi ý: MỖI CÂU 1 lần, mở ĐÚNG 1 chữ; sang câu mới có lại; reload câu đang chơi vẫn chặn ---
 {
-  const s = state0();
-  startGame(s, 'scramble', 'easy', NOON);
-  const max = GAMES.scramble.levels.easy.hints;
-  for (let i = 0; i < max; i++) assert.ok(useHint(s, 'scramble', NOON), 'còn gợi ý');
-  assert.equal(useHint(s, 'scramble', NOON), null, 'hết gợi ý thì không mở thêm');
+  for (const level of ['easy', 'medium', 'hard', 'super']) {
+    let continues = false;
+    const s = state0();
+    const run = startGame(s, 'scramble', level, NOON).run;
+    const r0 = run.rounds[0];
+    if (r0.word.length <= 4) {
+      const e = (() => { try { useHint(s, 'scramble', NOON); } catch (x) { return x; } })();
+      assert.equal(e && e.code, 'nohint', `${level}: từ 4 chữ không gợi ý được`);
+      continues = true;
+    }
+    const h = continues ? null : useHint(s, 'scramble', NOON);
+    if (!continues) assert.ok(h && h.hintUsed, `${level}: mở được gợi ý lần 1`);
+    if (!continues) {
+      assert.equal(h.mask.filter(Boolean).length, 1, `${level}: mở ĐÚNG 1 chữ`);
+      const i = h.mask.findIndex(Boolean);
+      assert.equal(h.mask[i], r0.word[i], `${level}: chữ mở đúng vị trí`);
+      assert.equal(useHint(s, 'scramble', NOON), null, `${level}: bấm lần 2 trong cùng câu bị chặn`);
+    }
+    // sang câu mới: có lại 1 gợi ý
+    const w = run.rounds[0].word;
+    submit(s, 'scramble', w, NOON + 1000);
+    const r1 = gameOf(s, 'scramble', NOON + 1000).run;
+    assert.equal(r1.hintUsed, undefined, `${level}: cờ gợi ý theo TỪNG câu, không phải cả lượt`);
+    assert.ok(r1.rounds[r1.idx].hintsLeft === 1, `${level}: câu 2 có lại 1 gợi ý`);
+    if (r1.rounds[r1.idx].word.length > 4) assert.ok(useHint(s, 'scramble', NOON + 1000), `${level}: câu 2 dùng được gợi ý`);
+  }
 }
 
 // --- state riêng từng user + reset theo ngày ---
@@ -297,11 +318,13 @@ console.log('OK — 3 minigame: pool 4–10 chữ có nghĩa TV, xếp chữ LU�
   assert.equal(turnsLeftOf(s, 'listen', NOON), 1, 'used 3 + tặng 2 => còn 1');
   assert.equal(turnsLeftOf(s, 'listen', NOON + 86_400_000), 2, 'sang ngày mới về 2');
 }
-// 6) Siêu cấp scramble: 0 gợi ý => useHint trả null ngay.
+// 6) Siêu cấp scramble: cũng 1 gợi ý/câu (sếp chốt 2026-12-12: mọi mức như nhau).
 {
   const s = state0();
   startGame(s, 'scramble', 'super', NOON);
-  assert.equal(useHint(s, 'scramble', NOON), null, 'siêu cấp không có gợi ý');
+  const h = useHint(s, 'scramble', NOON);
+  assert.ok(h && h.mask.filter(Boolean).length === 1, 'siêu cấp cũng mở đúng 1 chữ');
+  assert.equal(useHint(s, 'scramble', NOON), null, 'nhưng vẫn chỉ 1 lần/câu');
 }
 // 7) Từ ngắn/1 chữ: scramble không lộ thứ tự dù xáo thất bại.
 {
@@ -429,3 +452,141 @@ console.log('OK — edge cases: gửi lặp, giá trị rác, hoa/thường, res
   assert.ok(CHAIN_START_WORDS.includes(r.startWord), 'cạn thì cho phép lặp, không crash');
 }
 console.log('OK — pool theo mức (Dễ/TB lớp 9, Khó lớp 9+10, Siêu cấp lớp 10), cấm trùng 40 lượt/3 game, cạn pool xoay vòng ngầm, cách ly user, nối từ ưu tiên từ mới');
+
+// --- Thẻ bài (server-side, CHƯA bật UI): hết lượt dùng thẻ mở đúng 1 lượt ---
+{
+  const { cardsOf, takeCard, addCards } = await import('./mini-games.mjs');
+  for (const id of ['wordfill', 'listen', 'scramble']) {
+    const s = state0();
+    assert.equal(cardsOf(s), 0, `${id}: user mới 0 thẻ`);
+    // hết 2 lượt, không thẻ => chặn kèm mã 'turns'
+    startGame(s, id, 'easy', NOON); giveUp(s, id, NOON);
+    startGame(s, id, 'easy', NOON + 1000); giveUp(s, id, NOON + 1000);
+    const e1 = (() => { try { startGame(s, id, 'easy', NOON + 2000, { withCard: true }); } catch (e) { return e; } })();
+    assert.equal(e1.code, 'nocards', `${id}: hết lượt + 0 thẻ => 'nocards'`);
+    // có thẻ => mở được, trừ đúng 1 thẻ, used KHÔNG tăng
+    addCards(s, 2);
+    const usedBefore = gameOf(s, id, NOON).used;
+    const r1 = startGame(s, id, 'easy', NOON + 3000, { withCard: true });
+    assert.equal(r1.card, true, `${id}: lượt mở bằng thẻ`);
+    assert.equal(cardsOf(s), 1, `${id}: trừ đúng 1 thẻ`);
+    assert.equal(gameOf(s, id, NOON).used, usedBefore, `${id}: lượt thẻ không ăn used`);
+    assert.equal(turnsLeftOf(s, id, NOON), 0, `${id}: turnsLeft vẫn 0 (không cộng bonus)`);
+    // resume lượt đang dở KHÔNG trừ thêm thẻ
+    const r2 = startGame(s, id, 'easy', NOON + 3500, { withCard: true });
+    assert.equal(r2.resumed, true, `${id}: resume`);
+    assert.equal(cardsOf(s), 1, `${id}: resume không trừ thẻ`);
+    // thẻ cuối dùng nốt rồi hết
+    giveUp(s, id, NOON + 4000);
+    startGame(s, id, 'easy', NOON + 5000, { withCard: true });
+    assert.equal(cardsOf(s), 0, `${id}: dùng thẻ cuối`);
+  }
+  // Sang ngày mới: lượt thẻ hôm qua không ảnh hưởng gì, vẫn 2 lượt.
+  const s = state0();
+  addCards(s, 1);
+  startGame(s, 'listen', 'easy', NOON, { withCard: true });   // còn lượt -> KHÔNG tiêu thẻ
+  assert.equal(cardsOf(s), 1, 'còn lượt thì không tiêu thẻ');
+  assert.equal(turnsLeftOf(s, 'listen', NOON), 1, 'vẫn dùng lượt ngày');
+  assert.throws(() => takeCard(state0()), /chưa có thẻ/, 'không có thẻ thì không trừ âm');
+  assert.equal(addCards(s, 500), 99, 'cap 99 thẻ');
+}
+console.log('OK — thẻ bài: hết lượt mới tiêu, trừ đúng 1, không ăn used/bonus, resume không trừ, 0 thẻ chặn, cap 99');
+
+// --- Nhiệm vụ thưởng thẻ + lên cấp thưởng thẻ ---
+{
+  const { cardMissionsForClient, claimCardMission, awardLevelCards, CARD_DAILY_CAP, cardsOf, addCards } = await import('./mini-games.mjs');
+  const s = state0();
+  const counters = { exams: 0, lessons: 0 };
+  const list0 = cardMissionsForClient(s, counters);
+  assert.equal(list0.length, 2, '2 nhiệm vụ thẻ');
+  assert.equal(CARD_DAILY_CAP, 2, 'trần 2 thẻ/ngày');
+  // 1 đề và 4 bài: chưa nhận được
+  counters.exams = 1; counters.lessons = 4;
+  assert.throws(() => claimCardMission(s, 'exam2', counters), /Chưa hoàn thành/);
+  assert.throws(() => claimCardMission(s, 'lesson5', counters), /Chưa hoàn thành/);
+  assert.equal(cardsOf(s), 0, 'chưa đủ thì không có thẻ');
+  // đủ 2 đề -> nhận 1 thẻ
+  counters.exams = 2;
+  const c1 = claimCardMission(s, 'exam2', counters);
+  assert.equal(c1.gained, 1); assert.equal(cardsOf(s), 1, 'nhận đúng 1 thẻ');
+  assert.throws(() => claimCardMission(s, 'exam2', counters), /đã nhận/, 'không nhận lại');
+  // đủ 5 bài -> thẻ thứ 2, chạm trần
+  counters.lessons = 5;
+  claimCardMission(s, 'lesson5', counters);
+  assert.equal(cardsOf(s), 2, 'nhiệm vụ 2 -> tổng 2 thẻ');
+  assert.equal(cardMissionsForClient(s, counters).every((m) => m.claimed), true, 'cả 2 đã nhận');
+  // nhiệm vụ thứ 3 (giả lập nguồn khác) vượt trần phải bị chặn
+  const s2 = state0();
+  addCards(s2, 0);
+  s2.cardDay = { day: cardMissionsForClient(s2, { exams: 2, lessons: 5 })[0] && new Date(NOON).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }), claims: [], awarded: 2 };
+  assert.throws(() => claimCardMission(s2, 'exam2', counters), /đủ thẻ từ nhiệm vụ/, 'trần 2/ngày chặn');
+  // ngày mới: reset claims + awarded
+  const tomorrow = NOON + 86_400_000;
+  const l2 = cardMissionsForClient(s, counters, tomorrow);
+  assert.equal(l2.some((m) => m.claimed), false, 'sang ngày nhận lại được');
+  // lên cấp: lần đầu chỉ đánh dấu, mỗi cấp +1, nhảy 2 cấp +2, reload không cộng lại
+  const l = state0();
+  assert.equal(awardLevelCards(l, 1), 0, 'lần đầu (lv1) không thưởng sai');
+  assert.equal(cardsOf(l), 0);
+  assert.equal(awardLevelCards(l, 2), 1, 'lên lv2 +1');
+  assert.equal(awardLevelCards(l, 2), 0, 'reload lv2 không cộng lại');
+  assert.equal(awardLevelCards(l, 4), 2, 'nhảy 2 cấp +2');
+  assert.equal(cardsOf(l), 3, 'tổng 3 thẻ từ cấp');
+  assert.equal(awardLevelCards(l, 3), 0, 'tụt cấp không thưởng');
+  assert.equal(awardLevelCards(l, 9), 4, 'lv9 vượt 8 thì chỉ tới 8');
+  assert.equal(cardsOf(l), 7, 'tối đa 7 thẻ cả đời từ cấp');
+  // thẻ từ cấp không bị trần ngày chặn
+  assert.equal(cardsOf(l) > CARD_DAILY_CAP, true, 'cấp không tính trần 2/ngày');
+}
+{
+  // Quét toàn pool: gợi ý không bao giờ mở >1 chữ; từ ≤4 chữ luôn bị chặn.
+  for (let i = 0; i < 60; i++) {
+    const s = state0();
+    const run = startGame(s, 'scramble', 'easy', NOON + i * 1e6).run;
+    const r0 = run.rounds[0];
+    if (r0.word.length <= 4) { assert.throws(() => useHint(s, 'scramble', NOON + i * 1e6), /ngắn/); continue; }
+    const h = useHint(s, 'scramble', NOON + i * 1e6);
+    assert.ok(h.mask.filter(Boolean).length <= 1, 'gợi ý mở tối đa 1 chữ');
+  }
+}
+console.log('OK — nhiệm vụ thẻ: 2 đề/5 bài, idempotent, trần 2/ngày, reset ngày; lên cấp +1/cấp một lần, nhảy cấp đúng, tối đa 7');
+
+// --- Gợi ý trả điểm: 3 điểm/gợi ý, free trước, không đủ điểm chặn, từ ngắn không bán ---
+{
+  const { HINT_COST } = await import('./mini-games.mjs');
+  assert.equal(HINT_COST, 3, 'giá 3 điểm/gợi ý');
+  const s = state0();
+  s.xp = 10;
+  const run = startGame(s, 'scramble', 'easy', NOON).run;
+  const r0 = run.rounds[0];
+  if (r0.word.length > 4) {
+    assert.ok(useHint(s, 'scramble', NOON), 'gợi ý free trước');
+    assert.equal(s.xp, 10, 'free thì không trừ điểm');
+    assert.equal(useHint(s, 'scramble', NOON), null, 'hết free, không mua thì chặn');
+    const h = useHint(s, 'scramble', NOON, true);
+    assert.ok(h && h.paid, 'mua được gợi ý');
+    assert.equal(s.xp, 7, 'trừ đúng 3 điểm');
+    assert.equal(h.mask.filter(Boolean).length, 2, 'câu này đã mở 2 chữ (1 free + 1 mua)');
+    s.xp = 2;
+    assert.throws(() => useHint(s, 'scramble', NOON, true), /3 điểm/, 'không đủ điểm chặn');
+    assert.equal(s.xp, 2, 'không trừ khi thiếu điểm');
+    s.xp = 3;
+    useHint(s, 'scramble', NOON, true);
+    assert.equal(s.xp, 0, 'điểm không âm');
+  }
+  // từ ngắn: không bán được
+  const s2 = state0(); s2.xp = 50;
+  for (let i = 0; i < 40; i++) {
+    gameOf(s2, 'scramble', NOON + i * 1e6).bonus = 99;
+    const r = startGame(s2, 'scramble', 'easy', NOON + i * 1e6).run.rounds[0];
+    if (r.word.length <= 4) {
+      const e = (() => { try { useHint(s2, 'scramble', NOON + i * 1e6, true); } catch (x) { return x; } })();
+      assert.equal(e && e.code, 'nohint', 'từ ngắn không bán gợi ý');
+      assert.equal(s2.xp, 50, 'không trừ điểm từ ngắn');
+      giveUp(s2, 'scramble', NOON + i * 1e6);
+      break;
+    }
+    giveUp(s2, 'scramble', NOON + i * 1e6);
+  }
+}
+console.log('OK — gợi ý trả điểm: 3 điểm, free trước, thiếu điểm chặn, từ ngắn không bán, điểm không âm');

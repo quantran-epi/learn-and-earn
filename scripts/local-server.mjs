@@ -6,14 +6,14 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync, openSync, fsyncSync, closeSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, clientRewards, day, DEFAULT_REWARDS, effectiveRewards, expiredPromotions, formatUserReport, giftPoints, logPoints, makeExam, EMPTY_STATE, newData, promoConflict, promotionsOf, readState, runningPromotions, seedUser, stateForClient, writeState, eventWindowsFor } from './local-state.mjs';
+import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, clientRewards, day, DEFAULT_REWARDS, effectiveRewards, expiredPromotions, formatUserReport, giftPoints, logCards, logPoints, makeExam, EMPTY_STATE, newData, promoConflict, promotionsOf, readState, runningPromotions, seedUser, stateForClient, writeState, eventWindowsFor } from './local-state.mjs';
 import { REWARD_PRESETS } from '../js/rewards.js';
 import { createAdmin } from './admin-api.mjs';
 import { createBackup } from './backup.mjs';
 import { createPresence } from './presence.mjs';
 import { createLessonLog } from './lesson-log.mjs';
 import { chainOf, chainForClient, startRun, userTurn, aiTurn, turnsLeft, endRun, expireRun, MINIGAMES, scheduleOf, scheduleLabel, isOpenToday, nextOpenLabel } from './word-chain.mjs';
-import { GAMES, turnsLeftOf, startGame, submit, giveUp, useHint, msLeft, gameOf } from './mini-games.mjs';
+import { GAMES, turnsLeftOf, startGame, submit, giveUp, useHint, msLeft, gameOf, cardsOf } from './mini-games.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const contentDir = join(here, '..', 'content');
@@ -933,10 +933,10 @@ createServer(async (req, res) => {
     // (disabled + lý do) để user biết khi nào mở.
     const minUser = sessionUser();
     const now = Date.now();
+    const st = minUser ? readState(data, minUser) : null;
     const list = MINIGAMES.map((g) => {
       const days = scheduleOf(data.config, g.id);
       const open = isOpenToday(data.config, g.id, now);
-      const st = minUser ? readState(data, minUser) : null;
       return {
         id: g.id, name: g.name, icon: g.icon, desc: g.desc, daily: g.daily,
         days, schedule: scheduleLabel(days), open,
@@ -947,7 +947,7 @@ createServer(async (req, res) => {
           ? { at: st.miniInvites[g.id].at } : null,
       };
     });
-    return sendJson(res, { ok: true, games: list, now }, 200, origin);
+    return sendJson(res, { ok: true, games: list, cards: st ? cardsOf(st) : 0, now }, 200, origin);
   }
 
   if (url.pathname === '/chain') {
@@ -970,14 +970,18 @@ createServer(async (req, res) => {
         // Đồng hồ client chạy hết rồi hỏi lại: dọn lượt quá hạn ở server để `last` có số từ,
         // màn kết thúc không hiện 0/0 (không đụng lượt còn hạn hay lượt AI).
         if (expireRun(st, now)) { writeState(data, chainUser, st); save(); }
-        return sendJson(res, { ok: true, ...chainForClient(st, now), now }, 200, origin);
+        return sendJson(res, { ok: true, ...chainForClient(st, now), cards: cardsOf(st), now }, 200, origin);
       }
       if (op === 'start') {
-        const { run, resumed } = startRun(st, clean(body.level, 10), now);
+        // withCard: hết lượt ngày thì server tiêu 1 thẻ cho đúng lượt này.
+        const before = cardsOf(st);
+        const { run, resumed, card } = startRun(st, clean(body.level, 10), now, { withCard: body.withCard === true });
+        const spent = before !== cardsOf(st);
+        if (spent) logCards(data, chainUser, -1, cardsOf(st), 'Tiêu thẻ: Nối từ tiếng Anh');
         writeState(data, chainUser, st);
         save();
         // AI mở màn: trả chuỗi (1 từ của AI) để client vẽ ngay.
-        return sendJson(res, { ok: true, resumed, run: chainForClient(st, now).run, turnsLeft: turnsLeft(st, now), now }, 200, origin);
+        return sendJson(res, { ok: true, resumed, run: chainForClient(st, now).run, turnsLeft: turnsLeft(st, now), cards: cardsOf(st), card, cardSpent: spent, now }, 200, origin);
       }
       // Cửa thắng DUY NHẤT: user đủ từ, hoặc AI chịu thua. Cộng điểm một lần, ghi sổ cái.
       // run đã bị clear trong cả hai nhánh nên gọi lại không cộng đôi (idempotent).
@@ -1029,7 +1033,7 @@ createServer(async (req, res) => {
 
   const extraHint = (g, v) => g === 'wordfill' ? `${v.len[0]}–${v.len[1]} chữ · mở ${v.reveal} chữ · ${Math.round(v.ms / 1000)} giây mỗi từ`
     : g === 'listen' ? `${v.options} lựa chọn · ${Math.round(v.ms / 1000)} giây mỗi câu`
-      : `${v.len[0]}–${v.len[1]} chữ · ${v.hints} gợi ý · ${Math.round(v.ms / 1000)} giây mỗi từ`;
+      : `${v.len[0]}–${v.len[1]} chữ · ${Math.round(v.ms / 1000)} giây mỗi từ${v.len[0] > 4 ? ' · 1 gợi ý mỗi câu' : ' · từ 4 chữ không gợi ý'}`;
 
   if (url.pathname === '/mini') {
     // 3 game mới (wordfill, listen, scramble). Cùng luật hạ tầng với /chain: trừ lượt lúc
@@ -1063,6 +1067,7 @@ createServer(async (req, res) => {
       ok: true,
       game,
       turnsLeft: turnsLeftOf(mst, game, now),
+      cards: cardsOf(mst),
       msLeft: msLeft(r, now),
       deadlineAt: r ? Number(r.deadlineAt) : 0,
       now,
@@ -1078,24 +1083,35 @@ createServer(async (req, res) => {
           blurb: extraHint(game, v),
         }]));
         const r = gameOf(mst, game, now).run;
-        if (!r) return sendJson(res, { ok: true, game, turnsLeft: turnsLeftOf(mst, game, now), levels, intro: GAMES[game].desc }, 200, origin);
+        if (!r) return sendJson(res, { ok: true, game, turnsLeft: turnsLeftOf(mst, game, now), cards: cardsOf(mst), levels, intro: GAMES[game].desc }, 200, origin);
         if (r && now > Number(r.deadlineAt)) { giveUp(mst, game, now); writeState(data, mUser, mst); save(); return sendJson(res, { ...view(null), expired: true }, 200, origin); }
         return sendJson(res, view(r), 200, origin);
       }
       if (op === 'start' || op === 'answer' || op === 'hint') {
         const label = scheduleLabel(scheduleOf(data.config, game));
-        if (!cfgOpen()) return sendJson(res, { ok: false, code: 'closed', error: label ? `Game chỉ mở ${label}` : 'Game chưa có lịch mở', turnsLeft: turnsLeftOf(mst, game, now) }, 403, origin);
+        if (!cfgOpen()) return sendJson(res, { ok: false, code: 'closed', error: label ? `Game chỉ mở ${label}` : 'Game chưa có lịch mở', turnsLeft: turnsLeftOf(mst, game, now), cards: cardsOf(mst) }, 403, origin);
       }
       if (op === 'start') {
-        const { run, resumed } = startGame(mst, game, clean(body.level, 10), now);
+        // withCard: server tự kiểm hết lượt + trừ đúng 1 thẻ; client không khai được gì.
+        const before = cardsOf(mst);
+        const { run, resumed, card } = startGame(mst, game, clean(body.level, 10), now, { withCard: body.withCard === true });
+        const spent = before !== cardsOf(mst);
+        if (spent) logCards(data, mUser, -1, cardsOf(mst), `Tiêu thẻ: ${GAMES[game].name}`);
         writeState(data, mUser, mst); save();
-        return sendJson(res, { ...view(run), resumed }, 200, origin);
+        return sendJson(res, { ...view(run), resumed, card, cardSpent: spent }, 200, origin);
       }
       if (op === 'hint') {
-        const round = useHint(mst, game, now);
+        let round = null;
+        const xpBefore = Math.round(Number(mst.xp) || 0);
+        try { round = useHint(mst, game, now, body.paid === true); }
+        catch (e) { return sendJson(res, { ok: false, code: e.code || 'hint', error: e.message, xp: xpBefore, ...view(gameOf(mst, game, now).run) }, 400, origin); }
+        // Trả điểm: ghi sổ cái để tab Điểm admin thấy (-3 mỗi gợi ý mua).
+        const spent = xpBefore - Math.round(Number(mst.xp) || 0);
+        if (spent > 0) logPoints(data, mUser, 'hint', -spent, mst.xp, `Mua gợi ý — ${GAMES[game].name}`);
         writeState(data, mUser, mst); save();
+        if (!round) return sendJson(res, { ok: false, code: 'hint', error: 'Câu này đã dùng gợi ý rồi', ...view(gameOf(mst, game, now).run) }, 400, origin);
         const r2 = gameOf(mst, game, now).run;
-        return sendJson(res, view(r2), 200, origin);
+        return sendJson(res, view(r2, { xp: mst.xp }), 200, origin);
       }
       if (op === 'answer') {
         const out = submit(mst, game, body.value, now);
@@ -1110,7 +1126,7 @@ createServer(async (req, res) => {
       return sendJson(res, { ok: false, error: 'Thao tác không hợp lệ' }, 400, origin);
     } catch (err) {
       writeState(data, mUser, mst); save();
-      return sendJson(res, { ok: false, code: err?.code || '', error: err.message, turnsLeft: turnsLeftOf(mst, game, now) }, err?.code === 'timeout' ? 200 : 400, origin);
+      return sendJson(res, { ok: false, code: err?.code || '', error: err.message, turnsLeft: turnsLeftOf(mst, game, now), cards: cardsOf(mst) }, err?.code === 'timeout' ? 200 : 400, origin);
     }
   }
 
