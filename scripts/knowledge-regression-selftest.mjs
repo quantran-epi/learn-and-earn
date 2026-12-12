@@ -5,12 +5,12 @@
 import assert from 'node:assert/strict';
 
 const { STEPS } = await import('../js/content.js');
-const { EXTRA_STEPS } = await import('../js/content-extra.js');
 
 // ---- gom toàn bộ câu của mọi pool ----
+// STEPS đã là bản GỘP (content.js merge EXTRA_STEPS vào rồi), nên chỉ duyệt STEPS;
+// duyệt thêm EXTRA_STEPS nữa là đếm trùng 150 câu và làm hỏng phép kiểm trùng đề.
 const sets = [];
 for (const [k, v] of Object.entries(STEPS)) sets.push([`main/${k}`, v]);
-for (const [k, v] of Object.entries(EXTRA_STEPS)) sets.push([`extra/${k}`, v]);
 const all = [];
 for (const [label, steps] of sets) for (const st of steps) for (const q of st.questions) all.push({ label, ...q });
 
