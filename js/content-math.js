@@ -96,7 +96,7 @@ export const MATH_STEPS = [
     ],
     formula: '(√a + √b)(√a − √b) = a − b',
     questions: [
-      { id: 'm9-q1', q: 'Rút gọn √(9x²) với x ≥ 0.', options: ['3x', '−3x', '9x', '−3x + 6'], answer: 0, why: '√9 · √x² = 3|x| = 3x vì x ≥ 0.' },
+      { id: 'm9-q1', q: 'Rút gọn √(9x²) với x ≥ 0.', options: ['3x', '−3x', '9x', '3x + 6'], answer: 0, why: '√9 · √x² = 3|x| = 3x vì x ≥ 0.' },
       { id: 'm9-q2', q: 'Trục căn thức ở mẫu của 1/√3 được?', options: ['√3/3', '3', '√3', '1/3'], answer: 0, why: 'Nhân cả tử mẫu với √3: √3/3.' },
       { id: 'm9-q3', q: 'Tính (√5 + √2)(√5 − √2).', options: ['3', '7', '√3', '25 − 4'], answer: 0, why: 'A² − B² = 5 − 2 = 3.' },
       { id: 'm9-q4', q: '√x có nghĩa khi?', options: ['x ≥ 0', 'x > 0', 'mọi x', 'x ≤ 0'], answer: 0, why: 'Căn bậc hai cần biểu thức dưới căn không âm.' },
@@ -221,7 +221,7 @@ export const MATH_STEPS = [
       { id: 'm13-q1', q: 'Giải phương trình √x = 3.', options: ['3', '6', '9', '27'], answer: 2, why: 'Bình phương hai vế: x = 9, thỏa mãn.' },
       { id: 'm13-q2', q: 'Giải √(x + 4) = 5.', options: ['1', '9', '21', '29'], answer: 2, why: 'x + 4 = 25 → x = 21.' },
       { id: 'm13-q3', q: 'Giải √(2x − 3) = x − 3.', options: ['2', '3', '6', '2 và 6'], answer: 2, why: 'Cần x ≥ 3. Bình phương cho x = 2 hoặc 6; x = 2 làm vế phải âm nên bị loại.' },
-      { id: 'm13-q4', q: 'Giải √x + 2 = 5.', options: ['3', '7', '9', '25'], answer: 2, why: 'Chuyển 2 sang vế phải: √x = 3, bình phương hai vế được x = 9 (thỏa x ≥ 0).' },
+      { id: 'm13-q4', q: 'Giải √x + 2 = 5 (căn chỉ trên x).', options: ['3', '7', '9', '25'], answer: 2, why: 'Chuyển 2 sang vế phải: √x = 3, bình phương hai vế được x = 9 (thỏa x ≥ 0).' },
       { id: 'm13-q5', q: 'Tập nghiệm đầy đủ của phương trình √(x²) = 4 là?', options: ['4', '−4', '4 và −4', '16'], answer: 2, why: '√(x²) = |x| = 4 → x = 4 hoặc x = −4.' },
     ],
   },

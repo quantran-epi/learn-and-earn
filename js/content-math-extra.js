@@ -31,9 +31,9 @@ export const MATH_EXTRA_LESSONS = [
     questions: [
       { id: 'm31-q1', q: 'Rút gọn √48.', options: ['4√3', '3√4', '16√3', '8√3'], answer: 0, why: '√48 = √(16·3) = 4√3.' },
       { id: 'm31-q2', q: 'Tính 2√3 + 5√3.', options: ['7√6', '7√3', '10√3', '10√6'], answer: 1, why: 'Các căn đồng dạng nên cộng hệ số: (2 + 5)√3 = 7√3.' },
-      { id: 'm31-q3', q: 'Trục căn thức ở mẫu của 2/√5 cho kết quả nào?', options: ['2√5/5', '√5/10', '2√5', '10/√5'], answer: 0, why: 'Nhân cả tử và mẫu với √5: 2√5/5.' },
+      { id: 'm31-q3', q: 'Trục căn thức ở mẫu của 2/√5 cho kết quả nào?', options: ['2√5/5', '√5/10', '2√5', '√5/5'], answer: 0, why: 'Nhân cả tử và mẫu với √5: 2√5/5.' },
       { id: 'm31-q4', q: 'Tính (√7 + √3)(√7 − √3).', options: ['4', '10', '√4', '49 − 9'], answer: 0, why: 'Dùng (A + B)(A − B) = A² − B² = 7 − 3 = 4.' },
-      { id: 'm31-q5', q: 'Rút gọn √(16x²) với x ≥ 0.', options: ['4x', '−4x', '16x', '4|x| + 1'], answer: 0, why: '√(16x²) = 4|x| = 4x vì x ≥ 0.' },
+      { id: 'm31-q5', q: 'Rút gọn √(16x²) với x ≥ 0.', options: ['4x', '−4x', '16x', '4|x|'], answer: 0, why: '√(16x²) = 4|x| = 4x vì x ≥ 0.' },
     ],
   },
   {
@@ -168,7 +168,7 @@ export const MATH_EXTRA_LESSONS = [
       { id: 'm39-q1', q: 'Giải phương trình √(x + 7) = 4.', options: ['x = 9', 'x = 11', 'x = 16', 'x = 23'], answer: 0, why: 'Cần x + 7 ≥ 0; bình phương: x + 7 = 16 nên x = 9, thỏa mãn.' },
       { id: 'm39-q2', q: 'Giải phương trình √(3x − 2) = x − 2.', options: ['x = 1', 'x = 2', 'x = 4', 'x = 6'], answer: 3, why: 'Cần x ≥ 2. Bình phương: 3x − 2 = (x − 2)² → x = 1 hoặc 6; x = 1 bị loại, x = 6 thỏa mãn.' },
       { id: 'm39-q3', q: 'Tập nghiệm đầy đủ của phương trình √(x² − 4x + 4) = 3 là?', options: ['x = 5', 'x = −1', 'x = 5 hoặc x = −1', 'x = 3'], answer: 2, why: 'Vế trái là |x − 2| = 3 nên x − 2 = ±3, suy ra x = 5 hoặc x = −1.' },
-      { id: 'm39-q4', q: 'Giải √x + 4 = 9.', options: ['x = 5', 'x = 13', 'x = 25', 'x = 81'], answer: 2, why: 'Cô lập căn: √x = 5 → x = 25.' },
+      { id: 'm39-q4', q: 'Giải √(x + 5) = 3.', options: ['x = 5', 'x = 13', 'x = 25', 'x = 81'], answer: 2, why: 'Cô lập căn: √x = 5 → x = 25.' },
       { id: 'm39-q5', q: 'Giải phương trình √(x + 1) + √(x + 6) = 5.', options: ['x = −1', 'x = 0', 'x = 3', 'x = 8'], answer: 2, why: 'Đặt a = √(x + 1), b = √(x + 6). Có b² − a² = 5 và a + b = 5 nên b − a = 1; suy ra b = 3, a = 2, do đó x = 3.' },
     ],
   },

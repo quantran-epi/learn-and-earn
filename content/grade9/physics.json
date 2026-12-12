@@ -247,7 +247,7 @@
         },
         {
           "id": "p11-q4",
-          "q": "Đốt cháy 0,5 kg củi (nhiệt trị xấp xỉ 1,5·10⁷ J/kg) tỏa nhiệt lượng xấp xỉ bao nhiêu?",
+          "q": "Đốt cháy 0,5 kg củi (năng suất toả nhiệt xấp xỉ 1,5·10⁷ J/kg) tỏa nhiệt lượng xấp xỉ bao nhiêu?",
           "options": [
             "7,5·10⁶ J",
             "5·10⁶ J",
@@ -1064,10 +1064,10 @@
           "id": "p49-q1",
           "q": "Thước có vạch nhỏ nhất 1 mm. Kết quả đọc nào hợp lệ?",
           "options": [
-            "12 cm",
             "12,5 cm",
+            "12 cm",
             "12,53 cm",
-            "125 m"
+            "1,25 cm"
           ],
           "answer": 1,
           "why": "Đọc được đến vạch nhỏ nhất 1 mm = 0,1 cm; 12,53 cm vượt quá độ chia của thước."
@@ -1675,7 +1675,7 @@
             "1 000 J",
             "3 600 J",
             "3,6·10⁶ J",
-            "3,6·10³ J"
+            "3,6·10⁵ J"
           ],
           "answer": 2,
           "why": "1 kWh = 1 000 W·3 600 s = 3,6·10⁶ J."
@@ -1710,7 +1710,7 @@
         },
         {
           "id": "p18-q2",
-          "q": "Kim đồng hồ đẩy ngược chiều thì cần làm gì?",
+          "q": "Kim đồng hồ lệch ngược chiều thì cần làm gì?",
           "options": [
             "Đổi cực hai đầu đồng hồ",
             "Tăng thang đo",
@@ -2022,8 +2022,8 @@
           "options": [
             "Sóng điện từ",
             "Sóng cơ",
-            "Sóng ánh sáng",
-            "Sóng từ trường"
+            "Sóng nước",
+            "Sóng âm"
           ],
           "answer": 1,
           "why": "Âm thanh cần môi trường vật chất nên là sóng cơ."
@@ -2056,7 +2056,7 @@
           "id": "p25-q4",
           "q": "Âm thanh truyền nhanh nhất trong môi trường nào?",
           "options": [
-            "Chân không",
+            "Gỗ",
             "Không khí",
             "Nước",
             "Thép"
@@ -2905,7 +2905,7 @@
       "questions": [
         {
           "id": "p50-q1",
-          "q": "Cùng khối lượng, cùng tăng 10 °C, nước hay sắt cần nhiệt lượng lớn hơn? (c_nước > c_sắt)",
+          "q": "Cùng khối lượng, cùng tăng 10 °C, nước hay sắt cần nhiệt lượng lớn hơn? (nhiệt dung riêng của nước lớn hơn của sắt)",
           "options": [
             "Sắt",
             "Nước",
@@ -2941,15 +2941,15 @@
         },
         {
           "id": "p50-q4",
-          "q": "Trong lúc nước sôi ở 100 °C, nhiệt độ của nước?",
+          "q": "Ở áp suất khí quyển bình thường (1 atm), nước sôi ở nhiệt độ nào?",
           "options": [
-            "Tăng tiếp",
-            "Giảm",
-            "Không đổi",
-            "Bằng 0 °C"
+            "0 °C",
+            "37 °C",
+            "100 °C",
+            "212 °C"
           ],
           "answer": 2,
-          "why": "Nhiệt lượng dùng để hóa hơi, nhiệt độ giữ không đổi."
+          "why": "Ở 1 atm nước sôi ở 100 °C. Hạ áp suất thì nhiệt độ sôi giảm, tăng áp suất thì nhiệt độ sôi tăng."
         }
       ]
     },
@@ -3439,15 +3439,15 @@
         },
         {
           "id": "p23-q3",
-          "q": "Vật 2 kg ở cao 5 m (g = 10) có thế năng là?",
+          "q": "Vật 3 kg ở độ cao 4 m (g = 10) có thế năng là?",
           "options": [
-            "10 J",
-            "50 J",
-            "100 J",
-            "200 J"
+            "12 J",
+            "70 J",
+            "120 J",
+            "340 J"
           ],
           "answer": 2,
-          "why": "Wt = mgh = 2·10·5 = 100 J."
+          "why": "Wt = mgh = 3·10·4 = 120 J. Loại 12 J vì quên nhân g; loại 70 J và 340 J vì tính sai."
         },
         {
           "id": "p23-q4",

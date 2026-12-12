@@ -64,7 +64,7 @@ export const EXPANSION_STEPS = {
         { id: 'm53-q1', q: 'Biểu đồ ghi điểm 7: 2 học sinh, 8: 3 học sinh, 9: 1 học sinh. Tổng số học sinh là?', options: ['5', '6', '7', '8'], answer: 1, why: '2 + 3 + 1 = 6 học sinh.' },
         { id: 'm53-q2', q: 'Biểu đồ ghi điểm 7: 2 học sinh, 8: 3 học sinh, 9: 1 học sinh. Điểm trung bình làm tròn đến một chữ số thập phân là?', options: ['7,5', '7,8', '8,0', '8,2'], answer: 1, why: '(7·2 + 8·3 + 9·1)/6 = 47/6 ≈ 7,83, làm tròn 7,8.' },
         { id: 'm53-q3', q: 'Biểu đồ ghi điểm 7: 2 học sinh, 8: 3 học sinh, 9: 1 học sinh. Mốt của bảng điểm là?', options: ['7', '8', '9', 'Không có'], answer: 1, why: 'Điểm 8 có tần số 3, cao nhất.' },
-        { id: 'm53-q4', q: 'Tỉ lệ học sinh đạt 9 điểm là?', options: ['1/6', '1/3', '1/2', '2/3'], answer: 0, why: 'Có 1 học sinh đạt 9 trong tổng 6 em nên tỉ lệ 1/6.' },
+        { id: 'm53-q4', q: 'Biểu đồ ghi điểm 7: 2 học sinh, 8: 3 học sinh, 9: 1 học sinh. Tỉ lệ học sinh đạt 9 điểm là?', options: ['1/6', '1/3', '1/2', '2/3'], answer: 0, why: 'Có 1 học sinh đạt 9 trong tổng 6 em nên tỉ lệ 1/6.' },
       ],
     },
     {
@@ -79,7 +79,7 @@ export const EXPANSION_STEPS = {
       questions: [
         { id: 'm54-q1', q: 'Thuê xe 100k rồi 20k mỗi km. Hàm chi phí theo x km là?', options: ['100 + 20x', '20 + 100x', '120x', '100x + 20'], answer: 0, why: 'Cố định 100k, mỗi km thêm 20k.' },
         { id: 'm54-q2', q: 'Thuê xe 100k rồi 20k mỗi km. Đi 5 km hết bao nhiêu?', options: ['100k', '120k', '200k', '220k'], answer: 2, why: 'Thay x = 5 vào C(x) = 100 + 20x: 100 + 100 = 200k.' },
-        { id: 'm54-q3', q: 'Có 220k thì đi được tối đa bao nhiêu km?', options: ['5', '6', '7', '11'], answer: 1, why: '100 + 20x ≤ 220 → x ≤ 6.' },
+        { id: 'm54-q3', q: 'Thuê xe 100k rồi 20k mỗi km. Có 220k thì đi được tối đa bao nhiêu km?', options: ['5', '6', '7', '11'], answer: 1, why: '100 + 20x ≤ 220 → x ≤ 6.' },
         { id: 'm54-q4', q: 'Chi phí 100k cố định cộng 20k mỗi km, thu 50k cho mỗi km đi được (kể cả km đầu). Cần ít nhất bao nhiêu km để có lãi?', options: ['3 km', '4 km', '5 km', '6 km'], answer: 1, why: 'Doanh thu 50x lớn hơn chi phí 100 + 20x khi x > 10/3, nên số km nguyên nhỏ nhất là 4.' },
       ],
     },
@@ -159,7 +159,7 @@ export const EXPANSION_STEPS = {
       ],
       formula: 'giá trị trung bình = tổng các lần đo / số lần đo',
       questions: [
-        { id: 'p49-q1', q: 'Thước có vạch nhỏ nhất 1 mm. Kết quả đọc nào hợp lệ?', options: ['12 cm', '12,5 cm', '12,53 cm', '125 m'], answer: 1, why: 'Đọc được đến vạch nhỏ nhất 1 mm = 0,1 cm; 12,53 cm vượt quá độ chia của thước.' },
+        { id: 'p49-q1', q: 'Thước có vạch nhỏ nhất 1 mm. Kết quả đọc nào hợp lệ?', options: ['12,5 cm', '12 cm', '12,53 cm', '1,25 cm'], answer: 1, why: 'Đọc được đến vạch nhỏ nhất 1 mm = 0,1 cm; 12,53 cm vượt quá độ chia của thước.' },
         { id: 'p49-q2', q: 'Ba lần đo 10,2 cm; 10,4 cm; 10,1 cm. Giá trị trung bình (làm tròn đến 0,1 cm) là?', options: ['10,1 cm', '10,2 cm', '10,23 cm', '10,4 cm'], answer: 1, why: '(10,2 + 10,4 + 10,1)/3 ≈ 10,23 cm; làm tròn đến 0,1 cm là 10,2 cm.' },
         { id: 'p49-q3', q: 'Một trong năm lần đo cho 15,2 cm, bốn lần còn lại quanh 10,2 cm. Nên xử lý thế nào?', options: ['Giữ nguyên và lấy trung bình cả năm', 'Bỏ lần đo lệch rồi lấy trung bình bốn lần còn lại', 'Chọn lần lớn nhất', 'Chọn lần nhỏ nhất'], answer: 1, why: 'Lần đo lệch hẳn là sai số thô, cần loại trước khi lấy trung bình.' },
         { id: 'p49-q4', q: 'Độ dài 0,025 m bằng bao nhiêu cm?', options: ['0,25 cm', '2,5 cm', '25 cm', '250 cm'], answer: 1, why: '1 m = 100 cm nên 0,025 m = 2,5 cm.' },
@@ -175,10 +175,10 @@ export const EXPANSION_STEPS = {
       ],
       formula: 'Q = mcΔT',
       questions: [
-        { id: 'p50-q1', q: 'Cùng khối lượng, cùng tăng 10 °C, nước hay sắt cần nhiệt lượng lớn hơn? (c_nước > c_sắt)', options: ['Sắt', 'Nước', 'Bằng nhau', 'Không so sánh được'], answer: 1, why: 'Q = mcΔT; cùng m và ΔT thì chất có nhiệt dung riêng lớn cần nhiệt lượng lớn hơn.' },
+        { id: 'p50-q1', q: 'Cùng khối lượng, cùng tăng 10 °C, nước hay sắt cần nhiệt lượng lớn hơn? (nhiệt dung riêng của nước lớn hơn của sắt)', options: ['Sắt', 'Nước', 'Bằng nhau', 'Không so sánh được'], answer: 1, why: 'Q = mcΔT; cùng m và ΔT thì chất có nhiệt dung riêng lớn cần nhiệt lượng lớn hơn.' },
         { id: 'p50-q2', q: '2 kg nước (c = 4 200 J/(kg·K)) nóng thêm 5 °C cần nhiệt lượng là?', options: ['8 400 J', '21 000 J', '42 000 J', '84 000 J'], answer: 2, why: 'Q = 2·4 200·5 = 42 000 J.' },
         { id: 'p50-q3', q: 'Đặt cục nước đá vào cốc nước ấm. Chiều truyền nhiệt ban đầu là?', options: ['Từ nước đá sang nước ấm', 'Từ nước ấm sang nước đá', 'Không có truyền nhiệt', 'Từ cả hai sang không khí'], answer: 1, why: 'Nhiệt truyền từ vật nóng sang vật lạnh cho đến khi cân bằng nhiệt.' },
-        { id: 'p50-q4', q: 'Trong lúc nước sôi ở 100 °C, nhiệt độ của nước?', options: ['Tăng tiếp', 'Giảm', 'Không đổi', 'Bằng 0 °C'], answer: 2, why: 'Nhiệt lượng dùng để hóa hơi, nhiệt độ giữ không đổi.' },
+        { id: 'p50-q4', q: 'Ở áp suất khí quyển bình thường (1 atm), nước sôi ở nhiệt độ nào?', options: ['0 °C', '37 °C', '100 °C', '212 °C'], answer: 2, why: 'Ở 1 atm nước sôi ở 100 °C. Hạ áp suất thì nhiệt độ sôi giảm, tăng áp suất thì nhiệt độ sôi tăng.' },
       ],
     },
     {

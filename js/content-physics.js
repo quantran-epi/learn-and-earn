@@ -185,7 +185,7 @@ export const PHYSICS_STEPS = [
       { id: 'p11-q1', q: 'Công thức nhiệt lượng nóng chảy là?', options: ['Q = m·c·Δt', 'Q = m·λ', 'Q = m·L', 'Q = P·t'], answer: 1, why: 'λ là nhiệt nóng chảy riêng; Q = m·λ.' },
       { id: 'p11-q2', q: 'Khi nước đang sôi, tiếp tục đun thì nhiệt độ của nước?', options: ['Tăng nhanh', 'Giữ nguyên', 'Giảm dần', 'Về 0 °C'], answer: 1, why: 'Nhiệt lượng lúc đó dùng để hóa hơi, không làm tăng nhiệt độ.' },
       { id: 'p11-q3', q: 'Quá trình nào nhả nhiệt cho môi trường?', options: ['Nóng chảy', 'Hóa hơi', 'Ngưng tụ', 'Đun nóng'], answer: 2, why: 'Hơi nước ngưng tụ thành nước lỏng thì nhả nhiệt.' },
-      { id: 'p11-q4', q: 'Đốt cháy 0,5 kg củi (nhiệt trị xấp xỉ 1,5·10⁷ J/kg) tỏa nhiệt lượng xấp xỉ bao nhiêu?', options: ['7,5·10⁶ J', '5·10⁶ J', '1,5·10⁷ J', '7,5·10⁷ J'], answer: 0, why: 'Q = m·q ≈ 0,5·1,5·10⁷ = 7,5·10⁶ J.' },
+      { id: 'p11-q4', q: 'Đốt cháy 0,5 kg củi (năng suất toả nhiệt xấp xỉ 1,5·10⁷ J/kg) tỏa nhiệt lượng xấp xỉ bao nhiêu?', options: ['7,5·10⁶ J', '5·10⁶ J', '1,5·10⁷ J', '7,5·10⁷ J'], answer: 0, why: 'Q = m·q ≈ 0,5·1,5·10⁷ = 7,5·10⁶ J.' },
     ],
   },
   {
@@ -253,7 +253,7 @@ export const PHYSICS_STEPS = [
       { id: 'p15-q1', q: 'Thiết bị 100 W chạy 2 giờ tiêu thụ bao nhiêu điện năng?', options: ['0,1 kWh', '0,2 kWh', '2 kWh', '200 kWh'], answer: 1, why: 'A = 0,1 kW·2 h = 0,2 kWh.' },
       { id: 'p15-q2', q: 'Đèn có U = 220 V, I = 0,5 A. Công suất là?', options: ['110 W', '220 W', '440 W', '55 W'], answer: 0, why: 'P = U·I = 220·0,5 = 110 W.' },
       { id: 'p15-q3', q: 'Đồng hồ điện từ 120 kWh lên 135 kWh thì đã dùng?', options: ['15 kWh', '120 kWh', '135 kWh', '255 kWh'], answer: 0, why: 'Lượng điện dùng là hiệu hai số đọc: 135 − 120 = 15 kWh.' },
-      { id: 'p15-q4', q: '1 kW·h bằng bao nhiêu joule?', options: ['1 000 J', '3 600 J', '3,6·10⁶ J', '3,6·10³ J'], answer: 2, why: '1 kWh = 1 000 W·3 600 s = 3,6·10⁶ J.' },
+      { id: 'p15-q4', q: '1 kW·h bằng bao nhiêu joule?', options: ['1 000 J', '3 600 J', '3,6·10⁶ J', '3,6·10⁵ J'], answer: 2, why: '1 kWh = 1 000 W·3 600 s = 3,6·10⁶ J.' },
     ],
   },
   {
@@ -302,7 +302,7 @@ export const PHYSICS_STEPS = [
     formula: 'Ampe kế: nối tiếp | Vôn kế: song song',
     questions: [
       { id: 'p18-q1', q: 'Vôn kế phải mắc vào mạch thế nào?', options: ['Nối tiếp', 'Song song', 'Thay dây dẫn', 'Nối vào một cực pin'], answer: 1, why: 'Vôn kế đo hiệu điện thế giữa hai điểm nên mắc song song.' },
-      { id: 'p18-q2', q: 'Kim đồng hồ đẩy ngược chiều thì cần làm gì?', options: ['Đổi cực hai đầu đồng hồ', 'Tăng thang đo', 'Giảm thang đo', 'Để nguyên'], answer: 0, why: 'Đấu nhầm cực làm kim lệch ngược, cần đổi hai đầu dây.' },
+      { id: 'p18-q2', q: 'Kim đồng hồ lệch ngược chiều thì cần làm gì?', options: ['Đổi cực hai đầu đồng hồ', 'Tăng thang đo', 'Giảm thang đo', 'Để nguyên'], answer: 0, why: 'Đấu nhầm cực làm kim lệch ngược, cần đổi hai đầu dây.' },
       { id: 'p18-q3', q: 'Nên chọn thang đo thế nào khi chưa biết giá trị cần đo?', options: ['Thang nhỏ nhất', 'Thang lớn nhất', 'Thang bất kỳ', 'Không cần chọn'], answer: 1, why: 'Chọn thang lớn trước để tránh quá tải, rồi chỉnh nhỏ dần.' },
       { id: 'p18-q4', q: 'Ampe kế có thang 0–3 A, kim ở vạch giữa. Kết quả là?', options: ['0,5 A', '1 A', '1,5 A', '3 A'], answer: 2, why: 'Vạch giữa của thang 0–3 A là 1,5 A.' },
     ],
@@ -388,7 +388,7 @@ export const PHYSICS_STEPS = [
     questions: [
       { id: 'p23-q1', q: 'Thành phần của cơ năng là gì?', options: ['Nhiệt năng và điện năng', 'Động năng và thế năng', 'Áp suất và thể tích', 'Công suất và thời gian'], answer: 1, why: 'Cơ năng gồm động năng và thế năng.' },
       { id: 'p23-q2', q: 'Vật rơi tự do, bỏ qua ma sát. Động năng của vật?', options: ['Tăng dần', 'Giảm dần', 'Không đổi', 'Bằng không'], answer: 0, why: 'Vận tốc tăng dần nên động năng tăng dần.' },
-      { id: 'p23-q3', q: 'Vật 2 kg ở cao 5 m (g = 10) có thế năng là?', options: ['10 J', '50 J', '100 J', '200 J'], answer: 2, why: 'Wt = mgh = 2·10·5 = 100 J.' },
+      { id: 'p23-q3', q: 'Vật 3 kg ở độ cao 4 m (g = 10) có thế năng là?', options: ['12 J', '70 J', '120 J', '340 J'], answer: 2, why: 'Wt = mgh = 3·10·4 = 120 J. Loại 12 J vì quên nhân g; loại 70 J và 340 J vì tính sai.' },
       { id: 'p23-q4', q: 'Khi có ma sát, cơ năng của hệ?', options: ['Luôn tăng', 'Giảm vì cơ năng chuyển hoá thành nhiệt năng', 'Không đổi', 'Bằng động năng'], answer: 1, why: 'Ma sát biến một phần cơ năng thành nhiệt năng.' },
     ],
   },
@@ -420,10 +420,10 @@ export const PHYSICS_STEPS = [
     ],
     formula: 'f = 1/T; v = s/t',
     questions: [
-      { id: 'p25-q1', q: 'Âm thanh là loại sóng gì?', options: ['Sóng điện từ', 'Sóng cơ', 'Sóng ánh sáng', 'Sóng từ trường'], answer: 1, why: 'Âm thanh cần môi trường vật chất nên là sóng cơ.' },
+      { id: 'p25-q1', q: 'Âm thanh là loại sóng gì?', options: ['Sóng điện từ', 'Sóng cơ', 'Sóng nước', 'Sóng âm'], answer: 1, why: 'Âm thanh cần môi trường vật chất nên là sóng cơ.' },
       { id: 'p25-q2', q: 'Muốn âm to hơn cần tăng đại lượng nào?', options: ['Tần số', 'Chu kỳ', 'Biên độ', 'Vận tốc truyền'], answer: 2, why: 'Biên độ dao động càng lớn thì cường độ âm càng lớn.' },
       { id: 'p25-q3', q: 'Âm có tần số thấp thì cao độ của nó?', options: ['Cao hơn', 'Thấp hơn', 'To hơn', 'Không đổi'], answer: 1, why: 'Tần số thấp cho cao độ thấp, âm trầm.' },
-      { id: 'p25-q4', q: 'Âm thanh truyền nhanh nhất trong môi trường nào?', options: ['Chân không', 'Không khí', 'Nước', 'Thép'], answer: 3, why: 'Chất rắn như thép truyền âm nhanh hơn chất lỏng và chất khí.' },
+      { id: 'p25-q4', q: 'Âm thanh truyền nhanh nhất trong môi trường nào?', options: ['Gỗ', 'Không khí', 'Nước', 'Thép'], answer: 3, why: 'Chất rắn như thép truyền âm nhanh hơn chất lỏng và chất khí.' },
     ],
   },
   {
