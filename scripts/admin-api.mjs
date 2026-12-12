@@ -253,7 +253,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
         state: p.endsAt <= now ? 'expired' : 'running',
         rewardNames: p.scope === 'all' ? [] : p.ids.slice(0, 4).map((id) => (data.config.rewards || []).find((r) => r.id === id)?.name || id),
       })).sort((a, b) => b.endsAt - a.endsAt);
-      return json(res, { ok: true, rewards, users, eventTypes, regions, rate: data.config.rate, cheers: activeCheers(data.config), promo: activePromo(data.config), promotions, configV: data.config.configV, shopV: data.config.shopV, eventWindows: data.config.eventWindows || {}, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null }, minigames: MINIGAMES.map((g) => ({ id: g.id, name: g.name, days: configSchedule(data.config, g.id) })) });
+      return json(res, { ok: true, rewards, users, eventTypes, regions, rate: data.config.rate, cheers: activeCheers(data.config), promo: activePromo(data.config), promotions, configV: data.config.configV, shopV: data.config.shopV, eventWindows: data.config.eventWindows || {}, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null }, minigames: MINIGAMES.map((g) => ({ id: g.id, name: g.name, daily: g.daily, days: configSchedule(data.config, g.id) })) });
     }
     return denied(res);
   }

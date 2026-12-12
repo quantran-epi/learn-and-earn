@@ -285,7 +285,7 @@
 
   // ---------- Users: bấm để tặng điểm ----------
   function renderUsers() {
-    $('u-sum').textContent = state.users.length + ' user · bấm một user để tặng/trừ điểm · bật/tắt sự kiện ở tab Event';
+    $('u-sum').textContent = state.users.length + ' người dùng · bấm một người để tặng/trừ điểm';
     $('u-list').innerHTML = state.users.map(function (u) {
       var last = u.lastOrder
         ? 'Đơn gần nhất: ' + esc(u.lastOrder.name || 'Quà') + ' · ' + u.lastOrder.cost + '✦ · ' + fmtTime(u.lastOrder.at) + (u.lastOrder.fulfilled ? ' · đã gửi' : ' · chờ gửi')
@@ -295,8 +295,7 @@
         + '<span class="item-name">' + esc(u.id) + ev + '</span>'
         + '<span class="item-sub">' + u.xp + '✦ · ' + u.streak + ' ngày streak · ' + u.activeDays + ' ngày active</span>'
         + '<span class="item-sub">' + last + '</span></span>'
-        + '<span class="item-cost">+' + '✦' + '</span></button>'
-        + '<button class="btn btn-ghost btn-sm" type="button" data-chain-give="' + esc(u.id) + '">Tặng lượt nối từ</button></li>';
+        + '<span class="item-cost">+' + '✦' + '</span></button></li>';
     }).join('');
   }
 
@@ -424,36 +423,6 @@
     }, function () { cb.disabled = false; cb.checked = !want; note('Lỗi mạng', true); });
   }
 
-  // Tặng lượt nối từ. Copy đã duyệt: hộp riêng "Tặng lượt nối từ · <userId>".
-  var chainGiveUid = '';
-  function openChainGive(uid) {
-    chainGiveUid = uid;
-    $('cg-title').textContent = 'Tặng lượt nối từ · ' + uid;
-    $('cg-amount').value = '1';
-    $('cg-msg').className = 'msg';
-    $('cg-msg').textContent = '';
-    openDlg($('d-chaingive'));
-  }
-  (function bindChainGive() {
-    var list = $('u-list');
-    list.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-chain-give]');
-      if (b) { e.stopPropagation(); openChainGive(b.getAttribute('data-chain-give')); }
-    }, true);
-  })();
-  $('cg-save').onclick = function () {
-    if (!chainGiveUid) return;
-    var btn = this;
-    btn.disabled = true;
-    api('chain-give', { userId: chainGiveUid, amount: Number($('cg-amount').value) }).then(function (res) {
-      btn.disabled = false;
-      if (!res.body.ok) { $('cg-msg').className = 'msg bad'; $('cg-msg').textContent = res.body.error || 'Chưa tặng được'; return; }
-      closeDlg($('d-chaingive'));
-      note('Đã tặng lượt · còn ' + res.body.turnsLeft + ' lượt hôm nay');
-      load();
-    });
-  };
-
   var giving = null;
   $('u-list').onclick = function (e) {
     var btn = e.target.closest('[data-user]');
@@ -548,48 +517,137 @@
     });
   };
 
-  // ---------- Cấu hình ----------
+  // ---------- Minigame: card + tặng lượt + sửa lịch ----------
   var DAYS = [['T2',1],['T3',2],['T4',3],['T5',4],['T6',5],['T7',6],['CN',0]];
-  function renderMinigameSchedule() {
-    var box = $('c-minigames');
-    if (!box) return;
-    box.innerHTML = (state.minigames || []).map(function (g) {
-      var on = g.days || [];
-      return '<div class="field"><span>' + esc(g.name) + '</span><div class="row mini-days">'
-        + DAYS.map(function (d) {
-          return '<label class="row"><input type="checkbox" data-mini-day="' + g.id + '" value="' + d[1] + '"' + (on.indexOf(d[1]) >= 0 ? ' checked' : '') + '> ' + d[0] + '</label>';
-        }).join('') + '</div></div>';
-    }).join('') || '<p class="muted sm">Chưa có minigame.</p>';
+  var dayLabel = function (days) {
+    var d = (days || []).slice().sort(function (a, b) { return (a || 7) - (b || 7); });
+    return DAYS.filter(function (x) { return d.indexOf(x[1]) >= 0; }).map(function (x) { return x[0]; }).join(', ') || 'không có lịch';
+  };
+
+  function renderMinigames() {
+    var list = $('mg-list');
+    if (!list) return;
+    list.innerHTML = (state.minigames || []).map(function (g) {
+      return '<li class="mg-card" data-game="' + esc(g.id) + '">'
+        + '<div class="mg-head"><span class="mg-ico" aria-hidden="true">🎮</span><span class="mg-name">' + esc(g.name) + '</span></div>'
+        + '<p class="mg-line">Lịch mở: ' + esc(dayLabel(g.days)) + '</p>'
+        + '<p class="mg-line">' + (g.daily || 2) + ' lượt/ngày</p>'
+        + '<div class="mg-actions">'
+        + '<button class="btn btn-block" type="button" data-mg-give="' + esc(g.id) + '">Tặng lượt</button>'
+        + '<button class="btn btn-ghost btn-block" type="button" data-mg-days="' + esc(g.id) + '">Sửa lịch</button>'
+        + '</div></li>';
+    }).join('') || '<li><p class="muted">Chưa có minigame nào.</p></li>';
   }
 
-  $('c-mini-save').onclick = function () {
+  // Tặng lượt: chọn người nhận trong danh sách lọc được, rồi nhập số lượt.
+  var giveUid = '';
+  function renderGiveUsers() {
+    var q = ($('cg-search').value || '').trim().toLowerCase();
+    var users = (state.users || []).filter(function (u) { return !q || u.id.toLowerCase().indexOf(q) >= 0; });
+    $('cg-users').innerHTML = users.map(function (u) {
+      return '<li><button class="item' + (u.id === giveUid ? ' on' : '') + '" type="button" role="option" aria-selected="' + (u.id === giveUid) + '" data-cg-user="' + esc(u.id) + '">'
+        + '<span class="item-main"><span class="item-name">' + esc(u.id) + '</span></span>'
+        + '<span class="item-sub">' + u.xp + '✦</span>'
+        + '<span class="item-cost cg-tick">' + (u.id === giveUid ? '✓' : '') + '</span></button></li>';
+    }).join('') || '<li><p class="muted">Không tìm thấy người nhận.</p></li>';
+    $('cg-save').disabled = !giveUid;
+  }
+  function openChainGive() {
+    giveUid = '';
+    $('cg-search').value = '';
+    $('cg-amount').value = '1';
+    $('cg-msg').className = 'msg';
+    $('cg-msg').textContent = '';
+    renderGiveUsers();
+    openDlg($('d-chaingive'));
+  }
+  $('cg-search').oninput = renderGiveUsers;
+  $('cg-users').onclick = function (e) {
+    var b = e.target.closest('[data-cg-user]');
+    if (!b) return;
+    giveUid = b.getAttribute('data-cg-user');
+    renderGiveUsers();
+  };
+  $('cg-cancel').onclick = function () { closeDlg($('d-chaingive')); };
+  $('cg-save').onclick = function () {
+    if (!giveUid) return;
     var btn = this;
-    var games = state.minigames || [];
-    var jobs = games.map(function (g) {
-      var days = Array.prototype.map.call(document.querySelectorAll('[data-mini-day="' + g.id + '"]:checked'), function (cb) { return Number(cb.value); });
-      return [g.id, days];
-    });
     btn.disabled = true;
-    var chain = Promise.resolve(), fail = null;
-    jobs.forEach(function (j) {
-      chain = chain.then(function () {
-        if (fail) return;
-        return api('minigame-schedule', { id: j[0], days: j[1] }).then(function (res) {
-          if (!res.body.ok) fail = res.body.error || 'Chưa lưu được';
-        });
-      });
-    });
-    chain.then(function () {
+    var label = btn.textContent;
+    btn.textContent = 'Đang tặng…';
+    var amount = Number($('cg-amount').value);
+    api('chain-give', { userId: giveUid, amount: amount }).then(function (res) {
+      btn.textContent = label;
+      if (!res.body.ok) {
+        btn.disabled = false;
+        $('cg-msg').className = 'msg bad';
+        $('cg-msg').textContent = 'Chưa tặng được · thử lại';
+        return;
+      }
+      closeDlg($('d-chaingive'));
+      note('Đã tặng ' + amount + ' lượt cho ' + giveUid + ' · còn ' + res.body.turnsLeft + ' lượt hôm nay');
+    }, function () {
       btn.disabled = false;
-      if (fail) return note(fail, true);
-      note('Đã lưu lịch minigame');
-      load();
+      btn.textContent = label;
+      $('cg-msg').className = 'msg bad';
+      $('cg-msg').textContent = 'Chưa tặng được · thử lại';
     });
   };
 
+  // Sửa lịch: 7 checkbox, lưu xong cập nhật card.
+  var daysGame = '';
+  function renderDaysDialog(game) {
+    daysGame = game.id;
+    $('mgd-title').textContent = 'Lịch mở · ' + game.name;
+    $('mgd-days').innerHTML = DAYS.map(function (d) {
+      return '<label class="row"><input type="checkbox" value="' + d[1] + '"' + ((game.days || []).indexOf(d[1]) >= 0 ? ' checked' : '') + '> ' + d[0] + '</label>';
+    }).join('');
+    $('mgd-msg').className = 'msg';
+    $('mgd-msg').textContent = '';
+    $('mgd-warn').hidden = true;
+  }
+  $('mgd-days').onchange = function () {
+    $('mgd-warn').hidden = document.querySelectorAll('#mgd-days input:checked').length > 0;
+  };
+  $('mgd-cancel').onclick = function () { closeDlg($('d-mgdays')); };
+  $('mgd-save').onclick = function () {
+    var btn = this;
+    var days = Array.prototype.map.call(document.querySelectorAll('#mgd-days input:checked'), function (cb) { return Number(cb.value); });
+    btn.disabled = true;
+    btn.textContent = 'Đang lưu…';
+    api('minigame-schedule', { id: daysGame, days: days }).then(function (res) {
+      btn.disabled = false;
+      btn.textContent = 'Lưu lịch';
+      if (!res.body.ok) {
+        $('mgd-msg').className = 'msg bad';
+        $('mgd-msg').textContent = 'Chưa lưu được lịch · thử lại';
+        return;
+      }
+      closeDlg($('d-mgdays'));
+      (state.minigames || []).forEach(function (g) { if (g.id === daysGame) g.days = res.body.days; });
+      renderMinigames();
+      note('Đã lưu lịch · ' + dayLabel(res.body.days));
+    }, function () {
+      btn.disabled = false;
+      btn.textContent = 'Lưu lịch';
+      $('mgd-msg').className = 'msg bad';
+      $('mgd-msg').textContent = 'Chưa lưu được lịch · thử lại';
+    });
+  };
+
+  $('mg-list').onclick = function (e) {
+    var give = e.target.closest('[data-mg-give]');
+    if (give) return openChainGive();
+    var days = e.target.closest('[data-mg-days]');
+    if (!days) return;
+    var id = days.getAttribute('data-mg-days');
+    var game = (state.minigames || []).filter(function (g) { return g.id === id; })[0];
+    if (game) { renderDaysDialog(game); openDlg($('d-mgdays')); }
+  };
+
+  // ---------- Cấu hình ----------
   function renderConfig() {
     $('c-rate').value = state.rate;
-    renderMinigameSchedule();
     $('c-cheers').innerHTML = (state.cheers || []).map(function (t, i) {
       return '<li class="item item-static"><span class="item-main"><span class="item-name">' + (i + 1) + '. ' + esc(t) + '</span></span>'
         + '<button class="btn btn-ghost btn-sm" data-cheer-edit="' + i + '">Sửa</button>'
@@ -911,19 +969,46 @@
     });
   };
 
-  // ---------- Tab ----------
-  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
+  // ---------- Điều hướng: drawer ----------
+  // Mỗi mục = 1 màn riêng (#scr-*). Mobile: drawer off-canvas + scrim; desktop: hiện thường trực.
+  var navBtns = Array.prototype.slice.call(document.querySelectorAll('[data-nav]'));
+  var drawer = $('drawer'), scrim = $('scrim');
+  var wide = window.matchMedia('(min-width: 900px)');
+
+  function setDrawer(open) {
+    // Desktop: drawer thường trực (CSS lo), nút ☰ bị ẩn -> không cần trạng thái.
+    if (wide.matches) return;
+    drawer.classList.toggle('open', open);
+    scrim.hidden = !open;
+    document.body.classList.toggle('drawer-lock', open);
+  }
+
+  navBtns.forEach(function (b) {
     b.onclick = function () {
-      Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (x) { x.className = x === b ? 'on' : ''; });
-      ['rewards', 'promo', 'orders', 'users', 'events', 'backup', 'activity', 'lessons', 'points', 'config'].forEach(function (t) { $('tab-' + t).hidden = t !== b.dataset.tab; });
-      if (b.dataset.tab === 'activity') loadActivity();
-      if (b.dataset.tab === 'lessons') loadLessons();
-      if (b.dataset.tab === 'points') loadPoints();
-      if (b.dataset.tab === 'orders') loadOrders();
+      navBtns.forEach(function (x) { x.className = x === b ? 'on' : ''; });
+      ['rewards', 'promo', 'orders', 'minigames', 'users', 'events', 'backup', 'activity', 'lessons', 'points', 'config']
+        .forEach(function (t) { $('scr-' + t).hidden = t !== b.dataset.nav; });
+      setDrawer(false);
+      window.scrollTo(0, 0);
+      if (b.dataset.nav === 'activity') loadActivity();
+      if (b.dataset.nav === 'lessons') loadLessons();
+      if (b.dataset.nav === 'points') loadPoints();
+      if (b.dataset.nav === 'orders') loadOrders();
     };
   });
 
-  function view() { var b = document.querySelector('.tabs button.on'); return b ? b.dataset.tab : ''; }
+  $('nav-open').onclick = function () { setDrawer(true); };
+  $('nav-close').onclick = function () { setDrawer(false); };
+  scrim.onclick = function () { setDrawer(false); };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && (drawer.classList.contains('open') || scrim.hidden === false)) setDrawer(false);
+  });
+  // Desktop/khung lớn: drawer hiện thường trực theo CSS; chỉ cần dọn trạng thái mobile.
+  var onWide = function () { if (wide.matches) { drawer.classList.remove('open'); scrim.hidden = true; document.body.classList.remove('drawer-lock'); } };
+  if (wide.addEventListener) wide.addEventListener('change', onWide); else wide.addListener(onWide);
+  if (!wide.matches) setDrawer(false);
+
+  function view() { var b = document.querySelector('[data-nav].on'); return b ? b.dataset.nav : ''; }
 
   function load() {
     return api('state').then(function (r) {
@@ -935,6 +1020,7 @@
       renderEvents();
       renderBackup();
       renderConfig();
+      renderMinigames();
       renderLessonUsers();
       renderPointUsers();
       if (view()) loadActivity();

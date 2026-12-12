@@ -258,25 +258,30 @@ assert.equal(get('/admin/api/me', auth).out.status, 404);
 // --- applyRewardEdit vẫn là nguồn duy nhất (không nhân bản luật giá) ---
 assert.throws(() => applyRewardEdit(data.config, 'phone', 'cost', '0'));
 
-// --- HTML admin: mọi tab phải là CON TRỰC TIẾP của #panel, không lồng nhau ---
-// Thiếu một </div> là tab-config "nuốt" các tab sau, tab đó ẩn thì chúng biến mất
-// (lỗi thật: bấm Users/Điểm/Event ra màn trắng).
+// --- HTML admin: drawer + mỗi mục 1 màn, KHÔNG lồng nhau ---
+// Thiếu một </div> là một màn "nuốt" các màn sau; màn đó ẩn thì chúng biến mất
+// (lỗi thật: bấm Users/Điểm/Event ra màn trắng trơn).
 {
   const html = readFileSync(new URL('../admin/index.html', import.meta.url), 'utf8');
   const open = (html.match(/<div\b/g) || []).length;
   const close = (html.match(/<\/div>/g) || []).length;
   assert.equal(open, close, 'admin/index.html: số <div> và </div> phải bằng nhau');
+
   let depth = 0;
-  const tabDepths = new Map();
+  const scrDepth = new Map();
   for (const m of html.matchAll(/<div\b[^>]*>|<\/div>/g)) {
     if (m[0] === '</div>') { depth--; continue; }
     depth++;
-    const id = /id="(tab-[a-z]+)"/.exec(m[0]);
-    if (id) tabDepths.set(id[1], depth);
+    const id = /id="(scr-[a-z]+)"/.exec(m[0]);
+    if (id) scrDepth.set(id[1], depth);
   }
   assert.equal(depth, 0, 'admin/index.html: thẻ div phải đóng hết');
-  for (const [id, d] of tabDepths) assert.equal(d, 1, `${id} phải là con trực tiếp của #panel (đang lồng ở depth ${d})`);
-  assert.ok(tabDepths.size >= 9, 'thấy đủ các tab');
+
+  const navs = [...html.matchAll(/data-nav="([a-z]+)"/g)].map((m) => m[1]);
+  assert.ok(navs.length >= 11, 'đủ mục sidebar');
+  for (const nav of navs) assert.ok(scrDepth.has('scr-' + nav), `mục "${nav}" phải có màn #scr-${nav}`);
+  assert.equal(scrDepth.size, navs.length, 'không có màn mồ côi (không mục nào trỏ tới)');
+  for (const [id, d] of scrDepth) assert.equal(d, 2, `${id} phải là con trực tiếp của #body (đang lồng ở depth ${d})`);
 }
 
-console.log('OK — admin: 404 khi chưa đăng nhập, OTP 1 lần + khoá IP, CSRF, cookie Secure/HttpOnly/Strict, log before/after');
+console.log('OK — admin: 404 khi chưa đăng nhập, OTP 1 lần + khoá IP, CSRF, cookie Secure/HttpOnly/Strict, log before/after, drawer 11 màn không lồng nhau');

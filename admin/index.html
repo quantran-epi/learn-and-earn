@@ -29,21 +29,36 @@
   </section>
 
   <section id="panel" hidden>
-    <nav class="tabs">
-      <button data-tab="rewards" class="on">Quà</button>
-      <button data-tab="promo">Giảm giá</button>
-      <button data-tab="orders">Đơn quà</button>
-      <button data-tab="users">Users</button>
-      <button data-tab="events">Event</button>
-      <button data-tab="lessons">Bài làm</button>
-      <button data-tab="points">Điểm</button>
-      <button data-tab="config">Cấu hình</button>
-      <button data-tab="backup">Backup</button>
-      <button data-tab="activity">Hoạt động</button>
-    </nav>
+    <button id="nav-open" class="nav-open" type="button" aria-label="Mở menu">☰</button>
+    <div id="scrim" class="drawer-scrim" hidden></div>
+    <aside id="drawer" class="drawer" aria-label="Menu quản trị">
+      <div class="drawer-head">
+        <strong>Quản trị</strong>
+        <button id="nav-close" class="icon-btn" type="button" aria-label="Đóng menu">✕</button>
+      </div>
+      <nav class="drawer-nav">
+        <p class="nav-group">Nội dung</p>
+        <button data-nav="rewards" class="on" type="button"><span aria-hidden="true">🎁</span> Quà</button>
+        <button data-nav="promo" type="button"><span aria-hidden="true">🏷</span> Giảm giá</button>
+        <button data-nav="orders" type="button"><span aria-hidden="true">📦</span> Đơn quà</button>
+        <p class="nav-group">Người dùng</p>
+        <button data-nav="users" type="button"><span aria-hidden="true">👥</span> Người dùng</button>
+        <button data-nav="points" type="button"><span aria-hidden="true">✦</span> Điểm</button>
+        <button data-nav="lessons" type="button"><span aria-hidden="true">📝</span> Bài làm</button>
+        <button data-nav="activity" type="button"><span aria-hidden="true">🟢</span> Hoạt động</button>
+        <p class="nav-group">Trò chơi</p>
+        <button data-nav="minigames" type="button"><span aria-hidden="true">🎮</span> Minigame</button>
+        <button data-nav="events" type="button"><span aria-hidden="true">🎪</span> Event</button>
+        <p class="nav-group">Hệ thống</p>
+        <button data-nav="config" type="button"><span aria-hidden="true">⚙️</span> Cấu hình</button>
+        <button data-nav="backup" type="button"><span aria-hidden="true">💾</span> Backup</button>
+      </nav>
+    </aside>
+
+    <div id="body">
     <p id="note" class="msg" role="status"></p>
 
-    <div id="tab-rewards">
+    <div id="scr-rewards">
       <div class="rw-search-wrap">
         <input id="rw-search" type="search" placeholder="Tìm quà theo tên hoặc giá" aria-label="Tìm quà">
       </div>
@@ -52,7 +67,7 @@
       <button id="rw-add" class="btn btn-block">+ Thêm quà</button>
     </div>
 
-    <div id="tab-orders" hidden>
+    <div id="scr-orders" hidden>
       <div class="rw-search-wrap">
         <select id="o-user" aria-label="Lọc theo user">
           <option value="">Tất cả user</option>
@@ -62,7 +77,7 @@
       <ul id="o-list" class="list"></ul>
     </div>
 
-    <div id="tab-config" hidden>
+    <div id="scr-config" hidden>
       <div class="card">
         <div class="field"><span>Tỉ lệ điểm (0.1–10)</span><input id="c-rate" type="number" min="0.1" max="10" step="0.1" inputmode="decimal"></div>
         <p class="muted sm">Áp cho mọi lượt cộng điểm. Bot: /setrate</p>
@@ -86,18 +101,18 @@
         </div>
       </div>
       <div class="card">
-        <h3>Lịch mở minigame</h3>
-        <p class="muted sm">Ngày trong tuần game mở (giờ VN). Ngoài lịch user thấy game ở trạng thái đóng và server chặn.</p>
-        <div id="c-minigames"></div>
-        <button id="c-mini-save" class="btn btn-block">Lưu lịch</button>
-      </div>
-      <div class="card">
         <button id="c-reset" class="btn btn-ghost btn-block danger">↺ Đặt lại cấu hình về mặc định</button>
         <p class="muted sm">Chỉ đặt lại quà/tỉ lệ/khuyến mãi/câu khích lệ. Điểm và tiến trình của user giữ nguyên. Bot: /reset</p>
       </div>
     </div>
 
-    <div id="tab-promo" hidden>
+    <div id="scr-minigames" hidden>
+      <h2 class="scr-title">Minigame</h2>
+      <p class="muted sm">Mỗi game một lịch mở riêng. Tặng lượt và sửa lịch ngay tại đây.</p>
+      <ul id="mg-list" class="list"></ul>
+    </div>
+
+    <div id="scr-promo" hidden>
       <button id="p-new" class="btn btn-block">+ Tạo chương trình</button>
       <p id="promo-now" class="muted sm"></p>
       <ul id="p-list" class="list"></ul>
@@ -107,7 +122,7 @@
       </details>
     </div>
 
-    <div id="tab-events" hidden>
+    <div id="scr-events" hidden>
       <p class="muted sm">Chọn sự kiện, rồi Push cho từng người nhận. User nhận được thông báo ngay lần mở app kế tiếp.</p>
       <h3 class="ev-h">1. Chọn sự kiện</h3>
       <label class="field">Sự kiện
@@ -123,17 +138,17 @@
       <p id="ev-note" class="muted sm"></p>
     </div>
 
-    <div id="tab-users" hidden>
+    <div id="scr-users" hidden>
       <p id="u-sum" class="muted sm"></p>
       <ul id="u-list" class="list"></ul>
     </div>
 
-    <div id="tab-activity" hidden>
+    <div id="scr-activity" hidden>
       <p id="a-sum" class="muted sm"></p>
       <ul id="a-list" class="list"></ul>
     </div>
 
-    <div id="tab-lessons" hidden>
+    <div id="scr-lessons" hidden>
       <div class="rw-search-wrap">
         <select id="l-user" aria-label="Lọc theo user">
           <option value="">Tất cả user</option>
@@ -144,7 +159,7 @@
       <ul id="l-list" class="list"></ul>
     </div>
 
-    <div id="tab-points" hidden>
+    <div id="scr-points" hidden>
       <div class="rw-search-wrap">
         <select id="pt-user" aria-label="Lọc theo user">
           <option value="">Tất cả user</option>
@@ -160,7 +175,7 @@
       <ul id="pt-list" class="list"></ul>
     </div>
 
-    <div id="tab-backup" hidden>
+    <div id="scr-backup" hidden>
       <p id="b-last" class="muted sm"></p>
       <div class="card">
         <label>Tự động backup
@@ -169,6 +184,7 @@
         <p class="muted sm">Chỉ gửi khi dữ liệu thay đổi. File gửi về Telegram của admin.</p>
         <button id="b-now" class="btn btn-block">Backup ngay</button>
       </div>
+    </div>
     </div>
   </section>
 </main>
@@ -244,15 +260,38 @@
   <button id="g-save" class="btn btn-block">Cộng điểm</button>
 </dialog>
 
-<!-- Tặng lượt nối từ -->
+<!-- Tặng lượt minigame: chọn người nhận -> số lượt -> tặng -->
 <dialog id="d-chaingive" class="sheet">
   <form method="dialog" class="sheet-head">
-    <h3 id="cg-title">Tặng lượt nối từ</h3>
+    <h3>Tặng lượt nối từ</h3>
     <button class="icon-btn" value="close" aria-label="Đóng">✕</button>
   </form>
+  <div class="rw-search-wrap sheet-search">
+    <input id="cg-search" type="search" placeholder="Tìm theo tên hoặc id" aria-label="Tìm người nhận">
+  </div>
+  <ul id="cg-users" class="list pick-list" role="listbox" aria-label="Người nhận"></ul>
   <div class="field"><span>Số lượt</span><input id="cg-amount" type="number" min="1" max="20" step="1" value="1" inputmode="numeric"></div>
   <p id="cg-msg" class="msg" role="status"></p>
-  <button id="cg-save" class="btn btn-block" type="button">Tặng lượt</button>
+  <div class="ev-win-actions">
+    <button id="cg-cancel" class="btn btn-ghost" type="button">Huỷ</button>
+    <button id="cg-save" class="btn" type="button" disabled>Tặng lượt</button>
+  </div>
+</dialog>
+
+<!-- Lịch mở của 1 minigame -->
+<dialog id="d-mgdays" class="sheet">
+  <form method="dialog" class="sheet-head">
+    <h3 id="mgd-title">Lịch mở · Nối từ tiếng Anh</h3>
+    <button class="icon-btn" value="close" aria-label="Đóng">✕</button>
+  </form>
+  <p class="muted sm">Ngày trong tuần game mở (giờ VN). Ngoài lịch, server chặn lượt chơi.</p>
+  <div class="row mini-days" id="mgd-days"></div>
+  <p id="mgd-warn" class="msg bad" role="status" hidden>Chưa chọn ngày nào — game sẽ không mở.</p>
+  <p id="mgd-msg" class="msg" role="status"></p>
+  <div class="ev-win-actions">
+    <button id="mgd-cancel" class="btn btn-ghost" type="button">Huỷ</button>
+    <button id="mgd-save" class="btn" type="button">Lưu lịch</button>
+  </div>
 </dialog>
 
 <!-- Khung thời gian khi push: hiện trước mỗi lần push, lưu khung (nếu có) rồi mới push -->
