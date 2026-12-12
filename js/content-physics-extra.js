@@ -33,7 +33,7 @@ export const PHYSICS_EXTRA_LESSONS = [
       { id: 'p30-q1', q: 'Đơn vị nhiệt độ trong hệ SI là gì?', options: ['Kelvin', 'Ampe', 'Pa', 'J'], answer: 0, why: 'Kelvin (K) là đơn vị gốc của nhiệt độ trong hệ SI.' },
       { id: 'p30-q2', q: 'Nhiệt độ −10 °C tương ứng với bao nhiêu kelvin?', options: ['263 K', '283 K', '383 K', '−263 K'], answer: 0, why: 'T = t + 273 = −10 + 273 = 263 K.' },
       { id: 'p30-q3', q: 'Khi nào nên đọc kết quả trên nhiệt kế?', options: ['Ngay khi vừa nhúng vào nước', 'Khi cột chất lỏng đã đứng yên', 'Ngay sau khi lấy nhiệt kế ra', 'Khi bầu chạm đáy cốc'], answer: 1, why: 'Cần đợi cột chất lỏng ổn định mới đọc.' },
-      { id: 'p30-q4', q: 'Khoảng nào là thang đo của nhiệt kế dùng đo thân nhiệt?', options: ['Từ 35 đến 42 °C', 'Từ 0 đến 100 °C', 'Từ −20 đến 50 °C', 'Từ 100 đến 200 °C'], answer: 0, why: 'Nhiệt kế y tế dùng đo thân nhiệt nên vạch chỉ dao động quanh 37 °C.' },
+      { id: 'p30-q4', q: 'Nhiệt kế phòng thí nghiệm thường có thang đo trong khoảng nào?', options: ['Từ −10 đến 110 °C', 'Từ 35 đến 42 °C', 'Từ 100 đến 200 °C', 'Từ −200 đến −100 °C'], answer: 0, why: 'Nhiệt kế phòng thí nghiệm đo được cả nước đá đang tan (0 °C) lẫn nước đang sôi (100 °C) nên thang thường từ −10 đến 110 °C.' },
       { id: 'p30-q5', q: 'Nhiệt độ cơ thể 37 °C bằng bao nhiêu kelvin?', options: ['300 K', '310 K', '273 K', '237 K'], answer: 1, why: 'T = 37 + 273 = 310 K.' },
     ],
   },
@@ -121,7 +121,7 @@ export const PHYSICS_EXTRA_LESSONS = [
     formula: 'U = A / q',
     questions: [
       { id: 'p35-q1', q: 'Đơn vị đo hiệu điện thế là gì?', options: ['Vôn', 'Ampe', 'Ôm', 'J'], answer: 0, why: 'Ký hiệu của vôn là V, ghi trên thang vôn kế.' },
-      { id: 'p35-q2', q: 'Vôn kế phải mắc vào mạch như thế nào?', options: ['Nối tiếp với nguồn', 'Song song giữa hai điểm cần đo', 'Thay thế đoạn dây dẫn', 'Chỉ nối vào một cực pin'], answer: 1, why: 'Điện áp là hiệu điện thế giữa hai điểm nên phải mắc song song.' },
+      { id: 'p35-q2', q: 'Khi đọc số chỉ vôn kế, kim lệch ngược chiều (sang trái vạch 0) thì nguyên nhân thường là?', options: ['Chọn thang đo quá lớn', 'Mắc ngược hai chốt của vôn kế', 'Vôn kế mắc nối tiếp', 'Nguồn quá yếu'], answer: 1, why: 'Kim lệch ngược chiều là dấu hiệu mắc ngược hai chốt (+ và −) của vôn kế vào mạch.' },
       { id: 'p35-q3', q: 'Hai pin 1,5 V mắc nối tiếp cùng chiều cho tổng điện áp là?', options: ['0,75 V', '1,5 V', '3,0 V', '4,5 V'], answer: 2, why: 'Cùng chiều thì cộng điện áp: 1,5 + 1,5 = 3,0 V.' },
       { id: 'p35-q4', q: 'Điện áp 220 V giữa hai đầu thiết bị có ý nghĩa gì?', options: ['Dòng qua thiết bị luôn bằng 220 A', 'Mỗi coulomb điện tích được cung cấp 220 J', 'Điện trở thiết bị bằng 220 Ω', 'Công suất thiết bị bằng 220 W'], answer: 1, why: 'Theo U = A/q, 220 V nghĩa là 220 J trên mỗi 1 C điện tích.' },
       { id: 'p35-q5', q: 'Kim vôn kế lệch ngược khi đo điện áp giữa hai đầu đèn. Cần làm gì?', options: ['Đổi hai đầu dây nối đồng hồ', 'Tăng thang đo', 'Giảm thang đo', 'Mắc thêm một điện trở'], answer: 0, why: 'Đấu nhầm cực làm kim lệch ngược, cần đổi đầu dây.' },

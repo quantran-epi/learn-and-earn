@@ -643,15 +643,15 @@
         },
         {
           "id": "p30-q4",
-          "q": "Khoảng nào là thang đo của nhiệt kế dùng đo thân nhiệt?",
+          "q": "Nhiệt kế phòng thí nghiệm thường có thang đo trong khoảng nào?",
           "options": [
+            "Từ −10 đến 110 °C",
             "Từ 35 đến 42 °C",
-            "Từ 0 đến 100 °C",
-            "Từ −20 đến 50 °C",
-            "Từ 100 đến 200 °C"
+            "Từ 100 đến 200 °C",
+            "Từ −200 đến −100 °C"
           ],
           "answer": 0,
-          "why": "Nhiệt kế y tế dùng đo thân nhiệt nên vạch chỉ dao động quanh 37 °C."
+          "why": "Nhiệt kế phòng thí nghiệm đo được cả nước đá đang tan (0 °C) lẫn nước đang sôi (100 °C) nên thang thường từ −10 đến 110 °C."
         },
         {
           "id": "p30-q5",
@@ -999,15 +999,15 @@
         },
         {
           "id": "p35-q2",
-          "q": "Vôn kế phải mắc vào mạch như thế nào?",
+          "q": "Khi đọc số chỉ vôn kế, kim lệch ngược chiều (sang trái vạch 0) thì nguyên nhân thường là?",
           "options": [
-            "Nối tiếp với nguồn",
-            "Song song giữa hai điểm cần đo",
-            "Thay thế đoạn dây dẫn",
-            "Chỉ nối vào một cực pin"
+            "Chọn thang đo quá lớn",
+            "Mắc ngược hai chốt của vôn kế",
+            "Vôn kế mắc nối tiếp",
+            "Nguồn quá yếu"
           ],
           "answer": 1,
-          "why": "Điện áp là hiệu điện thế giữa hai điểm nên phải mắc song song."
+          "why": "Kim lệch ngược chiều là dấu hiệu mắc ngược hai chốt (+ và −) của vôn kế vào mạch."
         },
         {
           "id": "p35-q3",
@@ -1193,7 +1193,7 @@
             "Âm 512 Hz có chu kỳ lớn gấp đôi",
             "Âm 512 Hz có chu kỳ bằng một nửa chu kỳ âm 256 Hz",
             "Hai chu kỳ bằng nhau",
-            "Âm 512 Hz có chu kỳ bằng một phần tư"
+            "Âm 512 Hz có chu kỳ bằng một phần tư chu kỳ âm 256 Hz"
           ],
           "answer": 1,
           "why": "T = 1/f nên tần số gấp đôi thì chu kỳ giảm một nửa."
