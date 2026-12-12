@@ -72,7 +72,7 @@ export const VUNG1_POOL = {
     {id:"m38-q3",q:"Biết S = x₁ + x₂ = 6 và P = x₁x₂ = 5. Tính x₁² + x₂².",a:["26","31","36","46"],i:0,why:"S² − 2P = 36 − 10 = 26."},
     {id:"m44-q1",q:"Tam giác vuông có hai cạnh góc vuông 6 và 8. Cạnh huyền dài?",a:["10","12","14","16"],i:0,why:"Theo Py-ta-go: c = √(6² + 8²) = √100 = 10."},
     {id:"m51-q3",q:"Cho phương trình x² − 3x − 4 = 0. Tính 1/x₁ + 1/x₂.",a:["−3/4","3/4","4/3","−4/3"],i:0,why:"S = 3, P = −4 nên S/P = −3/4."},
-    {id:"m60-q3",q:"Phương trình nào nhận 2 và 5 làm nghiệm?",a:["x² − 7x − 10 = 0","x² + 7x + 10 = 0","x² − 10x + 7 = 0","x² − 7x + 10 = 0"],i:3,why:"Tổng bằng 7, tích bằng 10 nên phương trình là x² − 7x + 10 = 0. Loại “− 10” vì tích phải là +10; loại “+7x” vì tổng phải là 7, không phải −7; loại “− 10x + 7” vì đảo tổng thành tích."},
+    {id:"m60-q3",q:"Phương trình nào nhận 2 và 5 làm nghiệm?",a:["x² − 7x − 10 = 0","x² + 7x + 10 = 0","x² − 10x + 7 = 0","x² − 7x + 10 = 0"],i:3,why:"Tổng bằng 7, tích bằng 10 nên phương trình là x² − 7x + 10 = 0. Loại “x² − 7x − 10” vì tích phải là +10; loại “x² + 7x + 10” vì tổng hai nghiệm phải là 7, không phải −7; loại “x² − 10x + 7” vì đã đảo tổng thành tích."},
     {id:"m63-q5",q:"Nghiệm của bất phương trình x/2 + 1 > 3 là?",a:["x < 4","x > 4","x > 2","x < 2"],i:1,why:"x/2 > 2 nên x > 4. Loại x < 4 vì đổi chiều sai; loại x > 2 vì quên nhân 2; loại x < 2 sai cả chiều lẫn hệ số."},
     {id:"m67-q2",q:"Trung vị của dãy 3, 5, 7, 9, 11 là?",a:["5","7","9","35"],i:1,why:"Dãy đã sắp xếp, giá trị giữa là 7. Loại 5 và 9 là hai giá trị kề giữa; loại 35 là tổng các số."},
     {id:"m11-q1",q:"Thể tích hình trụ r = 2, h = 3 là?",a:["6π","12π","18π","24π"],i:1,why:"Thể tích trụ V = πr²h; thay r = 2, h = 3 được π·4·3 = 12π."},

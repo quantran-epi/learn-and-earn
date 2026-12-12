@@ -2062,7 +2062,7 @@
             "x² − 7x + 10 = 0"
           ],
           "answer": 3,
-          "why": "Tổng bằng 7, tích bằng 10 nên phương trình là x² − 7x + 10 = 0. Loại “− 10” vì tích phải là +10; loại “+7x” vì tổng phải là 7, không phải −7; loại “− 10x + 7” vì đảo tổng thành tích."
+          "why": "Tổng bằng 7, tích bằng 10 nên phương trình là x² − 7x + 10 = 0. Loại “x² − 7x − 10” vì tích phải là +10; loại “x² + 7x + 10” vì tổng hai nghiệm phải là 7, không phải −7; loại “x² − 10x + 7” vì đã đảo tổng thành tích."
         },
         {
           "id": "m60-q4",
