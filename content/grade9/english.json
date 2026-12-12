@@ -2827,12 +2827,12 @@
           "q": "She always ___ notes carefully during lectures.",
           "options": [
             "takes",
-            "makes",
+            "writes",
             "does",
             "gives"
           ],
           "answer": 0,
-          "why": "Cụm cố định take notes = ghi chép."
+          "why": "Cụm cố định take notes = ghi chép. Loại “writes” vì write notes không phải cụm chuẩn bằng take notes; loại “does” và “gives” vì không tạo cụm với notes."
         },
         {
           "id": "e42-q2",
@@ -2965,7 +2965,7 @@
           "q": "The phone is ringing. I ___ answer it.",
           "options": [
             "will",
-            "would answer",
+            "would",
             "answered",
             "was answering"
           ],
@@ -2986,7 +2986,7 @@
         },
         {
           "id": "e52-q3",
-          "q": "The sky is dark and windy. It ___ storm soon.",
+          "q": "The sky is dark and windy. It ___ soon.",
           "options": [
             "was storming",
             "is going to storm",
@@ -3443,7 +3443,7 @@
       "questions": [
         {
           "id": "e64-q1",
-          "q": "Choose the correct form: If it ___ tomorrow, we will stay at home.",
+          "q": "Choose the correct form: If it ___ hard, the match will be cancelled.",
           "options": [
             "rains",
             "will rain",
@@ -3455,7 +3455,7 @@
         },
         {
           "id": "e64-q2",
-          "q": "Choose the correct form: If I ___ you, I would apologize.",
+          "q": "Choose the correct form: If I ___ rich, I would travel the world.",
           "options": [
             "am",
             "be",
@@ -4399,11 +4399,11 @@
           "options": [
             "must",
             "must not",
-            "may",
-            "can not"
+            "can’t",
+            "needn’t"
           ],
           "answer": 0,
-          "why": "Đèn sáng là bằng chứng mạnh → must be."
+          "why": "Đèn sáng là bằng chứng mạnh nên suy đoán chắc chắn: must be. Loại “must not” vì đó là cấm đoán; loại “can’t” vì ngược nghĩa; loại “needn’t” vì nói không cần thiết."
         },
         {
           "id": "e23-q2",
@@ -5094,7 +5094,7 @@
         },
         {
           "id": "e47-q2",
-          "q": "In the passage, \"it\" in \"It takes 15 minutes\" refers to...",
+          "q": "Passage: Lan walks to school every day. It takes 15 minutes. She likes it because it is good exercise. In the passage, \"it\" in \"It takes 15 minutes\" refers to...",
           "options": [
             "the walk",
             "the school building",
@@ -5106,7 +5106,7 @@
         },
         {
           "id": "e47-q3",
-          "q": "Which detail from the passage is correct?",
+          "q": "Passage: Lan walks to school every day. It takes 15 minutes. She likes it because it is good exercise. Which detail from the passage is correct?",
           "options": [
             "15 minutes",
             "50 minutes",

@@ -353,9 +353,9 @@ export const EXPANSION_STEPS = {
       ],
       formula: 'will V · be going to V',
       questions: [
-        { id: 'e52-q1', q: 'The phone is ringing. I ___ answer it.', options: ['will', 'would answer', 'answered', 'was answering'], answer: 0, why: 'Quyết định ngay lúc nói dùng will.' },
+        { id: 'e52-q1', q: 'The phone is ringing. I ___ answer it.', options: ['will', 'would', 'answered', 'was answering'], answer: 0, why: 'Quyết định ngay lúc nói dùng will.' },
         { id: 'e52-q2', q: 'We ___ visit the museum tomorrow. We already bought the tickets.', options: ['was', 'are going to', 'did', 'have'], answer: 1, why: 'Kế hoạch đã chuẩn bị từ trước dùng going to.' },
-        { id: 'e52-q3', q: 'The sky is dark and windy. It ___ storm soon.', options: ['was storming', 'is going to storm', 'stormed', 'storms'], answer: 1, why: 'Có dấu hiệu hiện tại rõ ràng dùng going to storm.' },
+        { id: 'e52-q3', q: 'The sky is dark and windy. It ___ soon.', options: ['was storming', 'is going to storm', 'stormed', 'storms'], answer: 1, why: 'Có dấu hiệu hiện tại rõ ràng dùng going to storm.' },
         { id: 'e52-q4', q: 'Sau will dùng dạng nào?', options: ['V-ing', 'V-ed', 'V nguyên mẫu', 'to V'], answer: 2, why: 'will + động từ nguyên mẫu không có to.' },
       ],
     },

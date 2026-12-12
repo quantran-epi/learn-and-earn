@@ -389,7 +389,7 @@ export const ENGLISH_STEPS = [
     ],
     formula: 'must be · may be · can\'t be',
     questions: [
-      { id: 'e23-q1', q: 'The lights are on. She ___ be at home.', options: ['must', 'must not', 'may', 'can not'], answer: 0, why: 'Đèn sáng là bằng chứng mạnh → must be.' },
+      { id: 'e23-q1', q: 'The lights are on. She ___ be at home.', options: ['must', 'must not', 'can’t', 'needn’t'], answer: 0, why: 'Đèn sáng là bằng chứng mạnh nên suy đoán chắc chắn: must be. Loại “must not” vì đó là cấm đoán; loại “can’t” vì ngược nghĩa; loại “needn’t” vì nói không cần thiết.' },
       { id: 'e23-q2', q: 'He ___ be at the library; I saw him at the gym.', options: ['must', "can't", 'may', 'should'], answer: 1, why: 'Bạn vừa thấy ở phòng gym → chắc chắn không ở thư viện.' },
       { id: 'e23-q3', q: "This ___ be Tom's bag — his name is on it.", options: ["can't", 'might', 'must', 'need not'], answer: 2, why: 'Có tên trên túi → must be, gần như chắc chắn.' },
       { id: 'e23-q4', q: 'You ___ park here. Look at the no-parking sign.', options: ['must not', 'might', 'could', 'would'], answer: 0, why: 'Biển cấm đậu xe → must not = không được phép.' },

@@ -250,7 +250,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     ],
     formula: 'take notes · make progress · hand in homework',
     questions: [
-      { id: 'e42-q1', q: 'She always ___ notes carefully during lectures.', options: ['takes', 'makes', 'does', 'gives'], answer: 0, why: 'Cụm cố định take notes = ghi chép.' },
+      { id: 'e42-q1', q: 'She always ___ notes carefully during lectures.', options: ['takes', 'writes', 'does', 'gives'], answer: 0, why: 'Cụm cố định take notes = ghi chép. Loại “writes” vì write notes không phải cụm chuẩn bằng take notes; loại “does” và “gives” vì không tạo cụm với notes.' },
       { id: 'e42-q2', q: 'You have ___ great progress this term.', options: ['made', 'done', 'taken', 'got'], answer: 0, why: 'make progress = tiến bộ; hiện tại hoàn thành → made.' },
       { id: 'e42-q3', q: 'He works as a ___ in a large company.', options: ['employ', 'employee', 'employment', 'employer'], answer: 1, why: 'works as + danh từ chỉ người làm thuê → employee.' },
       { id: 'e42-q4', q: 'Please ___ your homework before the deadline.', options: ['hand in', 'hand out', 'put off', 'look after'], answer: 0, why: 'Nộp bài → hand in; hand out là phát bài.' },
@@ -340,8 +340,8 @@ export const ENGLISH_EXTRA_LESSONS = [
     formula: 'signal word → direction → main idea → detail',
     questions: [
       { id: 'e47-q1', q: 'Passage: Lan walks to school every day. It takes 15 minutes. She likes it because it is good exercise. What is the main idea?', options: ["Lan's walk to school", "Lan's favourite subject", 'A busy market', 'A football match'], answer: 0, why: 'Cả đoạn nói về việc Lan đi bộ đến trường.' },
-      { id: 'e47-q2', q: 'In the passage, "it" in "It takes 15 minutes" refers to...', options: ['the walk', 'the school building', 'the exercise', 'the day'], answer: 0, why: 'It thay thế việc đi bộ đến trường ở câu trước.' },
-      { id: 'e47-q3', q: 'Which detail from the passage is correct?', options: ['15 minutes', '50 minutes', 'by bus', 'She hates it'], answer: 0, why: 'Chi tiết đúng: It takes 15 minutes.' },
+      { id: 'e47-q2', q: 'Passage: Lan walks to school every day. It takes 15 minutes. She likes it because it is good exercise. In the passage, "it" in "It takes 15 minutes" refers to...', options: ['the walk', 'the school building', 'the exercise', 'the day'], answer: 0, why: 'It thay thế việc đi bộ đến trường ở câu trước.' },
+      { id: 'e47-q3', q: 'Passage: Lan walks to school every day. It takes 15 minutes. She likes it because it is good exercise. Which detail from the passage is correct?', options: ['15 minutes', '50 minutes', 'by bus', 'She hates it'], answer: 0, why: 'Chi tiết đúng: It takes 15 minutes.' },
       { id: 'e47-q4', q: 'Skimming a passage helps you find...', options: ['the main idea', 'every detail', 'all the dates', 'the author’s address'], answer: 0, why: 'Skimming là đọc lướt để nắm ý chính, không phải quét từng chi tiết.' },
       { id: 'e47-q5', q: 'The word “they” in a passage usually refers to...', options: ['a plural noun mentioned before', 'the writer only', 'the title', 'a future event'], answer: 0, why: 'Đại từ thay thế danh từ số nhiều đã xuất hiện trước đó.' },
     ],
