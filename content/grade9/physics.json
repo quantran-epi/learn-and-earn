@@ -3690,7 +3690,8 @@
           "answer": 3,
           "why": "Từ thông qua cuộn biến thiên nên xuất hiện dòng cảm ứng."
         }
-      ]
+      ],
+      "hidden": true
     },
     {
       "id": "p53",

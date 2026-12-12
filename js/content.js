@@ -25,6 +25,37 @@ export const STEPS = {
   english: path(ENGLISH_STEPS, ENGLISH_EXTRA_LESSONS, EXPANSION_STEPS.english, EXTRA_STEPS.english),
 };
 
+// Step NGOÀI CHƯƠNG TRÌNH LỚP 9 đã gỡ khỏi lộ trình (sếp chốt 2026-12-12).
+// GIỮ trong mảng STEPS để chaptersOf không xáo chương / boss chương không đổi nội dung;
+// chỉ ẩn khỏi UI, không phát vào đề mới. Câu của chúng vẫn nằm trong QUESTION_INDEX nên
+// đề đã phát trước đó vẫn nộp được. Xoá hẳn khỏi mảng là xáo toàn bộ chương phía sau.
+export const HIDDEN_STEP_IDS = new Set([
+  'm15', 'm21', 'm22', 'm23', 'm24', 'm29', 'm40', 'm41', 'p48',
+]);
+for (const subject of Object.keys(STEPS)) {
+  for (const step of STEPS[subject]) if (HIDDEN_STEP_IDS.has(step.id)) step.hidden = true;
+}
+// Danh sách hiển thị + dùng để SINH ĐỀ MỚI (đề không được rút câu ngoài chương trình).
+export const VISIBLE_STEPS = Object.fromEntries(
+  Object.entries(STEPS).map(([subject, steps]) => [subject, steps.filter((s) => !s.hidden)]),
+);
+
+// Câu ĐÃ GỠ khỏi bank nhưng vẫn phải chấm được đề đã phát trước đó.
+// issuedExams/lastExamIds chỉ lưu id; nếu xoá hẳn khỏi QUESTION_INDEX thì user mở lại đề
+// cũ sẽ bị "Đáp án không hợp lệ" và mất lượt. Nên câu gỡ ra được giữ ở đây (không hiển thị,
+// không vào đề mới), server vẫn tra được để chấm. Không sửa data của user nào.
+// Thêm câu vào đây theo đúng id cũ, giữ nguyên đề + phương án + đáp án tại thời điểm gỡ.
+export const RETIRED_QUESTIONS = {
+  math: [
+    { id: 'm26-q3', q: "Tam giác ABC có b = c = 5 và góc A = 60°. Cạnh a bằng?", options: ["5", "6", "8", "10"], answer: 0, why: "a² = 25 + 25 − 2·5·5·0,5 = 25 → a = 5." },
+    { id: 'm27-q3', q: "Tiếp tuyến MA = 6, cát tuyến qua M cắt đường tròn tại B, C với MB = 4. Tính MC.", options: ["9", "8", "12", "10"], answer: 0, why: "MA² = MB·MC → 36 = 4·MC → MC = 9." },
+    { id: 'm28-q1', q: "Lăng trụ có đáy diện tích 12 và chiều cao 5. Thể tích là?", options: ["17", "60", "120", "24"], answer: 1, why: "Thể tích lăng trụ bằng diện tích đáy nhân chiều cao: V = 12·5 = 60." },
+    { id: 'm28-q2', q: "Chóp có đáy hình chữ nhật 4 × 6 và chiều cao 3. Thể tích là?", options: ["12", "24", "48", "72"], answer: 1, why: "V = (1/3)·24·3 = 24." },
+  ],
+  physics: [],
+  english: [],
+};
+
 export { DEFAULT_REWARDS as REWARDS } from './rewards.js';
 
 // ---- Xáo vị trí phương án (deterministic theo id câu) ----
@@ -61,4 +92,7 @@ for (const subject of Object.keys(STEPS)) {
   for (const step of STEPS[subject]) {
     step.questions = step.questions.map(shuffleOptions);
   }
+  // Câu đã gỡ cũng phải xáo CÙNG seed: đề phát ra trước khi gỡ dùng thứ tự này, chấm lại
+  // phải khớp từng chỉ số, nếu không user nộp đề cũ sẽ bị chấm sai.
+  RETIRED_QUESTIONS[subject] = RETIRED_QUESTIONS[subject].map(shuffleOptions);
 }

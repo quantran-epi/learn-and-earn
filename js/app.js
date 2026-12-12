@@ -176,12 +176,19 @@ const GIFT_LINES = [
   (n) => `🍀 +${n} ✦ làm quà. Hôm nay cũng là một ngày tuyệt vời để học!`,
 ];
 
-function stepList(subject, grade = view.grade) {
+// DANH SÁCH ĐẦY ĐỦ (kể cả step đã gỡ khỏi chương trình). Phải dùng mảng này khi chia
+// chương: server chia chương trên STEPS đầy đủ, lọc trước khi chia là lệch boss chương.
+function stepListAll(subject, grade = view.grade) {
   return getSteps(subject, grade).map((step, i) => ({
     ...step, index: i,
     key: grade === 'grade9' ? `${subject}:${step.id}` : `${grade}:${subject}:${step.id}`,
     serverId: grade === 'grade9' ? step.id : `${grade}-${step.id}`,
   }));
+}
+
+// Danh sách để HIỂN THỊ / phát đề: bỏ step ngoài chương trình lớp 9 (cờ `hidden`).
+function stepList(subject, grade = view.grade) {
+  return stepListAll(subject, grade).filter((step) => !step.hidden);
 }
 
 function firstUnfinished(subject) {
@@ -509,8 +516,9 @@ function homeMissionsCard(s) {
 
 function activityList(subject, grade) {
   // Thẻ gắn với từng bài học. Nhóm theo chương cho dễ hiểu.
-  const list = stepList(subject, grade);
-  return chaptersOf(list).map((ch) => ({ idx: ch.idx, steps: ch.steps }));
+  return chaptersOf(stepListAll(subject, grade))
+    .map((ch) => ({ idx: ch.idx, steps: ch.steps.filter((st) => !st.hidden) }))
+    .filter((ch) => ch.steps.length);
 }
 
 // Rank của bài (Dễ/Trung bình/Khó) quyết định thẻ rơi ra thuộc bộ nào.
@@ -671,7 +679,10 @@ function renderHome() {
   const next = firstUnfinished(subject, view.grade);
   const list = stepList(subject, view.grade);
   const doneCount = list.filter((x) => s.progress[x.key]).length;
-  const chapters = chaptersOf(list);
+  // Chia chương trên danh sách ĐẦY ĐỦ để số chương khớp server, rồi bỏ step ẩn khi vẽ.
+  const chapters = chaptersOf(stepListAll(subject, view.grade))
+    .map((ch) => ({ ...ch, steps: ch.steps.filter((st) => !st.hidden) }))
+    .filter((ch) => ch.steps.length);
   $('#screen-home').innerHTML = `
     <div class="hero-quest">
       <div class="eyebrow">NHIỆM VỤ HÔM NAY</div>
@@ -690,6 +701,7 @@ function renderHome() {
     </div>` : ''}
     <div class="path" id="path">
       ${chapters.map((ch) => {
+        const shown = ch.steps;   // đã lọc step ẩn ở trên
         const ck = chapterKey(subject, ch.idx);
         const cleared = !!s.chapters?.[ck]?.cleared;
         // Khớp server: cần ít nhất 1 sao mỗi bài, không phải chỉ "đã mở".
@@ -697,8 +709,8 @@ function renderHome() {
           const key = view.grade === 'grade9' ? `${subject}:${st.id}` : `${view.grade}:${subject}:${st.id}`;
           return (s.progress[key]?.stars || 0) > 0;
         });
-        return `<div class="chapter-head"><span class="chapter-badge ${cleared ? 'is-clear' : ''}">${cleared ? '👑' : `CH.${ch.idx + 1}`}</span><span class="tiny muted">Chương ${ch.idx + 1} · ${ch.steps.length} bài</span></div>
-        ${ch.steps.map((step) => {
+        return `<div class="chapter-head"><span class="chapter-badge ${cleared ? 'is-clear' : ''}">${cleared ? '👑' : `CH.${ch.idx + 1}`}</span><span class="tiny muted">Chương ${ch.idx + 1} · ${shown.length} bài</span></div>
+        ${shown.map((step) => {
           const key = view.grade === 'grade9' ? `${subject}:${step.id}` : `${view.grade}:${subject}:${step.id}`;
           const p = s.progress[key];
           const isCurrent = step.id === next.id;
@@ -732,7 +744,8 @@ function renderHome() {
   document.querySelectorAll('[data-boss]').forEach((b) => { b.onclick = () => {
     const ch = chapters[Number(b.dataset.boss)];
     if (!ch) return;
-    const pool = ch.steps.flatMap((st) => st.questions).sort(() => Math.random() - 0.5);
+    // Chỉ lấy câu trong chương trình lớp 9 — step đã gỡ khỏi lộ trình không vào boss.
+    const pool = ch.steps.filter((st) => !st.hidden).flatMap((st) => st.questions).sort(() => Math.random() - 0.5);
     const questions = pool.slice(0, Math.min(8, pool.length));
     startQuiz(questions, 'boss', null, `Boss chương ${Number(b.dataset.boss) + 1}`, Number(b.dataset.boss));
   }; });

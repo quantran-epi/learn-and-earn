@@ -4,7 +4,7 @@ import { fromBox } from '../js/mystery-box.js';
 import { levelFor, isRewardUnlocked, daysFor, rewardGate, maskedRewardIds } from '../js/levels.js';
 import { claimCardMission, cardMissionsForClient, cardsOf, awardLevelCards, addCards } from './mini-games.mjs';
 import { RECENT_MAX } from './math-algebra.mjs';
-import { STEPS } from '../js/content.js';
+import { STEPS, VISIBLE_STEPS, RETIRED_QUESTIONS } from '../js/content.js';
 import { buildExam } from '../js/exam.js';
 import { chaptersOf, chapterKey, comboFactor, rankOfLevel, rollCard, cardsInRank, missionsFor, missionProgress, emptyCounters, collectionOf, setStatus, themeById, allSetsReady, LIFE_BOX, periodMissions, weekKey, monthKey } from '../js/progress.js';
 import { VUNG1_POOL, regionSet, passMark, regionOf } from './vung1-pool.mjs';
@@ -24,6 +24,11 @@ export { DEFAULT_REWARDS };
 const QUESTION_INDEX = new Map();
 for (const [subject, steps] of Object.entries(STEPS)) {
   for (const step of steps) for (const q of step.questions) QUESTION_INDEX.set(q.id, { q, subject });
+}
+// Câu đã gỡ khỏi bank vẫn phải chấm được: đề đã phát (issuedExams) chỉ lưu id, nên nếu tra
+// không ra thì user mở lại đề cũ sẽ bị "Đáp án không hợp lệ". Chỉ dùng để CHẤM, không phát đề mới.
+for (const [subject, list] of Object.entries(RETIRED_QUESTIONS)) {
+  for (const q of list) if (!QUESTION_INDEX.has(q.id)) QUESTION_INDEX.set(q.id, { q, subject });
 }
 const SUBJECTS = ['math', 'physics', 'english'];
 
@@ -355,7 +360,8 @@ export function activeCheers(config) {
 
 // Server trộn đề: tối đa 20% câu trùng với đề trước (2/10), lưu lại để lần sau tránh tiếp.
 export function makeExam(data, userId, subject) {
-  const steps = STEPS[subject];
+  // Đề mới chỉ rút câu trong chương trình lớp 9 (step.hidden = nội dung đã gỡ).
+  const steps = VISIBLE_STEPS[subject];
   if (!steps) throw new Error('Môn không hợp lệ');
   const state = readState(data, userId);
   state.lastExamIds ||= {};

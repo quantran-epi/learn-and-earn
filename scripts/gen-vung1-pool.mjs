@@ -66,7 +66,7 @@ const usedId = new Set();
 const out = {};
 for (const [id, p] of Object.entries(PLAN)) {
   const candidates = [];
-  for (const step of STEPS[p.sub]) for (const q of step.questions || []) if (ok(q) && !usedId.has(q.id)) candidates.push(q);
+  for (const step of STEPS[p.sub]) for (const q of step.questions || []) if (!step.hidden && ok(q) && !usedId.has(q.id)) candidates.push(q);
   const fresh = candidates.filter((q) => !usedText.has(q.q.toLowerCase()));
   const picked = [];
   const take = (q) => { picked.push(q); usedId.add(q.id); usedText.add(q.q.toLowerCase()); };
@@ -81,7 +81,7 @@ for (const [id, p] of Object.entries(PLAN)) {
   // khác thay vì vỡ build. Chỉ chạy khi thiếu `pieces`, nên bộ câu vùng cũ giữ nguyên.
   if (picked.length < p.pieces) {
     const any = [];
-    for (const step of STEPS[p.sub]) for (const q of step.questions || []) if (ok(q)) any.push(q);
+    for (const step of STEPS[p.sub]) for (const q of step.questions || []) if (!step.hidden && ok(q)) any.push(q);
     for (const q of any) { if (picked.length >= POOL_SIZE) break; if (!picked.includes(q)) picked.push(q); }
     if (picked.length < p.pieces) throw new Error(`${id}: chỉ có ${picked.length} câu, cần ${p.pieces}`);
   }

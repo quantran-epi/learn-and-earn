@@ -355,15 +355,15 @@
         },
         {
           "id": "m31-q5",
-          "q": "Rút gọn √(16x²) với x ≥ 0.",
+          "q": "Rút gọn √(16x²).",
           "options": [
             "−4x",
             "4x",
             "4|x|",
             "16x"
           ],
-          "answer": 1,
-          "why": "√(16x²) = 4|x| = 4x vì x ≥ 0."
+          "answer": 2,
+          "why": "√(16x²) = √16 · √(x²) = 4|x|. Đề không cho điều kiện của x nên không được bỏ dấu giá trị tuyệt đối. Loại 4x và −4x vì chỉ đúng khi x ≥ 0 hoặc x ≤ 0; loại 16x vì quên lấy căn của 16."
         }
       ]
     },
@@ -938,7 +938,7 @@
       "title": "Phương trình tích và phương trình chứa căn",
       "emoji": "🧩",
       "level": "Trung bình",
-      "idea": "Đưa phương trình về dạng ax + b = 0. Nhớ điều kiện xác định với ẩn ở mẫu, kiểm tra nghiệm sau khi bình phương.",
+      "idea": "Dùng tích AB = 0 để tách thành các phương trình đơn giản hơn; nhớ điều kiện xác định với ẩn ở mẫu và kiểm tra nghiệm sau khi bình phương.",
       "facts": [
         "Ẩn ở mẫu: tìm điều kiện xác định (mẫu khác 0) trước khi giải.",
         "Phương trình tích AB = 0 có nghiệm khi A = 0 hoặc B = 0.",
@@ -1575,13 +1575,13 @@
           "id": "m39-q4",
           "q": "Giải √(x + 5) = 3.",
           "options": [
-            "x = 25",
-            "x = 81",
-            "x = 13",
-            "x = 5"
+            "x = 9",
+            "x = −2",
+            "x = 14",
+            "x = 4"
           ],
-          "answer": 0,
-          "why": "Cô lập căn: √x = 5 → x = 25."
+          "answer": 3,
+          "why": "Bình phương hai vế: x + 5 = 9 → x = 4. Thử lại: √(4 + 5) = 3, đúng. Loại 14 vì 14 + 5 = 19; loại 9 vì 9 + 5 = 14; loại −2 vì căn của 3 khác 3."
         },
         {
           "id": "m39-q5",
@@ -3040,7 +3040,8 @@
           "answer": 2,
           "why": "Bình phương không âm và chỉ bằng 0 tại x = 1."
         }
-      ]
+      ],
+      "hidden": true
     },
     {
       "id": "m17",
@@ -3296,7 +3297,8 @@
           "answer": 2,
           "why": "(4; 6) = 2·(2; 3) nên cùng hướng."
         }
-      ]
+      ],
+      "hidden": true
     },
     {
       "id": "m22",
@@ -3360,7 +3362,8 @@
           "answer": 1,
           "why": "Tịnh tiến là phép đẳng cự."
         }
-      ]
+      ],
+      "hidden": true
     },
     {
       "id": "m23",
@@ -3424,7 +3427,8 @@
           "answer": 0,
           "why": "Hiệu giữa các số hạng liên tiếp đều bằng 5."
         }
-      ]
+      ],
+      "hidden": true
     },
     {
       "id": "m24",
@@ -3488,7 +3492,8 @@
           "answer": 1,
           "why": "Nhân lần lượt bốn số hạng: 1·2 = 2, 2·4 = 8, 8·8 = 64."
         }
-      ]
+      ],
+      "hidden": true
     },
     {
       "id": "m25",
@@ -3556,17 +3561,17 @@
     },
     {
       "id": "m26",
-      "title": "Tam giác đồng dạng & định lý cos (bonus mở rộng)",
+      "title": "Tam giác đồng dạng",
       "emoji": "🔺",
       "level": "Khó",
-      "idea": "Tam giác đồng dạng có cạnh tỉ lệ; định lý cos tính cạnh khi biết hai cạnh và góc xen giữa.",
+      "idea": "Tam giác đồng dạng có các cạnh tỉ lệ; từ tỉ số đồng dạng suy ra tỉ số chu vi và tỉ số diện tích.",
       "facts": [
         "Hai tam giác đồng dạng khi các góc tương ứng bằng nhau và cạnh tỉ lệ.",
-        "Các dấu hiệu: góc–góc, cạnh–góc–cạnh, cạnh–cạnh–cạnh. Phần định lý cos ở bài này là nâng cao.",
+        "Các dấu hiệu: góc–góc, cạnh–góc–cạnh, cạnh–cạnh–cạnh.",
         "Tỉ số chu vi bằng tỉ số đồng dạng; tỉ số diện tích bằng bình phương tỉ số đó.",
-        "Định lý cos: a² = b² + c² − 2bc·cos A."
+        "Hai tam giác đồng dạng có các góc tương ứng bằng nhau và các cạnh tương ứng tỉ lệ."
       ],
-      "formula": "a² = b² + c² − 2bc · cos A",
+      "formula": "Tỉ số chu vi = tỉ số đồng dạng · tỉ số diện tích = (tỉ số đồng dạng)²",
       "questions": [
         {
           "id": "m26-q1",
@@ -3593,16 +3598,16 @@
           "why": "Diện tích tỉ lệ theo bình phương: 5·3² = 45."
         },
         {
-          "id": "m26-q3",
-          "q": "Tam giác ABC có b = c = 5 và góc A = 60°. Cạnh a bằng?",
+          "id": "m26-q5",
+          "q": "Hai tam giác đồng dạng với tỉ số đồng dạng (nhỏ : lớn) bằng 2/3. Cạnh của tam giác nhỏ dài 6 cm thì cạnh tương ứng của tam giác lớn là?",
           "options": [
-            "5",
-            "6",
-            "8",
-            "10"
+            "9 cm",
+            "8 cm",
+            "12 cm",
+            "4 cm"
           ],
           "answer": 0,
-          "why": "a² = 25 + 25 − 2·5·5·0,5 = 25 → a = 5."
+          "why": "Cạnh tương ứng tỉ lệ theo tỉ số đồng dạng: 6/x = 2/3 nên x = 9 cm. Loại 4 vì đó là 6 · 2/3 (nhân ngược); loại 8 và 12 vì không đúng tỉ số."
         },
         {
           "id": "m26-q4",
@@ -3620,17 +3625,16 @@
     },
     {
       "id": "m27",
-      "title": "Cung, góc và đường tròn nâng cao",
+      "title": "Góc với đường tròn",
       "emoji": "⭕",
       "level": "Khó",
-      "idea": "Các định lí về góc nội tiếp, tiếp tuyến và tích đoạn giúp giải bài toán đường tròn.",
+      "idea": "Các định lí về góc nội tiếp và góc tạo bởi hai tiếp tuyến giúp tính số đo góc và cung.",
       "facts": [
         "Góc nội tiếp chắn một cung bằng nửa số đo cung đó.",
         "Góc giữa hai tiếp tuyến từ một điểm bằng 180° trừ số đo cung nhỏ chắn bởi hai điểm tiếp xúc.",
-        "Từ điểm M ngoài đường tròn, nếu MA là tiếp tuyến và cát tuyến qua B, C với B nằm giữa M và C thì MA² = MB·MC.",
         "Góc nội tiếp chắn đường kính là góc vuông."
       ],
-      "formula": "MA² = MB · MC",
+      "formula": "Góc nội tiếp = ½ số đo cung bị chắn",
       "questions": [
         {
           "id": "m27-q1",
@@ -3657,16 +3661,16 @@
           "why": "Đường kính chắn cung 180°, nửa cung là 90°."
         },
         {
-          "id": "m27-q3",
-          "q": "Tiếp tuyến MA = 6, cát tuyến qua M cắt đường tròn tại B, C với MB = 4. Tính MC.",
+          "id": "m27-q5",
+          "q": "Góc tạo bởi tiếp tuyến và dây cung chắn cung 90° có số đo bằng?",
           "options": [
-            "12",
-            "10",
-            "8",
-            "9"
+            "45°",
+            "135°",
+            "90°",
+            "180°"
           ],
-          "answer": 3,
-          "why": "MA² = MB·MC → 36 = 4·MC → MC = 9."
+          "answer": 0,
+          "why": "Góc giữa tiếp tuyến và dây cung bằng nửa số đo cung bị chắn: 90°/2 = 45°. Loại 90 vì đó là số đo cung; loại 135 và 180 vì vượt quá nửa cung."
         },
         {
           "id": "m27-q4",
@@ -3684,42 +3688,16 @@
     },
     {
       "id": "m28",
-      "title": "Lăng trụ, chóp, khối hộp (bonus mở rộng)",
+      "title": "Hình hộp chữ nhật và hình lập phương",
       "emoji": "📦",
       "level": "Khó",
-      "idea": "Nội dung mở rộng ngoài chuẩn lớp 9: thể tích khối đa diện thường bằng diện tích đáy nhân chiều cao, có thêm hệ số 1/3 với khối chóp.",
+      "idea": "Thể tích hình hộp chữ nhật bằng tích ba kích thước; hình lập phương cạnh a có thể tích a³ và diện tích toàn phần 6a².",
       "facts": [
-        "Khối lăng trụ có thể tích V = Sđáy · h.",
-        "Khối chóp có thể tích V = (1/3)·Sđáy·h.",
         "Khối hộp chữ nhật có V = abc và diện tích toàn phần 2(ab + bc + ca).",
         "Khối lập phương cạnh a có V = a³ và diện tích toàn phần 6a²."
       ],
-      "formula": "V_chóp = ⅓ · Sđáy · h",
+      "formula": "V_hộp = a·b·c · V_lập phương = a³",
       "questions": [
-        {
-          "id": "m28-q1",
-          "q": "Lăng trụ có đáy diện tích 12 và chiều cao 5. Thể tích là?",
-          "options": [
-            "17",
-            "120",
-            "24",
-            "60"
-          ],
-          "answer": 3,
-          "why": "Thể tích lăng trụ bằng diện tích đáy nhân chiều cao: V = 12·5 = 60."
-        },
-        {
-          "id": "m28-q2",
-          "q": "Chóp có đáy hình chữ nhật 4 × 6 và chiều cao 3. Thể tích là?",
-          "options": [
-            "12",
-            "24",
-            "72",
-            "48"
-          ],
-          "answer": 1,
-          "why": "V = (1/3)·24·3 = 24."
-        },
         {
           "id": "m28-q3",
           "q": "Khối hộp chữ nhật 2 × 3 × 4 có thể tích là?",
@@ -3746,15 +3724,27 @@
         },
         {
           "id": "m28-q5",
-          "q": "Chóp có thể tích 40 và đáy diện tích 8. Chiều cao là?",
+          "q": "Hình hộp chữ nhật kích thước 3 × 4 × 5 có diện tích toàn phần là?",
           "options": [
-            "15",
-            "5",
-            "20",
-            "10"
+            "94",
+            "47",
+            "120",
+            "60"
           ],
           "answer": 0,
-          "why": "40 = (1/3)·8·h → h = 15."
+          "why": "S = 2(ab + bc + ca) = 2(3·4 + 4·5 + 5·3) = 2(12 + 20 + 15) = 94. Loại 60 vì đó chỉ là thể tích; loại 47 vì quên nhân 2; loại 120 vì lấy 2·(3·4·5)."
+        },
+        {
+          "id": "m28-q6",
+          "q": "Hình lập phương cạnh 2 có thể tích là?",
+          "options": [
+            "8",
+            "4",
+            "12",
+            "6"
+          ],
+          "answer": 0,
+          "why": "V = a³ = 2³ = 8. Loại 4 vì đó là diện tích một mặt; loại 6 vì đó là số mặt; loại 12 vì đó là tổng độ dài 12 cạnh."
         }
       ]
     },
@@ -3820,7 +3810,8 @@
           "answer": 0,
           "why": "Số hoán vị của 3 chữ số là 3! = 6."
         }
-      ]
+      ],
+      "hidden": true
     },
     {
       "id": "m40",
@@ -3895,7 +3886,8 @@
           "answer": 1,
           "why": "Tổng hai nghiệm bằng −b/a = m + 1."
         }
-      ]
+      ],
+      "hidden": true
     },
     {
       "id": "m41",
@@ -3970,7 +3962,8 @@
           "answer": 1,
           "why": "Hai nghiệm là 1 và −4, hệ số x² dương nên tam thức dương ngoài hai nghiệm."
         }
-      ]
+      ],
+      "hidden": true
     },
     {
       "id": "m46",
@@ -4134,7 +4127,7 @@
         "Trung bình cộng = tổng giá trị chia số lượng dữ liệu.",
         "Trung vị là giá trị ở giữa dãy đã sắp xếp; nếu có chẵn giá trị, lấy trung bình hai giá trị giữa.",
         "Mốt là giá trị xuất hiện nhiều nhất.",
-        "Tần số tương đổi của một giá trị bằng tần số chia cỡ mẫu."
+        "Tần số tương đối của một giá trị bằng tần số chia cỡ mẫu."
       ],
       "formula": "Tần số tương đối = tần số / cỡ mẫu",
       "questions": [
