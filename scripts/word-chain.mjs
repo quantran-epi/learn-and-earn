@@ -99,7 +99,7 @@ export function chainOf(state, now = Date.now()) {
   c.recent = (Array.isArray(c.recent) ? c.recent : []).filter((w) => typeof w === 'string').slice(-CHAIN_RECENT_MAX);
   if (!isObj(c.run)) c.run = null;
   // Lượt vừa kết thúc (để màn "hết lượt" hiện đúng x/y từ) — chỉ giữ số, không giữ chuỗi.
-  c.last = isObj(c.last) ? { userWords: num(c.last.userWords), goal: num(c.last.goal), level: String(c.last.level || '') } : null;
+  c.last = isObj(c.last) ? { userWords: num(c.last.userWords), goal: num(c.last.goal), level: String(c.last.level || ''), refunded: c.last.refunded === true } : null;
   return c;
 }
 
@@ -144,10 +144,19 @@ export function touchRun(state, now = Date.now()) {
 }
 
 // Kết thúc lượt đang chơi (quá giờ hoặc tự bỏ), giữ lại số từ đã nối cho màn kết thúc.
+// Kết thúc lượt đang chơi (hết giờ / tự bỏ / bị dọn vì treo), giữ lại số từ cho màn kết thúc.
+// HOÀN LƯỢT khi user CHƯA nối được từ nào: user không phải chịu mất lượt vì server chết,
+// vì AI lỗi ngay đầu lượt, hay vì đóng tab trước khi chơi được gì.
 export function endRun(state, now = Date.now()) {
   const c = chainOf(state, now);
   if (!c.run) return false;
-  c.last = { userWords: num(c.run.userWords), goal: num(c.run.goal), level: c.run.level };
+  const run = c.run;
+  c.last = { userWords: num(run.userWords), goal: num(run.goal), level: run.level, refunded: false };
+  // Chỉ hoàn khi lượt này CÓ trừ (card = đổi thẻ thì không đụng `used`).
+  if (num(run.userWords) === 0 && !run.card) {
+    c.used = Math.max(0, num(c.used) - 1);
+    c.last.refunded = true;
+  }
   c.run = null;
   return true;
 }

@@ -184,7 +184,10 @@ async function startGame(withCard = false) {
     if (r.code === 'closed' || (r.error && r.error.startsWith('Game chỉ mở'))) return block(r.error);
     if (r.code === 'turns' || (r.error && r.error.startsWith('Hết lượt'))) return outOfTurns(r.data);
     if (r.code === 'nocards') return outOfTurns(r.data, true);
-    return setMsg(r.error || 'Chưa bắt đầu được', 'bad');
+    // Lỗi mạng / server: KHÔNG hiện màn thua, KHÔNG coi là mất lượt — server tự hoàn lượt
+    // nếu lượt chết trước khi user nối được từ nào.
+    if (!r.code) return setMsg('Mất kết nối máy chủ — bạn chưa mất lượt, thử lại nhé.', 'bad');
+    return setMsg(r.error || 'Chưa bắt đầu được — bạn chưa mất lượt, thử lại nhé.', 'bad');
   }
   paintCards(r.data.cards);
   paintPlay(r.data.run);
@@ -236,7 +239,8 @@ async function finish(d) {
   } else {
     $('v-end-ico').textContent = '⏰';
     $('v-end-title').textContent = 'Hết lượt';
-    $('v-end-body').innerHTML = `Chuỗi dừng ở ${d.userWords || 0}/${d.goal || 0} từ.`;
+    $('v-end-body').innerHTML = `Chuỗi dừng ở ${d.userWords || 0}/${d.goal || 0} từ.`
+      + (d.refunded ? ' <b>Lượt này được hoàn</b> vì chưa nối được từ nào — bạn thử lại nhé.' : '');
     $('v-again').textContent = 'Chơi lại';
     $('v-again').hidden = false;
     $('v-close').hidden = false;
@@ -259,7 +263,7 @@ async function refresh(pre = null) {
     stopLoading();
     // Server gửi kèm `last` (số từ của lượt vừa kết thúc) — trước đây client tự điền 0/0.
     const last = d.last || {};
-    return finish({ won: false, userWords: last.userWords || (view.run ? view.run.userWords : 0), goal: last.goal || (view.run ? view.run.goal : 0), turnsLeft: d.turnsLeft });
+    return finish({ won: false, userWords: last.userWords || (view.run ? view.run.userWords : 0), goal: last.goal || (view.run ? view.run.goal : 0), refunded: !!last.refunded, turnsLeft: d.turnsLeft });
   }
   paintPlay(d.run);
 }

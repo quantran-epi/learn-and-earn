@@ -1055,8 +1055,13 @@ createServer(async (req, res) => {
       // Lỗi luật chơi: trả câu tiếng Việt + mã để UI phân biệt "AI bận" với "sai từ".
       // KHÔNG kèm msLeft: đồng hồ ở client, server không track giờ. Chỉ kèm turnMs để
       // client resume đúng ngân sách mức.
-      writeState(data, chainUser, st);
       const errNow = Date.now();
+      // HOÀN LƯỢT: op 'start' đã trừ lượt rồi mới gặp lỗi (AI mở màn hỏng, data lỗi) thì
+      // user chưa chơi được gì — trả lại lượt, đừng để mất oan vì server.
+      if (op === 'start' && st.chain && st.chain.run && !st.chain.run.card && !Number(st.chain.run.userWords)) {
+        endRun(st, errNow);
+      }
+      writeState(data, chainUser, st);
       const runNow = chainForClient(st, errNow).run;
       const extra = { turnMs: runNow ? runNow.turnMs : 0, turnsLeft: turnsLeft(st, errNow) };
       if (err?.code === 'ai') return sendJson(res, { ok: false, code: 'ai', error: err.message, retry: true, ...extra }, 200, origin);

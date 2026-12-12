@@ -38,21 +38,22 @@ const aiStuck = async () => null;
 {
   // Server không chấm giờ chơi: lượt chỉ bị dọn khi bị bỏ treo quá CHAIN_IDLE_MS.
   const s = state0();
-  startRun(s, 'easy', NOON);
+  const r0 = startRun(s, 'easy', NOON).run;
   assert.equal(expireRun(s, NOON + CHAIN_IDLE_MS - 1), false, 'còn hạn idle thì không dọn');
   assert.equal(expireRun(s, NOON + CHAIN_IDLE_MS + 1), true, 'quá hạn idle => dọn lượt');
-  startRun(s, 'easy', NOON + CHAIN_IDLE_MS + 2);
-  expireRun(s, NOON + 2 * CHAIN_IDLE_MS + 5);
-  assert.equal(turnsLeft(s, NOON + 3 * CHAIN_IDLE_MS), 0, 'hết 2 lượt');
-  assert.throws(() => startRun(s, 'easy', NOON + 3 * CHAIN_IDLE_MS), /Hết lượt/);
-}
-
-// --- admin tặng lượt ---
-{
-  const s = state0();
-  const c = chainOf(s, NOON);
-  c.used = 2; c.bonus = 1;
-  assert.equal(turnsLeft(s, NOON), 1);
+  // Chưa nối từ nào => HOÀN lượt.
+  assert.equal(turnsLeft(s, NOON + CHAIN_IDLE_MS + 1), CHAIN_DAILY_TURNS, 'bỏ treo khi chưa nối => hoàn lượt');
+  // Chơi THẬT 2 lượt thì mới hết.
+  let t = NOON + CHAIN_IDLE_MS + 2;
+  for (let n = 0; n < 2; n++) {
+    const r = startRun(s, 'easy', t).run;
+    await userTurn(s, wordFor(r.letter, n + 1), TRUE, clock(t + 100));
+    await aiTurn(s, aiOk(n), clock(t + 200));
+    endRun(s, t + 300);
+    t += 1000;
+  }
+  assert.equal(turnsLeft(s, t), 0, 'chơi thật 2 lượt => hết lượt');
+  assert.throws(() => startRun(s, 'easy', t), /Hết lượt/);
 }
 
 // --- Siêu khó: 15s/lượt user (client giữ giờ), 50 từ, 50 điểm ---
@@ -561,3 +562,52 @@ for (let i = 0; i < 100; i++) {
 }
 
 console.log(`OK — nối từ: ${runsDone} lượt có kiểm chống lặp trong cùng lượt (100 lượt giả lập, 3 cấp), nhập lại từ đã dùng bị chặn không mất lượt, AI hết pool vẫn không lặp và cạn thật thì chịu thua`);
+
+// --- HOÀN LƯỢT khi lượt chết mà user chưa nối được từ nào (server chết/AI hỏng đầu lượt) ---
+{
+  // 1) Lượt chết ngay sau start (userWords = 0) => trả lại lượt.
+  const s = state0();
+  startRun(s, 'easy', NOON);
+  assert.equal(turnsLeft(s, NOON), CHAIN_DAILY_TURNS - 1, 'start đã trừ 1 lượt');
+  endRun(s, NOON + 1000);
+  assert.equal(turnsLeft(s, NOON + 1000), CHAIN_DAILY_TURNS, 'chưa nối từ nào => hoàn lượt');
+  assert.equal(chainOf(s, NOON + 1000).last.refunded, true, 'màn kết thúc biết lượt đã được hoàn');
+
+  // 2) Đã nối được từ => KHÔNG hoàn (đã chơi thật).
+  const s2 = state0();
+  const r2 = startRun(s2, 'easy', NOON).run;
+  await userTurn(s2, wordFor(r2.letter, 1), TRUE, clock(NOON + 1000));
+  endRun(s2, NOON + 2000);
+  assert.equal(turnsLeft(s2, NOON + 2000), CHAIN_DAILY_TURNS - 1, 'đã chơi được từ => giữ lượt');
+  assert.equal(chainOf(s2, NOON + 2000).last.refunded, false);
+
+  // 3) Lượt đổi bằng THẺ không hoàn nhầm `used` (thẻ đã tiêu, không trừ used từ đầu).
+  const s3 = state0();
+  const c3 = chainOf(s3, NOON);
+  c3.used = CHAIN_DAILY_TURNS;
+  s3.cards = 1;   // thẻ nằm ở state.cards (mini-games.mjs), không phải chain
+  startRun(s3, 'easy', NOON, { withCard: true });
+  assert.equal(chainOf(s3, NOON).used, CHAIN_DAILY_TURNS, 'đổi thẻ không đụng used');
+  endRun(s3, NOON + 1000);
+  assert.equal(chainOf(s3, NOON + 1000).used, CHAIN_DAILY_TURNS, 'lượt bằng thẻ không hoàn nhầm');
+
+  // 4) Bị dọn vì bỏ treo quá CHAIN_IDLE_MS mà chưa nối từ nào => cũng hoàn lượt.
+  const s4 = state0();
+  startRun(s4, 'easy', NOON);
+  expireRun(s4, NOON + CHAIN_IDLE_MS + 1);
+  assert.equal(turnsLeft(s4, NOON + CHAIN_IDLE_MS + 1), CHAIN_DAILY_TURNS, 'bỏ treo khi chưa nối từ => hoàn lượt');
+
+  // 5) Bỏ treo SAU khi đã nối 3 từ => mất lượt (đúng thiết kế, đã ghi log).
+  const s5 = state0();
+  const r5 = startRun(s5, 'easy', NOON).run;
+  let t = NOON + 1000;
+  for (let i = 0; i < 3; i++) {
+    const c = chainOf(s5, t);
+    if (c.run.turns === 'ai') { await aiTurn(s5, aiOk(i), clock(t)); t += 1000; continue; }
+    await userTurn(s5, wordFor(c.run.letter, i + 1), TRUE, clock(t)); t += 1000;
+    if (chainOf(s5, t).run && chainOf(s5, t).run.turns === 'ai') { await aiTurn(s5, aiOk(i), clock(t)); t += 1000; }
+  }
+  assert.equal(chainOf(s5, t).run.userWords, 3, 'đã nối 3 từ');
+  expireRun(s5, t + CHAIN_IDLE_MS + 1);
+  assert.equal(turnsLeft(s5, t + CHAIN_IDLE_MS + 1), CHAIN_DAILY_TURNS - 1, 'bỏ dở SAU khi đã chơi => mất lượt (đúng thiết kế)');
+}
