@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Xây Parabol — mockup</title>
+<style>
+  :root{--bg:#F7F6FB;--card:#fff;--line:#E6E2F2;--ink:#241C3D;--soft:#6E6789;
+    --purple:#6C4CE0;--purple-dark:#5433C4;--ok:#16794A;--bad:#B23B3B;
+    --sp2:8px;--sp3:12px;--sp4:16px}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    padding:16px 16px 40px;font-size:15px}
+  .top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .back{flex:0 0 auto;font-size:13px;font-weight:700;color:var(--soft);text-decoration:none;
+    background:#fff;border:1px solid var(--line);padding:8px 12px;border-radius:999px}
+  .top h1{flex:1;min-width:0;margin:0;font-size:18px;font-weight:800}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+  .muted{color:var(--soft);font-size:13px;margin:0 0 8px;line-height:1.5}
+  .ring{width:64px;height:64px;flex:0 0 auto;display:grid;place-items:center;border-radius:50%;
+    background:conic-gradient(var(--purple) 0 68%,#EDEAF7 68% 100%);font-weight:900;font-size:20px}
+  .ring i{width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal}
+  .head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .head b{display:block;font-size:16px}
+  .target{background:#F1EEFC;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-weight:700}
+  .target span{color:var(--purple-dark);font-weight:900}
+  svg{display:block;width:100%;height:auto;border-radius:12px;background:#FBFAFE;border:1px solid var(--line)}
+  .grid-line{stroke:#E3DEF5;stroke-width:1}
+  .axis{stroke:#B7ADD8;stroke-width:1.5}
+  .curve{fill:none;stroke:var(--purple);stroke-width:3.5;stroke-linecap:round}
+  .target-dot{fill:#FFB020;stroke:#fff;stroke-width:2.5}
+  .slider-row{display:flex;align-items:center;gap:12px;margin-top:14px}
+  .slider-row label{font-weight:800;min-width:52px}
+  input[type=range]{flex:1;accent-color:var(--purple);height:36px}
+  .aval{font-weight:900;font-size:18px;color:var(--purple-dark);min-width:52px;text-align:right;
+    font-variant-numeric:tabular-nums}
+  .btn{display:block;width:100%;min-height:52px;border:0;border-radius:16px;cursor:pointer;
+    background:linear-gradient(135deg,#7C5CFF,#5B3BD6);color:#fff;font:inherit;font-weight:800;font-size:16px;
+    box-shadow:0 8px 20px rgba(108,76,224,.28);transition:transform .12s ease}
+  .btn:active{transform:scale(.98)}
+  .btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .msg{min-height:22px;font-weight:700;font-size:14px;text-align:center;margin:10px 0 0}
+  .msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+  .progress{display:flex;gap:8px;justify-content:center;margin-top:14px}
+  .dot{width:10px;height:10px;border-radius:50%;background:#DCD5F0}
+  .dot.on{background:var(--purple);box-shadow:0 0 0 3px rgba(108,76,224,.18)}
+  .lv{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+  .lv button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;
+    min-height:56px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:#fff;
+    color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+  .lv button small{font-weight:600;color:var(--soft);font-size:12.5px}
+  .lv button[aria-pressed=true]{border-color:var(--purple);box-shadow:0 0 0 2px rgba(108,76,224,.2)}
+  .note{font-size:12px;color:var(--soft);text-align:center;margin-top:16px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div class="top"><a class="back" href="#">← Minigame</a><h1>Xây parabol</h1></div>
+
+<!-- ===== MÀN 1: CHỌN MỨC ===== -->
+<section class="card" id="m-start">
+  <p class="muted">Kéo thanh trượt cho đường cong đi qua các điểm sáng.</p>
+  <div class="lv">
+    <button aria-pressed="true">Dễ <small>5 câu · 30 giây mỗi câu · a là số nguyên · 15 điểm</small></button>
+    <button>Trung bình <small>5 câu · 20 giây mỗi câu · a là nửa nguyên · 20 điểm</small></button>
+    <button>Khó <small>5 câu · 15 giây mỗi câu · a có 1 chữ số thập phân · 30 điểm</small></button>
+    <button>Siêu cấp <small>5 câu · 15 giây mỗi câu · a rất xấu · 50 điểm</small></button>
+  </div>
+  <p class="muted" id="turns">Còn 2 lượt hôm nay</p>
+  <button class="btn">Bắt đầu</button>
+</section>
+
+<!-- ===== MÀN 2: ĐANG CHƠI ===== -->
+<section class="card" id="m-play">
+  <div class="head">
+    <div class="ring"><i>18</i></div>
+    <div><b>Câu 1/5</b><div class="muted" style="margin:2px 0 0">Kéo cho đường cong qua điểm</div></div>
+  </div>
+  <div class="target">Cần đi qua điểm <span>B(2; 1)</span> — tìm hệ số a</div>
+
+  <svg viewBox="0 0 320 220" role="img" aria-label="Đồ thị parabol và điểm mục tiêu">
+    <g id="grid"></g>
+    <line class="axis" x1="20" y1="110" x2="300" y2="110"></line>
+    <line class="axis" x1="160" y1="2" x2="160" y2="218"></line>
+    <path class="curve" d="M 40,190 Q 160,10 280,190"></path>
+    <circle class="target-dot" cx="230" cy="140" r="7"></circle>
+    <text x="238" y="132" font-size="13" font-weight="800" fill="#8A5A00">B(2; 1)</text>
+    <text x="296" y="104" font-size="11" fill="#8B84A6">x</text>
+    <text x="166" y="12" font-size="11" fill="#8B84A6">y</text>
+  </svg>
+
+  <div class="slider-row">
+    <label for="a">a =</label>
+    <input id="a" type="range" min="-8" max="8" step="0.05" value="4">
+    <span class="aval" id="aval">4</span>
+  </div>
+  <p class="msg" id="msg"></p>
+  <button class="btn" style="margin-top:6px">Kiểm tra</button>
+  <div class="progress"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+</section>
+
+<!-- ===== MÀN 3: THẮNG ===== -->
+<section class="card" id="m-end" hidden>
+  <div style="text-align:center">
+    <div style="font-size:52px">🎉</div>
+    <h2 style="margin:8px 0">Rút gọn quá đỉnh!</h2>
+    <p class="muted">Đúng cả 5 câu · +15 ✦</p>
+    <button class="btn">Chơi lại</button>
+  </div>
+</section>
+
+<p class="note">Mockup tĩnh — chưa phải code thật.<br>Đây là hướng ① <b>Xây parabol</b>; sếp duyệt mới làm engine.</p>
+
+<script>
+  // Lưới toạ độ
+  const grid = document.getElementById('grid');
+  let g = '';
+  for (let x = 20; x <= 300; x += 20) g += `<line class="grid-line" x1="${x}" y1="2" x2="${x}" y2="218"/>`;
+  for (let y = 10; y <= 210; y += 20) g += `<line class="grid-line" x1="20" y1="${y}" x2="300" y2="${y}"/>`;
+  grid.innerHTML = g;
+
+  // Slider -> vẽ lại parabol y = a*x^2  (1 đơn vị = 40px, gốc 160,110)
+  const svgCurve = document.querySelector('.curve');
+  const ring = document.querySelector('.ring i');
+  const aval = document.getElementById('aval');
+  const msg = document.getElementById('msg');
+  document.getElementById('a').addEventListener('input', (e) => {
+    const a = Number(e.target.value);
+    aval.textContent = String(Math.round(a * 100) / 100);
+    let d = '';
+    for (let px = 20; px <= 300; px += 4) {
+      const x = (px - 160) / 40;
+      const py = 110 - a * x * x * 40;
+      if (py < -200 || py > 400) continue;
+      d += (d ? ' L ' : 'M ') + px + ',' + Math.max(-200, Math.min(400, py)).toFixed(1);
+    }
+    svgCurve.setAttribute('d', d);
+    msg.textContent = '';
+    msg.className = 'msg';
+  });
+
+  // Demo chấm điểm: B(2;1) -> a = 0.25
+  document.querySelector('#m-play .btn').addEventListener('click', () => {
+    const a = Number(document.getElementById('a').value);
+    if (Math.abs(a - 0.25) <= 0.05) {
+      msg.textContent = 'Chính xác!'; msg.className = 'msg ok';
+    } else {
+      msg.textContent = `Chưa đúng — với a = ${Math.round(a * 100) / 100} đường cong không qua B.`;
+      msg.className = 'msg bad';
+    }
+  });
+</script>
+</body>
+</html>
