@@ -230,7 +230,7 @@ export const VUNG1_POOL = {
     {id:"p8-q2",q:"Kính lúp dùng loại thấu kính nào?",a:["Gương phẳng","Hội tụ","Phân kỳ","Lăng kính"],i:1,why:"Kính lúp là thấu kính hội tụ đặt vật trong tiêu cự."},
     {id:"p9-q3",q:"Tần số dòng điện xoay chiều dùng trong mạng điện Việt Nam là?",a:["100 Hz","25 Hz","50 Hz","220 Hz"],i:2,why:"Mạng điện dân dụng ở Việt Nam dùng dòng 50 Hz."},
     {id:"p28-q1",q:"Nguồn nào KHÔNG phải năng lượng tái tạo?",a:["Than đá","Thủy điện","Gió","Mặt trời"],i:0,why:"Than đá là nhiên liệu hóa thạch, có hạn và không tự bổ sung nhanh."},
-    {id:"p47-q2",q:"Chiết suất của nước bằng 1,33 có nghĩa là gì?",a:["Góc tới luôn bằng 1,33°","Nước có nhiệt độ 1,33 °C","Tốc độ ánh sáng trong chân không lớn hơn trong nước 1,33 lần","Ánh sáng trong nước nhanh hơn trong chân không"],i:2,why:"n = c/v nên c lớn hơn v đúng 1,33 lần."}
+    {id:"p47-q2",q:"Ánh sáng truyền từ không khí vào nước. So với tia tới, tia khúc xạ nằm ở đâu?",a:["Trùng với tia tới","Khác phía pháp tuyến","Cùng phía pháp tuyến, xa pháp tuyến hơn","Cùng phía pháp tuyến, gần pháp tuyến hơn"],i:3,why:"Nước chiết quang hơn không khí nên tia khúc xạ lệch về phía pháp tuyến và vẫn cùng phía với tia tới. Loại “xa pháp tuyến” vì đó là trường hợp đi từ môi trường chiết quang hơn sang kém hơn; loại “khác phía” và “trùng tia tới” vì sai hiện tượng."}
     ]
   },
   v2lungcu: {
@@ -422,7 +422,7 @@ export const VUNG1_POOL = {
     {id:"p4-q1",q:"Đi 120 m trong 20 s. Vận tốc trung bình là?",a:["12 m/s","10 m/s","4 m/s","6 m/s"],i:3,why:"v = s/t = 120/20 = 6 m/s."},
     {id:"p15-q3",q:"Đồng hồ điện từ 120 kWh lên 135 kWh thì đã dùng?",a:["135 kWh","255 kWh","15 kWh","120 kWh"],i:2,why:"Lượng điện dùng là hiệu hai số đọc: 135 − 120 = 15 kWh."},
     {id:"p20-q2",q:"Lực cản chuyển động của vật trên mặt nhám là?",a:["Ma sát","Đàn hồi","Đẩy lên","Trọng lực"],i:0,why:"Ma sát luôn chống lại chuyển động tương đối giữa hai bề mặt."},
-    {id:"p25-q1",q:"Âm thanh là loại sóng gì?",a:["Sóng cơ","Sóng nước","Sóng điện từ","Sóng âm"],i:0,why:"Âm thanh cần môi trường vật chất nên là sóng cơ."},
+    {id:"p25-q1",q:"Âm thanh là loại sóng gì?",a:["Sóng cơ","Sóng ánh sáng","Sóng điện từ","Sóng từ trường"],i:0,why:"Âm thanh cần môi trường vật chất để truyền nên là sóng cơ. Loại sóng điện từ, sóng ánh sáng, sóng từ trường vì chúng truyền được trong chân không."},
     {id:"p36-q2",q:"Dây cùng vật liệu, cùng chiều dài nhưng tiết diện to gấp đôi. Điện trở?",a:["Tăng gấp đôi","Giảm còn một phần tư","Giữ nguyên","Giảm còn một nửa"],i:3,why:"R tỉ lệ nghịch với tiết diện S."},
     {id:"p38-q4",q:"Nguồn 12 V cấp cho R₁ = 4 Ω và R₂ = 8 Ω nối tiếp. Điện áp trên R₁ là?",a:["8 V","12 V","4 V","3 V"],i:2,why:"I = 12/(4 + 8) = 1 A nên U₁ = 1·4 = 4 V."},
     {id:"p40-q3",q:"Máy 2 kW chạy 30 phút tiêu thụ điện năng là?",a:["2 kWh","60 kWh","0,5 kWh","1 kWh"],i:3,why:"A = 2 kW·0,5 h = 1 kWh."},
@@ -503,7 +503,7 @@ export const VUNG1_POOL = {
     {id:"p30-q1",q:"Đơn vị nhiệt độ trong hệ SI là gì?",a:["Pa","Ampe","J","Kelvin"],i:3,why:"Kelvin (K) là đơn vị gốc của nhiệt độ trong hệ SI."},
     {id:"p32-q1",q:"Nước trong ấm nóng lên chủ yếu nhờ cách truyền nhiệt nào?",a:["Đối lưu trong nước","Dẫn nhiệt trong nước","Bức xạ qua thành ấm","Ma sát chất lỏng"],i:0,why:"Phần nước nóng nhẹ hơn đi lên, phần lạnh xuống dưới tạo đối lưu."},
     {id:"p34-q1",q:"Điều kiện để có dòng điện chạy trong dây dẫn là gì?",a:["Dây có màu đồng","Dây đặt gần nam châm","Dây được nung nóng","Có nguồn điện và mạch dẫn kín"],i:3,why:"Cần có nguồn điện tạo hiệu điện thế và mạch dẫn phải kín."},
-    {id:"p49-q1",q:"Thước có vạch nhỏ nhất 1 mm. Kết quả đọc nào hợp lệ?",a:["12,5 cm","1,25 cm","12 cm","12,53 cm"],i:2,why:"Đọc được đến vạch nhỏ nhất 1 mm = 0,1 cm; 12,53 cm vượt quá độ chia của thước."},
+    {id:"p49-q1",q:"Dùng thước có độ chia nhỏ nhất 1 mm đo được 12,5 cm. Cách ghi nào đúng quy tắc ghi kết quả đo?",a:["12,5 cm","13 cm","12,55 cm","12,53 cm"],i:0,why:"Vạch chia 1 mm = 0,1 cm nên ghi tới 0,1 cm: 12,5 cm. Loại 12,55 và 12,53 vì chi tiết hơn độ chia của thước; loại 13 vì làm tròn mất số đo."},
     {id:"p55-q2",q:"Chất nào sau đây truyền được âm thanh?",a:["Ánh sáng","Từ trường","Thép","Chân không"],i:2,why:"Âm là sóng cơ cần môi trường vật chất; thép truyền âm được, chân không thì không."},
     {id:"p57-q4",q:"Thiết bị ghi 220 V nên dùng với nguồn nào?",a:["220 V","Bất kỳ","380 V","12 V"],i:0,why:"Dùng đúng điện áp định mức để thiết bị hoạt động an toàn."},
     {id:"p4-q2",q:"Đơn vị đo lực là?",a:["N","W","Pa","J"],i:0,why:"Lực đo bằng niu-tơn (N)."},

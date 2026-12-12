@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "physics",
-  "version": "b4e974cdd1",
+  "version": "b9cf9b6dc1",
   "steps": [
     {
       "id": "p1",
@@ -1062,15 +1062,15 @@
       "questions": [
         {
           "id": "p49-q1",
-          "q": "Thước có vạch nhỏ nhất 1 mm. Kết quả đọc nào hợp lệ?",
+          "q": "Dùng thước có độ chia nhỏ nhất 1 mm đo được 12,5 cm. Cách ghi nào đúng quy tắc ghi kết quả đo?",
           "options": [
             "12,5 cm",
-            "1,25 cm",
-            "12 cm",
+            "13 cm",
+            "12,55 cm",
             "12,53 cm"
           ],
-          "answer": 2,
-          "why": "Đọc được đến vạch nhỏ nhất 1 mm = 0,1 cm; 12,53 cm vượt quá độ chia của thước."
+          "answer": 0,
+          "why": "Vạch chia 1 mm = 0,1 cm nên ghi tới 0,1 cm: 12,5 cm. Loại 12,55 và 12,53 vì chi tiết hơn độ chia của thước; loại 13 vì làm tròn mất số đo."
         },
         {
           "id": "p49-q2",
@@ -2021,12 +2021,12 @@
           "q": "Âm thanh là loại sóng gì?",
           "options": [
             "Sóng cơ",
-            "Sóng nước",
+            "Sóng ánh sáng",
             "Sóng điện từ",
-            "Sóng âm"
+            "Sóng từ trường"
           ],
           "answer": 0,
-          "why": "Âm thanh cần môi trường vật chất nên là sóng cơ."
+          "why": "Âm thanh cần môi trường vật chất để truyền nên là sóng cơ. Loại sóng điện từ, sóng ánh sáng, sóng từ trường vì chúng truyền được trong chân không."
         },
         {
           "id": "p25-q2",
@@ -3024,7 +3024,7 @@
       "idea": "Ánh sáng đổi hướng khi đi sang môi trường có chiết suất khác nhau. Ánh sáng trắng gồm nhiều màu.",
       "facts": [
         "Nâng cao: định luật khúc xạ sin i / sin r = n₂/n₁ (lớp 9 chỉ cần chiều lệch).",
-        "Chiết suất n = c/v; nước có n khoảng 1,33.",
+        "Nước có chiết suất khoảng 1,33, lớn hơn không khí nên chiết quang hơn.",
         "Nâng cao: từ môi trường n nhỏ sang n lớn, tia lệch về pháp tuyến.",
         "Lăng kính tách ánh sáng trắng thành dải màu: tán sắc."
       ],
@@ -3560,7 +3560,7 @@
       "idea": "Ánh sáng đổi hướng khi sang môi trường khác chiết suất; thấu kính hội tụ tạo ảnh tùy vị trí vật.",
       "facts": [
         "Từ môi trường chiết suất nhỏ sang lớn, tia khúc xạ lệch về pháp tuyến.",
-        "Chiết suất n = c/v, của nước xấp xỉ 1,33.",
+        "Nước có chiết suất xấp xỉ 1,33 nên chiết quang hơn không khí.",
         "Thấu kính hội tụ: vật ngoài 2f cho ảnh thật nhỏ; vật giữa f và 2f cho ảnh thật lớn.",
         "Vật trong tiêu cự cho ảnh ảo, cùng chiều, phóng đại — đó là nguyên lý kính lúp."
       ],
@@ -3580,15 +3580,15 @@
         },
         {
           "id": "p47-q2",
-          "q": "Chiết suất của nước bằng 1,33 có nghĩa là gì?",
+          "q": "Ánh sáng truyền từ không khí vào nước. So với tia tới, tia khúc xạ nằm ở đâu?",
           "options": [
-            "Góc tới luôn bằng 1,33°",
-            "Nước có nhiệt độ 1,33 °C",
-            "Tốc độ ánh sáng trong chân không lớn hơn trong nước 1,33 lần",
-            "Ánh sáng trong nước nhanh hơn trong chân không"
+            "Trùng với tia tới",
+            "Khác phía pháp tuyến",
+            "Cùng phía pháp tuyến, xa pháp tuyến hơn",
+            "Cùng phía pháp tuyến, gần pháp tuyến hơn"
           ],
-          "answer": 2,
-          "why": "n = c/v nên c lớn hơn v đúng 1,33 lần."
+          "answer": 3,
+          "why": "Nước chiết quang hơn không khí nên tia khúc xạ lệch về phía pháp tuyến và vẫn cùng phía với tia tới. Loại “xa pháp tuyến” vì đó là trường hợp đi từ môi trường chiết quang hơn sang kém hơn; loại “khác phía” và “trùng tia tới” vì sai hiện tượng."
         },
         {
           "id": "p47-q3",

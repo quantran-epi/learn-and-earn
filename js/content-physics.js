@@ -91,7 +91,7 @@ export const PHYSICS_STEPS = [
     idea: 'Ánh sáng đổi hướng khi đi sang môi trường có chiết suất khác nhau. Ánh sáng trắng gồm nhiều màu.',
     facts: [
       'Nâng cao: định luật khúc xạ sin i / sin r = n₂/n₁ (lớp 9 chỉ cần chiều lệch).',
-      'Chiết suất n = c/v; nước có n khoảng 1,33.',
+      'Nước có chiết suất khoảng 1,33, lớn hơn không khí nên chiết quang hơn.',
       'Nâng cao: từ môi trường n nhỏ sang n lớn, tia lệch về pháp tuyến.',
       'Lăng kính tách ánh sáng trắng thành dải màu: tán sắc.',
     ],
@@ -404,7 +404,7 @@ export const PHYSICS_STEPS = [
     ],
     formula: 'f = 1/T; v = s/t',
     questions: [
-      { id: 'p25-q1', q: 'Âm thanh là loại sóng gì?', options: ['Sóng điện từ', 'Sóng cơ', 'Sóng nước', 'Sóng âm'], answer: 1, why: 'Âm thanh cần môi trường vật chất nên là sóng cơ.' },
+      { id: 'p25-q1', q: 'Âm thanh là loại sóng gì?', options: ['Sóng điện từ', 'Sóng cơ', 'Sóng ánh sáng', 'Sóng từ trường'], answer: 1, why: 'Âm thanh cần môi trường vật chất để truyền nên là sóng cơ. Loại sóng điện từ, sóng ánh sáng, sóng từ trường vì chúng truyền được trong chân không.' },
       { id: 'p25-q2', q: 'Muốn âm to hơn cần tăng đại lượng nào?', options: ['Tần số', 'Chu kỳ', 'Biên độ', 'Vận tốc truyền'], answer: 2, why: 'Biên độ dao động càng lớn thì cường độ âm càng lớn.' },
       { id: 'p25-q3', q: 'Âm có tần số thấp thì cao độ của nó?', options: ['Cao hơn', 'Thấp hơn', 'To hơn', 'Không đổi'], answer: 1, why: 'Tần số thấp cho cao độ thấp, âm trầm.' },
       { id: 'p25-q4', q: 'Âm thanh truyền nhanh nhất trong môi trường nào?', options: ['Gỗ', 'Không khí', 'Nước', 'Thép'], answer: 3, why: 'Chất rắn như thép truyền âm nhanh hơn chất lỏng và chất khí.' },

@@ -62,5 +62,16 @@ for (const [subject, steps] of Object.entries(VISIBLE_STEPS)) {
   }
 }
 
+// 6) Mọi nhóm đã gỡ phải thật sự chấm được: dựng đề giả từ toàn bộ câu gỡ rồi cho điểm.
+for (const [subject, list] of Object.entries(RETIRED_QUESTIONS)) {
+  if (!list.length) continue;
+  const ids = list.map((q) => q.id);
+  data.users[uid].issuedExams = [{ subject, ids, key: [...ids].sort().join(','), at: Date.now() }];
+  const answers = Object.fromEntries(list.map((q) => [q.id, q.answer]));
+  const out = applyAction(data, uid, { type: 'exam', subject, answers }, `aid-retired-${subject}`);
+  assert.equal(out.total, list.length, `${subject}: đề gồm toàn câu đã gỡ phải chấm đủ ${list.length} câu, được ${out.total}`);
+  assert.equal(out.correct, out.total, `${subject}: trả lời đúng hết thì phải đúng hết`);
+}
+
 const retired = Object.values(RETIRED_QUESTIONS).reduce((n, a) => n + a.length, 0);
 console.log(`Câu gỡ giữ để chấm: ${retired} · step ẩn: ${HIDDEN_STEP_IDS.size} · nộp lại ${exams} đề cũ OK · đề mới 60 lượt sạch — OK`);

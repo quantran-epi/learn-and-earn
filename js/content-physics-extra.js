@@ -330,14 +330,14 @@ export const PHYSICS_EXTRA_LESSONS = [
     idea: 'Ánh sáng đổi hướng khi sang môi trường khác chiết suất; thấu kính hội tụ tạo ảnh tùy vị trí vật.',
     facts: [
       'Từ môi trường chiết suất nhỏ sang lớn, tia khúc xạ lệch về pháp tuyến.',
-      'Chiết suất n = c/v, của nước xấp xỉ 1,33.',
+      'Nước có chiết suất xấp xỉ 1,33 nên chiết quang hơn không khí.',
       'Thấu kính hội tụ: vật ngoài 2f cho ảnh thật nhỏ; vật giữa f và 2f cho ảnh thật lớn.',
       'Vật trong tiêu cự cho ảnh ảo, cùng chiều, phóng đại — đó là nguyên lý kính lúp.',
     ],
     formula: 'Nâng cao: 1/f = 1/d + 1/d′ (lớp 9 chỉ cần tính chất ảnh)',
     questions: [
       { id: 'p47-q1', q: 'Ánh sáng đi từ nước sang không khí với góc tới nhỏ hơn góc tới hạn thì tia khúc xạ?', options: ['Lệch về pháp tuyến', 'Lệch xa pháp tuyến', 'Không đổi hướng', 'Dừng hẳn'], answer: 1, why: 'Với góc tới nhỏ hơn góc tới hạn, đi từ chiết suất lớn sang nhỏ nên tia lệch xa pháp tuyến; quá góc tới hạn chỉ có phản xạ toàn phần.' },
-      { id: 'p47-q2', q: 'Chiết suất của nước bằng 1,33 có nghĩa là gì?', options: ['Ánh sáng trong nước nhanh hơn trong chân không', 'Tốc độ ánh sáng trong chân không lớn hơn trong nước 1,33 lần', 'Nước có nhiệt độ 1,33 °C', 'Góc tới luôn bằng 1,33°'], answer: 1, why: 'n = c/v nên c lớn hơn v đúng 1,33 lần.' },
+      { id: 'p47-q2', q: 'Ánh sáng truyền từ không khí vào nước. So với tia tới, tia khúc xạ nằm ở đâu?', options: ['Cùng phía pháp tuyến, gần pháp tuyến hơn', 'Cùng phía pháp tuyến, xa pháp tuyến hơn', 'Khác phía pháp tuyến', 'Trùng với tia tới'], answer: 0, why: 'Nước chiết quang hơn không khí nên tia khúc xạ lệch về phía pháp tuyến và vẫn cùng phía với tia tới. Loại “xa pháp tuyến” vì đó là trường hợp đi từ môi trường chiết quang hơn sang kém hơn; loại “khác phía” và “trùng tia tới” vì sai hiện tượng.' },
       { id: 'p47-q3', q: 'Vật đặt cách thấu kính hội tụ 30 cm, tiêu cự 10 cm. Ảnh có đặc điểm gì?', options: ['Ảo, cùng chiều, lớn hơn', 'Thật, ngược chiều, nhỏ hơn', 'Thật, cùng cỡ', 'Không tạo ảnh'], answer: 1, why: 'Vật ở ngoài 2f nên cho ảnh thật, ngược chiều và nhỏ hơn.' },
       { id: 'p47-q4', q: 'Vật đặt cách thấu kính hội tụ 5 cm, tiêu cự 10 cm. Ảnh có đặc điểm gì?', options: ['Thật, ngược chiều', 'Ảo, cùng chiều, phóng đại', 'Thật, nhỏ hơn', 'Không có ảnh'], answer: 1, why: 'Vật nằm trong tiêu cự nên các tia không hội tụ thật.' },
       { id: 'p47-q5', q: 'Để thu ảnh thật lớn hơn vật bằng thấu kính hội tụ, cần đặt vật ở đâu?', options: ['Trong tiêu cự', 'Giữa tiêu điểm và hai lần tiêu cự', 'Xa hơn hai lần tiêu cự', 'Đúng tại tiêu điểm'], answer: 1, why: 'Khi f < d < 2f thì ảnh thật, ngược chiều và lớn hơn vật.' },

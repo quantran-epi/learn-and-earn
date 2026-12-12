@@ -52,7 +52,16 @@ export const RETIRED_QUESTIONS = {
     { id: 'm28-q1', q: "Lăng trụ có đáy diện tích 12 và chiều cao 5. Thể tích là?", options: ["17", "60", "120", "24"], answer: 1, why: "Thể tích lăng trụ bằng diện tích đáy nhân chiều cao: V = 12·5 = 60." },
     { id: 'm28-q2', q: "Chóp có đáy hình chữ nhật 4 × 6 và chiều cao 3. Thể tích là?", options: ["12", "24", "48", "72"], answer: 1, why: "V = (1/3)·24·3 = 24." },
   ],
-  physics: [],
+  physics: [
+    { id: 'p14-q1', q: "(Nâng cao) Nguồn có E = 12 V, r = 1 Ω mắc với R = 5 Ω. Dòng điện là?", options: ["2 A", "3 A", "2,4 A", "1 A"], answer: 0, why: "I = E/(R + r) = 12/(5 + 1) = 2 A." },
+    { id: 'p14-q2', q: "(Nâng cao) Khi nguồn cấp điện, hiệu điện thế ở hai đầu nguồn U bằng?", options: ["E + I·r", "E − I·r", "I·r", "E/R"], answer: 1, why: "Một phần điện thế mất trên điện trở trong: U = E − I·r." },
+    { id: 'p14-q3', q: "Acquy ô tô cung cấp dòng điện gì?", options: ["Một chiều", "Không có chiều", "Xoay chiều", "Tần số 50 Hz"], answer: 0, why: "Acquy là nguồn một chiều, có cực dương và cực âm cố định." },
+    { id: 'p14-q4', q: "(Nâng cao) Điện trở trong r càng lớn thì với cùng E và R, dòng điện?", options: ["Càng lớn", "Càng nhỏ", "Không đổi", "Bằng không"], answer: 1, why: "Tổng điện trở R + r tăng nên I giảm." },
+    { id: 'p7-q2', q: "Công thức chiết suất n = c/v cho biết gì?", options: ["Độ to của âm", "Khối lượng vật", "Nhiệt độ môi trường", "Tỉ số tốc độ ánh sáng trong chân không và môi trường"], answer: 3, why: "n là tỉ số giữa tốc độ ánh sáng trong chân không và trong môi trường." },
+    { id: 'p48-q5', q: "Máy biến áp chỉ hoạt động với loại dòng điện nào?", options: ["Dòng không có cường độ", "Dòng xoay chiều", "Dòng một chiều", "Dòng không đổi chiều"], answer: 1, why: "Cần từ thông biến thiên nên máy biến áp dùng dòng xoay chiều." },
+    { id: 'p54-q1', q: "Chiết suất của chân không bằng?", options: ["1", "0", "Vô cực", "1,33"], answer: 0, why: "Chiết suất chân không quy ước bằng 1." },
+    { id: 'p54-q4', q: "Chiết suất môi trường bằng 1,5. Tốc độ ánh sáng trong môi trường đó bằng bao nhiêu lần tốc độ trong chân không?", options: ["1,5 lần", "Bằng nhau", "2/3 lần", "1/2 lần"], answer: 2, why: "n = c/v = 1,5 nên v = c/1,5 = 2c/3." },
+  ],
   english: [],
 };
 
