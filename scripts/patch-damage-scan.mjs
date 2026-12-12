@@ -14,6 +14,11 @@ const blacklist = ['Dẫn thể', 'điện trở thuần', 'Không gian vô tr�
 const KNOWN_OK = new Set([
   'math/m15-q4:x < −2', 'math/m40-q5:m', 'math/m41-q1:x < −2', 'math/m41-q5:x < −4',
   'math/m22-q4:Phép phóng to',
+  // Đáp án MỘT PHẦN là nhiễu hợp lệ: đề hỏi tập nghiệm đầy đủ nên "x = 2" một mình
+  // vẫn sai nhưng có nghĩa, không phải phương án bị cắt cụt.
+  'math/m8-q1:x = 2', 'math/m39-q3:x = 5', 'math/m15-q2:x ≤ −3',
+  // "nằm trong" là đáp án trọn nghĩa (đường thẳng nằm trong đường tròn), không phải hư từ cụt.
+  'math/m5-q5:nằm trong',
 ]);
 let warn = 0;
 const note = (m) => { warn++; console.log('CẢNH BÁO ' + m); };
