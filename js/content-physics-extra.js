@@ -14,7 +14,7 @@ export const PHYSICS_EXTRA_LESSONS = [
     questions: [
       { id: 'p29-q1', q: 'Dụng cụ nào dùng để đo chiều dài của chiếc bàn?', options: ['Thước dây', 'Cân tiểu ly', 'Nhiệt kế', 'Ampe kế'], answer: 0, why: 'Thước dây đo chiều dài; các dụng cụ kia đo khối lượng, nhiệt độ và dòng điện.' },
       { id: 'p29-q2', q: 'Khi đọc số đo trên thước, mắt nên đặt như thế nào?', options: ['Xéo từ bên trái', 'Vuông góc với vạch cần đọc', 'Xéo từ bên phải', 'Áp sát vào mặt thước'], answer: 1, why: 'Nhìn vuông góc tránh sai số thị sai.' },
-      { id: 'p29-q3', q: 'Chiều dài 1,5 m tương đương bao nhiêu xăng-ti-mét?', options: ['15 cm', '150 cm', '1500 cm', '0,15 cm'], answer: 1, why: '1 m = 100 cm nên 1,5 m = 150 cm.' },
+      { id: 'p29-q3', q: 'Chiều dài 1,5 m tương đương bao nhiêu xăng-ti-mét?', options: ['15 cm', '150 cm', '1 500 cm', '0,15 cm'], answer: 1, why: '1 m = 100 cm nên 1,5 m = 150 cm.' },
       { id: 'p29-q4', q: 'Đếm được 10 dao động trong 4,0 s. Chu kỳ dao động là?', options: ['0,25 s', '0,40 s', '2,5 s', '40 s'], answer: 1, why: 'T = t/N = 4,0/10 = 0,40 s.' },
       { id: 'p29-q5', q: 'Cách nào giúp giảm sai số khi đo chiều dài nhiều lần?', options: ['Chỉ đo đúng một lần', 'Lấy trung bình các lần đo', 'Đặt thước hơi xiên', 'Đọc từ đầu thước đã mòn'], answer: 1, why: 'Trung bình cộng làm sai số ngẫu nhiên nhỏ đi.' },
     ],
@@ -49,7 +49,7 @@ export const PHYSICS_EXTRA_LESSONS = [
     formula: 'Q = m·c·Δt',
     questions: [
       { id: 'p31-q1', q: 'Đơn vị của nhiệt dung riêng là gì?', options: ['J/(kg·K)', 'J/kg', 'W/(m·K)', 'N/m'], answer: 0, why: 'c có đơn vị năng lượng trên khối lượng và độ chênh nhiệt độ; J/(kg·K) tương đương J/(kg·°C) khi nói về độ chênh.' },
-      { id: 'p31-q2', q: 'Đun 2 kg nước từ 20 °C lên 70 °C cần bao nhiêu nhiệt lượng? (c = 4200 J/(kg·K))', options: ['2,1·10⁵ J', '4,2·10⁵ J', '8,4·10⁵ J', '4,2·10⁴ J'], answer: 1, why: 'Q = 2·4200·(70 − 20) = 4,2·10⁵ J.' },
+      { id: 'p31-q2', q: 'Đun 2 kg nước từ 20 °C lên 70 °C cần bao nhiêu nhiệt lượng? (c = 4 200 J/(kg·K))', options: ['2,1·10⁵ J', '4,2·10⁵ J', '8,4·10⁵ J', '4,2·10⁴ J'], answer: 1, why: 'Q = 2·4 200·(70 − 20) = 4,2·10⁵ J.' },
       { id: 'p31-q3', q: 'Cốc nước nóng để trong phòng lâu dần nguội. Nhiệt lượng truyền như thế nào?', options: ['Từ nước sang môi trường', 'Từ môi trường sang nước', 'Không truyền', 'Từ nước sang chính nước'], answer: 0, why: 'Nhiệt luôn truyền từ vật nóng sang vật lạnh hơn.' },
       { id: 'p31-q4', q: 'Nung nóng 0,5 kg đồng thêm 20 K cần bao nhiêu nhiệt lượng? (c = 380 J/(kg·K))', options: ['380 J', '3 800 J', '7 600 J', '19 000 J'], answer: 1, why: 'Q = 0,5·380·20 = 3 800 J.' },
       { id: 'p31-q5', q: 'Hai vật đã đạt cân bằng nhiệt thì điều gì đúng?', options: ['Nhiệt vẫn chảy từ vật này sang vật kia mãi', 'Không còn truyền nhiệt ròng giữa chúng', 'Nhiệt độ cả hai tăng mãi', 'Nhiệt lượng của hai vật bằng không'], answer: 1, why: 'Cân bằng nhiệt khi nhiệt độ hai vật bằng nhau.' },
@@ -147,20 +147,20 @@ export const PHYSICS_EXTRA_LESSONS = [
   },
   {
     id: 'p37', title: 'Định luật Ôm & đồ thị dòng điện', emoji: '📈', level: 'Trung bình',
-    idea: 'Với đoạn mạch chỉ có điện trở thuần và nhiệt độ không đổi, cường độ dòng điện tỉ lệ thuận với điện áp.',
+    idea: 'Với đoạn mạch chỉ có điện trở R và nhiệt độ không đổi, cường độ dòng điện tỉ lệ thuận với điện áp.',
     facts: [
       'Định luật Ôm: I = U/R.',
-      'Đồ thị I theo U của đoạn mạch chỉ có điện trở thuần là đường thẳng qua gốc tọa độ.',
+      'Đồ thị I theo U của đoạn mạch chỉ có điện trở R là đường thẳng qua gốc tọa độ.',
       'Hệ số góc của đường thẳng đó bằng 1/R.',
-      'R = U/I không đổi khi U thay đổi đối với vật dẫn có điện trở thuần tuân theo định luật Ôm.',
+      'R = U/I không đổi khi U thay đổi đối với vật dẫn tuân theo định luật Ôm.',
     ],
     formula: 'I = U / R',
     questions: [
-      { id: 'p37-q1', q: 'Điện áp đặt vào một đoạn mạch chỉ có điện trở thuần tăng gấp ba. Dòng điện?', options: ['Giảm còn một phần ba', 'Tăng gấp ba', 'Không đổi', 'Tăng gấp chín'], answer: 1, why: 'I tỉ lệ thuận với U khi R không đổi.' },
-      { id: 'p37-q2', q: 'Đồ thị I theo U của đoạn mạch chỉ có điện trở thuần là đường thẳng đi qua điểm nào?', options: ['Gốc tọa độ', 'Điểm (1 A; 0 V)', 'Điểm (0 A; 1 V)', 'Điểm (1 A; 1 V)'], answer: 0, why: 'U = 0 thì I = 0 nên đồ thị luôn qua gốc tọa độ.' },
+      { id: 'p37-q1', q: 'Điện áp đặt vào một đoạn mạch chỉ có điện trở R tăng gấp ba. Dòng điện?', options: ['Giảm còn một phần ba', 'Tăng gấp ba', 'Không đổi', 'Tăng gấp chín'], answer: 1, why: 'I tỉ lệ thuận với U khi R không đổi.' },
+      { id: 'p37-q2', q: 'Đồ thị I theo U của đoạn mạch chỉ có điện trở R là đường thẳng đi qua điểm nào?', options: ['Gốc tọa độ', 'Điểm (1 A; 0 V)', 'Điểm (0 A; 1 V)', 'Điểm (1 A; 1 V)'], answer: 0, why: 'U = 0 thì I = 0 nên đồ thị luôn qua gốc tọa độ.' },
       { id: 'p37-q3', q: 'Đèn ghi 6 V – 3 W sáng bình thường. Dòng định mức của đèn là?', options: ['0,5 A', '2 A', '3 A', '18 A'], answer: 0, why: 'I = P/U = 3/6 = 0,5 A.' },
-      { id: 'p37-q4', q: 'Dẫn thể có R = 20 Ω chạy dòng 0,3 A. Điện áp giữa hai đầu là?', options: ['0,015 V', '6 V', '60 V', '20,3 V'], answer: 1, why: 'U = I·R = 0,3·20 = 6 V.' },
-      { id: 'p37-q5', q: 'Đối với đoạn mạch chỉ có điện trở thuần, giá trị R = U/I có đặc điểm gì?', options: ['Tăng tỉ lệ với U', 'Không đổi khi U thay đổi', 'Bằng I/U', 'Bằng U·I'], answer: 1, why: 'R là đặc trưng của vật dẫn có điện trở thuần, không phụ thuộc U và I.' },
+      { id: 'p37-q4', q: 'Đoạn dây dẫn có R = 20 Ω, dòng điện chạy qua là 0,3 A. Hiệu điện thế giữa hai đầu dây là?', options: ['0,015 V', '6 V', '60 V', '20,3 V'], answer: 1, why: 'U = I·R = 0,3·20 = 6 V.' },
+      { id: 'p37-q5', q: 'Đối với đoạn mạch chỉ có điện trở R, giá trị R = U/I có đặc điểm gì?', options: ['Tăng tỉ lệ với U', 'Không đổi khi U thay đổi', 'Bằng I/U', 'Bằng U·I'], answer: 1, why: 'R là đặc trưng của vật dẫn, không phụ thuộc U và I.' },
     ],
   },
   {
@@ -214,7 +214,7 @@ export const PHYSICS_EXTRA_LESSONS = [
       { id: 'p40-q2', q: 'Thiết bị 220 V công suất 1 000 W dòng chạy xấp xỉ là?', options: ['0,22 A', '4,5 A', '22 A', '220 A'], answer: 1, why: 'I = P/U = 1 000/220 ≈ 4,5 A.' },
       { id: 'p40-q3', q: 'Máy 2 kW chạy 30 phút tiêu thụ điện năng là?', options: ['0,5 kWh', '1 kWh', '2 kWh', '60 kWh'], answer: 1, why: 'A = 2 kW·0,5 h = 1 kWh.' },
       { id: 'p40-q4', q: 'Đồng hồ điện ghi 12,5 kWh tương đương bao nhiêu joule?', options: ['4,5·10⁷ J', '3,6·10⁶ J', '1,25·10⁴ J', '4,5·10⁴ J'], answer: 0, why: '12,5·3,6·10⁶ = 4,5·10⁷ J.' },
-      { id: 'p40-q5', q: 'Thay đèn 40 W bằng đèn LED 8 W, dùng 5 giờ mỗi ngày trong 30 ngày thì tiết kiệm?', options: ['1,6 kWh', '4,8 kWh', '6 kWh', '48 kWh'], answer: 1, why: 'Tiết kiệm (40 − 8) W·5·30 h = 4800 Wh = 4,8 kWh.' },
+      { id: 'p40-q5', q: 'Thay đèn 40 W bằng đèn LED 8 W, dùng 5 giờ mỗi ngày trong 30 ngày thì tiết kiệm?', options: ['1,6 kWh', '4,8 kWh', '6 kWh', '48 kWh'], answer: 1, why: 'Tiết kiệm (40 − 8) W·5·30 h = 4 800 Wh = 4,8 kWh.' },
     ],
   },
   {

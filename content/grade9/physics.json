@@ -63,7 +63,7 @@
             "4 200 J"
           ],
           "answer": 1,
-          "why": "Q = 1·4200·(100 − 20) = 336 000 J."
+          "why": "Q = 1·4 200·(100 − 20) = 336 000 J."
         }
       ]
     },
@@ -559,7 +559,7 @@
           "options": [
             "15 cm",
             "150 cm",
-            "1500 cm",
+            "1 500 cm",
             "0,15 cm"
           ],
           "answer": 1,
@@ -695,7 +695,7 @@
         },
         {
           "id": "p31-q2",
-          "q": "Đun 2 kg nước từ 20 °C lên 70 °C cần bao nhiêu nhiệt lượng? (c = 4200 J/(kg·K))",
+          "q": "Đun 2 kg nước từ 20 °C lên 70 °C cần bao nhiêu nhiệt lượng? (c = 4 200 J/(kg·K))",
           "options": [
             "2,1·10⁵ J",
             "4,2·10⁵ J",
@@ -703,7 +703,7 @@
             "4,2·10⁴ J"
           ],
           "answer": 1,
-          "why": "Q = 2·4200·(70 − 20) = 4,2·10⁵ J."
+          "why": "Q = 2·4 200·(70 − 20) = 4,2·10⁵ J."
         },
         {
           "id": "p31-q3",
@@ -1074,7 +1074,7 @@
         },
         {
           "id": "p49-q2",
-          "q": "Ba lần đo 10,2 cm; 10,4 cm; 10,1 cm. Giá trị trung bình là?",
+          "q": "Ba lần đo 10,2 cm; 10,4 cm; 10,1 cm. Giá trị trung bình (làm tròn đến 0,1 cm) là?",
           "options": [
             "10,1 cm",
             "10,2 cm",
@@ -2211,18 +2211,18 @@
       "title": "Định luật Ôm & đồ thị dòng điện",
       "emoji": "📈",
       "level": "Trung bình",
-      "idea": "Với đoạn mạch chỉ có điện trở thuần và nhiệt độ không đổi, cường độ dòng điện tỉ lệ thuận với điện áp.",
+      "idea": "Với đoạn mạch chỉ có điện trở R và nhiệt độ không đổi, cường độ dòng điện tỉ lệ thuận với điện áp.",
       "facts": [
         "Định luật Ôm: I = U/R.",
-        "Đồ thị I theo U của đoạn mạch chỉ có điện trở thuần là đường thẳng qua gốc tọa độ.",
+        "Đồ thị I theo U của đoạn mạch chỉ có điện trở R là đường thẳng qua gốc tọa độ.",
         "Hệ số góc của đường thẳng đó bằng 1/R.",
-        "R = U/I không đổi khi U thay đổi đối với vật dẫn có điện trở thuần tuân theo định luật Ôm."
+        "R = U/I không đổi khi U thay đổi đối với vật dẫn tuân theo định luật Ôm."
       ],
       "formula": "I = U / R",
       "questions": [
         {
           "id": "p37-q1",
-          "q": "Điện áp đặt vào một đoạn mạch chỉ có điện trở thuần tăng gấp ba. Dòng điện?",
+          "q": "Điện áp đặt vào một đoạn mạch chỉ có điện trở R tăng gấp ba. Dòng điện?",
           "options": [
             "Giảm còn một phần ba",
             "Tăng gấp ba",
@@ -2234,7 +2234,7 @@
         },
         {
           "id": "p37-q2",
-          "q": "Đồ thị I theo U của đoạn mạch chỉ có điện trở thuần là đường thẳng đi qua điểm nào?",
+          "q": "Đồ thị I theo U của đoạn mạch chỉ có điện trở R là đường thẳng đi qua điểm nào?",
           "options": [
             "Gốc tọa độ",
             "Điểm (1 A; 0 V)",
@@ -2258,7 +2258,7 @@
         },
         {
           "id": "p37-q4",
-          "q": "Dẫn thể có R = 20 Ω chạy dòng 0,3 A. Điện áp giữa hai đầu là?",
+          "q": "Đoạn dây dẫn có R = 20 Ω, dòng điện chạy qua là 0,3 A. Hiệu điện thế giữa hai đầu dây là?",
           "options": [
             "0,015 V",
             "6 V",
@@ -2270,7 +2270,7 @@
         },
         {
           "id": "p37-q5",
-          "q": "Đối với đoạn mạch chỉ có điện trở thuần, giá trị R = U/I có đặc điểm gì?",
+          "q": "Đối với đoạn mạch chỉ có điện trở R, giá trị R = U/I có đặc điểm gì?",
           "options": [
             "Tăng tỉ lệ với U",
             "Không đổi khi U thay đổi",
@@ -2278,7 +2278,7 @@
             "Bằng U·I"
           ],
           "answer": 1,
-          "why": "R là đặc trưng của vật dẫn có điện trở thuần, không phụ thuộc U và I."
+          "why": "R là đặc trưng của vật dẫn, không phụ thuộc U và I."
         }
       ]
     },
@@ -2506,7 +2506,7 @@
             "48 kWh"
           ],
           "answer": 1,
-          "why": "Tiết kiệm (40 − 8) W·5·30 h = 4800 Wh = 4,8 kWh."
+          "why": "Tiết kiệm (40 − 8) W·5·30 h = 4 800 Wh = 4,8 kWh."
         }
       ]
     },
@@ -3235,15 +3235,15 @@
         },
         {
           "id": "p5-q2",
-          "q": "Âm thanh truyền được qua môi trường nào?",
+          "q": "Âm thanh KHÔNG truyền được qua môi trường nào?",
           "options": [
             "Chân không",
             "Không khí",
-            "Sóng điện từ",
-            "Ánh sáng"
+            "Nước",
+            "Thép"
           ],
-          "answer": 1,
-          "why": "Âm thanh cần môi trường vật chất, có thể truyền qua không khí."
+          "answer": 0,
+          "why": "Âm thanh là sóng cơ, phải có môi trường vật chất để truyền. Chân không không có hạt vật chất nên âm thanh không truyền qua được; không khí, nước, thép đều truyền được."
         },
         {
           "id": "p5-q3",

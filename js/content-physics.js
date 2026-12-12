@@ -15,7 +15,7 @@ export const PHYSICS_STEPS = [
       { id: 'p1-q1', q: '20 °C bằng bao nhiêu Kelvin?', options: ['253 K', '293 K', '273 K', '320 K'], answer: 1, why: 'T = t + 273 = 20 + 273 = 293 K.' },
       { id: 'p1-q2', q: 'Công thức tính nhiệt lượng làm nóng vật là?', options: ['Q = m·c·Δt', 'Q = m/t', 'Q = c/m', 'Q = m·v'], answer: 0, why: 'Nhiệt lượng tỉ lệ với khối lượng, nhiệt dung riêng và độ tăng nhiệt độ.' },
       { id: 'p1-q3', q: 'Nước có c = 4 200 J/(kg·K). Con số 4 200 cho biết gì?', options: ['1 kg nước nóng lên 1 K cần 4 200 J', '1 kg nước nóng lên 1 K cần 4 200 W', '1 lít nước luôn có 4 200 J', 'Nước sôi ở 4 200 °C'], answer: 0, why: 'Nhiệt dung riêng là nhiệt lượng cần để 1 kg chất nóng lên 1 K.' },
-      { id: 'p1-q4', q: 'Đun 1 kg nước từ 20 °C lên 100 °C cần bao nhiêu nhiệt lượng? (c = 4 200 J/(kg·K))', options: ['84 000 J', '336 000 J', '42 000 J', '4 200 J'], answer: 1, why: 'Q = 1·4200·(100 − 20) = 336 000 J.' },
+      { id: 'p1-q4', q: 'Đun 1 kg nước từ 20 °C lên 100 °C cần bao nhiêu nhiệt lượng? (c = 4 200 J/(kg·K))', options: ['84 000 J', '336 000 J', '42 000 J', '4 200 J'], answer: 1, why: 'Q = 1·4 200·(100 − 20) = 336 000 J.' },
     ],
   },
   {
@@ -132,7 +132,7 @@ export const PHYSICS_STEPS = [
     formula: 'f = 1/T',
     questions: [
       { id: 'p5-q1', q: 'Dao động có chu kỳ 0,2 s. Tần số là?', options: ['2 Hz', '5 Hz', '0,2 Hz', '20 Hz'], answer: 1, why: 'f = 1/T = 1/0,2 = 5 Hz.' },
-      { id: 'p5-q2', q: 'Âm thanh truyền được qua môi trường nào?', options: ['Chân không', 'Không khí', 'Sóng điện từ', 'Ánh sáng'], answer: 1, why: 'Âm thanh cần môi trường vật chất, có thể truyền qua không khí.' },
+      { id: 'p5-q2', q: 'Âm thanh KHÔNG truyền được qua môi trường nào?', options: ['Chân không', 'Không khí', 'Nước', 'Thép'], answer: 0, why: 'Âm thanh là sóng cơ, phải có môi trường vật chất để truyền. Chân không không có hạt vật chất nên âm thanh không truyền qua được; không khí, nước, thép đều truyền được.' },
       { id: 'p5-q3', q: 'Âm có tần số 500 Hz so với âm 250 Hz thì nghe như thế nào?', options: ['Cao hơn', 'Trầm hơn', 'To hơn', 'Nhỏ hơn'], answer: 0, why: 'Tần số càng lớn thì cao độ càng cao; 500 Hz nghe cao hơn 250 Hz.' },
       { id: 'p5-q4', q: 'Tiếng động phát ra cách người nghe 340 m. Nghe thấy sau bao lâu?', options: ['0,1 s', '1 s', '3,4 s', '34 s'], answer: 1, why: 't = s/v = 340/340 = 1 s.' },
     ],

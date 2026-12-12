@@ -169,7 +169,7 @@ export const MATH_STEPS = [
       { id: 'm11-q1', q: 'Thể tích hình trụ r = 2, h = 3 là?', options: ['6π', '12π', '18π', '24π'], answer: 1, why: 'Thể tích trụ V = πr²h; thay r = 2, h = 3 được π·4·3 = 12π.' },
       { id: 'm11-q2', q: 'Thể tích hình nón r = 3, h = 4 là?', options: ['12π', '36π', '9π', '3π'], answer: 0, why: 'V = 1/3·π·9·4 = 12π.' },
       { id: 'm11-q3', q: 'Diện tích mặt cầu bán kính 2 là?', options: ['4π', '8π', '16π', '32π'], answer: 2, why: 'Diện tích mặt cầu S = 4πr²; thay r = 2 được 4π·4 = 16π.' },
-      { id: 'm11-q4', q: 'Lon hình trụ r = 5 cm, h = 10 cm chứa bao nhiêu ml? (π ≈ 3,14)', options: ['250 ml', '785 ml', '1570 ml', '3140 ml'], answer: 1, why: 'V = π·5²·10 ≈ 785 cm³ = 785 ml.' },
+      { id: 'm11-q4', q: 'Lon hình trụ r = 5 cm, h = 10 cm chứa bao nhiêu ml? (π ≈ 3,14)', options: ['250 ml', '785 ml', '1 570 ml', '3 140 ml'], answer: 1, why: 'V = π·5²·10 ≈ 785 cm³ = 785 ml.' },
     ],
   },
   {

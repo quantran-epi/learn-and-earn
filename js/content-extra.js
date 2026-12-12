@@ -55,7 +55,7 @@ export const EXTRA_STEPS = {
       ],
       formula: '√(a²b) = |a|√b ; 1/√a = √a/a',
       questions: [
-        { id: 'm61-q1', q: 'Rút gọn √72.', options: ['2√6', '8√3', '6√2', '36√2'], answer: 2, why: '72 = 36·2 và √36 = 6 nên √72 = 6√2. Loại 2√6 vì 2√6 = √24; loại 8√3 vì 8√3 = √192; loại 36√2 vì bình phương lên bằng 2592.' },
+        { id: 'm61-q1', q: 'Rút gọn √72.', options: ['2√6', '8√3', '6√2', '36√2'], answer: 2, why: '72 = 36·2 và √36 = 6 nên √72 = 6√2. Loại 2√6 vì 2√6 = √24; loại 8√3 vì 8√3 = √192; loại 36√2 vì bình phương lên bằng 2 592.' },
         { id: 'm61-q2', q: 'Rút gọn √(3/4).', options: ['3/2', '√3/2', '√3/4', '2√3'], answer: 1, why: '√(3/4) = √3/√4 = √3/2. Loại 3/2 vì bỏ mất căn ở tử; loại √3/4 vì để mẫu chưa lấy căn; loại 2√3 vì đảo vị trí tử và mẫu.' },
         { id: 'm61-q3', q: 'Trục căn thức ở mẫu của biểu thức 1/√2 được?', options: ['√2', '1/2', '2√2', '√2/2'], answer: 3, why: 'Nhân cả tử và mẫu với √2: 1/√2 = √2/2. Loại √2 vì thiếu mẫu 2; loại 1/2 vì mất căn ở tử; loại 2√2 vì nhân nhầm thêm 2.' },
         { id: 'm61-q4', q: 'Tính √12·√3.', options: ['36', '6', '√15', '12'], answer: 1, why: '√12·√3 = √36 = 6. Loại 36 vì quên lấy căn; loại √15 vì cộng trong căn; loại 12 vì lấy 12·3 rồi chia 3.' },

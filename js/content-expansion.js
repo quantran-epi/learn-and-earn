@@ -160,7 +160,7 @@ export const EXPANSION_STEPS = {
       formula: 'giá trị trung bình = tổng các lần đo / số lần đo',
       questions: [
         { id: 'p49-q1', q: 'Thước có vạch nhỏ nhất 1 mm. Kết quả đọc nào hợp lệ?', options: ['12 cm', '12,5 cm', '12,53 cm', '125 m'], answer: 1, why: 'Đọc được đến vạch nhỏ nhất 1 mm = 0,1 cm; 12,53 cm vượt quá độ chia của thước.' },
-        { id: 'p49-q2', q: 'Ba lần đo 10,2 cm; 10,4 cm; 10,1 cm. Giá trị trung bình là?', options: ['10,1 cm', '10,2 cm', '10,23 cm', '10,4 cm'], answer: 1, why: '(10,2 + 10,4 + 10,1)/3 ≈ 10,23 cm; làm tròn đến 0,1 cm là 10,2 cm.' },
+        { id: 'p49-q2', q: 'Ba lần đo 10,2 cm; 10,4 cm; 10,1 cm. Giá trị trung bình (làm tròn đến 0,1 cm) là?', options: ['10,1 cm', '10,2 cm', '10,23 cm', '10,4 cm'], answer: 1, why: '(10,2 + 10,4 + 10,1)/3 ≈ 10,23 cm; làm tròn đến 0,1 cm là 10,2 cm.' },
         { id: 'p49-q3', q: 'Một trong năm lần đo cho 15,2 cm, bốn lần còn lại quanh 10,2 cm. Nên xử lý thế nào?', options: ['Giữ nguyên và lấy trung bình cả năm', 'Bỏ lần đo lệch rồi lấy trung bình bốn lần còn lại', 'Chọn lần lớn nhất', 'Chọn lần nhỏ nhất'], answer: 1, why: 'Lần đo lệch hẳn là sai số thô, cần loại trước khi lấy trung bình.' },
         { id: 'p49-q4', q: 'Độ dài 0,025 m bằng bao nhiêu cm?', options: ['0,25 cm', '2,5 cm', '25 cm', '250 cm'], answer: 1, why: '1 m = 100 cm nên 0,025 m = 2,5 cm.' },
       ],
