@@ -256,7 +256,7 @@ export const EXTRA_STEPS = {
       ],
       formula: 'S + be + V3 (+ by + O)',
       questions: [
-        { id: 'e62-q1', q: 'Choose the correct passive form: English ___ in many countries.', options: ['speaks', 'is spoken', 'is speaking', 'spoken'], answer: 1, why: 'English nhận hành động “được nói” nên dùng bị động hiện tại: is spoken. Loại “speaks” là chủ động; loại “is speaking” là tiếp diễn chủ động; loại “spoken” vì thiếu be.' },
+        { id: 'e62-q1', q: 'Choose the correct passive form: Rice ___ in the Mekong Delta.', options: ['grows', 'is grown', 'is growing', 'grown'], answer: 1, why: 'Rice nhận hành động “được trồng” nên dùng bị động hiện tại: is grown. Loại “grows” là chủ động; loại “is growing” là tiếp diễn chủ động; loại “grown” vì thiếu be.' },
         { id: 'e62-q2', q: 'Choose the correct passive form: The house ___ in 1990.', options: ['built', 'was built', 'is built', 'is building'], answer: 1, why: 'Mốc 1990 là quá khứ, ngôi nhà nhận hành động nên dùng was built. Loại “built” là chủ động quá khứ; loại “is built” là hiện tại; loại “is building” là chủ động tiếp diễn.' },
         { id: 'e62-q3', q: 'Choose the correct passive form: These toys ___ in China.', options: ['make', 'are made', 'made', 'are making'], answer: 1, why: 'Chủ ngữ số nhiều nhận hành động nên dùng are made. Loại “make” và “made” là chủ động; loại “are making” là chủ động tiếp diễn.' },
         { id: 'e62-q4', q: 'Which sentence has a passive verb?', options: ['The chef cooks dinner.', 'Dinner is cooked by the chef.', 'The chef is cooking dinner.', 'The chef has cooked dinner.'], answer: 1, why: '“Dinner is cooked” có be + V3 nên là bị động. Ba câu còn lại đều chủ động vì chủ ngữ “the chef” tự thực hiện hành động.' },

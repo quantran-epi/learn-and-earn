@@ -3291,15 +3291,15 @@
       "questions": [
         {
           "id": "e62-q1",
-          "q": "Choose the correct passive form: English ___ in many countries.",
+          "q": "Choose the correct passive form: Rice ___ in the Mekong Delta.",
           "options": [
-            "speaks",
-            "is spoken",
-            "is speaking",
-            "spoken"
+            "grows",
+            "is grown",
+            "is growing",
+            "grown"
           ],
           "answer": 1,
-          "why": "English nhận hành động “được nói” nên dùng bị động hiện tại: is spoken. Loại “speaks” là chủ động; loại “is speaking” là tiếp diễn chủ động; loại “spoken” vì thiếu be."
+          "why": "Rice nhận hành động “được trồng” nên dùng bị động hiện tại: is grown. Loại “grows” là chủ động; loại “is growing” là tiếp diễn chủ động; loại “grown” vì thiếu be."
         },
         {
           "id": "e62-q2",
