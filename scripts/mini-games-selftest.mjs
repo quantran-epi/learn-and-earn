@@ -271,6 +271,32 @@ console.log('OK — 3 minigame: pool 4–10 chữ có nghĩa TV, xếp chữ LU�
   assert.throws(() => startGame(s, 'listen', 'easy', NOON + 9e6), /Hết lượt/);
   assert.equal(turnsLeftOf(s, 'listen', NOON + 86_400_000), daily, 'ngày mới reset');
 }
+// 5b) MỌI game đều 2 lượt/ngày (sếp chốt 2026-12-12): start 3 lần, lần 3 bị chặn;
+// admin tặng 1 lượt (bonus) thì chơi thêm được đúng 1 lượt.
+{
+  for (const id of ['wordfill', 'listen', 'scramble']) {
+    const s = state0();
+    assert.equal(GAMES[id].daily, 2, `${id}: 2 lượt/ngày`);
+    startGame(s, id, 'easy', NOON); giveUp(s, id, NOON);
+    startGame(s, id, 'easy', NOON + 60_000); giveUp(s, id, NOON + 60_000);
+    assert.equal(turnsLeftOf(s, id, NOON + 60_000), 0, `${id}: hết 2 lượt`);
+    assert.throws(() => startGame(s, id, 'easy', NOON + 120_000), /Hết lượt/, `${id}: lần 3 bị chặn`);
+    gameOf(s, id, NOON).bonus = 1;
+    assert.equal(turnsLeftOf(s, id, NOON + 120_000), 1, `${id}: tặng 1 lượt`);
+    startGame(s, id, 'easy', NOON + 120_000);
+    assert.throws(() => startGame(s, id, 'easy', NOON + 180_000), /Hết lượt/, `${id}: dùng hết lượt tặng cũng chặn`);
+  }
+  assert.equal(MINI_GAME_LIST.every((g) => g.daily === 2), true, 'list game cũng 2 lượt/ngày');
+  // Dữ liệu cũ "used 3" hôm nay: không âm, chỉ chặn tới mai.
+  const s = state0();
+  gameOf(s, 'listen', NOON).used = 3;
+  assert.equal(turnsLeftOf(s, 'listen', NOON), 0, 'used 3 (dữ liệu cũ) => 0, không âm');
+  gameOf(s, 'listen', NOON).bonus = 1;
+  assert.equal(turnsLeftOf(s, 'listen', NOON), 0, 'used 3 + tặng 1 = 2+1-3 => 0 (kẹp, không âm)');
+  gameOf(s, 'listen', NOON).bonus = 2;
+  assert.equal(turnsLeftOf(s, 'listen', NOON), 1, 'used 3 + tặng 2 => còn 1');
+  assert.equal(turnsLeftOf(s, 'listen', NOON + 86_400_000), 2, 'sang ngày mới về 2');
+}
 // 6) Siêu cấp scramble: 0 gợi ý => useHint trả null ngay.
 {
   const s = state0();

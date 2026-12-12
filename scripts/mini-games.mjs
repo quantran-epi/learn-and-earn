@@ -36,7 +36,7 @@ export const GAMES = {
     },
   },
   listen: {
-    id: 'listen', name: 'Nghe & chọn từ', icon: '🔊', daily: 3,
+    id: 'listen', name: 'Nghe & chọn từ', icon: '🔊', daily: 2,
     desc: 'Nghe một từ tiếng Anh rồi chọn đúng từ vừa nghe.',
     levels: {
       easy: { name: 'Dễ', rounds: 5, ms: 30000, points: 15, options: 3, len: [4, 6] },
@@ -46,7 +46,7 @@ export const GAMES = {
     },
   },
   scramble: {
-    id: 'scramble', name: 'Xếp chữ', icon: '🔤', daily: 3,
+    id: 'scramble', name: 'Xếp chữ', icon: '🔤', daily: 2,
     desc: 'Xếp các chữ cái lộn xộn thành từ tiếng Anh đúng.',
     levels: {
       easy: { name: 'Dễ', rounds: 5, ms: 30000, points: 15, hints: 3, len: [4, 5] },
