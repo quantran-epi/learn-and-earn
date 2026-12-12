@@ -73,7 +73,7 @@ export const CHAIN_START_WORDS = [
   'parrot', 'puzzle', 'rabbit', 'saddle', 'tunnel', 'umbrella', 'violin', 'walnut', 'yogurt',
 ];
 
-import { MINI_GAME_LIST } from './mini-games.mjs';
+import { MINI_GAME_LIST, takeCard } from './mini-games.mjs';
 
 const DAY_MS = 86_400_000;
 const vnToday = (ts) => new Date(ts).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
@@ -147,15 +147,21 @@ const lastLetter = (w) => String(w).slice(-1).toLowerCase();
 
 // Bắt đầu lượt. Trả {run} hoặc ném lỗi có `code` để route dịch thành câu tiếng Việt.
 // Lượt AI mở màn: chain[0] là từ của AI, user phải nối tiếp chữ cái cuối của nó.
-export function startRun(state, level, now = Date.now()) {
+// `withCard`: hết lượt ngày thì tiêu 1 thẻ bài để mở đúng lượt này (không đụng used/bonus).
+export function startRun(state, level, now = Date.now(), opts = {}) {
   const lv = CHAIN_LEVELS[level];
   if (!lv) { const e = new Error('Mức không hợp lệ'); e.code = 'level'; throw e; }
   const c = chainOf(state, now);
   if (c.run && now <= num(c.run.deadlineAt)) {
     // Đang có lượt chạy dở: trả lại lượt đó, không trừ thêm, không cho chọn lại từ đầu.
-    return { run: c.run, resumed: true };
+    return { run: c.run, resumed: true, card: false };
   }
-  if (turnsLeft(state, now) <= 0) { const e = new Error('Hết lượt hôm nay'); e.code = 'turns'; throw e; }
+  let card = false;
+  if (turnsLeft(state, now) <= 0) {
+    if (!opts.withCard) { const e = new Error('Hết lượt hôm nay'); e.code = 'turns'; throw e; }
+    takeCard(state);   // ném 'nocards' khi không đủ thẻ
+    card = true;
+  }
   // Từ mở màn: ưu tiên từ CHƯA dùng lần nào (lịch sử dài hạn), rồi mới đến 20 lượt gần nhất;
   // cạn cả hai thì cho phép lặp (mềm) — sếp chốt 2026-12-12.
   const hist = new Set(histOf(state));
@@ -165,12 +171,12 @@ export function startRun(state, level, now = Date.now()) {
   const word = bag[Math.floor(Math.random() * bag.length)];
   c.recent = [...c.recent, word].slice(-CHAIN_RECENT_MAX);
   rememberChain(state, word);
-  c.used += 1;
+  if (!card) c.used += 1;
   // turns = lượt theo thứ tự: 'ai' mở màn, rồi 'user', rồi 'ai'… Chỉ đếm từ của user.
   // deadlineAt = hạn của LƯỢT USER gần nhất; lượt AI thì null (không tính giờ user).
   c.run = {
     id: `ch-${now.toString(36)}-${Math.floor(Math.random() * 1296).toString(36)}`,
-    level, goal: lv.goal, turns: 'user',
+    level, goal: lv.goal, turns: 'user', card,
     chain: [{ word, by: 'ai' }], startWord: word, letter: lastLetter(word),
     userWords: 0, deadlineAt: now + (CHAIN_LEVEL_MS[level] || CHAIN_TURN_MS), startedAt: now,
   };

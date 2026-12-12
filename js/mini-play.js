@@ -255,7 +255,6 @@ $('v-sc-check').onclick = () => {
 $('v-sc-hint').onclick = async function () {
   this.disabled = true;
   const paid = this.dataset.paid === '1';
-  this.disabled = true;
   const r = await call('hint', paid ? { paid: true } : {});
   if (!r.ok) { this.disabled = false; return setMsg(r.error || 'Chưa mở được gợi ý'); }
   if (paid) setMsg(`Đã đổi 1 gợi ý · còn ${r.data && r.data.xp != null ? r.data.xp : '?'} điểm`, false);

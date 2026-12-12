@@ -30,6 +30,8 @@ const defaultState = () => ({
   history: [],
   gifts: [],
   cheers: [],
+  cards: 0,         // thẻ bài: lượt chơi minigame đổi bằng thẻ
+  cardMissions: [], // nhiệm vụ thưởng thẻ (server tính tiến độ)
   shopV: '',        // bản danh mục quà trên server
   shopSeenV: '',    // bản user đã báo (máy này) — chặn popup lặp
   shopNew: null,    // { version, ids } server trả khi user CHƯA xem bản này
@@ -80,6 +82,9 @@ export function applyServer(data) {
   if (typeof server.lifeBoxClaimed === 'boolean') state.lifeBoxClaimed = server.lifeBoxClaimed;
   if (server.periods && typeof server.periods === 'object') state.periods = server.periods;
   if (Array.isArray(server.periodMissions)) state.periodMissions = server.periodMissions;
+  // Thẻ bài: số thẻ + nhiệm vụ thưởng thẻ (màn Nhiệm vụ + badge Minigame đọc từ đây).
+  if (typeof server.cards === 'number') state.cards = server.cards;
+  if (Array.isArray(server.cardMissions)) state.cardMissions = server.cardMissions;
   if (server.progress && typeof server.progress === 'object') state.progress = server.progress;
   if (server.regions && typeof server.regions === 'object') state.regions = server.regions;
   if (server.events && typeof server.events === 'object') state.events = server.events;

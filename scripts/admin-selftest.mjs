@@ -261,6 +261,7 @@ assert.throws(() => applyRewardEdit(data.config, 'phone', 'cost', '0'));
 // --- HTML admin: drawer + mỗi mục 1 màn, KHÔNG lồng nhau ---
 // Thiếu một </div> là một màn "nuốt" các màn sau; màn đó ẩn thì chúng biến mất
 // (lỗi thật: bấm Users/Điểm/Event ra màn trắng trơn).
+let navCount = 0;
 {
   const html = readFileSync(new URL('../admin/index.html', import.meta.url), 'utf8');
   const open = (html.match(/<div\b/g) || []).length;
@@ -280,8 +281,16 @@ assert.throws(() => applyRewardEdit(data.config, 'phone', 'cost', '0'));
   const navs = [...html.matchAll(/data-nav="([a-z]+)"/g)].map((m) => m[1]);
   assert.ok(navs.length >= 11, 'đủ mục sidebar');
   for (const nav of navs) assert.ok(scrDepth.has('scr-' + nav), `mục "${nav}" phải có màn #scr-${nav}`);
+  // Mỗi màn phải có trong danh sách BẬT/TẮT của admin.js, không thì bấm nav ra màn trắng.
+  {
+    const js = readFileSync(new URL('../admin/admin.js', import.meta.url), 'utf8');
+    const listMatch = /\[\s*'rewards'[^\]]*\]/.exec(js);
+    assert.ok(listMatch, 'admin.js có danh sách màn');
+    for (const nav of navs) assert.ok(listMatch[0].includes(`'${nav}'`), `màn "${nav}" phải nằm trong danh sách bật/tắt của admin.js`);
+  }
   assert.equal(scrDepth.size, navs.length, 'không có màn mồ côi (không mục nào trỏ tới)');
   for (const [id, d] of scrDepth) assert.equal(d, 2, `${id} phải là con trực tiếp của #body (đang lồng ở depth ${d})`);
+  navCount = navs.length;
 }
 
-console.log('OK — admin: 404 khi chưa đăng nhập, OTP 1 lần + khoá IP, CSRF, cookie Secure/HttpOnly/Strict, log before/after, drawer 11 màn không lồng nhau');
+console.log(`OK — admin: 404 khi chưa đăng nhập, OTP 1 lần + khoá IP, CSRF, cookie Secure/HttpOnly/Strict, log before/after, drawer ${navCount} màn không lồng nhau`);
