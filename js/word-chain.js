@@ -141,6 +141,15 @@ function paintLevels(levels) {
   });
 }
 
+// Số lượt còn lại là số server tính (CHAIN_DAILY_TURNS + bonus - used), không tự trừ ở client.
+function paintTurns(n) {
+  const num = Number(n);
+  const label = Number.isFinite(num) ? (num > 0 ? `Còn ${num} lượt hôm nay` : 'Hết lượt hôm nay') : '';
+  if ($('v-turns')) $('v-turns').textContent = label;
+  if ($('v-end-turns')) $('v-end-turns').textContent = label;
+  if (Number.isFinite(num) && num <= 0) $('v-go').disabled = true;
+}
+
 async function startGame() {
   $('v-go').disabled = true;
   const r = await call('start', { level: view.level });
@@ -151,7 +160,7 @@ async function startGame() {
     return setMsg(r.error || 'Chưa bắt đầu được', 'bad');
   }
   paintPlay(r.data.run);
-  $('v-turns') && ($('v-turns').textContent = `Lượt còn lại hôm nay: ${r.data.turnsLeft}`);
+  paintTurns(r.data.turnsLeft);
 }
 
 function block(title, sub = '') {
@@ -163,6 +172,8 @@ function block(title, sub = '') {
 async function finish(d) {
   stopLoading(); stopTimer();
   show('v-end');
+  // Lượt đã bị trừ lúc bắt đầu; đọc lại con số server để hiện đúng ngay trên màn kết thúc.
+  if (d.turnsLeft != null) paintTurns(d.turnsLeft);
   const cache = Number(localStorage.getItem('chain:xp') || 0);
   localStorage.setItem('chain:xp', String(Number(d.xp) || cache));
   if (d.won) {
@@ -190,7 +201,7 @@ async function refresh() {
   const d = r.data;
   if (!d.run) {
     stopLoading();
-    return finish({ won: false, userWords: 0, goal: 0 });
+    return finish({ won: false, userWords: 0, goal: 0, turnsLeft: d.turnsLeft });
   }
   if (d.run.turns === 'ai') { paintPlay(d.run); return; }
   paintPlay(d.run);
@@ -228,7 +239,7 @@ $('v-yes').onclick = async () => {
   }
   const d = r.data;
   if (d.won) return finish(d);
-  if (d.ai && d.ai.aiGaveUp) return finish(d.ai);
+  if (d.ai && d.ai.aiGaveUp) return finish({ ...d.ai, turnsLeft: d.turnsLeft });
   paintPlay(d.run);
 };
 
@@ -246,6 +257,5 @@ $('v-close').onclick = () => location.assign('../index.html#minigames');
   paintLevels(d.levels || []);
   if (d.run) return paintPlay(d.run);
   show('v-start');
-  $('v-turns').textContent = `Lượt còn lại hôm nay: ${d.turnsLeft}`;
-  if (d.turnsLeft <= 0) { $('v-go').disabled = true; $('v-turns').textContent = 'Hết lượt hôm nay'; }
+  paintTurns(d.turnsLeft);
 })();

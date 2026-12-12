@@ -124,16 +124,54 @@ for (const level of ['easy', 'medium', 'hard']) {
   await assert.rejects(userTurn(s, `${run.letter}qq`, async () => false, clock(NOON)), /Không phải từ tiếng Anh/);
 }
 
-// --- AI chấm từ user chậm 10s: hạn đẩy theo đúng phần giây user còn lại ---
+// --- Hạn chốt tại LÚC SERVER NHẬN từ: gửi ở 2s cuối + AI trả lời 3s sau + từ đúng => HỢP LỆ ---
 {
   const s = state0();
   const { run } = startRun(s, 'easy', NOON);
-  const sentAt = NOON + CHAIN_TURN_MS - 8_000;     // user gửi lúc còn 8s
+  const sentAt = NOON + CHAIN_TURN_MS - 2_000;     // user gửi khi còn 2s
   let reads = 0;
-  const drift = () => (reads++ === 0 ? sentAt : sentAt + 10_000);   // AI mất 10s rồi từ chối
+  const drift = () => (reads++ === 0 ? sentAt : sentAt + 3_000);   // AI chấm 3s (đã quá hạn)
+  const u = await userTurn(s, wordFor(run.letter, 1), TRUE, drift);
+  assert.equal(u.ok, true, 'gửi trong hạn thì AI chậm không làm mất lượt');
+  assert.equal(chainOf(s, NOON).run.chain.at(-1).by, 'user', 'từ hợp lệ được ghi vào chuỗi');
+  assert.equal(chainOf(s, NOON).run.userWords, 1);
+  assert.equal(chainOf(s, NOON).run.turns, 'ai', 'xong thì chuyển lượt AI');
+}
+
+// --- từ SAI, AI chấm xong đã quá hạn => thua (hết giờ mà chưa có từ hợp lệ) ---
+{
+  const s = state0();
+  const { run } = startRun(s, 'easy', NOON);
+  const sentAt = NOON + CHAIN_TURN_MS - 2_000;
+  let reads = 0;
+  const drift = () => (reads++ === 0 ? sentAt : sentAt + 3_000);
   const err = await userTurn(s, wordFor(run.letter, 1), async () => false, drift).catch((e) => e);
+  assert.equal(err.code, 'timeout', 'sai từ + quá hạn = thua');
+  assert.equal(chainOf(s, NOON).run, null, 'dọn lượt');
+}
+
+// --- từ sai trong hạn: được nhập lại, đồng hồ KHÔNG reset ---
+{
+  const s = state0();
+  const { run } = startRun(s, 'easy', NOON);
+  const deadline = run.deadlineAt;
+  const at = NOON + 5_000;
+  const err = await userTurn(s, wordFor(run.letter, 1), async () => false, clock(at)).catch((e) => e);
   assert.equal(err.code, 'notenglish');
-  assert.equal(chainOf(s, NOON).run.deadlineAt, sentAt + 10_000 + 8_000, 'AI chậm không ăn giờ user');
+  assert.equal(chainOf(s, NOON).run.deadlineAt, deadline, 'không gia hạn sau từ sai');
+  const u = await userTurn(s, wordFor(run.letter, 2), TRUE, clock(at + 1000));
+  assert.equal(u.ok, true, 'nhập lại được trong cùng lượt');
+  assert.equal(chainOf(s, NOON).run.userWords, 1);
+}
+
+// --- gửi SAU hạn => thua ngay, không gọi AI ---
+{
+  const s = state0();
+  const { run } = startRun(s, 'easy', NOON);
+  let asked = 0;
+  const err = await userTurn(s, wordFor(run.letter, 1), async () => { asked++; return true; }, clock(NOON + CHAIN_TURN_MS + 1)).catch((e) => e);
+  assert.equal(err.code, 'timeout');
+  assert.equal(asked, 0, 'quá hạn thì không gọi AI');
 }
 
 // --- lượt AI chậm: user được đủ 30s sau khi AI xong ---

@@ -73,6 +73,9 @@ export const EMPTY_STATE = () => ({
   // Thêm loại event mới = thêm một khoá, không phải sửa schema.
   events: {},
   eventSeen: [],     // "<eventType>:<key>" user đã được báo mở — mỗi cái 1 lần/user
+  // Lời mời chơi minigame do admin push, RIÊNG từng user: { <gameId>: { at, seen:false } }.
+  // Fail-closed: không có khoá = không thấy modal. Lịch mở game KHÔNG bị đụng tới.
+  miniInvites: null,
 
   rewards: [], redemptions: [], history: [],
   // Bộ đếm nhiệm vụ tuần/tháng: KHÔNG reset theo ngày, reset khi sang kỳ mới.
@@ -401,6 +404,13 @@ export function readState(data, userId) {
     state.events[type] = { on, data: isObj(ev.data) ? ev.data : {} };
   }
   if (!Array.isArray(state.eventSeen)) state.eventSeen = [];
+  // Lời mời chơi minigame: chỉ giữ entry hợp lệ. Tạo object MỚI mỗi lần đọc — nếu dùng
+  // chung tham chiếu với `saved` thì sửa của user này có thể lọt sang user khác.
+  state.miniInvites = isObj(state.miniInvites) ? { ...state.miniInvites } : {};
+  for (const [gid, inv] of Object.entries(state.miniInvites)) {
+    if (!isObj(inv) || !(Number(inv.at) > 0)) { delete state.miniInvites[gid]; continue; }
+    state.miniInvites[gid] = { at: Number(inv.at), seen: inv.seen === true };
+  }
   // Bản danh mục quà user này đã được báo. Mỗi user báo đúng 1 lần/bản, không lặp.
   if (typeof state.rewardNewV !== 'string') state.rewardNewV = '';
   delete state.claimedSets; // mô hình cũ: đổi cả bộ một lần
@@ -1209,6 +1219,11 @@ export function applyAction(data, userId, action, actionId) {
     // Đã báo mở sự kiện này rồi — giữ mảng, không ghi đè lẫn nhau. Khoá "<loại>:<mục>".
     const id = clean(a.eventId, 60);
     if (id && !state.eventSeen.includes(id)) state.eventSeen = [...state.eventSeen, id].slice(-30);
+  } else if (a.type === 'ackMiniInvite') {
+    // Đã xem lời mời chơi minigame — đánh dấu để không hiện lại (chỉ mời của CHÍNH user này).
+    const gid = clean(a.gameId, 20);
+    const inv = gid && isObj(state.miniInvites) ? state.miniInvites[gid] : null;
+    if (inv) state.miniInvites[gid] = { at: Number(inv.at) || Date.now(), seen: true };
   } else if (a.type === 'ackShop') {    // Đã xem thông báo "danh mục quà vừa cập nhật" — chỉ tắt popup, không đụng điểm.
     // Ghi bản user ĐÃ XEM (do client khai) chứ không phải bản hiện tại: nếu admin đổi quà
     // lần nữa trong lúc user đang mở app, lần đổi đó vẫn còn chờ báo.

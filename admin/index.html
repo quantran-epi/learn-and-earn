@@ -278,6 +278,24 @@
   </div>
 </dialog>
 
+<!-- Gửi thông báo mời chơi (per-user) -->
+<dialog id="d-mininotify" class="sheet">
+  <form method="dialog" class="sheet-head">
+    <h3 id="mn-title">Gửi thông báo mời chơi · Nối từ tiếng Anh</h3>
+    <button class="icon-btn" value="close" aria-label="Đóng">✕</button>
+  </form>
+  <div class="rw-search-wrap sheet-search">
+    <input id="mn-search" type="search" placeholder="Tìm theo tên hoặc id" aria-label="Tìm người nhận">
+  </div>
+  <ul id="mn-users" class="list pick-list" role="listbox" aria-multiselectable="true" aria-label="Người nhận"></ul>
+  <p class="mg-line">Người nhận sẽ thấy: “Mời bạn chơi <span id="mn-game"></span>”</p>
+  <p id="mn-msg" class="msg" role="status"></p>
+  <div class="ev-win-actions">
+    <button id="mn-cancel" class="btn btn-ghost" type="button">Huỷ</button>
+    <button id="mn-save" class="btn" type="button" disabled>Gửi thông báo</button>
+  </div>
+</dialog>
+
 <!-- Lịch mở của 1 minigame -->
 <dialog id="d-mgdays" class="sheet">
   <form method="dialog" class="sheet-head">

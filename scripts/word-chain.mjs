@@ -160,8 +160,8 @@ export async function userTurn(state, word, english, now = () => Date.now()) {
   if (w[0] !== r.letter) { const e = new Error(`Phải bắt đầu bằng chữ ${r.letter.toUpperCase()}`); e.code = 'letter'; throw e; }
   if (usedWords(r).has(w)) { const e = new Error('Từ này đã dùng rồi'); e.code = 'repeat'; throw e; }
 
-  // Giờ user được GIỮ NGUYÊN trong lúc AI chấm: không chốt hạn mới theo đồng hồ AI.
-  const remaining = Math.max(0, num(r.deadlineAt) - t0);
+  // Hạn đã được chốt tại THỜI ĐIỂM SERVER NHẬN từ (t0), trước khi gọi AI. AI chấm chậm
+  // không làm mất lượt (sếp chốt 2026-12-12).
   let isWord = false;
   try {
     isWord = await english(w);
@@ -172,8 +172,12 @@ export async function userTurn(state, word, english, now = () => Date.now()) {
   }
   const t1 = now();
   if (!isWord) {
-    // AI chấm từ tốn thời gian: cộng bù để user không bị phạt vì AI chậm.
-    r.deadlineAt = t1 + remaining;
+    // Sai luật thì được nhập lại NGAY trong cùng lượt, đồng hồ KHÔNG reset. Nhưng nếu AI
+    // chấm xong mà đã quá hạn thì lượt này thua (hết giờ mà chưa có từ hợp lệ).
+    if (t1 > num(r.deadlineAt)) {
+      c.run = null;
+      const e = new Error('Hết giờ — lượt này thua'); e.code = 'timeout'; throw e;
+    }
     const e = new Error('Không phải từ tiếng Anh'); e.code = 'notenglish'; throw e;
   }
 

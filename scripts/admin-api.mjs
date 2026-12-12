@@ -501,6 +501,29 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       return json(res, { ok: true, id, days, schedule: scheduleLabel(days) });
     }
 
+    if (route === 'minigame-notify') {
+      // Gửi lời mời chơi minigame tới TỪNG user (per-user, fail-closed). KHÔNG đụng lịch
+      // mở game: ngoài lịch server vẫn chặn 403, client tự đưa user về danh sách.
+      const id = String(body?.id || '');
+      if (!MINIGAMES.some((g) => g.id === id)) return json(res, { ok: false, error: 'Minigame không hợp lệ' }, 400);
+      const ids = [...new Set((Array.isArray(body?.userIds) ? body.userIds : []).map(String))];
+      if (!ids.length) return json(res, { ok: false, error: 'Chọn ít nhất một người nhận' }, 400);
+      const stamp = Date.now();
+      const sent = [];
+      for (const uid of ids) {
+        if (!USER_RE.test(uid) || !data.users[uid]) continue;
+        const st = readState(data, uid);
+        st.miniInvites = st.miniInvites && typeof st.miniInvites === 'object' ? st.miniInvites : {};
+        st.miniInvites[id] = { at: stamp, seen: false };
+        writeState(data, uid, st);
+        sent.push(uid);
+      }
+      data.admin.log.push({ at: stamp, action: 'minigame-notify', id, userIds: sent, ip });
+      if (data.admin.log.length > LOG_MAX) data.admin.log = data.admin.log.slice(-LOG_MAX);
+      save();
+      return json(res, { ok: true, id, sent: sent.length, userIds: sent });
+    }
+
     if (route === 'chain-give') {
       // Tặng lượt Nối từ. Cộng vào `bonus` của hôm nay (không đụng `used`), nên lượt
       // tặng chỉ dùng được trong ngày — sang ngày lượt tặng reset như lượt thường.

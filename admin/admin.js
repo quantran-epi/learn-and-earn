@@ -535,6 +535,7 @@
         + '<div class="mg-actions">'
         + '<button class="btn btn-block" type="button" data-mg-give="' + esc(g.id) + '">Tặng lượt</button>'
         + '<button class="btn btn-ghost btn-block" type="button" data-mg-days="' + esc(g.id) + '">Sửa lịch</button>'
+        + '<button class="btn btn-ghost btn-block" type="button" data-mg-notify="' + esc(g.id) + '">Gửi thông báo mời chơi</button>'
         + '</div></li>';
     }).join('') || '<li><p class="muted">Chưa có minigame nào.</p></li>';
   }
@@ -635,7 +636,74 @@
     });
   };
 
+  // Gửi thông báo mời chơi: chọn nhiều người nhận, server ghi notice RIÊNG từng user.
+  // Không đụng lịch mở game — ngoài lịch user bấm "Chơi ngay" sẽ về danh sách game đang đóng.
+  var notifyGame = null;
+  var notifySel = {};
+  function renderNotifyUsers() {
+    var q = ($('mn-search').value || '').trim().toLowerCase();
+    var users = (state.users || []).filter(function (u) { return !q || u.id.toLowerCase().indexOf(q) >= 0; });
+    $('mn-users').innerHTML = users.map(function (u) {
+      var on = !!notifySel[u.id];
+      return '<li><button class="item' + (on ? ' on' : '') + '" type="button" role="option" aria-selected="' + on + '" data-mn-user="' + esc(u.id) + '">'
+        + '<span class="item-main"><span class="item-name">' + esc(u.id) + '</span></span>'
+        + '<span class="item-sub">' + u.xp + '✦</span>'
+        + '<span class="item-cost cg-tick">' + (on ? '✓' : '') + '</span></button></li>';
+    }).join('') || '<li><p class="muted">Không tìm thấy người nhận.</p></li>';
+    $('mn-save').disabled = !Object.keys(notifySel).length;
+  }
+  function openNotify(game) {
+    notifyGame = game;
+    notifySel = {};
+    $('mn-title').textContent = 'Gửi thông báo mời chơi · ' + game.name;
+    $('mn-game').textContent = game.name;
+    $('mn-search').value = '';
+    $('mn-msg').className = 'msg';
+    $('mn-msg').textContent = '';
+    renderNotifyUsers();
+    openDlg($('d-mininotify'));
+  }
+  $('mn-search').oninput = renderNotifyUsers;
+  $('mn-users').onclick = function (e) {
+    var b = e.target.closest('[data-mn-user]');
+    if (!b) return;
+    var id = b.getAttribute('data-mn-user');
+    if (notifySel[id]) delete notifySel[id]; else notifySel[id] = true;
+    renderNotifyUsers();
+  };
+  $('mn-cancel').onclick = function () { closeDlg($('d-mininotify')); };
+  $('mn-save').onclick = function () {
+    var ids = Object.keys(notifySel);
+    if (!ids.length || !notifyGame) return;
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = 'Đang gửi…';
+    api('minigame-notify', { id: notifyGame.id, userIds: ids }).then(function (res) {
+      btn.textContent = 'Gửi thông báo';
+      if (!res.body.ok) {
+        btn.disabled = false;
+        $('mn-msg').className = 'msg bad';
+        $('mn-msg').textContent = 'Chưa gửi được · thử lại';
+        return;
+      }
+      closeDlg($('d-mininotify'));
+      note('Đã gửi thông báo cho ' + res.body.sent + ' người');
+    }, function () {
+      btn.disabled = false;
+      btn.textContent = 'Gửi thông báo';
+      $('mn-msg').className = 'msg bad';
+      $('mn-msg').textContent = 'Chưa gửi được · thử lại';
+    });
+  };
+
   $('mg-list').onclick = function (e) {
+    var notify = e.target.closest('[data-mg-notify]');
+    if (notify) {
+      var nid = notify.getAttribute('data-mg-notify');
+      var ng = (state.minigames || []).filter(function (g) { return g.id === nid; })[0];
+      if (ng) openNotify(ng);
+      return;
+    }
     var give = e.target.closest('[data-mg-give]');
     if (give) return openChainGive();
     var days = e.target.closest('[data-mg-days]');

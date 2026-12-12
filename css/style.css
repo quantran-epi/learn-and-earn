@@ -1851,6 +1851,9 @@ html.tour-open, html.tour-open body { overflow: hidden; }
   padding: 4px 10px; border-radius: 999px; background: #F6F3FF; color: #4A2FA8;
   font-size: calc(11.5px * var(--fsc, 1)); font-weight: 700;
 }
+/* Nhãn số lượt còn lại (server tính, đã gồm lượt admin tặng). */
+.mini-tag.is-left { background: #E4F7EC; color: #16794A; }
+.mini-tag.is-none { background: #FDECEC; color: #B23B3B; }
 .mini-kcard-foot { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
 .mini-go {
   flex: 0 0 auto; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px;

@@ -1295,6 +1295,7 @@ function paintPromoFab() {
 // Lịch mở do server quyết (POST /minigames), client chỉ hiển thị. Ngoài lịch vẫn liệt kê,
 // nút disable + lý do; server cũng chặn ở /chain nên không thể lách bằng cách gọi thẳng.
 let miniData = null;
+let miniLoadedAt = 0;
 async function loadMinigames() {
   const endpoint = getState().endpoint;
   if (!endpoint) return null;
@@ -1304,9 +1305,15 @@ async function loadMinigames() {
       body: JSON.stringify({ token: getState().token }),
     });
     const data = await res.json();
-    if (data && data.ok) miniData = data.games;
+    if (data && data.ok) { miniData = data.games; miniLoadedAt = Date.now(); }
   } catch { /* mất mạng: giữ dữ liệu cũ, màn vẫn vẽ được */ }
   return miniData;
+}
+
+// Số lượt còn lại do server tính (đã gồm lượt admin tặng). Lượt đã trừ lúc bắt đầu chơi,
+// thắng hay thua đều trừ — nên chỉ cần đọc lại /minigames, không tự trừ ở client.
+function turnsLabel(n) {
+  return n > 0 ? `Còn ${n} lượt hôm nay` : 'Hết lượt hôm nay';
 }
 
 function renderMinigames() {
@@ -1338,6 +1345,7 @@ function renderMinigames() {
             <div class="mini-meta">
               <span class="mini-tag">📅 ${g.schedule ? `Mở ${esc(g.schedule)}` : 'Chưa đặt lịch'}</span>
               <span class="mini-tag">🎯 ${g.daily} lượt mỗi ngày</span>
+              ${g.turnsLeft == null ? '' : `<span class="mini-tag ${g.turnsLeft > 0 ? 'is-left' : 'is-none'}">🎫 ${esc(turnsLabel(g.turnsLeft))}</span>`}
             </div>
           </div>
         </div>
@@ -1345,7 +1353,7 @@ function renderMinigames() {
           ${ready
             ? `<button class="mini-go" type="button" data-mini="${esc(g.id)}">Chơi →</button>`
             : `<button class="mini-go" type="button" disabled>${esc(g.open ? 'Hết lượt' : 'Đóng hôm nay')}</button>
-               <span class="mini-why">${esc(reason)}</span>`}
+               ${g.open ? '' : `<span class="mini-why">${esc(reason)}</span>`}`}
         </div>
       </article>`;
     }).join('')}
@@ -1353,7 +1361,11 @@ function renderMinigames() {
   el.querySelectorAll('[data-mini]').forEach((b) => {
     b.onclick = () => location.assign('./docs/word-chain.html');
   });
-  if (!games) loadMinigames().then(() => { if (view.name === 'minigames') renderMinigames(); });
+  // Vào lại màn này thì đọc lại số lượt (vừa chơi xong / admin vừa tặng); dữ liệu cũ vẽ ngay
+  // trước để màn không nhấp nháy trống.
+  if (!games || Date.now() - miniLoadedAt > 3000) {
+    loadMinigames().then(() => { if (view.name === 'minigames') renderMinigames(); });
+  }
 }
 
 // Nút nổi Minigame: CHỈ icon game (sếp chốt 2026-12-12). Bấm → màn danh sách minigame;
@@ -1456,6 +1468,39 @@ async function checkEventNews() {
     else show(news.screen);
     return;
   }
+}
+
+// Lời mời chơi minigame do admin push — server trả riêng cho CHÍNH user này trong
+// /minigames (invite != null). User khác không có khoá nên không thấy gì (fail-closed).
+// Đóng modal là đánh dấu đã xem; push sau đó lại tạo invite mới nên hiện lại được.
+let miniInviteBusy = false;
+async function checkMiniInvite(tries = 0) {
+  if (miniInviteBusy) return;
+  if (!getState().endpoint) return;
+  // Không chồng modal: còn hộp thoại khác đang mở (hướng dẫn, quà, sự kiện) thì đợi.
+  if (document.querySelector('dialog[open]') && tries < 20) { setTimeout(() => checkMiniInvite(tries + 1).catch(() => {}), 1500); return; }
+  miniInviteBusy = true;
+  try {
+    const games = await loadMinigames();
+    const game = (games || []).find((g) => g && g.invite);
+    if (!game) return;
+    const turns = game.turnsLeft == null ? '' : game.turnsLeft > 0 ? ` Còn ${game.turnsLeft} lượt hôm nay.` : ' Hết lượt hôm nay.';
+    const sched = game.schedule ? ` Lịch mở: ${game.schedule}.` : '';
+    const closedLine = game.open ? '' : ' Hôm nay game đóng — bấm “Chơi ngay” để xem lịch mở.';
+    const go = await confirmDialog({
+      icon: game.icon || '🎮',
+      title: `Mời bạn chơi ${game.name}`,
+      body: `${game.desc}${turns}${sched}${closedLine}`,
+      confirm: 'Chơi ngay',
+      cancel: 'Để sau',
+      tone: 'event-modal',
+    });
+    // Ack SAU khi user đã thấy: app bị kill giữa chừng thì lần mở sau vẫn còn lời mời.
+    api('action', { action: { type: 'ackMiniInvite', gameId: game.id }, actionId: actionId() }).catch(() => {});
+    if (!go) return;
+    if (game.open) location.assign('./docs/word-chain.html');
+    else { view.name = 'minigames'; show('minigames'); }
+  } finally { miniInviteBusy = false; }
 }
 
 // Chương trình mới: mỗi chương trình 1 lần/user (server giữ promoSeenIds).
@@ -2487,8 +2532,9 @@ async function hydrate() {
     paintPromoFab();
     const showPromo = () => checkPromoNews().catch(() => {});
     const showEvent = () => checkEventNews().catch(() => {});
-    if (data.dailyVisit || (data.gifts || []).length) setTimeout(() => { showNews(); setTimeout(() => { showPromo(); showEvent(); }, 600); }, 1200);
-    else { showNews(); setTimeout(() => { showPromo(); showEvent(); }, 600); }
+    const showInvite = () => checkMiniInvite().catch(() => {});
+    if (data.dailyVisit || (data.gifts || []).length) setTimeout(() => { showNews(); setTimeout(() => { showPromo(); showEvent(); showInvite(); }, 600); }, 1200);
+    else { showNews(); setTimeout(() => { showPromo(); showEvent(); showInvite(); }, 600); }
   } finally { busy = false; }
 }
 

@@ -184,4 +184,26 @@ try {
   writeFileSync(`${root}version.json`, verBefore);
 }
 
-console.log('OK — admin mới: tặng điểm, đơn quà, event theo loại + vùng, nhiều user, câu khích lệ, tỉ lệ, làm mới shop, seed, thêm quà, reset; stamp version idempotent');
+// --- Minigame: push lời mời chơi là PER-USER, không đụng lịch mở ---
+{
+  data.users['u:inv1'] = { ...data.users['u:ev2'] };
+  data.users['u:inv2'] = { ...data.users['u:ev2'] };
+  const daysBefore = JSON.stringify(data.config.minigames || null);
+  const r = J(await post('/admin/api/minigame-notify', { id: 'chain', userIds: ['u:inv1'] }, auth));
+  assert.equal(r.ok, true, 'push được');
+  assert.equal(r.sent, 1);
+  assert.deepEqual(readState(data, 'u:inv1').miniInvites.chain.seen, false, 'user A có lời mời chưa xem');
+  assert.equal(readState(data, 'u:inv2').miniInvites.chain, undefined, 'user B KHÔNG có gì (fail-closed)');
+  assert.equal(JSON.stringify(data.config.minigames || null), daysBefore, 'push không đụng lịch mở');
+  // ack của user A không ảnh hưởng user B
+  const st = readState(data, 'u:inv1');
+  applyAction({ ...data, users: data.users }, 'u:inv1', { type: 'ackMiniInvite', gameId: 'chain' });
+  assert.equal(readState(data, 'u:inv1').miniInvites.chain.seen, true, 'ack đánh dấu đã xem');
+  assert.equal(readState(data, 'u:inv2').miniInvites.chain, undefined, 'ack không lan sang user khác');
+  // game lạ bị từ chối
+  assert.equal(J(await post('/admin/api/minigame-notify', { id: 'khong-co', userIds: ['u:inv1'] }, auth)).ok, false);
+  // không chọn ai thì từ chối
+  assert.equal(J(await post('/admin/api/minigame-notify', { id: 'chain', userIds: [] }, auth)).ok, false);
+}
+
+console.log('OK — admin mới: tặng điểm, đơn quà, event theo loại + vùng, nhiều user, câu khích lệ, tỉ lệ, làm mới shop, seed, thêm quà, reset, push lời mời minigame per-user; stamp version idempotent');

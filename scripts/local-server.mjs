@@ -938,6 +938,9 @@ createServer(async (req, res) => {
         days, schedule: scheduleLabel(days), open,
         nextOpen: open ? 'hôm nay' : nextOpenLabel(days, now),
         turnsLeft: st ? turnsLeft(st, now) : null,
+        // Lời mời admin push cho CHÍNH user này (chưa xem). Fail-closed: không có = null.
+        invite: st && st.miniInvites && st.miniInvites[g.id] && st.miniInvites[g.id].seen === false
+          ? { at: st.miniInvites[g.id].at } : null,
       };
     });
     return sendJson(res, { ok: true, games: list, now }, 200, origin);
