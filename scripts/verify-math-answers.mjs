@@ -11,7 +11,7 @@ const num = (o) => { const n = Number(String(o).replace(/−/g, '-')); return Nu
 
 // [id, hàm tính giá trị đúng, hàm đọc phương án -> số | null]
 const CASES = [
-  ['m59-q1', () => [2, 3], (o) => o === '2 và 3' ? [2, 3] : null],
+  ['m59-q1', () => [3, 5], (o) => o === '3 và 5' ? [3, 5] : null],
   ['m59-q2', () => -2, (o) => o === 'Nghiệm kép x = −2' ? -2 : null],
   ['m59-q3', () => -8, (o) => num(o)],
   ['m59-q4', () => [3, -1], (o) => o === '3 và −1' ? [3, -1] : null],
