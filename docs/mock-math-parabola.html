@@ -11,6 +11,8 @@
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     padding:16px 16px 40px;font-size:15px}
+  /* Khung nội dung: mobile full, desktop không phình — SVG scale theo khung. */
+  .wrap{max-width:520px;margin:0 auto}
   .top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
   .back{flex:0 0 auto;font-size:13px;font-weight:700;color:var(--soft);text-decoration:none;
     background:#fff;border:1px solid var(--line);padding:8px 12px;border-radius:999px}
@@ -55,6 +57,7 @@
 </head>
 <body>
 
+<div class="wrap">
 <div class="top"><a class="back" href="#">← Minigame</a><h1>Xây parabol</h1></div>
 
 <!-- ===== MÀN 1: CHỌN MỨC ===== -->
@@ -110,6 +113,7 @@
 </section>
 
 <p class="note">Mockup tĩnh — chưa phải code thật.<br>Đây là hướng ① <b>Xây parabol</b>; sếp duyệt mới làm engine.</p>
+</div>
 
 <script>
   // Lưới toạ độ
