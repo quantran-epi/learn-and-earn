@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "10525c6456",
+  "version": "3acfbcc65d",
   "steps": [
     {
       "id": "e6",
@@ -106,15 +106,15 @@
         },
         {
           "id": "e1-q3",
-          "q": "They ___ football on Sundays.",
+          "q": "They ___ football on Sundays, but not on other days.",
           "options": [
             "plays",
-            "played",
+            "playing",
             "play",
-            "are playing"
+            "are play"
           ],
           "answer": 2,
-          "why": "They là số nhiều + thói quen → play, không thêm s."
+          "why": "Thói quen lặp lại hằng tuần → hiện tại đơn; They số nhiều nên play. Loại “plays” vì sai chia; loại “are play” và “playing” vì thiếu/sai dạng tiếp diễn."
         },
         {
           "id": "e1-q4",
@@ -350,15 +350,15 @@
       "questions": [
         {
           "id": "e29-q1",
-          "q": "My brother ___ to music every evening after dinner.",
+          "q": "My brother ___ to music every evening after dinner these days.",
           "options": [
             "listen",
             "listens",
-            "listened",
-            "is listening"
+            "listening",
+            "is listened"
           ],
           "answer": 1,
-          "why": "every evening là thói quen; ngôi 3 số ít nên thêm -s: listens."
+          "why": "“these days” + every evening là thói quen hiện tại; ngôi 3 số ít nên thêm -s: listens. Loại “listen” vì sai chia; loại “listening” vì thiếu be; loại “is listened” vì bị động, sai nghĩa."
         },
         {
           "id": "e29-q2",
@@ -386,15 +386,15 @@
         },
         {
           "id": "e29-q4",
-          "q": "He ___ up at six o’clock every morning.",
+          "q": "He ___ up at six o’clock every morning, as a rule.",
           "options": [
             "get",
-            "is getting",
-            "got",
+            "is get",
+            "getted",
             "gets"
           ],
           "answer": 3,
-          "why": "every morning là thói quen; He là ngôi 3 số ít → gets up."
+          "why": "“as a rule” + every morning là thói quen; He là ngôi 3 số ít → gets up. Loại “get” vì sai chia; loại “getted” vì không có dạng đó; loại “is get” vì sai cấu trúc."
         },
         {
           "id": "e29-q5",
@@ -1628,7 +1628,7 @@
       "questions": [
         {
           "id": "e14-q1",
-          "q": "I need ___ water.",
+          "q": "I need ___ advice.",
           "options": [
             "a",
             "some",
@@ -1636,7 +1636,7 @@
             "an"
           ],
           "answer": 1,
-          "why": "water không đếm được → some water."
+          "why": "advice không đếm được → some advice. Loại “a” và “an” vì không dùng mạo từ với danh từ không đếm được; loại “many” vì many chỉ đi với danh từ đếm được số nhiều."
         },
         {
           "id": "e14-q2",
@@ -1948,7 +1948,7 @@
       "questions": [
         {
           "id": "e19-q1",
-          "q": "I like tea, ___ my brother prefers coffee.",
+          "q": "I like tea, ___ my brother prefers coffee — we never agree.",
           "options": [
             "so",
             "because",
@@ -1956,7 +1956,7 @@
             "but"
           ],
           "answer": 3,
-          "why": "Hai ý đối lập → but."
+          "why": "Hai ý đối lập, có “never agree” nhấn mạnh → but. Loại “and” vì nối hai ý cùng chiều; loại “so” vì chỉ kết quả; loại “because” vì chỉ nguyên nhân."
         },
         {
           "id": "e19-q2",
@@ -2308,11 +2308,11 @@
           "options": [
             "more beautiful",
             "the most beautiful",
-            "most beautiful",
+            "the more beautiful",
             "beautiful"
           ],
           "answer": 1,
-          "why": "So sánh ba đối tượng trở lên → the most beautiful."
+          "why": "So sánh ba đối tượng trở lên → the most beautiful. Loại “beautiful” vì thiếu so sánh; loại “more beautiful” và “the more beautiful” vì đó là so sánh hơn, chỉ dùng cho hai đối tượng."
         },
         {
           "id": "e35-q3",
@@ -2368,15 +2368,15 @@
       "questions": [
         {
           "id": "e36-q1",
-          "q": "I saw ___ eagle flying over the lake.",
+          "q": "I saw ___ eagle flying over the lake for the first time.",
           "options": [
             "a",
             "an",
-            "no article",
+            "some",
             "the"
           ],
           "answer": 1,
-          "why": "eagle bắt đầu bằng âm /iː/ → an eagle."
+          "why": "“for the first time” là lần đầu nhắc tới, và eagle bắt đầu bằng âm /iː/ → an eagle. Loại “a” vì sai mạo từ trước nguyên âm; loại “the” vì chưa xác định; loại “some” vì không dùng với danh từ đếm được số ít."
         },
         {
           "id": "e36-q2",
@@ -3291,7 +3291,7 @@
       "questions": [
         {
           "id": "e62-q1",
-          "q": "Choose the correct passive form: Rice ___ in the Mekong Delta.",
+          "q": "Choose the correct passive form: Rice ___ by farmers in the Mekong Delta.",
           "options": [
             "grown",
             "grows",
@@ -3299,7 +3299,7 @@
             "is growing"
           ],
           "answer": 2,
-          "why": "Rice nhận hành động “được trồng” nên dùng bị động hiện tại: is grown. Loại “grows” là chủ động; loại “is growing” là tiếp diễn chủ động; loại “grown” vì thiếu be."
+          "why": "Có “by farmers” nên chủ ngữ Rice nhận hành động: bị động hiện tại is grown. Loại “grows” và “is growing” là chủ động; loại “grown” vì thiếu be."
         },
         {
           "id": "e62-q2",
@@ -3445,13 +3445,13 @@
           "id": "e64-q1",
           "q": "Choose the correct form: If it ___ hard, the match will be cancelled.",
           "options": [
-            "is raining",
+            "rain",
             "rains",
             "will rain",
             "rained"
           ],
           "answer": 1,
-          "why": "Mệnh đề if loại 1 dùng hiện tại đơn: rains. Loại “will rain” vì không dùng will trong mệnh đề if; loại “rained” là loại 2; loại “is raining” sai thì."
+          "why": "Mệnh đề if loại 1 dùng hiện tại đơn: rains. Loại “will rain” vì không dùng will trong mệnh đề if; loại “rained” là loại 2; loại “rain” vì sai chia với it."
         },
         {
           "id": "e64-q2",
@@ -3471,11 +3471,11 @@
           "options": [
             "would pass",
             "will pass",
-            "passes",
+            "pass",
             "passed"
           ],
           "answer": 1,
-          "why": "Câu điều kiện loại 1 nên mệnh đề chính là will pass. Loại “passes” vì thiếu will; loại “passed” và “would pass” thuộc loại 2, sai nghĩa."
+          "why": "Câu điều kiện loại 1 nên mệnh đề chính là will pass. Loại “pass” vì sai chia với she và thiếu will; loại “passed” và “would pass” thuộc loại 2, sai nghĩa."
         },
         {
           "id": "e64-q4",
@@ -4078,12 +4078,12 @@
           "q": "Yesterday he said that he ___ busy.",
           "options": [
             "are",
-            "is",
+            "were",
             "was",
             "will be"
           ],
           "answer": 2,
-          "why": "Có mốc quá khứ Yesterday và tường thuật lùi thì: is → was."
+          "why": "Có mốc quá khứ Yesterday và tường thuật lùi thì: is → was. Loại “were” vì sai chia với he; loại “will be” vì chưa lùi thì; loại “are” vì sai thì và sai chia."
         },
         {
           "id": "e4-q4",
@@ -4154,12 +4154,12 @@
           "q": "At that time she said that she ___ tired.",
           "options": [
             "was",
-            "is",
+            "were",
             "will be",
-            "has been"
+            "being"
           ],
           "answer": 0,
-          "why": "At that time là mốc quá khứ; tường thuật lùi thì am/is → was."
+          "why": "At that time là mốc quá khứ; tường thuật lùi thì am/is → was. Loại “were” vì sai chia với she; loại “being” vì thiếu be; loại “will be” vì chưa lùi thì."
         },
         {
           "id": "e8-q4",
@@ -4562,12 +4562,12 @@
           "q": "He said yesterday, 'I am busy.' → He said he ___ busy.",
           "options": [
             "was",
-            "is",
+            "were",
             "will be",
-            "has been"
+            "being"
           ],
           "answer": 0,
-          "why": "Có mốc quá khứ yesterday; lùi thì am → was."
+          "why": "Có mốc quá khứ yesterday; lùi thì am → was. Loại “were” vì sai chia với he; loại “being” vì thiếu be; loại “will be” vì chưa lùi thì."
         }
       ]
     },
@@ -5196,13 +5196,13 @@
           "id": "e48-q4",
           "q": "Find the correct version of: “She said me that she was busy.”",
           "options": [
-            "She said to me that she is busy.",
+            "She said to me that she busy.",
             "She told me that she was busy.",
             "She said me that she is busy.",
-            "She tells me that she was busy."
+            "She tell me that she was busy."
           ],
           "answer": 1,
-          "why": "Không nói said me; dùng told me và giữ lùi thì was."
+          "why": "Không nói said me; dùng told me và giữ lùi thì was. Loại “said to me that she busy” vì thiếu was; loại “said me” vì sai cấu trúc; loại “she tell” vì sai chia."
         },
         {
           "id": "e48-q5",
@@ -5313,12 +5313,12 @@
           "q": "Report the sentence: “I am tired,” she said.",
           "options": [
             "She said I was tired.",
-            "She said she is tired.",
-            "She says she was tired.",
+            "She said she tired.",
+            "She say she was tired.",
             "She said she was tired."
           ],
           "answer": 3,
-          "why": "Lùi thì am → was và đổi I → she: she said she was tired. Loại “is” vì chưa lùi thì; loại “I was” vì chưa đổi đại từ; loại “says” vì sai thì tường thuật."
+          "why": "Lùi thì am → was và đổi I → she: she said she was tired. Loại “she tired” vì thiếu was; loại “I was” vì chưa đổi đại từ; loại “she say” vì sai chia."
         },
         {
           "id": "e73-q2",
@@ -5338,11 +5338,11 @@
           "options": [
             "She asked me if I liked coffee.",
             "She asked me that I liked coffee.",
-            "She asked me if I like coffee.",
+            "She asked me if I liking coffee.",
             "She asked me do I like coffee."
           ],
           "answer": 0,
-          "why": "Câu hỏi yes/no dùng if và lùi thì like → liked: she asked me if I liked coffee. Loại “do I like” vì giữ đảo ngữ; loại “if I like” vì chưa lùi thì; loại “that” vì that dùng cho câu kể, không cho câu hỏi."
+          "why": "Câu hỏi yes/no dùng if và lùi thì like → liked: she asked me if I liked coffee. Loại “do I like” vì giữ đảo ngữ; loại “if I liking” vì sai dạng động từ; loại “that” vì that dùng cho câu kể, không cho câu hỏi."
         },
         {
           "id": "e73-q4",
@@ -5361,12 +5361,12 @@
           "q": "Report the question: “Where do you live?” he asked.",
           "options": [
             "He asked where I lived.",
-            "He asked where I live.",
+            "He asked where I living.",
             "He asked where do I live.",
             "He asked where did I live."
           ],
           "answer": 0,
-          "why": "Câu hỏi gián tiếp không đảo ngữ và lùi thì: where I lived. Loại “do I live” và “did I live” vì còn đảo ngữ; loại “I live” vì chưa lùi thì."
+          "why": "Câu hỏi gián tiếp không đảo ngữ và lùi thì: where I lived. Loại “do I live” và “did I live” vì còn đảo ngữ; loại “I living” vì sai dạng động từ."
         }
       ]
     },
@@ -5515,10 +5515,10 @@
             "I live here since five years.",
             "I have lived here since five years.",
             "I have lived here for five years.",
-            "I am living here for five years."
+            "I am living here since five years."
           ],
           "answer": 2,
-          "why": "for + khoảng thời gian, và thì hiện tại hoàn thành dùng với since/for. Loại “since five years” vì since cần mốc; loại “live” vì sai thì; loại “am living” vì sai thì với for + khoảng thời gian."
+          "why": "for + khoảng thời gian, và thì hiện tại hoàn thành dùng với since/for. Loại “since five years” vì since cần mốc thời gian; loại “live” vì sai thì; loại “am living … since” vì since không đi với tiếp diễn ở đây."
         }
       ]
     }

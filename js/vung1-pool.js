@@ -137,7 +137,7 @@ window.VUNG1_POOL = {
     {id:"e13-q3",q:"The sooner you start, ___ you finish.",a:["the sooner","more sooner","sooner","the soonest"],i:0,why:"Cấu trúc song song: The sooner..., the sooner..."},
     {id:"e17-q2",q:"If it rains tomorrow, I am sure we ___ the picnic.",a:["cancel","would cancel","cancelled","will cancel"],i:3,why:"Câu dự đoán về tương lai (I am sure) → mệnh đề chính dùng will cancel."},
     {id:"e21-q1",q:"Please ___ your phone before the meeting.",a:["look after","put up","switch on","switch off"],i:3,why:"Trong cuộc họp thì tắt điện thoại → switch off."},
-    {id:"e35-q2",q:"Of the three cities, Hue is ___ in spring.",a:["more beautiful","the most beautiful","most beautiful","beautiful"],i:1,why:"So sánh ba đối tượng trở lên → the most beautiful."},
+    {id:"e35-q2",q:"Of the three cities, Hue is ___ in spring.",a:["more beautiful","the most beautiful","the more beautiful","beautiful"],i:1,why:"So sánh ba đối tượng trở lên → the most beautiful. Loại “beautiful” vì thiếu so sánh; loại “more beautiful” và “the more beautiful” vì đó là so sánh hơn, chỉ dùng cho hai đối tượng."},
     {id:"e38-q2",q:"The children made the cake ___.",a:["itself","ourselves","himself","themselves"],i:3,why:"Chủ ngữ The children tự làm bánh → phản thân số nhiều themselves."},
     {id:"e41-q1",q:"His advice was very ___. (use)",a:["usefully","useful","usefulness","use"],i:1,why:"Sau very cần tính từ → useful."},
     {id:"e52-q2",q:"We ___ visit the museum tomorrow. We already bought the tickets.",a:["have","did","are going to","was"],i:2,why:"Kế hoạch đã chuẩn bị từ trước dùng going to."},
@@ -393,11 +393,11 @@ window.VUNG1_POOL = {
     {id:"e14-q3",q:"There ___ some milk in the fridge.",a:["is","has","are","have"],i:0,why:"milk không đếm được → There is."},
     {id:"e18-q2",q:"She is a ___ singer. (fame)",a:["fame","famous","famously","faming"],i:1,why:"Cần tính từ trước danh từ singer → famous."},
     {id:"e33-q1",q:"Rice ___ by farmers in the Mekong Delta every year.",a:["is growing","is grown","grows","grew"],i:1,why:"Lúa nhận hành động “được trồng” (có tác nhân by farmers) → bị động hiện tại → is grown. “grows” và “is growing” là chủ động nên sai ở đây."},
-    {id:"e36-q1",q:"I saw ___ eagle flying over the lake.",a:["a","an","no article","the"],i:1,why:"eagle bắt đầu bằng âm /iː/ → an eagle."},
+    {id:"e36-q1",q:"I saw ___ eagle flying over the lake for the first time.",a:["a","an","some","the"],i:1,why:"“for the first time” là lần đầu nhắc tới, và eagle bắt đầu bằng âm /iː/ → an eagle. Loại “a” vì sai mạo từ trước nguyên âm; loại “the” vì chưa xác định; loại “some” vì không dùng với danh từ đếm được số ít."},
     {id:"e39-q1",q:"___ he is young, he has a lot of experience.",a:["Because","Therefore","Although","So"],i:2,why:"Trẻ nhưng giàu kinh nghiệm → nhượng bộ → Although."},
     {id:"e42-q1",q:"She always ___ notes carefully during lectures.",a:["gives","does","puts","takes"],i:3,why:"take notes = ghi chép. Loại “puts”, “does”, “gives” vì không tạo cụm với notes."},
     {id:"e54-q3",q:"The windows ___ every morning.",a:["cleaned","cleans","are cleaned","are cleaning"],i:2,why:"Cửa số được lau → hiện tại bị động: are cleaned."},
-    {id:"e62-q1",q:"Choose the correct passive form: Rice ___ in the Mekong Delta.",a:["grown","grows","is grown","is growing"],i:2,why:"Rice nhận hành động “được trồng” nên dùng bị động hiện tại: is grown. Loại “grows” là chủ động; loại “is growing” là tiếp diễn chủ động; loại “grown” vì thiếu be."},
+    {id:"e62-q1",q:"Choose the correct passive form: Rice ___ by farmers in the Mekong Delta.",a:["grown","grows","is grown","is growing"],i:2,why:"Có “by farmers” nên chủ ngữ Rice nhận hành động: bị động hiện tại is grown. Loại “grows” và “is growing” là chủ động; loại “grown” vì thiếu be."},
     {id:"e67-q1",q:"Choose the correct noun: The ___ of the internet was a turning point in communication.",a:["invention","inventive","inventor","invent"],i:0,why:"Cần danh từ chỉ sự việc → invention. Loại “invent” vì là động từ; loại “inventor” vì chỉ người, không thể là “bước ngoặt”; loại “inventive” vì là tính từ."},
     {id:"e70-q5",q:"Choose the correct word: Regular exercise helps you keep ___.",a:["fit","fitness","fitted","fitting"],i:0,why:"Cụm cố định là keep fit, giữ dáng khỏe. Loại “fitness” là danh từ, không đi sau keep trong cụm này; loại “fitting” và “fitted” sai dạng."},
     {id:"e75-q5",q:"Choose the correct verb: Everyone ___ mistakes when learning a language.",a:["does","makes","takes","has"],i:1,why:"Cụm cố định là make a mistake, mắc lỗi. Loại “does” vì do không đi với mistake; loại “takes” và “has” sai cụm."},
@@ -406,7 +406,7 @@ window.VUNG1_POOL = {
     {id:"e26-q4",q:"The man ___ spoke to you is our principal.",a:["where","whose","which","who"],i:3,why:"Chỉ người làm chủ ngữ → who."},
     {id:"e44-q1",q:"The company, ___ I work for, is expanding.",a:["which","whose","that","who"],i:0,why:"Mệnh đề quan hệ không hạn định, chỉ công ty làm tân ngữ của giới từ for → which."},
     {id:"e46-q4",q:"I would help you if I ___ time now.",a:["have","had had","will have","had"],i:3,why:"now chỉ hiện tại giả định → điều kiện loại 2: had."},
-    {id:"e73-q3",q:"Report the question: “Do you like coffee?” she asked me.",a:["She asked me if I liked coffee.","She asked me that I liked coffee.","She asked me if I like coffee.","She asked me do I like coffee."],i:0,why:"Câu hỏi yes/no dùng if và lùi thì like → liked: she asked me if I liked coffee. Loại “do I like” vì giữ đảo ngữ; loại “if I like” vì chưa lùi thì; loại “that” vì that dùng cho câu kể, không cho câu hỏi."}
+    {id:"e73-q3",q:"Report the question: “Do you like coffee?” she asked me.",a:["She asked me if I liked coffee.","She asked me that I liked coffee.","She asked me if I liking coffee.","She asked me do I like coffee."],i:0,why:"Câu hỏi yes/no dùng if và lùi thì like → liked: she asked me if I liked coffee. Loại “do I like” vì giữ đảo ngữ; loại “if I liking” vì sai dạng động từ; loại “that” vì that dùng cho câu kể, không cho câu hỏi."}
     ]
   },
   v3longbien: {
@@ -725,7 +725,7 @@ window.VUNG1_POOL = {
     {id:"e27-q2",q:"She ___ up smoking last year, and now she feels much healthier.",a:["made","took","set","gave"],i:3,why:"“feels much healthier now” buộc nghĩa bỏ hẳn → gave up. Loại “took” vì take up = bắt đầu hút; “made up” = bịa/dàn xếp; “set up” = thành lập."},
     {id:"e44-q3",q:"The office, ___ windows face the park, is quiet.",a:["which","whose","whom","who"],i:1,why:"windows thuộc về văn phòng → whose windows."},
     {id:"e48-q1",q:"Which sentence is grammatically correct?",a:["He is used to wake up early.","He use to wake up early.","He is used to waking up early.","He used to waking up early."],i:2,why:"be used to + V-ing = đã quen với việc; dùng waking."},
-    {id:"e73-q5",q:"Report the question: “Where do you live?” he asked.",a:["He asked where I lived.","He asked where I live.","He asked where do I live.","He asked where did I live."],i:0,why:"Câu hỏi gián tiếp không đảo ngữ và lùi thì: where I lived. Loại “do I live” và “did I live” vì còn đảo ngữ; loại “I live” vì chưa lùi thì."}
+    {id:"e73-q5",q:"Report the question: “Where do you live?” he asked.",a:["He asked where I lived.","He asked where I living.","He asked where do I live.","He asked where did I live."],i:0,why:"Câu hỏi gián tiếp không đảo ngữ và lùi thì: where I lived. Loại “do I live” và “did I live” vì còn đảo ngữ; loại “I living” vì sai dạng động từ."}
     ]
   },
   v5ponagar: {
@@ -875,7 +875,7 @@ window.VUNG1_POOL = {
   v6eiffel: {
     sub: 'english', pieces: 6,
     qs: [
-    {id:"e1-q3",q:"They ___ football on Sundays.",a:["plays","played","play","are playing"],i:2,why:"They là số nhiều + thói quen → play, không thêm s."},
+    {id:"e1-q3",q:"They ___ football on Sundays, but not on other days.",a:["plays","playing","play","are play"],i:2,why:"Thói quen lặp lại hằng tuần → hiện tại đơn; They số nhiều nên play. Loại “plays” vì sai chia; loại “are play” và “playing” vì thiếu/sai dạng tiếp diễn."},
     {id:"e12-q4",q:"The picture is ___ the wall.",a:["at","to","in","on"],i:3,why:"Tranh treo trên mặt tường → on the wall."},
     {id:"e31-q5",q:"I think robots ___ more useful in the future.",a:["become","will become","became","are becoming"],i:1,why:"I think + in the future → dự đoán tương lai → will become."},
     {id:"e53-q2",q:"This is ___ book I have ever read.",a:["the most interesting","more interesting","most interesting","interesting"],i:0,why:"So sánh nhất tính từ dài dùng the most."},
@@ -883,7 +883,7 @@ window.VUNG1_POOL = {
     {id:"e66-q4",q:"Choose the correct preposition: Finish the report ___ Friday; Saturday is too late.",a:["by","until","since","during"],i:0,why:"“by Friday” là hạn chót: xong trước hoặc muộn nhất thứ Sáu. Loại “until” vì until cần hành động kéo dài liên tục; loại “since” vì since cần mốc bắt đầu; loại “during” vì during đi với danh từ chỉ khoảng thời gian."},
     {id:"e7-q4",q:"Động từ phù hợp: We should ___ plastic bags several times.",a:["pollute","destroy","waste","reuse"],i:3,why:"reuse = dùng lại nhiều lần, hợp với ngữ cảnh bảo vệ môi trường."},
     {id:"e15-q2",q:"The problem has ___ by the team.",a:["solve","been solved","being solved","solved"],i:1,why:"Hiện tại hoàn thành bị động → has been solved."},
-    {id:"e19-q1",q:"I like tea, ___ my brother prefers coffee.",a:["so","because","and","but"],i:3,why:"Hai ý đối lập → but."},
+    {id:"e19-q1",q:"I like tea, ___ my brother prefers coffee — we never agree.",a:["so","because","and","but"],i:3,why:"Hai ý đối lập, có “never agree” nhấn mạnh → but. Loại “and” vì nối hai ý cùng chiều; loại “so” vì chỉ kết quả; loại “because” vì chỉ nguyên nhân."},
     {id:"e33-q4",q:"Which sentence is passive?",a:["The chef will cook dinner.","The chef is cooking dinner.","Dinner was cooked by the chef.","The chef cooked dinner."],i:2,why:"Câu bị động có dạng be + V3: dinner was cooked."},
     {id:"e36-q4",q:"It is ___ hour’s walk to the station.",a:["a","any","an","the"],i:2,why:"hour bắt đầu bằng nguyên âm /aʊ/ (h câm) → an. Loại “a” vì sai âm; “the” vì chưa xác định; “any” vô nghĩa ở đây."},
     {id:"e39-q4",q:"She is kind and helpful; ___, she is always on time.",a:["moreover","however","although","instead"],i:0,why:"Thêm một ý tốt cùng hướng → moreover."},

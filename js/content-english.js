@@ -30,7 +30,7 @@ export const ENGLISH_STEPS = [
     questions: [
       { id: 'e1-q1', q: 'She ___ to school every day.', options: ['go', 'goes', 'going', 'is go'], answer: 1, why: 'every day là thói quen; She là ngôi 3 số ít → goes.' },
       { id: 'e1-q2', q: 'Look! The dog ___ after the cat.', options: ['runs', 'is running', 'ran', 'run'], answer: 1, why: 'Look! báo hiệu hành động đang xảy ra → is running.' },
-      { id: 'e1-q3', q: 'They ___ football on Sundays.', options: ['play', 'plays', 'are playing', 'played'], answer: 0, why: 'They là số nhiều + thói quen → play, không thêm s.' },
+      { id: 'e1-q3', q: 'They ___ football on Sundays, but not on other days.', options: ['play', 'plays', 'are play', 'playing'], answer: 0, why: 'Thói quen lặp lại hằng tuần → hiện tại đơn; They số nhiều nên play. Loại “plays” vì sai chia; loại “are play” và “playing” vì thiếu/sai dạng tiếp diễn.' },
       { id: 'e1-q4', q: 'Which sentence is correct?', options: ['I am knowing him', 'I know him', 'I am know him', 'I knows him'], answer: 1, why: 'Know là động từ trạng thái: dùng I know him, bỏ am.' },
       { id: 'e1-q5', q: 'He ___ TV now.', options: ['watch', 'watches', 'is watching', 'watched'], answer: 2, why: 'now → đang diễn ra → is watching.' },
     ],
@@ -100,7 +100,7 @@ export const ENGLISH_STEPS = [
     questions: [
       { id: 'e4-q1', q: 'If it ___ tomorrow, we will stay home.', options: ['rain', 'rains', 'will rain', 'rained'], answer: 1, why: 'Loại 1: mệnh đề if dùng present simple → rains.' },
       { id: 'e4-q2', q: 'If I ___ rich, I would travel a lot.', options: ['am', 'is', 'were', 'will be'], answer: 2, why: 'Loại 2 dùng were cho mọi ngôi: If I were you.' },
-      { id: 'e4-q3', q: 'Yesterday he said that he ___ busy.', options: ['is', 'was', 'will be', 'are'], answer: 1, why: 'Có mốc quá khứ Yesterday và tường thuật lùi thì: is → was.' },
+      { id: 'e4-q3', q: 'Yesterday he said that he ___ busy.', options: ['were', 'was', 'will be', 'are'], answer: 1, why: 'Có mốc quá khứ Yesterday và tường thuật lùi thì: is → was. Loại “were” vì sai chia với he; loại “will be” vì chưa lùi thì; loại “are” vì sai thì và sai chia.' },
       { id: 'e4-q4', q: 'Do you know where ___?', options: ['is he', 'he is', 'he was is', 'was he'], answer: 1, why: 'Câu hỏi gián tiếp: chủ ngữ trước, động từ sau → he is.' },
       { id: 'e4-q5', q: 'If you study hard, I am sure you ___ the exam.', options: ['pass', 'will pass', 'passed', 'would pass'], answer: 1, why: 'Câu dự đoán (I am sure) nên mệnh đề chính dùng will → will pass; “pass” là hiện tại đơn, không dùng cho lời dự đoán.' },
     ],
@@ -118,7 +118,7 @@ export const ENGLISH_STEPS = [
     questions: [
       { id: 'e8-q1', q: 'The man ___ is talking to Mary is my teacher.', options: ['which', 'who', 'whose', 'where'], answer: 1, why: 'Chỉ người làm chủ ngữ → who.' },
       { id: 'e8-q2', q: 'The book ___ I bought yesterday is interesting.', options: ['who', 'whose', 'which', 'where'], answer: 2, why: 'Chỉ vật → which (hoặc that).' },
-      { id: 'e8-q3', q: 'At that time she said that she ___ tired.', options: ['is', 'was', 'has been', 'will be'], answer: 1, why: 'At that time là mốc quá khứ; tường thuật lùi thì am/is → was.' },
+      { id: 'e8-q3', q: 'At that time she said that she ___ tired.', options: ['were', 'was', 'being', 'will be'], answer: 1, why: 'At that time là mốc quá khứ; tường thuật lùi thì am/is → was. Loại “were” vì sai chia với she; loại “being” vì thiếu be; loại “will be” vì chưa lùi thì.' },
       { id: 'e8-q4', q: 'Câu nào có mệnh đề quan hệ KHÔNG định nghĩa?', options: ['The girl who sits next to me is Ann.', 'My sister, who lives in Hanoi, is a nurse.', 'The book which you gave me is great.', 'I know a man who can help.'], answer: 1, why: 'Có dấu phẩy hai bên → mệnh đề không định nghĩa.' },
     ],
   },
@@ -236,7 +236,7 @@ export const ENGLISH_STEPS = [
     ],
     formula: 'a/an + đếm được số ít · some + không đếm được',
     questions: [
-      { id: 'e14-q1', q: 'I need ___ water.', options: ['a', 'an', 'some', 'many'], answer: 2, why: 'water không đếm được → some water.' },
+      { id: 'e14-q1', q: 'I need ___ advice.', options: ['a', 'an', 'some', 'many'], answer: 2, why: 'advice không đếm được → some advice. Loại “a” và “an” vì không dùng mạo từ với danh từ không đếm được; loại “many” vì many chỉ đi với danh từ đếm được số nhiều.' },
       { id: 'e14-q2', q: 'She is ___ honest girl.', options: ['a', 'an', 'the', 'no article'], answer: 1, why: 'Chữ h câm; honest bắt đầu bằng âm /ɒ/ → an.' },
       { id: 'e14-q3', q: 'There ___ some milk in the fridge.', options: ['is', 'are', 'have', 'has'], answer: 0, why: 'milk không đếm được → There is.' },
       { id: 'e14-q4', q: 'I bought ___ apples and ___ bread.', options: ['a / a', 'some / some', 'many / a', 'an / some'], answer: 1, why: 'apples số nhiều và bread không đếm được → some / some.' },
@@ -321,7 +321,7 @@ export const ENGLISH_STEPS = [
     ],
     formula: 'but = đối lập · so = kết quả · because = lý do',
     questions: [
-      { id: 'e19-q1', q: 'I like tea, ___ my brother prefers coffee.', options: ['and', 'but', 'so', 'because'], answer: 1, why: 'Hai ý đối lập → but.' },
+      { id: 'e19-q1', q: 'I like tea, ___ my brother prefers coffee — we never agree.', options: ['and', 'but', 'so', 'because'], answer: 1, why: 'Hai ý đối lập, có “never agree” nhấn mạnh → but. Loại “and” vì nối hai ý cùng chiều; loại “so” vì chỉ kết quả; loại “because” vì chỉ nguyên nhân.' },
       { id: 'e19-q2', q: 'He was tired, ___ he went to bed early.', options: ['so', 'but', 'although', 'however'], answer: 0, why: 'Mệt nên đi ngủ sớm → so chỉ kết quả.' },
       { id: 'e19-q3', q: '___ it rained, we enjoyed the trip.', options: ['Although', 'Because', 'However', 'Therefore'], answer: 0, why: 'Mưa nhưng vẫn vui → Although.' },
       { id: 'e19-q4', q: 'I stayed home ___ I felt sick.', options: ['because', 'so', 'although', 'but'], answer: 0, why: 'Ở nhà là kết quả, lý do là ốm → because.' },
@@ -426,7 +426,7 @@ export const ENGLISH_STEPS = [
       { id: 'e25-q1', q: 'He told me ___ the door.', options: ['close', 'to close', 'closing', 'closed'], answer: 1, why: 'told + tân ngữ + to V → to close.' },
       { id: 'e25-q2', q: 'She asked me ___ I could help.', options: ['that', 'if', 'what', 'which'], answer: 1, why: 'Câu hỏi có/không → asked if.' },
       { id: 'e25-q3', q: "The teacher said, 'Don't talk.' → She told us ___.", options: ['not to talk', 'don\'t talk', 'not talk', 'to not talking'], answer: 0, why: 'Mệnh lệnh phủ định → told us not to talk.' },
-      { id: 'e25-q4', q: "He said yesterday, 'I am busy.' → He said he ___ busy.", options: ['is', 'was', 'has been', 'will be'], answer: 1, why: 'Có mốc quá khứ yesterday; lùi thì am → was.' },
+      { id: 'e25-q4', q: "He said yesterday, 'I am busy.' → He said he ___ busy.", options: ['were', 'was', 'being', 'will be'], answer: 1, why: 'Có mốc quá khứ yesterday; lùi thì am → was. Loại “were” vì sai chia với he; loại “being” vì thiếu be; loại “will be” vì chưa lùi thì.' },
     ],
   },
   {
