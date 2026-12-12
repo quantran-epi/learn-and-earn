@@ -1,8 +1,8 @@
 // Trang chơi Nối từ tiếng Anh. Cùng origin với app nên đọc kết nối đã lưu
 // (IndexedDB len10-quest / auth:v1) qua js/event-api.js — không nhét token vào URL.
-// Luật + quyết thắng/thua ở server; trang này CHỈ hiển thị.
-// Đồng hồ đếm bằng performance.now() (đơn điệu) từ `msLeft` server cấp — đổi giờ máy hay
-// lệch đồng hồ đều không ảnh hưởng. Server vẫn là nơi CHỐT hạn khi nhận từ.
+// Luật + chấm từ ở server; ĐỒNG HỒ do trang này giữ (sếp chốt 2026-12-12).
+// Client đếm bằng performance.now() (đơn điệu): đổi giờ máy/múi giờ không ảnh hưởng.
+// Gửi từ → pause; kết quả về → resume. Đếm về 0 → client báo thua qua op 'timeout'.
 import { eventSession } from './event-api.js';
 import { floatGain } from './event-fx.js';
 
@@ -53,28 +53,37 @@ function stopLoading() {
 }
 
 // ---------- Countdown: chỉ chạy trong LƯỢT CỦA BẠN ----------
-function stopTimer() { clearInterval(view.timer); view.timer = 0; }
+function stopTimer() { clearInterval(view.timer); view.timer = 0; view.timerState = null; }
 const RING = 2 * Math.PI * 30;   // chu vi vòng r=30
-// `msLeft` do server cấp tại thời điểm trả lời; đếm tiếp bằng performance.now() nên đổi
-// giờ máy không ảnh hưởng. `budget` là thời gian của mức (run.turnMs) để vẽ vòng tròn.
-function startTimer(msLeft, budget = 0) {
+// Đồng hồ của MỘT lượt user: đếm đúng `turnMs` của mức (30/20/15/15s) bằng
+// performance.now(). `leftMs` là số còn lại mang theo khi resume (gõ sai nhập lại thì
+// KHÔNG được đếm lại đủ — sếp chốt "resume").
+function startTimer(turnMs, leftMs) {
   stopTimer();
-  if (!(msLeft > 0)) return;
-  const total = budget || msLeft;
+  const budget = Number(turnMs) || 30000;
+  let leftMs0 = Number.isFinite(leftMs) ? leftMs : budget;
+  leftMs0 = Math.max(0, Math.min(budget, leftMs0));
   const t0 = performance.now();
   const ring = $('v-ring');
+  view.timerState = { t0, leftMs0, budget };
   const paint = () => {
-    const left = Math.max(0, msLeft - (performance.now() - t0));
-    const frac = Math.max(0, Math.min(1, left / total));
+    const left = Math.max(0, leftMs0 - (performance.now() - t0));
+    const frac = Math.max(0, Math.min(1, left / budget));
     if (ring) ring.style.strokeDashoffset = String(RING * (1 - frac));
     $('v-timer').classList.toggle('low', left <= 10000);
     $('v-timer').classList.remove('turn-ai');
     $('v-secs').textContent = String(Math.ceil(left / 1000));
     $('v-turn').textContent = `Lượt của bạn · còn ${Math.ceil(left / 1000)}s`;
-    if (left <= 0) { stopTimer(); refresh(); }   // server quyết thắng/thua
+    if (left <= 0) { stopTimer(); tellTimeout(); }   // client trigger hết giờ
   };
   paint();
   view.timer = setInterval(paint, 200);
+}
+// Số ms còn lại của lượt đang đếm (để resume sau khi gõ sai / AI chấm chậm).
+function timerLeft() {
+  const t = view.timerState;
+  if (!t) return 0;
+  return Math.max(0, t.leftMs0 - (performance.now() - t.t0));
 }
 
 function paintChain(run, freshFrom = -1) {
@@ -93,17 +102,17 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 
 // Sai từ / lỗi mạng / AI bận: mở lại ô nhập NGAY trong lượt hiện tại. Ô chỉ biến mất khi
 // hết giờ, khi chuyển lượt AI, hoặc khi kết thúc lượt — không ẩn vì một câu từ chối.
-// `msLeft` + `turnMs` mới nhất server trả trong chính phản hồi lỗi này — không đếm tiếp
-// từ con số cũ (sẽ dư thời gian sau khi AI chấm xong).
-function resumeAsk(text, bad = true, msLeft = 0, turnMs = 0) {
+// `turnMs` là ngân sách mức; RESUME từ view.pausedLeft (số ms còn lại lúc gửi), không
+// đếm lại đủ và không dư giờ.
+function resumeAsk(text, bad = true, turnMs = 0) {
   stopLoading();
   $('v-ask').hidden = false;
   $('v-word').disabled = false;
   $('v-send').disabled = false;
   $('v-word').value = '';
   setMsg(text || '', bad ? 'bad' : '');
-  if (view.run) { view.run.msLeft = msLeft; if (turnMs) view.run.turnMs = turnMs; }
-  startTimer(msLeft, turnMs || (view.run && view.run.turnMs));
+  startTimer(turnMs || (view.run && view.run.turnMs) || 30000, view.pausedLeft);
+  view.pausedLeft = null;
   setTimeout(() => { try { $('v-word').focus(); } catch {} }, 40);
 }
 
@@ -128,14 +137,14 @@ function paintPlay(run) {
   $('v-word').disabled = false;
   $('v-send').disabled = false;
   setMsg('');
-  startTimer(run.msLeft, run.turnMs);
+  startTimer(run.turnMs || 30000);
   setTimeout(() => { try { $('v-word').focus(); } catch {} }, 60);
 }
 
 // AI chưa kịp nối ở lần trước (mất mạng / AI lỗi): gọi op 'ai'.
 async function runAiTurn() {
   const r = await call('ai');
-  if (!r.ok) { resumeAsk(r.error || 'AI đang bận, thử lại sau vài giây. Bạn không mất lượt.', true, r.data?.msLeft, r.data?.turnMs); return; }
+  if (!r.ok) { resumeAsk(r.error || 'AI đang bận, thử lại sau vài giây. Bạn không mất lượt.', true, r.data?.turnMs); return; }
   stopLoading();
   const d = r.data;
   if (d.won) return finish(d);
@@ -235,8 +244,15 @@ async function finish(d) {
 }
 
 // Đồng hồ chạy hết -> hỏi server trạng thái thật (server quyết thắng/thua).
-async function refresh() {
-  const r = await call('state');
+// Đồng hồ về 0: client tự kết thúc lượt (sếp chốt 2026-12-12 — server không track giờ).
+// Server chỉ đóng lượt + trừ lượt, không kiểm hạn.
+async function tellTimeout() {
+  const r = await call('timeout');
+  return refresh(r.ok ? r.data : null);
+}
+
+async function refresh(pre = null) {
+  const r = pre ? { ok: true, data: pre } : await call('state');
   if (!r.ok) return;
   const d = r.data;
   if (!d.run) {
@@ -245,7 +261,6 @@ async function refresh() {
     const last = d.last || {};
     return finish({ won: false, userWords: last.userWords || (view.run ? view.run.userWords : 0), goal: last.goal || (view.run ? view.run.goal : 0), turnsLeft: d.turnsLeft });
   }
-  if (d.run.turns === 'ai') { paintPlay(d.run); return; }
   paintPlay(d.run);
 }
 
@@ -265,18 +280,22 @@ $('v-yes').onclick = async () => {
   const w = pendingWord;
   closeConfirm();
   if (!w) return;
+  // PAUSE: giữ số ms còn lại để resume nếu server trả lỗi (gõ sai thì không dư giờ).
+  view.pausedLeft = timerLeft();
   stopTimer();
   $('v-word').disabled = true;
   $('v-send').disabled = true;
   startLoading();          // câu cute: đang chờ AI kiểm tra từ
   const r = await call('link', { word: w });
   if (!r.ok) {
-    // Hết giờ (server chốt) thì thua thật; còn lại đều trả lại ô nhập cho user gõ tiếp.
+    // Server không còn chấm hạn (đồng hồ ở client) — ngoại lệ duy nhất là lượt đã bị
+    // đóng vì treo (idle) hoặc không còn lượt.
     if (r.code === 'timeout' || (r.error && r.error.startsWith('Hết giờ'))) return refresh();
-    if (r.code === 'ai') return resumeAsk(r.error || 'AI đang bận, thử lại sau vài giây. Bạn không mất lượt.', true, r.data?.msLeft, r.data?.turnMs);
+    if (r.code === 'ai') return resumeAsk(r.error || 'AI đang bận, thử lại sau vài giây. Bạn không mất lượt.', true, r.data?.turnMs);
     if (r.code === 'norun' || r.code === 'notyourturn') return refresh();
-    return resumeAsk(r.error || 'Chưa gửi được, thử lại nhé', true, r.data?.msLeft, r.data?.turnMs);
+    return resumeAsk(r.error || 'Chưa gửi được, thử lại nhé', true, r.data?.turnMs);
   }
+  view.pausedLeft = null;
   stopLoading();
   const d = r.data;
   if (d.won) return finish(d);

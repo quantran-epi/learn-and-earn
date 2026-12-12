@@ -12,7 +12,7 @@ import { createAdmin } from './admin-api.mjs';
 import { createBackup } from './backup.mjs';
 import { createPresence } from './presence.mjs';
 import { createLessonLog } from './lesson-log.mjs';
-import { chainOf, chainForClient, startRun, userTurn, aiTurn, turnsLeft, endRun, expireRun, MINIGAMES, scheduleOf, scheduleLabel, isOpenToday, nextOpenLabel } from './word-chain.mjs';
+import { chainOf, chainForClient, startRun, userTurn, aiTurn, turnsLeft, endRun, expireRun, touchRun, MINIGAMES, scheduleOf, scheduleLabel, isOpenToday, nextOpenLabel } from './word-chain.mjs';
 import { LEVELS as ALG_LEVELS, publicRound as algPublicRound, startRun as algStart, submit as algSubmit, giveUp as algGiveUp, algebraOf, turnsLeftOf as algTurnsLeft, msLeft as algMsLeft, msFor as algMsFor, ALGEBRA_ID } from './math-algebra.mjs';
 import { GAMES, turnsLeftOf, startGame, submit, giveUp, useHint, msLeft, gameOf, cardsOf } from './mini-games.mjs';
 
@@ -974,6 +974,9 @@ createServer(async (req, res) => {
     const st = readState(data, chainUser);
     const op = clean(body.op, 10);
     try {
+      // Lượt còn sống: mọi request trong lượt đều chạm seenAt (server không track giờ
+      // chơi, chỉ dọn lượt bị bỏ treo quá CHAIN_IDLE_MS — F5 không treo lượt vô hạn).
+      if (op !== 'start') touchRun(st, now);
       // Lịch mở do SERVER quyết: ngoài lịch thì chặn cả start lẫn link, không chỉ ẩn nút.
       if ((op === 'start' || op === 'link') && !isOpenToday(data.config, 'chain', now)) {
         return sendJson(res, { ok: false, code: 'closed', error: scheduleLabel(scheduleOf(data.config, 'chain')) ? `Game chỉ mở ${scheduleLabel(scheduleOf(data.config, 'chain'))}` : 'Game chưa có lịch mở', turnsLeft: turnsLeft(st, now) }, 403, origin);
@@ -1033,6 +1036,14 @@ createServer(async (req, res) => {
         const now2 = Date.now();
         return sendJson(res, { ok: true, ai: out, won: !!a.aiGaveUp, aiGaveUp: !!a.aiGaveUp, gained: out.gained || 0, xp: st.xp, ...chainForClient(st, now2), turnsLeft: turnsLeft(st, now2), now: now2 }, 200, origin);
       }
+      if (op === 'timeout') {
+        // Đồng hồ ở CLIENT: nó tự biết hết giờ và gọi op này. Server KHÔNG kiểm giờ,
+        // chỉ đóng lượt (giữ số từ cho màn kết thúc) và trả trạng thái.
+        const tNow = Date.now();
+        endRun(st, tNow); writeState(data, chainUser, st);
+        save();
+        return sendJson(res, { ok: true, turnsLeft: turnsLeft(st, tNow), ...chainForClient(st, tNow) }, 200, origin);
+      }
       if (op === 'giveUp') {
         // Dùng endRun (không phải gán run=null) để màn kết thúc còn biết số từ đã nối.
         endRun(st, now); writeState(data, chainUser, st);
@@ -1042,12 +1053,12 @@ createServer(async (req, res) => {
       return sendJson(res, { ok: false, error: 'Thao tác không hợp lệ' }, 400, origin);
     } catch (err) {
       // Lỗi luật chơi: trả câu tiếng Việt + mã để UI phân biệt "AI bận" với "sai từ".
-      // Kèm msLeft tính lại TẠI THỜI ĐIỂM TRẢ: client bắt đầu đếm lại từ đúng con số này
-      // (không đếm tiếp từ số cũ sau khi AI đã chấm xong → không dư giờ).
+      // KHÔNG kèm msLeft: đồng hồ ở client, server không track giờ. Chỉ kèm turnMs để
+      // client resume đúng ngân sách mức.
       writeState(data, chainUser, st);
       const errNow = Date.now();
       const runNow = chainForClient(st, errNow).run;
-      const extra = { msLeft: runNow ? runNow.msLeft : 0, turnMs: runNow ? runNow.turnMs : 0, turnsLeft: turnsLeft(st, errNow) };
+      const extra = { turnMs: runNow ? runNow.turnMs : 0, turnsLeft: turnsLeft(st, errNow) };
       if (err?.code === 'ai') return sendJson(res, { ok: false, code: 'ai', error: err.message, retry: true, ...extra }, 200, origin);
       return sendJson(res, { ok: false, code: err?.code || '', error: err.message, ...extra }, 400, origin);
     }

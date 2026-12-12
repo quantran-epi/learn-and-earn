@@ -108,6 +108,11 @@ export function turnsLeft(state, now = Date.now()) {
   return Math.max(0, CHAIN_DAILY_TURNS + c.bonus - c.used);
 }
 
+// Giờ do CLIENT giữ (sếp chốt 2026-12-12): server KHÔNG chấm hạn từng từ. Server chỉ
+// cần biết lượt còn sống để không treo vô hạn khi user đóng tab / F5:
+// mỗi request chạm `seenAt`; quá CHAIN_IDLE_MS không ai chạm thì lượt coi như bỏ.
+export const CHAIN_IDLE_MS = 30 * 60_000;
+
 // Lịch sử từ đã dùng (hạn chế trùng giữa các lượt/ngày). Khác 3 game kia: đây chỉ là ƯU TIÊN.
 function histOf(state) {
   if (!isObj(state.miniUsed)) state.miniUsed = {};
@@ -121,15 +126,21 @@ function rememberChain(state, ...words) {
   state.miniUsed.chain = h.slice(-CHAIN_HISTORY_MAX);
 }
 
-// Lượt đang chơi (nếu có) — hạn giờ đã qua thì coi như thua và dọn đi.
+// Lượt đang chơi (nếu có). Không chấm hạn từng từ ở server; chỉ bỏ lượt bị treo khi
+// KHÔNG còn ai chạm tới quá CHAIN_IDLE_MS (đóng tab / F5 rồi bỏ đi) — nếu không lượt
+// treo vĩnh viễn và user mất lượt mà không chơi được.
 export function liveRun(state, now = Date.now()) {
   const c = chainOf(state, now);
   const r = c.run;
   if (!r) return null;
-  // Lượt AI: deadlineAt = 0 (đồng hồ pause) nhưng lượt VẪN sống — trả về để client tải
-  // lại trang giữa lượt AI thấy đúng trạng thái, không tưởng đã thua.
-  if (r.turns === 'ai') return r;
-  return now <= num(r.deadlineAt) ? r : null;
+  if (now - num(r.seenAt) > CHAIN_IDLE_MS) { endRun(state, now); return null; }
+  return r;
+}
+
+// Đánh dấu lượt còn sống (mỗi request trong lượt). Client giữ đồng hồ, server chỉ giữ liveness.
+export function touchRun(state, now = Date.now()) {
+  const c = chainOf(state, now);
+  if (c.run) c.run.seenAt = now;
 }
 
 // Kết thúc lượt đang chơi (quá giờ hoặc tự bỏ), giữ lại số từ đã nối cho màn kết thúc.
@@ -141,13 +152,11 @@ export function endRun(state, now = Date.now()) {
   return true;
 }
 
-// Bỏ lượt đang chơi vì quá giờ. Trả true nếu vừa bỏ (client cần hiện "hết giờ").
-// Chỉ tính giờ trong LƯỢT USER: lúc AI đang nghĩ deadlineAt = 0, không được coi là hết giờ.
+// Bỏ lượt đang chơi vì không còn ai chạm (đóng tab/F5 rồi bỏ đi). Trả true nếu vừa bỏ.
 export function expireRun(state, now = Date.now()) {
   const c = chainOf(state, now);
   if (!c.run) return false;
-  if (c.run.turns === 'ai') return false;
-  if (now <= num(c.run.deadlineAt)) return false;
+  if (now - num(c.run.seenAt) <= CHAIN_IDLE_MS) return false;
   return endRun(state, now);
 }
 
@@ -160,8 +169,9 @@ export function startRun(state, level, now = Date.now(), opts = {}) {
   const lv = CHAIN_LEVELS[level];
   if (!lv) { const e = new Error('Mức không hợp lệ'); e.code = 'level'; throw e; }
   const c = chainOf(state, now);
-  if (c.run && now <= num(c.run.deadlineAt)) {
-    // Đang có lượt chạy dở: trả lại lượt đó, không trừ thêm, không cho chọn lại từ đầu.
+  if (c.run && now - num(c.run.seenAt) <= CHAIN_IDLE_MS) {
+    // Đang có lượt chạy dở (chưa bị bỏ vì treo): trả lại lượt đó, không trừ thêm.
+    c.run.seenAt = now;
     return { run: c.run, resumed: true, card: false };
   }
   let card = false;
@@ -181,12 +191,12 @@ export function startRun(state, level, now = Date.now(), opts = {}) {
   rememberChain(state, word);
   if (!card) c.used += 1;
   // turns = lượt theo thứ tự: 'ai' mở màn, rồi 'user', rồi 'ai'… Chỉ đếm từ của user.
-  // deadlineAt = hạn của LƯỢT USER gần nhất; lượt AI thì null (không tính giờ user).
+  // KHÔNG có deadlineAt: đồng hồ do client giữ. `seenAt` chỉ để dọn lượt bị treo.
   c.run = {
     id: `ch-${now.toString(36)}-${Math.floor(Math.random() * 1296).toString(36)}`,
     level, goal: lv.goal, turns: 'user', card,
     chain: [{ word, by: 'ai' }], startWord: word, letter: lastLetter(word),
-    userWords: 0, deadlineAt: now + (CHAIN_LEVEL_MS[level] || CHAIN_TURN_MS), startedAt: now,
+    userWords: 0, seenAt: now, startedAt: now,
   };
   return { run: c.run, resumed: false };
 }
@@ -201,10 +211,10 @@ const usedWords = (run) => new Set(wordList(run).map((w) => String(w).toLowerCas
 export async function userTurn(state, word, english, now = () => Date.now()) {
   const t0 = now();
   const c = chainOf(state, t0);
-  if (expireRun(state, t0)) { const e = new Error('Hết giờ — lượt này thua'); e.code = 'timeout'; throw e; }
   const r = c.run;
   if (!r) { const e = new Error('Chưa có lượt nào đang chơi'); e.code = 'norun'; throw e; }
   if (r.turns !== 'user') { const e = new Error('Đang là lượt của AI'); e.code = 'notyourturn'; throw e; }
+  r.seenAt = t0;
   const w = String(word || '').trim().toLowerCase();
   if (!/^[a-z]{2,20}$/.test(w)) { const e = new Error('Chỉ dùng chữ cái tiếng Anh, 2–20 ký tự'); e.code = 'format'; throw e; }
   // Kiểm LẶP trước kiểm chữ cái: người chơi gõ lại từ đã dùng thì câu "đã dùng trong lượt
@@ -224,12 +234,8 @@ export async function userTurn(state, word, english, now = () => Date.now()) {
   }
   const t1 = now();
   if (!isWord) {
-    // Sai luật thì được nhập lại NGAY trong cùng lượt, đồng hồ KHÔNG reset. Nhưng nếu AI
-    // chấm xong mà đã quá hạn thì lượt này thua (hết giờ mà chưa có từ hợp lệ).
-    if (t1 > num(r.deadlineAt)) {
-      endRun(state, t1);
-      const e = new Error('Hết giờ — lượt này thua'); e.code = 'timeout'; throw e;
-    }
+    // Sai từ thì được nhập lại NGAY trong cùng lượt. Giờ do client giữ nên server không
+    // kiểm hạn ở đây nữa (sếp chốt 2026-12-12: bỏ server track time).
     const e = new Error('Không phải từ tiếng Anh'); e.code = 'notenglish'; throw e;
   }
 
@@ -244,7 +250,6 @@ export async function userTurn(state, word, english, now = () => Date.now()) {
   }
   // Còn lượt: đến AI. Chưa chạy giờ user cho tới khi AI nối xong.
   r.turns = 'ai';
-  r.deadlineAt = 0;
   return { ok: true, won: false, userWords: r.userWords, goal: r.goal, level: r.level, chain: wordList(r), letter: r.letter, dueAi: true };
 }
 
@@ -283,8 +288,8 @@ export async function aiTurn(state, pickWord, now = () => Date.now()) {
   rememberChain(state, w);
   r.letter = lastLetter(w);
   r.turns = 'user';
-  r.deadlineAt = t1 + (CHAIN_LEVEL_MS[r.level] || CHAIN_TURN_MS);
-  return { ok: true, stuck: false, aiGaveUp: false, won: false, word: w, chain: wordList(r), letter: r.letter, deadlineAt: r.deadlineAt, userWords: r.userWords, goal: r.goal };
+  r.seenAt = t1;
+  return { ok: true, stuck: false, aiGaveUp: false, won: false, word: w, chain: wordList(r), letter: r.letter, userWords: r.userWords, goal: r.goal };
 }
 
 // Bản cho client: chỉ thứ cần để vẽ, không lộ recent/bonus thừa.
@@ -301,11 +306,8 @@ export function chainForClient(state, now = Date.now()) {
       id: run.id, level: run.level, goal: run.goal, turns: run.turns,
       chain: wordList(run), by: Array.isArray(run.chain) ? run.chain.map((x) => (typeof x === 'string' ? 'ai' : x.by)) : [],
       startWord: run.startWord, letter: run.letter, userWords: num(run.userWords),
-      // Client tự đếm bằng performance.now(); server chỉ cấp THỜI LƯỢNG còn lại, không
-      // gửi mốc tuyệt đối (đổi giờ máy không ảnh hưởng, không ai dùng nhầm deadlineAt).
-      msLeft: run.turns === 'user' ? Math.max(0, num(run.deadlineAt) - now) : 0,
-      // Thời gian của RIÊNG mức này: client vẽ vòng tròn theo đúng ngân sách của lượt,
-      // không dùng view.turnMs chung (mức Siêu khó 15s từng bị vẽ theo 30s).
+      // Client tự đếm bằng performance.now(), pause khi chờ AI, resume khi kết quả về.
+      // Server KHÔNG gửi mốc giờ nào (sếp chốt: clock ở client), chỉ gửi ngân sách của mức.
       turnMs: CHAIN_LEVEL_MS[run.level] || CHAIN_TURN_MS,
     } : null,
   };

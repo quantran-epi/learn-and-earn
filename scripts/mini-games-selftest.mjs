@@ -3,7 +3,7 @@
 // lịch mở per-game, state riêng từng user. Chạy: node scripts/mini-games-selftest.mjs
 import assert from 'node:assert/strict';
 import { GAMES, POOL, POOL_G9, POOL_G10, MINI_GAME_LIST, scrambleLetters, gameOf, turnsLeftOf, startGame, submit, giveUp, useHint } from './mini-games.mjs';
-import { MINIGAMES, isOpenToday, scheduleOf, MINIGAME_DEFAULT_SCHEDULE, CHAIN_START_WORDS, startRun, chainOf } from './word-chain.mjs';
+import { MINIGAMES, isOpenToday, scheduleOf, MINIGAME_DEFAULT_SCHEDULE, CHAIN_START_WORDS, CHAIN_IDLE_MS, startRun, chainOf } from './word-chain.mjs';
 
 const NOON = new Date('2026-12-12T12:00:00+07:00').getTime();
 const state0 = () => ({ mini: null });
@@ -440,7 +440,8 @@ console.log('OK — edge cases: gửi lặp, giá trị rác, hoa/thường, res
     for (let k = 0; k < 12; k++) {
       // Bơm lượt để chơi liên tiếp trong cùng ngày (chỉ phục vụ test).
       chainOf(s, NOON).bonus = 99;
-      const r = startRun(s, 'easy', NOON + k * 1e6).run;
+      // Cách nhau hơn CHAIN_IDLE_MS: đồng hồ ở client, lượt cũ chỉ bị coi là bỏ khi idle lâu.
+      const r = startRun(s, 'easy', NOON + k * (CHAIN_IDLE_MS + 1)).run;
       assert.ok(!used.includes(r.startWord), `từ mở màn "${r.startWord}" bị lặp`);
       used.push(r.startWord);
     }

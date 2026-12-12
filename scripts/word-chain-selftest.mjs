@@ -3,7 +3,7 @@
 // lịch mở. Chạy: node scripts/word-chain-selftest.mjs
 import assert from 'node:assert/strict';
 import { readState, writeState, newData, logPoints } from './local-state.mjs';
-import { CHAIN_LEVELS, CHAIN_LEVEL_MS, CHAIN_TURN_MS, CHAIN_DAILY_TURNS, chainOf, turnsLeft, startRun, userTurn, aiTurn, expireRun, chainForClient, scheduleLabel, scheduleOf, vnWeekday, isOpenToday, nextOpenLabel } from './word-chain.mjs';
+import { CHAIN_LEVELS, CHAIN_LEVEL_MS, CHAIN_TURN_MS, CHAIN_DAILY_TURNS, CHAIN_IDLE_MS, chainOf, turnsLeft, startRun, userTurn, aiTurn, expireRun, endRun, touchRun, chainForClient, scheduleLabel, scheduleOf, vnWeekday, isOpenToday, nextOpenLabel } from './word-chain.mjs';
 
 const TRUE = async () => true;
 const state0 = () => ({ chain: null });
@@ -36,13 +36,15 @@ const aiStuck = async () => null;
 
 // --- hết lượt ---
 {
+  // Server không chấm giờ chơi: lượt chỉ bị dọn khi bị bỏ treo quá CHAIN_IDLE_MS.
   const s = state0();
   startRun(s, 'easy', NOON);
-  assert.equal(expireRun(s, NOON + CHAIN_TURN_MS + 1), true);
-  startRun(s, 'easy', NOON + CHAIN_TURN_MS + 2);
-  expireRun(s, NOON + 2 * CHAIN_TURN_MS + 5);
-  assert.equal(turnsLeft(s, NOON + 3 * CHAIN_TURN_MS), 0, 'hết 2 lượt');
-  assert.throws(() => startRun(s, 'easy', NOON + 3 * CHAIN_TURN_MS), /Hết lượt/);
+  assert.equal(expireRun(s, NOON + CHAIN_IDLE_MS - 1), false, 'còn hạn idle thì không dọn');
+  assert.equal(expireRun(s, NOON + CHAIN_IDLE_MS + 1), true, 'quá hạn idle => dọn lượt');
+  startRun(s, 'easy', NOON + CHAIN_IDLE_MS + 2);
+  expireRun(s, NOON + 2 * CHAIN_IDLE_MS + 5);
+  assert.equal(turnsLeft(s, NOON + 3 * CHAIN_IDLE_MS), 0, 'hết 2 lượt');
+  assert.throws(() => startRun(s, 'easy', NOON + 3 * CHAIN_IDLE_MS), /Hết lượt/);
 }
 
 // --- admin tặng lượt ---
@@ -53,66 +55,63 @@ const aiStuck = async () => null;
   assert.equal(turnsLeft(s, NOON), 1);
 }
 
-// --- Siêu khó: 15s/lượt user, 50 từ, 50 điểm; AI không tính giờ ---
+// --- Siêu khó: 15s/lượt user (client giữ giờ), 50 từ, 50 điểm ---
 {
   const s = state0();
   const { run } = startRun(s, 'super', NOON);
-  assert.equal(run.deadlineAt - NOON, 15_000, 'siêu khó: lượt user chỉ 15s');
+  assert.equal(CHAIN_LEVEL_MS.super, 15_000, 'siêu khó: ngân sách mỗi lượt user 15s');
+  assert.equal(chainForClient(s, NOON).run.turnMs, 15_000, 'client nhận đúng ngân sách 15s');
   assert.equal(CHAIN_LEVELS.super.goal, 50);
   assert.equal(CHAIN_LEVELS.super.points, 50);
-  // gửi sát hạn (còn 1s) vẫn hợp lệ
-  const sentAt = NOON + 14_000;
+  // Server KHÔNG chấm hạn: gửi sau 15s vẫn nhận (đồng hồ ở client quyết UX, server không chặn).
+  const sentAt = NOON + 20_000;
   const u = await userTurn(s, wordFor(run.letter, 1), TRUE, clock(sentAt));
-  assert.equal(u.ok, true, 'submit sát hạn 15s vẫn hợp lệ');
-  // qua hạn thì thua, không gọi AI
-  const s2 = state0();
-  const r2 = startRun(s2, 'super', NOON).run;
-  let asked = 0;
-  const err = await userTurn(s2, wordFor(r2.letter, 1), async () => { asked++; return true; }, clock(NOON + 15_001)).catch((e) => e);
-  assert.equal(err.code, 'timeout', 'quá 15s => thua');
-  assert.equal(asked, 0);
-  // lượt AI xong vẫn chỉ 15s cho user
-  const a = await aiTurn(s, aiOk(), clock(sentAt + 5_000));
-  assert.equal(a.deadlineAt - (sentAt + 5_000), 15_000, 'lượt AI không ăn giờ; user vẫn 15s');
+  assert.equal(u.ok, true, 'server nhận từ bất kể giờ (đồng hồ ở client)');
+  // Lượt AI xong thì lượt user mới cũng 15s (client đếm lại đủ).
+  const aiAt = sentAt + 5_000;
+  const a = await aiTurn(s, aiOk(), clock(aiAt));
+  assert.equal(a.ok, true);
+  assert.equal(chainForClient(s, aiAt).run.turnMs, 15_000, 'lượt AI xong: user vẫn 15s');
 
   // Hết giờ KHÔNG được làm màn kết thúc hiện "0/0 từ": server giữ lại số của lượt vừa rồi.
-  assert.equal(expireRun(s, NOON), false, 'vừa nhận từ hợp lệ, chưa hết giờ của lượt mới');
-  assert.equal(expireRun(s, sentAt + 5_000 + 15_001), true, 'quá hạn lượt user => dọn lượt');
-  const cl = chainForClient(s, sentAt + 5_000 + 15_001);
-  assert.equal(cl.run, null);
+  assert.equal(expireRun(s, aiAt + 1000), false, 'còn hạn idle: lượt còn sống');
+  endRun(s, aiAt + 2000);
+  const cl = chainForClient(s, aiAt + 2000);
+  assert.equal(cl.run, null, 'lượt đã đóng thì không trả run');
   assert.ok(cl.last && cl.last.goal === 50, `màn kết thúc phải biết mục tiêu (nhận ${JSON.stringify(cl.last)})`);
   assert.equal(cl.last.userWords, u.userWords, 'giữ đúng số từ user đã nối');
 }
 
-// --- msLeft: server cấp THỜI LƯỢNG, client tự đếm bằng performance.now() ---
+// --- Đồng hồ ở CLIENT (sếp chốt): server KHÔNG gửi mốc giờ nào, chỉ gửi ngân sách mức ---
 {
-  // 4 mức: ngân sách đúng theo mức, và turnMs gửi xuống client khớp.
   for (const [lv, ms] of Object.entries(CHAIN_LEVEL_MS)) {
     const s = state0();
     startRun(s, lv, NOON);
     const run = chainForClient(s, NOON).run;
-    assert.equal(run.msLeft, ms, `${lv}: vừa vào lượt phải còn đủ ${ms / 1000}s`);
     assert.equal(run.turnMs, ms, `${lv}: turnMs gửi xuống đúng mức (không phải 30s chung)`);
-    assert.equal(run.deadlineAt, undefined, 'không gửi mốc tuyệt đối deadlineAt xuống client');
-    // Trôi 4s (AI nghĩ) → msLeft giảm đúng 4s, không reset.
-    assert.equal(chainForClient(s, NOON + 4_000).run.msLeft, ms - 4_000, `${lv}: msLeft đếm lùi đúng`);
+    assert.equal(run.deadlineAt, undefined, 'KHÔNG gửi deadlineAt xuống client');
+    assert.equal(run.msLeft, undefined, 'KHÔNG gửi msLeft: đồng hồ ở client');
   }
-  // AI nghĩ 4s: lượt user mới bắt đầu SAU khi AI trả lời ⇒ vẫn đủ ngân sách của mức.
-  const s = state0();
-  const r0 = startRun(s, 'super', NOON).run;
-  const sentAt = NOON + 3_000;
-  await userTurn(s, wordFor(r0.letter, 1), TRUE, clock(sentAt));
-  const aiAt = sentAt + 4_000;
-  await aiTurn(s, aiOk(), clock(aiAt));
-  const after = chainForClient(s, aiAt).run;
-  assert.equal(after.msLeft, 15_000, 'AI nghĩ 4s KHÔNG ăn giờ của user: vẫn đủ 15s');
-  // Và trôi tiếp 10s sau đó thì còn 5s.
-  assert.equal(chainForClient(s, aiAt + 10_000).run.msLeft, 5_000, 'msLeft đếm lùi từ mốc AI trả lời');
-  // Lượt AI thì msLeft = 0 (đồng hồ pause).
+  // Lượt AI vẫn sống (client biết đang chờ AI) — trước đây liveRun trả null làm F5 tưởng thua.
   const s2 = state0();
   const r2 = startRun(s2, 'easy', NOON).run;
   await userTurn(s2, wordFor(r2.letter, 1), TRUE, clock(NOON + 1000));
-  assert.equal(chainForClient(s2, NOON + 1000).run.msLeft, 0, 'lượt AI: msLeft 0, client tự dừng đồng hồ');
+  const ai = chainForClient(s2, NOON + 1000).run;
+  assert.ok(ai && ai.turns === 'ai', 'lượt AI vẫn trả run để client hiện "lượt của AI"');
+  assert.equal(ai.deadlineAt, undefined, 'lượt AI không có hạn giờ ở server');
+
+  // Chốt liveness: server không chấm giờ, nhưng lượt bị BỎ TREO quá CHAIN_IDLE_MS thì dọn
+  // — F5/đóng tab rồi bỏ đi không treo lượt vĩnh viễn.
+  const s3 = state0();
+  startRun(s3, 'easy', NOON);
+  assert.ok(chainForClient(s3, NOON + CHAIN_IDLE_MS - 1000).run, 'trong hạn idle vẫn còn lượt');
+  assert.equal(chainForClient(s3, NOON + CHAIN_IDLE_MS + 1000).run, null, 'quá hạn idle => dọn lượt');
+  assert.ok(s3.chain.last, 'màn kết thúc vẫn biết số từ');
+  // Còn ai chạm (F5 rồi chơi tiếp) thì lượt sống tiếp: touchRun gia hạn seenAt.
+  const s4 = state0();
+  startRun(s4, 'easy', NOON);
+  touchRun(s4, NOON + CHAIN_IDLE_MS - 1000);
+  assert.ok(chainForClient(s4, NOON + CHAIN_IDLE_MS + 5000).run, 'F5 trong lượt không làm mất lượt');
 }
 
 // --- client tự đếm bằng performance.now(): đổi giờ máy không ảnh hưởng ---
@@ -159,14 +158,14 @@ const aiStuck = async () => null;
   assert.equal(u1.userWords, 1, 'đếm 1 từ user');
   assert.equal(u1.dueAi, true, 'xong lượt user -> tới AI');
   assert.equal(chainOf(s, NOON).run.turns, 'ai');
-  assert.equal(chainOf(s, NOON).run.deadlineAt, 0, 'lượt AI không chạy giờ user');
+  assert.equal(chainOf(s, NOON).run.turns, 'ai', 'lượt AI không chạy giờ user');
   await assert.rejects(userTurn(s, 'zzz', TRUE, clock(NOON + 1100)), /lượt của AI/, 'không cho user đi 2 lần');
   const a1 = await aiTurn(s, aiOk(), clock(NOON + 3000));
   assert.equal(a1.stuck, false);
   assert.equal(a1.chain.length, 3, 'chuỗi có 3 từ');
   assert.equal(a1.chain.at(-1), a1.word, 'từ AI nằm cuối chuỗi');
   assert.equal(chainOf(s, NOON).run.turns, 'user', 'AI xong -> lại lượt user');
-  assert.equal(chainOf(s, NOON).run.deadlineAt, NOON + 3000 + CHAIN_TURN_MS, 'giờ user chạy lại đủ 30s');
+  assert.equal(chainForClient(s, NOON).run.turnMs, CHAIN_TURN_MS, 'giờ user chạy lại đủ ngân sách mức');
   assert.equal(chainOf(s, NOON).run.userWords, 1, 'từ AI KHÔNG đếm vào mục tiêu');
 }
 
@@ -222,7 +221,7 @@ for (const level of ['easy', 'medium', 'hard']) {
   assert.equal(chainOf(s, NOON).run.turns, 'ai', 'xong thì chuyển lượt AI');
 }
 
-// --- từ SAI, AI chấm xong đã quá hạn => thua (hết giờ mà chưa có từ hợp lệ) ---
+// --- từ SAI: server không chấm hạn nữa (đồng hồ ở client) => chỉ báo sai, không dọn lượt ---
 {
   const s = state0();
   const { run } = startRun(s, 'easy', NOON);
@@ -230,32 +229,32 @@ for (const level of ['easy', 'medium', 'hard']) {
   let reads = 0;
   const drift = () => (reads++ === 0 ? sentAt : sentAt + 3_000);
   const err = await userTurn(s, wordFor(run.letter, 1), async () => false, drift).catch((e) => e);
-  assert.equal(err.code, 'timeout', 'sai từ + quá hạn = thua');
-  assert.equal(chainOf(s, NOON).run, null, 'dọn lượt');
+  assert.equal(err.code, 'notenglish', 'sai từ chỉ báo sai — hạn giờ do client lo');
+  assert.ok(chainOf(s, NOON).run, 'lượt vẫn mở để user nhập lại');
 }
 
 // --- từ sai trong hạn: được nhập lại, đồng hồ KHÔNG reset ---
 {
   const s = state0();
   const { run } = startRun(s, 'easy', NOON);
-  const deadline = run.deadlineAt;
+  const seen = run.seenAt;
   const at = NOON + 5_000;
   const err = await userTurn(s, wordFor(run.letter, 1), async () => false, clock(at)).catch((e) => e);
   assert.equal(err.code, 'notenglish');
-  assert.equal(chainOf(s, NOON).run.deadlineAt, deadline, 'không gia hạn sau từ sai');
+  assert.equal(chainOf(s, NOON).run.id, run.id, 'không mở lượt mới sau từ sai');
   const u = await userTurn(s, wordFor(run.letter, 2), TRUE, clock(at + 1000));
   assert.equal(u.ok, true, 'nhập lại được trong cùng lượt');
   assert.equal(chainOf(s, NOON).run.userWords, 1);
 }
 
-// --- gửi SAU hạn => thua ngay, không gọi AI ---
+// --- gửi SAU ngân sách vẫn được chấp nhận: server không chấm giờ (sếp chốt) ---
 {
   const s = state0();
   const { run } = startRun(s, 'easy', NOON);
   let asked = 0;
-  const err = await userTurn(s, wordFor(run.letter, 1), async () => { asked++; return true; }, clock(NOON + CHAIN_TURN_MS + 1)).catch((e) => e);
-  assert.equal(err.code, 'timeout');
-  assert.equal(asked, 0, 'quá hạn thì không gọi AI');
+  const u = await userTurn(s, wordFor(run.letter, 1), async () => { asked++; return true; }, clock(NOON + CHAIN_TURN_MS + 1));
+  assert.equal(u.ok, true, 'server nhận từ bất kể giờ — đồng hồ ở client');
+  assert.equal(asked, 1, 'vẫn gọi AI kiểm từ như thường');
 }
 
 // --- lượt AI chậm: user được đủ 30s sau khi AI xong ---
@@ -264,7 +263,7 @@ for (const level of ['easy', 'medium', 'hard']) {
   const { run } = startRun(s, 'easy', NOON);
   await userTurn(s, wordFor(run.letter, 1), TRUE, clock(NOON + 1000));
   const a = await aiTurn(s, aiOk(), clock(NOON + 11_000));     // AI nghĩ 10s
-  assert.equal(a.deadlineAt, NOON + 11_000 + CHAIN_TURN_MS, 'user có đủ 30 giây sau khi AI xong');
+  assert.equal(a.ok, true, 'AI nối được sau khi user gửi');
 }
 
 // --- AI lỗi: không mất lượt, chuỗi nguyên, không kẹt lượt AI ---
@@ -307,13 +306,13 @@ for (const level of ['easy', 'medium', 'hard']) {
   assert.equal(err.code, 'norun', 'hết lượt sau khi AI chịu thua');
 }
 
-// --- quá giờ = thua ---
+// --- hết giờ là do CLIENT báo (op timeout), server chỉ đóng lượt ---
 {
   const s = state0();
-  const { run } = startRun(s, 'easy', NOON);
-  const err = await userTurn(s, wordFor(run.letter, 1), TRUE, clock(NOON + CHAIN_TURN_MS + 1)).catch((e) => e);
-  assert.equal(err.code, 'timeout');
-  assert.equal(chainOf(s, NOON + CHAIN_TURN_MS + 1).run, null);
+  startRun(s, 'easy', NOON);
+  assert.ok(chainOf(s, NOON + CHAIN_TURN_MS + 1).run, 'server không tự đóng lượt vì giờ');
+  endRun(s, NOON + CHAIN_TURN_MS + 1);
+  assert.equal(chainOf(s, NOON + CHAIN_TURN_MS + 1).run, null, 'client báo timeout => lượt đóng');
 }
 
 // --- qua ngày: reset 2 lượt ---
@@ -480,7 +479,7 @@ for (let i = 0; i < 100; i++) {
   assert.equal(turnsLeft(st, Date.now()), turnBefore, 'bị chặn KHÔNG được trừ lượt');
   assert.equal(st.chain.run.chain.length, chainLenBefore, 'bị chặn KHÔNG được thêm từ vào chuỗi');
   assert.equal(st.chain.run.turns, 'user', 'bị chặn vẫn là lượt của user — gõ lại được');
-  assert.ok(st.chain.run.deadlineAt > 0, 'hạn giờ vẫn còn (đồng hồ tiếp tục chạy)');
+  assert.ok(st.chain.run.seenAt > 0, 'lượt vẫn được đánh dấu sống');
   // User nối một từ hợp lệ, rồi AI nối, rồi user thử lại ĐÚNG từ của AI vừa ra.
   const okWord = ALPHA.find((w) => w[0] === st.chain.run.letter);
   await userTurn(st, okWord, async () => true, () => Date.now());
