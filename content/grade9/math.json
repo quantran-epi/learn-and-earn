@@ -984,7 +984,7 @@
         },
         {
           "id": "m8-q4",
-          "q": "Nghiệm của x² − 9 = 0 là?",
+          "q": "Tập nghiệm đầy đủ của x² − 9 = 0 là?",
           "options": [
             "3",
             "−3",
@@ -1038,7 +1038,7 @@
           "q": "Trục căn thức ở mẫu của 1/√3 được?",
           "options": [
             "√3/3",
-            "3/√3",
+            "3",
             "√3",
             "1/3"
           ],
@@ -1336,15 +1336,15 @@
         },
         {
           "id": "m36-q3",
-          "q": "Đường thẳng nào song song với y = 3x + 2?",
+          "q": "Đường thẳng nào song song với y = −2x + 5?",
           "options": [
-            "y = −3x + 2",
-            "y = 3x − 5",
-            "y = (1/3)x + 2",
-            "y = 2x + 3"
+            "y = 2x + 5",
+            "y = −2x − 1",
+            "y = (−1/2)x + 5",
+            "y = 5x − 2"
           ],
           "answer": 1,
-          "why": "Song song thì cùng hệ số góc a = 3, khác b."
+          "why": "Song song thì cùng hệ số góc a = −2, khác b: chỉ y = −2x − 1 thoả. Loại y = 2x + 5 vì a = 2; loại y = (−1/2)x + 5 vì a = −1/2; loại y = 5x − 2 vì a = 5."
         },
         {
           "id": "m36-q4",
@@ -1561,7 +1561,7 @@
         },
         {
           "id": "m39-q3",
-          "q": "Giải √(x² − 4x + 4) = 3.",
+          "q": "Tập nghiệm đầy đủ của phương trình √(x² − 4x + 4) = 3 là?",
           "options": [
             "x = 5",
             "x = −1",
@@ -2282,7 +2282,7 @@
         },
         {
           "id": "m64-q3",
-          "q": "Hai đường thẳng y = 2x + 1 và y = 2x − 4 quan hệ thế nào?",
+          "q": "Hai đường thẳng y = −x + 3 và y = −x + 7 quan hệ thế nào?",
           "options": [
             "Song song",
             "Cắt nhau tại một điểm",
@@ -2290,7 +2290,7 @@
             "Vuông góc"
           ],
           "answer": 0,
-          "why": "Cùng a = 2 và khác b nên song song. Loại “cắt nhau” vì hệ số góc bằng nhau; loại “trùng nhau” vì b khác; loại “vuông góc” vì 2·2 ≠ −1."
+          "why": "Cùng a = −1 và khác b (3 ≠ 7) nên song song. Loại “cắt nhau” vì hệ số góc bằng nhau; loại “trùng nhau” vì b khác; loại “vuông góc” vì (−1)·(−1) ≠ −1."
         },
         {
           "id": "m64-q4",
@@ -2878,7 +2878,7 @@
         },
         {
           "id": "m13-q5",
-          "q": "Giải √(x²) = 4.",
+          "q": "Tập nghiệm đầy đủ của phương trình √(x²) = 4 là?",
           "options": [
             "4",
             "−4",
@@ -4064,15 +4064,15 @@
         },
         {
           "id": "m41-q3",
-          "q": "Giải −x² + 9 ≤ 0.",
+          "q": "Giải −x² + 4x − 3 ≥ 0.",
           "options": [
-            "−3 ≤ x ≤ 3",
-            "x ≤ −3 hoặc x ≥ 3",
+            "1 ≤ x ≤ 3",
+            "x ≤ 1 hoặc x ≥ 3",
             "x ≥ 3",
             "Mọi x"
           ],
-          "answer": 1,
-          "why": "Tương đương x² ≥ 9 nên x ≤ −3 hoặc x ≥ 3."
+          "answer": 0,
+          "why": "Nhân hai vế với −1 phải đổi chiều: x² − 4x + 3 ≤ 0, tức (x − 1)(x − 3) ≤ 0, nên 1 ≤ x ≤ 3."
         },
         {
           "id": "m41-q4",

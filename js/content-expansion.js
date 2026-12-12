@@ -255,7 +255,7 @@ export const EXPANSION_STEPS = {
       ],
       formula: 'f = 1/T',
       questions: [
-        { id: 'p55-q1', q: 'Âm 256 Hz và âm 512 Hz. So sánh chu kỳ của hai âm?', options: ['Âm 512 Hz có chu kỳ lớn gấp đôi', 'Âm 512 Hz có chu kỳ bằng một nửa chu kỳ âm 256 Hz', 'Hai chu kỳ bằng nhau', 'Âm 512 Hz có chu kỳ bằng một phần tư'], answer: 1, why: 'T = 1/f nên tần số gấp đôi thì chu kỳ giảm một nửa.' },
+        { id: 'p55-q1', q: 'Âm 256 Hz và âm 512 Hz. So sánh chu kỳ của hai âm?', options: ['Âm 512 Hz có chu kỳ lớn gấp đôi', 'Âm 512 Hz có chu kỳ bằng một nửa chu kỳ âm 256 Hz', 'Hai chu kỳ bằng nhau', 'Âm 512 Hz có chu kỳ bằng một phần tư chu kỳ âm 256 Hz'], answer: 1, why: 'T = 1/f nên tần số gấp đôi thì chu kỳ giảm một nửa.' },
         { id: 'p55-q2', q: 'Chất nào sau đây truyền được âm thanh?', options: ['Thép', 'Chân không', 'Ánh sáng', 'Từ trường'], answer: 0, why: 'Âm là sóng cơ cần môi trường vật chất; thép truyền âm được, chân không thì không.' },
         { id: 'p55-q3', q: 'Độ to của âm tăng khi?', options: ['Tần số tăng', 'Biên độ tăng', 'Chu kỳ tăng', 'Nhiệt độ tăng'], answer: 1, why: 'Biên độ càng lớn thì cường độ âm càng lớn.' },
         { id: 'p55-q4', q: 'Cách bảo vệ thính giác khi nghe nhạc to?', options: ['Tăng volume', 'Giảm volume và nghỉ ngơi', 'Nghe liên tục', 'Đặt tai gần loa'], answer: 1, why: 'Giảm cường độ và thời gian tiếp xúc giúp bảo vệ tai.' },

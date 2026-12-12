@@ -82,7 +82,7 @@ export const MATH_STEPS = [
       { id: 'm8-q1', q: 'Giải (x − 2)(x + 3) = 0.', options: ['x = 2', 'x = −3', 'x = 2 hoặc x = −3', 'x = 6'], answer: 2, why: 'Tích bằng 0 khi một thừa số bằng 0.' },
       { id: 'm8-q2', q: 'Điều kiện xác định của 1/(x − 3) là?', options: ['x ≠ 3', 'x > 3', 'x = 3', 'mọi x'], answer: 0, why: 'Mẫu x − 3 phải khác 0.' },
       { id: 'm8-q3', q: 'Giải (2x − 1)/(x + 2) = 0.', options: ['x = 1/2', 'x = −2', 'x = 0', 'vô nghiệm'], answer: 0, why: 'Tử bằng 0: 2x − 1 = 0 → x = 1/2, thỏa điều kiện x ≠ −2.' },
-      { id: 'm8-q4', q: 'Nghiệm của x² − 9 = 0 là?', options: ['3', '−3', '3 và −3', '9'], answer: 2, why: 'x² − 9 = (x − 3)(x + 3) = 0.' },
+      { id: 'm8-q4', q: 'Tập nghiệm đầy đủ của x² − 9 = 0 là?', options: ['3', '−3', '3 và −3', '9'], answer: 2, why: 'x² − 9 = (x − 3)(x + 3) = 0.' },
       { id: 'm8-q5', q: 'Vì sao phải kiểm tra nghiệm sau khi bình phương?', options: ['Để có thêm nghiệm', 'Vì có thể sinh nghiệm lạ', 'Không cần', 'Để đổi dấu'], answer: 1, why: 'Bình phương có thể làm mất dấu, tạo nghiệm không thỏa phương trình ban đầu.' },
     ],
   },
@@ -97,7 +97,7 @@ export const MATH_STEPS = [
     formula: '(√a + √b)(√a − √b) = a − b',
     questions: [
       { id: 'm9-q1', q: 'Rút gọn √(9x²) với x ≥ 0.', options: ['3x', '−3x', '9x', '−3x + 6'], answer: 0, why: '√9 · √x² = 3|x| = 3x vì x ≥ 0.' },
-      { id: 'm9-q2', q: 'Trục căn thức ở mẫu của 1/√3 được?', options: ['√3/3', '3/√3', '√3', '1/3'], answer: 0, why: 'Nhân cả tử mẫu với √3: √3/3.' },
+      { id: 'm9-q2', q: 'Trục căn thức ở mẫu của 1/√3 được?', options: ['√3/3', '3', '√3', '1/3'], answer: 0, why: 'Nhân cả tử mẫu với √3: √3/3.' },
       { id: 'm9-q3', q: 'Tính (√5 + √2)(√5 − √2).', options: ['3', '7', '√3', '25 − 4'], answer: 0, why: 'A² − B² = 5 − 2 = 3.' },
       { id: 'm9-q4', q: '√x có nghĩa khi?', options: ['x ≥ 0', 'x > 0', 'mọi x', 'x ≤ 0'], answer: 0, why: 'Căn bậc hai cần biểu thức dưới căn không âm.' },
     ],
@@ -222,7 +222,7 @@ export const MATH_STEPS = [
       { id: 'm13-q2', q: 'Giải √(x + 4) = 5.', options: ['1', '9', '21', '29'], answer: 2, why: 'x + 4 = 25 → x = 21.' },
       { id: 'm13-q3', q: 'Giải √(2x − 3) = x − 3.', options: ['2', '3', '6', '2 và 6'], answer: 2, why: 'Cần x ≥ 3. Bình phương cho x = 2 hoặc 6; x = 2 làm vế phải âm nên bị loại.' },
       { id: 'm13-q4', q: 'Giải √x + 2 = 5.', options: ['3', '7', '9', '25'], answer: 2, why: 'Chuyển 2 sang vế phải: √x = 3, bình phương hai vế được x = 9 (thỏa x ≥ 0).' },
-      { id: 'm13-q5', q: 'Giải √(x²) = 4.', options: ['4', '−4', '4 và −4', '16'], answer: 2, why: '√(x²) = |x| = 4 → x = 4 hoặc x = −4.' },
+      { id: 'm13-q5', q: 'Tập nghiệm đầy đủ của phương trình √(x²) = 4 là?', options: ['4', '−4', '4 và −4', '16'], answer: 2, why: '√(x²) = |x| = 4 → x = 4 hoặc x = −4.' },
     ],
   },
   {

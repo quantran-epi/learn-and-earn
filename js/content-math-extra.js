@@ -116,7 +116,7 @@ export const MATH_EXTRA_LESSONS = [
     questions: [
       { id: 'm36-q1', q: 'Hàm số y = −2x + 3 đồng biến hay nghịch biến trên ℝ?', options: ['Đồng biến', 'Nghịch biến', 'Không đổi', 'Tùy thuộc x'], answer: 1, why: 'Hệ số a = −2 < 0 nên hàm nghịch biến.' },
       { id: 'm36-q2', q: 'Đường thẳng y = 4x − 8 cắt trục Ox tại điểm nào?', options: ['(0; −8)', '(2; 0)', '(−2; 0)', '(0; 2)'], answer: 1, why: 'Đặt y = 0: 4x − 8 = 0 → x = 2.' },
-      { id: 'm36-q3', q: 'Đường thẳng nào song song với y = 3x + 2?', options: ['y = −3x + 2', 'y = 3x − 5', 'y = (1/3)x + 2', 'y = 2x + 3'], answer: 1, why: 'Song song thì cùng hệ số góc a = 3, khác b.' },
+      { id: 'm36-q3', q: 'Đường thẳng nào song song với y = −2x + 5?', options: ['y = 2x + 5', 'y = −2x − 1', 'y = (−1/2)x + 5', 'y = 5x − 2'], answer: 1, why: 'Song song thì cùng hệ số góc a = −2, khác b: chỉ y = −2x − 1 thoả. Loại y = 2x + 5 vì a = 2; loại y = (−1/2)x + 5 vì a = −1/2; loại y = 5x − 2 vì a = 5.' },
       { id: 'm36-q4', q: 'Hệ số góc của đường thẳng qua A(1; 2) và B(3; 8) là?', options: ['2', '3', '4', '6'], answer: 1, why: 'a = (8 − 2)/(3 − 1) = 6/2 = 3.' },
       { id: 'm36-q5', q: 'Đường thẳng vuông góc với y = (1/2)x có hệ số góc bằng?', options: ['1/2', '−1/2', '2', '−2'], answer: 3, why: 'Tích hai hệ số góc bằng −1 nên hệ số cần tìm là −2.' },
     ],
@@ -167,7 +167,7 @@ export const MATH_EXTRA_LESSONS = [
     questions: [
       { id: 'm39-q1', q: 'Giải phương trình √(x + 7) = 4.', options: ['x = 9', 'x = 11', 'x = 16', 'x = 23'], answer: 0, why: 'Cần x + 7 ≥ 0; bình phương: x + 7 = 16 nên x = 9, thỏa mãn.' },
       { id: 'm39-q2', q: 'Giải phương trình √(3x − 2) = x − 2.', options: ['x = 1', 'x = 2', 'x = 4', 'x = 6'], answer: 3, why: 'Cần x ≥ 2. Bình phương: 3x − 2 = (x − 2)² → x = 1 hoặc 6; x = 1 bị loại, x = 6 thỏa mãn.' },
-      { id: 'm39-q3', q: 'Giải √(x² − 4x + 4) = 3.', options: ['x = 5', 'x = −1', 'x = 5 hoặc x = −1', 'x = 3'], answer: 2, why: 'Vế trái là |x − 2| = 3 nên x − 2 = ±3, suy ra x = 5 hoặc x = −1.' },
+      { id: 'm39-q3', q: 'Tập nghiệm đầy đủ của phương trình √(x² − 4x + 4) = 3 là?', options: ['x = 5', 'x = −1', 'x = 5 hoặc x = −1', 'x = 3'], answer: 2, why: 'Vế trái là |x − 2| = 3 nên x − 2 = ±3, suy ra x = 5 hoặc x = −1.' },
       { id: 'm39-q4', q: 'Giải √x + 4 = 9.', options: ['x = 5', 'x = 13', 'x = 25', 'x = 81'], answer: 2, why: 'Cô lập căn: √x = 5 → x = 25.' },
       { id: 'm39-q5', q: 'Giải phương trình √(x + 1) + √(x + 6) = 5.', options: ['x = −1', 'x = 0', 'x = 3', 'x = 8'], answer: 2, why: 'Đặt a = √(x + 1), b = √(x + 6). Có b² − a² = 5 và a + b = 5 nên b − a = 1; suy ra b = 3, a = 2, do đó x = 3.' },
     ],
@@ -201,7 +201,7 @@ export const MATH_EXTRA_LESSONS = [
     questions: [
       { id: 'm41-q1', q: 'Giải bất phương trình x² − x − 6 < 0.', options: ['x < −2 hoặc x > 3', '−2 < x < 3', 'x > 3', 'x < −2'], answer: 1, why: 'Hai nghiệm là −2 và 3; a > 0 nên tam thức âm giữa hai nghiệm.' },
       { id: 'm41-q2', q: 'Tập nghiệm của x² + 4x + 4 ≥ 0 là?', options: ['x ≠ −2', 'Mọi x', 'x ≥ −2', 'x ≤ −2'], answer: 1, why: 'x² + 4x + 4 = (x + 2)² ≥ 0 với mọi x.' },
-      { id: 'm41-q3', q: 'Giải −x² + 9 ≤ 0.', options: ['−3 ≤ x ≤ 3', 'x ≤ −3 hoặc x ≥ 3', 'x ≥ 3', 'Mọi x'], answer: 1, why: 'Tương đương x² ≥ 9 nên x ≤ −3 hoặc x ≥ 3.' },
+      { id: 'm41-q3', q: 'Giải −x² + 4x − 3 ≥ 0.', options: ['1 ≤ x ≤ 3', 'x ≤ 1 hoặc x ≥ 3', 'x ≥ 3', 'Mọi x'], answer: 0, why: 'Nhân hai vế với −1 phải đổi chiều: x² − 4x + 3 ≤ 0, tức (x − 1)(x − 3) ≤ 0, nên 1 ≤ x ≤ 3.' },
       { id: 'm41-q4', q: 'Tam thức 2x² − 3x + 5 có dấu gì với mọi x?', options: ['Luôn dương', 'Luôn âm', 'Đổi dấu', 'Bằng 0 tại hai điểm'], answer: 0, why: 'Δ = 9 − 40 < 0 và a = 2 > 0 nên tam thức luôn dương.' },
       { id: 'm41-q5', q: 'Giải (x − 1)(x + 4) > 0.', options: ['−4 < x < 1', 'x < −4 hoặc x > 1', 'x > 1', 'x < −4'], answer: 1, why: 'Hai nghiệm là 1 và −4, hệ số x² dương nên tam thức dương ngoài hai nghiệm.' },
     ],
