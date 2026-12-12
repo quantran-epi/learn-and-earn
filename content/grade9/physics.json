@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "physics",
-  "version": "b7710e42e8",
+  "version": "df15e5f29c",
   "steps": [
     {
       "id": "p1",
@@ -978,12 +978,12 @@
       "level": "Dễ",
       "idea": "Hiệu điện thế là nguyên nhân sinh dòng điện; vôn kế đo giá trị đó giữa hai điểm trong mạch.",
       "facts": [
-        "Đơn vị hiệu điện thế là vôn (V); U = A/q.",
+        "Đơn vị hiệu điện thế là vôn (V), đo bằng vôn kế.",
         "Vôn kế mắc song song giữa hai điểm cần đo điện áp.",
         "Pin mắc nối tiếp cùng chiều cộng điện áp; ngược chiều thì trừ nhau.",
         "Kim đồng hồ lệch ngược nghĩa là đã đấu nhầm cực."
       ],
-      "formula": "U = A / q",
+      "formula": "Hiệu điện thế đo bằng vôn (V)",
       "questions": [
         {
           "id": "p35-q1",
@@ -1023,15 +1023,15 @@
         },
         {
           "id": "p35-q4",
-          "q": "Điện áp 220 V giữa hai đầu thiết bị có ý nghĩa gì?",
+          "q": "Một thiết bị ghi 220 V. Con số đó cho biết gì?",
           "options": [
             "Điện trở thiết bị bằng 220 Ω",
             "Công suất thiết bị bằng 220 W",
-            "Dòng qua thiết bị luôn bằng 220 A",
-            "Mỗi coulomb điện tích được cung cấp 220 J"
+            "Dòng điện qua thiết bị luôn bằng 220 A",
+            "Hiệu điện thế định mức để thiết bị hoạt động bình thường"
           ],
           "answer": 3,
-          "why": "Theo U = A/q, 220 V nghĩa là 220 J trên mỗi 1 C điện tích."
+          "why": "Con số vôn ghi trên thiết bị là hiệu điện thế định mức: mắc đúng 220 V thì thiết bị hoạt động bình thường. Loại A vì đơn vị vôn không phải ampe; loại C vì 220 Ω là điện trở; loại D vì công suất đo bằng oát."
         },
         {
           "id": "p35-q5",
@@ -1369,12 +1369,12 @@
       "level": "Trung bình",
       "idea": "Công đo lượng năng lượng chuyển hóa. Cơ năng gồm động năng và thế năng, được bảo toàn khi không có ma sát.",
       "facts": [
-        "Công A = F·s·cosα; đơn vị là joule (J).",
+        "Công A = F·s (lực cùng chiều chuyển động); đơn vị là joule (J).",
         "Công suất P = A/t; đơn vị là oát (W).",
         "Động năng Wđ = ½mv²; thế năng Wt = mgh.",
         "1 kW·h = 3,6·10⁶ J."
       ],
-      "formula": "A = F·s·cosα, P = A/t",
+      "formula": "A = F·s (lực cùng chiều), P = A/t",
       "questions": [
         {
           "id": "p6-q1",
@@ -2747,22 +2747,22 @@
       "facts": [
         "Ma sát nghỉ giữ vật không trượt khi có lực xu hướng làm trượt.",
         "Ma sát trượt phụ thuộc áp lực và độ nhám của bề mặt.",
-        "Lực đàn hồi của lò xo: F = k·Δl, hướng ngược chiều biến dạng.",
+        "Lực đàn hồi của lò xo xuất hiện khi lò xo bị biến dạng, hướng ngược chiều biến dạng.",
         "Dầu bôi trơn giảm ma sát; đế nhám hoặc tăng áp lực tăng ma sát."
       ],
-      "formula": "F_đh = k·Δl",
+      "formula": "Lò xo biến dạng càng nhiều thì lực đàn hồi càng lớn",
       "questions": [
         {
           "id": "p44-q1",
-          "q": "Lò xo có k = 200 N/m bị kéo dãn 0,1 m. Lực đàn hồi là?",
+          "q": "Lò xo bị kéo dãn nhiều hơn thì lực đàn hồi thay đổi thế nào?",
           "options": [
-            "2 000 N",
-            "20 N",
-            "200 N",
-            "2 N"
+            "Bằng không",
+            "Lớn hơn",
+            "Không đổi",
+            "Nhỏ hơn"
           ],
           "answer": 1,
-          "why": "F = k·Δl = 200·0,1 = 20 N."
+          "why": "Lò xo biến dạng càng nhiều thì xu hướng phục hồi càng mạnh, nên lực đàn hồi càng lớn."
         },
         {
           "id": "p44-q2",
@@ -3023,12 +3023,11 @@
       "level": "Khó",
       "idea": "Ánh sáng đổi hướng khi đi sang môi trường có chiết suất khác nhau. Ánh sáng trắng gồm nhiều màu.",
       "facts": [
-        "Nâng cao: định luật khúc xạ sin i / sin r = n₂/n₁ (lớp 9 chỉ cần chiều lệch).",
         "Nước có chiết suất khoảng 1,33, lớn hơn không khí nên chiết quang hơn.",
-        "Nâng cao: từ môi trường n nhỏ sang n lớn, tia lệch về pháp tuyến.",
+        "Đi từ môi trường chiết quang kém sang chiết quang hơn, tia khúc xạ lệch về phía pháp tuyến.",
         "Lăng kính tách ánh sáng trắng thành dải màu: tán sắc."
       ],
-      "formula": "Nâng cao: sin i / sin r = n₂ / n₁ · lớp 9: tia lệch về/phía pháp tuyến",
+      "formula": "Tia lệch về phía pháp tuyến khi đi sang môi trường chiết quang hơn",
       "questions": [
         {
           "id": "p7-q1",
@@ -3092,7 +3091,7 @@
         "Kính lúp cho ảnh ảo, cùng chiều và lớn hơn vật.",
         "Nâng cao: độ phóng đại kính lúp xấp xỉ 25/f với f tính bằng cm."
       ],
-      "formula": "Nâng cao: 1/f = 1/d + 1/d′ (lớp 9 chỉ cần tính chất ảnh)",
+      "formula": "Số bội giác kính lúp: G = 25/f (f tính bằng cm)",
       "questions": [
         {
           "id": "p8-q1",
@@ -3215,7 +3214,7 @@
       "level": "Khó",
       "idea": "Từ trường biến thiên có thể sinh dòng điện. Máy phát điện và nhiều nguồn năng lượng sạch hoạt động dựa trên nguyên lý này.",
       "facts": [
-        "Cảm ứng điện từ: dòng điện xuất hiện khi từ thông qua mạch biến thiên.",
+        "Cảm ứng điện từ: dòng điện xuất hiện khi từ trường qua mạch biến thiên.",
         "Máy phát điện biến cơ năng thành điện năng nhờ cảm ứng.",
         "Dòng xoay chiều đổi chiều theo chu kỳ; mạng điện Việt Nam dùng 50 Hz.",
         "Năng lượng tái tạo gồm mặt trời, gió, thủy điện, địa nhiệt."
@@ -3232,7 +3231,7 @@
             "Từ trường biến thiên sinh dòng điện"
           ],
           "answer": 3,
-          "why": "Từ thông biến thiên qua mạch sinh dòng điện cảm ứng."
+          "why": "Từ trường qua mạch biến thiên (ví dụ quay cuộn dây trong từ trường) sinh dòng điện cảm ứng."
         },
         {
           "id": "p9-q2",
@@ -3244,7 +3243,7 @@
             "Khúc xạ"
           ],
           "answer": 0,
-          "why": "Quay cuộn dây trong từ trường làm từ thông biến thiên và sinh điện."
+          "why": "Quay cuộn dây trong từ trường làm từ trường qua mạch biến thiên và sinh điện."
         },
         {
           "id": "p9-q3",
@@ -3384,7 +3383,7 @@
             "Giảm số vòng dây"
           ],
           "answer": 2,
-          "why": "Tốc độ quay lớn làm từ thông biến thiên nhanh hơn, sinh dòng lớn hơn."
+          "why": "Tốc độ quay lớn làm từ trường qua mạch biến thiên nhanh hơn, sinh dòng lớn hơn."
         },
         {
           "id": "p27-q4",
@@ -3571,12 +3570,12 @@
           "q": "Ánh sáng truyền từ không khí vào nước. So với tia tới, tia khúc xạ nằm ở đâu?",
           "options": [
             "Trùng với tia tới",
-            "Khác phía pháp tuyến",
-            "Cùng phía pháp tuyến, xa pháp tuyến hơn",
+            "Khác phía pháp tuyến, xa pháp tuyến hơn",
+            "Khác phía pháp tuyến, gần pháp tuyến hơn",
             "Cùng phía pháp tuyến, gần pháp tuyến hơn"
           ],
-          "answer": 3,
-          "why": "Nước chiết quang hơn không khí nên tia khúc xạ lệch về phía pháp tuyến và vẫn cùng phía với tia tới. Loại “xa pháp tuyến” vì đó là trường hợp đi từ môi trường chiết quang hơn sang kém hơn; loại “khác phía” và “trùng tia tới” vì sai hiện tượng."
+          "answer": 2,
+          "why": "Tia khúc xạ nằm trong mặt phẳng tới và ở bên kia pháp tuyến so với tia tới; nước chiết quang hơn không khí nên tia khúc xạ gần pháp tuyến hơn tia tới. Loại “cùng phía pháp tuyến” vì đó là phản xạ; loại “xa pháp tuyến hơn” vì ngược chiều lệch; loại “trùng tia tới” vì ánh sáng đổi hướng khi qua mặt phân cách."
         },
         {
           "id": "p47-q3",
@@ -3626,7 +3625,7 @@
         "Ngoài nam châm, đường sức từ đi từ cực N sang cực S.",
         "Cùng cực đẩy nhau, khác cực hút nhau.",
         "Dòng điện trong dây dẫn đặt trong từ trường chịu lực; đổi chiều dòng hoặc từ trường thì đổi chiều lực.",
-        "Máy phát điện dùng cảm ứng điện từ; máy biến áp chỉ làm việc với dòng xoay chiều."
+        "Máy phát điện biến cơ năng thành điện năng; động cơ điện biến điện năng thành cơ năng."
       ],
       "formula": "Cùng cực đẩy – khác cực hút",
       "questions": [

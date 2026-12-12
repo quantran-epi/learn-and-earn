@@ -39,12 +39,12 @@ export const PHYSICS_STEPS = [
     id: 'p6', title: 'Công, công suất & cơ năng', emoji: '⚙️', level: 'Trung bình',
     idea: 'Công đo lượng năng lượng chuyển hóa. Cơ năng gồm động năng và thế năng, được bảo toàn khi không có ma sát.',
     facts: [
-      'Công A = F·s·cosα; đơn vị là joule (J).',
+      'Công A = F·s (lực cùng chiều chuyển động); đơn vị là joule (J).',
       'Công suất P = A/t; đơn vị là oát (W).',
       'Động năng Wđ = ½mv²; thế năng Wt = mgh.',
       '1 kW·h = 3,6·10⁶ J.',
     ],
-    formula: 'A = F·s·cosα, P = A/t',
+    formula: 'A = F·s (lực cùng chiều), P = A/t',
     questions: [
       { id: 'p6-q1', q: 'Lực 20 N kéo vật đi 5 m cùng hướng. Công của lực là?', options: ['4 J', '25 J', '100 J', '400 J'], answer: 2, why: 'A = F·s = 20·5 = 100 J vì lực cùng hướng chuyển động.' },
       { id: 'p6-q2', q: 'Động năng của vật 2 kg chuyển động với v = 3 m/s là?', options: ['3 J', '6 J', '9 J', '18 J'], answer: 2, why: 'Động năng Wđ = ½mv²; thay m = 2, v = 3 được ½·2·9 = 9 J.' },
@@ -90,12 +90,11 @@ export const PHYSICS_STEPS = [
     id: 'p7', title: 'Khúc xạ & tán sắc ánh sáng', emoji: '🌈', level: 'Khó',
     idea: 'Ánh sáng đổi hướng khi đi sang môi trường có chiết suất khác nhau. Ánh sáng trắng gồm nhiều màu.',
     facts: [
-      'Nâng cao: định luật khúc xạ sin i / sin r = n₂/n₁ (lớp 9 chỉ cần chiều lệch).',
       'Nước có chiết suất khoảng 1,33, lớn hơn không khí nên chiết quang hơn.',
-      'Nâng cao: từ môi trường n nhỏ sang n lớn, tia lệch về pháp tuyến.',
+      'Đi từ môi trường chiết quang kém sang chiết quang hơn, tia khúc xạ lệch về phía pháp tuyến.',
       'Lăng kính tách ánh sáng trắng thành dải màu: tán sắc.',
     ],
-    formula: 'Nâng cao: sin i / sin r = n₂ / n₁ · lớp 9: tia lệch về/phía pháp tuyến',
+    formula: 'Tia lệch về phía pháp tuyến khi đi sang môi trường chiết quang hơn',
     questions: [
       { id: 'p7-q1', q: 'Ánh sáng đi từ không khí vào nước thì tia khúc xạ?', options: ['Lệch xa pháp tuyến', 'Lệch về pháp tuyến', 'Không đổi hướng', 'Dừng hẳn'], answer: 1, why: 'Nước có chiết suất lớn hơn không khí nên tia lệch về pháp tuyến.' },
       { id: 'p7-q3', q: 'Hiện tượng ánh sáng trắng tách thành nhiều màu gọi là?', options: ['Phản xạ', 'Tán xạ', 'Tán sắc', 'Dẫn nhiệt'], answer: 2, why: 'Tán sắc làm các màu khúc xạ khác nhau và tách ra.' },
@@ -112,7 +111,7 @@ export const PHYSICS_STEPS = [
       'Kính lúp cho ảnh ảo, cùng chiều và lớn hơn vật.',
       'Nâng cao: độ phóng đại kính lúp xấp xỉ 25/f với f tính bằng cm.',
     ],
-    formula: 'Nâng cao: 1/f = 1/d + 1/d′ (lớp 9 chỉ cần tính chất ảnh)',
+    formula: 'Số bội giác kính lúp: G = 25/f (f tính bằng cm)',
     questions: [
       { id: 'p8-q1', q: 'Vật đặt ngoài tiêu cự thấu kính hội tụ cho ảnh nào?', options: ['Ảo', 'Thật', 'Không có ảnh', 'Luôn nhỏ hơn vật'], answer: 1, why: 'Ngoài tiêu cự thì các tia hội tụ thật phía sau thấu kính.' },
       { id: 'p8-q2', q: 'Kính lúp dùng loại thấu kính nào?', options: ['Phân kỳ', 'Hội tụ', 'Gương phẳng', 'Lăng kính'], answer: 1, why: 'Kính lúp là thấu kính hội tụ đặt vật trong tiêu cự.' },
@@ -141,15 +140,15 @@ export const PHYSICS_STEPS = [
     id: 'p9', title: 'Cảm ứng điện từ & năng lượng tái tạo', emoji: '🌀', level: 'Khó',
     idea: 'Từ trường biến thiên có thể sinh dòng điện. Máy phát điện và nhiều nguồn năng lượng sạch hoạt động dựa trên nguyên lý này.',
     facts: [
-      'Cảm ứng điện từ: dòng điện xuất hiện khi từ thông qua mạch biến thiên.',
+      'Cảm ứng điện từ: dòng điện xuất hiện khi từ trường qua mạch biến thiên.',
       'Máy phát điện biến cơ năng thành điện năng nhờ cảm ứng.',
       'Dòng xoay chiều đổi chiều theo chu kỳ; mạng điện Việt Nam dùng 50 Hz.',
       'Năng lượng tái tạo gồm mặt trời, gió, thủy điện, địa nhiệt.',
     ],
     formula: 'Tần số mạng điện: 50 Hz',
     questions: [
-      { id: 'p9-q1', q: 'Hiện tượng cảm ứng điện từ là gì?', options: ['Dòng điện sinh nhiệt', 'Từ trường biến thiên sinh dòng điện', 'Ánh sáng sinh điện', 'Vật nóng sinh điện'], answer: 1, why: 'Từ thông biến thiên qua mạch sinh dòng điện cảm ứng.' },
-      { id: 'p9-q2', q: 'Máy phát điện hoạt động dựa trên nguyên lý nào?', options: ['Quán tính', 'Cảm ứng điện từ', 'Đối lưu', 'Khúc xạ'], answer: 1, why: 'Quay cuộn dây trong từ trường làm từ thông biến thiên và sinh điện.' },
+      { id: 'p9-q1', q: 'Hiện tượng cảm ứng điện từ là gì?', options: ['Dòng điện sinh nhiệt', 'Từ trường biến thiên sinh dòng điện', 'Ánh sáng sinh điện', 'Vật nóng sinh điện'], answer: 1, why: 'Từ trường qua mạch biến thiên (ví dụ quay cuộn dây trong từ trường) sinh dòng điện cảm ứng.' },
+      { id: 'p9-q2', q: 'Máy phát điện hoạt động dựa trên nguyên lý nào?', options: ['Quán tính', 'Cảm ứng điện từ', 'Đối lưu', 'Khúc xạ'], answer: 1, why: 'Quay cuộn dây trong từ trường làm từ trường qua mạch biến thiên và sinh điện.' },
       { id: 'p9-q3', q: 'Tần số dòng điện xoay chiều dùng trong mạng điện Việt Nam là?', options: ['25 Hz', '50 Hz', '100 Hz', '220 Hz'], answer: 1, why: 'Mạng điện dân dụng ở Việt Nam dùng dòng 50 Hz.' },
       { id: 'p9-q4', q: 'Nguồn năng lượng nào sau đây là tái tạo?', options: ['Than đá', 'Dầu mỏ', 'Năng lượng gió', 'Khí đốt'], answer: 2, why: 'Gió được tự nhiên bổ sung liên tục nên là năng lượng tái tạo.' },
     ],
@@ -439,7 +438,7 @@ export const PHYSICS_STEPS = [
     questions: [
       { id: 'p27-q1', q: 'Máy phát điện chuyển hóa năng lượng nào thành điện năng?', options: ['Nhiệt năng', 'Cơ năng', 'Hóa năng', 'Quang năng'], answer: 1, why: 'Quay roto (cơ năng) trong từ trường sinh dòng điện.' },
       { id: 'p27-q2', q: 'Động cơ điện hoạt động dựa trên tác dụng nào?', options: ['Nhiệt của dòng điện', 'Từ trường lên dây có dòng', 'Khúc xạ ánh sáng', 'Đối lưu'], answer: 1, why: 'Dây có dòng điện đặt trong từ trường chịu lực và quay.' },
-      { id: 'p27-q3', q: 'Để tăng dòng cảm ứng trong máy phát có thể?', options: ['Quay chậm hơn', 'Tăng tốc độ quay', 'Giảm số vòng dây', 'Bỏ nam châm'], answer: 1, why: 'Tốc độ quay lớn làm từ thông biến thiên nhanh hơn, sinh dòng lớn hơn.' },
+      { id: 'p27-q3', q: 'Để tăng dòng cảm ứng trong máy phát có thể?', options: ['Quay chậm hơn', 'Tăng tốc độ quay', 'Giảm số vòng dây', 'Bỏ nam châm'], answer: 1, why: 'Tốc độ quay lớn làm từ trường qua mạch biến thiên nhanh hơn, sinh dòng lớn hơn.' },
       { id: 'p27-q4', q: 'Hiệu suất của máy điện thực tế luôn?', options: ['Bằng 100%', 'Lớn hơn 1', 'Nhỏ hơn 1', 'Bằng 0'], answer: 2, why: 'Một phần năng lượng hao dưới dạng nhiệt và ma sát.' },
     ],
   },
