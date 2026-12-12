@@ -169,9 +169,9 @@ export const ENGLISH_STEPS = [
     formula: 'will V · be going to V · be + V-ing',
     questions: [
       { id: 'e10-q1', q: 'I think we ___ the museum tomorrow.', options: ['visit', 'will visit', 'visited', 'visits'], answer: 1, why: 'I think + tomorrow → dự đoán tương lai: will visit.' },
-      { id: 'e10-q2', q: 'Look at the clouds! It ___ rain.', options: ['will', 'is going to', 'was', 'has'], answer: 1, why: 'Có dấu hiệu nhìn thấy trước → be going to.' },
-      { id: 'e10-q3', q: 'This box is heavy. I ___ help you.', options: ['will', 'am going to', 'was', 'have'], answer: 0, why: 'Quyết định ngay lúc nói → will, không phải kế hoạch cũ.' },
-      { id: 'e10-q4', q: 'Our flight ___ at 6 p.m. according to the timetable.', options: ['leaves', 'will leave', 'left', 'is left'], answer: 0, why: 'Lịch trình cố định dùng present simple: leaves.' },
+      { id: 'e10-q2', q: 'Look at the clouds! It ___ rain.', options: ['rains', 'is going to', 'was', 'has'], answer: 1, why: 'Có dấu hiệu nhìn thấy trước → be going to.' },
+      { id: 'e10-q3', q: 'This box is heavy. I ___ help you.', options: ['will', 'am', 'was', 'have'], answer: 0, why: 'Quyết định ngay lúc nói → will, không phải kế hoạch cũ.' },
+      { id: 'e10-q4', q: 'Our flight ___ at 6 p.m. according to the timetable.', options: ['leaves', 'would leave', 'left', 'is left'], answer: 0, why: 'Lịch trình cố định dùng present simple: leaves.' },
     ],
   },
   {
@@ -271,7 +271,7 @@ export const ENGLISH_STEPS = [
     formula: 'modal + V(nguyên mẫu, không thêm to)',
     questions: [
       { id: 'e16-q1', q: 'You ___ wear a helmet when riding a motorbike.', options: ['must', 'might', 'can', 'would'], answer: 0, why: 'Đội mũ bảo hiểm là bắt buộc → must.' },
-      { id: 'e16-q2', q: '___ I come in?', options: ['Must', 'May', 'Will', 'Should'], answer: 1, why: 'Xin phép lịch sự → May I come in?' },
+      { id: 'e16-q2', q: '___ I come in?', options: ['Must', 'May', 'Will', 'Need'], answer: 1, why: 'Xin phép lịch sự → May I come in?' },
       { id: 'e16-q3', q: 'He ___ swim when he was five.', options: ['can', 'could', 'may', 'must'], answer: 1, why: 'Năng lực quá khứ → could.' },
       { id: 'e16-q4', q: 'You ___ see a doctor if the pain continues.', options: ['should', 'must not', 'need not', 'could not'], answer: 0, why: 'Đây là lời khuyên → should.' },
     ],
@@ -341,7 +341,7 @@ export const ENGLISH_STEPS = [
       { id: 'e20-q1', q: 'You need to ___ for a job before the interview.', options: ['apply', 'adapt', 'adopt', 'appeal'], answer: 0, why: 'apply for a job = nộp hồ sơ xin việc.' },
       { id: 'e20-q2', q: 'A person who designs buildings is an ___.', options: ['engineer', 'architect', 'accountant', 'artist'], answer: 1, why: 'architect = kiến trúc sư, người thiết kế công trình.' },
       { id: 'e20-q3', q: 'Students must ___ assignments on time.', options: ['hand in', 'hand out', 'turn off', 'put off'], answer: 0, why: 'hand in = nộp bài; hand out là phát bài.' },
-      { id: 'e20-q4', q: 'She wants a job with a good ___.', options: ['salary', 'suitcase', 'schedule', 'sample'], answer: 0, why: 'salary = lương, hợp với ngữ cảnh tìm việc.' },
+      { id: 'e20-q4', q: 'She wants a job with a good ___.', options: ['salary', 'suitcase', 'sausage', 'sample'], answer: 0, why: 'salary = lương, hợp với ngữ cảnh tìm việc.' },
     ],
   },
   {
@@ -373,7 +373,7 @@ export const ENGLISH_STEPS = [
     formula: 'had + V3  |  will have + V3',
     questions: [
       { id: 'e22-q1', q: 'By the time I arrived, the film ___.', options: ['started', 'had started', 'has started', 'will start'], answer: 1, why: 'Phim bắt đầu trước cả khi tôi tới → had started.' },
-      { id: 'e22-q2', q: 'She had left before we ___.', options: ['come', 'came', 'will come', 'are coming'], answer: 1, why: 'Sau before dùng quá khứ đơn came; không dùng had come.' },
+      { id: 'e22-q2', q: 'She had left before we ___.', options: ['come', 'came', 'will come', 'are coming'], answer: 1, why: 'Rời đi (had left) xảy ra trước, đến (came) xảy ra sau; cả hai đều ở quá khứ nên before + quá khứ đơn came.' },
       { id: 'e22-q3', q: 'By the end of this term, we ___ ten units.', options: ['finish', 'will have finished', 'finished', 'have finished'], answer: 1, why: 'By the end of + tương lai → will have finished.' },
       { id: 'e22-q4', q: 'By 5 p.m. yesterday, they ___ the report.', options: ['finish', 'had finished', 'have finished', 'will finish'], answer: 1, why: 'Mốc quá khứ 5 p.m. yesterday → had finished.' },
     ],

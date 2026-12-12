@@ -176,9 +176,9 @@ export const EXPANSION_STEPS = {
       formula: 'Q = mcΔT',
       questions: [
         { id: 'p50-q1', q: 'Cùng khối lượng, cùng tăng 10 °C, nước hay sắt cần nhiệt lượng lớn hơn? (c_nước > c_sắt)', options: ['Sắt', 'Nước', 'Bằng nhau', 'Không so sánh được'], answer: 1, why: 'Q = mcΔT; cùng m và ΔT thì chất có nhiệt dung riêng lớn cần nhiệt lượng lớn hơn.' },
-        { id: 'p50-q2', q: '2 kg nước (c = 4200 J/(kg·K)) nóng thêm 5 °C cần nhiệt lượng là?', options: ['8400 J', '21000 J', '42000 J', '84000 J'], answer: 2, why: 'Q = 2·4200·5 = 42000 J.' },
+        { id: 'p50-q2', q: '2 kg nước (c = 4 200 J/(kg·K)) nóng thêm 5 °C cần nhiệt lượng là?', options: ['8 400 J', '21 000 J', '42 000 J', '84 000 J'], answer: 2, why: 'Q = 2·4200·5 = 42 000 J.' },
         { id: 'p50-q3', q: 'Đặt cục nước đá vào cốc nước ấm. Chiều truyền nhiệt ban đầu là?', options: ['Từ nước đá sang nước ấm', 'Từ nước ấm sang nước đá', 'Không có truyền nhiệt', 'Từ cả hai sang không khí'], answer: 1, why: 'Nhiệt truyền từ vật nóng sang vật lạnh cho đến khi cân bằng nhiệt.' },
-        { id: 'p50-q4', q: 'Trong lúc nước sôi ở 100 °C, nhiệt độ của nước?', options: ['Tăng tiếp', 'Giảm', 'Không đổi', 'Bằng 0°C'], answer: 2, why: 'Nhiệt lượng dùng để hóa hơi, nhiệt độ giữ không đổi.' },
+        { id: 'p50-q4', q: 'Trong lúc nước sôi ở 100 °C, nhiệt độ của nước?', options: ['Tăng tiếp', 'Giảm', 'Không đổi', 'Bằng 0 °C'], answer: 2, why: 'Nhiệt lượng dùng để hóa hơi, nhiệt độ giữ không đổi.' },
       ],
     },
     {
@@ -192,7 +192,7 @@ export const EXPANSION_STEPS = {
       formula: 'p = d·h',
       questions: [
         { id: 'p51-q1', q: 'Công thức áp suất chất lỏng theo độ sâu là?', options: ['p = d·h', 'p = F/S', 'p = m·g', 'p = V/h'], answer: 0, why: 'Áp suất tăng theo trọng lượng riêng và độ sâu.' },
-        { id: 'p51-q2', q: 'Chất lỏng có d = 8000 N/m³ ở độ sâu 1,5 m gây áp suất bằng?', options: ['8000 Pa', '12000 Pa', '16000 Pa', '120000 Pa'], answer: 1, why: 'p = d·h = 8000·1,5 = 12000 Pa.' },
+        { id: 'p51-q2', q: 'Chất lỏng có d = 8000 N/m³ ở độ sâu 1,5 m gây áp suất bằng?', options: ['8 000 Pa', '12 000 Pa', '16 000 Pa', '120 000 Pa'], answer: 1, why: 'p = d·h = 8000·1,5 = 12 000 Pa.' },
         { id: 'p51-q3', q: 'Hai điểm cùng độ sâu trong cùng một chất lỏng có áp suất?', options: ['Bằng nhau', 'Bình rộng lớn hơn', 'Bình hẹp lớn hơn', 'Không so sánh được'], answer: 0, why: 'Áp suất không phụ thuộc hình dạng bình.' },
         { id: 'p51-q4', q: 'Độ sâu tăng gấp đôi thì áp suất chất lỏng?', options: ['Giảm một nửa', 'Tăng gấp đôi', 'Không đổi', 'Tăng gấp bốn'], answer: 1, why: 'p tỉ lệ thuận với h.' },
       ],
@@ -223,9 +223,9 @@ export const EXPANSION_STEPS = {
       ],
       formula: 'P = A/t; H = (A_ích/A_vào)·100%',
       questions: [
-        { id: 'p53-q1', q: 'Công 1200 J sinh ra trong 30 s. Công suất là?', options: ['30 W', '40 W', '1200 W', '36 000 W'], answer: 1, why: 'Công suất là công chia thời gian: P = A/t = 1200/30 = 40 W.' },
-        { id: 'p53-q2', q: 'Máy tiêu thụ 2500 J, sinh ích 2000 J. Hiệu suất là?', options: ['20%', '70%', '80%', '125%'], answer: 2, why: 'H = (2000/2500)·100% = 80%.' },
-        { id: 'p53-q3', q: 'Công suất 1 W có nghĩa là gì?', options: ['Sinh công 1 J trong 1 s', 'Sinh công 1 J trong 1 phút', 'Tiêu thụ 1 J trong 1 giờ', 'Sinh công 1000 J trong 1 s'], answer: 0, why: '1 W = 1 J/s: sinh công 1 joule trong 1 giây.' },
+        { id: 'p53-q1', q: 'Công 1 200 J sinh ra trong 30 s. Công suất là?', options: ['30 W', '40 W', '1200 W', '36 000 W'], answer: 1, why: 'Công suất là công chia thời gian: P = A/t = 1200/30 = 40 W.' },
+        { id: 'p53-q2', q: 'Máy tiêu thụ 2 500 J, sinh ích 2 000 J. Hiệu suất là?', options: ['20%', '70%', '80%', '125%'], answer: 2, why: 'H = (2000/2500)·100% = 80%.' },
+        { id: 'p53-q3', q: 'Công suất 1 W có nghĩa là gì?', options: ['Sinh công 1 J trong 1 s', 'Sinh công 1 J trong 1 phút', 'Tiêu thụ 1 J trong 1 giờ', 'Sinh công 1 000 J trong 1 s'], answer: 0, why: '1 W = 1 J/s: sinh công 1 joule trong 1 giây.' },
         { id: 'p53-q4', q: 'Cùng một công, thời gian ngắn hơn thì công suất?', options: ['Nhỏ hơn', 'Lớn hơn', 'Không đổi', 'Bằng 0'], answer: 1, why: 'P tỉ lệ nghịch với thời gian khi công không đổi.' },
       ],
     },
@@ -337,7 +337,7 @@ export const EXPANSION_STEPS = {
       ],
       formula: 'have/has + V3',
       questions: [
-        { id: 'e51-q1', q: 'I ___ that museum three times.', options: ['visit', 'visited', 'have visited', 'am visiting'], answer: 2, why: 'Nói về trải nghiệm đến nay dùng have visited.' },
+        { id: 'e51-q1', q: 'I ___ that museum three times so far.', options: ['visit', 'visited', 'have visited', 'am visiting'], answer: 2, why: 'Nói về trải nghiệm đến nay dùng have visited.' },
         { id: 'e51-q2', q: 'Our school has been here ___ 2005.', options: ['for', 'since', 'in', 'at'], answer: 1, why: 'Since đi với mốc thời gian bắt đầu.' },
         { id: 'e51-q3', q: 'Have you cleaned your room ___?', options: ['already', 'yet', 'still', 'ago'], answer: 1, why: 'Yet đứng cuối câu hỏi/phủ định.' },
         { id: 'e51-q4', q: 'Câu nào đúng?', options: ['I have met him last week.', 'I met him last week.', 'I meet him last week.', 'I am meet him last week.'], answer: 1, why: 'Có mốc quá khứ cụ thể last week phải dùng past simple.' },
@@ -353,9 +353,9 @@ export const EXPANSION_STEPS = {
       ],
       formula: 'will V · be going to V',
       questions: [
-        { id: 'e52-q1', q: 'The phone is ringing. I ___ answer it.', options: ['will', 'am going to', 'answered', 'was answering'], answer: 0, why: 'Quyết định ngay lúc nói dùng will.' },
-        { id: 'e52-q2', q: 'We ___ visit the museum tomorrow. We already bought the tickets.', options: ['will', 'are going to', 'did', 'have'], answer: 1, why: 'Kế hoạch đã chuẩn bị từ trước dùng going to.' },
-        { id: 'e52-q3', q: 'The sky is dark and windy. It ___ storm soon.', options: ['will storm', 'is going to storm', 'stormed', 'storms'], answer: 1, why: 'Có dấu hiệu hiện tại rõ ràng dùng going to storm.' },
+        { id: 'e52-q1', q: 'The phone is ringing. I ___ answer it.', options: ['will', 'would answer', 'answered', 'was answering'], answer: 0, why: 'Quyết định ngay lúc nói dùng will.' },
+        { id: 'e52-q2', q: 'We ___ visit the museum tomorrow. We already bought the tickets.', options: ['was', 'are going to', 'did', 'have'], answer: 1, why: 'Kế hoạch đã chuẩn bị từ trước dùng going to.' },
+        { id: 'e52-q3', q: 'The sky is dark and windy. It ___ storm soon.', options: ['was storming', 'is going to storm', 'stormed', 'storms'], answer: 1, why: 'Có dấu hiệu hiện tại rõ ràng dùng going to storm.' },
         { id: 'e52-q4', q: 'Sau will dùng dạng nào?', options: ['V-ing', 'V-ed', 'V nguyên mẫu', 'to V'], answer: 2, why: 'will + động từ nguyên mẫu không có to.' },
       ],
     },

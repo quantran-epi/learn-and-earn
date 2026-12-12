@@ -10,7 +10,7 @@
 // Thời gian mỗi câu (ms) — dài hơn game chữ vì phải đọc đề tiếng Việt + nhìn đồ thị +
 // kéo slider dò giá trị; dạng hệ PT còn phải khớp 2 thanh cùng lúc (sếp chốt 2026-12-12).
 export const LEVELS = {
-  easy: { name: 'Dễ', rounds: 5, ms: 60000, points: 15 },
+  easy: { name: 'Dễ', rounds: 5, ms: 75000, points: 15 },
   medium: { name: 'Trung bình', rounds: 5, ms: 45000, points: 20 },
   hard: { name: 'Khó', rounds: 5, ms: 30000, points: 30 },
   super: { name: 'Siêu cấp', rounds: 5, ms: 25000, points: 50 },
@@ -18,7 +18,7 @@ export const LEVELS = {
 
 // Dạng cần thêm thời gian: hệ 2 phương trình phải khớp HAI thanh kéo cùng lúc.
 // Một hằng số duy nhất — không rải if-else theo từng câu.
-export const TYPE_EXTRA_MS = { system: 10000 };
+export const TYPE_EXTRA_MS = { system: 30000 };
 export const msFor = (level, type) => LEVELS[level].ms + (TYPE_EXTRA_MS[type] || 0);
 
 export const TYPES = ['parabola', 'vertex', 'system', 'roots', 'graph'];

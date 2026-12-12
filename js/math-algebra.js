@@ -251,7 +251,7 @@ function startTimer(deadlineAt) {
   const paint = () => {
     const left = Math.max(0, deadlineAt - nowOnServer());
     const lvl = (view.run && view.run.level) || view.level;
-    const budget = Number(view.levels[lvl] && view.levels[lvl].ms) || (view.levelMs && view.levelMs[lvl]) || 60000;
+    const budget = Number(view.levels[lvl] && view.levels[lvl].ms) || (view.levelMs && view.levelMs[lvl]) || 75000;
     const frac = Math.max(0, Math.min(1, left / budget));
     ring.style.strokeDashoffset = String(RING * (1 - frac));
     $('v-timer').classList.toggle('low', left <= 5000);
@@ -366,7 +366,7 @@ async function start(withCard = false) {
 // ---------- Nạp ----------
 function paintLevels(levels) {
   view.levels = levels || {};
-  view.levelMs = { easy: 60, medium: 45, hard: 30, super: 25 };   // fallback; server ghi đè
+  view.levelMs = { easy: 75, medium: 45, hard: 30, super: 25 };   // fallback; server ghi đè
   for (const [k, v] of Object.entries(view.levels)) if (v && Number(v.ms) > 0) view.levelMs[k] = Number(v.ms);
   const order = ['easy', 'medium', 'hard', 'super'];
   const list = order.filter((k) => view.levels[k]).map((k) => ({ id: k, ...view.levels[k] }));

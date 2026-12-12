@@ -85,7 +85,7 @@ export const PHYSICS_EXTRA_LESSONS = [
     formula: 'Q = m·λ; Q = m·L',
     questions: [
       { id: 'p33-q1', q: 'Nóng chảy 0,2 kg nước đá cần bao nhiêu nhiệt lượng? (λ = 3,34·10⁵ J/kg)', options: ['6,68·10⁴ J', '3,34·10⁴ J', '6,68·10⁵ J', '1,67·10⁴ J'], answer: 0, why: 'Q = m·λ = 0,2·3,34·10⁵ = 6,68·10⁴ J.' },
-      { id: 'p33-q2', q: 'Trong lúc nước đá đang nóng chảy, nhiệt độ của hỗn hợp?', options: ['Tăng dần', 'Giữ ở 0 °C', 'Giảm dần', 'Vội tăng lên 100 °C'], answer: 1, why: 'Nhiệt lượng dùng để đổi trạng thái nên nhiệt độ giữ nguyên.' },
+      { id: 'p33-q2', q: 'Trong lúc nước đá đang nóng chảy, nhiệt độ của hỗn hợp?', options: ['Tăng dần', 'Giữ ở 0 °C', 'Giảm dần', 'Tăng vọt lên 100 °C'], answer: 1, why: 'Nhiệt lượng dùng để đổi trạng thái nên nhiệt độ giữ nguyên.' },
       { id: 'p33-q3', q: '0,1 kg hơi nước ngưng tụ hoàn toàn nhả ra bao nhiêu nhiệt lượng? (L = 2,26·10⁶ J/kg)', options: ['2,26·10⁵ J', '2,26·10⁶ J', '2,26·10⁴ J', '22,6 J'], answer: 0, why: 'Q = m·L = 0,1·2,26·10⁶ = 2,26·10⁵ J.' },
       { id: 'p33-q4', q: 'Hóa hơi là quá trình chuyển trạng thái nào?', options: ['Lỏng sang khí và thu nhiệt', 'Khí sang lỏng và nhả nhiệt', 'Rắn sang lỏng và nhả nhiệt', 'Lỏng sang rắn và thu nhiệt'], answer: 0, why: 'Chất lỏng cần nhận nhiệt để trở thành hơi.' },
       { id: 'p33-q5', q: 'Quần ướt khô nhanh hơn khi phơi nơi gió và có nắng vì?', options: ['Gió làm tăng tốc độ bay hơi', 'Gió làm chậm bay hơi', 'Nắng làm nước đông lại', 'Gió làm nước sôi'], answer: 0, why: 'Gió thổi hơi nước đi và nắng cung cấp nhiệt, nên bay hơi nhanh hơn.' },
@@ -147,20 +147,20 @@ export const PHYSICS_EXTRA_LESSONS = [
   },
   {
     id: 'p37', title: 'Định luật Ôm & đồ thị dòng điện', emoji: '📈', level: 'Trung bình',
-    idea: 'Với dẫn thể thuần trở và nhiệt độ không đổi, cường độ dòng điện tỉ lệ thuận với điện áp.',
+    idea: 'Với đoạn mạch chỉ có điện trở thuần và nhiệt độ không đổi, cường độ dòng điện tỉ lệ thuận với điện áp.',
     facts: [
       'Định luật Ôm: I = U/R.',
-      'Đồ thị I theo U của dẫn thể thuần trở là đường thẳng qua gốc tọa độ.',
+      'Đồ thị I theo U của đoạn mạch chỉ có điện trở thuần là đường thẳng qua gốc tọa độ.',
       'Hệ số góc của đường thẳng đó bằng 1/R.',
       'R = U/I không đổi khi U thay đổi đối với dẫn thể tuân theo định luật Ôm.',
     ],
     formula: 'I = U / R',
     questions: [
-      { id: 'p37-q1', q: 'Điện áp đặt vào một dẫn thể thuần trở tăng gấp ba. Dòng điện?', options: ['Giảm còn một phần ba', 'Tăng gấp ba', 'Không đổi', 'Tăng gấp chín'], answer: 1, why: 'I tỉ lệ thuận với U khi R không đổi.' },
-      { id: 'p37-q2', q: 'Đồ thị I theo U của dẫn thể thuần trở là đường thẳng đi qua điểm nào?', options: ['Gốc tọa độ', 'Điểm (1 A; 0 V)', 'Điểm (0 A; 1 V)', 'Điểm (1 A; 1 V)'], answer: 0, why: 'U = 0 thì I = 0 nên đồ thị luôn qua gốc tọa độ.' },
+      { id: 'p37-q1', q: 'Điện áp đặt vào một đoạn mạch chỉ có điện trở thuần tăng gấp ba. Dòng điện?', options: ['Giảm còn một phần ba', 'Tăng gấp ba', 'Không đổi', 'Tăng gấp chín'], answer: 1, why: 'I tỉ lệ thuận với U khi R không đổi.' },
+      { id: 'p37-q2', q: 'Đồ thị I theo U của đoạn mạch chỉ có điện trở thuần là đường thẳng đi qua điểm nào?', options: ['Gốc tọa độ', 'Điểm (1 A; 0 V)', 'Điểm (0 A; 1 V)', 'Điểm (1 A; 1 V)'], answer: 0, why: 'U = 0 thì I = 0 nên đồ thị luôn qua gốc tọa độ.' },
       { id: 'p37-q3', q: 'Đèn ghi 6 V – 3 W sáng bình thường. Dòng định mức của đèn là?', options: ['0,5 A', '2 A', '3 A', '18 A'], answer: 0, why: 'I = P/U = 3/6 = 0,5 A.' },
       { id: 'p37-q4', q: 'Dẫn thể có R = 20 Ω chạy dòng 0,3 A. Điện áp giữa hai đầu là?', options: ['0,015 V', '6 V', '60 V', '20,3 V'], answer: 1, why: 'U = I·R = 0,3·20 = 6 V.' },
-      { id: 'p37-q5', q: 'Đối với dẫn thể thuần trở, giá trị R = U/I có đặc điểm gì?', options: ['Tăng tỉ lệ với U', 'Không đổi khi U thay đổi', 'Bằng I/U', 'Bằng U·I'], answer: 1, why: 'R là đặc trưng của dẫn thể, không phụ thuộc U và I.' },
+      { id: 'p37-q5', q: 'Đối với đoạn mạch chỉ có điện trở thuần, giá trị R = U/I có đặc điểm gì?', options: ['Tăng tỉ lệ với U', 'Không đổi khi U thay đổi', 'Bằng I/U', 'Bằng U·I'], answer: 1, why: 'R là đặc trưng của dẫn thể, không phụ thuộc U và I.' },
     ],
   },
   {
@@ -293,7 +293,7 @@ export const PHYSICS_EXTRA_LESSONS = [
     id: 'p45', title: 'Áp suất & lực đẩy Ác-si-mét', emoji: '🛟', level: 'Trung bình',
     idea: 'Áp suất phụ thuộc lực và diện tích nhận lực; vật nhúng trong chất lỏng chịu lực đẩy lên.',
     facts: [
-      'p = F/S, đơn vị pa (Pa); 1 Pa = 1 N/m².',
+      'p = F/S, đơn vị paxcan (Pa) = N/m²; 1 Pa = 1 N/m².',
       'Áp suất chất lỏng p = d·h, không phụ thuộc hình dạng bình.',
       'Lực đẩy Ác-si-mét Fđ = d·V, V là thể tích phần nhúng.',
       'Vật nổi cân bằng khi Fđ = P; tàu thép nổi nhờ phần rỗng làm tăng V.',

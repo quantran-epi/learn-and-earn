@@ -381,7 +381,7 @@ if (process.env.PRINT_SAMPLES === '1') {
   const t0 = Date.parse('2026-12-12T03:00:00Z');
   const s = { xp: 0, cards: 5, algebra: null };
   const { run } = startRun(s, 'easy', t0, { takeCard, userId: 'u:t' });
-  assert.equal(run.deadlineAt - t0, msFor('easy', run.rounds[0].type), 'mức Dễ = 60s (+10s nếu hệ PT)');
+  assert.equal(run.deadlineAt - t0, msFor('easy', run.rounds[0].type), 'mức Dễ = 75s (+30s nếu hệ PT)');
   const rd = run.rounds[0];
   const payload = rd.type === 'system' ? { pen: rd.answer.pen, book: rd.answer.book }
     : rd.type === 'roots' ? { choice: rd.answer } : { value: rd.answer };
@@ -403,13 +403,13 @@ if (process.env.PRINT_SAMPLES === '1') {
   assert.equal(code, 'timeout', 'quá hạn 1ms phải timeout');
   // 4 mức đúng thời gian đã chốt + dạng hệ PT cộng thêm đúng 1 hằng số
   assert.deepEqual(Object.fromEntries(Object.entries(LEVELS).map(([k, v]) => [k, v.ms])),
-    { easy: 60000, medium: 45000, hard: 30000, super: 25000 });
+    { easy: 75000, medium: 45000, hard: 30000, super: 25000 });
   for (const lv of Object.keys(LEVELS)) {
-    assert.equal(msFor(lv, 'system'), LEVELS[lv].ms + 10000, `${lv}: hệ PT +10s`);
+    assert.equal(msFor(lv, 'system'), LEVELS[lv].ms + 30000, `${lv}: hệ PT +10s`);
     for (const t of ['parabola', 'vertex', 'roots', 'graph']) assert.equal(msFor(lv, t), LEVELS[lv].ms, `${lv}/${t}: không cộng`);
   }
   total += 6;
-  console.log('Biên thời gian: 60/45/30/25s (+10s hệ PT), còn 0s vẫn nhận, quá 1ms thua — OK');
+  console.log('Biên thời gian: 75/45/30/25s (+30s hệ PT), còn 0s vẫn nhận, quá 1ms thua — OK');
 }
 
 // ---------- 10) Seed chứa userId: 2 user khác nhau nhận đề khác nhau ----------

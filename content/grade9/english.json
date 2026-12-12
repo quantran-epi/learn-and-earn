@@ -172,7 +172,7 @@
           "id": "e10-q2",
           "q": "Look at the clouds! It ___ rain.",
           "options": [
-            "will",
+            "rains",
             "is going to",
             "was",
             "has"
@@ -185,7 +185,7 @@
           "q": "This box is heavy. I ___ help you.",
           "options": [
             "will",
-            "am going to",
+            "am",
             "was",
             "have"
           ],
@@ -197,7 +197,7 @@
           "q": "Our flight ___ at 6 p.m. according to the timetable.",
           "options": [
             "leaves",
-            "will leave",
+            "would leave",
             "left",
             "is left"
           ],
@@ -505,7 +505,7 @@
           "q": "Everything is booked: we ___ to Hue on Friday.",
           "options": [
             "are flying",
-            "will fly",
+            "would fly",
             "flew",
             "flies"
           ],
@@ -528,7 +528,7 @@
           "id": "e31-q3",
           "q": "Look at those dark clouds! It ___ rain soon.",
           "options": [
-            "will",
+            "rains",
             "is going to",
             "was going to",
             "rained"
@@ -541,9 +541,9 @@
           "q": "The conference ___ at 9 a.m. tomorrow according to the programme.",
           "options": [
             "starts",
-            "will start",
+            "would start",
             "started",
-            "is starting"
+            "has started"
           ],
           "answer": 0,
           "why": "Theo chương trình/lịch trình cố định dùng hiện tại đơn: starts."
@@ -630,7 +630,7 @@
           "options": [
             "needn’t",
             "mustn’t",
-            "shouldn’t",
+            "couldn’t",
             "can’t"
           ],
           "answer": 0,
@@ -1153,7 +1153,7 @@
             "more heavy"
           ],
           "answer": 0,
-          "why": "Cấu trúc so sánh bằng dùng tính từ nguyên dạng: as heavy as. Loại “heavier” và “most” vì cấu trúc as … as không dùng so sánh hơn/nhất; loại “more heavy” sai dạng."
+          "why": "Cấu trúc so sánh bằng dùng tính từ nguyên dạng: as heavy as. Loại “heavier” và “heaviest” vì cấu trúc as … as không dùng so sánh hơn/nhất; loại “more heavy” sai dạng."
         },
         {
           "id": "e65-q4",
@@ -1253,7 +1253,7 @@
             "with"
           ],
           "answer": 0,
-          "why": "Phương tiện đi lại dùng by: by bike. Loại “on” vì chỉ dùng với một số phương tiện như on foot; loại “in” dùng cho ô tô, taxi; loại “with” chỉ đi cùng ai."
+          "why": "by bike là cụm cố định, không dùng mạo từ trước bike. Vẫn nói on my bike / on a bike; chỉ “on bike” (thiếu mạo từ) là sai. “in” dùng cho ô tô, taxi; “with” chỉ đi cùng ai."
         }
       ]
     },
@@ -1273,15 +1273,15 @@
       "questions": [
         {
           "id": "e69-q1",
-          "q": "Choose the correct word: A person who designs buildings is a(n) ___.",
+          "q": "Choose the correct word: A person who treats sick people is a ___.",
           "options": [
-            "engineer",
             "architect",
-            "journalist",
-            "accountant"
+            "doctor",
+            "lawyer",
+            "engineer"
           ],
           "answer": 1,
-          "why": "architect là kiến trúc sư, người thiết kế công trình. Loại engineer là kỹ sư; journalist là nhà báo; accountant là kế toán."
+          "why": "doctor = bác sĩ, người điều trị bệnh nhân. Loại architect là kiến trúc sư, lawyer là luật sư, engineer là kỹ sư: đều không chữa bệnh."
         },
         {
           "id": "e69-q2",
@@ -1314,10 +1314,10 @@
             "hospital",
             "factory",
             "newsroom",
-            "laboratory school"
+            "language centre"
           ],
           "answer": 0,
-          "why": "Bác sĩ làm việc ở hospital. Loại factory là nhà máy; newsroom là phòng biên tập; laboratory school không phải nơi làm của bác sĩ."
+          "why": "Bác sĩ làm việc ở hospital. Loại factory là nhà máy; newsroom là phòng biên tập; language centre không phải nơi làm của bác sĩ."
         },
         {
           "id": "e69-q5",
@@ -1773,7 +1773,7 @@
             "Must",
             "May",
             "Will",
-            "Should"
+            "Need"
           ],
           "answer": 1,
           "why": "Xin phép lịch sự → May I come in?"
@@ -2052,7 +2052,7 @@
           "options": [
             "salary",
             "suitcase",
-            "schedule",
+            "sausage",
             "sample"
           ],
           "answer": 0,
@@ -2396,7 +2396,7 @@
           "options": [
             "a",
             "an",
-            "the",
+            "any",
             "no article"
           ],
           "answer": 3,
@@ -2899,7 +2899,7 @@
       "questions": [
         {
           "id": "e51-q1",
-          "q": "I ___ that museum three times.",
+          "q": "I ___ that museum three times so far.",
           "options": [
             "visit",
             "visited",
@@ -2965,7 +2965,7 @@
           "q": "The phone is ringing. I ___ answer it.",
           "options": [
             "will",
-            "am going to",
+            "would answer",
             "answered",
             "was answering"
           ],
@@ -2976,7 +2976,7 @@
           "id": "e52-q2",
           "q": "We ___ visit the museum tomorrow. We already bought the tickets.",
           "options": [
-            "will",
+            "was",
             "are going to",
             "did",
             "have"
@@ -2988,7 +2988,7 @@
           "id": "e52-q3",
           "q": "The sky is dark and windy. It ___ storm soon.",
           "options": [
-            "will storm",
+            "was storming",
             "is going to storm",
             "stormed",
             "storms"
@@ -3615,7 +3615,7 @@
             "polluting"
           ],
           "answer": 0,
-          "why": "Sau tính từ “air” cần danh từ ghép: air pollution. Loại “pollute” là động từ; loại “polluted” và “polluting” là tính từ, sai với cấu trúc “air + …”."
+          "why": "air pollution là danh từ ghép (noun + noun): air bổ nghĩa cho pollution, air không phải tính từ. Loại “pollute” là động từ; “polluted” và “polluting” là tính từ, sai sau air."
         },
         {
           "id": "e68-q3",
@@ -3907,7 +3907,7 @@
             "have"
           ],
           "answer": 1,
-          "why": "Cụm cố định là make an effort, cố gắng. Loại “do” vì do không đi với effort; loại “take” vì take chỉ dùng với take time/take care; loại “have” vì have không tạo cụm này."
+          "why": "Cụm cố định là make an effort, cố gắng. Loại “do”, “take”, “have”: cả ba đều không tạo cụm chuẩn với effort, take an effort không phải cách nói tự nhiên."
         },
         {
           "id": "e75-q2",
@@ -3938,12 +3938,12 @@
           "q": "Choose the correct verb: We usually ___ breakfast at seven.",
           "options": [
             "do",
-            "make",
+            "give",
             "take",
             "have"
           ],
           "answer": 3,
-          "why": "Cụm cố định là have breakfast, ăn sáng. Loại “do” và “take” sai hoàn toàn; loại “make” dùng cho việc chuẩn bị món ăn, không cho bữa ăn nói chung."
+          "why": "Cụm cố định là have breakfast, ăn sáng. “do”, “take”, “give” đều không đi với breakfast; give breakfast nghĩa là đưa bữa sáng cho ai, sai ngữ cảnh."
         },
         {
           "id": "e75-q5",
@@ -4351,7 +4351,7 @@
             "are coming"
           ],
           "answer": 1,
-          "why": "Sau before dùng quá khứ đơn came; không dùng had come."
+          "why": "Rời đi (had left) xảy ra trước, đến (came) xảy ra sau; cả hai đều ở quá khứ nên before + quá khứ đơn came."
         },
         {
           "id": "e22-q3",
@@ -4970,7 +4970,7 @@
           "q": "They asked us ___ make noise.",
           "options": [
             "not to",
-            "to not",
+            "no",
             "don’t",
             "not"
           ],
@@ -5010,7 +5010,7 @@
           "options": [
             "am",
             "were",
-            "was",
+            "had been",
             "will be"
           ],
           "answer": 1,
@@ -5097,7 +5097,7 @@
           "q": "In the passage, \"it\" in \"It takes 15 minutes\" refers to...",
           "options": [
             "the walk",
-            "the school",
+            "the school building",
             "the exercise",
             "the day"
           ],
@@ -5182,7 +5182,7 @@
         },
         {
           "id": "e48-q3",
-          "q": "Which sentence uses “much” correctly?",
+          "q": "Which phrase uses “much” correctly?",
           "options": [
             "much informations",
             "much information",
@@ -5348,13 +5348,13 @@
           "id": "e73-q4",
           "q": "Report the sentence: “I saw him yesterday,” she said.",
           "options": [
-            "She said she saw him yesterday.",
+            "She said she saw him the next day.",
             "She said she had seen him the day before.",
             "She said she has seen him yesterday.",
             "She said she saw him tomorrow."
           ],
           "answer": 1,
-          "why": "Quá khứ đơn lùi thành quá khứ hoàn thành, yesterday → the day before. Loại “saw” vì chưa lùi thì và giữ yesterday; loại “has seen” vì sai thì; loại “tomorrow” vì đổi thời gian sai."
+          "why": "Quá khứ đơn lùi thành quá khứ hoàn thành, yesterday → the day before. Loại “saw” vì chưa lùi thì; loại “has seen” vì sai thì; loại “tomorrow” vì đổi thời gian sai."
         },
         {
           "id": "e73-q5",

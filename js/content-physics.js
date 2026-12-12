@@ -14,8 +14,8 @@ export const PHYSICS_STEPS = [
     questions: [
       { id: 'p1-q1', q: '20 °C bằng bao nhiêu Kelvin?', options: ['253 K', '293 K', '273 K', '320 K'], answer: 1, why: 'T = t + 273 = 20 + 273 = 293 K.' },
       { id: 'p1-q2', q: 'Công thức tính nhiệt lượng làm nóng vật là?', options: ['Q = m·c·Δt', 'Q = m/t', 'Q = c/m', 'Q = m·v'], answer: 0, why: 'Nhiệt lượng tỉ lệ với khối lượng, nhiệt dung riêng và độ tăng nhiệt độ.' },
-      { id: 'p1-q3', q: 'Nước có c = 4200 J/(kg·K). Con số 4200 cho biết gì?', options: ['1 kg nước nóng lên 1 K cần 4200 J', '1 kg nước nóng lên 1 K cần 4200 W', '1 lít nước luôn có 4200 J', 'Nước sôi ở 4200 °C'], answer: 0, why: 'Nhiệt dung riêng là nhiệt lượng cần để 1 kg chất nóng lên 1 K.' },
-      { id: 'p1-q4', q: 'Đun 1 kg nước từ 20 °C lên 100 °C cần bao nhiêu nhiệt lượng? (c = 4200 J/(kg·K))', options: ['84 000 J', '336 000 J', '42 000 J', '4 200 J'], answer: 1, why: 'Q = 1·4200·(100 − 20) = 336 000 J.' },
+      { id: 'p1-q3', q: 'Nước có c = 4 200 J/(kg·K). Con số 4200 cho biết gì?', options: ['1 kg nước nóng lên 1 K cần 4 200 J', '1 kg nước nóng lên 1 K cần 4200 W', '1 lít nước luôn có 4 200 J', 'Nước sôi ở 4200 °C'], answer: 0, why: 'Nhiệt dung riêng là nhiệt lượng cần để 1 kg chất nóng lên 1 K.' },
+      { id: 'p1-q4', q: 'Đun 1 kg nước từ 20 °C lên 100 °C cần bao nhiêu nhiệt lượng? (c = 4 200 J/(kg·K))', options: ['84 000 J', '336 000 J', '42 000 J', '4 200 J'], answer: 1, why: 'Q = 1·4200·(100 − 20) = 336 000 J.' },
     ],
   },
   {
@@ -48,7 +48,7 @@ export const PHYSICS_STEPS = [
     questions: [
       { id: 'p6-q1', q: 'Lực 20 N kéo vật đi 5 m cùng hướng. Công của lực là?', options: ['4 J', '25 J', '100 J', '400 J'], answer: 2, why: 'A = F·s = 20·5 = 100 J vì lực cùng hướng chuyển động.' },
       { id: 'p6-q2', q: 'Động năng của vật 2 kg chuyển động với v = 3 m/s là?', options: ['3 J', '6 J', '9 J', '18 J'], answer: 2, why: 'Động năng Wđ = ½mv²; thay m = 2, v = 3 được ½·2·9 = 9 J.' },
-      { id: 'p6-q3', q: 'Thế năng của vật 1 kg ở cao 10 m là? (lấy g = 10 m/s²)', options: ['10 J', '50 J', '100 J', '1000 J'], answer: 2, why: 'Wt = mgh = 1·10·10 = 100 J.' },
+      { id: 'p6-q3', q: 'Thế năng của vật 1 kg ở cao 10 m là? (lấy g = 10 m/s²)', options: ['10 J', '50 J', '100 J', '1 000 J'], answer: 2, why: 'Wt = mgh = 1·10·10 = 100 J.' },
       { id: 'p6-q4', q: 'Máy sinh công 600 J trong 30 s. Công suất là?', options: ['20 W', '30 W', '570 W', '18 000 W'], answer: 0, why: 'P = A/t = 600/30 = 20 W.' },
     ],
   },
@@ -132,7 +132,7 @@ export const PHYSICS_STEPS = [
     formula: 'f = 1/T',
     questions: [
       { id: 'p5-q1', q: 'Dao động có chu kỳ 0,2 s. Tần số là?', options: ['2 Hz', '5 Hz', '0,2 Hz', '20 Hz'], answer: 1, why: 'f = 1/T = 1/0,2 = 5 Hz.' },
-      { id: 'p5-q2', q: 'Âm thanh truyền được qua môi trường nào?', options: ['Chân không', 'Không khí', 'Không gian vô trạng', 'Ánh sáng'], answer: 1, why: 'Âm thanh cần môi trường vật chất, có thể truyền qua không khí.' },
+      { id: 'p5-q2', q: 'Âm thanh truyền được qua môi trường nào?', options: ['Chân không', 'Không khí', 'Sóng điện từ', 'Ánh sáng'], answer: 1, why: 'Âm thanh cần môi trường vật chất, có thể truyền qua không khí.' },
       { id: 'p5-q3', q: 'Âm có tần số 500 Hz so với âm 250 Hz thì nghe như thế nào?', options: ['Cao hơn', 'Trầm hơn', 'To hơn', 'Nhỏ hơn'], answer: 0, why: 'Tần số càng lớn thì cao độ càng cao; 500 Hz nghe cao hơn 250 Hz.' },
       { id: 'p5-q4', q: 'Tiếng động phát ra cách người nghe 340 m. Nghe thấy sau bao lâu?', options: ['0,1 s', '1 s', '3,4 s', '34 s'], answer: 1, why: 't = s/v = 340/340 = 1 s.' },
     ],
@@ -253,7 +253,7 @@ export const PHYSICS_STEPS = [
       { id: 'p15-q1', q: 'Thiết bị 100 W chạy 2 giờ tiêu thụ bao nhiêu điện năng?', options: ['0,1 kWh', '0,2 kWh', '2 kWh', '200 kWh'], answer: 1, why: 'A = 0,1 kW·2 h = 0,2 kWh.' },
       { id: 'p15-q2', q: 'Đèn có U = 220 V, I = 0,5 A. Công suất là?', options: ['110 W', '220 W', '440 W', '55 W'], answer: 0, why: 'P = U·I = 220·0,5 = 110 W.' },
       { id: 'p15-q3', q: 'Đồng hồ điện từ 120 kWh lên 135 kWh thì đã dùng?', options: ['15 kWh', '120 kWh', '135 kWh', '255 kWh'], answer: 0, why: 'Lượng điện dùng là hiệu hai số đọc: 135 − 120 = 15 kWh.' },
-      { id: 'p15-q4', q: '1 kW·h bằng bao nhiêu joule?', options: ['1000 J', '3600 J', '3,6·10⁶ J', '3,6·10³ J'], answer: 2, why: '1 kWh = 1000 W·3600 s = 3,6·10⁶ J.' },
+      { id: 'p15-q4', q: '1 kW·h bằng bao nhiêu joule?', options: ['1 000 J', '3 600 J', '3,6·10⁶ J', '3,6·10³ J'], answer: 2, why: '1 kWh = 1000 W·3600 s = 3,6·10⁶ J.' },
     ],
   },
   {
@@ -345,14 +345,14 @@ export const PHYSICS_STEPS = [
     id: 'p21', title: 'Áp suất & áp suất chất lỏng', emoji: '💧', level: 'Dễ',
     idea: 'Áp suất là áp lực phân bố trên một đơn vị diện tích. Chất lỏng gây áp suất theo độ sâu.',
     facts: [
-      'Áp suất p = F/S; đơn vị pa (Pa).',
+      'Áp suất p = F/S; đơn vị paxcan (Pa) = N/m².',
       'Giảm diện tích tiếp xúc thì áp suất tăng nếu lực không đổi.',
       'Áp suất chất lỏng p = d·h, phụ thuộc độ sâu và trọng lượng riêng.',
       'Áp suất khí quyển chuẩn khoảng 1,013·10⁵ Pa.',
     ],
     formula: 'p = F/S; p = d·h',
     questions: [
-      { id: 'p21-q1', q: 'Đơn vị đo áp suất là?', options: ['N', 'J', 'Pa', 'W'], answer: 2, why: 'Áp suất đo bằng pa (Pa) = N/m².' },
+      { id: 'p21-q1', q: 'Đơn vị đo áp suất là?', options: ['N', 'J', 'Pa', 'W'], answer: 2, why: 'Áp suất đo bằng paxcan (Pa) = N/m² = N/m².' },
       { id: 'p21-q2', q: 'Lực 100 N tác dụng lên diện tích 2 m². Áp suất là?', options: ['50 Pa', '100 Pa', '200 Pa', '2 Pa'], answer: 0, why: 'p = F/S = 100/2 = 50 Pa.' },
       { id: 'p21-q3', q: 'Dao có lưỡi sắc cắt tốt hơn vì?', options: ['Lực lớn hơn', 'Diện tích tiếp xúc nhỏ hơn', 'Khối lượng lớn hơn', 'Áp suất nhỏ hơn'], answer: 1, why: 'Cùng lực, diện tích nhỏ làm áp suất lớn hơn.' },
       { id: 'p21-q4', q: 'Áp suất trong chất lỏng tăng khi nào?', options: ['Đi sâu hơn', 'Đi nông lên', 'Thay bình to hơn', 'Giảm trọng lượng riêng'], answer: 0, why: 'p = d·h, độ sâu h càng lớn thì áp suất càng lớn.' },
@@ -389,7 +389,7 @@ export const PHYSICS_STEPS = [
       { id: 'p23-q1', q: 'Thành phần của cơ năng là gì?', options: ['Nhiệt năng và điện năng', 'Động năng và thế năng', 'Áp suất và thể tích', 'Công suất và thời gian'], answer: 1, why: 'Cơ năng gồm động năng và thế năng.' },
       { id: 'p23-q2', q: 'Vật rơi tự do, bỏ qua ma sát. Động năng của vật?', options: ['Tăng dần', 'Giảm dần', 'Không đổi', 'Bằng không'], answer: 0, why: 'Vận tốc tăng dần nên động năng tăng dần.' },
       { id: 'p23-q3', q: 'Vật 2 kg ở cao 5 m (g = 10) có thế năng là?', options: ['10 J', '50 J', '100 J', '200 J'], answer: 2, why: 'Wt = mgh = 2·10·5 = 100 J.' },
-      { id: 'p23-q4', q: 'Khi có ma sát, cơ năng của hệ?', options: ['Luôn tăng', 'Giảm do hóa nhiệt', 'Không đổi', 'Bằng động năng'], answer: 1, why: 'Ma sát biến một phần cơ năng thành nhiệt năng.' },
+      { id: 'p23-q4', q: 'Khi có ma sát, cơ năng của hệ?', options: ['Luôn tăng', 'Giảm vì cơ năng chuyển hoá thành nhiệt năng', 'Không đổi', 'Bằng động năng'], answer: 1, why: 'Ma sát biến một phần cơ năng thành nhiệt năng.' },
     ],
   },
   {
@@ -472,7 +472,7 @@ export const PHYSICS_STEPS = [
     formula: 'H = A có ích / A đầu vào · 100%',
     questions: [
       { id: 'p28-q1', q: 'Nguồn nào KHÔNG phải năng lượng tái tạo?', options: ['Gió', 'Mặt trời', 'Than đá', 'Thủy điện'], answer: 2, why: 'Than đá là nhiên liệu hóa thạch, có hạn và không tự bổ sung nhanh.' },
-      { id: 'p28-q2', q: 'Máy nhận 1000 J, có ích 750 J. Hiệu suất là?', options: ['25%', '75%', '100%', '133%'], answer: 1, why: 'H = 750/1000·100% = 75%.' },
+      { id: 'p28-q2', q: 'Máy nhận 1 000 J, có ích 750 J. Hiệu suất là?', options: ['25%', '75%', '100%', '133%'], answer: 1, why: 'H = 750/1000·100% = 75%.' },
       { id: 'p28-q3', q: 'Biện pháp tiết kiệm điện hợp lý là?', options: ['Để đèn sáng cả ngày', 'Tắt thiết bị khi không dùng', 'Luôn mở cửa khi dùng điều hòa', 'Dùng công suất lớn nhất'], answer: 1, why: 'Tắt thiết bị khi không cần giúp giảm điện năng tiêu thụ.' },
       { id: 'p28-q4', q: 'Điện mặt trời chuyển hóa năng lượng gì thành điện năng?', options: ['Quang năng', 'Nhiệt năng', 'Cơ năng', 'Hóa năng'], answer: 0, why: 'Tấm pin quang điện hấp thụ ánh sáng và sinh điện trực tiếp.' },
     ],

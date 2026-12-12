@@ -1,5 +1,8 @@
 // Tiếng Anh lớp 9 — bài học và đề luyện bổ sung.
 // Mọi id đều viết cố định trong nguồn; không sinh id bằng vòng lặp.
+// LƯU Ý: file này là phần nối tiếp của js/content-english.js (bên đó e1..e28, bên này
+// e29..e48). Id không được trùng giữa hai file; test và server import cả hai nên không xoá
+// dữ liệu ở đây.
 
 export const ENGLISH_EXTRA_LESSONS = [
   {
@@ -49,10 +52,10 @@ export const ENGLISH_EXTRA_LESSONS = [
     ],
     formula: 'will V · be going to V · be + V-ing',
     questions: [
-      { id: 'e31-q1', q: 'Everything is booked: we ___ to Hue on Friday.', options: ['are flying', 'will fly', 'flew', 'flies'], answer: 0, why: 'Everything is booked → lịch đã xếp cụ thể → are flying.' },
+      { id: 'e31-q1', q: 'Everything is booked: we ___ to Hue on Friday.', options: ['are flying', 'would fly', 'flew', 'flies'], answer: 0, why: 'Everything is booked → lịch đã xếp cụ thể → are flying.' },
       { id: 'e31-q2', q: 'This bag looks heavy. I ___ carry it for you.', options: ['will', 'am', 'was', 'have'], answer: 0, why: 'Quyết định ngay lúc nói → will carry.' },
-      { id: 'e31-q3', q: 'Look at those dark clouds! It ___ rain soon.', options: ['will', 'is going to', 'was going to', 'rained'], answer: 1, why: 'Có bằng chứng nhìn thấy trước → is going to rain.' },
-      { id: 'e31-q4', q: 'The conference ___ at 9 a.m. tomorrow according to the programme.', options: ['starts', 'will start', 'started', 'is starting'], answer: 0, why: 'Theo chương trình/lịch trình cố định dùng hiện tại đơn: starts.' },
+      { id: 'e31-q3', q: 'Look at those dark clouds! It ___ rain soon.', options: ['rains', 'is going to', 'was going to', 'rained'], answer: 1, why: 'Có bằng chứng nhìn thấy trước → is going to rain.' },
+      { id: 'e31-q4', q: 'The conference ___ at 9 a.m. tomorrow according to the programme.', options: ['starts', 'would start', 'started', 'has started'], answer: 0, why: 'Theo chương trình/lịch trình cố định dùng hiện tại đơn: starts.' },
       { id: 'e31-q5', q: 'I think robots ___ more useful in the future.', options: ['become', 'became', 'will become', 'are becoming'], answer: 2, why: 'I think + in the future → dự đoán tương lai → will become.' },
     ],
   },
@@ -71,7 +74,7 @@ export const ENGLISH_EXTRA_LESSONS = [
       { id: 'e32-q2', q: 'You ___ smoke here. It is forbidden.', options: ['mustn’t', 'don’t have to', 'may', 'could'], answer: 0, why: 'forbidden = bị cấm → mustn’t; don’t have to chỉ là không cần.' },
       { id: 'e32-q3', q: '___ you pass me the salt, please?', options: ['Could', 'Must', 'Should', 'Need'], answer: 0, why: 'Could you...? là cách nhờ lịch sự; các modal kia không hợp ngữ cảnh này.' },
       { id: 'e32-q4', q: 'He ___ ride a bike when he was six.', options: ['can', 'could', 'may', 'must'], answer: 1, why: 'Năng lực quá khứ → could, không dùng can.' },
-      { id: 'e32-q5', q: 'You ___ worry about the test; we have prepared well.', options: ['needn’t', 'mustn’t', 'shouldn’t', 'can’t'], answer: 0, why: 'Không cần lo vì đã chuẩn bị kỹ → needn’t worry.' },
+      { id: 'e32-q5', q: 'You ___ worry about the test; we have prepared well.', options: ['needn’t', 'mustn’t', 'couldn’t', 'can’t'], answer: 0, why: 'Không cần lo vì đã chuẩn bị kỹ → needn’t worry.' },
     ],
   },
   {
@@ -141,7 +144,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     questions: [
       { id: 'e36-q1', q: 'I saw ___ eagle flying over the lake.', options: ['a', 'an', 'the', 'no article'], answer: 1, why: 'eagle bắt đầu bằng âm /iː/ → an eagle.' },
       { id: 'e36-q2', q: '___ water in this bottle is cold.', options: ['A', 'An', 'The', 'No article'], answer: 2, why: 'Nước trong chai này đã được xác định → The water.' },
-      { id: 'e36-q3', q: 'She goes to ___ school by bike every day.', options: ['a', 'an', 'the', 'no article'], answer: 3, why: 'go to school là cụm chỉ hoạt động học tập, không dùng mạo từ.' },
+      { id: 'e36-q3', q: 'She goes to ___ school by bike every day.', options: ['a', 'an', 'any', 'no article'], answer: 3, why: 'go to school là cụm chỉ hoạt động học tập, không dùng mạo từ.' },
       { id: 'e36-q4', q: 'It is ___ hour’s walk to the station.', options: ['a', 'an', 'the', 'one'], answer: 1, why: 'hour bắt đầu bằng âm /aʊə/ dù viết bằng chữ h → an hour’s walk.' },
       { id: 'e36-q5', q: 'Which noun is uncountable?', options: ['Advice', 'Suggestion', 'Applicant', 'Interview'], answer: 0, why: 'advice là danh từ không đếm được; không nói "an advice".' },
     ],
@@ -304,7 +307,7 @@ export const ENGLISH_EXTRA_LESSONS = [
       { id: 'e45-q1', q: 'She asked me ___ I had finished the report.', options: ['if', 'that', 'what', 'which'], answer: 0, why: 'Câu hỏi có/không → asked if.' },
       { id: 'e45-q2', q: 'The doctor told him ___ more water.', options: ['drink', 'to drink', 'drinking', 'drank'], answer: 1, why: 'Mệnh lệnh gián tiếp → told him to drink.' },
       { id: 'e45-q3', q: 'He said that he ___ there the previous day.', options: ['is', 'was', 'has been', 'will be'], answer: 1, why: 'Câu tường thuật lùi thì: is → was; the previous day thay cho yesterday.' },
-      { id: 'e45-q4', q: 'They asked us ___ make noise.', options: ['not to', 'to not', 'don’t', 'not'], answer: 0, why: 'Mệnh lệnh phủ định → asked us not to make noise.' },
+      { id: 'e45-q4', q: 'They asked us ___ make noise.', options: ['not to', 'no', 'don’t', 'not'], answer: 0, why: 'Mệnh lệnh phủ định → asked us not to make noise.' },
       { id: 'e45-q5', q: 'She said, “I will call you tomorrow.” → She said she ___ call me the next day.', options: ['will', 'would', 'can', 'shall'], answer: 1, why: 'Lùi thì will → would, tomorrow → the next day.' },
     ],
   },
@@ -318,7 +321,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     ],
     formula: 'If + V(s), will V · If + V2, would V · Unless + V(s), will V',
     questions: [
-      { id: 'e46-q1', q: 'If I ___ you, I would apologise.', options: ['am', 'were', 'was', 'will be'], answer: 1, why: 'Câu điều kiện loại 2 dùng were cho mọi ngôi: If I were you.' },
+      { id: 'e46-q1', q: 'If I ___ you, I would apologise.', options: ['am', 'were', 'had been', 'will be'], answer: 1, why: 'Câu điều kiện loại 2 dùng were cho mọi ngôi: If I were you.' },
       { id: 'e46-q2', q: 'If she took the bus, she ___ late.', options: ['isn’t', 'wouldn’t be', 'won’t be', 'wasn’t'], answer: 1, why: 'Điều kiện loại 2: If + V2, would + V → wouldn’t be.' },
       { id: 'e46-q3', q: 'Unless it rains, we ___ the trip tomorrow.', options: ['will enjoy', 'enjoy', 'enjoyed', 'would enjoy'], answer: 0, why: 'Unless = if not; mệnh đề chính của loại 1 dùng will enjoy.' },
       { id: 'e46-q4', q: 'I would help you if I ___ time now.', options: ['have', 'had', 'will have', 'had had'], answer: 1, why: 'now chỉ hiện tại giả định → điều kiện loại 2: had.' },
@@ -337,7 +340,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     formula: 'signal word → direction → main idea → detail',
     questions: [
       { id: 'e47-q1', q: 'Passage: Lan walks to school every day. It takes 15 minutes. She likes it because it is good exercise. What is the main idea?', options: ["Lan's walk to school", "Lan's favourite subject", 'A busy market', 'A football match'], answer: 0, why: 'Cả đoạn nói về việc Lan đi bộ đến trường.' },
-      { id: 'e47-q2', q: 'In the passage, "it" in "It takes 15 minutes" refers to...', options: ['the walk', 'the school', 'the exercise', 'the day'], answer: 0, why: 'It thay thế việc đi bộ đến trường ở câu trước.' },
+      { id: 'e47-q2', q: 'In the passage, "it" in "It takes 15 minutes" refers to...', options: ['the walk', 'the school building', 'the exercise', 'the day'], answer: 0, why: 'It thay thế việc đi bộ đến trường ở câu trước.' },
       { id: 'e47-q3', q: 'Which detail from the passage is correct?', options: ['15 minutes', '50 minutes', 'by bus', 'She hates it'], answer: 0, why: 'Chi tiết đúng: It takes 15 minutes.' },
       { id: 'e47-q4', q: 'Skimming a passage helps you find...', options: ['the main idea', 'every detail', 'all the dates', 'the author’s address'], answer: 0, why: 'Skimming là đọc lướt để nắm ý chính, không phải quét từng chi tiết.' },
       { id: 'e47-q5', q: 'The word “they” in a passage usually refers to...', options: ['a plural noun mentioned before', 'the writer only', 'the title', 'a future event'], answer: 0, why: 'Đại từ thay thế danh từ số nhiều đã xuất hiện trước đó.' },
@@ -356,7 +359,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     questions: [
       { id: 'e48-q1', q: 'Which sentence is grammatically correct?', options: ['He is used to wake up early.', 'He used to waking up early.', 'He is used to waking up early.', 'He use to wake up early.'], answer: 2, why: 'be used to + V-ing = đã quen với việc; dùng waking.' },
       { id: 'e48-q2', q: 'Choose the correct sentence.', options: ['I have seen him yesterday.', 'I saw him yesterday.', 'I have saw him yesterday.', 'I am seeing him yesterday.'], answer: 1, why: 'yesterday là mốc quá khứ cụ thể → past simple saw.' },
-      { id: 'e48-q3', q: 'Which sentence uses “much” correctly?', options: ['much informations', 'much information', 'many information', 'a information'], answer: 1, why: 'information không đếm được → much information, không thêm -s hay a.' },
+      { id: 'e48-q3', q: 'Which phrase uses “much” correctly?', options: ['much informations', 'much information', 'many information', 'a information'], answer: 1, why: 'information không đếm được → much information, không thêm -s hay a.' },
       { id: 'e48-q4', q: 'Find the correct version of: “She said me that she was busy.”', options: ['She told me that she was busy.', 'She said to me that she is busy.', 'She said me that she is busy.', 'She tells me that she was busy.'], answer: 0, why: 'Không nói said me; dùng told me và giữ lùi thì was.' },
       { id: 'e48-q5', q: 'The students ___ their books out when the teacher arrived.', options: ['take', 'took', 'were taking', 'has taken'], answer: 2, why: 'Hành động đang xảy ra bị ngắt bởi một mốc quá khứ → quá khứ tiếp diễn were taking.' },
     ],
