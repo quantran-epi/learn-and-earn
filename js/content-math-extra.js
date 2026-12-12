@@ -99,7 +99,7 @@ export const MATH_EXTRA_LESSONS = [
     questions: [
       { id: 'm35-q1', q: 'Mua 3 quyển vở và 2 bút hết 44 nghìn; mua 2 quyển vở và 3 bút hết 41 nghìn. Giá một quyển vở là bao nhiêu nghìn đồng?', options: ['8', '9', '10', '11'], answer: 2, why: 'Gọi vở x, bút y: 3x + 2y = 44, 2x + 3y = 41. Giải được x = 10, y = 7.' },
       { id: 'm35-q2', q: 'Hai xe đi ngược hướng từ cùng một bến, vận tốc 40 km/h và 50 km/h. Sau 2 giờ chúng cách nhau bao nhiêu km?', options: ['90', '100', '180', '200'], answer: 2, why: 'Vận tốc tương đối là 40 + 50 = 90 km/h; sau 2 giờ cách 180 km.' },
-      { id: 'm35-q3', q: 'Một tổng số 30 học sinh chia thành 2 nhóm, nhóm này nhiều hơn nhóm kia 4 em. Nhóm ít có bao nhiêu em?', options: ['11', '13', '15', '17'], answer: 1, why: 'Gọi nhóm ít là x: x + (x + 4) = 30 → x = 13.' },
+      { id: 'm35-q3', q: 'Một lớp có tổng số 30 học sinh chia thành 2 nhóm, nhóm này nhiều hơn nhóm kia 4 em. Nhóm ít có bao nhiêu em?', options: ['11', '13', '15', '17'], answer: 1, why: 'Gọi nhóm ít là x: x + (x + 4) = 30 → x = 13.' },
       { id: 'm35-q4', q: 'Một cửa hàng bán áo 200 nghìn và quần 150 nghìn. Bạn Lan mua tổng 5 món hết 900 nghìn. Lan mua mấy áo?', options: ['1', '2', '3', '4'], answer: 2, why: 'Gọi áo x, quần y: x + y = 5, 200x + 150y = 900 → x = 3.' },
       { id: 'm35-q5', q: 'Trong bài toán lập hệ, việc kiểm tra nghiệm nhằm mục đích gì?', options: ['Tăng số ẩn', 'Loại nghiệm không phù hợp thực tế', 'Đổi hệ số góc', 'Rút gọn căn thức'], answer: 1, why: 'Nghiệm toán học có thể âm hoặc không nguyên, không phù hợp với số đồ vật, số người.' },
     ],
@@ -122,7 +122,7 @@ export const MATH_EXTRA_LESSONS = [
     ],
   },
   {
-    id: 'm37', title: 'Phương trình bậc hai và định thức Δ', emoji: '🌱', level: 'Trung bình',
+    id: 'm37', title: 'Phương trình bậc hai và biệt thức Δ', emoji: '🌱', level: 'Trung bình',
     idea: 'Phương trình ax² + bx + c = 0 (a ≠ 0) có số nghiệm phụ thuộc vào dấu của Δ = b² − 4ac.',
     facts: [
       'Δ > 0 cho hai nghiệm thực phân biệt; Δ = 0 cho nghiệm kép; Δ < 0 vô nghiệm thực.',
@@ -267,13 +267,13 @@ export const MATH_EXTRA_LESSONS = [
       'Góc nội tiếp chắn cung AB bằng một nửa số đo cung AB.',
       'Góc nội tiếp chắn đường kính là góc vuông.',
       'Hai tiếp tuyến từ một điểm ngoài đường tròn thì bằng nhau.',
-      'Từ điểm M ngoài (O), nếu MA là tiếp tuyến và cát tuyến cắt (O) tại B, C thì MA² = MB·MC.',
+      'Tứ giác MAOB tạo bởi hai tiếp tuyến MA, MB có góc A = góc B = 90° nên góc AMB + góc AOB = 180°.',
     ],
     formula: 'Góc nội tiếp = ½ · góc ở tâm',
     questions: [
       { id: 'm46-q1', q: 'Trên đường tròn (O), góc nội tiếp chắn cung AB đo 130°. Góc đó bằng?', options: ['50°', '65°', '130°', '260°'], answer: 1, why: 'Góc nội tiếp bằng nửa số đo cung: 130°/2 = 65°.' },
       { id: 'm46-q2', q: 'ABCD là tứ giác nội tiếp (O). Biết góc A = 72°. Tính góc C.', options: ['72°', '108°', '144°', '18°'], answer: 1, why: 'Tứ giác nội tiếp có hai góc đối bổ sung: 180° − 72° = 108°.' },
-      { id: 'm46-q3', q: 'Từ điểm M ngoài (O) kẻ tiếp tuyến MA (A là điểm tiếp xúc) và cát tuyến MBC với MB = 3, MC = 12. Tính MA.', options: ['4', '6', '9', '36'], answer: 1, why: 'MA² = MB·MC = 36 nên MA = 6.' },
+      { id: 'm46-q3', q: 'Từ điểm M ngoài (O) kẻ hai tiếp tuyến MA, MB (A, B là tiếp điểm). Biết góc AMB = 60°. Số đo góc AOB bằng?', options: ['60°', '90°', '120°', '180°'], answer: 2, why: 'Tứ giác MAOB có góc A = góc B = 90° (tiếp tuyến vuông góc bán kính) nên góc AMB + góc AOB = 360° − 90° − 90° = 180°, suy ra góc AOB = 180° − 60° = 120°.' },
       { id: 'm46-q4', q: 'Hai tiếp tuyến từ M chạm (O) tại A và B. Biết MA = 7 thì MB bằng?', options: ['3,5', '7', '14', '49'], answer: 1, why: 'Hai tiếp tuyến từ cùng một điểm ngoài đường tròn có độ dài bằng nhau.' },
       { id: 'm46-q5', q: 'Đường thẳng d cách tâm O một đoạn bằng bán kính R. d là gì của đường tròn?', options: ['Cát tuyến', 'Tiếp tuyến', 'Đường kính', 'Không cắt'], answer: 1, why: 'Khoảng cách từ tâm đến đường thẳng bằng bán kính thì đường thẳng tiếp xúc đường tròn.' },
     ],

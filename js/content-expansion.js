@@ -126,9 +126,9 @@ export const EXPANSION_STEPS = {
       formula: 'P(A và B) = P(A)·P(B)',
       questions: [
         { id: 'm57-q1', q: 'Gieo xúc xắc công bằng, xác suất mặt 6 là?', options: ['1/2', '1/3', '1/6', '6'], answer: 2, why: 'Có 6 mặt đồng khả năng nên P = 1/6.' },
-        { id: 'm57-q2', q: 'Gieo đồng xu 2 lần. Xác suất cả hai lần đều mặt sấp là?', options: ['1/2', '1/3', '1/4', '1/8'], answer: 2, why: 'Hai lần gieo độc lập nên nhân xác suất: 1/2 · 1/2 = 1/4.' },
+        { id: 'm57-q2', q: 'Gieo đồng xu 2 lần. Xác suất cả hai lần đều mặt sấp là?', options: ['1/2', '1/3', '1/4', '1/8'], answer: 2, why: 'Hai lần gieo có 2 · 2 = 4 kết quả đồng khả năng: SS, SN, NS, NN. Chỉ SS là thuận lợi nên xác suất 1/4.' },
         { id: 'm57-q3', q: 'Túi có 1 bi đỏ, 4 bi xanh. Rút ngẫu nhiên 1 bi, xác suất bi xanh là?', options: ['1/5', '2/5', '3/5', '4/5'], answer: 3, why: 'Có 4 bi xanh trên tổng 5 bi.' },
-        { id: 'm57-q4', q: 'Túi có 1 bi đỏ, 4 bi xanh. Rút 1 bi rồi hoàn lại, rút thêm 1 bi. Xác suất cả hai lần đều đỏ là?', options: ['1/25', '6/25', '3/5', '1/5'], answer: 0, why: 'Mỗi lần P(đỏ) = 1/5. Hai lần độc lập (có hoàn lại) nên nhân lại: 1/5 · 1/5 = 1/25.' },
+        { id: 'm57-q4', q: 'Túi có 1 bi đỏ, 4 bi xanh. Rút 1 bi rồi hoàn lại, rút thêm 1 bi. Xác suất cả hai lần đều đỏ là?', options: ['1/25', '6/25', '3/5', '1/5'], answer: 0, why: 'Vì có hoàn lại, mỗi lần đều có 5 khả năng nên cả hai lần có 5 · 5 = 25 kết quả đồng khả năng. Chỉ 1 kết quả là đỏ rồi đỏ, nên xác suất 1/25.' },
       ],
     },
     {

@@ -279,20 +279,19 @@ export const MATH_STEPS = [
     ],
   },
   {
-    id: 'm18', title: 'Xác suất biến cố ghép', emoji: '🎯', level: 'Khó',
-    idea: 'Tính xác suất cho nhiều biến cố bằng quy tắc cộng, quy tắc nhân hoặc biến cố đối lập.',
+    id: 'm18', title: 'Xác suất: đếm kết quả thuận lợi', emoji: '🎯', level: 'Khó',
+    idea: 'Xác suất của biến cố bằng số kết quả thuận lợi chia tổng số kết quả đồng khả năng; với hai lần gieo thì liệt kê đủ 36 (hoặc 100) kết quả rồi đếm.',
     facts: [
-      'Nếu A và B không giao nhau: P(A hoặc B) = P(A) + P(B).',
-      'Nếu A và B độc lập: P(A và B) = P(A) · P(B).',
-      'Gieo hai xúc xắc có 6 · 6 = 36 kết quả đồng khả năng.',
-      'Biến cố đối lập: P(Ā) = 1 − P(A).',
+      'Hai lần gieo xúc xắc có 6 · 6 = 36 kết quả đồng khả năng; rút có hoàn lại 2 lần từ túi 10 bi có 10 · 10 = 100 kết quả.',
+      'Đếm kết quả thuận lợi bằng cách liệt kê, hoặc dùng biến cố đối: P(không xảy ra) = 1 − P(xảy ra).',
+      '0 ≤ P(E) ≤ 1.',
     ],
-    formula: 'P(A ∪ B) = P(A) + P(B) − P(A ∩ B)',
+    formula: 'P(E) = n(E)/n(Ω)',
     questions: [
       { id: 'm18-q1', q: 'Gieo hai xúc xắc, xác suất tổng bằng 2 là?', options: ['1/36', '1/18', '1/6', '1/12'], answer: 0, why: 'Chỉ có kết quả (1; 1) trong 36 kết quả.' },
       { id: 'm18-q2', q: 'Gieo hai xúc xắc, xác suất có ít nhất một mặt 6 là?', options: ['1/36', '5/36', '11/36', '1/6'], answer: 2, why: '1 − P(cả hai không ra 6) = 1 − (5/6)² = 11/36.' },
       { id: 'm18-q3', q: 'Túi có 4 bi đỏ, 6 bi xanh. Rút có hoàn lại hai lần, xác suất cả hai đều đỏ là?', options: ['2/5', '4/25', '1/5', '8/25'], answer: 1, why: '(4/10) · (4/10) = 4/25.' },
-      { id: 'm18-q4', q: 'P(A) = 0,4; P(B) = 0,3; A và B độc lập. P(A và B) bằng?', options: ['0,1', '0,12', '0,7', '0,42'], answer: 1, why: 'Hai biến cố độc lập nên nhân xác suất: P(A và B) = 0,4 · 0,3 = 0,12.' },
+      { id: 'm18-q4', q: 'Gieo hai xúc xắc cân đối. Xác suất tổng số chấm bằng 7 là?', options: ['1/6', '1/9', '1/12', '5/36'], answer: 0, why: 'Có 6 kết quả thuận lợi: (1;6), (2;5), (3;4), (4;3), (5;2), (6;1) trong 36 kết quả đồng khả năng nên xác suất là 6/36 = 1/6. Loại 1/9 vì lấy 4/36; loại 1/12 vì lấy 3/36; loại 5/36 vì đếm thiếu một cặp.' },
     ],
   },
   {
@@ -442,7 +441,7 @@ export const MATH_STEPS = [
       { id: 'm28-q3', q: 'Khối hộp chữ nhật 2 × 3 × 4 có thể tích là?', options: ['9', '12', '24', '48'], answer: 2, why: 'Thể tích hình hộp chữ nhật là tích ba kích thước: 2·3·4 = 24.' },
       { id: 'm28-q4', q: 'Khối lập phương cạnh 3 có diện tích toàn phần là?', options: ['18', '27', '36', '54'], answer: 3, why: 'Hình lập phương có 6 mặt vuông cạnh 3, mỗi mặt 9: S = 6·9 = 54.' },
       { id: 'm28-q5', q: 'Hình hộp chữ nhật kích thước 3 × 4 × 5 có diện tích toàn phần là?', options: ['47', '60', '94', '120'], answer: 2, why: 'S = 2(ab + bc + ca) = 2(3·4 + 4·5 + 5·3) = 2(12 + 20 + 15) = 94. Loại 60 vì đó chỉ là thể tích; loại 47 vì quên nhân 2; loại 120 vì lấy 2·(3·4·5).' },
-      { id: 'm28-q6', q: 'Hình lập phương cạnh 2 có thể tích là?', options: ['4', '6', '8', '12'], answer: 2, why: 'V = a³ = 2³ = 8. Loại 4 vì đó là diện tích một mặt; loại 6 vì đó là số mặt; loại 12 vì đó là tổng độ dài 12 cạnh.' },
+      { id: 'm28-q6', q: 'Hình lập phương cạnh 2 có thể tích là?', options: ['4', '6', '8', '12'], answer: 2, why: 'V = a³ = 2³ = 8. Loại 4 vì đó là diện tích một mặt; loại 6 vì đó là số mặt; loại 12 vì đó là số cạnh của hình lập phương.' },
     ],
   },
   {

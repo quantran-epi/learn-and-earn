@@ -8,13 +8,14 @@ import { VISIBLE_STEPS } from '../js/content.js';
 
 // Từ khoá chỉ thuộc lớp 10+ (Toán) / lớp 11+ (Lý).
 const MATH = ['đạo hàm', 'tích phân', 'logarit', 'ma trận', 'số phức', 'nghiệm phức',
-  'đường tiệm cận', 'nguyên hàm', 'cực trị', 'vectơ', 'cấp số', 'tổ hợp', 'chỉnh hợp', 'hoán vị'];
+  'đường tiệm cận', 'nguyên hàm', 'cực trị', 'vectơ', 'cấp số', 'tổ hợp', 'chỉnh hợp', 'hoán vị',
+  // lớp 10–11, đã lọt vào bank 2 lần (m46-q3 phương tích, m18-q4 quy tắc nhân) — vòng 6
+  'phương tích', 'định thức', 'xác suất có điều kiện', 'độc lập', 'quy tắc cộng xác suất'];
 const PHYS = ['phản xạ toàn phần', 'góc tới hạn', 'chiết suất tuyệt đối', 'suất điện động',
   'điện trở trong', 'định luật ôm cho toàn mạch', 'sóng dừng', 'giao thoa', 'nhiệt động lực học'];
 
 // Thuật ngữ trùng chữ nhưng ĐÚNG lớp 9 — đã đọc tay từng câu (xem knowledge-review-log.md).
 const ALLOW = new Map([
-  ['math/m37', 'định thức Δ = b² − 4ac, tên gọi lớp 9'],
   ['math/m58', 'giới hạn nghiệm (tiếng Việt thường), không phải giới hạn hàm số'],
 ]);
 
