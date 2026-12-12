@@ -62,8 +62,8 @@ export const EXPANSION_STEPS = {
       formula: 'x̄ = (Σ xᵢnᵢ)/(Σ nᵢ)',
       questions: [
         { id: 'm53-q1', q: 'Biểu đồ ghi điểm 7: 2 học sinh, 8: 3 học sinh, 9: 1 học sinh. Tổng số học sinh là?', options: ['5', '6', '7', '8'], answer: 1, why: '2 + 3 + 1 = 6 học sinh.' },
-        { id: 'm53-q2', q: 'Dữ liệu trên, điểm trung bình làm tròn đến một chữ số thập phân là?', options: ['7,5', '7,8', '8,0', '8,2'], answer: 1, why: '(7·2 + 8·3 + 9·1)/6 = 47/6 ≈ 7,83, làm tròn 7,8.' },
-        { id: 'm53-q3', q: 'Dữ liệu trên, mốt là?', options: ['7', '8', '9', 'Không có'], answer: 1, why: 'Điểm 8 có tần số 3, cao nhất.' },
+        { id: 'm53-q2', q: 'Biểu đồ ghi điểm 7: 2 học sinh, 8: 3 học sinh, 9: 1 học sinh. Điểm trung bình làm tròn đến một chữ số thập phân là?', options: ['7,5', '7,8', '8,0', '8,2'], answer: 1, why: '(7·2 + 8·3 + 9·1)/6 = 47/6 ≈ 7,83, làm tròn 7,8.' },
+        { id: 'm53-q3', q: 'Biểu đồ ghi điểm 7: 2 học sinh, 8: 3 học sinh, 9: 1 học sinh. Mốt của bảng điểm là?', options: ['7', '8', '9', 'Không có'], answer: 1, why: 'Điểm 8 có tần số 3, cao nhất.' },
         { id: 'm53-q4', q: 'Tỉ lệ học sinh đạt 9 điểm là?', options: ['1/6', '1/3', '1/2', '2/3'], answer: 0, why: 'Có 1 học sinh đạt 9 trong tổng 6 em nên tỉ lệ 1/6.' },
       ],
     },
@@ -78,7 +78,7 @@ export const EXPANSION_STEPS = {
       formula: 'C(x) = a + bx',
       questions: [
         { id: 'm54-q1', q: 'Thuê xe 100k rồi 20k mỗi km. Hàm chi phí theo x km là?', options: ['100 + 20x', '20 + 100x', '120x', '100x + 20'], answer: 0, why: 'Cố định 100k, mỗi km thêm 20k.' },
-        { id: 'm54-q2', q: 'Với hàm trên, đi 5 km hết bao nhiêu?', options: ['100k', '120k', '200k', '220k'], answer: 2, why: 'Thay x = 5 vào C(x) = 100 + 20x: 100 + 100 = 200k.' },
+        { id: 'm54-q2', q: 'Thuê xe 100k rồi 20k mỗi km. Đi 5 km hết bao nhiêu?', options: ['100k', '120k', '200k', '220k'], answer: 2, why: 'Thay x = 5 vào C(x) = 100 + 20x: 100 + 100 = 200k.' },
         { id: 'm54-q3', q: 'Có 220k thì đi được tối đa bao nhiêu km?', options: ['5', '6', '7', '11'], answer: 1, why: '100 + 20x ≤ 220 → x ≤ 6.' },
         { id: 'm54-q4', q: 'Chi phí 100k cố định cộng 20k mỗi km, thu 50k cho mỗi km đi được (kể cả km đầu). Cần ít nhất bao nhiêu km để có lãi?', options: ['3 km', '4 km', '5 km', '6 km'], answer: 1, why: 'Doanh thu 50x lớn hơn chi phí 100 + 20x khi x > 10/3, nên số km nguyên nhỏ nhất là 4.' },
       ],
@@ -128,7 +128,7 @@ export const EXPANSION_STEPS = {
         { id: 'm57-q1', q: 'Gieo xúc xắc công bằng, xác suất mặt 6 là?', options: ['1/2', '1/3', '1/6', '6'], answer: 2, why: 'Có 6 mặt đồng khả năng nên P = 1/6.' },
         { id: 'm57-q2', q: 'Gieo đồng xu 2 lần. Xác suất cả hai lần đều mặt sấp là?', options: ['1/2', '1/3', '1/4', '1/8'], answer: 2, why: 'Hai lần gieo độc lập nên nhân xác suất: 1/2 · 1/2 = 1/4.' },
         { id: 'm57-q3', q: 'Túi có 1 bi đỏ, 4 bi xanh. Rút ngẫu nhiên 1 bi, xác suất bi xanh là?', options: ['1/5', '2/5', '3/5', '4/5'], answer: 3, why: 'Có 4 bi xanh trên tổng 5 bi.' },
-        { id: 'm57-q4', q: 'Rút 1 bi rồi hoàn lại, rút thêm 1 bi. Xác suất cả hai lần đỏ là?', options: ['1/25', '6/25', '3/5', '1/5'], answer: 0, why: '(1/5)·(1/5) = 1/25 do có hoàn lại.' },
+        { id: 'm57-q4', q: 'Túi có 1 bi đỏ, 4 bi xanh. Rút 1 bi rồi hoàn lại, rút thêm 1 bi. Xác suất cả hai lần đều đỏ là?', options: ['1/25', '6/25', '3/5', '1/5'], answer: 0, why: 'Mỗi lần P(đỏ) = 1/5. Hai lần độc lập (có hoàn lại) nên nhân lại: 1/5 · 1/5 = 1/25.' },
       ],
     },
     {

@@ -16,7 +16,7 @@ export const MATH_STEPS = [
       { id: 'm1-q2', q: 'Hệ {x + y = 5; x − y = 1} có nghiệm là?', options: ['(2; 3)', '(3; 2)', '(4; 1)', '(1; 4)'], answer: 1, why: 'Cộng hai phương trình: 2x = 6 → x = 3, y = 2.' },
       { id: 'm1-q3', q: 'Phương trình x + 2y = 4 có bao nhiêu nghiệm?', options: ['1', '2', 'vô số', '0'], answer: 2, why: 'Mỗi giá trị x cho một giá trị y tương ứng.' },
       { id: 'm1-q4', q: 'Giải hệ {2x + y = 7; x − y = 2}. Tìm x.', options: ['2', '3', '4', '5'], answer: 1, why: 'Từ x − y = 2 suy ra y = x − 2. Thay vào: 2x + x − 2 = 7 → 3x = 9 → x = 3.' },
-      { id: 'm1-q5', q: 'Hai đường thẳng song song thì hệ tương ứng có?', options: ['1 nghiệm', 'vô số nghiệm', 'không nghiệm', '2 nghiệm'], answer: 2, why: 'Hai đường thẳng song song không cắt nhau nên hệ vô nghiệm.' },
+      { id: 'm1-q5', q: 'Hai đường thẳng song song thì hệ tương ứng có?', options: ['1 nghiệm', 'vô số nghiệm', 'vô nghiệm', '2 nghiệm'], answer: 2, why: 'Hai đường thẳng song song không cắt nhau nên hệ vô nghiệm.' },
     ],
   },
   {
@@ -116,7 +116,7 @@ export const MATH_STEPS = [
       { id: 'm4-q1', q: 'Tam giác vuông ABC tại B. sin A bằng?', options: ['AB/AC', 'BC/AC', 'AB/BC', 'AC/BC'], answer: 1, why: 'Đối góc A là BC, cạnh huyền là AC.' },
       { id: 'm4-q2', q: 'Biết sin A = 0,6 và cạnh huyền 10. Cạnh đối góc A dài?', options: ['4', '6', '8', '16'], answer: 1, why: 'Cạnh đối = 10 · 0,6 = 6.' },
       { id: 'm4-q3', q: 'Nếu sin A = 3/5 thì cos A bằng?', options: ['3/4', '4/5', '5/3', '2/5'], answer: 1, why: 'cos² = 1 − 9/25 = 16/25 → cos A = 4/5.' },
-      { id: 'm4-q4', q: 'Tam giác vuông có hai cạnh chân 3 và 4. Cạnh huyền?', options: ['5', '6', '7', '12'], answer: 0, why: 'Theo Py-ta-go: √(9 + 16) = 5.' },
+      { id: 'm4-q4', q: 'Tam giác vuông có hai cạnh góc vuông 3 cm và 4 cm. Cạnh huyền bằng?', options: ['5', '6', '7', '12'], answer: 0, why: 'Theo Py-ta-go: √(9 + 16) = 5.' },
       { id: 'm4-q5', q: 'tan A = 1 với góc nhọn A khi A bằng?', options: ['30°', '45°', '60°', '90°'], answer: 1, why: 'Trong tam giác vuông cân hai cạnh góc vuông bằng nhau nên tan A = 1; đúng với góc nhọn A = 45°.' },
     ],
   },
@@ -428,7 +428,7 @@ export const MATH_STEPS = [
       { id: 'm25-q1', q: 'Với y = 2x + 1, giá trị tại x = 3 là?', options: ['5', '6', '7', '9'], answer: 2, why: 'Thay x = 3 vào công thức: f(3) = 2·3 + 1 = 6 + 1 = 7.' },
       { id: 'm25-q2', q: 'Điểm nào thuộc đồ thị y = x² − 1?', options: ['(0; 1)', '(1; 0)', '(2; 5)', '(−1; 2)'], answer: 1, why: 'Tại x = 1 thì y = 1 − 1 = 0.' },
       { id: 'm25-q3', q: 'Hàm số nào có đồ thị là đường thẳng?', options: ['y = x²', 'y = 3x − 2', 'y = 1/x', 'y = x³'], answer: 1, why: 'y = 3x − 2 là hàm số bậc nhất.' },
-      { id: 'm25-q4', q: 'Hàm số nào đồng biến trên R?', options: ['y = −2x + 1', 'y = 2x + 1', 'y = −x²', 'y = 1/x'], answer: 1, why: 'Hệ số góc 2 > 0 nên hàm tăng khi x tăng.' },
+      { id: 'm25-q4', q: 'Hàm số nào đồng biến trên ℝ?', options: ['y = −2x + 1', 'y = 2x + 1', 'y = −x²', 'y = 1/x'], answer: 1, why: 'Hệ số góc 2 > 0 nên hàm tăng khi x tăng.' },
     ],
   },
   {

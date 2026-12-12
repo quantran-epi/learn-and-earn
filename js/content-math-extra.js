@@ -108,13 +108,13 @@ export const MATH_EXTRA_LESSONS = [
     id: 'm36', title: 'Hàm số bậc nhất y = ax + b', emoji: '📈', level: 'Trung bình',
     idea: 'Đồ thị hàm số bậc nhất là một đường thẳng; hệ số a quyết định chiều biến thiên.',
     facts: [
-      'Nếu a > 0 hàm đồng biến; nếu a < 0 hàm nghịch biến trên R.',
+      'Nếu a > 0 hàm đồng biến; nếu a < 0 hàm nghịch biến trên ℝ.',
       'Đường thẳng cắt trục Oy tại (0; b) và cắt Ox tại (−b/a; 0) khi a ≠ 0.',
       'Hai đường thẳng song song khi cùng hệ số góc; vuông góc khi tích hệ số góc bằng −1.',
     ],
     formula: 'y = ax + b (a ≠ 0)',
     questions: [
-      { id: 'm36-q1', q: 'Hàm số y = −2x + 3 đồng biến hay nghịch biến trên R?', options: ['Đồng biến', 'Nghịch biến', 'Không đổi', 'Tùy thuộc x'], answer: 1, why: 'Hệ số a = −2 < 0 nên hàm nghịch biến.' },
+      { id: 'm36-q1', q: 'Hàm số y = −2x + 3 đồng biến hay nghịch biến trên ℝ?', options: ['Đồng biến', 'Nghịch biến', 'Không đổi', 'Tùy thuộc x'], answer: 1, why: 'Hệ số a = −2 < 0 nên hàm nghịch biến.' },
       { id: 'm36-q2', q: 'Đường thẳng y = 4x − 8 cắt trục Ox tại điểm nào?', options: ['(0; −8)', '(2; 0)', '(−2; 0)', '(0; 2)'], answer: 1, why: 'Đặt y = 0: 4x − 8 = 0 → x = 2.' },
       { id: 'm36-q3', q: 'Đường thẳng nào song song với y = 3x + 2?', options: ['y = −3x + 2', 'y = 3x − 5', 'y = (1/3)x + 2', 'y = 2x + 3'], answer: 1, why: 'Song song thì cùng hệ số góc a = 3, khác b.' },
       { id: 'm36-q4', q: 'Hệ số góc của đường thẳng qua A(1; 2) và B(3; 8) là?', options: ['2', '3', '4', '6'], answer: 1, why: 'a = (8 − 2)/(3 − 1) = 6/2 = 3.' },

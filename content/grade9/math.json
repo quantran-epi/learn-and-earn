@@ -71,7 +71,7 @@
           "options": [
             "1 nghiệm",
             "vô số nghiệm",
-            "không nghiệm",
+            "vô nghiệm",
             "2 nghiệm"
           ],
           "answer": 2,
@@ -670,7 +670,7 @@
         },
         {
           "id": "m53-q2",
-          "q": "Dữ liệu trên, điểm trung bình làm tròn đến một chữ số thập phân là?",
+          "q": "Biểu đồ ghi điểm 7: 2 học sinh, 8: 3 học sinh, 9: 1 học sinh. Điểm trung bình làm tròn đến một chữ số thập phân là?",
           "options": [
             "7,5",
             "7,8",
@@ -682,7 +682,7 @@
         },
         {
           "id": "m53-q3",
-          "q": "Dữ liệu trên, mốt là?",
+          "q": "Biểu đồ ghi điểm 7: 2 học sinh, 8: 3 học sinh, 9: 1 học sinh. Mốt của bảng điểm là?",
           "options": [
             "7",
             "8",
@@ -770,7 +770,7 @@
         },
         {
           "id": "m59-q5",
-          "q": "Phương trình x² + x + 1 = 0 có bao nhiêu nghiệm thực?",
+          "q": "Phương trình x² − 3x + 5 = 0 có bao nhiêu nghiệm thực?",
           "options": [
             "1",
             "2",
@@ -778,7 +778,7 @@
             "Vô số"
           ],
           "answer": 2,
-          "why": "Δ = 1 − 4 = −3 < 0 nên không có nghiệm thực. Loại 1 vì chỉ đúng khi Δ = 0; loại 2 vì chỉ đúng khi Δ > 0; loại “vô số” vì phương trình bậc hai không thể có vô số nghiệm."
+          "why": "Δ = (−3)² − 4·1·5 = 9 − 20 = −11 < 0 nên không có nghiệm thực. Loại 1 vì chỉ đúng khi Δ = 0; loại 2 vì chỉ đúng khi Δ > 0; loại “vô số” vì phương trình bậc hai không thể có vô số nghiệm."
         }
       ]
     },
@@ -1123,7 +1123,7 @@
         },
         {
           "id": "m4-q4",
-          "q": "Tam giác vuông có hai cạnh chân 3 và 4. Cạnh huyền?",
+          "q": "Tam giác vuông có hai cạnh góc vuông 3 cm và 4 cm. Cạnh huyền bằng?",
           "options": [
             "5",
             "6",
@@ -1304,7 +1304,7 @@
       "level": "Trung bình",
       "idea": "Đồ thị hàm số bậc nhất là một đường thẳng; hệ số a quyết định chiều biến thiên.",
       "facts": [
-        "Nếu a > 0 hàm đồng biến; nếu a < 0 hàm nghịch biến trên R.",
+        "Nếu a > 0 hàm đồng biến; nếu a < 0 hàm nghịch biến trên ℝ.",
         "Đường thẳng cắt trục Oy tại (0; b) và cắt Ox tại (−b/a; 0) khi a ≠ 0.",
         "Hai đường thẳng song song khi cùng hệ số góc; vuông góc khi tích hệ số góc bằng −1."
       ],
@@ -1312,7 +1312,7 @@
       "questions": [
         {
           "id": "m36-q1",
-          "q": "Hàm số y = −2x + 3 đồng biến hay nghịch biến trên R?",
+          "q": "Hàm số y = −2x + 3 đồng biến hay nghịch biến trên ℝ?",
           "options": [
             "Đồng biến",
             "Nghịch biến",
@@ -1915,7 +1915,7 @@
         },
         {
           "id": "m54-q2",
-          "q": "Với hàm trên, đi 5 km hết bao nhiêu?",
+          "q": "Thuê xe 100k rồi 20k mỗi km. Đi 5 km hết bao nhiêu?",
           "options": [
             "100k",
             "120k",
@@ -2002,7 +2002,7 @@
         },
         {
           "id": "m57-q4",
-          "q": "Rút 1 bi rồi hoàn lại, rút thêm 1 bi. Xác suất cả hai lần đỏ là?",
+          "q": "Túi có 1 bi đỏ, 4 bi xanh. Rút 1 bi rồi hoàn lại, rút thêm 1 bi. Xác suất cả hai lần đều đỏ là?",
           "options": [
             "1/25",
             "6/25",
@@ -2010,7 +2010,7 @@
             "1/5"
           ],
           "answer": 0,
-          "why": "(1/5)·(1/5) = 1/25 do có hoàn lại."
+          "why": "Mỗi lần P(đỏ) = 1/5. Hai lần độc lập (có hoàn lại) nên nhân lại: 1/5 · 1/5 = 1/25."
         }
       ]
     },
@@ -2418,7 +2418,7 @@
             "28"
           ],
           "answer": 1,
-          "why": "Tổng bằng 28, chia 4 được 7. Loại 6 vì lấy trung bình của 4 và 8; loại 8 là số lớn thứ ba; loại 28 là tổng mà quên chia."
+          "why": "Tổng bằng 28, chia 4 được 7. Loại 6 vì lấy trung bình của 4 và 8; loại 8 vì 8 chỉ là số đứng thứ ba khi xếp tăng dần, không phải trung bình cộng; loại 28 là tổng mà quên chia."
         },
         {
           "id": "m67-q2",
@@ -3670,7 +3670,7 @@
         },
         {
           "id": "m25-q4",
-          "q": "Hàm số nào đồng biến trên R?",
+          "q": "Hàm số nào đồng biến trên ℝ?",
           "options": [
             "y = −2x + 1",
             "y = 2x + 1",

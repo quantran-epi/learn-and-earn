@@ -49,6 +49,15 @@ const BANNED = [
   ['p50-q4', '0°C', 'thiếu khoảng trắng theo style file'],
   ['p21-q1', 'pa (Pa)', 'viết sai tên đơn vị'],
   ['e69-q4', 'laboratory school', 'distractor vô nghĩa'],
+  ['m67-q1', 'số lớn thứ ba', 'sai: 8 là số lớn thứ hai trong 4,6,8,10'],
+  ['m53-q2', 'Dữ liệu trên', 'đề mồ côi, không nêu lại dữ liệu'],
+  ['m53-q3', 'Dữ liệu trên', 'đề mồ côi, không nêu lại dữ liệu'],
+  ['m54-q2', 'hàm trên', 'đề mồ côi, phụ thuộc câu trước'],
+  ['m57-q4', 'Rút 1 bi rồi hoàn lại, rút thêm 1 bi. Xác suất cả hai lần đỏ là?', 'đề mồ côi, không nêu thành phần túi'],
+  ['m1-q5', 'không nghiệm', 'thuật ngữ sai, phải là "vô nghiệm"'],
+  ['m4-q4', 'cạnh chân', 'tối nghĩa, phải là "cạnh góc vuông"'],
+  ['m36-q1', 'trên R?', 'dùng ℝ cho nhất quán'],
+  ['m25-q4', 'trên R?', 'dùng ℝ cho nhất quán'],
 ];
 for (const [id, str, why] of BANNED) {
   const q = all.find((x) => x.id === id);

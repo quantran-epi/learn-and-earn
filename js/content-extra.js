@@ -23,7 +23,7 @@ export const EXTRA_STEPS = {
         { id: 'm59-q2', q: 'Phương trình x² + 4x + 4 = 0 có nghiệm như thế nào?', options: ['Hai nghiệm 2 và −2', 'Nghiệm kép x = 2', 'Nghiệm kép x = −2', 'Vô nghiệm'], answer: 2, why: 'Δ = 16 − 16 = 0 nên có nghiệm kép x = −b/(2a) = −4/2 = −2. Loại “2 và −2” vì Δ = 0 chứ không dương; loại x = 2 vì sai dấu; loại “vô nghiệm” vì chỉ đúng khi Δ < 0.' },
         { id: 'm59-q3', q: 'Biệt thức Δ của phương trình 3x² − 2x + 1 = 0 bằng?', options: ['8', '4', '−4', '−8'], answer: 3, why: 'Δ = b² − 4ac = (−2)² − 4·3·1 = 4 − 12 = −8. Loại 8 vì bỏ dấu trừ của kết quả; loại 4 vì quên trừ 4ac; loại −4 vì tính nhầm 4ac = 8.' },
         { id: 'm59-q4', q: 'Phương trình x² − 2x − 3 = 0 có hai nghiệm là?', options: ['−3 và 1', '3 và −1', '3 và 1', '−3 và −1'], answer: 1, why: 'Δ = 4 + 12 = 16 nên x = (2 ± 4)/2 = 3 và −1. Loại −3 và 1 vì tổng bằng −2; loại 3 và 1 vì tích bằng 3 chứ không phải −3; loại −3 và −1 vì tổng bằng −4.' },
-        { id: 'm59-q5', q: 'Phương trình x² + x + 1 = 0 có bao nhiêu nghiệm thực?', options: ['1', '2', '0', 'Vô số'], answer: 2, why: 'Δ = 1 − 4 = −3 < 0 nên không có nghiệm thực. Loại 1 vì chỉ đúng khi Δ = 0; loại 2 vì chỉ đúng khi Δ > 0; loại “vô số” vì phương trình bậc hai không thể có vô số nghiệm.' },
+        { id: 'm59-q5', q: 'Phương trình x² − 3x + 5 = 0 có bao nhiêu nghiệm thực?', options: ['1', '2', '0', 'Vô số'], answer: 2, why: 'Δ = (−3)² − 4·1·5 = 9 − 20 = −11 < 0 nên không có nghiệm thực. Loại 1 vì chỉ đúng khi Δ = 0; loại 2 vì chỉ đúng khi Δ > 0; loại “vô số” vì phương trình bậc hai không thể có vô số nghiệm.' },
       ],
     },
     {
@@ -163,7 +163,7 @@ export const EXTRA_STEPS = {
       ],
       formula: 'trung bình = tổng / số giá trị',
       questions: [
-        { id: 'm67-q1', q: 'Trung bình cộng của các số 4, 6, 8, 10 là?', options: ['6', '7', '8', '28'], answer: 1, why: 'Tổng bằng 28, chia 4 được 7. Loại 6 vì lấy trung bình của 4 và 8; loại 8 là số lớn thứ ba; loại 28 là tổng mà quên chia.' },
+        { id: 'm67-q1', q: 'Trung bình cộng của các số 4, 6, 8, 10 là?', options: ['6', '7', '8', '28'], answer: 1, why: 'Tổng bằng 28, chia 4 được 7. Loại 6 vì lấy trung bình của 4 và 8; loại 8 vì 8 chỉ là số đứng thứ ba khi xếp tăng dần, không phải trung bình cộng; loại 28 là tổng mà quên chia.' },
         { id: 'm67-q2', q: 'Trung vị của dãy 3, 5, 7, 9, 11 là?', options: ['5', '7', '9', '35'], answer: 1, why: 'Dãy đã sắp xếp, giá trị giữa là 7. Loại 5 và 9 là hai giá trị kề giữa; loại 35 là tổng các số.' },
         { id: 'm67-q3', q: 'Mốt của dãy 2, 3, 3, 4, 5 là?', options: ['2', '3', '4', '5'], answer: 1, why: 'Giá trị 3 xuất hiện hai lần, nhiều hơn mọi giá trị khác nên là mốt. Loại 2, 4, 5 vì mỗi giá trị chỉ xuất hiện một lần.' },
         { id: 'm67-q4', q: 'Dãy 1, 2, 3, 4, 5 có trung bình bằng 3. Thêm giá trị 9 vào dãy, trung bình mới bằng?', options: ['3', '4', '5', '6'], answer: 1, why: 'Tổng cũ 15, thêm 9 được 24, chia 6 được 4. Loại 3 vì giữ nguyên trung bình cũ; loại 5 vì lấy (3 + 9)/2 sai; loại 6 vì chia nhầm số lượng.' },

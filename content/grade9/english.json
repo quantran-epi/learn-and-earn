@@ -5054,15 +5054,15 @@
         },
         {
           "id": "e46-q5",
-          "q": "If it ___ tomorrow, we will stay at home.",
+          "q": "If they ___ early, they will get good seats.",
           "options": [
-            "rain",
-            "rains",
-            "will rain",
-            "rained"
+            "arrive",
+            "arrives",
+            "will arrive",
+            "arrived"
           ],
-          "answer": 1,
-          "why": "Điều kiện loại 1: If + hiện tại đơn, it rains; mệnh đề if không dùng will."
+          "answer": 0,
+          "why": "Điều kiện loại 1: mệnh đề if dùng hiện tại đơn, chủ ngữ số nhiều \"they\" nên dùng arrive; không dùng will trong mệnh đề if."
         }
       ]
     },

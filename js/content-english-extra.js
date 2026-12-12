@@ -325,7 +325,7 @@ export const ENGLISH_EXTRA_LESSONS = [
       { id: 'e46-q2', q: 'If she took the bus, she ___ late.', options: ['isn’t', 'wouldn’t be', 'won’t be', 'wasn’t'], answer: 1, why: 'Điều kiện loại 2: If + V2, would + V → wouldn’t be.' },
       { id: 'e46-q3', q: 'Unless it rains, we ___ the trip tomorrow.', options: ['will enjoy', 'enjoy', 'enjoyed', 'would enjoy'], answer: 0, why: 'Unless = if not; mệnh đề chính của loại 1 dùng will enjoy.' },
       { id: 'e46-q4', q: 'I would help you if I ___ time now.', options: ['have', 'had', 'will have', 'had had'], answer: 1, why: 'now chỉ hiện tại giả định → điều kiện loại 2: had.' },
-      { id: 'e46-q5', q: 'If it ___ tomorrow, we will stay at home.', options: ['rain', 'rains', 'will rain', 'rained'], answer: 1, why: 'Điều kiện loại 1: If + hiện tại đơn, it rains; mệnh đề if không dùng will.' },
+      { id: 'e46-q5', q: 'If they ___ early, they will get good seats.', options: ['arrive', 'arrives', 'will arrive', 'arrived'], answer: 0, why: 'Điều kiện loại 1: mệnh đề if dùng hiện tại đơn, chủ ngữ số nhiều "they" nên dùng arrive; không dùng will trong mệnh đề if.' },
     ],
   },
   {
