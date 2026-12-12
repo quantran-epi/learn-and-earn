@@ -89,11 +89,22 @@ function buildRing(ring, cx, cz) {
   const col = new Float32Array(nv * 3);
   const uv = new Float32Array(nv * 2);
   const idx = [];
-  // Màu theo cao độ + dốc + độ ẩm (biome-lite, chưa cần biome map đầy đủ ở P1).
-  // Bảng màu sáng hơn hẳn bản trước (0.055 → bệt đen); rock tách khỏi cỏ rõ.
-  // Rừng nhiệt đới: xanh là CHỦ ĐẠO, đá chỉ lộ trên vách dốc, tuyết chỉ trên đỉnh thật cao.
-  const grassLo = [0.055, 0.135, 0.055], grassHi = [0.105, 0.205, 0.085];
-  const rock = [0.42, 0.40, 0.37], snow = [0.86, 0.90, 0.99];   // 1.05 quá trắng, mất khối
+  // BẢNG MÀU THEO ĐỚI CAO ĐỘ THẬT (sếp: "phủ 1 màu xanh ngọc"). Trước đây chỉ có
+  // grassLo→grassHi = cùng 1 sắc xanh, nên 90 % diện tích là một màu.
+  // Màu lấy theo địa hình Việt Nam: đồng bằng lúa, đồi cỏ khô, núi thông, đá vôi sáng.
+  // Mốc phải theo PHÂN BỐ CAO ĐỘ THẬT của vùng nhìn (đo: 1400–1800 m chiếm 70 % khung
+  // vista), không theo cảm tính — đặt tuyết ở 1300 m là biến nửa khung thành màu bạc.
+  const BANDS = [
+    { h: 60,   c: [0.215, 0.255, 0.105] },   // 0–60: đồng bằng — xanh lúa non
+    { h: 200,  c: [0.270, 0.215, 0.115] },   // đất phù sa / đất nâu
+    { h: 450,  c: [0.140, 0.205, 0.065] },   // 60–450: đồi — lá đậm
+    { h: 700,  c: [0.300, 0.270, 0.120] },   // cỏ khô mùa đông (vàng rơm)
+    { h: 1000, c: [0.058, 0.125, 0.070] },   // 450–1000: núi thấp — thông đậm
+    { h: 1450, c: [0.090, 0.165, 0.075] },   // 1000–1450: rừng kín, xanh già
+    { h: 1750, c: [0.245, 0.230, 0.150] },   // 1450–1750: cỏ núi cao ngả vàng nâu
+    { h: 2050, c: [0.330, 0.320, 0.300] },   // 1750+: đá lộ
+  ];
+  const rock = [0.52, 0.50, 0.45], snow = [0.86, 0.90, 0.99];   // đá vôi VN sáng, không phải bazan
   for (let k = 0; k <= rows; k++) {
     const t = k / rows;
     const r = r0 * Math.pow(r1 / r0, t);          // giãn theo log → gần dày, xa thưa
@@ -107,17 +118,35 @@ function buildRing(ring, cx, cz) {
 
       const e = Math.max(4, r * 0.004);
       const slope = Math.hypot(heightAt(x + e, z) - heightAt(x - e, z), heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e);
-      let cr = grassLo[0], cg = grassLo[1], cb = grassLo[2];
       const real = (y - SEA) / VERT;          // cao độ thật, để ngưỡng màu không lệch theo VERT
-      const g2 = clamp(real / 900, 0, 1);
-      cr += (grassHi[0] - cr) * g2; cg += (grassHi[1] - cg) * g2; cb += (grassHi[2] - cb) * g2;
+      // Nội suy mượt giữa các đới: lấy 2 mốc kẹp real rồi lerp.
+      let cr = BANDS[0].c[0], cg = BANDS[0].c[1], cb = BANDS[0].c[2];
+      for (let i = 0; i < BANDS.length; i++) {
+        const cur = BANDS[i];
+        if (real <= cur.h || i === BANDS.length - 1) {
+          const prev = i ? BANDS[i - 1] : { h: 0, c: cur.c };
+          const span = Math.max(1, cur.h - prev.h);
+          const t2 = clamp((real - prev.h) / span, 0, 1);
+          cr = prev.c[0] + (cur.c[0] - prev.c[0]) * t2;
+          cg = prev.c[1] + (cur.c[1] - prev.c[1]) * t2;
+          cb = prev.c[2] + (cur.c[2] - prev.c[2]) * t2;
+          break;
+        }
+      }
+      // Nhiễu màu ±12 % theo toạ độ — địa hình thật không bao giờ phẳng một màu.
+      const cn = 0.88 + 0.24 * (0.5 + 0.5 * Math.sin(x * 0.0131 + z * 0.0097)
+        * Math.sin(x * 0.0029 - z * 0.0041));
+      cr *= cn; cg *= cn; cb *= cn;
+      // Đẩy bão hoà: kéo mỗi kênh ra xa mức xám của nó → hết cảm giác "xanh ngọc mờ".
+      const lum = (cr + cg + cb) / 3;
+      cr = lum + (cr - lum) * 1.45; cg = lum + (cg - lum) * 1.45; cb = lum + (cb - lum) * 1.45;
       const rk = clamp((slope / VERT - 0.72) / 0.42, 0, 1);   // >36° bắt đầu lộ đá, >57° đá hẳn
       cr += (rock[0] - cr) * rk; cg += (rock[1] - cg) * rk; cb += (rock[2] - cb) * rk;
       // Tuyết không phủ vách đứng: dốc > ~40° vẫn lộ đá, cho khối núi có vân.
       // DEM 292 m ở 20 km quá mượt → khối tuyết thành tấm trắng phẳng; thêm vân đá
       // dạng sóng để mắt đọc ra "núi" chứ không phải bức tường (0 draw call thêm).
       const snowRib = 0.5 + 0.5 * Math.sin((x * 0.021 + z * 0.017) * 3.0);
-      const sn = clamp((real - 1300) / 260, 0, 1) * (1 - clamp((slope / VERT - 1.60) / 0.55, 0, 1))
+      const sn = clamp((real - 1850) / 300, 0, 1) * (1 - clamp((slope / VERT - 1.60) / 0.55, 0, 1))
                * (1 - 0.45 * clamp((snowRib - 0.55) / 0.4, 0, 1) * clamp(real / 1800, 0, 1));
       cr += (snow[0] - cr) * sn; cg += (snow[1] - cg) * sn; cb += (snow[2] - cb) * sn;
       // Sông: xanh nước, hơi sáng hơn cỏ để đọc được ở 300 m.
@@ -169,18 +198,27 @@ function mulberry(seed) {
 const CELL = 384, PROP_R = 2000;
 
 function treeGeometries() {
-  // Cây rừng nhiệt đới: thân cao, tán tròn xếp tầng — bản trước tán dẹt (0.6) nên đọc
-  // ra "cây dù" (ảnh kiểm 2026-12-12).
-  // Tán phủ gần hết chiều cao (thân 0.5, tán 0.45–1.15): cây rừng kín, không "cây kem".
-  // Thân thấp hơn nữa để tán dính nhau thành khối rừng liền, không 'cọc + bóng'.
+  // Cây rừng nhiệt đới: thân thấp, tán tròn xếp tầng, dính nhau thành khối rừng liền.
   const trunk = new THREE.CylinderGeometry(0.022, 0.05, 0.34, 5, 1, true); trunk.translate(0, 0.17, 0);
   const b1 = new THREE.IcosahedronGeometry(0.34, 0); b1.scale(1.1, 1.0, 1.1); b1.translate(0, 0.60, 0);
   const b2 = new THREE.IcosahedronGeometry(0.26, 0); b2.scale(1.05, 0.95, 1.05); b2.translate(0.17, 0.84, -0.10);
   const b3 = new THREE.IcosahedronGeometry(0.23, 0); b3.scale(1.1, 0.9, 1.1); b3.translate(-0.16, 0.44, 0.14);
-  const parts = [trunk, b1, b2, b3];
-  // Silhouette: đỉnh tán sáng, gốc tán + thân tối. Vertex color nhân với instanceColor
-  // → 0 draw call thêm (sếp: cây 30 m trông như cục bóng, 2026-12-12).
-  const partShade = [0.42, 1.0, 0.86, 0.72];   // trunk, b1, b2, b3
+  // Silhouette: thân tối, tán sáng dần lên đỉnh (vertex color, 0 draw call thêm).
+  return mergeParts([trunk, b1, b2, b3], [0.42, 1.0, 0.86, 0.72]);
+}
+
+
+// Thông: 3 nón chồng + thân trụ. Cùng cách merge để chỉ tốn 1 draw call nữa.
+function pineGeometry() {
+  const trunk = new THREE.CylinderGeometry(0.02, 0.04, 0.55, 4, 1, true); trunk.translate(0, 0.27, 0);
+  const c1 = new THREE.ConeGeometry(0.34, 0.55, 6); c1.translate(0, 0.62, 0);
+  const c2 = new THREE.ConeGeometry(0.26, 0.46, 6); c2.translate(0, 0.92, 0);
+  const c3 = new THREE.ConeGeometry(0.17, 0.38, 6); c3.translate(0, 1.18, 0);
+  return mergeParts([trunk, c1, c2, c3], [0.35, 0.80, 0.95, 1.0]);
+}
+
+// Gộp nhiều geometry thành 1, kèm vertex color (thân tối, tán sáng dần lên đỉnh).
+function mergeParts(parts, partShade) {
   let total = 0; for (const g of parts) total += g.attributes.position.count;
   const P = new Float32Array(total * 3), Nn = new Float32Array(total * 3), C = new Float32Array(total * 3);
   const idx = []; let off = 0;
@@ -189,10 +227,10 @@ function treeGeometries() {
     Nn.set(g.attributes.normal.array, off * 3);
     const shade = partShade[pi];
     const pa = g.attributes.position.array;
+    let ymax = 0.9; for (let i = 1; i < pa.length; i += 3) if (pa[i] > ymax) ymax = pa[i];
     for (let i = 0; i < g.attributes.position.count; i++) {
-      // trong mỗi tán: thấp tối hơn cao (nắng trăng từ trên)
       const y = pa[i * 3 + 1];
-      const k = shade * (pi === 0 ? 1 : 0.66 + 0.34 * clamp(y / 0.9, 0, 1));
+      const k = shade * (pi === 0 ? 1 : 0.66 + 0.34 * clamp(y / ymax, 0, 1));
       C[(off + i) * 3] = k; C[(off + i) * 3 + 1] = k; C[(off + i) * 3 + 2] = k;
     }
     const ix = g.index;
@@ -456,9 +494,13 @@ export async function mountOpenWorld(host, opts) {
   const bushGeo = new THREE.IcosahedronGeometry(0.5, 0); bushGeo.scale(1.1, 0.85, 1.1); bushGeo.translate(0, 0.30, 0);
   const CAP_TREES = 18000, CAP_BUSH = 11000;
   const leafMat = () => new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true });
+  // Thông là InstancedMesh RIÊNG (hình khác, không chung geometry) → +1 draw call.
+  const pineGeo = pineGeometry();
+  const CAP_PINE = 9000;
   const trees = new THREE.InstancedMesh(treeGeo, leafMat(), CAP_TREES);
+  const pines = new THREE.InstancedMesh(pineGeo, leafMat(), CAP_PINE);
   const bushes = new THREE.InstancedMesh(bushGeo, leafMat(), CAP_BUSH);
-  for (const m of [trees, bushes]) {
+  for (const m of [trees, pines, bushes]) {
     m.frustumCulled = false;
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     scene.add(m);
@@ -484,7 +526,11 @@ export async function mountOpenWorld(host, opts) {
       if (slope > 1.4) continue;                             // vách đá trần
       if (fbmLocal(x, z) < 0.12) continue;                   // chỉ ~12% bãi trống: rừng kín
       const s = 6 + rng() * 7;
-      list.push({ x, z, y: propGroundY(x, z, 0.35), s, rot: rng() * 6.283, tint: rng(), bush: rng() < 0.75 });
+      // Loại cây theo đới cao độ thật: thông chiếm núi thấp–trung (400–1700 m),
+      // cây lá rộng giữ đồi thấp. Cả hai đều là instance nên chỉ +1 draw call.
+      const real = h / VERT;
+      const pine = real > 420 && rng() < clamp((real - 420) / 700, 0, 0.85);
+      list.push({ x, z, y: propGroundY(x, z, 0.35), s, rot: rng() * 6.283, tint: rng(), pine, bush: !pine && rng() < 0.75 });
     }
     return list;
   }
@@ -526,14 +572,21 @@ export async function mountOpenWorld(host, opts) {
   }
 
   function rebuildProps() {
-    let ti = 0, bi = 0;
+    let ti = 0, pi = 0, bi = 0;
     for (const list of propCells.values()) {
       for (const c of list) {
         dummy.position.set(c.x, c.y, c.z);
         dummy.rotation.set(0, c.rot, 0);
         dummy.scale.setScalar(c.s);
         dummy.updateMatrix();
-        if (ti < CAP_TREES) {
+        if (c.pine) {
+          if (pi < CAP_PINE) {
+            pines.setMatrixAt(pi, dummy.matrix);
+            col.setHex(0x5c8452).offsetHSL((c.tint - 0.5) * 0.03, (c.tint - 0.5) * 0.10, (c.tint - 0.5) * 0.14);
+            pines.setColorAt(pi, col);
+            pi++;
+          }
+        } else if (ti < CAP_TREES) {
           trees.setMatrixAt(ti, dummy.matrix);
           col.setHex(0x7d9c58).offsetHSL((c.tint - 0.5) * 0.06, (c.tint - 0.5) * 0.16, (c.tint - 0.5) * 0.22);
           trees.setColorAt(ti, col);
@@ -550,10 +603,11 @@ export async function mountOpenWorld(host, opts) {
         }
       }
     }
-    trees.count = ti; bushes.count = bi;
-    trees.instanceMatrix.needsUpdate = true; bushes.instanceMatrix.needsUpdate = true;
-    if (trees.instanceColor) trees.instanceColor.needsUpdate = true;
-    if (bushes.instanceColor) bushes.instanceColor.needsUpdate = true;
+    trees.count = ti; pines.count = pi; bushes.count = bi;
+    for (const m of [trees, pines, bushes]) {
+      m.instanceMatrix.needsUpdate = true;
+      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    }
     propsDirty = false;
   }
 
@@ -593,6 +647,7 @@ export async function mountOpenWorld(host, opts) {
     if (knob) knob.style.transform = 'translate(-50%,-50%)';
   }
   function onDown(e) {
+    if (orbitMode) return;
     if (e.pointerType !== 'mouse' && e.clientX < innerWidth * 0.5 && stickId === null) {
       stickId = e.pointerId; lookX = e.clientX; lookY = e.clientY;
       showStick(true, e.clientX, e.clientY);
@@ -603,6 +658,7 @@ export async function mountOpenWorld(host, opts) {
     }
   }
   function onMove(e) {
+    if (orbitMode) return;
     if (e.pointerId === stickId) {
       let dx = e.clientX - lookX, dy = e.clientY - lookY;
       const d = Math.hypot(dx, dy);
@@ -626,10 +682,48 @@ export async function mountOpenWorld(host, opts) {
   canvas.addEventListener('pointercancel', onUp);
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('wheel', (e) => {
+    if (orbitMode) return;                 // để OrbitControls lo zoomToCursor
     e.preventDefault();
     speedMul = clamp(speedMul * (e.deltaY < 0 ? 1.25 : 0.8), 10, 8000);
     updateHud();
   }, { passive: false });
+
+  /* ---------- chế độ XEM: OrbitControls (cùng bộ tham số chợ Tết) ---------- */
+  // Bay là mặc định; Xem cho phép xoay quanh điểm nhìn + zoom theo con trỏ — thứ mà
+  // free-fly tự viết không có (sếp yêu cầu 2026-12-12).
+  let ctl = null, orbitMode = false;
+  async function setOrbit(on) {
+    if (on === orbitMode) return;
+    orbitMode = on;
+    if (on) {
+      try {
+        if (!ctl) {
+          const mod = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js');
+          ctl = new mod.OrbitControls(camera, canvas);
+          ctl.enableDamping = true; ctl.dampingFactor = 0.055;
+          ctl.rotateSpeed = 0.55; ctl.zoomSpeed = 0.85;
+          ctl.zoomToCursor = true;
+          ctl.minDistance = 60; ctl.maxDistance = 9000;
+          ctl.minPolarAngle = 0.18; ctl.maxPolarAngle = Math.PI / 2.04;
+          ctl.screenSpacePanning = true;
+        }
+        // target = điểm trước mặt 1.2 km, ngang tầm mắt → orbit quanh khối núi đang nhìn.
+        const d = 1200;
+        ctl.target.set(px - Math.sin(yaw) * d, py - 200, pz - Math.cos(yaw) * d);
+        ctl.enabled = true;
+        ctl.update();
+      } catch (err) { console.warn('OrbitControls:', err); orbitMode = false; }
+    } else if (ctl) {
+      ctl.enabled = false;
+      // trả vị trí/góc về free-fly để không giật khi chuyển lại
+      py = camera.position.y;
+      px = camera.position.x; pz = camera.position.z;
+      yaw = camera.rotation.y; pitch = clamp(camera.rotation.x, -1.3, 1.3);
+      vel.set(0, 0, 0);
+      lastCX = 1e9; lastCZ = 1e9;
+    }
+    syncOrbitCtl();
+  }
 
   const onKey = (e, down) => {
     keys[e.code] = down;
@@ -653,6 +747,14 @@ export async function mountOpenWorld(host, opts) {
     }
   }
   function setAuto(on) { auto = !!on; syncAutoCtl(); }
+  const orbitBtn = ui.orbit || null;
+  function syncOrbitCtl() {
+    if (orbitBtn) {
+      orbitBtn.textContent = orbitMode ? 'Xem: BẬT' : 'Xem: TẮT';
+      orbitBtn.classList.toggle('on', orbitMode);
+    }
+  }
+  if (orbitBtn) orbitBtn.addEventListener('click', () => setOrbit(!orbitMode));
   if (autoBtn) autoBtn.addEventListener('click', () => setAuto(!auto));
   if (ui.speedDown) ui.speedDown.addEventListener('click', () => { speedMul = clamp(speedMul / 10, 10, 8000); updateHud(); });
   if (ui.speedUp) ui.speedUp.addEventListener('click', () => { speedMul = clamp(speedMul * 10, 10, 8000); updateHud(); });
@@ -698,6 +800,22 @@ export async function mountOpenWorld(host, opts) {
     const dt = Math.min(clock.getDelta(), 0.05);
     elapsed += dt;
 
+    if (orbitMode) {
+      // Xem: OrbitControls tự lo camera (damping). Chỉ cần đồng bộ px/pz để vòng địa
+      // hình + prop bám theo camera, và giữ skydome gắn camera.
+      ctl.update();
+      px = camera.position.x; pz = camera.position.z; py = camera.position.y;
+      const movedSq0 = (px - lastCX) ** 2 + (pz - lastCZ) ** 2;
+      if (movedSq0 > 1500 * 1500) recenter(px, pz);
+      propsT += dt;
+      if (propsT > 0.6) { propsT = 0; updateProps(px, pz); }
+      if (propsDirty) rebuildProps();
+      sky.position.copy(camera.position);
+      sky.material.uniforms.t.value = elapsed;
+      updateMeteors(dt, elapsed);
+      renderer.render(scene, camera);
+      return;
+    }
     // --- chế độ auto: chạy theo path, mượt tuyệt đối (không phụ thuộc input) ---
     if (auto) {
       autoT += dt;
@@ -786,7 +904,7 @@ export async function mountOpenWorld(host, opts) {
     const i = renderer.info.render;
     return {
       tris: i.triangles, calls: i.calls,
-      props: trees.count + bushes.count, dem: demInfo && demInfo.N,
+      props: trees.count + pines.count + bushes.count, dem: demInfo && demInfo.N,
       extentKm: Math.round(WORLD / 1000),
       p95, ratio, auto, speed: speedMul,
       pos: { x: Math.round(px), y: Math.round(py), z: Math.round(pz) },
@@ -802,6 +920,7 @@ export async function mountOpenWorld(host, opts) {
   }
   function dispose() {
     running = false; cancelAnimationFrame(raf);
+    if (ctl) ctl.dispose();
     removeEventListener('keydown', kd); removeEventListener('keyup', ku);
     ro.disconnect();
     scene.traverse((o) => {

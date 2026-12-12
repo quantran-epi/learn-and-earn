@@ -85,6 +85,7 @@
     <span id="spd">×100 m/s</span>
     <button type="button" id="spd-up" aria-label="Tăng tốc độ">+</button>
     <button type="button" id="auto">Auto: TẮT</button>
+    <button type="button" id="orbit">Xem: TẮT</button>
   </div>
 </div>
 
@@ -114,6 +115,7 @@ try {
       speedUp: document.getElementById('spd-up'),
       speedDown: document.getElementById('spd-down'),
       auto: document.getElementById('auto'),
+      orbit: document.getElementById('orbit'),
       loading: document.getElementById('load'),
       progress: (pct) => {
         document.getElementById('lbar').style.width = pct + '%';
