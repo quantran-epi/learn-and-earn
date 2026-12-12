@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "355926a871",
+  "version": "10525c6456",
   "steps": [
     {
       "id": "e6",
@@ -226,11 +226,11 @@
           "options": [
             "was watching",
             "watch",
-            "watched",
+            "am watching",
             "have watched"
           ],
           "answer": 0,
-          "why": "Sau “while” phải là hành động đang diễn ra → quá khứ tiếp diễn was watching. Loại “watched” vì while không đi với thì đơn chỉ hành động ngắn."
+          "why": "Hành động đang diễn ra làm nền sau “while” dùng quá khứ tiếp diễn: was watching. Loại “watch” chưa chia; “have watched” sai thì; “am watching” là hiện tại tiếp diễn, không hợp với “went off”."
         },
         {
           "id": "e11-q2",
@@ -1832,7 +1832,7 @@
         },
         {
           "id": "e17-q2",
-          "q": "If it rains tomorrow, we ___ the picnic.",
+          "q": "If it rains tomorrow, I am sure we ___ the picnic.",
           "options": [
             "cancel",
             "would cancel",
@@ -1840,7 +1840,7 @@
             "will cancel"
           ],
           "answer": 3,
-          "why": "Loại 1: mệnh đề chính dùng will cancel."
+          "why": "Câu dự đoán về tương lai (I am sure) → mệnh đề chính dùng will cancel."
         },
         {
           "id": "e17-q3",
@@ -2385,10 +2385,10 @@
             "An",
             "A",
             "The",
-            "No article"
+            "Few"
           ],
           "answer": 2,
-          "why": "Nước trong chai này đã được xác định → The water."
+          "why": "Nước trong chai này đã xác định → The water. “A/An” sai vì water không đếm được; “Few” chỉ đi với danh từ đếm được số nhiều."
         },
         {
           "id": "e36-q3",
@@ -2461,10 +2461,10 @@
             "for",
             "on",
             "at",
-            "in"
+            "about"
           ],
           "answer": 2,
-          "why": "Giỏi môn gì → good at (chuẩn thi Việt Nam). Loại “in” vì good in maths chỉ là cách nói Mỹ, không dùng trong đề thi; “on” và “for” sai nghĩa."
+          "why": "Giỏi môn gì → good at. “good for” = có lợi cho (good for your health), không phải giỏi; “good about/on” không phải cụm chuẩn."
         },
         {
           "id": "e37-q3",
@@ -2772,7 +2772,7 @@
         },
         {
           "id": "e41-q3",
-          "q": "It is ___ to drive after drinking. (safe)",
+          "q": "It is ___ to drive after drinking — a dangerous habit. (safe)",
           "options": [
             "safe",
             "safely",
@@ -2780,7 +2780,7 @@
             "unsafe"
           ],
           "answer": 3,
-          "why": "Ý nghĩa là không an toàn → unsafe, đứng sau It is."
+          "why": "“a dangerous habit” buộc nghĩa phủ định → unsafe; safe là tính từ trái nghĩa, safely là trạng từ, safety là danh từ."
         },
         {
           "id": "e41-q4",
@@ -2799,12 +2799,12 @@
           "q": "The new machine needs regular ___. (maintain)",
           "options": [
             "maintain",
-            "maintaining",
+            "maintainable",
             "maintenance",
             "maintained"
           ],
           "answer": 2,
-          "why": "Sau tính từ regular cần danh từ → maintenance."
+          "why": "Sau tính từ regular cần danh từ → maintenance; maintain là động từ, maintainable là tính từ, maintained là V3."
         }
       ]
     },
@@ -3519,15 +3519,15 @@
       "questions": [
         {
           "id": "e67-q1",
-          "q": "Choose the correct noun: The ___ of the internet has changed our lives.",
+          "q": "Choose the correct noun: The ___ of the internet was a turning point in communication.",
           "options": [
             "invention",
-            "inventing",
+            "inventive",
             "inventor",
             "invent"
           ],
           "answer": 0,
-          "why": "Cần danh từ chỉ sự việc: invention. Loại “invent” là động từ; loại “inventor” chỉ người phát minh; loại “inventing” là dạng V-ing, không dùng sau “the … of”."
+          "why": "Cần danh từ chỉ sự việc → invention. Loại “invent” vì là động từ; loại “inventor” vì chỉ người, không thể là “bước ngoặt”; loại “inventive” vì là tính từ."
         },
         {
           "id": "e67-q2",
@@ -4099,7 +4099,7 @@
         },
         {
           "id": "e4-q5",
-          "q": "If you study hard, you ___ the exam.",
+          "q": "If you study hard, I am sure you ___ the exam.",
           "options": [
             "will pass",
             "passed",
@@ -4107,7 +4107,7 @@
             "would pass"
           ],
           "answer": 0,
-          "why": "Mệnh đề chính của loại 1 dùng will → will pass."
+          "why": "Câu dự đoán (I am sure) nên mệnh đề chính dùng will → will pass; “pass” là hiện tại đơn, không dùng cho lời dự đoán."
         }
       ]
     },

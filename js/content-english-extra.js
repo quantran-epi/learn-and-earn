@@ -143,7 +143,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     formula: 'an + âm nguyên âm · the + đã xác định · Ø + cụm cố định',
     questions: [
       { id: 'e36-q1', q: 'I saw ___ eagle flying over the lake.', options: ['a', 'an', 'the', 'no article'], answer: 1, why: 'eagle bắt đầu bằng âm /iː/ → an eagle.' },
-      { id: 'e36-q2', q: '___ water in this bottle is cold.', options: ['A', 'An', 'The', 'No article'], answer: 2, why: 'Nước trong chai này đã được xác định → The water.' },
+      { id: 'e36-q2', q: '___ water in this bottle is cold.', options: ['A', 'An', 'The', 'Few'], answer: 2, why: 'Nước trong chai này đã xác định → The water. “A/An” sai vì water không đếm được; “Few” chỉ đi với danh từ đếm được số nhiều.' },
       { id: 'e36-q3', q: 'She goes to ___ school by bike every day.', options: ['a', 'an', 'any', 'no article'], answer: 3, why: 'go to school là cụm chỉ hoạt động học tập, không dùng mạo từ.' },
       { id: 'e36-q4', q: 'It is ___ hour’s walk to the station.', options: ['a', 'an', 'the', 'any'], answer: 1, why: 'hour bắt đầu bằng nguyên âm /aʊ/ (h câm) → an. Loại “a” vì sai âm; “the” vì chưa xác định; “any” vô nghĩa ở đây.' },
       { id: 'e36-q5', q: 'Which noun is uncountable?', options: ['Advice', 'Suggestion', 'Applicant', 'Interview'], answer: 0, why: 'advice là danh từ không đếm được; không nói "an advice".' },
@@ -161,7 +161,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     formula: 'adj + giới từ cố định · V + giới từ cố định',
     questions: [
       { id: 'e37-q1', q: 'She is interested ___ learning Vietnamese.', options: ['in', 'on', 'at', 'with'], answer: 0, why: 'Cụm cố định: interested in + V-ing.' },
-      { id: 'e37-q2', q: 'He is good ___ maths.', options: ['at', 'in', 'on', 'for'], answer: 0, why: 'Giỏi môn gì → good at (chuẩn thi Việt Nam). Loại “in” vì good in maths chỉ là cách nói Mỹ, không dùng trong đề thi; “on” và “for” sai nghĩa.' },
+      { id: 'e37-q2', q: 'He is good ___ maths.', options: ['at', 'about', 'on', 'for'], answer: 0, why: 'Giỏi môn gì → good at. “good for” = có lợi cho (good for your health), không phải giỏi; “good about/on” không phải cụm chuẩn.' },
       { id: 'e37-q3', q: 'I am looking forward ___ your reply.', options: ['to', 'at', 'for', 'on'], answer: 0, why: 'look forward to là cụm cố định, luôn có to.' },
       { id: 'e37-q4', q: 'We arrived ___ Hanoi late at night.', options: ['in', 'at', 'on', 'to'], answer: 0, why: 'Đi đến thành phố → arrive in Hanoi; arrive at dùng cho nơi cụ thể.' },
       { id: 'e37-q5', q: 'She apologised ___ being late.', options: ['for', 'to', 'about', 'with'], answer: 0, why: 'apologise for + V-ing = xin lỗi vì đã làm gì.' },
@@ -234,9 +234,9 @@ export const ENGLISH_EXTRA_LESSONS = [
     questions: [
       { id: 'e41-q1', q: 'His advice was very ___. (use)', options: ['use', 'useful', 'usefully', 'usefulness'], answer: 1, why: 'Sau very cần tính từ → useful.' },
       { id: 'e41-q2', q: 'The ___ of the new road has reduced traffic jams. (construct)', options: ['construct', 'construction', 'constructive', 'constructively'], answer: 1, why: 'Sau The và trước of cần danh từ → construction.' },
-      { id: 'e41-q3', q: 'It is ___ to drive after drinking. (safe)', options: ['safe', 'safely', 'unsafe', 'safety'], answer: 2, why: 'Ý nghĩa là không an toàn → unsafe, đứng sau It is.' },
+      { id: 'e41-q3', q: 'It is ___ to drive after drinking — a dangerous habit. (safe)', options: ['safe', 'safely', 'unsafe', 'safety'], answer: 2, why: '“a dangerous habit” buộc nghĩa phủ định → unsafe; safe là tính từ trái nghĩa, safely là trạng từ, safety là danh từ.' },
       { id: 'e41-q4', q: 'She treated the guests ___. (kind)', options: ['kind', 'kindly', 'kindness', 'unkind'], answer: 1, why: 'Trạng từ sửa động từ treated → kindly.' },
-      { id: 'e41-q5', q: 'The new machine needs regular ___. (maintain)', options: ['maintain', 'maintenance', 'maintaining', 'maintained'], answer: 1, why: 'Sau tính từ regular cần danh từ → maintenance.' },
+      { id: 'e41-q5', q: 'The new machine needs regular ___. (maintain)', options: ['maintain', 'maintenance', 'maintainable', 'maintained'], answer: 1, why: 'Sau tính từ regular cần danh từ → maintenance; maintain là động từ, maintainable là tính từ, maintained là V3.' },
     ],
   },
   {

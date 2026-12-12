@@ -346,7 +346,7 @@ export const EXTRA_STEPS = {
       ],
       formula: 'V + tion/ment ; adj + ness/ity',
       questions: [
-        { id: 'e67-q1', q: 'Choose the correct noun: The ___ of the internet has changed our lives.', options: ['invent', 'invention', 'inventor', 'inventing'], answer: 1, why: 'Cần danh từ chỉ sự việc: invention. Loại “invent” là động từ; loại “inventor” chỉ người phát minh; loại “inventing” là dạng V-ing, không dùng sau “the … of”.' },
+        { id: 'e67-q1', q: 'Choose the correct noun: The ___ of the internet was a turning point in communication.', options: ['invent', 'invention', 'inventor', 'inventive'], answer: 1, why: 'Cần danh từ chỉ sự việc → invention. Loại “invent” vì là động từ; loại “inventor” vì chỉ người, không thể là “bước ngoặt”; loại “inventive” vì là tính từ.' },
         { id: 'e67-q2', q: 'Choose the correct noun: Her ___ makes everyone around her happy.', options: ['kind', 'kindly', 'kindness', 'kinder'], answer: 2, why: 'Cần danh từ chỉ phẩm chất: kindness. Loại “kind” là tính từ; loại “kindly” là trạng từ; loại “kinder” là so sánh hơn.' },
         { id: 'e67-q3', q: 'Choose the correct noun: The company plans to increase ___.', options: ['produce', 'production', 'productive', 'productively'], answer: 1, why: 'Cần danh từ chỉ hoạt động sản xuất: production. Loại “produce” là động từ (hoặc danh từ chỉ nông sản); loại “productive” là tính từ; loại “productively” là trạng từ.' },
         { id: 'e67-q4', q: 'Choose the correct noun: We must protect the ___ of our environment.', options: ['beautiful', 'beauty', 'beautifully', 'beautify'], answer: 1, why: 'Cần danh từ: beauty. Loại “beautiful” là tính từ; loại “beautifully” là trạng từ; loại “beautify” là động từ.' },

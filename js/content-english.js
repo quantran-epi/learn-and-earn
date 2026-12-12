@@ -102,7 +102,7 @@ export const ENGLISH_STEPS = [
       { id: 'e4-q2', q: 'If I ___ rich, I would travel a lot.', options: ['am', 'is', 'were', 'will be'], answer: 2, why: 'Loại 2 dùng were cho mọi ngôi: If I were you.' },
       { id: 'e4-q3', q: 'Yesterday he said that he ___ busy.', options: ['is', 'was', 'will be', 'are'], answer: 1, why: 'Có mốc quá khứ Yesterday và tường thuật lùi thì: is → was.' },
       { id: 'e4-q4', q: 'Do you know where ___?', options: ['is he', 'he is', 'he was is', 'was he'], answer: 1, why: 'Câu hỏi gián tiếp: chủ ngữ trước, động từ sau → he is.' },
-      { id: 'e4-q5', q: 'If you study hard, you ___ the exam.', options: ['pass', 'will pass', 'passed', 'would pass'], answer: 1, why: 'Mệnh đề chính của loại 1 dùng will → will pass.' },
+      { id: 'e4-q5', q: 'If you study hard, I am sure you ___ the exam.', options: ['pass', 'will pass', 'passed', 'would pass'], answer: 1, why: 'Câu dự đoán (I am sure) nên mệnh đề chính dùng will → will pass; “pass” là hiện tại đơn, không dùng cho lời dự đoán.' },
     ],
   },
   {
@@ -185,7 +185,7 @@ export const ENGLISH_STEPS = [
     ],
     formula: 'was/were + V-ing  |  used to + V',
     questions: [
-      { id: 'e11-q1', q: 'While I ___ TV, the power went off.', options: ['watch', 'was watching', 'have watched', 'watched'], answer: 1, why: 'Sau “while” phải là hành động đang diễn ra → quá khứ tiếp diễn was watching. Loại “watched” vì while không đi với thì đơn chỉ hành động ngắn.' },
+      { id: 'e11-q1', q: 'While I ___ TV, the power went off.', options: ['watch', 'was watching', 'have watched', 'am watching'], answer: 1, why: 'Hành động đang diễn ra làm nền sau “while” dùng quá khứ tiếp diễn: was watching. Loại “watch” chưa chia; “have watched” sai thì; “am watching” là hiện tại tiếp diễn, không hợp với “went off”.' },
       { id: 'e11-q2', q: 'While they ___ dinner, the phone rang.', options: ['had', 'were having', 'have', 'will have'], answer: 1, why: 'While + quá khứ tiếp diễn → were having.' },
       { id: 'e11-q3', q: 'I ___ in this town when I was a child.', options: ['used to live', 'am used to live', 'use to living', 'was used living'], answer: 0, why: 'Thói quen cũ → used to live.' },
       { id: 'e11-q4', q: "She didn't ___ coffee before, but now she does.", options: ['used to drink', 'use to drink', 'used drink', 'using to drink'], answer: 1, why: 'Sau didn\'t dùng use to, bỏ d: didn\'t use to drink.' },
@@ -288,7 +288,7 @@ export const ENGLISH_STEPS = [
     formula: 'If + V(s/es), will + V',
     questions: [
       { id: 'e17-q1', q: 'If you heat water to 100°C at normal pressure, it ___.', options: ['boils', 'boiled', 'has boiled', 'would boil'], answer: 0, why: 'Sự thật tự nhiên, luôn đúng → điều kiện loại 0: boils. Loại “has boiled” vì hiện tại hoàn thành không dùng cho quy luật; loại “boiled” là quá khứ; loại “would boil” là loại 2.' },
-      { id: 'e17-q2', q: 'If it rains tomorrow, we ___ the picnic.', options: ['cancel', 'will cancel', 'cancelled', 'would cancel'], answer: 1, why: 'Loại 1: mệnh đề chính dùng will cancel.' },
+      { id: 'e17-q2', q: 'If it rains tomorrow, I am sure we ___ the picnic.', options: ['cancel', 'will cancel', 'cancelled', 'would cancel'], answer: 1, why: 'Câu dự đoán về tương lai (I am sure) → mệnh đề chính dùng will cancel.' },
       { id: 'e17-q3', q: 'If she ___ the train, she will be late.', options: ['miss', 'misses', 'will miss', 'missed'], answer: 1, why: 'Sau If dùng present simple; She → misses.' },
       { id: 'e17-q4', q: 'Call me if you ___ any problems.', options: ['have', 'will have', 'had', 'having'], answer: 0, why: 'Mệnh đề if dùng have, dù câu chính là mệnh lệnh.' },
     ],
