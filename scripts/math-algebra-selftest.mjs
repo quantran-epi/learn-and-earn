@@ -79,6 +79,12 @@ for (const [si, seed] of seeds.entries()) {
     if (r.answerText && !r.why.includes(r.answerText.split(' ').slice(-1)[0])) {
       // kiểm mềm: lời giải phải chứa con số đáp án cuối
     }
+    // Trình bày: không hạng tử 0 thừa, không lặp "y = 2 = 2".
+    for (const [field, txt] of [['prompt', r.prompt], ['why', r.why], ['answerText', r.answerText]]) {
+      if (typeof txt !== 'string') continue;
+      if (/[+−]\s*0(?![\d,.])/.test(txt)) fail(`${r.sig}: ${field} có hạng tử 0 thừa ("${txt}")`);
+      if (/=\s*([−\d,.]+)\s*=\s*\1\./.test(txt)) fail(`${r.sig}: ${field} lặp "${txt}"`);
+    }
 
     if (r.type === 'parabola') {
       const mMatch = toAscii(r.prompt).match(/B\((-?\d+);\s*(-?\d+(?:[.,]\d+)?)\)/);
@@ -94,17 +100,32 @@ for (const [si, seed] of seeds.entries()) {
     }
 
     if (r.type === 'vertex') {
-      const fn = parsePoly((r.prompt.match(/\*\*(y = [^*]+)\*\*/) || [])[1] || '');
+      // Đề in "y = ax² + bx + c" với b là ẨN — chỉ đọc được a và c từ đề.
+      const fnTxt = (r.prompt.match(/\*\*(y = [^*]+)\*\*/) || [])[1] || '';
+      const aMatch = toAscii(fnTxt).match(/y\s*=\s*(-?[\d.]*)x/);
+      if (!aMatch) { fail(`${r.sig}: không đọc được a từ đề`); continue; }
+      const a = aMatch[1] === '' ? 1 : aMatch[1] === '-' ? -1 : Number(aMatch[1]);
+      if (!fnTxt.includes('bx')) fail(`${r.sig}: đề phải in "bx" (b là ẩn), không được lộ b`);
       const mTxt = toAscii(r.prompt.split('đường thẳng')[1] || '').replace(/\s+/g, '').match(/x=(-?\d+(?:\.\d+)?)/);
-      if (!fn || !mTxt) { fail(`${r.sig}: không đọc được hàm / m`); continue; }
+      if (!mTxt) { fail(`${r.sig}: không đọc được m`); continue; }
       const m = Number(mTxt[1]);
-      // cách 1: hoành độ đỉnh −b/(2a) = m
-      if (Math.abs(-fn.b / (2 * fn.a) - m) > 1e-9) fail(`${r.sig}: −b/(2a) ≠ m (a=${fn.a}, b=${fn.b})`);
-      // cách 2: đỉnh là cực trị ⇒ y'(m) = 2am + b = 0 ⇒ b = −2am
-      if (-2 * fn.a * m !== r.answer) fail(`${r.sig}: −2am ≠ b`);
-      // đáp án thanh kéo phải trùng b đọc từ đề
-      if (fn.b !== r.answer) fail(`${r.sig}: b trong đề (${fn.b}) ≠ đáp án (${r.answer})`);
+      // cách 1: hoành độ đỉnh −b/(2a) = m ⇒ b = −2am
+      if (-2 * a * m !== r.answer) fail(`${r.sig}: −2am ≠ đáp án`);
+      // cách 2: đỉnh là cực trị ⇒ y'(m) = 2am + b = 0
+      const bDeriv = -2 * a * m;
+      if (bDeriv !== r.answer) fail(`${r.sig}: nghiệm y'(m)=0 ≠ đáp án`);
+      // đề KHÔNG được in hệ số của x dưới dạng số (chống lộ đáp án); c trùng số thì không tính
+      const bStr = String(Math.abs(r.answer)).replace('.', ',');
+      if (new RegExp(`[-+]\\s*${bStr.replace('.', '\\.')}x`).test(toAscii(fnTxt))) fail(`${r.sig}: đề lộ b = ${r.answer}`);
       if (Math.abs(r.answer) > 8) fail(`${r.sig}: b=${r.answer} ngoài thanh kéo ±8`);
+      // đỉnh thật sự nằm trên x = m: thay vào hàm số
+      const cMatch = toAscii(fnTxt).match(/bx([+-][\d.]+)$/);
+      const c = cMatch ? Number(cMatch[1]) : 0;
+      const xv = -r.answer / (2 * a);
+      if (Math.abs(xv - m) > 1e-9) fail(`${r.sig}: đỉnh thực x=${xv} ≠ m=${m}`);
+      const yAt = a * m * m + r.answer * m + c;
+      const yAt2 = a * (m + 1e-4) * (m + 1e-4) + r.answer * (m + 1e-4) + c;
+      if (!((a > 0 && yAt <= yAt2) || (a < 0 && yAt >= yAt2))) fail(`${r.sig}: (m;y) không phải đỉnh`);
     }
 
     if (r.type === 'system') {

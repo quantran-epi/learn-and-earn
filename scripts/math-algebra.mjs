@@ -103,12 +103,14 @@ function genVertex(rnd) {
   const c = intIn(rnd, 0, 3);
   const b = -2 * a * m;
   if (Math.abs(b) > 8) return genVertex(rnd);
-  const eq = polyFn(a, b, c);
+  // KHÔNG in b ra đề — in b ra là lộ đáp án. Giữ b dưới dạng ký hiệu "bx".
+  const aTxt = a === 1 ? '' : a === -1 ? '−' : vn(a);
+  const eq = `y = ${aTxt}x² + bx${c ? ` ${signed(c)}` : ''}`;
   // Thanh kéo khởi tạo khác đáp án.
   const initB = b === 0 ? 2 : 0;
   return {
     type: 'vertex',
-    prompt: `Parabol **${eq}** có đỉnh nằm trên đường thẳng **x = ${vn(m)}**. Tìm b.`,
+    prompt: `Parabol **${eq}** có đỉnh nằm trên đường thẳng **x = ${vn(m)}**. Tìm hệ số b.`,
     control: { kind: 'slider', id: 'b', label: 'b =', min: -8, max: 8, step: 1, value: initB },
     figure: { kind: 'vertex', a, c, m, span: Math.max(3, Math.ceil(Math.max(Math.abs(m), Math.abs(b) / 2) * 2) / 2) },
     answer: b,
@@ -189,7 +191,7 @@ function genRoots(rnd) {
     control: { kind: 'choice', options: labelled },
     answer: opts.findIndex((o) => o.correct),
     answerText: `x₁ = ${vn(r1)}, x₂ = ${vn(r2)}`,
-    why: `Phân tích: x² ${signed(-S)}x ${signed(P)} = ${fac(r1)}${fac(r2)}, nên x = ${vn(r1)} hoặc x = ${vn(r2)}.`,
+    why: `Phân tích: ${poly2(-S, P)} = ${fac(r1)}${fac(r2)}, nên x = ${vn(r1)} hoặc x = ${vn(r2)}.`,
     sig: `roots:${r1}:${r2}`,
   };
 }
@@ -212,7 +214,9 @@ function genGraph(rnd) {
     figure: { kind: 'graph', a, c, x0, span: Math.max(3, Math.ceil(Math.max(Math.abs(x0), Math.abs(y)) * 2) / 2) },
     answer: y,
     answerText: `M(${vn(x0)}; ${vn(y)})`,
-    why: `Thay x = ${vn(x0)} vào ${fn}: y = ${vn(a * x0 * x0)} ${c === 0 ? '' : signed(c)} = ${vn(y)}.`,
+    why: c === 0
+      ? `Thay x = ${vn(x0)} vào ${fn}: y = ${vn(a)}·(${vn(x0)})² = ${vn(y)}.`
+      : `Thay x = ${vn(x0)} vào ${fn}: y = ${vn(a * x0 * x0)} ${signed(c)} = ${vn(y)}.`,
     sig: `graph:${vn(a)}:${c}:${x0}:${y}`,
   };
 }
