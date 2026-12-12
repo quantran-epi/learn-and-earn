@@ -160,8 +160,9 @@ function paintScramble(round) {
     const short = (Number(round.len) || 0) <= 4;
     // Free hết mới cho mua bằng điểm (3 điểm/gợi ý, server trừ).
     $('v-sc-hint').hidden = short;
-    $('v-sc-hint').textContent = round.hintsLeft > 0 ? 'Gợi ý' : 'Đổi 3 điểm lấy gợi ý';
-    $('v-sc-hint').disabled = false;
+    $('v-sc-hint').textContent = round.hintsLeft > 0 ? 'Gợi ý'
+      : round.bought ? 'Đã mua gợi ý câu này' : 'Đổi 5 điểm lấy gợi ý';
+    $('v-sc-hint').disabled = !!round.bought;
     $('v-sc-hint').dataset.paid = round.hintsLeft > 0 ? '' : '1';
   };
   view.picked = [];
@@ -257,7 +258,7 @@ $('v-sc-hint').onclick = async function () {
   this.disabled = true;
   const r = await call('hint', paid ? { paid: true } : {});
   if (!r.ok) { this.disabled = false; return setMsg(r.error || 'Chưa mở được gợi ý'); }
-  if (paid) setMsg('Đã đổi 3 điểm lấy 1 gợi ý', false);
+  if (paid) setMsg(`Đã đổi 1 gợi ý · còn ${r.data && r.data.xp != null ? r.data.xp : '?'} điểm`, false);
   paintRound(r.data.round, { idx: r.data.run.idx, rounds: r.data.run.rounds });
 };
 

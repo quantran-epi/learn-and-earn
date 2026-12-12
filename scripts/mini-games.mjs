@@ -262,7 +262,7 @@ export function startGame(state, game, level, now = Date.now(), opts = {}) {
 
 // Gợi ý: MỖI CÂU một lần, mở ĐÚNG 1 chữ (sếp chốt 2026-12-12). `hintsLeft` nằm trên từng
 // round nên reload câu đang chơi vẫn bị chặn; sang câu mới tự có lại.
-export const HINT_COST = 3;
+export const HINT_COST = 5;
 // `paid`: mua thêm 1 gợi ý bằng 3 điểm (khi đã dùng hết gợi ý miễn phí của câu).
 export function useHint(state, game, now = Date.now(), paid = false) {
   const c = gameOf(state, game, now);
@@ -274,11 +274,14 @@ export function useHint(state, game, now = Date.now(), paid = false) {
   if (round.word.length <= 4) { const e = new Error('Từ này ngắn, không cần gợi ý'); e.code = 'nohint'; throw e; }
   if (round.hintsLeft <= 0) {
     if (!paid) return null;
-    // Gợi ý trả điểm: trừ xp tại server, không âm, log 'hint' ở route.
+    // Mỗi câu chỉ MUA được 1 lần (1 free + 1 mua = tối đa 2 chữ mở bởi gợi ý).
+    if (round.bought) { const e = new Error('Đã mua gợi ý câu này'); e.code = 'bought'; throw e; }
+    // Trừ xp tại server, không âm, log 'hint' ở route.
     const xp = num(state.xp);
-    if (xp < HINT_COST) { const e = new Error('Bạn cần 3 điểm để đổi 1 gợi ý'); e.code = 'nopoints'; throw e; }
+    if (xp < HINT_COST) { const e = new Error(`Bạn cần ${HINT_COST} điểm để đổi 1 gợi ý`); e.code = 'nopoints'; throw e; }
     state.xp = xp - HINT_COST;
     round.hintsLeft = 1;
+    round.bought = true;
   }
   const i = round.mask.findIndex((ch) => !ch);
   if (i < 0) return null;

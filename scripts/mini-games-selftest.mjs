@@ -554,7 +554,7 @@ console.log('OK — nhiệm vụ thẻ: 2 đề/5 bài, idempotent, trần 2/ng�
 // --- Gợi ý trả điểm: 3 điểm/gợi ý, free trước, không đủ điểm chặn, từ ngắn không bán ---
 {
   const { HINT_COST } = await import('./mini-games.mjs');
-  assert.equal(HINT_COST, 3, 'giá 3 điểm/gợi ý');
+  assert.equal(HINT_COST, 5, 'giá 5 điểm/gợi ý');
   const s = state0();
   s.xp = 10;
   const run = startGame(s, 'scramble', 'easy', NOON).run;
@@ -565,14 +565,20 @@ console.log('OK — nhiệm vụ thẻ: 2 đề/5 bài, idempotent, trần 2/ng�
     assert.equal(useHint(s, 'scramble', NOON), null, 'hết free, không mua thì chặn');
     const h = useHint(s, 'scramble', NOON, true);
     assert.ok(h && h.paid, 'mua được gợi ý');
-    assert.equal(s.xp, 7, 'trừ đúng 3 điểm');
+    assert.equal(s.xp, 5, 'trừ đúng 5 điểm');
     assert.equal(h.mask.filter(Boolean).length, 2, 'câu này đã mở 2 chữ (1 free + 1 mua)');
-    s.xp = 2;
-    assert.throws(() => useHint(s, 'scramble', NOON, true), /3 điểm/, 'không đủ điểm chặn');
-    assert.equal(s.xp, 2, 'không trừ khi thiếu điểm');
-    s.xp = 3;
-    useHint(s, 'scramble', NOON, true);
-    assert.equal(s.xp, 0, 'điểm không âm');
+    const e2 = (() => { try { useHint(s, 'scramble', NOON, true); } catch (x) { return x; } })();
+    assert.equal(e2 && e2.code, 'bought', 'mua lần 2 trong cùng câu bị chặn');
+    assert.equal(s.xp, 5, 'mua lần 2 không trừ điểm');
+    s.xp = 4;
+    submit(s, 'scramble', run.rounds[0].word, NOON + 1000);
+    const r1 = gameOf(s, 'scramble', NOON + 1000).run;
+    if (r1.rounds[r1.idx].word.length > 4) {
+      useHint(s, 'scramble', NOON + 1000);   // dùng free của câu 2 trước
+      const e3 = (() => { try { useHint(s, 'scramble', NOON + 1000, true); } catch (x) { return x; } })();
+      assert.equal(e3 && e3.code, 'nopoints', 'không đủ 5 điểm => chặn');
+      assert.equal(s.xp, 4, 'không trừ khi thiếu điểm');
+    }
   }
   // từ ngắn: không bán được
   const s2 = state0(); s2.xp = 50;
@@ -589,4 +595,4 @@ console.log('OK — nhiệm vụ thẻ: 2 đề/5 bài, idempotent, trần 2/ng�
     giveUp(s2, 'scramble', NOON + i * 1e6);
   }
 }
-console.log('OK — gợi ý trả điểm: 3 điểm, free trước, thiếu điểm chặn, từ ngắn không bán, điểm không âm');
+console.log('OK — gợi ý trả điểm: 5 điểm, free trước, mỗi câu mua 1 lần, thiếu điểm chặn, từ ngắn không bán');
