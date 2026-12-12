@@ -271,7 +271,7 @@ export const ENGLISH_STEPS = [
     formula: 'modal + V(nguyên mẫu, không thêm to)',
     questions: [
       { id: 'e16-q1', q: 'You ___ wear a helmet when riding a motorbike.', options: ['must', 'might', 'can', 'would'], answer: 0, why: 'Đội mũ bảo hiểm là bắt buộc → must.' },
-      { id: 'e16-q2', q: '___ I come in?', options: ['Must', 'May', 'Will', 'Need'], answer: 1, why: 'Xin phép lịch sự → May I come in?' },
+      { id: 'e16-q2', q: '___ I come in, please?', options: ['Am', 'May', 'Will', 'Need'], answer: 1, why: 'Xin phép lịch sự → May I come in, please? Loại “Will” vì will I come in là hỏi về tương lai, không phải xin phép; loại “Need” vì need I come in là hỏi sự cần thiết; “Am” sai vì không có động từ chính đi kèm.' },
       { id: 'e16-q3', q: 'He ___ swim when he was five.', options: ['can', 'could', 'may', 'must'], answer: 1, why: 'Năng lực quá khứ → could.' },
       { id: 'e16-q4', q: 'You ___ see a doctor if the pain continues.', options: ['should', 'must not', 'need not', 'could not'], answer: 0, why: 'Đây là lời khuyên → should.' },
     ],
@@ -287,7 +287,7 @@ export const ENGLISH_STEPS = [
     ],
     formula: 'If + V(s/es), will + V',
     questions: [
-      { id: 'e17-q1', q: 'If you heat water to 100°C at normal pressure, it ___.', options: ['boils', 'boiled', 'will boil', 'would boil'], answer: 0, why: 'Sự thật tự nhiên → điều kiện loại 0: boils.' },
+      { id: 'e17-q1', q: 'If you heat water to 100°C at normal pressure, it ___.', options: ['boils', 'boiled', 'has boiled', 'would boil'], answer: 0, why: 'Sự thật tự nhiên, luôn đúng → điều kiện loại 0: boils. Loại “has boiled” vì hiện tại hoàn thành không dùng cho quy luật; loại “boiled” là quá khứ; loại “would boil” là loại 2.' },
       { id: 'e17-q2', q: 'If it rains tomorrow, we ___ the picnic.', options: ['cancel', 'will cancel', 'cancelled', 'would cancel'], answer: 1, why: 'Loại 1: mệnh đề chính dùng will cancel.' },
       { id: 'e17-q3', q: 'If she ___ the train, she will be late.', options: ['miss', 'misses', 'will miss', 'missed'], answer: 1, why: 'Sau If dùng present simple; She → misses.' },
       { id: 'e17-q4', q: 'Call me if you ___ any problems.', options: ['have', 'will have', 'had', 'having'], answer: 0, why: 'Mệnh đề if dùng have, dù câu chính là mệnh lệnh.' },

@@ -526,15 +526,15 @@
         },
         {
           "id": "e31-q3",
-          "q": "Look at those dark clouds! It ___ rain soon.",
+          "q": "The sky is full of grey clouds. It ___ snow soon.",
           "options": [
-            "rains",
+            "snows",
             "is going to",
             "was going to",
-            "rained"
+            "snowed"
           ],
           "answer": 1,
-          "why": "Có bằng chứng nhìn thấy trước → is going to rain."
+          "why": "Có bằng chứng nhìn thấy trước (mây xám) → dự đoán tương lai gần bằng is going to snow."
         },
         {
           "id": "e31-q4",
@@ -629,12 +629,12 @@
           "q": "You ___ worry about the test; we have prepared well.",
           "options": [
             "needn’t",
-            "mustn’t",
+            "must",
             "couldn’t",
             "can’t"
           ],
           "answer": 0,
-          "why": "Không cần lo vì đã chuẩn bị kỹ → needn’t worry."
+          "why": "Không cần lo vì đã chuẩn bị kỹ → needn’t worry. Loại “must” vì must mang nghĩa bắt buộc, trái hẳn ý câu."
         }
       ]
     },
@@ -1768,15 +1768,15 @@
         },
         {
           "id": "e16-q2",
-          "q": "___ I come in?",
+          "q": "___ I come in, please?",
           "options": [
-            "Must",
+            "Am",
             "May",
             "Will",
             "Need"
           ],
           "answer": 1,
-          "why": "Xin phép lịch sự → May I come in?"
+          "why": "Xin phép lịch sự → May I come in, please? Loại “Will” vì will I come in là hỏi về tương lai, không phải xin phép; loại “Need” vì need I come in là hỏi sự cần thiết; “Am” sai vì không có động từ chính đi kèm."
         },
         {
           "id": "e16-q3",
@@ -1824,11 +1824,11 @@
           "options": [
             "boils",
             "boiled",
-            "will boil",
+            "has boiled",
             "would boil"
           ],
           "answer": 0,
-          "why": "Sự thật tự nhiên → điều kiện loại 0: boils."
+          "why": "Sự thật tự nhiên, luôn đúng → điều kiện loại 0: boils. Loại “has boiled” vì hiện tại hoàn thành không dùng cho quy luật; loại “boiled” là quá khứ; loại “would boil” là loại 2."
         },
         {
           "id": "e17-q2",
@@ -2140,7 +2140,7 @@
       "questions": [
         {
           "id": "e33-q1",
-          "q": "Rice ___ in the fields at this time of year.",
+          "q": "Rice ___ by farmers in the Mekong Delta every year.",
           "options": [
             "grows",
             "is grown",
@@ -2148,7 +2148,7 @@
             "is growing"
           ],
           "answer": 1,
-          "why": "Lúa được trồng → bị động hiện tại → is grown."
+          "why": "Lúa nhận hành động “được trồng” (có tác nhân by farmers) → bị động hiện tại → is grown. “grows” và “is growing” là chủ động nên sai ở đây."
         },
         {
           "id": "e33-q2",
@@ -2677,10 +2677,10 @@
             "Because of",
             "Because",
             "Although of",
-            "Despite"
+            "Though"
           ],
           "answer": 0,
-          "why": "the heavy rain là cụm danh từ và mưa là nguyên nhân hoãn trận đấu → Because of. Không viết Although of."
+          "why": "the heavy rain là cụm danh từ và mưa là nguyên nhân hoãn trận đấu → Because of. Loại “Because” vì sau nó phải là mệnh đề; loại “Although of” vì although không đi với of; loại “Though” vì though cũng cần mệnh đề."
         },
         {
           "id": "e40-q2",
@@ -3215,15 +3215,15 @@
       "questions": [
         {
           "id": "e61-q1",
-          "q": "Choose the correct form: She ___ in Hanoi since 2019.",
+          "q": "Choose the correct form: We ___ each other since we were children.",
           "options": [
-            "lives",
-            "lived",
-            "has lived",
-            "is living"
+            "know",
+            "knew",
+            "have known",
+            "are knowing"
           ],
           "answer": 2,
-          "why": "“since 2019” báo hiện tại hoàn thành: has lived. Loại “lives” là thói quen; loại “lived” chỉ kể quá khứ; loại “is living” là đang diễn ra, không nhấn khoảng thời gian."
+          "why": "“since we were children” báo hành động bắt đầu trong quá khứ và kéo đến nay → hiện tại hoàn thành: have known. Loại “know” và “knew” vì thiếu ý kéo dài tới hiện tại; loại “are knowing” vì know là động từ trạng thái, không dùng tiếp diễn."
         },
         {
           "id": "e61-q2",
@@ -3239,15 +3239,15 @@
         },
         {
           "id": "e61-q3",
-          "q": "Choose the correct form: Have you ___ this book yet?",
+          "q": "Choose the correct form: She has ___ in this company for five years.",
           "options": [
-            "read",
-            "readed",
-            "reading",
-            "reads"
+            "work",
+            "worked",
+            "working",
+            "works"
           ],
-          "answer": 0,
-          "why": "read là động từ bất quy tắc, V3 vẫn viết là read. Loại “readed” vì read không thêm -ed; loại “reading” và “reads” vì sai dạng sau have."
+          "answer": 1,
+          "why": "Sau has phải là V3 (quá khứ phân từ): worked. Loại “work” và “works” vì đó là dạng nguyên mẫu/chia hiện tại; loại “working” vì thiếu trợ động từ be."
         },
         {
           "id": "e61-q4",
@@ -3683,7 +3683,7 @@
         },
         {
           "id": "e70-q2",
-          "q": "Choose the correct phrase: People who work too hard often ___ from headaches.",
+          "q": "Choose the correct form: People who work too hard often ___ from headaches.",
           "options": [
             "suffer",
             "suffering",
@@ -3791,7 +3791,7 @@
             "need"
           ],
           "answer": 0,
-          "why": "Dự đoán khả năng dùng might: might rain. Loại “must” vì must là bắt buộc hoặc suy luận chắc chắn; loại “shall” chỉ dùng cho đề nghị với I/we; loại “need” vì need không đi với động từ nguyên mẫu trần theo cách này."
+          "why": "Dự đoán khả năng dùng might: might rain. Loại “must” vì must là bắt buộc hoặc suy luận chắc chắn; loại “shall” vì câu này dự đoán khả năng, không dùng shall; loại “need” vì need không đi với động từ nguyên mẫu trần theo cách này."
         },
         {
           "id": "e71-q5",

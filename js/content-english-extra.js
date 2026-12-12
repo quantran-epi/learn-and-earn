@@ -54,7 +54,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     questions: [
       { id: 'e31-q1', q: 'Everything is booked: we ___ to Hue on Friday.', options: ['are flying', 'would fly', 'flew', 'flies'], answer: 0, why: 'Everything is booked → lịch đã xếp cụ thể → are flying.' },
       { id: 'e31-q2', q: 'This bag looks heavy. I ___ carry it for you.', options: ['will', 'am', 'was', 'have'], answer: 0, why: 'Quyết định ngay lúc nói → will carry.' },
-      { id: 'e31-q3', q: 'Look at those dark clouds! It ___ rain soon.', options: ['rains', 'is going to', 'was going to', 'rained'], answer: 1, why: 'Có bằng chứng nhìn thấy trước → is going to rain.' },
+      { id: 'e31-q3', q: 'The sky is full of grey clouds. It ___ snow soon.', options: ['snows', 'is going to', 'was going to', 'snowed'], answer: 1, why: 'Có bằng chứng nhìn thấy trước (mây xám) → dự đoán tương lai gần bằng is going to snow.' },
       { id: 'e31-q4', q: 'The conference ___ at 9 a.m. tomorrow according to the programme.', options: ['starts', 'would start', 'started', 'has started'], answer: 0, why: 'Theo chương trình/lịch trình cố định dùng hiện tại đơn: starts.' },
       { id: 'e31-q5', q: 'I think robots ___ more useful in the future.', options: ['become', 'became', 'will become', 'are becoming'], answer: 2, why: 'I think + in the future → dự đoán tương lai → will become.' },
     ],
@@ -74,7 +74,7 @@ export const ENGLISH_EXTRA_LESSONS = [
       { id: 'e32-q2', q: 'You ___ smoke here. It is forbidden.', options: ['mustn’t', 'don’t have to', 'may', 'could'], answer: 0, why: 'forbidden = bị cấm → mustn’t; don’t have to chỉ là không cần.' },
       { id: 'e32-q3', q: '___ you pass me the salt, please?', options: ['Could', 'Must', 'Should', 'Need'], answer: 0, why: 'Could you...? là cách nhờ lịch sự; các modal kia không hợp ngữ cảnh này.' },
       { id: 'e32-q4', q: 'He ___ ride a bike when he was six.', options: ['can', 'could', 'may', 'must'], answer: 1, why: 'Năng lực quá khứ → could, không dùng can.' },
-      { id: 'e32-q5', q: 'You ___ worry about the test; we have prepared well.', options: ['needn’t', 'mustn’t', 'couldn’t', 'can’t'], answer: 0, why: 'Không cần lo vì đã chuẩn bị kỹ → needn’t worry.' },
+      { id: 'e32-q5', q: 'You ___ worry about the test; we have prepared well.', options: ['needn’t', 'must', 'couldn’t', 'can’t'], answer: 0, why: 'Không cần lo vì đã chuẩn bị kỹ → needn’t worry. Loại “must” vì must mang nghĩa bắt buộc, trái hẳn ý câu.' },
     ],
   },
   {
@@ -88,7 +88,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     ],
     formula: 'S + be + V3 (by + O)',
     questions: [
-      { id: 'e33-q1', q: 'Rice ___ in the fields at this time of year.', options: ['grows', 'is grown', 'grew', 'is growing'], answer: 1, why: 'Lúa được trồng → bị động hiện tại → is grown.' },
+      { id: 'e33-q1', q: 'Rice ___ by farmers in the Mekong Delta every year.', options: ['grows', 'is grown', 'grew', 'is growing'], answer: 1, why: 'Lúa nhận hành động “được trồng” (có tác nhân by farmers) → bị động hiện tại → is grown. “grows” và “is growing” là chủ động nên sai ở đây.' },
       { id: 'e33-q2', q: 'The window ___ by a strong wind last night.', options: ['breaks', 'broke', 'was broken', 'has broken'], answer: 2, why: 'last night + bị động → was broken.' },
       { id: 'e33-q3', q: 'The classroom ___ every day.', options: ['cleans', 'is cleaned', 'cleaned', 'has cleaned'], answer: 1, why: 'Phòng học được dọn → bị động hiện tại → is cleaned.' },
       { id: 'e33-q4', q: 'Which sentence is passive?', options: ['The chef cooked dinner.', 'Dinner was cooked by the chef.', 'The chef is cooking dinner.', 'The chef will cook dinner.'], answer: 1, why: 'Câu bị động có dạng be + V3: dinner was cooked.' },
@@ -214,7 +214,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     ],
     formula: 'because + S + V · because of + noun · in order to + V',
     questions: [
-      { id: 'e40-q1', q: '___ the heavy rain, the match was postponed.', options: ['Because of', 'Because', 'Although of', 'Despite'], answer: 0, why: 'the heavy rain là cụm danh từ và mưa là nguyên nhân hoãn trận đấu → Because of. Không viết Although of.' },
+      { id: 'e40-q1', q: '___ the heavy rain, the match was postponed.', options: ['Because of', 'Because', 'Although of', 'Though'], answer: 0, why: 'the heavy rain là cụm danh từ và mưa là nguyên nhân hoãn trận đấu → Because of. Loại “Because” vì sau nó phải là mệnh đề; loại “Although of” vì although không đi với of; loại “Though” vì though cũng cần mệnh đề.' },
       { id: 'e40-q2', q: 'He stayed at home ___ he had a fever.', options: ['because', 'because of', 'due to', 'owing to'], answer: 0, why: 'Sau chỗ trống là mệnh đề có chủ ngữ và động từ → because.' },
       { id: 'e40-q3', q: 'The flight was delayed ___ bad weather.', options: ['because', 'because of', 'although', 'however'], answer: 1, why: 'bad weather là cụm danh từ → because of.' },
       { id: 'e40-q4', q: 'She saved money ___ buy a new laptop.', options: ['so that', 'in order to', 'because', 'although'], answer: 1, why: 'Chỗ trống trước động từ nguyên mẫu chỉ mục đích → in order to buy.' },
