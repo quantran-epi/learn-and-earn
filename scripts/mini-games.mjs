@@ -148,6 +148,21 @@ export function addCards(state, n) {
   state.cards = Math.min(CARD_MAX, Math.max(0, cardsOf(state) + Math.round(Number(n) || 0)));
   return state.cards;
 }
+// Admin tặng thẻ: cộng thẻ + GỘP thông báo chưa đọc (nhiều lần tặng = 1 thông báo
+// tổng số, không spam modal). Chỉ gọi từ route admin, không phải từ nhiệm vụ/lên cấp.
+export function giftCards(state, n) {
+  const add = Math.max(0, Math.round(Number(n) || 0));
+  if (!add) return cardsOf(state);
+  const before = cardsOf(state);
+  addCards(state, add);
+  const real = cardsOf(state) - before;   // trần 99: chỉ báo số thẻ THỰC SỰ nhận
+  if (real > 0) {
+    const prev = state.cardNotice && typeof state.cardNotice === 'object' ? num(state.cardNotice.n) : 0;
+    state.cardNotice = { n: Math.min(99, prev + real), at: Date.now() };
+  }
+  return cardsOf(state);
+}
+
 export function takeCard(state) {
   const left = cardsOf(state);
   if (left <= 0) { const e = new Error('Bạn chưa có thẻ. Hoàn thành nhiệm vụ để kiếm thêm.'); e.code = 'nocards'; throw e; }

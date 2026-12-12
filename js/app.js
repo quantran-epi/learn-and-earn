@@ -1579,6 +1579,32 @@ async function checkMiniInvite(tries = 0) {
   } finally { miniInviteBusy = false; }
 }
 
+// Admin vừa tặng thẻ: báo ngay trong app (không phải Telegram). Server gộp nhiều lần
+// tặng thành 1 số; user đọc xong mới ack nên refresh giữa chừng vẫn còn thông báo.
+let cardNoticeBusy = false;
+async function checkCardNotice(tries = 0) {
+  if (cardNoticeBusy) return;
+  const notice = getState().cardNotice;
+  if (!notice || !(Number(notice.n) > 0)) return;
+  if (document.querySelector('dialog[open]') && tries < 20) { setTimeout(() => checkCardNotice(tries + 1).catch(() => {}), 1500); return; }
+  cardNoticeBusy = true;
+  try {
+    const n = Math.max(1, Math.round(Number(notice.n) || 1));
+    const cards = Number(getState().cards) || 0;
+    const go = await confirmDialog({
+      icon: '🎴',
+      title: n > 1 ? `Bạn được tặng ${n} thẻ bài!` : 'Bạn được tặng 1 thẻ bài!',
+      body: `Admin vừa tặng bạn ${n} thẻ. Bạn đang có ${cards} thẻ.`,
+      confirm: 'Xem thẻ',
+      cancel: 'Đã hiểu',
+    });
+    // Ack SAU khi đã hiện: app bị kill giữa chừng thì lần mở sau vẫn còn thông báo.
+    api('action', { action: { type: 'ackCardNotice' }, actionId: actionId() }).catch(() => {});
+    getState().cardNotice = null;
+    if (go) { view.name = 'minigames'; show('minigames'); }
+  } finally { cardNoticeBusy = false; }
+}
+
 // Chương trình mới: mỗi chương trình 1 lần/user (server giữ promoSeenIds).
 async function checkPromoNews() {
   const s = getState();
@@ -2609,8 +2635,9 @@ async function hydrate() {
     const showPromo = () => checkPromoNews().catch(() => {});
     const showEvent = () => checkEventNews().catch(() => {});
     const showInvite = () => checkMiniInvite().catch(() => {});
-    if (data.dailyVisit || (data.gifts || []).length) setTimeout(() => { showNews(); setTimeout(() => { showPromo(); showEvent(); showInvite(); }, 600); }, 1200);
-    else { showNews(); setTimeout(() => { showPromo(); showEvent(); showInvite(); }, 600); }
+    const showCards = () => checkCardNotice().catch(() => {});
+    if (data.dailyVisit || (data.gifts || []).length) setTimeout(() => { showNews(); setTimeout(() => { showPromo(); showEvent(); showInvite(); showCards(); }, 600); }, 1200);
+    else { showNews(); setTimeout(() => { showPromo(); showEvent(); showInvite(); showCards(); }, 600); }
   } finally { busy = false; }
 }
 

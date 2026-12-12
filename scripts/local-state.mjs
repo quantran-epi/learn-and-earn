@@ -80,6 +80,9 @@ export const EMPTY_STATE = () => ({
   // Thẻ bài: 1 thẻ = 1 lượt chơi thêm của bất kỳ game đang mở hôm đó. Không reset theo ngày.
   cards: 0,
   cardAwardLv: 0,    // cấp cao nhất đã thưởng thẻ (chống thưởng lại khi reload)
+  // Thông báo "admin tặng thẻ" chưa đọc: { n, at } — gộp nhiều lần tặng vào một số.
+  // Fail-closed: null = không có gì để báo.
+  cardNotice: null,
   cardDay: null,     // { day, claims:[nhiệm vụ đã nhận], awarded: thẻ nhiệm vụ hôm nay }
 
   rewards: [], redemptions: [], history: [],
@@ -422,6 +425,10 @@ export function readState(data, userId) {
   state.cards = Math.min(99, num(state.cards));
   state.cardAwardLv = Math.min(8, num(state.cardAwardLv));
   state.cardDay = isObj(state.cardDay) ? { ...state.cardDay } : null;
+  // Thông báo tặng thẻ: chỉ giữ khi có số dương; gộp dồn nên chỉ 1 object/user.
+  state.cardNotice = isObj(state.cardNotice) && num(state.cardNotice.n) > 0
+    ? { n: Math.min(99, num(state.cardNotice.n)), at: Number(state.cardNotice.at) || 0 }
+    : null;
   for (const [gid, inv] of Object.entries(state.miniInvites)) {
     if (!isObj(inv) || !(Number(inv.at) > 0)) { delete state.miniInvites[gid]; continue; }
     state.miniInvites[gid] = { at: Number(inv.at), seen: inv.seen === true };
@@ -601,7 +608,7 @@ export function stateForClient(state, userId) {
   });
   const collection = collectionOf(state.cardCopies, state.spentCards);
   const cardMissions = cardMissionsForClient(state, daily.counters);
-  return { ...state, streak: streakForClient(state), daily, missions, cardMissions, cards: cardsOf(state), periodMissions: periods, collection, allSetsReady: allSetsReady(state.cardCopies, state.spentCards), lifeBox: LIFE_BOX, shopV: shopVersionOf(state) };
+  return { ...state, streak: streakForClient(state), daily, missions, cardMissions, cards: cardsOf(state), cardNotice: isObj(state.cardNotice) ? { ...state.cardNotice } : null, periodMissions: periods, collection, allSetsReady: allSetsReady(state.cardCopies, state.spentCards), lifeBox: LIFE_BOX, shopV: shopVersionOf(state) };
 }
 
 // Bản "danh mục quà" user đã được báo gần nhất — dedupe theo từng user.
@@ -1258,6 +1265,9 @@ export function applyAction(data, userId, action, actionId) {
     const gid = clean(a.gameId, 20);
     const inv = gid && isObj(state.miniInvites) ? state.miniInvites[gid] : null;
     if (inv) state.miniInvites[gid] = { at: Number(inv.at) || Date.now(), seen: true };
+  } else if (a.type === 'ackCardNotice') {
+    // Đã xem thông báo "admin tặng thẻ" — tắt để không hiện lại. Chỉ của CHÍNH user này.
+    state.cardNotice = null;
   } else if (a.type === 'ackShop') {    // Đã xem thông báo "danh mục quà vừa cập nhật" — chỉ tắt popup, không đụng điểm.
     // Ghi bản user ĐÃ XEM (do client khai) chứ không phải bản hiện tại: nếu admin đổi quà
     // lần nữa trong lúc user đang mở app, lần đổi đó vẫn còn chờ báo.

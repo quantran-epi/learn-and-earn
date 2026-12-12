@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { applyCheerEdit, applyRewardEdit, activeCheers, eventPhase, eventPhaseFor, eventPhaseOpen, givePoints, logCards, logPoints, newData, promotionsOf, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState, EVENT_TYPES, isEventType, REGION_PIECES, regionOf } from './local-state.mjs';
 import { summarize } from './lesson-log.mjs';
 import { chainOf, turnsLeft, MINIGAMES, scheduleLabel, scheduleOf as configSchedule } from './word-chain.mjs';
+import { giftCards } from './mini-games.mjs';
 
 // Cùng quy ước id user với app: số Telegram hoặc "u:<tên>".
 const USER_RE = /^(\d{5,20}|u:[a-z0-9_]{3,20})$/;
@@ -510,7 +511,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       const sent = [];
       for (const uid of ids) {
         const st = readState(data, uid);
-        st.cards = Math.min(99, (Number(st.cards) || 0) + n);
+        giftCards(st, n);   // cộng thẻ + gộp thông báo "bạn được tặng" chưa đọc
         writeState(data, uid, st);
         logCards(data, uid, n, st.cards, 'Admin tặng thẻ');
         sent.push({ userId: uid, cards: st.cards });

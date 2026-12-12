@@ -490,6 +490,29 @@ console.log('OK — pool theo mức (Dễ/TB lớp 9, Khó lớp 9+10, Siêu c�
   assert.throws(() => takeCard(state0()), /chưa có thẻ/, 'không có thẻ thì không trừ âm');
   assert.equal(addCards(s, 500), 99, 'cap 99 thẻ');
 }
+// --- Thông báo admin tặng thẻ: gộp số, chỉ user được tặng, ack tắt, trần 99 ---
+{
+  const { giftCards, cardsOf } = await import('./mini-games.mjs');
+  const a = state0();
+  assert.equal(a.cardNotice, undefined, 'user mới: chưa có thông báo');
+  giftCards(a, 1);
+  assert.equal(a.cardNotice.n, 1, 'tặng 1 -> thông báo n=1');
+  giftCards(a, 2);
+  assert.equal(a.cardNotice.n, 3, 'gộp dồn: 1+2 -> n=3 (1 thông báo, không spam)');
+  assert.equal(cardsOf(a), 3, 'thẻ thực nhận khớp thông báo');
+  const b = state0();
+  assert.equal(b.cardNotice, undefined, 'user khác KHÔNG có thông báo (fail-closed)');
+  a.cardNotice = null;                       // = ack
+  giftCards(a, 4);
+  assert.equal(a.cardNotice.n, 4, 'tặng lại sau ack -> thông báo mới n=4');
+  giftCards(a, 0);
+  assert.equal(a.cardNotice.n, 4, 'tặng 0 thẻ không tạo/cộng thông báo');
+  const c = state0();
+  for (let i = 0; i < 6; i++) giftCards(c, 20);
+  assert.equal(cardsOf(c), 99, 'trần 99 thẻ');
+  assert.equal(c.cardNotice.n, 99, 'thông báo không vượt số thẻ THỰC nhận');
+}
+console.log('OK — thông báo admin tặng thẻ: gộp số, fail-closed per-user, ack tắt, trần 99');
 console.log('OK — thẻ bài: hết lượt mới tiêu, trừ đúng 1, không ăn used/bonus, resume không trừ, 0 thẻ chặn, cap 99');
 
 // --- Nhiệm vụ thưởng thẻ + lên cấp thưởng thẻ ---
