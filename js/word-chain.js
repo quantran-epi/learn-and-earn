@@ -27,7 +27,7 @@ async function call(op, payload = {}) {
     });
     const data = await res.json().catch(() => ({}));
     if (data && Number.isFinite(data.now)) syncClock(data.now);
-    if (!res.ok || !data.ok) return { ok: false, error: data.error || `HTTP ${res.status}` };
+    if (!res.ok || !data.ok) return { ok: false, code: data.code || '', error: data.error || `HTTP ${res.status}` };
     return { ok: true, data };
   } catch {
     return { ok: false, error: 'Không kết nối được server' };
@@ -91,6 +91,21 @@ function paintChain(run, freshFrom = -1) {
 }
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// Sai từ / lỗi mạng / AI bận: mở lại ô nhập NGAY trong lượt hiện tại. Ô chỉ biến mất khi
+// hết giờ, khi chuyển lượt AI, hoặc khi kết thúc lượt — không ẩn vì một câu từ chối.
+function resumeAsk(text, bad = true) {
+  stopLoading();
+  $('v-ask').hidden = false;
+  $('v-word').disabled = false;
+  $('v-send').disabled = false;
+  $('v-word').value = '';
+  setMsg(text || '', bad ? 'bad' : '');
+  const deadline = view.run && view.run.deadlineAt;
+  if (!deadline) return;
+  startTimer(deadline);
+  setTimeout(() => { try { $('v-word').focus(); } catch {} }, 40);
+}
+
 function paintPlay(run) {
   view.run = run;
   show('v-play');
@@ -119,7 +134,7 @@ function paintPlay(run) {
 // AI chưa kịp nối ở lần trước (mất mạng / AI lỗi): gọi op 'ai'.
 async function runAiTurn() {
   const r = await call('ai');
-  if (!r.ok) { stopLoading(); setMsg(r.error || 'AI đang bận, thử lại sau vài giây. Bạn không mất lượt.', 'bad'); $('v-ask').hidden = false; $('v-send').disabled = false; return; }
+  if (!r.ok) { resumeAsk(r.error || 'AI đang bận, thử lại sau vài giây. Bạn không mất lượt.'); return; }
   stopLoading();
   const d = r.data;
   if (d.won) return finish(d);
@@ -228,15 +243,14 @@ $('v-yes').onclick = async () => {
   $('v-send').disabled = true;
   startLoading();          // câu cute: đang chờ AI kiểm tra từ
   const r = await call('link', { word: w });
-  stopLoading();
   if (!r.ok) {
-    if (r.error && r.error.startsWith('Hết giờ')) return refresh();
-    $('v-word').disabled = false;
-    $('v-send').disabled = false;
-    setMsg(r.error || 'Chưa gửi được', 'bad');
-    // Sai thì tiếp tục lượt hiện tại (giờ vẫn chạy theo server).
-    return startTimer(view.run?.deadlineAt);
+    // Hết giờ (server chốt) thì thua thật; còn lại đều trả lại ô nhập cho user gõ tiếp.
+    if (r.code === 'timeout' || (r.error && r.error.startsWith('Hết giờ'))) return refresh();
+    if (r.code === 'ai') return resumeAsk(r.error || 'AI đang bận, thử lại sau vài giây. Bạn không mất lượt.');
+    if (r.code === 'norun' || r.code === 'notyourturn') return refresh();
+    return resumeAsk(r.error || 'Chưa gửi được, thử lại nhé');
   }
+  stopLoading();
   const d = r.data;
   if (d.won) return finish(d);
   if (d.ai && d.ai.aiGaveUp) return finish({ ...d.ai, turnsLeft: d.turnsLeft });

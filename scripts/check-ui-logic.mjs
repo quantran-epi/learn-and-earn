@@ -92,4 +92,18 @@ const fresh = readState(data, 'u:streaktest');
 assert.equal(daysFor(fresh.activeDays, 0), daysFor(fresh.activeDays, original), 'cấp không đổi khi streak về 0');
 assert.equal(levelFor(fresh.activeDays, 0).lv, levelFor(fresh.activeDays, original).lv);
 
-console.log('OK — streakForClient, không mutate gốc, cấp không tụt');
+// Nối từ: từ bị từ chối thì ô nhập phải quay lại (bug thật 2026-12-12: startLoading ẩn
+// #v-ask, nhánh lỗi chỉ stopLoading nên ô nhập mất hẳn). Guard: mọi nhánh lỗi trong
+// handler gửi từ đều phải đi qua resumeAsk/refresh, và resumeAsk phải mở lại #v-ask.
+{
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../js/word-chain.js', import.meta.url), 'utf8');
+  const fn = src.slice(src.indexOf('function resumeAsk'), src.indexOf('function paintPlay'));
+  assert.match(fn, /\$\('v-ask'\)\.hidden = false/, 'resumeAsk phải mở lại ô nhập');
+  assert.match(fn, /\$\('v-word'\)\.disabled = false/, 'resumeAsk phải bỏ khoá ô nhập');
+  assert.match(fn, /\$\('v-word'\)\.focus\(\)/, 'resumeAsk phải focus lại ô nhập');
+  const branch = src.slice(src.indexOf("await call('link'"), src.indexOf("$('v-go').onclick = startGame"));
+  assert.ok((branch.match(/return resumeAsk\(/g) || []).length >= 2, 'các lỗi từ/lỗi AI đều quay lại ô nhập');
+}
+
+console.log('OK — streakForClient, không mutate gốc, cấp không tụt; ô nhập nối từ không biến mất khi từ bị từ chối');
