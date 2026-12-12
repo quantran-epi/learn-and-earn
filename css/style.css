@@ -1860,13 +1860,17 @@ html.tour-open, html.tour-open body { overflow: hidden; }
   font-size: calc(12px * var(--fsc, 1)); font-weight: 800;
 }
 .mini-kcard-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-.mini-go.mini-card {
+/* Nút "Dùng 1 thẻ": luôn MỘT hàng chữ. Nếu không đủ chỗ thì chiếm cả dòng
+   (flex-basis 100%) chứ không bẻ chữ — hẹp 360px vẫn đọc được. */
+.mini-go.mini-cardbtn {
   background: linear-gradient(135deg, #FFB648, #E08900); box-shadow: 0 6px 16px rgba(224, 137, 0, .26);
+  flex: 0 0 auto; white-space: nowrap; max-width: 100%; padding: 0 16px;
 }
 .mini-go {
   flex: 0 0 auto; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px;
   background: linear-gradient(135deg, #7C5CFF, #5B3BD6); color: #fff; font: inherit; font-weight: 800;
   font-size: calc(14px * var(--fsc, 1)); cursor: pointer; box-shadow: 0 6px 16px rgba(108, 76, 224, .28);
+  white-space: nowrap;   /* nhãn nút là 1 hàng, không bẻ giữa chữ */
 }
 .mini-go:active:not(:disabled) { transform: scale(.97); }
 .mini-go:disabled { background: #EDEAF7; color: #8B84A6; cursor: not-allowed; box-shadow: none; }

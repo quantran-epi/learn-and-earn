@@ -1401,7 +1401,7 @@ function renderMinigames() {
             ? `<button class="mini-go" type="button" data-mini="${esc(g.id)}">Chơi →</button>`
             : `<button class="mini-go" type="button" disabled>${esc(g.open ? 'Hết lượt' : 'Chưa mở')}</button>
                <span class="mini-why">${esc(g.open ? 'Hết lượt hôm nay' : closedWhy)}</span>
-               ${g.open && g.turnsLeft === 0 && miniCards > 0 ? `<button class="mini-go mini-card" type="button" data-minicard="${esc(g.id)}">Dùng 1 thẻ để chơi thêm</button>` : ''}`}
+               ${g.open && g.turnsLeft === 0 && miniCards > 0 ? `<button class="mini-go mini-cardbtn" type="button" data-minicard="${esc(g.id)}">Dùng 1 thẻ để chơi thêm</button>` : ''}`}
         </div>
       </article>`;
     }).join('')}
