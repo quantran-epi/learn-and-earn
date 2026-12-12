@@ -407,6 +407,12 @@ export function readState(data, userId) {
   // Lời mời chơi minigame: chỉ giữ entry hợp lệ. Tạo object MỚI mỗi lần đọc — nếu dùng
   // chung tham chiếu với `saved` thì sửa của user này có thể lọt sang user khác.
   state.miniInvites = isObj(state.miniInvites) ? { ...state.miniInvites } : {};
+  // Từ đã dùng của 3 game mới (cấm trùng, xoay vòng ngầm khi cạn) + lịch sử nối từ (hạn chế
+  // trùng). Per-user, mỗi game một mảng. Copy mới để không dùng chung tham chiếu với `saved`.
+  state.miniUsed = isObj(state.miniUsed) ? { ...state.miniUsed } : {};
+  for (const [gid, arr] of Object.entries(state.miniUsed)) {
+    state.miniUsed[gid] = Array.isArray(arr) ? arr.filter((w) => typeof w === 'string' && /^[a-z]{2,20}$/.test(w)).slice(-2000) : [];
+  }
   for (const [gid, inv] of Object.entries(state.miniInvites)) {
     if (!isObj(inv) || !(Number(inv.at) > 0)) { delete state.miniInvites[gid]; continue; }
     state.miniInvites[gid] = { at: Number(inv.at), seen: inv.seen === true };

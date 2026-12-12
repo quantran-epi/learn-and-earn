@@ -13,37 +13,15 @@ const vnToday = (ts) => new Date(ts).toLocaleDateString('en-CA', { timeZone: 'As
 const num = (v) => (Number.isFinite(Number(v)) && Number(v) >= 0 ? Math.floor(Number(v)) : 0);
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
-// word|nghĩa tiếng Việt. Một pool dùng cho cả 3 game (nghe lấy từ 4–7 chữ cho dễ nghe).
-export const POOL = [
-  // Nguồn: từ vựng tiếng Anh lớp 9 (content/grade9/english.json + chương trình lớp 9),
-  // đã bỏ các từ quá cơ bản (cat, dog, book...). Mỗi dòng: từ|nghĩa tiếng Việt.
-  'although|mặc dù', 'because|bởi vì', 'environment|môi trường', 'pollution|sự ô nhiễm',
-  'discover|khám phá', 'invention|phát minh', 'tradition|truyền thống', 'celebrate|tổ chức kỷ niệm',
-  'generation|thế hệ', 'communicate|giao tiếp', 'experience|kinh nghiệm', 'knowledge|kiến thức',
-  'education|giáo dục', 'important|quan trọng', 'difficult|khó khăn', 'necessary|cần thiết',
-  'possible|có thể', 'dangerous|nguy hiểm', 'beautiful|đẹp', 'expensive|đắt tiền',
-  'convenient|thuận tiện', 'comfortable|thoải mái', 'responsible|có trách nhiệm', 'population|dân số',
-  'temperature|nhiệt độ', 'adventure|cuộc phiêu lưu', 'equipment|thiết bị', 'instrument|nhạc cụ',
-  'vegetable|rau củ', 'celebration|lễ kỷ niệm', 'competition|cuộc thi', 'exhibition|cuộc triển lãm',
-  'technology|công nghệ', 'information|thông tin', 'connection|sự kết nối', 'comfort|sự thoải mái',
-  'suggestion|lời gợi ý', 'preparation|sự chuẩn bị', 'expression|cách diễn đạt', 'achievement|thành tựu',
-  'encourage|khuyến khích', 'improve|cải thiện', 'protect|bảo vệ', 'provide|cung cấp',
-  'receive|nhận được', 'remember|nhớ', 'understand|hiểu', 'describe|mô tả',
-  'consider|xem xét', 'continue|tiếp tục', 'introduce|giới thiệu', 'translate|dịch',
-  'volunteer|tình nguyện', 'material|vật liệu', 'modern|hiện đại', 'culture|văn hoá',
-  'religion|tôn giáo', 'distance|khoảng cách', 'language|ngôn ngữ', 'holiday|kỳ nghỉ',
-  'festival|lễ hội', 'garbage|rác', 'recycle|tái chế', 'natural|tự nhiên',
-  'southern|thuộc miền nam', 'northern|thuộc miền bắc', 'villager|dân làng', 'national|thuộc quốc gia',
-  'creative|sáng tạo', 'inventor|nhà phát minh', 'discovery|sự khám phá', 'audience|khán giả',
-  'hometown|quê nhà', 'program|chương trình', 'message|tin nhắn', 'decision|quyết định',
-  'attention|sự chú ý', 'attitude|thái độ', 'majority|đa số', 'quality|chất lượng',
-  // Từ 5–6 chữ (mức Dễ) — vẫn là từ vựng lớp 9.
-  'easy|dễ', 'hard|khó', 'late|muộn', 'safe|an toàn', 'good|tốt', 'best|tốt nhất', 'though|mặc dù', 'almost|gần như', 'enough|đủ', 'famous|nổi tiếng',
-  'health|sức khoẻ', 'future|tương lai', 'safety|sự an toàn', 'advice|lời khuyên', 'career|sự nghiệp',
-  'sports|thể thao', 'travel|du lịch', 'design|thiết kế', 'energy|năng lượng', 'freedom|tự do',
-  'history|lịch sử', 'respect|sự tôn trọng', 'balance|sự cân bằng', 'journey|hành trình', 'library|thư viện',
-  'delicious|ngon', 'favourite|yêu thích', 'cultural|thuộc văn hoá', 'wonderful|tuyệt vời',
-].map((row) => { const [w, vi] = row.split('|'); return { w: w.replace(/\d+$/, ''), vi }; });
+// Pool từ vựng ở scripts/mini-pool.mjs (lớp 9 cho Dễ/TB, lớp 10 cho Khó/Siêu cấp).
+import { POOL_G9, POOL_G10 } from './mini-pool.mjs';
+
+// Một pool chung (chỉ để tra nghĩa / tạo từ nhiễu); mỗi mức lấy pool riêng qua poolFor().
+export const POOL = [...POOL_G9, ...POOL_G10];
+export { POOL_G9, POOL_G10 };
+
+// Mức Khó: lớp 9 khó + lớp 10; Siêu cấp: lớp 10 là chính (sếp chốt 2026-12-12).
+const poolFor = (level) => (level === 'super' ? POOL_G10 : level === 'hard' ? POOL : POOL_G9);
 
 // Luật từng game. `len` = độ dài từ cho từng mức.
 export const GAMES = {
@@ -102,20 +80,46 @@ export function scrambleLetters(word, rnd = Math.random) {
   return rotated.join('') === word ? chars : rotated;
 }
 
-// Chọn `n` từ khác trong pool, ưu tiên cùng chữ cái đầu (game nghe khó hơn, tự nhiên hơn).
-function distractors(word, n, rnd = Math.random) {
-  const same = POOL.filter((p) => p.w !== word && p.w[0] === word[0]);
-  const rest = POOL.filter((p) => p.w !== word && p.w[0] !== word[0]);
+// ---------- Từ đã dùng: per-user, per-game, lưu ở state.miniUsed ----------
+// 3 game mới: KHÔNG chọn lại từ đã dùng. Cạn pool thì xoay vòng NGẦM (sếp chốt 2026-12-12:
+// không báo user), chỉ tránh lặp với vài từ gần nhất để không thấy trùng ngay trước mắt.
+const USED_MAX = 2000;
+const USED_RECENT = 12;
+function usedBag(state) {
+  if (!isObj(state.miniUsed)) state.miniUsed = {};
+  return state.miniUsed;
+}
+export function usedOf(state, game) {
+  const bag = usedBag(state);
+  const list = Array.isArray(bag[game]) ? bag[game].filter((w) => typeof w === 'string') : [];
+  bag[game] = list.slice(-USED_MAX);
+  return bag[game];
+}
+function remember(state, game, words) {
+  const list = usedOf(state, game);
+  for (const w of words) if (!list.includes(w)) list.push(w);
+  usedBag(state)[game] = list.slice(-USED_MAX);
+}
+const recentOf = (state, game, n = USED_RECENT) => new Set(usedOf(state, game).slice(-n));
+
+// Chọn `n` từ khác trong pool, ưu tiên cùng chữ cái đầu (game nghe khó hơn, tự nhiên hơn)
+// và cùng độ dài gần đúng — để lựa chọn không lộ đáp án vì dài/ngắn khác thường.
+function distractors(word, n, level, rnd = Math.random) {
+  const pool = poolFor(level);
+  const near = (p) => Math.abs(p.w.length - word.length) <= 2;
+  const same = pool.filter((p) => p.w !== word && p.w[0] === word[0] && near(p));
+  const rest = pool.filter((p) => p.w !== word && p.w[0] !== word[0] && near(p));
   const out = [];
   const bag = [...same.sort(() => rnd() - 0.5), ...rest.sort(() => rnd() - 0.5)];
   for (const p of bag) { if (out.length >= n) break; if (!out.some((x) => x.w === p.w)) out.push(p); }
   return out;
 }
 
-function wordsFor(len, rnd = Math.random) {
+function wordsFor(level, len, rnd = Math.random) {
   const [a, b] = len;
-  const list = POOL.filter((p) => p.w.length >= a && p.w.length <= b);
-  return (list.length ? list : POOL).slice().sort(() => rnd() - 0.5);
+  const pool = poolFor(level);
+  const list = pool.filter((p) => p.w.length >= a && p.w.length <= b);
+  return (list.length ? list : pool).slice().sort(() => rnd() - 0.5);
 }
 
 // ---------- State: mỗi game một khoá, reset theo ngày VN ----------
@@ -142,9 +146,11 @@ function maskOf(word, reveal, rnd = Math.random) {
   return word.split('').map((ch, i) => (open.has(i) ? ch : ''));
 }
 
-function roundFor(game, lv, used, rnd = Math.random) {
-  const bag = wordsFor(lv.len, rnd).filter((p) => !used.has(p.w));
-  const pickWord = (bag.length ? bag : wordsFor(lv.len, rnd))[0] || POOL[0];
+function roundFor(game, lv, level, used, fresh, rnd = Math.random) {
+  const bag = wordsFor(level, lv.len, rnd).filter((p) => !fresh.has(p.w) && !used.has(p.w));
+  // Cạn pool: xoay vòng NGẦM — lấy từ đã dùng nhưng khác từ của lượt hiện tại.
+  const pool = bag.length ? bag : wordsFor(level, lv.len, rnd).filter((p) => !used.has(p.w));
+  const pickWord = (pool.length ? pool : wordsFor(level, lv.len, rnd))[0] || POOL[0];
   used.add(pickWord.w);
   const base = { word: pickWord.w, vi: pickWord.vi, len: pickWord.w.length };
   if (game === 'wordfill') {
@@ -154,7 +160,7 @@ function roundFor(game, lv, used, rnd = Math.random) {
     return { ...base, mask: maskOf(pickWord.w, lv.reveal, rnd), keys };
   }
   if (game === 'listen') {
-    const opts = [pickWord, ...distractors(pickWord.w, lv.options - 1, rnd)].map((p) => p.w);
+    const opts = [pickWord, ...distractors(pickWord.w, lv.options - 1, level, rnd)].map((p) => p.w);
     return { ...base, speak: pickWord.w, options: opts.sort(() => rnd() - 0.5) };
   }
   // mask = các ô đã lộ đáp án (gợi ý mở dần). Ban đầu rỗng; mỗi lần xin gợi ý mở 1 ô.
@@ -170,8 +176,11 @@ export function startGame(state, game, level, now = Date.now()) {
   if (c.run && now <= num(c.run.deadlineAt)) return { run: c.run, resumed: true };
   if (Math.max(0, def.daily + c.bonus - c.used) <= 0) { const e = new Error('Hết lượt hôm nay'); e.code = 'turns'; throw e; }
   const used = new Set();
+  // Từ của user này ở game này: cấm trùng; 12 từ gần nhất cũng né để không thấy lặp liền.
+  const fresh = new Set([...usedOf(state, game), ...recentOf(state, game)]);
   const rounds = [];
-  for (let i = 0; i < lv.rounds; i++) rounds.push(roundFor(game, lv, used));
+  for (let i = 0; i < lv.rounds; i++) rounds.push(roundFor(game, lv, level, used, fresh));
+  remember(state, game, rounds.map((r) => r.word));
   c.used += 1;
   c.run = { id: `${game}-${now.toString(36)}-${Math.floor(Math.random() * 1296).toString(36)}`, level, rounds, idx: 0, deadlineAt: now + lv.ms, startedAt: now, budgetMs: lv.ms };
   return { run: c.run, resumed: false };

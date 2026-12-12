@@ -12,7 +12,7 @@ import { createAdmin } from './admin-api.mjs';
 import { createBackup } from './backup.mjs';
 import { createPresence } from './presence.mjs';
 import { createLessonLog } from './lesson-log.mjs';
-import { chainOf, chainForClient, startRun, userTurn, aiTurn, turnsLeft, MINIGAMES, scheduleOf, scheduleLabel, isOpenToday, nextOpenLabel } from './word-chain.mjs';
+import { chainOf, chainForClient, startRun, userTurn, aiTurn, turnsLeft, endRun, expireRun, MINIGAMES, scheduleOf, scheduleLabel, isOpenToday, nextOpenLabel } from './word-chain.mjs';
 import { GAMES, turnsLeftOf, startGame, submit, giveUp, useHint, msLeft, gameOf } from './mini-games.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -774,12 +774,15 @@ async function aiIsEnglishWord(word) {
 }
 // AI chọn 1 từ nối tiếp khi đến lượt nó. Không tìm ra từ hợp lệ -> trả null (AI bí),
 // `aiTurn` sẽ bỏ lượt AI và trả lại lượt user. Ném lỗi khi AI hỏng (không phạt user).
-async function aiPickWord(letter, used) {
+async function aiPickWord(letter, used, history = new Set()) {
   const tried = new Set();
   // Hỏi tối đa 3 lượt: model đôi khi ra từ sai chữ cái / từ đã dùng / từ không thật.
   for (let attempt = 0; attempt < 3; attempt++) {
     const avoid = [...used, ...tried].slice(-40).join(', ');
-    const prompt = `Word chain game. The current word ends with "${letter}". Reply with ONE common English word starting with "${letter}" that is NOT in this list: ${avoid || '(none)'}. JSON only, no prose: {"word":"..."}`;
+    // Từ user đã gặp ở các lượt trước: chỉ để NHẮC, không chặn (chain chỉ hạn chế trùng).
+    const old = [...history].filter((w) => !used.has(w)).slice(-30);
+    const seenHint = old.length ? ` Avoid words the player already saw if you can: ${old.join(', ')}.` : '';
+    const prompt = `Word chain game. The current word ends with "${letter}". Reply with ONE common English word starting with "${letter}" that is NOT in this list: ${avoid || '(none)'}.${seenHint} JSON only, no prose: {"word":"..."}`;
     const res = await fetch(`${cfg.aiBase}/chat/completions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(cfg.aiKey ? { Authorization: `Bearer ${cfg.aiKey}` } : {}) },
@@ -964,6 +967,9 @@ createServer(async (req, res) => {
         return sendJson(res, { ok: false, code: 'closed', error: scheduleLabel(scheduleOf(data.config, 'chain')) ? `Game chỉ mở ${scheduleLabel(scheduleOf(data.config, 'chain'))}` : 'Game chưa có lịch mở', turnsLeft: turnsLeft(st, now) }, 403, origin);
       }
       if (op === 'state') {
+        // Đồng hồ client chạy hết rồi hỏi lại: dọn lượt quá hạn ở server để `last` có số từ,
+        // màn kết thúc không hiện 0/0 (không đụng lượt còn hạn hay lượt AI).
+        if (expireRun(st, now)) { writeState(data, chainUser, st); save(); }
         return sendJson(res, { ok: true, ...chainForClient(st, now), now }, 200, origin);
       }
       if (op === 'start') {
@@ -1007,11 +1013,10 @@ createServer(async (req, res) => {
         return sendJson(res, { ok: true, ai: out, won: !!a.aiGaveUp, aiGaveUp: !!a.aiGaveUp, gained: out.gained || 0, xp: st.xp, ...chainForClient(st, now), turnsLeft: turnsLeft(st, now), now }, 200, origin);
       }
       if (op === 'giveUp') {
-        // Bỏ lượt đang chơi (thua chủ động). Không hoàn lượt, không cộng điểm.
-        chainOf(st, now).run = null;
-        writeState(data, chainUser, st);
+        // Dùng endRun (không phải gán run=null) để màn kết thúc còn biết số từ đã nối.
+        endRun(st, now); writeState(data, chainUser, st);
         save();
-        return sendJson(res, { ok: true, turnsLeft: turnsLeft(st, now) }, 200, origin);
+        return sendJson(res, { ok: true, turnsLeft: turnsLeft(st, now), ...chainForClient(st, now) }, 200, origin);
       }
       return sendJson(res, { ok: false, error: 'Thao tác không hợp lệ' }, 400, origin);
     } catch (err) {

@@ -2,8 +2,8 @@
 // khác thứ tự đáp án, trừ lượt lúc start, hạn chốt tại lúc nhận request, thắng cộng đúng điểm,
 // lịch mở per-game, state riêng từng user. Chạy: node scripts/mini-games-selftest.mjs
 import assert from 'node:assert/strict';
-import { GAMES, POOL, MINI_GAME_LIST, scrambleLetters, gameOf, turnsLeftOf, startGame, submit, giveUp, useHint } from './mini-games.mjs';
-import { MINIGAMES, isOpenToday, scheduleOf, MINIGAME_DEFAULT_SCHEDULE } from './word-chain.mjs';
+import { GAMES, POOL, POOL_G9, POOL_G10, MINI_GAME_LIST, scrambleLetters, gameOf, turnsLeftOf, startGame, submit, giveUp, useHint } from './mini-games.mjs';
+import { MINIGAMES, isOpenToday, scheduleOf, MINIGAME_DEFAULT_SCHEDULE, CHAIN_START_WORDS, startRun, chainOf } from './word-chain.mjs';
 
 const NOON = new Date('2026-12-12T12:00:00+07:00').getTime();
 const state0 = () => ({ mini: null });
@@ -312,3 +312,94 @@ console.log('OK — 3 minigame: pool 4–10 chữ có nghĩa TV, xếp chữ LU�
   assert.equal(gameOf(s, 'wordfill', NOON).run, null, 'không tạo run khi bị chặn');
 }
 console.log('OK — edge cases: gửi lặp, giá trị rác, hoa/thường, resume không gia hạn, hết lượt, siêu cấp 0 gợi ý, mask luôn còn ô trống, options hợp lệ, không trừ lượt khi bị chặn');
+
+// --- Pool theo mức: Dễ/TB = lớp 9; Khó = lớp 9 + lớp 10; Siêu cấp = lớp 10 ---
+{
+  const g9 = new Set(POOL_G9.map((p) => p.w));
+  const g10 = new Set(POOL_G10.map((p) => p.w));
+  for (const [id, g] of Object.entries(GAMES)) {
+    for (const [lv, cfg] of Object.entries(g.levels)) {
+      const src = lv === 'super' ? POOL_G10 : lv === 'hard' ? POOL : POOL_G9;
+      const ok = src.filter((p) => p.w.length >= cfg.len[0] && p.w.length <= cfg.len[1]).length;
+      assert.ok(ok >= 30, `${id}/${lv} cần ≥30 từ trong dải ${cfg.len.join('–')} (có ${ok})`);
+    }
+  }
+  // Mức thấp chỉ lấy lớp 9; siêu cấp chỉ lấy lớp 10.
+  for (let i = 0; i < 40; i++) {
+    for (const id of ['wordfill', 'scramble']) {
+      const s = state0();
+      for (const r of startGame(s, id, 'easy', NOON).run.rounds) assert.ok(g9.has(r.word) && !g10.has(r.word), `${id}/Dễ chỉ dùng lớp 9`);
+      const s2 = state0();
+      for (const r of startGame(s2, id, 'super', NOON).run.rounds) assert.ok(g10.has(r.word), `${id}/Siêu cấp dùng lớp 10`);
+    }
+  }
+}
+
+// --- Cấm trùng: chơi nhiều lượt liên tiếp cùng user, 3 game không lặp từ (tới khi cạn pool) ---
+{
+  for (const id of ['wordfill', 'listen', 'scramble']) {
+    const s = state0();
+    const seen = new Set();
+    // Mở khoá lượt cho test (bonus lớn) — chỉ để chơi nhiều lượt liên tiếp.
+    for (let run = 0; run < 40; run++) {
+      gameOf(s, id, NOON).bonus = 999;
+      const r = startGame(s, id, 'medium', NOON + run * 60_000).run;
+      for (const round of r.rounds) {
+        assert.ok(!seen.has(round.word), `${id}: từ "${round.word}" bị lặp ở lượt ${run}`);
+        seen.add(round.word);
+      }
+    }
+    assert.equal(seen.size, 200, `${id}: 40 lượt × 5 câu = 200 từ khác nhau`);
+  }
+}
+
+// --- Cạn pool: xoay vòng NGẦM, không crash, không báo, trong 1 lượt vẫn không trùng ---
+{
+  for (const id of ['wordfill', 'listen', 'scramble']) {
+    const s = state0();
+    gameOf(s, id, NOON).bonus = 999;
+    // Giả lập user đã chơi hết sạch pool: đánh dấu mọi từ đã dùng.
+    state0(); // noop, giữ khai báo rõ ràng
+    s.miniUsed = { [id]: POOL.map((p) => p.w) };
+    const r = startGame(s, id, 'medium', NOON).run;
+    assert.equal(r.rounds.length, 5, `${id}: cạn pool vẫn ra đủ 5 câu`);
+    assert.equal(new Set(r.rounds.map((x) => x.word)).size, 5, `${id}: trong lượt không lặp từ`);
+    // Không ném lỗi, không mã lỗi nào cả.
+    assert.equal(gameOf(s, id, NOON).run.rounds.length, 5);
+  }
+}
+
+// --- Cách ly user: usedWords của user A không ảnh hưởng user B ---
+{
+  const a = state0();
+  const b = state0();
+  gameOf(a, 'scramble', NOON).bonus = 999;
+  gameOf(b, 'scramble', NOON).bonus = 999;
+  const wa = startGame(a, 'scramble', 'medium', NOON).run.rounds.map((r) => r.word);
+  const wb = startGame(b, 'scramble', 'medium', NOON).run.rounds.map((r) => r.word);
+  assert.deepEqual(a.miniUsed.scramble, wa, 'A chỉ ghi từ của A');
+  assert.deepEqual(b.miniUsed.scramble, wb, 'B chỉ ghi từ của B');
+  // Lượt 2 của A không đụng pool của B: từ mới của A có thể trùng từ của B (không chung lịch sử).
+  assert.ok(!startGame(a, 'scramble', 'medium', NOON + 60_000).run.rounds.some((r) => wa.includes(r.word)), 'A không lặp từ của chính A');
+}
+
+// --- Nối từ: ưu tiên từ khởi đầu CHƯA dùng; cạn thì cho phép lặp (mềm) ---
+{
+  for (let i = 0; i < 25; i++) {
+    const s = { chain: null, miniUsed: null };
+    const used = [];
+    for (let k = 0; k < 12; k++) {
+      // Bơm lượt để chơi liên tiếp trong cùng ngày (chỉ phục vụ test).
+      chainOf(s, NOON).bonus = 99;
+      const r = startRun(s, 'easy', NOON + k * 1e6).run;
+      assert.ok(!used.includes(r.startWord), `từ mở màn "${r.startWord}" bị lặp`);
+      used.push(r.startWord);
+    }
+  }
+  // Cạn lịch sử: đánh dấu hết từ khởi đầu => vẫn chạy, không ném lỗi.
+  const s = { chain: null, miniUsed: { chain: [...CHAIN_START_WORDS] } };
+  chainOf(s, NOON).bonus = 99;
+  const r = startRun(s, 'easy', NOON).run;
+  assert.ok(CHAIN_START_WORDS.includes(r.startWord), 'cạn thì cho phép lặp, không crash');
+}
+console.log('OK — pool theo mức (Dễ/TB lớp 9, Khó lớp 9+10, Siêu cấp lớp 10), cấm trùng 40 lượt/3 game, cạn pool xoay vòng ngầm, cách ly user, nối từ ưu tiên từ mới');

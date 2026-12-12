@@ -74,6 +74,14 @@ const aiStuck = async () => null;
   // lượt AI xong vẫn chỉ 15s cho user
   const a = await aiTurn(s, aiOk(), clock(sentAt + 5_000));
   assert.equal(a.deadlineAt - (sentAt + 5_000), 15_000, 'lượt AI không ăn giờ; user vẫn 15s');
+
+  // Hết giờ KHÔNG được làm màn kết thúc hiện "0/0 từ": server giữ lại số của lượt vừa rồi.
+  assert.equal(expireRun(s, NOON), false, 'vừa nhận từ hợp lệ, chưa hết giờ của lượt mới');
+  assert.equal(expireRun(s, sentAt + 5_000 + 15_001), true, 'quá hạn lượt user => dọn lượt');
+  const cl = chainForClient(s, sentAt + 5_000 + 15_001);
+  assert.equal(cl.run, null);
+  assert.ok(cl.last && cl.last.goal === 50, `màn kết thúc phải biết mục tiêu (nhận ${JSON.stringify(cl.last)})`);
+  assert.equal(cl.last.userWords, u.userWords, 'giữ đúng số từ user đã nối');
 }
 
 // --- từ mở màn đổi mỗi lần ---

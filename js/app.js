@@ -1332,7 +1332,8 @@ function renderMinigames() {
     </div>
     ${!games ? '<div class="mini-skel" aria-hidden="true"></div>' : games.map((g) => {
       const ready = g.open && (g.turnsLeft === null || g.turnsLeft > 0);
-      const reason = !g.open ? (g.nextOpen === 'không có lịch' ? 'Đóng hôm nay' : `Đóng hôm nay · mở ${g.nextOpen}`) : 'Hết lượt hôm nay';
+      // Game đóng thì không hiện lượt (chưa chơi được), chỉ nói khi nào mở — tránh 3 dòng "Đóng".
+      const closedWhy = g.nextOpen === 'không có lịch' ? 'Chưa đặt lịch mở' : `Mở ${g.nextOpen}`;
       return `<article class="mini-kcard ${g.open ? 'is-open' : 'is-closed'}">
         <div class="mini-kcard-top">
           <span class="mini-ico" aria-hidden="true">${esc(g.icon)}</span>
@@ -1345,15 +1346,15 @@ function renderMinigames() {
             <div class="mini-meta">
               <span class="mini-tag">📅 ${g.schedule ? `Mở ${esc(g.schedule)}` : 'Chưa đặt lịch'}</span>
               <span class="mini-tag">🎯 ${g.daily} lượt mỗi ngày</span>
-              ${g.turnsLeft == null ? '' : `<span class="mini-tag ${g.turnsLeft > 0 ? 'is-left' : 'is-none'}">🎫 ${esc(turnsLabel(g.turnsLeft))}</span>`}
+              ${g.open && g.turnsLeft != null ? `<span class="mini-tag ${g.turnsLeft > 0 ? 'is-left' : 'is-none'}">🎫 ${esc(turnsLabel(g.turnsLeft))}</span>` : ''}
             </div>
           </div>
         </div>
         <div class="mini-kcard-foot">
           ${ready
             ? `<button class="mini-go" type="button" data-mini="${esc(g.id)}">Chơi →</button>`
-            : `<button class="mini-go" type="button" disabled>${esc(g.open ? 'Hết lượt' : 'Đóng hôm nay')}</button>
-               ${g.open ? '' : `<span class="mini-why">${esc(reason)}</span>`}`}
+            : `<button class="mini-go" type="button" disabled>${esc(g.open ? 'Hết lượt' : 'Chưa mở')}</button>
+               <span class="mini-why">${esc(g.open ? 'Hết lượt hôm nay' : closedWhy)}</span>`}
         </div>
       </article>`;
     }).join('')}
@@ -1499,7 +1500,7 @@ async function checkMiniInvite(tries = 0) {
     // Ack SAU khi user đã thấy: app bị kill giữa chừng thì lần mở sau vẫn còn lời mời.
     api('action', { action: { type: 'ackMiniInvite', gameId: game.id }, actionId: actionId() }).catch(() => {});
     if (!go) return;
-    if (game.open) location.assign('./docs/word-chain.html');
+    if (game.open) location.assign(game.id === 'chain' ? './docs/word-chain.html' : `./docs/mini-play.html?g=${encodeURIComponent(game.id)}`);
     else { view.name = 'minigames'; show('minigames'); }
   } finally { miniInviteBusy = false; }
 }

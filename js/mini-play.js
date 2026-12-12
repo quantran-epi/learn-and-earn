@@ -114,8 +114,12 @@ function tapKey(k, round) {
 
 function paintScramble(round) {
   resetTyped(round);
+  const mask = round.mask || [];
   const paint = () => {
-    $('v-sc-slots').innerHTML = view.typed.map((v, i) => `<button class="slot ${v ? 'filled' : ''}" type="button" data-sc="${i}">${esc(v)}</button>`).join('');
+    // Ô đã mở bằng gợi ý (server giữ) khóa lại, không cho xếp đè.
+    $('v-sc-slots').innerHTML = view.typed.map((v, i) => (mask[i]
+      ? `<span class="slot open">${esc(mask[i])}</span>`
+      : `<button class="slot ${v ? 'filled' : ''}" type="button" data-sc="${i}">${esc(v)}</button>`)).join('');
     $('v-sc-pool').innerHTML = (round.pool || round.letters).map((c, i) => {
       const used = view.picked.includes(i);
       return `<button class="lt ${used ? 'used' : ''}" type="button" data-lt="${i}">${esc(c)}</button>`;
@@ -134,7 +138,7 @@ function paintScramble(round) {
       b.onclick = () => {
         const i = Number(b.dataset.lt);
         if (view.picked.includes(i)) return;
-        const slot = view.typed.findIndex((v) => !v);
+        const slot = view.typed.findIndex((v, k) => !v && !mask[k]);
         if (slot < 0) return;
         view.typed[slot] = (round.pool || round.letters)[i];
         view.picked = [...view.picked, i];
@@ -151,17 +155,22 @@ function paintScramble(round) {
   paint();
 }
 
+const canSpeak = () => 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+
 function paintListen(round) {
-  $('v-speak').onclick = () => speak(round.word || round.speak || '');
+  const word = round.word || round.speak || '';
+  $('v-speak').onclick = () => speak(word);
+  // Máy không đọc được tiếng Anh: nói rõ + cho gợi ý thay thế, không để user bí.
+  const note = $('v-listen-note');
+  note.hidden = canSpeak();
+  note.textContent = canSpeak() ? '' : `Máy này không đọc được tiếng Anh. Gợi ý: từ dài ${word.length} chữ, bắt đầu bằng “${word[0] ? word[0].toUpperCase() : ''}”.`;
   $('v-opts').innerHTML = round.options.map((w, i) => `<button class="opt" type="button" data-opt="${i}"><span class="k">${i + 1}</span> ${esc(w)}</button>`).join('');
   $('v-opts').querySelectorAll('[data-opt]').forEach((b) => { b.onclick = () => answer(Number(b.dataset.opt)); });
-  speak(round.word || round.speak || '');
+  speak(word);
 }
 
 function speak(word) {
-  if (!word) return;
-  const can = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
-  if (!can) return;   // fallback do paintRound bật (hiện gợi ý chữ cái đầu)
+  if (!word || !canSpeak()) return;
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(word);
@@ -195,7 +204,7 @@ async function answer(value) {
   const r = await call('answer', { value });
   view.busy = false;
   if (!r.ok) {
-    if (r.code === 'timeout') return finish({ won: false, expired: true });
+    if (r.code === 'timeout') return finish({ won: false, expired: true, turnsLeft: r.data && r.data.turnsLeft });
     setMsg(r.error || 'Chưa gửi được');
     return;
   }
@@ -221,8 +230,11 @@ $('v-wf-check').onclick = () => {
   answer(view.typed.join(''));
 };
 $('v-sc-check').onclick = () => {
-  if (view.typed.some((v) => !v)) return setMsg('Còn ô trống — xếp hết đã nhé');
-  answer(view.typed.join(''));
+  // Ô gợi ý đã mở sẵn phải ghép vào đáp án gửi lên (server so cả từ).
+  const mask = (view.round && view.round.mask) || [];
+  const word = view.typed.map((v, i) => v || mask[i] || '').join('');
+  if (word.length !== view.typed.length || view.typed.some((v, i) => !v && !mask[i])) return setMsg('Còn ô trống — xếp hết đã nhé');
+  answer(word);
 };
 $('v-sc-hint').onclick = async function () {
   this.disabled = true;

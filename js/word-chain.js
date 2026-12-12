@@ -217,7 +217,9 @@ async function refresh() {
   const d = r.data;
   if (!d.run) {
     stopLoading();
-    return finish({ won: false, userWords: 0, goal: 0, turnsLeft: d.turnsLeft });
+    // Server gửi kèm `last` (số từ của lượt vừa kết thúc) — trước đây client tự điền 0/0.
+    const last = d.last || {};
+    return finish({ won: false, userWords: last.userWords || (view.run ? view.run.userWords : 0), goal: last.goal || (view.run ? view.run.goal : 0), turnsLeft: d.turnsLeft });
   }
   if (d.run.turns === 'ai') { paintPlay(d.run); return; }
   paintPlay(d.run);

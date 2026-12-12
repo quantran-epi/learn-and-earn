@@ -16,6 +16,9 @@ export const CHAIN_DAILY_TURNS = 2;
 export const CHAIN_TURN_MS = 30_000;
 export const CHAIN_MAX_WORD = 20;
 export const CHAIN_RECENT_MAX = 20;
+// Từ đã dùng lâu dài của user (per-user, lưu ở state.miniUsed.chain). Chỉ để HẠN CHẾ trùng
+// (sếp chốt 2026-12-12) — khác 3 game kia là cấm trùng tuyệt đối.
+export const CHAIN_HISTORY_MAX = 500;
 // ---- LỊCH MỞ MINIGAME ----
 // Lịch nằm ở data.config.minigames (server, sửa được qua admin) — KHÔNG hard-code rải rác.
 // days = các thứ mở, 0 = CN, 1 = T2 … 6 = T7 (giờ VN).
@@ -83,19 +86,34 @@ export function chainOf(state, now = Date.now()) {
   const day = vnToday(now);
   let c = isObj(state.chain) ? state.chain : null;
   if (!c || c.day !== day) {
-    c = { day, used: 0, bonus: 0, recent: [], run: null };
+    c = { day, used: 0, bonus: 0, recent: [], run: null, last: null };
     state.chain = c;
   }
   c.used = num(c.used);
   c.bonus = num(c.bonus);
   c.recent = (Array.isArray(c.recent) ? c.recent : []).filter((w) => typeof w === 'string').slice(-CHAIN_RECENT_MAX);
   if (!isObj(c.run)) c.run = null;
+  // Lượt vừa kết thúc (để màn "hết lượt" hiện đúng x/y từ) — chỉ giữ số, không giữ chuỗi.
+  c.last = isObj(c.last) ? { userWords: num(c.last.userWords), goal: num(c.last.goal), level: String(c.last.level || '') } : null;
   return c;
 }
 
 export function turnsLeft(state, now = Date.now()) {
   const c = chainOf(state, now);
   return Math.max(0, CHAIN_DAILY_TURNS + c.bonus - c.used);
+}
+
+// Lịch sử từ đã dùng (hạn chế trùng giữa các lượt/ngày). Khác 3 game kia: đây chỉ là ƯU TIÊN.
+function histOf(state) {
+  if (!isObj(state.miniUsed)) state.miniUsed = {};
+  const list = Array.isArray(state.miniUsed.chain) ? state.miniUsed.chain.filter((w) => typeof w === 'string') : [];
+  state.miniUsed.chain = list.slice(-CHAIN_HISTORY_MAX);
+  return state.miniUsed.chain;
+}
+function rememberChain(state, ...words) {
+  const h = histOf(state);
+  for (const w of words) if (w && !h.includes(w)) h.push(w);
+  state.miniUsed.chain = h.slice(-CHAIN_HISTORY_MAX);
 }
 
 // Lượt đang chơi (nếu có) — hạn giờ đã qua thì coi như thua và dọn đi.
@@ -106,6 +124,15 @@ export function liveRun(state, now = Date.now()) {
   return now <= num(r.deadlineAt) ? r : null;
 }
 
+// Kết thúc lượt đang chơi (quá giờ hoặc tự bỏ), giữ lại số từ đã nối cho màn kết thúc.
+export function endRun(state, now = Date.now()) {
+  const c = chainOf(state, now);
+  if (!c.run) return false;
+  c.last = { userWords: num(c.run.userWords), goal: num(c.run.goal), level: c.run.level };
+  c.run = null;
+  return true;
+}
+
 // Bỏ lượt đang chơi vì quá giờ. Trả true nếu vừa bỏ (client cần hiện "hết giờ").
 // Chỉ tính giờ trong LƯỢT USER: lúc AI đang nghĩ deadlineAt = 0, không được coi là hết giờ.
 export function expireRun(state, now = Date.now()) {
@@ -113,8 +140,7 @@ export function expireRun(state, now = Date.now()) {
   if (!c.run) return false;
   if (c.run.turns === 'ai') return false;
   if (now <= num(c.run.deadlineAt)) return false;
-  c.run = null;
-  return true;
+  return endRun(state, now);
 }
 
 const lastLetter = (w) => String(w).slice(-1).toLowerCase();
@@ -130,11 +156,15 @@ export function startRun(state, level, now = Date.now()) {
     return { run: c.run, resumed: true };
   }
   if (turnsLeft(state, now) <= 0) { const e = new Error('Hết lượt hôm nay'); e.code = 'turns'; throw e; }
-  // Từ mở màn khác lần trước — hạn chế trùng trong 20 lượt gần nhất.
-  const pool = CHAIN_START_WORDS.filter((w) => !c.recent.includes(w));
+  // Từ mở màn: ưu tiên từ CHƯA dùng lần nào (lịch sử dài hạn), rồi mới đến 20 lượt gần nhất;
+  // cạn cả hai thì cho phép lặp (mềm) — sếp chốt 2026-12-12.
+  const hist = new Set(histOf(state));
+  const freshPool = CHAIN_START_WORDS.filter((w) => !hist.has(w) && !c.recent.includes(w));
+  const pool = freshPool.length ? freshPool : CHAIN_START_WORDS.filter((w) => !c.recent.includes(w));
   const bag = pool.length ? pool : CHAIN_START_WORDS;
   const word = bag[Math.floor(Math.random() * bag.length)];
   c.recent = [...c.recent, word].slice(-CHAIN_RECENT_MAX);
+  rememberChain(state, word);
   c.used += 1;
   // turns = lượt theo thứ tự: 'ai' mở màn, rồi 'user', rồi 'ai'… Chỉ đếm từ của user.
   // deadlineAt = hạn của LƯỢT USER gần nhất; lượt AI thì null (không tính giờ user).
@@ -181,13 +211,14 @@ export async function userTurn(state, word, english, now = () => Date.now()) {
     // Sai luật thì được nhập lại NGAY trong cùng lượt, đồng hồ KHÔNG reset. Nhưng nếu AI
     // chấm xong mà đã quá hạn thì lượt này thua (hết giờ mà chưa có từ hợp lệ).
     if (t1 > num(r.deadlineAt)) {
-      c.run = null;
+      endRun(state, t1);
       const e = new Error('Hết giờ — lượt này thua'); e.code = 'timeout'; throw e;
     }
     const e = new Error('Không phải từ tiếng Anh'); e.code = 'notenglish'; throw e;
   }
 
   r.chain.push({ word: w, by: 'user' });
+  rememberChain(state, w);
   r.userWords = num(r.userWords) + 1;
   r.letter = lastLetter(w);
   const lv = CHAIN_LEVELS[r.level] || CHAIN_LEVELS.easy;
@@ -212,7 +243,7 @@ export async function aiTurn(state, pickWord, now = () => Date.now()) {
   const used = usedWords(r);
   let word = null;
   try {
-    word = await pickWord(r.letter, used);
+    word = await pickWord(r.letter, used, new Set(histOf(state)));
   } catch {
     const e = new Error('AI đang bận, thử lại sau vài giây. Bạn không mất lượt.');
     e.code = 'ai';
@@ -233,6 +264,7 @@ export async function aiTurn(state, pickWord, now = () => Date.now()) {
     throw e;
   }
   r.chain.push({ word: w, by: 'ai' });
+  rememberChain(state, w);
   r.letter = lastLetter(w);
   r.turns = 'user';
   r.deadlineAt = t1 + (CHAIN_LEVEL_MS[r.level] || CHAIN_TURN_MS);
@@ -245,6 +277,8 @@ export function chainForClient(state, now = Date.now()) {
   return {
     turnsLeft: turnsLeft(state, now),
     daily: CHAIN_DAILY_TURNS,
+    // Lượt vừa kết thúc: client hiện "dừng ở x/y từ" đúng, không phải 0/0.
+    last: chainOf(state, now).last,
     levels: Object.entries(CHAIN_LEVELS).map(([id, v]) => ({ id, name: v.name, goal: v.goal, points: v.points, turnMs: CHAIN_LEVEL_MS[id] || CHAIN_TURN_MS })),
     turnMs: CHAIN_TURN_MS,
     run: run ? {
