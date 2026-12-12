@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Đại số tương tác — mockup</title>
+<style>
+  :root{--bg:#F7F6FB;--card:#fff;--line:#E6E2F2;--ink:#241C3D;--soft:#6E6789;
+    --purple:#6C4CE0;--purple-dark:#5433C4;--ok:#16794A;--bad:#B23B3B;--gold:#8A5A00}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px 16px 40px;font-size:15px}
+  .wrap{max-width:520px;margin:0 auto}
+  .top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .back{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:700;
+    color:var(--soft);text-decoration:none;background:#fff;border:1px solid var(--line);padding:0 12px;border-radius:999px}
+  .top h1{flex:1;min-width:0;margin:0;font-size:18px;font-weight:800}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+  .muted{color:var(--soft);font-size:13px;margin:0 0 8px;line-height:1.5}
+  .ring{width:60px;height:60px;flex:0 0 auto;display:grid;place-items:center;border-radius:50%;
+    background:conic-gradient(var(--purple) 0 72%,#EDEAF7 72% 100%);font-weight:900;font-size:19px}
+  .ring i{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal}
+  .head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .head b{display:block;font-size:15.5px}
+  .head .sub{color:var(--soft);font-size:12.5px;margin-top:2px}
+  .prompt{background:#F1EEFC;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-weight:700;line-height:1.5}
+  .prompt b{color:var(--purple-dark);font-weight:900}
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+    font-size:.86em;line-height:1.15;margin:0 .12em}
+  .frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .18em}
+  .tfrac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+    font-size:.86em;line-height:1.15;margin:0 .1em}
+  svg{display:block;width:100%;height:auto;border-radius:12px;background:#FBFAFE;border:1px solid var(--line)}
+  .grid-line{stroke:#E3DEF5;stroke-width:1}
+  .axis{stroke:#B7ADD8;stroke-width:1.5}
+  .curve{fill:none;stroke:var(--purple);stroke-width:3.2;stroke-linecap:round}
+  .target-dot{fill:#FFB020;stroke:#fff;stroke-width:2.5}
+  .slider-row{display:flex;align-items:center;gap:12px;margin-top:12px}
+  .slider-row label{font-weight:800;min-width:44px}
+  input[type=range]{flex:1;accent-color:var(--purple);height:44px}
+  .aval{font-weight:900;font-size:17px;color:var(--purple-dark);min-width:72px;text-align:right;
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .btn{display:block;width:100%;min-height:52px;border:0;border-radius:16px;cursor:pointer;
+    background:linear-gradient(135deg,#7C5CFF,#5B3BD6);color:#fff;font:inherit;font-weight:800;font-size:16px;
+    box-shadow:0 8px 20px rgba(108,76,224,.28);transition:transform .12s ease}
+  .btn:active{transform:scale(.98)}
+  .msg{min-height:0;font-weight:700;font-size:14px;text-align:center;margin:0;line-height:22px}
+  .msg:not(:empty){margin-top:12px}
+  .msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+  .progress{display:flex;gap:8px;justify-content:center;margin-top:20px}
+  .dot{width:10px;height:10px;border-radius:50%;background:#DCD5F0}
+  .dot.on{background:var(--purple);box-shadow:0 0 0 3px rgba(108,76,224,.18)}
+  .lv{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+  .lv button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;
+    min-height:56px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:#fff;
+    color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+  .lv button small{font-weight:600;color:var(--soft);font-size:12.5px}
+  .lv button[aria-pressed=true]{border-color:var(--purple);box-shadow:0 0 0 2px rgba(108,76,224,.2)}
+  .type-tag{display:inline-block;background:#EAF7F1;color:#16794A;font-size:11.5px;font-weight:800;
+    padding:3px 9px;border-radius:999px;margin-bottom:8px}
+  .choices{display:grid;gap:10px;margin:4px 0 8px}
+  .choice{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border-radius:14px;
+    border:1.5px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-weight:700;
+    font-size:15.5px;cursor:pointer;text-align:left}
+  .choice[aria-pressed=true]{border-color:var(--purple);background:#F4F1FE}
+  .choice .k{width:26px;height:26px;flex:0 0 auto;border-radius:50%;background:#F1EEFC;color:var(--purple-dark);
+    display:grid;place-items:center;font-size:13px;font-weight:900}
+  .note{font-size:12px;color:var(--soft);text-align:center;margin-top:16px;line-height:1.6}
+  .nav4{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:0 0 12px}
+  .nav4 button{grid-column:span 2;min-height:44px;padding:0 6px;border-radius:999px;border:1px solid var(--line);
+    background:#fff;color:var(--soft);font:inherit;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
+  .nav4 button:nth-child(4){grid-column:2/span 2}
+  .nav4 button:nth-child(5){grid-column:4/span 2}
+  @media (min-width:470px){
+    .nav4{grid-template-columns:repeat(5,1fr)}
+    .nav4 button,.nav4 button:nth-child(4),.nav4 button:nth-child(5){grid-column:auto}
+  }
+  .nav4 button[aria-pressed=true]{background:#F1EEFC;border-color:var(--purple);color:var(--purple-dark)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a class="back" href="#">← Minigame</a><h1>Đại số tương tác</h1></div>
+
+<div class="nav4" id="tabs">
+  <button data-k="0" aria-pressed="true">① Parabol</button>
+  <button data-k="1">② Đỉnh</button>
+  <button data-k="2">③ Hệ PT</button>
+  <button data-k="3">④ Nghiệm</button>
+  <button data-k="4">⑤ Đồ thị</button>
+</div>
+
+<!-- ===== ① PARABOL: tìm a từ 1 điểm ===== -->
+<section class="card" data-pane="0">
+  <span class="type-tag">Dạng ① Parabol</span>
+  <div class="head">
+    <div class="ring"><i>18s</i></div>
+    <div><b>Câu 1/5</b><div class="sub">Kéo cho đường cong đi qua điểm</div></div>
+  </div>
+  <div class="prompt">Cần đi qua điểm <b>B(2; 1)</b> — tìm hệ số a của <b>y = ax²</b></div>
+  <svg viewBox="0 0 320 220" role="img" aria-label="Đồ thị parabol qua điểm B(2;1)">
+    <g class="g"></g>
+    <line class="axis" x1="20" y1="110" x2="300" y2="110"></line>
+    <line class="axis" x1="160" y1="2" x2="160" y2="218"></line>
+    <path class="curve"></path>
+    <circle class="target-dot" cx="240" cy="70" r="7"></circle>
+    <text x="252" y="94" font-size="13" font-weight="800" fill="#8A5A00">B(2; 1)</text>
+  </svg>
+  <div class="slider-row"><label for="a1">a =</label>
+    <input id="a1" type="range" min="-8" max="8" step="0.05" value="4"><span class="aval" id="av1">4</span></div>
+  <button class="btn" id="ck1" style="margin-top:6px">Kiểm tra</button>
+  <p class="msg" id="ms1"></p>
+  <div class="progress"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+</section>
+
+<!-- ===== ② PARABOL: đỉnh / trục đối xứng ===== -->
+<section class="card" data-pane="1" hidden>
+  <span class="type-tag">Dạng ② Đỉnh &amp; trục đối xứng</span>
+  <div class="head">
+    <div class="ring"><i>18s</i></div>
+    <div><b>Câu 2/5</b><div class="sub">Kéo b cho đỉnh nằm đúng chỗ</div></div>
+  </div>
+  <div class="prompt">Parabol <b>y = x² + bx + 1</b> có đỉnh nằm trên đường thẳng <b>x = −2</b>. Tìm b.</div>
+  <svg viewBox="0 0 320 220" role="img" aria-label="Parabol có trục đối xứng x = -2">
+    <g class="g"></g>
+    <line class="axis" x1="20" y1="110" x2="300" y2="110"></line>
+    <line class="axis" x1="160" y1="2" x2="160" y2="218"></line>
+    <line id="sym" x1="80" y1="2" x2="80" y2="218" stroke="#FFB020" stroke-width="2" stroke-dasharray="5 4"></line>
+    <path class="curve" id="c2"></path>
+    <text x="86" y="16" font-size="12" font-weight="800" fill="#8A5A00">x = −2</text>
+  </svg>
+  <div class="slider-row"><label for="b2">b =</label>
+    <input id="b2" type="range" min="-8" max="8" step="1" value="0"><span class="aval" id="av2">0</span></div>
+  <button class="btn" id="ck2" style="margin-top:6px">Kiểm tra</button>
+  <p class="msg" id="ms2"></p>
+  <div class="progress"><i class="dot"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+</section>
+
+<!-- ===== ③ HỆ 2 PT BẬC NHẤT ===== -->
+<section class="card" data-pane="2" hidden>
+  <span class="type-tag">Dạng ③ Hệ phương trình</span>
+  <div class="head">
+    <div class="ring"><i>18s</i></div>
+    <div><b>Câu 3/5</b><div class="sub">Kéo giá cho khớp cả hai hoá đơn</div></div>
+  </div>
+  <div class="prompt">Một cây bút và một quyển vở giá bao nhiêu?</div>
+  <svg viewBox="0 0 320 120" role="img" aria-label="Sơ đồ hai hoá đơn">
+    <rect x="8" y="10" width="150" height="44" rx="10" fill="#F1EEFC"/>
+    <text x="20" y="38" font-size="13" font-weight="800" fill="#5433C4">3 bút + 2 vở</text>
+    <text x="198" y="38" font-size="14" font-weight="900" fill="#241C3D" id="sum1">47 000đ</text>
+    <rect x="8" y="62" width="150" height="44" rx="10" fill="#EAF7F1"/>
+    <text x="20" y="90" font-size="13" font-weight="800" fill="#16794A">2 bút + 3 vở</text>
+    <text x="198" y="90" font-size="14" font-weight="900" fill="#241C3D" id="sum2">43 000đ</text>
+  </svg>
+  <div class="slider-row"><label for="p3">bút</label>
+    <input id="p3" type="range" min="5000" max="15000" step="1000" value="9000"><span class="aval" id="av3">9k</span></div>
+  <div class="slider-row" style="margin-top:8px"><label for="n3">vở</label>
+    <input id="n3" type="range" min="5000" max="20000" step="1000" value="12000"><span class="aval" id="av3b">12k</span></div>
+  <button class="btn" id="ck3" style="margin-top:6px">Kiểm tra</button>
+  <p class="msg" id="ms3"></p>
+  <div class="progress"><i class="dot"></i><i class="dot"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div>
+</section>
+
+<!-- ===== ④ NGHIỆM PT BẬC HAI ===== -->
+<section class="card" data-pane="3" hidden>
+  <span class="type-tag">Dạng ④ Nghiệm phương trình bậc hai</span>
+  <div class="head">
+    <div class="ring"><i>18s</i></div>
+    <div><b>Câu 4/5</b><div class="sub">Chọn cặp nghiệm đúng</div></div>
+  </div>
+  <div class="prompt">Phương trình <b>x² − 5x + 6 = 0</b> có nghiệm là:</div>
+  <div class="choices" id="ch4">
+    <button class="choice"><span class="k">A</span><span>x₁ = 1, x₂ = 6</span></button>
+    <button class="choice" data-ok="1"><span class="k">B</span><span>x₁ = 2, x₂ = 3</span></button>
+    <button class="choice"><span class="k">C</span><span>x₁ = −2, x₂ = −3</span></button>
+    <button class="choice"><span class="k">D</span><span>Phương trình vô nghiệm</span></button>
+  </div>
+  <button class="btn" id="ck4" style="margin-top:6px">Kiểm tra</button>
+  <p class="msg" id="ms4"></p>
+  <div class="progress"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot on"></i><i class="dot"></i></div>
+</section>
+
+<!-- ===== ⑤ ĐỌC ĐỒ THỊ ===== -->
+<section class="card" data-pane="4" hidden>
+  <span class="type-tag">Dạng ⑤ Đọc đồ thị</span>
+  <div class="head">
+    <div class="ring"><i>18s</i></div>
+    <div><b>Câu 5/5</b><div class="sub">Kéo điểm tới đúng toạ độ</div></div>
+  </div>
+  <div class="prompt">Điểm <b>M</b> trên đồ thị có hoành độ <b>x = −1</b>. Tung độ của M là bao nhiêu?</div>
+  <svg viewBox="0 0 320 220" role="img" aria-label="Đồ thị hàm số y = −x² + 2">
+    <g class="g"></g>
+    <line class="axis" x1="20" y1="110" x2="300" y2="110"></line>
+    <line class="axis" x1="160" y1="2" x2="160" y2="218"></line>
+    <path class="curve" id="c5"></path>
+    <line id="lead" x1="120" y1="2" x2="120" y2="218" stroke="#C9C2E4" stroke-width="1.5" stroke-dasharray="4 4"></line>
+    <circle id="m5" class="target-dot" cx="120" cy="110" r="7"></circle>
+    <text x="40" y="16" font-size="12" font-weight="800" fill="#8A5A00">y = −x² + 2</text>
+  </svg>
+  <div class="slider-row"><label for="y5">y =</label>
+    <input id="y5" type="range" min="-3" max="4" step="0.5" value="0"><span class="aval" id="av5">0</span></div>
+  <button class="btn" id="ck5" style="margin-top:6px">Kiểm tra</button>
+  <p class="msg" id="ms5"></p>
+  <div class="progress"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot on"></i></div>
+</section>
+
+<p class="note">Mockup tĩnh — chưa phải code thật.<br>
+Bấm tab để xem 5 dạng câu. Game này <b>không có gợi ý</b> (sếp chốt).</p>
+</div>
+
+<script>
+  // ---- lưới cho mọi SVG ----
+  let g = '';
+  for (let x = 20; x <= 300; x += 20) g += `<line class="grid-line" x1="${x}" y1="2" x2="${x}" y2="218"/>`;
+  for (let y = 10; y <= 210; y += 20) g += `<line class="grid-line" x1="20" y1="${y}" x2="300" y2="${y}"/>`;
+  document.querySelectorAll('.g').forEach(n => { n.innerHTML = g; });
+
+  const X = (px) => (px - 160) / 40;      // px -> toạ độ x
+  const PX = (x) => 160 + x * 40;         // toạ độ x -> px
+  const PY = (y) => 110 - y * 40;         // toạ độ y -> px
+
+  function drawInto(path, f, x0 = -3.5, x1 = 3.5) {
+    let d = '';
+    for (let px = 20; px <= 300; px += 4) {
+      const py = PY(f(X(px)));
+      if (!Number.isFinite(py) || py < -400 || py > 600) continue;
+      d += (d ? ' L ' : 'M ') + px + ',' + Math.max(-400, Math.min(600, py)).toFixed(1);
+    }
+    path.setAttribute('d', d);
+  }
+
+  // ---- ① y = a x^2 ----
+  const c1 = document.querySelector('[data-pane="0"] .curve');
+  const a1 = document.getElementById('a1'), av1 = document.getElementById('av1'), ms1 = document.getElementById('ms1');
+  const fmt = (v) => String(Math.round(v * 100) / 100).replace('.', ',').replace('-', '−');   // vi-VN: phẩy thập phân, trừ chuẩn toán
+  a1.addEventListener('input', () => {
+    const a = Number(a1.value); av1.textContent = fmt(a);
+    drawInto(c1, (x) => a * x * x); ms1.textContent = ''; ms1.className = 'msg';
+  });
+  document.getElementById('ck1').addEventListener('click', () => {
+    const a = Number(a1.value);
+    if (Math.abs(a - 0.25) < 0.026) { ms1.textContent = 'Chính xác!'; ms1.className = 'msg ok'; }
+    else { ms1.textContent = `Chưa đúng — với a = ${fmt(a)} đường cong không qua B.`; ms1.className = 'msg bad'; }
+  });
+  a1.dispatchEvent(new Event('input'));
+
+  // ---- ② y = x^2 + bx + 1, đỉnh ở x = -b/2 = -2 => b = 4 ----
+  const c2 = document.getElementById('c2'), b2 = document.getElementById('b2'), av2 = document.getElementById('av2'), ms2 = document.getElementById('ms2');
+  b2.addEventListener('input', () => {
+    const b = Number(b2.value); av2.textContent = fmt(b);
+    drawInto(c2, (x) => x * x + b * x + 1); ms2.textContent = ''; ms2.className = 'msg';
+  });
+  document.getElementById('ck2').addEventListener('click', () => {
+    const b = Number(b2.value);
+    if (b === 4) { ms2.textContent = 'Chính xác! Đỉnh có hoành độ −b/2 = −2.'; ms2.className = 'msg ok'; }
+    else { ms2.textContent = `Chưa đúng — với b = ${fmt(b)}, trục đối xứng là x = ${fmt(-b / 2)}.`; ms2.className = 'msg bad'; }
+  });
+  b2.dispatchEvent(new Event('input'));
+
+  // ---- ③ hệ PT: 3b+2v=47000, 2b+3v=43000 => b=11000, v=7000 ----
+  const p3 = document.getElementById('p3'), n3 = document.getElementById('n3');
+  const av3 = document.getElementById('av3'), av3b = document.getElementById('av3b');
+  const ms3 = document.getElementById('ms3'), s1 = document.getElementById('sum1'), s2 = document.getElementById('sum2');
+  const kfmt = (v) => v.toLocaleString('vi-VN') + 'đ';
+  function paint3() {
+    const p = Number(p3.value), n = Number(n3.value);
+    av3.textContent = kfmt(p); av3b.textContent = kfmt(n);
+    const t1 = 3 * p + 2 * n, t2 = 2 * p + 3 * n;
+    s1.textContent = t1.toLocaleString('vi-VN') + 'đ';
+    s2.textContent = t2.toLocaleString('vi-VN') + 'đ';
+    s1.style.color = t1 === 47000 ? '#16794A' : '#241C3D';
+    s2.style.color = t2 === 43000 ? '#16794A' : '#241C3D';
+    ms3.textContent = ''; ms3.className = 'msg';
+  }
+  p3.addEventListener('input', paint3); n3.addEventListener('input', paint3);
+  document.getElementById('ck3').addEventListener('click', () => {
+    const p = Number(p3.value), n = Number(n3.value);
+    if (3 * p + 2 * n === 47000 && 2 * p + 3 * n === 43000) { ms3.textContent = 'Chính xác! Bút 11 000đ, vở 7 000đ.'; ms3.className = 'msg ok'; }
+    else { ms3.textContent = 'Chưa đúng — cả hai hoá đơn chưa khớp cùng lúc.'; ms3.className = 'msg bad'; }
+  });
+  paint3();
+
+  // ---- ④ x^2 - 5x + 6 = 0 -> 2, 3 ----
+  document.querySelectorAll('#ch4 .choice').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#ch4 .choice').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', 'true');
+  }));
+  document.getElementById('ck4').addEventListener('click', () => {
+    const ms4 = document.getElementById('ms4');
+    const sel = document.querySelector('#ch4 .choice[aria-pressed="true"]');
+    if (sel && sel.dataset.ok === '1') { ms4.textContent = 'Chính xác!'; ms4.className = 'msg ok'; }
+    else { ms4.textContent = 'Chưa đúng — thử phân tích x² − 5x + 6 = (x − 2)(x − 3).'; ms4.className = 'msg bad'; }
+  });
+
+  // ---- ⑤ y = x^2 - 2x tại x = -1 => 3 ----
+  const c5 = document.getElementById('c5'), y5 = document.getElementById('y5'), av5 = document.getElementById('av5');
+  const ms5 = document.getElementById('ms5'), m5 = document.getElementById('m5');
+  drawInto(c5, (x) => -x * x + 2);
+  y5.addEventListener('input', () => {
+    const v = Number(y5.value); av5.textContent = fmt(v);
+    m5.setAttribute('cy', Math.max(-4, Math.min(214, PY(v))).toFixed(1));
+    ms5.textContent = ''; ms5.className = 'msg';
+  });
+  document.getElementById('ck5').addEventListener('click', () => {
+    const v = Number(y5.value);
+    if (Math.abs(v - 1) < 0.01) { ms5.textContent = 'Chính xác! M(−1; 1).'; ms5.className = 'msg ok'; }
+    else { ms5.textContent = 'Chưa đúng — thay x = −1 vào y = −x² + 2.'; ms5.className = 'msg bad'; }
+  });
+  y5.dispatchEvent(new Event('input'));
+
+  // ---- tabs ----
+  document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', 'true');
+    document.querySelectorAll('[data-pane]').forEach(p => { p.hidden = p.dataset.pane !== b.dataset.k; });
+  }));
+</script>
+</body>
+</html>
