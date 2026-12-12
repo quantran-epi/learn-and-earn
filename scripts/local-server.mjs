@@ -13,7 +13,7 @@ import { createBackup } from './backup.mjs';
 import { createPresence } from './presence.mjs';
 import { createLessonLog } from './lesson-log.mjs';
 import { chainOf, chainForClient, startRun, userTurn, aiTurn, turnsLeft, endRun, expireRun, MINIGAMES, scheduleOf, scheduleLabel, isOpenToday, nextOpenLabel } from './word-chain.mjs';
-import { LEVELS as ALG_LEVELS, publicRound as algPublicRound, startRun as algStart, submit as algSubmit, giveUp as algGiveUp, algebraOf, turnsLeftOf as algTurnsLeft, msLeft as algMsLeft, ALGEBRA_ID } from './math-algebra.mjs';
+import { LEVELS as ALG_LEVELS, publicRound as algPublicRound, startRun as algStart, submit as algSubmit, giveUp as algGiveUp, algebraOf, turnsLeftOf as algTurnsLeft, msLeft as algMsLeft, msFor as algMsFor, ALGEBRA_ID } from './math-algebra.mjs';
 import { GAMES, turnsLeftOf, startGame, submit, giveUp, useHint, msLeft, gameOf, cardsOf } from './mini-games.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -1151,6 +1151,9 @@ createServer(async (req, res) => {
       turnsLeft: algTurnsLeft(st, now),
       cards: cardsOf(st),
       msLeft: algMsLeft(run, now),
+      // Ngân sách của CÂU HIỆN TẠI (hệ PT +30s). Thiếu số này thì vòng đồng hồ ở client
+      // tính theo mức nên bị đứng 100% suốt 30 giây đầu của câu hệ phương trình.
+      budgetMs: run ? algMsFor(run.level, run.rounds[run.idx] && run.rounds[run.idx].type) : 0,
       deadlineAt: run ? Number(run.deadlineAt) : 0,
       now,
       run: run ? { id: run.id, level: run.level, idx: run.idx, rounds: run.rounds.length } : null,

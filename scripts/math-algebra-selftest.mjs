@@ -426,11 +426,22 @@ if (process.env.PRINT_SAMPLES === '1') {
   assert.deepEqual(Object.fromEntries(Object.entries(LEVELS).map(([k, v]) => [k, v.ms])),
     { easy: 75000, medium: 45000, hard: 30000, super: 25000 });
   for (const lv of Object.keys(LEVELS)) {
-    assert.equal(msFor(lv, 'system'), LEVELS[lv].ms + 30000, `${lv}: hệ PT +10s`);
+    assert.equal(msFor(lv, 'system'), LEVELS[lv].ms + 30000, `${lv}: hệ PT +30s`);
     for (const t of ['parabola', 'vertex', 'roots', 'graph']) assert.equal(msFor(lv, t), LEVELS[lv].ms, `${lv}/${t}: không cộng`);
   }
-  total += 6;
-  console.log('Biên thời gian: 75/45/30/25s (+30s hệ PT), còn 0s vẫn nhận, quá 1ms thua — OK');
+  // Mỗi câu trong một lượt phải có ngân sách RIÊNG theo dạng của chính nó
+  // (route /algebra gửi `budgetMs` lấy từ đây; thiếu thì vòng đồng hồ đứng 30s đầu câu hệ PT).
+  for (const lv of Object.keys(LEVELS)) {
+    for (let k = 0; k < 40; k++) {
+      const st = { xp: 0, cards: 0, algebra: null };
+      const { run: r } = startRun(st, lv, t0, { takeCard, userId: `u:b${k}` });
+      for (const rd of r.rounds) {
+        assert.equal(msFor(lv, rd.type), LEVELS[lv].ms + (rd.type === 'system' ? 30000 : 0), `${lv}/${rd.type}: ngân sách câu`);
+      }
+    }
+  }
+  total += 6 + Object.keys(LEVELS).length * 40;
+  console.log('Biên thời gian: 75/45/30/25s (+30s hệ PT), còn 0s vẫn nhận, quá 1ms thua, ngân sách từng câu — OK');
 }
 
 // ---------- 10) Seed chứa userId: 2 user khác nhau nhận đề khác nhau ----------

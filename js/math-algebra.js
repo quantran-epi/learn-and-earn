@@ -154,6 +154,8 @@ function paintRound(data) {
   // cho script đo đọc ra — xem .workspace/algebra-timer-calibration.md).
   view.shownAt = Date.now();
   view.shownType = round.type;
+  // Ngân sách câu hiện tại do server gửi (hệ PT +30s). Server cũ không có trường này → 0.
+  view.roundBudgetMs = Number(data.budgetMs) || 0;
   wireControls(round);
   startTimer(data.deadlineAt);
 }
@@ -251,7 +253,7 @@ function startTimer(deadlineAt) {
   const paint = () => {
     const left = Math.max(0, deadlineAt - nowOnServer());
     const lvl = (view.run && view.run.level) || view.level;
-    const budget = Number(view.levels[lvl] && view.levels[lvl].ms) || (view.levelMs && view.levelMs[lvl]) || 75000;
+    const budget = view.roundBudgetMs || Number(view.levels[lvl] && view.levels[lvl].ms) || (view.levelMs && view.levelMs[lvl]) || 75000;
     const frac = Math.max(0, Math.min(1, left / budget));
     ring.style.strokeDashoffset = String(RING * (1 - frac));
     $('v-timer').classList.toggle('low', left <= 5000);
