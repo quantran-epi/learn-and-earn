@@ -27,6 +27,17 @@ for (const q of all) {
   for (const o of q.options) if (!String(o).trim()) fail(`${q.label}/${q.id}: phương án rỗng`);
 }
 
+// ---- 2b) Hai câu KHÁC step không được trùng đề (câu trùng = học lặp, phí lượt) ----
+for (const [, steps] of sets) {
+  const seen = new Map();
+  for (const st of steps) for (const q of st.questions) {
+    const k = norm(q.q);
+    const prev = seen.get(k);
+    if (prev && prev !== q.id) fail(`${q.id}: đề trùng với ${prev} ("${q.q.slice(0, 50)}")`);
+    else seen.set(k, q.id);
+  }
+}
+
 // ---- 2) Chuỗi từng bị sai (danh sách đen) không được quay lại ----
 // Mỗi mục: [id, chuỗi cấm, lý do]. Sửa câu → chuỗi cấm phải BIẾN MẤT khỏi chính câu đó.
 const BANNED = [

@@ -19,7 +19,7 @@ export const EXTRA_STEPS = {
       ],
       formula: 'Δ = b² − 4ac ; x = (−b ± √Δ)/(2a)',
       questions: [
-        { id: 'm59-q1', q: 'Nghiệm của phương trình x² − 5x + 6 = 0 là?', options: ['1 và 6', '2 và 3', '−2 và −3', '−1 và −6'], answer: 1, why: 'Δ = 25 − 24 = 1 nên x = (5 ± 1)/2 = 2 và 3. Loại 1 và 6 vì tổng bằng 7; loại −2 và −3 vì tổng bằng −5; loại −1 và −6 vì tổng bằng −7.' },
+        { id: 'm59-q1', q: 'Nghiệm của phương trình x² − 8x + 15 = 0 là?', options: ['3 và 5', '−3 và −5', '1 và 15', '2 và 6'], answer: 0, why: 'Δ = 64 − 60 = 4 nên x = (8 ± 2)/2 = 5 và 3. Loại −3 và −5 vì tổng bằng −8; loại 1 và 15 vì tích bằng 15 nhưng tổng bằng 16; loại 2 và 6 vì tích bằng 12.' },
         { id: 'm59-q2', q: 'Phương trình x² + 4x + 4 = 0 có nghiệm như thế nào?', options: ['Hai nghiệm 2 và −2', 'Nghiệm kép x = 2', 'Nghiệm kép x = −2', 'Vô nghiệm'], answer: 2, why: 'Δ = 16 − 16 = 0 nên có nghiệm kép x = −b/(2a) = −4/2 = −2. Loại “2 và −2” vì Δ = 0 chứ không dương; loại x = 2 vì sai dấu; loại “vô nghiệm” vì chỉ đúng khi Δ < 0.' },
         { id: 'm59-q3', q: 'Biệt thức Δ của phương trình 3x² − 2x + 1 = 0 bằng?', options: ['8', '4', '−4', '−8'], answer: 3, why: 'Δ = b² − 4ac = (−2)² − 4·3·1 = 4 − 12 = −8. Loại 8 vì bỏ dấu trừ của kết quả; loại 4 vì quên trừ 4ac; loại −4 vì tính nhầm 4ac = 8.' },
         { id: 'm59-q4', q: 'Phương trình x² − 2x − 3 = 0 có hai nghiệm là?', options: ['−3 và 1', '3 và −1', '3 và 1', '−3 và −1'], answer: 1, why: 'Δ = 4 + 12 = 16 nên x = (2 ± 4)/2 = 3 và −1. Loại −3 và 1 vì tổng bằng −2; loại 3 và 1 vì tích bằng 3 chứ không phải −3; loại −3 và −1 vì tổng bằng −4.' },

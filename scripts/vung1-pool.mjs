@@ -152,7 +152,7 @@ export const VUNG1_POOL = {
     {id:"m1-q3",q:"Phương trình x + 2y = 4 có bao nhiêu nghiệm?",a:["1","2","vô số","0"],i:2,why:"Mỗi giá trị x cho một giá trị y tương ứng."},
     {id:"m30-q5",q:"Giá trị của ∛(−27) là bao nhiêu?",a:["3","−3","Không tồn tại","−9"],i:1,why:"(−3)³ = −27 nên ∛(−27) = −3."},
     {id:"m33-q5",q:"Khoảng nào biểu diễn tập nghiệm −1 < x ≤ 2?",a:["[−1; 2]","(−1; 2)","(−1; 2]","[−1; 2)"],i:2,why:"Đầu trái lấy mũ tròn vì không chứa −1, đầu phải lấy vuông vì chứa 2."},
-    {id:"m59-q1",q:"Nghiệm của phương trình x² − 5x + 6 = 0 là?",a:["1 và 6","2 và 3","−2 và −3","−1 và −6"],i:1,why:"Δ = 25 − 24 = 1 nên x = (5 ± 1)/2 = 2 và 3. Loại 1 và 6 vì tổng bằng 7; loại −2 và −3 vì tổng bằng −5; loại −1 và −6 vì tổng bằng −7."},
+    {id:"m59-q1",q:"Nghiệm của phương trình x² − 8x + 15 = 0 là?",a:["3 và 5","−3 và −5","1 và 15","2 và 6"],i:0,why:"Δ = 64 − 60 = 4 nên x = (8 ± 2)/2 = 5 và 3. Loại −3 và −5 vì tổng bằng −8; loại 1 và 15 vì tích bằng 15 nhưng tổng bằng 16; loại 2 và 6 vì tích bằng 12."},
     {id:"m3-q4",q:"Số nhỏ nhất thỏa mãn 2x − 1 ≥ 5 là?",a:["2","3","4","5"],i:1,why:"2x ≥ 6 → x ≥ 3; số nhỏ nhất thỏa mãn là 3."},
     {id:"m4-q3",q:"Nếu sin A = 3/5 thì cos A bằng?",a:["3/4","4/5","5/3","2/5"],i:1,why:"cos² = 1 − 9/25 = 16/25 → cos A = 4/5."},
     {id:"m36-q1",q:"Hàm số y = −2x + 3 đồng biến hay nghịch biến trên ℝ?",a:["Đồng biến","Nghịch biến","Không đổi","Tùy thuộc x"],i:1,why:"Hệ số a = −2 < 0 nên hàm nghịch biến."},

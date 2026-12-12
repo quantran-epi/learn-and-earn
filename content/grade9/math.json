@@ -722,15 +722,15 @@
       "questions": [
         {
           "id": "m59-q1",
-          "q": "Nghiệm của phương trình x² − 5x + 6 = 0 là?",
+          "q": "Nghiệm của phương trình x² − 8x + 15 = 0 là?",
           "options": [
-            "1 và 6",
-            "2 và 3",
-            "−2 và −3",
-            "−1 và −6"
+            "3 và 5",
+            "−3 và −5",
+            "1 và 15",
+            "2 và 6"
           ],
-          "answer": 1,
-          "why": "Δ = 25 − 24 = 1 nên x = (5 ± 1)/2 = 2 và 3. Loại 1 và 6 vì tổng bằng 7; loại −2 và −3 vì tổng bằng −5; loại −1 và −6 vì tổng bằng −7."
+          "answer": 0,
+          "why": "Δ = 64 − 60 = 4 nên x = (8 ± 2)/2 = 5 và 3. Loại −3 và −5 vì tổng bằng −8; loại 1 và 15 vì tích bằng 15 nhưng tổng bằng 16; loại 2 và 6 vì tích bằng 12."
         },
         {
           "id": "m59-q2",
