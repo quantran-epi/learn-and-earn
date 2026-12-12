@@ -386,7 +386,7 @@ export const EXTRA_STEPS = {
         { id: 'e69-q2', q: 'Choose the correct phrase: Students must study hard to ___ the final exam.', options: ['pass', 'pass by', 'pass through', 'pass over'], answer: 0, why: 'pass an exam nghĩa là thi đỗ. Loại pass by là đi ngang qua; pass through là đi xuyên qua; pass over là bỏ qua.' },
         { id: 'e69-q3', q: 'Choose the correct word: After secondary school, many students go to ___.', options: ['a hospital', 'a factory', 'high school', 'a newsroom'], answer: 2, why: 'Lộ trình học là secondary school rồi tới high school. Ba phương án còn lại là nơi làm việc, không phải cấp học tiếp theo.' },
         { id: 'e69-q4', q: 'Choose the correct word: A doctor usually works in a ___.', options: ['hospital', 'factory', 'newsroom', 'language centre'], answer: 0, why: 'Bác sĩ làm việc ở hospital. Loại factory là nhà máy; newsroom là phòng biên tập; language centre không phải nơi làm của bác sĩ.' },
-        { id: 'e69-q5', q: 'Choose the correct phrase: She ___ from university last year.', options: ['graduated', 'finished', 'completed', 'ended'], answer: 0, why: 'Cụm cố định là graduate from university, tốt nghiệp đại học. Loại finished, completed, ended tuy đúng nghĩa chung nhưng không đi với “from university” theo cụm chuẩn.' },
+        { id: 'e69-q5', q: 'Choose the correct verb: She ___ from university last year.', options: ['graduated', 'finished', 'completed', 'ended'], answer: 0, why: 'Cụm cố định là graduate from university, tốt nghiệp đại học. Loại finished, completed, ended tuy đúng nghĩa chung nhưng không đi với “from university” theo cụm chuẩn.' },
       ],
     },
     {
