@@ -222,7 +222,7 @@
       "questions": [
         {
           "id": "e11-q1",
-          "q": "I ___ TV when the power went off.",
+          "q": "While I ___ TV, the power went off.",
           "options": [
             "was watching",
             "watch",
@@ -230,7 +230,7 @@
             "have watched"
           ],
           "answer": 0,
-          "why": "Hành động đang dở thì mất điện → was watching."
+          "why": "Sau “while” phải là hành động đang diễn ra → quá khứ tiếp diễn was watching. Loại “watched” vì while không đi với thì đơn chỉ hành động ngắn."
         },
         {
           "id": "e11-q2",
@@ -2407,12 +2407,12 @@
           "q": "It is ___ hour’s walk to the station.",
           "options": [
             "a",
-            "one",
+            "any",
             "an",
             "the"
           ],
           "answer": 2,
-          "why": "hour bắt đầu bằng âm /aʊə/ dù viết bằng chữ h → an hour’s walk."
+          "why": "hour bắt đầu bằng nguyên âm /aʊ/ (h câm) → an. Loại “a” vì sai âm; “the” vì chưa xác định; “any” vô nghĩa ở đây."
         },
         {
           "id": "e36-q5",
@@ -2464,7 +2464,7 @@
             "in"
           ],
           "answer": 2,
-          "why": "Giỏi môn gì → good at; good for chỉ có lợi cho."
+          "why": "Giỏi môn gì → good at (chuẩn thi Việt Nam). Loại “in” vì good in maths chỉ là cách nói Mỹ, không dùng trong đề thi; “on” và “for” sai nghĩa."
         },
         {
           "id": "e37-q3",
@@ -2828,11 +2828,11 @@
           "options": [
             "gives",
             "does",
-            "writes",
+            "puts",
             "takes"
           ],
           "answer": 3,
-          "why": "Cụm cố định take notes = ghi chép. Loại “writes” vì write notes không phải cụm chuẩn bằng take notes; loại “does” và “gives” vì không tạo cụm với notes."
+          "why": "take notes = ghi chép. Loại “puts”, “does”, “gives” vì không tạo cụm với notes."
         },
         {
           "id": "e42-q2",
@@ -2926,12 +2926,12 @@
           "q": "Have you cleaned your room ___?",
           "options": [
             "ago",
-            "already",
+            "ever",
             "still",
             "yet"
           ],
           "answer": 3,
-          "why": "Yet đứng cuối câu hỏi/phủ định."
+          "why": "yet đứng cuối câu hỏi/phủ định. Loại “ever” vì ever đứng trước động từ chính (Have you ever cleaned…); “still” và “ago” sai nghĩa và sai vị trí."
         },
         {
           "id": "e51-q4",
@@ -3467,7 +3467,7 @@
         },
         {
           "id": "e64-q3",
-          "q": "Choose the correct form: If she studies hard, she ___ the exam.",
+          "q": "Choose the correct form: If she studies hard, she ___ the exam next month.",
           "options": [
             "would pass",
             "will pass",
@@ -3943,7 +3943,7 @@
             "have"
           ],
           "answer": 3,
-          "why": "Cụm cố định là have breakfast, ăn sáng. “do”, “take”, “give” đều không đi với breakfast; give breakfast nghĩa là đưa bữa sáng cho ai, sai ngữ cảnh."
+          "why": "Cụm chuẩn là have breakfast, ăn sáng. Loại “do” và “give” vì không đi với breakfast; loại “take” vì take breakfast là cách nói cổ/ít dùng, không phải cụm chuẩn hiện đại."
         },
         {
           "id": "e75-q5",
@@ -4419,7 +4419,7 @@
         },
         {
           "id": "e23-q3",
-          "q": "This ___ be Tom's bag — his name is on it.",
+          "q": "This ___ be Tom's bag — his name is on it, so it is certainly his.",
           "options": [
             "might",
             "need not",
@@ -4427,7 +4427,7 @@
             "must"
           ],
           "answer": 3,
-          "why": "Có tên trên túi → must be, gần như chắc chắn."
+          "why": "“certainly his” buộc suy luận chắc chắn → must be. Loại “might” vì might chỉ là có thể."
         },
         {
           "id": "e23-q4",
@@ -4459,7 +4459,7 @@
       "questions": [
         {
           "id": "e24-q1",
-          "q": "If I ___ more time, I would travel.",
+          "q": "If I ___ more time now, I would travel.",
           "options": [
             "have",
             "had had",
@@ -4467,7 +4467,7 @@
             "had"
           ],
           "answer": 3,
-          "why": "Tưởng tượng hiện tại → loại 2: had."
+          "why": "Tưởng tượng hiện tại (now) → điều kiện loại 2: had. Loại “had had” vì đó là loại 3 (trái quá khứ), không hợp “now”."
         },
         {
           "id": "e24-q2",
@@ -4483,7 +4483,7 @@
         },
         {
           "id": "e24-q3",
-          "q": "If she ___ the truth, she would be upset.",
+          "q": "If she ___ the truth now, she would be upset.",
           "options": [
             "had known",
             "will know",
@@ -4491,7 +4491,7 @@
             "knew"
           ],
           "answer": 3,
-          "why": "Tưởng tượng hiện tại → điều kiện loại 2: knew."
+          "why": "Tưởng tượng hiện tại (now) → điều kiện loại 2: knew. Loại “had known” vì đó là loại 3, không hợp “now”."
         },
         {
           "id": "e24-q4",
@@ -4663,7 +4663,7 @@
         },
         {
           "id": "e27-q2",
-          "q": "She ___ up smoking last year.",
+          "q": "She ___ up smoking last year, and now she feels much healthier.",
           "options": [
             "made",
             "took",
@@ -4671,7 +4671,7 @@
             "gave"
           ],
           "answer": 3,
-          "why": "give up smoking = bỏ hút thuốc; quá khứ → gave."
+          "why": "“feels much healthier now” buộc nghĩa bỏ hẳn → gave up. Loại “took” vì take up = bắt đầu hút; “made up” = bịa/dàn xếp; “set up” = thành lập."
         },
         {
           "id": "e27-q3",
@@ -5211,7 +5211,7 @@
             "has taken",
             "were taking",
             "take",
-            "took"
+            "are taking"
           ],
           "answer": 1,
           "why": "Hành động đang xảy ra bị ngắt bởi một mốc quá khứ → quá khứ tiếp diễn were taking."
@@ -5322,7 +5322,7 @@
         },
         {
           "id": "e73-q2",
-          "q": "Report the sentence: “I will help you,” he said.",
+          "q": "Report the sentence: “I will help you,” he said to me.",
           "options": [
             "He said he would help you.",
             "He said he will help me.",

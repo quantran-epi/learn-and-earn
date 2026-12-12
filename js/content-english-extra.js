@@ -145,7 +145,7 @@ export const ENGLISH_EXTRA_LESSONS = [
       { id: 'e36-q1', q: 'I saw ___ eagle flying over the lake.', options: ['a', 'an', 'the', 'no article'], answer: 1, why: 'eagle bắt đầu bằng âm /iː/ → an eagle.' },
       { id: 'e36-q2', q: '___ water in this bottle is cold.', options: ['A', 'An', 'The', 'No article'], answer: 2, why: 'Nước trong chai này đã được xác định → The water.' },
       { id: 'e36-q3', q: 'She goes to ___ school by bike every day.', options: ['a', 'an', 'any', 'no article'], answer: 3, why: 'go to school là cụm chỉ hoạt động học tập, không dùng mạo từ.' },
-      { id: 'e36-q4', q: 'It is ___ hour’s walk to the station.', options: ['a', 'an', 'the', 'one'], answer: 1, why: 'hour bắt đầu bằng âm /aʊə/ dù viết bằng chữ h → an hour’s walk.' },
+      { id: 'e36-q4', q: 'It is ___ hour’s walk to the station.', options: ['a', 'an', 'the', 'any'], answer: 1, why: 'hour bắt đầu bằng nguyên âm /aʊ/ (h câm) → an. Loại “a” vì sai âm; “the” vì chưa xác định; “any” vô nghĩa ở đây.' },
       { id: 'e36-q5', q: 'Which noun is uncountable?', options: ['Advice', 'Suggestion', 'Applicant', 'Interview'], answer: 0, why: 'advice là danh từ không đếm được; không nói "an advice".' },
     ],
   },
@@ -161,7 +161,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     formula: 'adj + giới từ cố định · V + giới từ cố định',
     questions: [
       { id: 'e37-q1', q: 'She is interested ___ learning Vietnamese.', options: ['in', 'on', 'at', 'with'], answer: 0, why: 'Cụm cố định: interested in + V-ing.' },
-      { id: 'e37-q2', q: 'He is good ___ maths.', options: ['at', 'in', 'on', 'for'], answer: 0, why: 'Giỏi môn gì → good at; good for chỉ có lợi cho.' },
+      { id: 'e37-q2', q: 'He is good ___ maths.', options: ['at', 'in', 'on', 'for'], answer: 0, why: 'Giỏi môn gì → good at (chuẩn thi Việt Nam). Loại “in” vì good in maths chỉ là cách nói Mỹ, không dùng trong đề thi; “on” và “for” sai nghĩa.' },
       { id: 'e37-q3', q: 'I am looking forward ___ your reply.', options: ['to', 'at', 'for', 'on'], answer: 0, why: 'look forward to là cụm cố định, luôn có to.' },
       { id: 'e37-q4', q: 'We arrived ___ Hanoi late at night.', options: ['in', 'at', 'on', 'to'], answer: 0, why: 'Đi đến thành phố → arrive in Hanoi; arrive at dùng cho nơi cụ thể.' },
       { id: 'e37-q5', q: 'She apologised ___ being late.', options: ['for', 'to', 'about', 'with'], answer: 0, why: 'apologise for + V-ing = xin lỗi vì đã làm gì.' },
@@ -250,7 +250,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     ],
     formula: 'take notes · make progress · hand in homework',
     questions: [
-      { id: 'e42-q1', q: 'She always ___ notes carefully during lectures.', options: ['takes', 'writes', 'does', 'gives'], answer: 0, why: 'Cụm cố định take notes = ghi chép. Loại “writes” vì write notes không phải cụm chuẩn bằng take notes; loại “does” và “gives” vì không tạo cụm với notes.' },
+      { id: 'e42-q1', q: 'She always ___ notes carefully during lectures.', options: ['takes', 'puts', 'does', 'gives'], answer: 0, why: 'take notes = ghi chép. Loại “puts”, “does”, “gives” vì không tạo cụm với notes.' },
       { id: 'e42-q2', q: 'You have ___ great progress this term.', options: ['made', 'done', 'taken', 'got'], answer: 0, why: 'make progress = tiến bộ; hiện tại hoàn thành → made.' },
       { id: 'e42-q3', q: 'He works as a ___ in a large company.', options: ['employ', 'employee', 'employment', 'employer'], answer: 1, why: 'works as + danh từ chỉ người làm thuê → employee.' },
       { id: 'e42-q4', q: 'Please ___ your homework before the deadline.', options: ['hand in', 'hand out', 'put off', 'look after'], answer: 0, why: 'Nộp bài → hand in; hand out là phát bài.' },
@@ -361,7 +361,7 @@ export const ENGLISH_EXTRA_LESSONS = [
       { id: 'e48-q2', q: 'Choose the correct sentence.', options: ['I have seen him yesterday.', 'I saw him yesterday.', 'I have saw him yesterday.', 'I am seeing him yesterday.'], answer: 1, why: 'yesterday là mốc quá khứ cụ thể → past simple saw.' },
       { id: 'e48-q3', q: 'Which phrase uses “much” correctly?', options: ['much informations', 'much information', 'many information', 'a information'], answer: 1, why: 'information không đếm được → much information, không thêm -s hay a.' },
       { id: 'e48-q4', q: 'Find the correct version of: “She said me that she was busy.”', options: ['She told me that she was busy.', 'She said to me that she is busy.', 'She said me that she is busy.', 'She tells me that she was busy.'], answer: 0, why: 'Không nói said me; dùng told me và giữ lùi thì was.' },
-      { id: 'e48-q5', q: 'The students ___ their books out when the teacher arrived.', options: ['take', 'took', 'were taking', 'has taken'], answer: 2, why: 'Hành động đang xảy ra bị ngắt bởi một mốc quá khứ → quá khứ tiếp diễn were taking.' },
+      { id: 'e48-q5', q: 'The students ___ their books out when the teacher arrived.', options: ['take', 'are taking', 'were taking', 'has taken'], answer: 2, why: 'Hành động đang xảy ra bị ngắt bởi một mốc quá khứ → quá khứ tiếp diễn were taking.' },
     ],
   },
 ];

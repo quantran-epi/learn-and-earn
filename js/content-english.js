@@ -185,7 +185,7 @@ export const ENGLISH_STEPS = [
     ],
     formula: 'was/were + V-ing  |  used to + V',
     questions: [
-      { id: 'e11-q1', q: 'I ___ TV when the power went off.', options: ['watch', 'was watching', 'have watched', 'watched'], answer: 1, why: 'Hành động đang dở thì mất điện → was watching.' },
+      { id: 'e11-q1', q: 'While I ___ TV, the power went off.', options: ['watch', 'was watching', 'have watched', 'watched'], answer: 1, why: 'Sau “while” phải là hành động đang diễn ra → quá khứ tiếp diễn was watching. Loại “watched” vì while không đi với thì đơn chỉ hành động ngắn.' },
       { id: 'e11-q2', q: 'While they ___ dinner, the phone rang.', options: ['had', 'were having', 'have', 'will have'], answer: 1, why: 'While + quá khứ tiếp diễn → were having.' },
       { id: 'e11-q3', q: 'I ___ in this town when I was a child.', options: ['used to live', 'am used to live', 'use to living', 'was used living'], answer: 0, why: 'Thói quen cũ → used to live.' },
       { id: 'e11-q4', q: "She didn't ___ coffee before, but now she does.", options: ['used to drink', 'use to drink', 'used drink', 'using to drink'], answer: 1, why: 'Sau didn\'t dùng use to, bỏ d: didn\'t use to drink.' },
@@ -391,7 +391,7 @@ export const ENGLISH_STEPS = [
     questions: [
       { id: 'e23-q1', q: 'The lights are on. She ___ be at home.', options: ['must', 'must not', 'can’t', 'needn’t'], answer: 0, why: 'Đèn sáng là bằng chứng mạnh nên suy đoán chắc chắn: must be. Loại “must not” vì đó là cấm đoán; loại “can’t” vì ngược nghĩa; loại “needn’t” vì nói không cần thiết.' },
       { id: 'e23-q2', q: 'He ___ be at the library; I saw him at the gym.', options: ['must', "can't", 'may', 'should'], answer: 1, why: 'Bạn vừa thấy ở phòng gym → chắc chắn không ở thư viện.' },
-      { id: 'e23-q3', q: "This ___ be Tom's bag — his name is on it.", options: ["can't", 'might', 'must', 'need not'], answer: 2, why: 'Có tên trên túi → must be, gần như chắc chắn.' },
+      { id: 'e23-q3', q: "This ___ be Tom's bag — his name is on it, so it is certainly his.", options: ["can't", 'might', 'must', 'need not'], answer: 2, why: '“certainly his” buộc suy luận chắc chắn → must be. Loại “might” vì might chỉ là có thể.' },
       { id: 'e23-q4', q: 'You ___ park here. Look at the no-parking sign.', options: ['must not', 'might', 'could', 'would'], answer: 0, why: 'Biển cấm đậu xe → must not = không được phép.' },
     ],
   },
@@ -406,9 +406,9 @@ export const ENGLISH_STEPS = [
     ],
     formula: 'If + V2, would V  |  If + had V3, would have V3 (bonus)',
     questions: [
-      { id: 'e24-q1', q: 'If I ___ more time, I would travel.', options: ['have', 'had', 'will have', 'had had'], answer: 1, why: 'Tưởng tượng hiện tại → loại 2: had.' },
+      { id: 'e24-q1', q: 'If I ___ more time now, I would travel.', options: ['have', 'had', 'will have', 'had had'], answer: 1, why: 'Tưởng tượng hiện tại (now) → điều kiện loại 2: had. Loại “had had” vì đó là loại 3 (trái quá khứ), không hợp “now”.' },
       { id: 'e24-q2', q: 'If he had studied harder, he ___ the exam.', options: ['would pass', 'would have passed', 'passes', 'passed'], answer: 1, why: 'Tiếc nuối quá khứ → would have passed.' },
-      { id: 'e24-q3', q: 'If she ___ the truth, she would be upset.', options: ['knew', 'had known', 'knows', 'will know'], answer: 0, why: 'Tưởng tượng hiện tại → điều kiện loại 2: knew.' },
+      { id: 'e24-q3', q: 'If she ___ the truth now, she would be upset.', options: ['knew', 'had known', 'knows', 'will know'], answer: 0, why: 'Tưởng tượng hiện tại (now) → điều kiện loại 2: knew. Loại “had known” vì đó là loại 3, không hợp “now”.' },
       { id: 'e24-q4', q: "I wouldn't have missed the bus if I ___ earlier.", options: ['leave', 'left', 'had left', 'would leave'], answer: 2, why: 'Câu chính dùng wouldn\'t have missed → if dùng had left.' },
     ],
   },
@@ -458,7 +458,7 @@ export const ENGLISH_STEPS = [
     formula: 'V + particle  |  look forward to + V-ing',
     questions: [
       { id: 'e27-q1', q: 'We should ___ off the lights to save energy.', options: ['turn', 'put', 'take', 'get'], answer: 0, why: 'turn off the lights = tắt đèn.' },
-      { id: 'e27-q2', q: 'She ___ up smoking last year.', options: ['gave', 'made', 'took', 'set'], answer: 0, why: 'give up smoking = bỏ hút thuốc; quá khứ → gave.' },
+      { id: 'e27-q2', q: 'She ___ up smoking last year, and now she feels much healthier.', options: ['gave', 'made', 'took', 'set'], answer: 0, why: '“feels much healthier now” buộc nghĩa bỏ hẳn → gave up. Loại “took” vì take up = bắt đầu hút; “made up” = bịa/dàn xếp; “set up” = thành lập.' },
       { id: 'e27-q3', q: "Which phrase means 'start a journey'?", options: ['set off', 'put off', 'turn off', 'look after'], answer: 0, why: 'set off = xuất phát; put off là hoãn lại.' },
       { id: 'e27-q4', q: 'He is looking forward to ___ you.', options: ['meet', 'meeting', 'met', 'meets'], answer: 1, why: 'Sau look forward to dùng V-ing → meeting.' },
     ],

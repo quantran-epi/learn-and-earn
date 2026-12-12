@@ -323,7 +323,7 @@ export const EXPANSION_STEPS = {
       questions: [
         { id: 'e51-q1', q: 'I ___ that museum three times so far.', options: ['visit', 'visited', 'have visited', 'am visiting'], answer: 2, why: 'Nói về trải nghiệm đến nay dùng have visited.' },
         { id: 'e51-q2', q: 'Our school has been here ___ 2005.', options: ['for', 'since', 'in', 'at'], answer: 1, why: 'Since đi với mốc thời gian bắt đầu.' },
-        { id: 'e51-q3', q: 'Have you cleaned your room ___?', options: ['already', 'yet', 'still', 'ago'], answer: 1, why: 'Yet đứng cuối câu hỏi/phủ định.' },
+        { id: 'e51-q3', q: 'Have you cleaned your room ___?', options: ['ever', 'yet', 'still', 'ago'], answer: 1, why: 'yet đứng cuối câu hỏi/phủ định. Loại “ever” vì ever đứng trước động từ chính (Have you ever cleaned…); “still” và “ago” sai nghĩa và sai vị trí.' },
         { id: 'e51-q4', q: 'Câu nào đúng?', options: ['I have met him last week.', 'I met him last week.', 'I meet him last week.', 'I am meet him last week.'], answer: 1, why: 'Có mốc quá khứ cụ thể last week phải dùng past simple.' },
       ],
     },
