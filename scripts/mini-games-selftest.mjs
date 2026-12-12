@@ -27,8 +27,8 @@ const seq = (vals) => { let i = 0; return () => vals[i++ % vals.length]; };
 
 // --- MINIGAMES gộp đủ 4 game + lịch mặc định riêng từng game ---
 {
-  assert.deepEqual(MINIGAMES.map((g) => g.id), ['chain', 'wordfill', 'listen', 'scramble']);
-  for (const id of ['chain', 'wordfill', 'listen', 'scramble']) assert.ok(MINIGAME_DEFAULT_SCHEDULE[id], `${id} có lịch mặc định`);
+  assert.deepEqual(MINIGAMES.map((g) => g.id), ['chain', 'wordfill', 'listen', 'scramble', 'algebra']);
+  for (const id of ['chain', 'wordfill', 'listen', 'scramble', 'algebra']) assert.ok(MINIGAME_DEFAULT_SCHEDULE[id], `${id} có lịch mặc định`);
 }
 
 // --- Xếp chữ: chữ đưa ra KHÔNG BAO GIỜ đúng thứ tự đáp án ---

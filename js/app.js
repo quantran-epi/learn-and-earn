@@ -1361,6 +1361,12 @@ function turnsLabel(n) {
   return n > 0 ? `Còn ${n} lượt hôm nay` : 'Hết lượt hôm nay';
 }
 
+// Trang chơi của từng game. Game mới thêm dòng ở đây — không rải if khắp nơi.
+function miniUrl(id, card) {
+  const page = id === 'chain' ? './docs/word-chain.html' : id === 'algebra' ? './docs/math-algebra.html' : `./docs/mini-play.html?g=${encodeURIComponent(id)}`;
+  return card ? page + (page.includes('?') ? '&' : '?') + 'card=1' : page;
+}
+
 function renderMinigames() {
   const el = $('#screen-minigames');
   const games = miniData;
@@ -1408,7 +1414,7 @@ function renderMinigames() {
     ${games && games.length < 2 ? `<div class="mini-soon"><b>Sắp có game mới</b><span>Đang chuẩn bị thêm trò chơi — quay lại nhé.</span></div>` : ''}`;
   el.querySelectorAll('[data-mini]').forEach((b) => {
     const id = b.getAttribute('data-mini');
-    b.onclick = () => location.assign(id === 'chain' ? './docs/word-chain.html' : `./docs/mini-play.html?g=${encodeURIComponent(id)}`);
+    b.onclick = () => location.assign(miniUrl(id));
   });
   // Hết lượt: đổi 1 thẻ lấy 1 lượt của đúng game đó (server kiểm lịch + trừ thẻ).
   el.querySelectorAll('[data-minicard]').forEach((b) => {
@@ -1429,7 +1435,7 @@ function renderMinigames() {
         if (!res.ok) throw new Error(res.error || 'Chưa dùng được thẻ');
         // Server nhận rồi: sang trang chơi, lượt đã mở sẵn (vào trang sẽ resume, không trừ thêm).
         miniLoadedAt = 0;
-        location.assign(id === 'chain' ? './docs/word-chain.html?card=1' : `./docs/mini-play.html?g=${encodeURIComponent(id)}&card=1`);
+        location.assign(miniUrl(id, true));
       } catch (err) {
         b.disabled = false;
         toast(err.message);
@@ -1574,7 +1580,7 @@ async function checkMiniInvite(tries = 0) {
     // Ack SAU khi user đã thấy: app bị kill giữa chừng thì lần mở sau vẫn còn lời mời.
     api('action', { action: { type: 'ackMiniInvite', gameId: game.id }, actionId: actionId() }).catch(() => {});
     if (!go) return;
-    if (game.open) location.assign(game.id === 'chain' ? './docs/word-chain.html' : `./docs/mini-play.html?g=${encodeURIComponent(game.id)}`);
+    if (game.open) location.assign(miniUrl(game.id));
     else { view.name = 'minigames'; show('minigames'); }
   } finally { miniInviteBusy = false; }
 }

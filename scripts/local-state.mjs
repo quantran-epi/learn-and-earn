@@ -3,6 +3,7 @@ import { DEFAULT_REWARDS, DEFAULT_CHEERS, rollMysteryBox } from '../js/rewards.j
 import { fromBox } from '../js/mystery-box.js';
 import { levelFor, isRewardUnlocked, daysFor, rewardGate, maskedRewardIds } from '../js/levels.js';
 import { claimCardMission, cardMissionsForClient, cardsOf, awardLevelCards, addCards } from './mini-games.mjs';
+import { RECENT_MAX } from './math-algebra.mjs';
 import { STEPS } from '../js/content.js';
 import { buildExam } from '../js/exam.js';
 import { chaptersOf, chapterKey, comboFactor, rankOfLevel, rollCard, cardsInRank, missionsFor, missionProgress, emptyCounters, collectionOf, setStatus, themeById, allSetsReady, LIFE_BOX, periodMissions, weekKey, monthKey } from '../js/progress.js';
@@ -70,6 +71,8 @@ export const EMPTY_STATE = () => ({
   sponza: { found: {}, finalAt: 0 }, // Ngôi Đền: { found: { <vật>: {...} }, finalAt }
   // Nối từ tiếng Anh: { day, used, bonus, recent:[], run }. Luật + hạn giờ ở scripts/word-chain.mjs.
   chain: null,
+  // Đại số tương tác: { day, used, bonus, run, recent:[<sig>] }. Luật + sinh đề ở scripts/math-algebra.mjs.
+  algebra: null,
   // Sự kiện, TỔNG QUÁT theo loại: { [eventType]: { on: ts, data: {...} } }. Rỗng = user không thấy gì.
   // Thêm loại event mới = thêm một khoá, không phải sửa schema.
   events: {},
@@ -433,6 +436,17 @@ export function readState(data, userId) {
     if (!isObj(inv) || !(Number(inv.at) > 0)) { delete state.miniInvites[gid]; continue; }
     state.miniInvites[gid] = { at: Number(inv.at), seen: inv.seen === true };
   }
+  // Đại số tương tác: object theo dạng của word-chain, chỉ giữ entry hợp lệ (gen đề ở
+  // scripts/math-algebra.mjs; ở đây KHÔNG validate nội dung đề để khỏi lệch luật).
+  if (isObj(state.algebra)) {
+    const a = state.algebra;
+    state.algebra = {
+      day: typeof a.day === 'string' ? a.day : '',
+      used: num(a.used), bonus: num(a.bonus),
+      run: isObj(a.run) ? a.run : null,
+      recent: Array.isArray(a.recent) ? a.recent.filter((s) => typeof s === 'string').slice(-RECENT_MAX) : [],
+    };
+  } else state.algebra = null;
   // Bản danh mục quà user này đã được báo. Mỗi user báo đúng 1 lần/bản, không lặp.
   if (typeof state.rewardNewV !== 'string') state.rewardNewV = '';
   delete state.claimedSets; // mô hình cũ: đổi cả bộ một lần

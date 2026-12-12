@@ -13,6 +13,7 @@ import { createBackup } from './backup.mjs';
 import { createPresence } from './presence.mjs';
 import { createLessonLog } from './lesson-log.mjs';
 import { chainOf, chainForClient, startRun, userTurn, aiTurn, turnsLeft, endRun, expireRun, MINIGAMES, scheduleOf, scheduleLabel, isOpenToday, nextOpenLabel } from './word-chain.mjs';
+import { LEVELS as ALG_LEVELS, publicRound as algPublicRound, startRun as algStart, submit as algSubmit, giveUp as algGiveUp, algebraOf, turnsLeftOf as algTurnsLeft, msLeft as algMsLeft, ALGEBRA_ID } from './math-algebra.mjs';
 import { GAMES, turnsLeftOf, startGame, submit, giveUp, useHint, msLeft, gameOf, cardsOf } from './mini-games.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -941,7 +942,7 @@ createServer(async (req, res) => {
         id: g.id, name: g.name, icon: g.icon, desc: g.desc, daily: g.daily,
         days, schedule: scheduleLabel(days), open,
         nextOpen: open ? 'hôm nay' : nextOpenLabel(days, now),
-        turnsLeft: st ? (g.id === 'chain' ? turnsLeft(st, now) : turnsLeftOf(st, g.id, now)) : null,
+        turnsLeft: st ? (g.id === 'chain' ? turnsLeft(st, now) : g.id === ALGEBRA_ID ? algTurnsLeft(st, now) : turnsLeftOf(st, g.id, now)) : null,
         // Lời mời admin push cho CHÍNH user này (chưa xem). Fail-closed: không có = null.
         invite: st && st.miniInvites && st.miniInvites[g.id] && st.miniInvites[g.id].seen === false
           ? { at: st.miniInvites[g.id].at } : null,
@@ -1128,6 +1129,72 @@ createServer(async (req, res) => {
     } catch (err) {
       writeState(data, mUser, mst); save();
       return sendJson(res, { ok: false, code: err?.code || '', error: err.message, turnsLeft: turnsLeftOf(mst, game, now), cards: cardsOf(mst) }, err?.code === 'timeout' ? 200 : 400, origin);
+    }
+  }
+
+  if (url.pathname === '/algebra') {
+    // "Đại số tương tác": đề + đáp án do server sinh và giữ; client chỉ nhận mặt nạ.
+    // Trừ lượt lúc start, hạn chốt tại lúc NHẬN request; game KHÔNG có gợi ý (sếp chốt).
+    const aUser = sessionUser();
+    if (!aUser) return sendJson(res, { ok: false, error: 'Chưa đăng nhập' }, 401, origin);
+    const now = Date.now();
+    const hits = (data.askHits[aUser] || []).filter((t) => now - t < 60_000);
+    if (hits.length >= 30) return sendJson(res, { ok: false, error: 'Chậm chút nhé — bạn bấm hơi nhanh' }, 429, origin);
+    data.askHits[aUser] = [...hits, now];
+    const st = readState(data, aUser);
+    const op = clean(body.op, 10);
+    const days = scheduleOf(data.config, ALGEBRA_ID);
+    const open = isOpenToday(data.config, ALGEBRA_ID, now);
+    const view = (run, extra) => ({
+      ...extra,
+      ok: true,
+      turnsLeft: algTurnsLeft(st, now),
+      cards: cardsOf(st),
+      msLeft: algMsLeft(run, now),
+      deadlineAt: run ? Number(run.deadlineAt) : 0,
+      now,
+      run: run ? { id: run.id, level: run.level, idx: run.idx, rounds: run.rounds.length } : null,
+      round: algPublicRound(run ? run.rounds[run.idx] : null),
+    });
+    try {
+      if (op === 'state') {
+        const r = algebraOf(st, now).run;
+        if (r && now > Number(r.deadlineAt)) { algGiveUp(st, now); writeState(data, aUser, st); save(); return sendJson(res, { ...view(null), expired: true, open, days, schedule: scheduleLabel(days) }, 200, origin); }
+        return sendJson(res, { ...view(r), open, days, schedule: scheduleLabel(days), nextOpen: open ? 'hôm nay' : nextOpenLabel(days, now),
+          levels: Object.fromEntries(Object.entries(ALG_LEVELS).map(([k, v]) => [k, { name: v.name, points: v.points, ms: v.ms, rounds: v.rounds, blurb: `${v.rounds} câu · ${Math.round(v.ms / 1000)} giây mỗi câu` }])) }, 200, origin);
+      }
+      if (op === 'start' || op === 'answer') {
+        if (!open) return sendJson(res, { ok: false, code: 'closed', error: days.length ? `Game chỉ mở ${scheduleLabel(days)}` : 'Game chưa có lịch mở', turnsLeft: algTurnsLeft(st, now), cards: cardsOf(st) }, 403, origin);
+      }
+      if (op === 'start') {
+        const before = cardsOf(st);
+        const { run, resumed, card } = algStart(st, clean(body.level, 10), now, { withCard: body.withCard === true, userId: aUser, takeCard: (s) => { if (cardsOf(s) <= 0) { const e = new Error('Bạn chưa có thẻ. Hoàn thành nhiệm vụ để kiếm thêm.'); e.code = 'nocards'; throw e; } s.cards = cardsOf(s) - 1; } });
+        const spent = before !== cardsOf(st);
+        if (spent) logCards(data, aUser, -1, cardsOf(st), 'Tiêu thẻ: Đại số tương tác');
+        writeState(data, aUser, st); save();
+        return sendJson(res, { ...view(run), resumed, card, cardSpent: spent, open }, 200, origin);
+      }
+      if (op === 'answer') {
+        const out = algSubmit(st, body.payload, now);
+        if (out.won) {
+          const rate = typeof data.config.rate === 'number' ? data.config.rate : 1;
+          const gained = Math.round(out.gained * rate);
+          st.xp = Math.min(1e7, Math.max(0, Math.round(Number(st.xp) || 0)) + gained);
+          logPoints(data, aUser, ALGEBRA_ID, gained, st.xp, `Đại số tương tác — ${out.level} ${out.rounds} câu`);
+          writeState(data, aUser, st); save();
+          return sendJson(res, { ...view(null, out), gained, xp: st.xp }, 200, origin);
+        }
+        writeState(data, aUser, st); save();
+        return sendJson(res, view(algebraOf(st, now).run, out), 200, origin);
+      }
+      if (op === 'giveUp') {
+        algGiveUp(st, now); writeState(data, aUser, st); save();
+        return sendJson(res, { ok: true, turnsLeft: algTurnsLeft(st, now) }, 200, origin);
+      }
+      return sendJson(res, { ok: false, error: 'Thao tác không hợp lệ' }, 400, origin);
+    } catch (err) {
+      writeState(data, aUser, st); save();
+      return sendJson(res, { ok: false, code: err?.code || '', error: err.message, turnsLeft: algTurnsLeft(st, now), cards: cardsOf(st) }, err?.code === 'timeout' ? 200 : 400, origin);
     }
   }
 
