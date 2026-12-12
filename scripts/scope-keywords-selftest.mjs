@@ -13,7 +13,7 @@ const MATH = ['đạo hàm', 'tích phân', 'logarit', 'ma trận', 'số phức
   // lớp 10–11, đã lọt vào bank 2 lần (m46-q3 phương tích, m18-q4 quy tắc nhân) — vòng 6
   'phương tích', 'định thức', 'xác suất có điều kiện', 'độc lập', 'quy tắc cộng xác suất',
   // vòng 7: m57 còn nguyên bản copy của m18 → thêm cụm cụ thể, không chỉ từ đơn
-  'quy tắc nhân', 'nhân xác suất', 'biến cố độc lập', 'cộng xác suất', 'cosec'];
+  'quy tắc nhân', 'nhân xác suất', 'biến cố độc lập', 'cộng xác suất', 'cosec', 'tích hệ số góc', 'a·a′ = −1', 'pythagoras', 'vận tốc tương đối'];
 const PHYS = ['phản xạ toàn phần', 'góc tới hạn', 'chiết suất tuyệt đối', 'suất điện động',
   'điện trở trong', 'định luật ôm cho toàn mạch', 'sóng dừng', 'giao thoa', 'nhiệt động lực học',
   // vòng 6: các cụm phải bỏ khỏi Lý 9

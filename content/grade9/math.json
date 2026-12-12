@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "math",
-  "version": "8cbd95a7aa",
+  "version": "ace8f5e46d",
   "steps": [
     {
       "id": "m1",
@@ -1257,7 +1257,7 @@
             "200"
           ],
           "answer": 0,
-          "why": "Vận tốc tương đối là 40 + 50 = 90 km/h; sau 2 giờ cách 180 km."
+          "why": "Hai xe đi ngược chiều nên sau mỗi giờ chúng xa thêm 40 + 50 = 90 km; sau 2 giờ cách 90·2 = 180 km."
         },
         {
           "id": "m35-q3",
@@ -1306,7 +1306,7 @@
       "facts": [
         "Nếu a > 0 hàm đồng biến; nếu a < 0 hàm nghịch biến trên ℝ.",
         "Đường thẳng cắt trục Oy tại (0; b) và cắt Ox tại (−b/a; 0) khi a ≠ 0.",
-        "Hai đường thẳng song song khi cùng hệ số góc; vuông góc khi tích hệ số góc bằng −1."
+        "Hai đường thẳng song song khi cùng hệ số góc và khác tung độ gốc."
       ],
       "formula": "y = ax + b (a ≠ 0)",
       "questions": [
@@ -1360,15 +1360,15 @@
         },
         {
           "id": "m36-q5",
-          "q": "Đường thẳng vuông góc với y = (1/2)x có hệ số góc bằng?",
+          "q": "Đường thẳng nào song song với y = (1/2)x + 3?",
           "options": [
-            "1/2",
-            "−1/2",
-            "2",
-            "−2"
+            "y = (1/2)x − 4",
+            "y = 2x + 3",
+            "y = −(1/2)x",
+            "y = −2x + 1"
           ],
-          "answer": 3,
-          "why": "Tích hai hệ số góc bằng −1 nên hệ số cần tìm là −2."
+          "answer": 0,
+          "why": "Song song khi cùng hệ số góc và khác tung độ gốc: y = (1/2)x − 4 cùng hệ số góc 1/2. Ba phương án còn lại có hệ số góc khác 1/2 nên cắt đường đã cho."
         }
       ]
     },
@@ -2251,7 +2251,6 @@
       "facts": [
         "a > 0: hàm đồng biến; a < 0: nghịch biến.",
         "Hai đường thẳng song song khi cùng a và khác b.",
-        "Hai đường thẳng vuông góc khi a·a′ = −1.",
         "Cắt trục tung tại (0; b), cắt trục hoành tại (−b/a; 0)."
       ],
       "formula": "y = ax + b ; a = (y₂ − y₁)/(x₂ − x₁)",
@@ -3180,7 +3179,7 @@
         "Đường thẳng y = ax + b cắt trục Oy tại điểm (0; b).",
         "|a| càng lớn thì đường thẳng càng dốc; a > 0 thì đi lên, a < 0 thì đi xuống.",
         "Hai đường thẳng song song có cùng hệ số góc.",
-        "Hai đường thẳng vuông góc có tích hệ số góc bằng −1."
+        "Hai đường thẳng song song khi cùng hệ số góc và khác tung độ gốc; hai đường thẳng cắt nhau khi hệ số góc khác nhau."
       ],
       "formula": "y = ax + b",
       "questions": [
@@ -3222,15 +3221,15 @@
         },
         {
           "id": "m20-q4",
-          "q": "Đường thẳng vuông góc với y = 2x có hệ số góc là?",
+          "q": "Đường thẳng nào cắt đường thẳng y = 2x − 1?",
           "options": [
-            "2",
-            "−2",
-            "1/2",
-            "−1/2"
+            "y = 2x + 3",
+            "y = 3x",
+            "y = −x + 3",
+            "y = 2x − 5"
           ],
-          "answer": 3,
-          "why": "Tích hai hệ số góc bằng −1 nên hệ số cần tìm là −1/2."
+          "answer": 2,
+          "why": "Hai đường thẳng cắt nhau khi hệ số góc khác nhau: y = −x + 3 có hệ số góc −1 ≠ 2. Ba phương án còn lại có hệ số góc 2 hoặc 3 nên không cắt theo cách duy nhất đã nêu."
         }
       ]
     },
@@ -4274,7 +4273,7 @@
       "title": "Đường tròn: tiếp tuyến và khoảng cách",
       "emoji": "⭕",
       "level": "Khó",
-      "idea": "Tiếp tuyến vuông góc với bán kính tại điểm tiếp xúc; tính chất này mở đường cho định lý Pythagoras.",
+      "idea": "Tiếp tuyến vuông góc với bán kính tại điểm tiếp xúc; tính chất này mở đường cho định lí Py-ta-go.",
       "facts": [
         "Nếu MA là tiếp tuyến tại A thì MA ⊥ OA.",
         "Hai tiếp tuyến từ một điểm ngoài đường tròn có độ dài bằng nhau.",

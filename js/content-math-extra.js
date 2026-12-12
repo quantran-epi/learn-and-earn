@@ -98,7 +98,7 @@ export const MATH_EXTRA_LESSONS = [
     formula: 'Số lượng × đơn giá = thành tiền',
     questions: [
       { id: 'm35-q1', q: 'Mua 3 quyển vở và 2 bút hết 44 nghìn; mua 2 quyển vở và 3 bút hết 41 nghìn. Giá một quyển vở là bao nhiêu nghìn đồng?', options: ['8', '9', '10', '11'], answer: 2, why: 'Gọi vở x, bút y: 3x + 2y = 44, 2x + 3y = 41. Giải được x = 10, y = 7.' },
-      { id: 'm35-q2', q: 'Hai xe đi ngược hướng từ cùng một bến, vận tốc 40 km/h và 50 km/h. Sau 2 giờ chúng cách nhau bao nhiêu km?', options: ['90', '100', '180', '200'], answer: 2, why: 'Vận tốc tương đối là 40 + 50 = 90 km/h; sau 2 giờ cách 180 km.' },
+      { id: 'm35-q2', q: 'Hai xe đi ngược hướng từ cùng một bến, vận tốc 40 km/h và 50 km/h. Sau 2 giờ chúng cách nhau bao nhiêu km?', options: ['90', '100', '180', '200'], answer: 2, why: 'Hai xe đi ngược chiều nên sau mỗi giờ chúng xa thêm 40 + 50 = 90 km; sau 2 giờ cách 90·2 = 180 km.' },
       { id: 'm35-q3', q: 'Một lớp có tổng số 30 học sinh chia thành 2 nhóm, nhóm này nhiều hơn nhóm kia 4 em. Nhóm ít có bao nhiêu em?', options: ['11', '13', '15', '17'], answer: 1, why: 'Gọi nhóm ít là x: x + (x + 4) = 30 → x = 13.' },
       { id: 'm35-q4', q: 'Một cửa hàng bán áo 200 nghìn và quần 150 nghìn. Bạn Lan mua tổng 5 món hết 900 nghìn. Lan mua mấy áo?', options: ['1', '2', '3', '4'], answer: 2, why: 'Gọi áo x, quần y: x + y = 5, 200x + 150y = 900 → x = 3.' },
       { id: 'm35-q5', q: 'Trong bài toán lập hệ, việc kiểm tra nghiệm nhằm mục đích gì?', options: ['Tăng số ẩn', 'Loại nghiệm không phù hợp thực tế', 'Đổi hệ số góc', 'Rút gọn căn thức'], answer: 1, why: 'Nghiệm toán học có thể âm hoặc không nguyên, không phù hợp với số đồ vật, số người.' },
@@ -110,7 +110,7 @@ export const MATH_EXTRA_LESSONS = [
     facts: [
       'Nếu a > 0 hàm đồng biến; nếu a < 0 hàm nghịch biến trên ℝ.',
       'Đường thẳng cắt trục Oy tại (0; b) và cắt Ox tại (−b/a; 0) khi a ≠ 0.',
-      'Hai đường thẳng song song khi cùng hệ số góc; vuông góc khi tích hệ số góc bằng −1.',
+      'Hai đường thẳng song song khi cùng hệ số góc và khác tung độ gốc.',
     ],
     formula: 'y = ax + b (a ≠ 0)',
     questions: [
@@ -118,7 +118,7 @@ export const MATH_EXTRA_LESSONS = [
       { id: 'm36-q2', q: 'Đường thẳng y = 4x − 8 cắt trục Ox tại điểm nào?', options: ['(0; −8)', '(2; 0)', '(−2; 0)', '(0; 2)'], answer: 1, why: 'Đặt y = 0: 4x − 8 = 0 → x = 2.' },
       { id: 'm36-q3', q: 'Đường thẳng nào song song với y = −2x + 5?', options: ['y = 2x + 5', 'y = −2x − 1', 'y = (−1/2)x + 5', 'y = 5x − 2'], answer: 1, why: 'Song song thì cùng hệ số góc a = −2, khác b: chỉ y = −2x − 1 thoả. Loại y = 2x + 5 vì a = 2; loại y = (−1/2)x + 5 vì a = −1/2; loại y = 5x − 2 vì a = 5.' },
       { id: 'm36-q4', q: 'Hệ số góc của đường thẳng qua A(1; 2) và B(3; 8) là?', options: ['2', '3', '4', '6'], answer: 1, why: 'a = (8 − 2)/(3 − 1) = 6/2 = 3.' },
-      { id: 'm36-q5', q: 'Đường thẳng vuông góc với y = (1/2)x có hệ số góc bằng?', options: ['1/2', '−1/2', '2', '−2'], answer: 3, why: 'Tích hai hệ số góc bằng −1 nên hệ số cần tìm là −2.' },
+      { id: 'm36-q5', q: 'Đường thẳng nào song song với y = (1/2)x + 3?', options: ['y = (1/2)x − 4', 'y = 2x + 3', 'y = −(1/2)x', 'y = −2x + 1'], answer: 0, why: 'Song song khi cùng hệ số góc và khác tung độ gốc: y = (1/2)x − 4 cùng hệ số góc 1/2. Ba phương án còn lại có hệ số góc khác 1/2 nên cắt đường đã cho.' },
     ],
   },
   {

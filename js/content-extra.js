@@ -104,7 +104,6 @@ export const EXTRA_STEPS = {
       facts: [
         'a > 0: hàm đồng biến; a < 0: nghịch biến.',
         'Hai đường thẳng song song khi cùng a và khác b.',
-        'Hai đường thẳng vuông góc khi a·a′ = −1.',
         'Cắt trục tung tại (0; b), cắt trục hoành tại (−b/a; 0).',
       ],
       formula: 'y = ax + b ; a = (y₂ − y₁)/(x₂ − x₁)',

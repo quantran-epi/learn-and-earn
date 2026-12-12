@@ -301,14 +301,14 @@ export const MATH_STEPS = [
       'Đường thẳng y = ax + b cắt trục Oy tại điểm (0; b).',
       '|a| càng lớn thì đường thẳng càng dốc; a > 0 thì đi lên, a < 0 thì đi xuống.',
       'Hai đường thẳng song song có cùng hệ số góc.',
-      'Hai đường thẳng vuông góc có tích hệ số góc bằng −1.',
+      'Hai đường thẳng song song khi cùng hệ số góc và khác tung độ gốc; hai đường thẳng cắt nhau khi hệ số góc khác nhau.',
     ],
     formula: 'y = ax + b',
     questions: [
       { id: 'm20-q1', q: 'Đường thẳng y = 2x − 3 cắt trục Oy tại?', options: ['(0; −3)', '(0; 3)', '(2; −3)', '(−3; 0)'], answer: 0, why: 'Đặt x = 0 thì y = −3.' },
       { id: 'm20-q2', q: 'Hệ số góc của đường thẳng qua A(0; 1) và B(2; 5) là?', options: ['1', '2', '4', '1/2'], answer: 1, why: 'a = (5 − 1)/(2 − 0) = 2.' },
       { id: 'm20-q3', q: 'Đường thẳng nào song song với y = 3x + 1?', options: ['y = 3x − 2', 'y = −3x + 1', 'y = (1/3)x + 1', 'y = −x + 3'], answer: 0, why: 'Song song thì cùng hệ số góc a = 3.' },
-      { id: 'm20-q4', q: 'Đường thẳng vuông góc với y = 2x có hệ số góc là?', options: ['2', '−2', '1/2', '−1/2'], answer: 3, why: 'Tích hai hệ số góc bằng −1 nên hệ số cần tìm là −1/2.' },
+      { id: 'm20-q4', q: 'Đường thẳng nào cắt đường thẳng y = 2x − 1?', options: ['y = 2x + 3', 'y = 3x', 'y = −x + 3', 'y = 2x − 5'], answer: 2, why: 'Hai đường thẳng cắt nhau khi hệ số góc khác nhau: y = −x + 3 có hệ số góc −1 ≠ 2. Ba phương án còn lại có hệ số góc 2 hoặc 3 nên không cắt theo cách duy nhất đã nêu.' },
     ],
   },
   {

@@ -521,29 +521,29 @@ console.log('OK — thẻ bài: hết lượt mới tiêu, trừ đúng 1, khôn
   const { cardMissionsForClient, claimCardMission, awardLevelCards, CARD_DAILY_CAP, cardsOf, addCards } = await import('./mini-games.mjs');
   const s = state0();
   const counters = { exams: 0, lessons: 0 };
-  const list0 = cardMissionsForClient(s, counters);
+  const list0 = cardMissionsForClient(s, counters, NOON);
   assert.equal(list0.length, 2, '2 nhiệm vụ thẻ');
   assert.equal(CARD_DAILY_CAP, 2, 'trần 2 thẻ/ngày');
   // 1 đề và 4 bài: chưa nhận được
   counters.exams = 1; counters.lessons = 4;
-  assert.throws(() => claimCardMission(s, 'exam2', counters), /Chưa hoàn thành/);
-  assert.throws(() => claimCardMission(s, 'lesson5', counters), /Chưa hoàn thành/);
+  assert.throws(() => claimCardMission(s, 'exam2', counters, NOON), /Chưa hoàn thành/);
+  assert.throws(() => claimCardMission(s, 'lesson5', counters, NOON), /Chưa hoàn thành/);
   assert.equal(cardsOf(s), 0, 'chưa đủ thì không có thẻ');
   // đủ 2 đề -> nhận 1 thẻ
   counters.exams = 2;
-  const c1 = claimCardMission(s, 'exam2', counters);
+  const c1 = claimCardMission(s, 'exam2', counters, NOON);
   assert.equal(c1.gained, 1); assert.equal(cardsOf(s), 1, 'nhận đúng 1 thẻ');
-  assert.throws(() => claimCardMission(s, 'exam2', counters), /đã nhận/, 'không nhận lại');
+  assert.throws(() => claimCardMission(s, 'exam2', counters, NOON), /đã nhận/, 'không nhận lại');
   // đủ 5 bài -> thẻ thứ 2, chạm trần
   counters.lessons = 5;
-  claimCardMission(s, 'lesson5', counters);
+  claimCardMission(s, 'lesson5', counters, NOON);
   assert.equal(cardsOf(s), 2, 'nhiệm vụ 2 -> tổng 2 thẻ');
-  assert.equal(cardMissionsForClient(s, counters).every((m) => m.claimed), true, 'cả 2 đã nhận');
+  assert.equal(cardMissionsForClient(s, counters, NOON).every((m) => m.claimed), true, 'cả 2 đã nhận');
   // nhiệm vụ thứ 3 (giả lập nguồn khác) vượt trần phải bị chặn
   const s2 = state0();
   addCards(s2, 0);
-  s2.cardDay = { day: cardMissionsForClient(s2, { exams: 2, lessons: 5 })[0] && new Date(NOON).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }), claims: [], awarded: 2 };
-  assert.throws(() => claimCardMission(s2, 'exam2', counters), /đủ thẻ từ nhiệm vụ/, 'trần 2/ngày chặn');
+  s2.cardDay = { day: cardMissionsForClient(s2, { exams: 2, lessons: 5 }, NOON)[0] && new Date(NOON).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }), claims: [], awarded: 2 };
+  assert.throws(() => claimCardMission(s2, 'exam2', counters, NOON), /đủ thẻ từ nhiệm vụ/, 'trần 2/ngày chặn');
   // ngày mới: reset claims + awarded
   const tomorrow = NOON + 86_400_000;
   const l2 = cardMissionsForClient(s, counters, tomorrow);

@@ -85,7 +85,7 @@ export const EXPANSION_STEPS = {
     },
     {
       id: 'm55', title: 'Đường tròn: tiếp tuyến và khoảng cách', emoji: '⭕', level: 'Khó',
-      idea: 'Tiếp tuyến vuông góc với bán kính tại điểm tiếp xúc; tính chất này mở đường cho định lý Pythagoras.',
+      idea: 'Tiếp tuyến vuông góc với bán kính tại điểm tiếp xúc; tính chất này mở đường cho định lí Py-ta-go.',
       facts: [
         'Nếu MA là tiếp tuyến tại A thì MA ⊥ OA.',
         'Hai tiếp tuyến từ một điểm ngoài đường tròn có độ dài bằng nhau.',
