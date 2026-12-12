@@ -21,7 +21,7 @@ const PHYS = ['phản xạ toàn phần', 'góc tới hạn', 'chiết suất tu
   'f = k·Δl', 'u = a/q', 'u = a / q',
   // vòng 7: thuật ngữ lớp 10–11 còn sót ở Lý 9
   'chiết suất', 'phản lực pháp tuyến', 'thuần trở', 'mạng tinh thể', 'tiêu cự dương',
-  'độ phóng đại'];
+  'độ phóng đại', 'cường độ âm', 'điện trường', 'quang phổ', 'độ dẫn', 'i = q / t'];
 
 // Thuật ngữ trùng chữ nhưng ĐÚNG lớp 9 — đã đọc tay từng câu (xem knowledge-review-log.md).
 const ALLOW = new Map([

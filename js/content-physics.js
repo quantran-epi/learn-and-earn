@@ -116,7 +116,7 @@ export const PHYSICS_STEPS = [
       { id: 'p8-q1', q: 'Vật đặt ngoài tiêu cự thấu kính hội tụ cho ảnh nào?', options: ['Ảo', 'Thật', 'Không có ảnh', 'Luôn nhỏ hơn vật'], answer: 1, why: 'Ngoài tiêu cự thì các tia hội tụ thật phía sau thấu kính.' },
       { id: 'p8-q2', q: 'Kính lúp dùng loại thấu kính nào?', options: ['Phân kỳ', 'Hội tụ', 'Gương phẳng', 'Lăng kính'], answer: 1, why: 'Kính lúp là thấu kính hội tụ đặt vật trong tiêu cự.' },
       { id: 'p8-q3', q: 'Ảnh nhìn qua kính lúp có đặc điểm gì?', options: ['Thật, ngược chiều', 'Ảo, cùng chiều, phóng đại', 'Thật, cùng cỡ', 'Ảo, nhỏ hơn'], answer: 1, why: 'Kính lúp tạo ảnh ảo, cùng chiều và lớn hơn vật.' },
-      { id: 'p8-q4', q: '(Nâng cao) Kính lúp có f = 5 cm. Số bội giác xấp xỉ là?', options: ['2 lần', '5 lần', '25 lần', '125 lần'], answer: 1, why: 'G = 25/f = 25/5 = 5 lần. Loại 2 vì lấy 25/125; loại 25 và 125 vì không chia cho f.' },
+      { id: 'p8-q4', q: '(Nâng cao) Kính lúp có f = 5 cm. Số bội giác xấp xỉ là?', options: ['2 lần', '5 lần', '25 lần', '125 lần'], answer: 1, why: 'G = 25/f = 25/5 = 5 lần. Các số 2; 25; 125 không phải kết quả của 25 chia cho f.' },
     ],
   },
   {
@@ -184,7 +184,7 @@ export const PHYSICS_STEPS = [
       { id: 'p11-q1', q: 'Công thức nhiệt lượng nóng chảy là?', options: ['Q = m·c·Δt', 'Q = m·λ', 'Q = m·L', 'Q = P·t'], answer: 1, why: 'λ là nhiệt nóng chảy riêng; Q = m·λ.' },
       { id: 'p11-q2', q: 'Khi nước đang sôi, tiếp tục đun thì nhiệt độ của nước?', options: ['Tăng nhanh', 'Giữ nguyên', 'Giảm dần', 'Về 0 °C'], answer: 1, why: 'Nhiệt lượng lúc đó dùng để hóa hơi, không làm tăng nhiệt độ.' },
       { id: 'p11-q3', q: 'Quá trình nào nhả nhiệt cho môi trường?', options: ['Nóng chảy', 'Hóa hơi', 'Ngưng tụ', 'Đun nóng'], answer: 2, why: 'Hơi nước ngưng tụ thành nước lỏng thì nhả nhiệt.' },
-      { id: 'p11-q4', q: 'Đốt cháy 0,5 kg củi (năng suất toả nhiệt xấp xỉ 1,5·10⁷ J/kg) tỏa nhiệt lượng xấp xỉ bao nhiêu?', options: ['7,5·10⁶ J', '5·10⁶ J', '1,5·10⁷ J', '7,5·10⁷ J'], answer: 0, why: 'Q = m·q ≈ 0,5·1,5·10⁷ = 7,5·10⁶ J.' },
+      { id: 'p11-q4', q: 'Đốt cháy 0,5 kg củi (năng suất tỏa nhiệt xấp xỉ 1,5·10⁷ J/kg) tỏa nhiệt lượng xấp xỉ bao nhiêu?', options: ['7,5·10⁶ J', '5·10⁶ J', '1,5·10⁷ J', '7,5·10⁷ J'], answer: 0, why: 'Q = m·q ≈ 0,5·1,5·10⁷ = 7,5·10⁶ J.' },
     ],
   },
   {
@@ -375,7 +375,7 @@ export const PHYSICS_STEPS = [
     ],
   },
   {
-    id: 'p24', title: 'Màu sắc & quang phổ', emoji: '🎨', level: 'Trung bình',
+    id: 'p24', title: 'Màu sắc & phân tích ánh sáng trắng', emoji: '🎨', level: 'Trung bình',
     idea: 'Màu của vật phụ thuộc vào ánh sáng chiếu tới và khả năng phản xạ, hấp thụ màu đó.',
     facts: [
       'Ánh sáng trắng là hỗn hợp nhiều màu, có thể tách bằng lăng kính.',
@@ -398,12 +398,12 @@ export const PHYSICS_STEPS = [
       'Sóng âm là sóng cơ, truyền được qua chất rắn, lỏng, khí.',
       'Biên độ dao động càng lớn thì âm càng to.',
       'Tần số càng cao thì âm càng cao (cao hơn).',
-      'Cường độ âm giảm dần khi đi xa nguồn.',
+      'Âm nghe nhỏ dần khi ở xa nguồn.',
     ],
     formula: 'f = 1/T; v = s/t',
     questions: [
-      { id: 'p25-q1', q: 'Âm thanh là loại sóng gì?', options: ['Sóng điện từ', 'Sóng cơ', 'Sóng ánh sáng', 'Sóng từ trường'], answer: 1, why: 'Âm thanh cần môi trường vật chất để truyền nên là sóng cơ. Loại sóng điện từ, sóng ánh sáng, sóng từ trường vì chúng truyền được trong chân không.' },
-      { id: 'p25-q2', q: 'Muốn âm to hơn cần tăng đại lượng nào?', options: ['Tần số', 'Chu kỳ', 'Biên độ', 'Vận tốc truyền'], answer: 2, why: 'Biên độ dao động càng lớn thì cường độ âm càng lớn.' },
+      { id: 'p25-q1', q: 'Âm thanh là loại sóng gì?', options: ['Sóng điện từ', 'Sóng cơ', 'Sóng ánh sáng', 'Sóng nhiệt'], answer: 1, why: 'Âm thanh cần môi trường vật chất để truyền nên là sóng cơ. Loại sóng điện từ và sóng ánh sáng vì truyền được trong chân không; “sóng nhiệt” không phải loại sóng trong chương trình.' },
+      { id: 'p25-q2', q: 'Muốn âm to hơn cần tăng đại lượng nào?', options: ['Tần số', 'Chu kỳ', 'Biên độ', 'Vận tốc truyền'], answer: 2, why: 'Biên độ dao động càng lớn thì âm càng to.' },
       { id: 'p25-q3', q: 'Âm có tần số thấp thì cao độ của nó?', options: ['Cao hơn', 'Thấp hơn', 'To hơn', 'Không đổi'], answer: 1, why: 'Tần số thấp cho cao độ thấp, âm trầm.' },
       { id: 'p25-q4', q: 'Âm thanh truyền nhanh nhất trong môi trường nào?', options: ['Gỗ', 'Không khí', 'Nước', 'Thép'], answer: 3, why: 'Chất rắn như thép truyền âm nhanh hơn chất lỏng và chất khí.' },
     ],

@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "physics",
-  "version": "cd7eac91f9",
+  "version": "ebdac498cf",
   "steps": [
     {
       "id": "p1",
@@ -247,7 +247,7 @@
         },
         {
           "id": "p11-q4",
-          "q": "Đốt cháy 0,5 kg củi (năng suất toả nhiệt xấp xỉ 1,5·10⁷ J/kg) tỏa nhiệt lượng xấp xỉ bao nhiêu?",
+          "q": "Đốt cháy 0,5 kg củi (năng suất tỏa nhiệt xấp xỉ 1,5·10⁷ J/kg) tỏa nhiệt lượng xấp xỉ bao nhiêu?",
           "options": [
             "7,5·10⁷ J",
             "7,5·10⁶ J",
@@ -907,7 +907,7 @@
         "Trong dây kim loại, hạt mang điện là ê-lê-trôn tự do.",
         "Ampe kế đo cường độ dòng điện, mắc nối tiếp trong mạch."
       ],
-      "formula": "I = q / t",
+      "formula": "Cường độ dòng điện đo bằng ampe kế, đơn vị ampe (A)",
       "questions": [
         {
           "id": "p34-q1",
@@ -943,7 +943,7 @@
             "Phân tử nước"
           ],
           "answer": 1,
-          "why": "Kim loại có ê-lê-trôn tự do di chuyển khi có điện trường."
+          "why": "Kim loại có ê-lê-trôn tự do; khi mạch kín chúng chuyển dời có hướng tạo dòng điện."
         },
         {
           "id": "p34-q4",
@@ -1175,7 +1175,7 @@
     },
     {
       "id": "p55",
-      "title": "Âm thanh: cường độ và sức khỏe",
+      "title": "Âm thanh: độ to và sức khỏe",
       "emoji": "🔊",
       "level": "Dễ",
       "idea": "Độ to liên quan đến biên độ và cường độ; tiếng quá lớn có hại cho thính giác.",
@@ -1220,7 +1220,7 @@
             "Nhiệt độ tăng"
           ],
           "answer": 2,
-          "why": "Biên độ càng lớn thì cường độ âm càng lớn."
+          "why": "Biên độ càng lớn thì âm càng to."
         },
         {
           "id": "p55-q4",
@@ -1940,7 +1940,7 @@
     },
     {
       "id": "p24",
-      "title": "Màu sắc & quang phổ",
+      "title": "Màu sắc & phân tích ánh sáng trắng",
       "emoji": "🎨",
       "level": "Trung bình",
       "idea": "Màu của vật phụ thuộc vào ánh sáng chiếu tới và khả năng phản xạ, hấp thụ màu đó.",
@@ -2012,7 +2012,7 @@
         "Sóng âm là sóng cơ, truyền được qua chất rắn, lỏng, khí.",
         "Biên độ dao động càng lớn thì âm càng to.",
         "Tần số càng cao thì âm càng cao (cao hơn).",
-        "Cường độ âm giảm dần khi đi xa nguồn."
+        "Âm nghe nhỏ dần khi ở xa nguồn."
       ],
       "formula": "f = 1/T; v = s/t",
       "questions": [
@@ -2023,10 +2023,10 @@
             "Sóng cơ",
             "Sóng ánh sáng",
             "Sóng điện từ",
-            "Sóng từ trường"
+            "Sóng nhiệt"
           ],
           "answer": 0,
-          "why": "Âm thanh cần môi trường vật chất để truyền nên là sóng cơ. Loại sóng điện từ, sóng ánh sáng, sóng từ trường vì chúng truyền được trong chân không."
+          "why": "Âm thanh cần môi trường vật chất để truyền nên là sóng cơ. Loại sóng điện từ và sóng ánh sáng vì truyền được trong chân không; “sóng nhiệt” không phải loại sóng trong chương trình."
         },
         {
           "id": "p25-q2",
@@ -2038,7 +2038,7 @@
             "Chu kỳ"
           ],
           "answer": 2,
-          "why": "Biên độ dao động càng lớn thì cường độ âm càng lớn."
+          "why": "Biên độ dao động càng lớn thì âm càng to."
         },
         {
           "id": "p25-q3",
@@ -2132,7 +2132,7 @@
     },
     {
       "id": "p36",
-      "title": "Điện trở & độ dẫn của dây",
+      "title": "Điện trở của dây dẫn",
       "emoji": "🧮",
       "level": "Trung bình",
       "idea": "Điện trở phụ thuộc vật liệu, chiều dài và tiết diện của dây dẫn.",
@@ -3139,7 +3139,7 @@
             "125 lần"
           ],
           "answer": 0,
-          "why": "G = 25/f = 25/5 = 5 lần. Loại 2 vì lấy 25/125; loại 25 và 125 vì không chia cho f."
+          "why": "G = 25/f = 25/5 = 5 lần. Các số 2; 25; 125 không phải kết quả của 25 chia cho f."
         }
       ]
     },

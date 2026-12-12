@@ -100,11 +100,11 @@ export const PHYSICS_EXTRA_LESSONS = [
       'Trong dây kim loại, hạt mang điện là ê-lê-trôn tự do.',
       'Ampe kế đo cường độ dòng điện, mắc nối tiếp trong mạch.',
     ],
-    formula: 'I = q / t',
+    formula: 'Cường độ dòng điện đo bằng ampe kế, đơn vị ampe (A)',
     questions: [
       { id: 'p34-q1', q: 'Điều kiện để có dòng điện chạy trong dây dẫn là gì?', options: ['Có nguồn điện và mạch dẫn kín', 'Dây được nung nóng', 'Dây đặt gần nam châm', 'Dây có màu đồng'], answer: 0, why: 'Cần có nguồn điện tạo hiệu điện thế và mạch dẫn phải kín.' },
       { id: 'p34-q2', q: 'Trong dây kim loại, ê-lê-trôn tự do chuyển động theo chiều nào?', options: ['Từ cực dương sang cực âm ngoài nguồn', 'Từ cực âm sang cực dương ngoài nguồn', 'Không có hướng xác định', 'Theo chiều kim đồng hồ'], answer: 1, why: 'Ê-lê-trôn mang điện âm nên chuyển động ngược chiều dòng điện quy ước.' },
-      { id: 'p34-q3', q: 'Hạt mang điện chuyển dời trong dây kim loại là gì?', options: ['Ê-lê-trôn tự do', 'Prô-tôn', 'Nơ-trôn', 'Phân tử nước'], answer: 0, why: 'Kim loại có ê-lê-trôn tự do di chuyển khi có điện trường.' },
+      { id: 'p34-q3', q: 'Hạt mang điện chuyển dời trong dây kim loại là gì?', options: ['Ê-lê-trôn tự do', 'Prô-tôn', 'Nơ-trôn', 'Phân tử nước'], answer: 0, why: 'Kim loại có ê-lê-trôn tự do; khi mạch kín chúng chuyển dời có hướng tạo dòng điện.' },
       { id: 'p34-q4', q: 'Dòng điện một chiều có đặc điểm gì?', options: ['Luôn đổi chiều theo chu kỳ', 'Chiều không thay đổi theo thời gian', 'Chỉ chạy trong chất rắn', 'Không đo được cường độ'], answer: 1, why: 'Pin và acquy cho dòng một chiều, cực dương âm cố định.' },
       { id: 'p34-q5', q: 'Ampe kế dùng để đo đại lượng nào?', options: ['Cường độ dòng điện', 'Hiệu điện thế', 'Điện trở', 'Nhiệt độ'], answer: 0, why: 'Trên mặt ampe kế ghi đơn vị ampe (A).' },
     ],
@@ -128,7 +128,7 @@ export const PHYSICS_EXTRA_LESSONS = [
     ],
   },
   {
-    id: 'p36', title: 'Điện trở & độ dẫn của dây', emoji: '🧮', level: 'Trung bình',
+    id: 'p36', title: 'Điện trở của dây dẫn', emoji: '🧮', level: 'Trung bình',
     idea: 'Điện trở phụ thuộc vật liệu, chiều dài và tiết diện của dây dẫn.',
     facts: [
       'R = ρ·L/S, ρ là điện trở suất của vật liệu.',
