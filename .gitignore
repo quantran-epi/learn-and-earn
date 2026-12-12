@@ -33,6 +33,8 @@ shots/
 
 # Ghi chú làm việc cục bộ (không thuộc app)
 .workspace/
+# Ảnh chụp màn hình lúc kiểm UI (không thuộc app)
+.shots/
 
 # Symlink trỏ ra ngoài repo (gãy trên CI, làm vỡ upload-pages-artifact)
 .claude/skills/coordinator-tele
