@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "physics",
-  "version": "b9cf9b6dc1",
+  "version": "537e545104",
   "steps": [
     {
       "id": "p1",
@@ -3055,18 +3055,6 @@
           "why": "Tán sắc làm các màu khúc xạ khác nhau và tách ra."
         },
         {
-          "id": "p7-q4",
-          "q": "(Nâng cao) Điều kiện để có phản xạ toàn phần là ánh sáng đi từ?",
-          "options": [
-            "Chân không sang nước",
-            "Khí sang chất rắn",
-            "n nhỏ sang n lớn",
-            "n lớn sang n nhỏ"
-          ],
-          "answer": 3,
-          "why": "Cần đi từ môi trường chiết suất lớn sang nhỏ và góc tới đủ lớn."
-        },
-        {
           "id": "p54-q2",
           "q": "Ánh sáng từ không khí vào thủy tinh có chiết suất lớn hơn thì lệch về đâu?",
           "options": [
@@ -3208,7 +3196,7 @@
         },
         {
           "id": "p5-q4",
-          "q": "Tiếng động phát ra cách người nghe 340 m. Nghe thấy sau bao lâu?",
+          "q": "Tiếng động phát ra cách người nghe 340 m. Biết vận tốc âm trong không khí là 340 m/s. Người đó nghe thấy sau bao lâu?",
           "options": [
             "3,4 s",
             "34 s",
@@ -3568,7 +3556,7 @@
       "questions": [
         {
           "id": "p47-q1",
-          "q": "Ánh sáng đi từ nước sang không khí với góc tới nhỏ hơn góc tới hạn thì tia khúc xạ?",
+          "q": "Ánh sáng truyền từ nước sang không khí. So với tia tới, tia khúc xạ?",
           "options": [
             "Không đổi hướng",
             "Lệch về pháp tuyến",
@@ -3576,7 +3564,7 @@
             "Lệch xa pháp tuyến"
           ],
           "answer": 3,
-          "why": "Với góc tới nhỏ hơn góc tới hạn, đi từ chiết suất lớn sang nhỏ nên tia lệch xa pháp tuyến; quá góc tới hạn chỉ có phản xạ toàn phần."
+          "why": "Nước chiết quang hơn không khí, ánh sáng đi sang môi trường kém chiết quang hơn nên tia khúc xạ lệch xa pháp tuyến. Loại “lệch về pháp tuyến” vì đó là chiều ngược lại; “không đổi hướng” và “dừng hẳn” sai hiện tượng."
         },
         {
           "id": "p47-q2",

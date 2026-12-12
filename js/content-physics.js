@@ -99,7 +99,6 @@ export const PHYSICS_STEPS = [
     questions: [
       { id: 'p7-q1', q: 'Ánh sáng đi từ không khí vào nước thì tia khúc xạ?', options: ['Lệch xa pháp tuyến', 'Lệch về pháp tuyến', 'Không đổi hướng', 'Dừng hẳn'], answer: 1, why: 'Nước có chiết suất lớn hơn không khí nên tia lệch về pháp tuyến.' },
       { id: 'p7-q3', q: 'Hiện tượng ánh sáng trắng tách thành nhiều màu gọi là?', options: ['Phản xạ', 'Tán xạ', 'Tán sắc', 'Dẫn nhiệt'], answer: 2, why: 'Tán sắc làm các màu khúc xạ khác nhau và tách ra.' },
-      { id: 'p7-q4', q: '(Nâng cao) Điều kiện để có phản xạ toàn phần là ánh sáng đi từ?', options: ['n nhỏ sang n lớn', 'n lớn sang n nhỏ', 'Chân không sang nước', 'Khí sang chất rắn'], answer: 1, why: 'Cần đi từ môi trường chiết suất lớn sang nhỏ và góc tới đủ lớn.' },
       { id: 'p54-q2', q: 'Ánh sáng từ không khí vào thủy tinh có chiết suất lớn hơn thì lệch về đâu?', options: ['Pháp tuyến', 'Xa pháp tuyến', 'Không đổi', 'Ngược lại hoàn toàn'], answer: 0, why: 'Thủy tinh chiết suất lớn hơn không khí nên tia lệch về pháp tuyến.' },
       { id: 'p54-q3', q: 'Đáy hồ bơi nhìn nông hơn là do?', options: ['Phản xạ', 'Khúc xạ', 'Nhiệt độ', 'Áp suất'], answer: 1, why: 'Tia sáng từ đáy ra không khí bị khúc xạ.' },
     ],
@@ -135,7 +134,7 @@ export const PHYSICS_STEPS = [
       { id: 'p5-q1', q: 'Dao động có chu kỳ 0,2 s. Tần số là?', options: ['2 Hz', '5 Hz', '0,2 Hz', '20 Hz'], answer: 1, why: 'f = 1/T = 1/0,2 = 5 Hz.' },
       { id: 'p5-q2', q: 'Âm thanh KHÔNG truyền được qua môi trường nào?', options: ['Chân không', 'Không khí', 'Nước', 'Thép'], answer: 0, why: 'Âm thanh là sóng cơ, phải có môi trường vật chất để truyền. Chân không không có hạt vật chất nên âm thanh không truyền qua được; không khí, nước, thép đều truyền được.' },
       { id: 'p5-q3', q: 'Âm có tần số 500 Hz so với âm 250 Hz thì nghe như thế nào?', options: ['Cao hơn', 'Trầm hơn', 'To hơn', 'Nhỏ hơn'], answer: 0, why: 'Tần số càng lớn thì cao độ càng cao; 500 Hz nghe cao hơn 250 Hz.' },
-      { id: 'p5-q4', q: 'Tiếng động phát ra cách người nghe 340 m. Nghe thấy sau bao lâu?', options: ['0,1 s', '1 s', '3,4 s', '34 s'], answer: 1, why: 't = s/v = 340/340 = 1 s.' },
+      { id: 'p5-q4', q: 'Tiếng động phát ra cách người nghe 340 m. Biết vận tốc âm trong không khí là 340 m/s. Người đó nghe thấy sau bao lâu?', options: ['0,1 s', '1 s', '3,4 s', '34 s'], answer: 1, why: 't = s/v = 340/340 = 1 s.' },
     ],
   },
   {

@@ -61,6 +61,7 @@ export const RETIRED_QUESTIONS = {
     { id: 'p48-q5', q: "Máy biến áp chỉ hoạt động với loại dòng điện nào?", options: ["Dòng không có cường độ", "Dòng xoay chiều", "Dòng một chiều", "Dòng không đổi chiều"], answer: 1, why: "Cần từ thông biến thiên nên máy biến áp dùng dòng xoay chiều." },
     { id: 'p54-q1', q: "Chiết suất của chân không bằng?", options: ["1", "0", "Vô cực", "1,33"], answer: 0, why: "Chiết suất chân không quy ước bằng 1." },
     { id: 'p54-q4', q: "Chiết suất môi trường bằng 1,5. Tốc độ ánh sáng trong môi trường đó bằng bao nhiêu lần tốc độ trong chân không?", options: ["1,5 lần", "Bằng nhau", "2/3 lần", "1/2 lần"], answer: 2, why: "n = c/v = 1,5 nên v = c/1,5 = 2c/3." },
+    { id: 'p7-q4', q: "(Nâng cao) Điều kiện để có phản xạ toàn phần là ánh sáng đi từ?", options: ["n nhỏ sang n lớn", "n lớn sang n nhỏ", "Chân không sang nước", "Khí sang chất rắn"], answer: 1, why: "Cần đi từ môi trường chiết suất lớn sang nhỏ và góc tới đủ lớn." },
   ],
   english: [],
 };
