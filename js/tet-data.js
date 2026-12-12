@@ -7,7 +7,7 @@ import { STEPS } from './content.js';
 
 /* ---------------- kinh tế ---------------- */
 export const TET_COIN_PER_QUESTION = 5;   // vàng mỗi câu đúng
-export const TET_NPC_BONUS = 15;          // thưởng lần đầu xong 1 NPC
+export const TET_NPC_BONUS = 20;          // thưởng lần đầu xong 1 NPC (15→20: sai 3 câu vẫn đủ mua mâm)
 export const TET_QUESTIONS = 4;           // số câu mỗi NPC
 
 /* ---------------- 3 mâm cỗ: mỗi mâm đúng 200 vàng ---------------- */
@@ -83,7 +83,7 @@ export const tetDishInTray = (trayId, dishId) => {
 
 /* ---------------- 6 NPC ---------------- */
 // Thứ tự id là thứ tự bàn hàng trong cảnh — đừng đổi.
-// 4 câu/NPC × 6 = 24 câu đúng tối đa = 120 vàng; + 15×6 thưởng = 90 ⇒ thu tối đa 210.
+// 4 câu/NPC × 6 = 24 câu đúng tối đa = 120 vàng; + 20×6 thưởng = 120 ⇒ thu tối đa 240.
 export const TET_NPCS = [
   {
     id: 'ba-tu', name: 'Bà Tư', stall: 'Gánh bánh', sells: ['banh-chung', 'xoi-gap'],
@@ -136,7 +136,7 @@ export const tetQuiz = (npcId) => tetSet(npcId).map((q) => ({
 export const tetCoinsFor = (correct, firstTime) =>
   Math.max(0, Math.round(correct) * TET_COIN_PER_QUESTION + (firstTime ? TET_NPC_BONUS : 0));
 
-// Tổng vàng có thể kiếm: 24 câu × 5 + 6 × 15 = 210 ≥ 200 (đủ mua hết mâm cỗ, dư 10).
+// Tổng vàng có thể kiếm: 24 câu × 5 + 6 × 20 = 240 ≥ 200 (sai 8 câu vẫn đủ; sai 9 mới thiếu).
 export const TET_MAX_COINS = TET_NPCS.length * (TET_QUESTIONS * TET_COIN_PER_QUESTION + TET_NPC_BONUS);
 
 // Món hợp lệ để mua (tra trên toàn bộ 3 mâm).

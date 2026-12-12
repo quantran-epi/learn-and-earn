@@ -12,7 +12,7 @@ for (const t of TET_TRAYS) {
   assert.equal(new Set(t.dishes.map((d) => d.id)).size, t.dishes.length, `${t.id} có món trùng id`);
 }
 assert.equal(TET_TRAYS.length, 3);
-assert.equal(TET_MAX_COINS, 210, 'thu tối đa 210 vàng (dư 10 sau mâm 200)');
+assert.equal(TET_MAX_COINS, 240, 'thu tối đa 240 vàng (sai 8 câu vẫn đủ mâm 200)');
 assert.equal(TET_TRAY_REWARD, 300, 'đủ mâm +300 điểm');
 
 const answersFor = (set) => Object.fromEntries(set.map((q) => [q.id, q.answer]));
@@ -47,23 +47,23 @@ for (const n of TET_NPCS) {
   assert.throws(() => applyAction(data, uid, { type: 'tet', op: 'npc', npcId: n.id, answers: { 'x-y': 0 } }, `t-set-${n.id}`), /không khớp/);
 }
 
-// 5) Làm đủ 6 NPC đúng hết → 210 vàng. Làm lại không cộng thêm.
+// 5) Làm đủ 6 NPC đúng hết → 240 vàng. Làm lại không cộng thêm.
 for (const n of TET_NPCS) {
   const r = applyAction(data, uid, { type: 'tet', op: 'npc', npcId: n.id, answers: answersFor(tetSet(n.id)) }, 'n-' + n.id);
-  assert.equal(r.gained, 35, `${n.id} lần đầu = 4×5 + 15`);   // 4 câu × 5 + 15
+  assert.equal(r.gained, 40, `${n.id} lần đầu = 4×5 + 20`);   // 4 câu × 5 + 20
   assert.equal(r.passed, true);
 }
-assert.equal(readState(data, uid).tet.coins, 210);
+assert.equal(readState(data, uid).tet.coins, 240);
 const again = applyAction(data, uid, { type: 'tet', op: 'npc', npcId: 'be-na', answers: answersFor(tetSet('be-na')) }, 'n-again');
 assert.equal(again.gained, 0, 'làm lại không cộng vàng');
-assert.equal(readState(data, uid).tet.coins, 210);
+assert.equal(readState(data, uid).tet.coins, 240);
 // Sai hết câu lần đầu → 0 vàng, không âm. (Dùng user mới để còn "lần đầu".)
 const uid2 = 'u:tet2';
 data.users[uid2] = readState(data, uid2);
 data.users[uid2].events = { tet: { on: Date.now() } };
 const bad = applyAction(data, uid2, { type: 'tet', op: 'npc', npcId: 'ba-tu', answers: wrongFor(tetSet('ba-tu')) }, 'x1');
-assert.equal(bad.gained, 15, 'sai hết vẫn được thưởng hoàn thành 15 (không phạt)');
-assert.equal(readState(data, uid2).tet.coins, 15);
+assert.equal(bad.gained, 20, 'sai hết vẫn được thưởng hoàn thành 20 (không phạt)');
+assert.equal(readState(data, uid2).tet.coins, 20);
 
 // 6) Mua món: chỉ trong mâm đã chọn; đủ mâm → +300 đúng 1 lần; dư 10 vàng.
 const tray1 = TET_TRAYS[0];
@@ -80,7 +80,7 @@ for (const d of tray1.dishes) {
 assert.equal(rewards, 1, 'thưởng 300 đúng một lần');
 const end = readState(data, uid);
 assert.equal(end.tet.bought.length, tray1.dishes.length);
-assert.equal(end.tet.coins, 10, 'mua hết mâm 200 → dư 10 vàng');
+assert.equal(end.tet.coins, 40, 'mua hết mâm 200 → dư 40 vàng');
 assert.equal(end.xp - xpBefore, 300, 'cộng đúng 300 điểm game');
 assert.ok(end.tet.rewardAt > 0);
 assert.throws(() => applyAction(data, uid, { type: 'tet', op: 'buy', dishId: tray1.dishes[0].id }, 'b-dup'), /đã mua rồi/);
@@ -90,4 +90,4 @@ assert.throws(() => applyAction(data, uid, { type: 'tet', op: 'buy', dishId: 'ga
 data.users[uid].events = {};
 assert.throws(() => applyAction(data, uid, { type: 'tet', op: 'npc', npcId: 'ba-tu', answers: {} }, 'z1'), /chưa mở/);
 
-console.log('tet-selftest: OK — 3 mâm × 200, chọn 1 lần, thu 210 vàng, mua chéo mâm bị chặn, đủ mâm +300 một lần, guard fail-closed');
+console.log('tet-selftest: OK — 3 mâm × 200, chọn 1 lần, thu 240 vàng, mua chéo mâm bị chặn, đủ mâm +300 một lần, guard fail-closed');
