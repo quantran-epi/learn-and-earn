@@ -176,7 +176,7 @@ export const EXPANSION_STEPS = {
       formula: 'Q = mcΔT',
       questions: [
         { id: 'p50-q1', q: 'Cùng khối lượng, cùng tăng 10 °C, nước hay sắt cần nhiệt lượng lớn hơn? (c_nước > c_sắt)', options: ['Sắt', 'Nước', 'Bằng nhau', 'Không so sánh được'], answer: 1, why: 'Q = mcΔT; cùng m và ΔT thì chất có nhiệt dung riêng lớn cần nhiệt lượng lớn hơn.' },
-        { id: 'p50-q2', q: '2 kg nước (c = 4 200 J/(kg·K)) nóng thêm 5 °C cần nhiệt lượng là?', options: ['8 400 J', '21 000 J', '42 000 J', '84 000 J'], answer: 2, why: 'Q = 2·4200·5 = 42 000 J.' },
+        { id: 'p50-q2', q: '2 kg nước (c = 4 200 J/(kg·K)) nóng thêm 5 °C cần nhiệt lượng là?', options: ['8 400 J', '21 000 J', '42 000 J', '84 000 J'], answer: 2, why: 'Q = 2·4 200·5 = 42 000 J.' },
         { id: 'p50-q3', q: 'Đặt cục nước đá vào cốc nước ấm. Chiều truyền nhiệt ban đầu là?', options: ['Từ nước đá sang nước ấm', 'Từ nước ấm sang nước đá', 'Không có truyền nhiệt', 'Từ cả hai sang không khí'], answer: 1, why: 'Nhiệt truyền từ vật nóng sang vật lạnh cho đến khi cân bằng nhiệt.' },
         { id: 'p50-q4', q: 'Trong lúc nước sôi ở 100 °C, nhiệt độ của nước?', options: ['Tăng tiếp', 'Giảm', 'Không đổi', 'Bằng 0 °C'], answer: 2, why: 'Nhiệt lượng dùng để hóa hơi, nhiệt độ giữ không đổi.' },
       ],
@@ -192,7 +192,7 @@ export const EXPANSION_STEPS = {
       formula: 'p = d·h',
       questions: [
         { id: 'p51-q1', q: 'Công thức áp suất chất lỏng theo độ sâu là?', options: ['p = d·h', 'p = F/S', 'p = m·g', 'p = V/h'], answer: 0, why: 'Áp suất tăng theo trọng lượng riêng và độ sâu.' },
-        { id: 'p51-q2', q: 'Chất lỏng có d = 8000 N/m³ ở độ sâu 1,5 m gây áp suất bằng?', options: ['8 000 Pa', '12 000 Pa', '16 000 Pa', '120 000 Pa'], answer: 1, why: 'p = d·h = 8000·1,5 = 12 000 Pa.' },
+        { id: 'p51-q2', q: 'Chất lỏng có d = 8 000 N/m³ ở độ sâu 1,5 m gây áp suất bằng?', options: ['8 000 Pa', '12 000 Pa', '16 000 Pa', '120 000 Pa'], answer: 1, why: 'p = d·h = 8 000·1,5 = 12 000 Pa.' },
         { id: 'p51-q3', q: 'Hai điểm cùng độ sâu trong cùng một chất lỏng có áp suất?', options: ['Bằng nhau', 'Bình rộng lớn hơn', 'Bình hẹp lớn hơn', 'Không so sánh được'], answer: 0, why: 'Áp suất không phụ thuộc hình dạng bình.' },
         { id: 'p51-q4', q: 'Độ sâu tăng gấp đôi thì áp suất chất lỏng?', options: ['Giảm một nửa', 'Tăng gấp đôi', 'Không đổi', 'Tăng gấp bốn'], answer: 1, why: 'p tỉ lệ thuận với h.' },
       ],
@@ -223,8 +223,8 @@ export const EXPANSION_STEPS = {
       ],
       formula: 'P = A/t; H = (A_ích/A_vào)·100%',
       questions: [
-        { id: 'p53-q1', q: 'Công 1 200 J sinh ra trong 30 s. Công suất là?', options: ['30 W', '40 W', '1200 W', '36 000 W'], answer: 1, why: 'Công suất là công chia thời gian: P = A/t = 1200/30 = 40 W.' },
-        { id: 'p53-q2', q: 'Máy tiêu thụ 2 500 J, sinh ích 2 000 J. Hiệu suất là?', options: ['20%', '70%', '80%', '125%'], answer: 2, why: 'H = (2000/2500)·100% = 80%.' },
+        { id: 'p53-q1', q: 'Công 1 200 J sinh ra trong 30 s. Công suất là?', options: ['30 W', '40 W', '1 200 W', '36 000 W'], answer: 1, why: 'Công suất là công chia thời gian: P = A/t = 1 200/30 = 40 W.' },
+        { id: 'p53-q2', q: 'Máy tiêu thụ 2 500 J, sinh ích 2 000 J. Hiệu suất là?', options: ['20%', '70%', '80%', '125%'], answer: 2, why: 'H = (2 000/2 500)·100% = 80%.' },
         { id: 'p53-q3', q: 'Công suất 1 W có nghĩa là gì?', options: ['Sinh công 1 J trong 1 s', 'Sinh công 1 J trong 1 phút', 'Tiêu thụ 1 J trong 1 giờ', 'Sinh công 1 000 J trong 1 s'], answer: 0, why: '1 W = 1 J/s: sinh công 1 joule trong 1 giây.' },
         { id: 'p53-q4', q: 'Cùng một công, thời gian ngắn hơn thì công suất?', options: ['Nhỏ hơn', 'Lớn hơn', 'Không đổi', 'Bằng 0'], answer: 1, why: 'P tỉ lệ nghịch với thời gian khi công không đổi.' },
       ],
@@ -255,7 +255,7 @@ export const EXPANSION_STEPS = {
       ],
       formula: 'f = 1/T',
       questions: [
-        { id: 'p55-q1', q: 'Âm 256 Hz và âm 512 Hz. So sánh chu kỳ của hai âm?', options: ['Âm 512 Hz có chu kỳ lớn gấp đôi', 'Âm 512 Hz có chu kỳ nhỏ hơn một nửa', 'Hai chu kỳ bằng nhau', 'Âm 512 Hz có chu kỳ bằng một phần tư'], answer: 1, why: 'T = 1/f nên tần số gấp đôi thì chu kỳ giảm một nửa.' },
+        { id: 'p55-q1', q: 'Âm 256 Hz và âm 512 Hz. So sánh chu kỳ của hai âm?', options: ['Âm 512 Hz có chu kỳ lớn gấp đôi', 'Âm 512 Hz có chu kỳ bằng một nửa chu kỳ âm 256 Hz', 'Hai chu kỳ bằng nhau', 'Âm 512 Hz có chu kỳ bằng một phần tư'], answer: 1, why: 'T = 1/f nên tần số gấp đôi thì chu kỳ giảm một nửa.' },
         { id: 'p55-q2', q: 'Chất nào sau đây truyền được âm thanh?', options: ['Thép', 'Chân không', 'Ánh sáng', 'Từ trường'], answer: 0, why: 'Âm là sóng cơ cần môi trường vật chất; thép truyền âm được, chân không thì không.' },
         { id: 'p55-q3', q: 'Độ to của âm tăng khi?', options: ['Tần số tăng', 'Biên độ tăng', 'Chu kỳ tăng', 'Nhiệt độ tăng'], answer: 1, why: 'Biên độ càng lớn thì cường độ âm càng lớn.' },
         { id: 'p55-q4', q: 'Cách bảo vệ thính giác khi nghe nhạc to?', options: ['Tăng volume', 'Giảm volume và nghỉ ngơi', 'Nghe liên tục', 'Đặt tai gần loa'], answer: 1, why: 'Giảm cường độ và thời gian tiếp xúc giúp bảo vệ tai.' },

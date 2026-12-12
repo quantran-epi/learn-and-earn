@@ -43,19 +43,19 @@
         },
         {
           "id": "p1-q3",
-          "q": "Nước có c = 4200 J/(kg·K). Con số 4200 cho biết gì?",
+          "q": "Nước có c = 4 200 J/(kg·K). Con số 4 200 cho biết gì?",
           "options": [
-            "1 kg nước nóng lên 1 K cần 4200 J",
-            "1 kg nước nóng lên 1 K cần 4200 W",
-            "1 lít nước luôn có 4200 J",
-            "Nước sôi ở 4200 °C"
+            "1 kg nước nóng lên 1 K cần 4 200 J",
+            "1 kg nước nóng lên 1 K cần 4 200 W",
+            "1 lít nước luôn có 4 200 J",
+            "Nước sôi ở 4 200 °C"
           ],
           "answer": 0,
           "why": "Nhiệt dung riêng là nhiệt lượng cần để 1 kg chất nóng lên 1 K."
         },
         {
           "id": "p1-q4",
-          "q": "Đun 1 kg nước từ 20 °C lên 100 °C cần bao nhiêu nhiệt lượng? (c = 4200 J/(kg·K))",
+          "q": "Đun 1 kg nước từ 20 °C lên 100 °C cần bao nhiêu nhiệt lượng? (c = 4 200 J/(kg·K))",
           "options": [
             "84 000 J",
             "336 000 J",
@@ -458,7 +458,7 @@
       "level": "Dễ",
       "idea": "Áp suất là áp lực phân bố trên một đơn vị diện tích. Chất lỏng gây áp suất theo độ sâu.",
       "facts": [
-        "Áp suất p = F/S; đơn vị pa (Pa).",
+        "Áp suất p = F/S; đơn vị paxcan (Pa) = N/m².",
         "Giảm diện tích tiếp xúc thì áp suất tăng nếu lực không đổi.",
         "Áp suất chất lỏng p = d·h, phụ thuộc độ sâu và trọng lượng riêng.",
         "Áp suất khí quyển chuẩn khoảng 1,013·10⁵ Pa."
@@ -475,7 +475,7 @@
             "W"
           ],
           "answer": 2,
-          "why": "Áp suất đo bằng pa (Pa) = N/m²."
+          "why": "Áp suất đo bằng paxcan (Pa) = N/m²."
         },
         {
           "id": "p21-q2",
@@ -719,7 +719,7 @@
         },
         {
           "id": "p31-q4",
-          "q": "Nung 0,5 kg đồng lên 20 K cần bao nhiêu nhiệt lượng? (c = 380 J/(kg·K))",
+          "q": "Nung nóng 0,5 kg đồng thêm 20 K cần bao nhiêu nhiệt lượng? (c = 380 J/(kg·K))",
           "options": [
             "380 J",
             "3 800 J",
@@ -852,7 +852,7 @@
             "Tăng dần",
             "Giữ ở 0 °C",
             "Giảm dần",
-            "Vội tăng lên 100 °C"
+            "Tăng vọt lên 100 °C"
           ],
           "answer": 1,
           "why": "Nhiệt lượng dùng để đổi trạng thái nên nhiệt độ giữ nguyên."
@@ -1191,7 +1191,7 @@
           "q": "Âm 256 Hz và âm 512 Hz. So sánh chu kỳ của hai âm?",
           "options": [
             "Âm 512 Hz có chu kỳ lớn gấp đôi",
-            "Âm 512 Hz có chu kỳ nhỏ hơn một nửa",
+            "Âm 512 Hz có chu kỳ bằng một nửa chu kỳ âm 256 Hz",
             "Hai chu kỳ bằng nhau",
             "Âm 512 Hz có chu kỳ bằng một phần tư"
           ],
@@ -1398,7 +1398,7 @@
             "18 J"
           ],
           "answer": 2,
-          "why": "Wđ = ½·2·3² = 9 J."
+          "why": "Động năng Wđ = ½mv²; thay m = 2, v = 3 được ½·2·9 = 9 J."
         },
         {
           "id": "p6-q3",
@@ -1407,7 +1407,7 @@
             "10 J",
             "50 J",
             "100 J",
-            "1000 J"
+            "1 000 J"
           ],
           "answer": 2,
           "why": "Wt = mgh = 1·10·10 = 100 J."
@@ -1672,13 +1672,13 @@
           "id": "p15-q4",
           "q": "1 kW·h bằng bao nhiêu joule?",
           "options": [
-            "1000 J",
-            "3600 J",
+            "1 000 J",
+            "3 600 J",
             "3,6·10⁶ J",
             "3,6·10³ J"
           ],
           "answer": 2,
-          "why": "1 kWh = 1000 W·3600 s = 3,6·10⁶ J."
+          "why": "1 kWh = 1 000 W·3 600 s = 3,6·10⁶ J."
         }
       ]
     },
@@ -2211,18 +2211,18 @@
       "title": "Định luật Ôm & đồ thị dòng điện",
       "emoji": "📈",
       "level": "Trung bình",
-      "idea": "Với dẫn thể thuần trở và nhiệt độ không đổi, cường độ dòng điện tỉ lệ thuận với điện áp.",
+      "idea": "Với đoạn mạch chỉ có điện trở thuần và nhiệt độ không đổi, cường độ dòng điện tỉ lệ thuận với điện áp.",
       "facts": [
         "Định luật Ôm: I = U/R.",
-        "Đồ thị I theo U của dẫn thể thuần trở là đường thẳng qua gốc tọa độ.",
+        "Đồ thị I theo U của đoạn mạch chỉ có điện trở thuần là đường thẳng qua gốc tọa độ.",
         "Hệ số góc của đường thẳng đó bằng 1/R.",
-        "R = U/I không đổi khi U thay đổi đối với dẫn thể tuân theo định luật Ôm."
+        "R = U/I không đổi khi U thay đổi đối với vật dẫn có điện trở thuần tuân theo định luật Ôm."
       ],
       "formula": "I = U / R",
       "questions": [
         {
           "id": "p37-q1",
-          "q": "Điện áp đặt vào một dẫn thể thuần trở tăng gấp ba. Dòng điện?",
+          "q": "Điện áp đặt vào một đoạn mạch chỉ có điện trở thuần tăng gấp ba. Dòng điện?",
           "options": [
             "Giảm còn một phần ba",
             "Tăng gấp ba",
@@ -2234,7 +2234,7 @@
         },
         {
           "id": "p37-q2",
-          "q": "Đồ thị I theo U của dẫn thể thuần trở là đường thẳng đi qua điểm nào?",
+          "q": "Đồ thị I theo U của đoạn mạch chỉ có điện trở thuần là đường thẳng đi qua điểm nào?",
           "options": [
             "Gốc tọa độ",
             "Điểm (1 A; 0 V)",
@@ -2270,7 +2270,7 @@
         },
         {
           "id": "p37-q5",
-          "q": "Đối với dẫn thể thuần trở, giá trị R = U/I có đặc điểm gì?",
+          "q": "Đối với đoạn mạch chỉ có điện trở thuần, giá trị R = U/I có đặc điểm gì?",
           "options": [
             "Tăng tỉ lệ với U",
             "Không đổi khi U thay đổi",
@@ -2278,7 +2278,7 @@
             "Bằng U·I"
           ],
           "answer": 1,
-          "why": "R là đặc trưng của dẫn thể, không phụ thuộc U và I."
+          "why": "R là đặc trưng của vật dẫn có điện trở thuần, không phụ thuộc U và I."
         }
       ]
     },
@@ -2462,7 +2462,7 @@
         },
         {
           "id": "p40-q2",
-          "q": "Thiết bị 220 V công suất 1000 W dòng chạy xấp xỉ là?",
+          "q": "Thiết bị 220 V công suất 1 000 W dòng chạy xấp xỉ là?",
           "options": [
             "0,22 A",
             "4,5 A",
@@ -2470,7 +2470,7 @@
             "220 A"
           ],
           "answer": 1,
-          "why": "I = P/U = 1000/220 ≈ 4,5 A."
+          "why": "I = P/U = 1 000/220 ≈ 4,5 A."
         },
         {
           "id": "p40-q3",
@@ -2634,7 +2634,7 @@
             "200 m/s"
           ],
           "answer": 1,
-          "why": "72 : 3,6 = 20 m/s."
+          "why": "Chia cho 3,6 (vì 1 m/s = 3,6 km/h): 72 : 3,6 = 20 m/s."
         },
         {
           "id": "p42-q4",
@@ -2821,7 +2821,7 @@
       "level": "Trung bình",
       "idea": "Áp suất phụ thuộc lực và diện tích nhận lực; vật nhúng trong chất lỏng chịu lực đẩy lên.",
       "facts": [
-        "p = F/S, đơn vị pa (Pa); 1 Pa = 1 N/m².",
+        "p = F/S, đơn vị paxcan (Pa) = N/m²; 1 Pa = 1 N/m².",
         "Áp suất chất lỏng p = d·h, không phụ thuộc hình dạng bình.",
         "Lực đẩy Ác-si-mét Fđ = d·V, V là thể tích phần nhúng.",
         "Vật nổi cân bằng khi Fđ = P; tàu thép nổi nhờ phần rỗng làm tăng V."
@@ -2917,15 +2917,15 @@
         },
         {
           "id": "p50-q2",
-          "q": "2 kg nước (c = 4200 J/(kg·K)) nóng thêm 5 °C cần nhiệt lượng là?",
+          "q": "2 kg nước (c = 4 200 J/(kg·K)) nóng thêm 5 °C cần nhiệt lượng là?",
           "options": [
-            "8400 J",
-            "21000 J",
-            "42000 J",
-            "84000 J"
+            "8 400 J",
+            "21 000 J",
+            "42 000 J",
+            "84 000 J"
           ],
           "answer": 2,
-          "why": "Q = 2·4200·5 = 42000 J."
+          "why": "Q = 2·4 200·5 = 42 000 J."
         },
         {
           "id": "p50-q3",
@@ -2946,7 +2946,7 @@
             "Tăng tiếp",
             "Giảm",
             "Không đổi",
-            "Bằng 0°C"
+            "Bằng 0 °C"
           ],
           "answer": 2,
           "why": "Nhiệt lượng dùng để hóa hơi, nhiệt độ giữ không đổi."
@@ -2980,15 +2980,15 @@
         },
         {
           "id": "p51-q2",
-          "q": "Chất lỏng có d = 8000 N/m³ ở độ sâu 1,5 m gây áp suất bằng?",
+          "q": "Chất lỏng có d = 8 000 N/m³ ở độ sâu 1,5 m gây áp suất bằng?",
           "options": [
-            "8000 Pa",
-            "12000 Pa",
-            "16000 Pa",
-            "120000 Pa"
+            "8 000 Pa",
+            "12 000 Pa",
+            "16 000 Pa",
+            "120 000 Pa"
           ],
           "answer": 1,
-          "why": "p = d·h = 8000·1,5 = 12000 Pa."
+          "why": "p = d·h = 8 000·1,5 = 12 000 Pa."
         },
         {
           "id": "p51-q3",
@@ -3239,7 +3239,7 @@
           "options": [
             "Chân không",
             "Không khí",
-            "Không gian vô trạng",
+            "Sóng điện từ",
             "Ánh sáng"
           ],
           "answer": 1,
@@ -3454,7 +3454,7 @@
           "q": "Khi có ma sát, cơ năng của hệ?",
           "options": [
             "Luôn tăng",
-            "Giảm do hóa nhiệt",
+            "Giảm vì cơ năng chuyển hoá thành nhiệt năng",
             "Không đổi",
             "Bằng động năng"
           ],
@@ -3555,7 +3555,7 @@
         },
         {
           "id": "p28-q2",
-          "q": "Máy nhận 1000 J, có ích 750 J. Hiệu suất là?",
+          "q": "Máy nhận 1 000 J, có ích 750 J. Hiệu suất là?",
           "options": [
             "25%",
             "75%",
@@ -3563,7 +3563,7 @@
             "133%"
           ],
           "answer": 1,
-          "why": "H = 750/1000·100% = 75%."
+          "why": "H = 750/1 000·100% = 75%."
         },
         {
           "id": "p28-q3",
@@ -3834,19 +3834,19 @@
       "questions": [
         {
           "id": "p53-q1",
-          "q": "Công 1200 J sinh ra trong 30 s. Công suất là?",
+          "q": "Công 1 200 J sinh ra trong 30 s. Công suất là?",
           "options": [
             "30 W",
             "40 W",
-            "1200 W",
+            "1 200 W",
             "36 000 W"
           ],
           "answer": 1,
-          "why": "P = 1200/30 = 40 W."
+          "why": "Công suất là công chia thời gian: P = A/t = 1 200/30 = 40 W."
         },
         {
           "id": "p53-q2",
-          "q": "Máy tiêu thụ 2500 J, sinh ích 2000 J. Hiệu suất là?",
+          "q": "Máy tiêu thụ 2 500 J, sinh ích 2 000 J. Hiệu suất là?",
           "options": [
             "20%",
             "70%",
@@ -3854,7 +3854,7 @@
             "125%"
           ],
           "answer": 2,
-          "why": "H = (2000/2500)·100% = 80%."
+          "why": "H = (2 000/2 500)·100% = 80%."
         },
         {
           "id": "p53-q3",
@@ -3863,7 +3863,7 @@
             "Sinh công 1 J trong 1 s",
             "Sinh công 1 J trong 1 phút",
             "Tiêu thụ 1 J trong 1 giờ",
-            "Sinh công 1000 J trong 1 s"
+            "Sinh công 1 000 J trong 1 s"
           ],
           "answer": 0,
           "why": "1 W = 1 J/s: sinh công 1 joule trong 1 giây."

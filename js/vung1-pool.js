@@ -100,10 +100,10 @@ window.VUNG1_POOL = {
     {id:"p31-q3",q:"Cốc nước nóng để trong phòng lâu dần nguội. Nhiệt lượng truyền như thế nào?",a:["Từ nước sang môi trường","Từ môi trường sang nước","Không truyền","Từ nước sang chính nước"],i:0,why:"Nhiệt luôn truyền từ vật nóng sang vật lạnh hơn."},
     {id:"p33-q3",q:"0,1 kg hơi nước ngưng tụ hoàn toàn nhả ra bao nhiêu nhiệt lượng? (L = 2,26·10⁶ J/kg)",a:["2,26·10⁵ J","2,26·10⁶ J","2,26·10⁴ J","22,6 J"],i:0,why:"Q = m·L = 0,1·2,26·10⁶ = 2,26·10⁵ J."},
     {id:"p35-q4",q:"Điện áp 220 V giữa hai đầu thiết bị có ý nghĩa gì?",a:["Dòng qua thiết bị luôn bằng 220 A","Mỗi coulomb điện tích được cung cấp 220 J","Điện trở thiết bị bằng 220 Ω","Công suất thiết bị bằng 220 W"],i:1,why:"Theo U = A/q, 220 V nghĩa là 220 J trên mỗi 1 C điện tích."},
-    {id:"p55-q1",q:"Âm 256 Hz và âm 512 Hz. So sánh chu kỳ của hai âm?",a:["Âm 512 Hz có chu kỳ lớn gấp đôi","Âm 512 Hz có chu kỳ nhỏ hơn một nửa","Hai chu kỳ bằng nhau","Âm 512 Hz có chu kỳ bằng một phần tư"],i:1,why:"T = 1/f nên tần số gấp đôi thì chu kỳ giảm một nửa."},
+    {id:"p55-q1",q:"Âm 256 Hz và âm 512 Hz. So sánh chu kỳ của hai âm?",a:["Âm 512 Hz có chu kỳ lớn gấp đôi","Âm 512 Hz có chu kỳ bằng một nửa chu kỳ âm 256 Hz","Hai chu kỳ bằng nhau","Âm 512 Hz có chu kỳ bằng một phần tư"],i:1,why:"T = 1/f nên tần số gấp đôi thì chu kỳ giảm một nửa."},
     {id:"p57-q3",q:"Khi đang cắm thiết bị mà tay bị ướt, thao tác an toàn là?",a:["Cắm nhanh rồi lau tay","Lau khô tay trước khi cắm","Dùng hai tay để cắm chắc","Cắm qua lớp vải ướt"],i:1,why:"Phải lau khô tay trước khi chạm vào phích cắm để tránh điện giật."},
     {id:"p4-q2",q:"Đơn vị đo lực là?",a:["J","W","N","Pa"],i:2,why:"Lực đo bằng niu-tơn (N)."},
-    {id:"p15-q4",q:"1 kW·h bằng bao nhiêu joule?",a:["1 000 J","3 600 J","3,6·10⁶ J","3,6·10³ J"],i:2,why:"1 kWh = 1000 W·3600 s = 3,6·10⁶ J."},
+    {id:"p15-q4",q:"1 kW·h bằng bao nhiêu joule?",a:["1 000 J","3 600 J","3,6·10⁶ J","3,6·10³ J"],i:2,why:"1 kWh = 1 000 W·3 600 s = 3,6·10⁶ J."},
     {id:"p20-q3",q:"Cách giảm ma sát cho trục máy là?",a:["Tăng áp lực","Thêm dầu bôi trơn","Làm nhám bề mặt","Tăng diện tích tiếp xúc"],i:1,why:"Dầu bôi trơn tạo lớp mỏng, giảm ma sát và hao mòn."},
     {id:"p25-q2",q:"Muốn âm to hơn cần tăng đại lượng nào?",a:["Tần số","Chu kỳ","Biên độ","Vận tốc truyền"],i:2,why:"Biên độ dao động càng lớn thì cường độ âm càng lớn."},
     {id:"p36-q5",q:"Dây đồng dài 2 m, tiết diện 0,5 mm² có ρ = 1,7·10⁻⁸ Ω·m. Điện trở là?",a:["0,068 Ω","0,68 Ω","6,8 Ω","3,4 Ω"],i:0,why:"R = 1,7·10⁻⁸·2/(0,5·10⁻⁶) = 0,068 Ω."},
@@ -209,11 +209,11 @@ window.VUNG1_POOL = {
   v2mapileng: {
     sub: 'physics', pieces: 6,
     qs: [
-    {id:"p1-q3",q:"Nước có c = 4 200 J/(kg·K). Con số 4200 cho biết gì?",a:["1 kg nước nóng lên 1 K cần 4 200 J","1 kg nước nóng lên 1 K cần 4200 W","1 lít nước luôn có 4 200 J","Nước sôi ở 4200 °C"],i:0,why:"Nhiệt dung riêng là nhiệt lượng cần để 1 kg chất nóng lên 1 K."},
+    {id:"p1-q3",q:"Nước có c = 4 200 J/(kg·K). Con số 4 200 cho biết gì?",a:["1 kg nước nóng lên 1 K cần 4 200 J","1 kg nước nóng lên 1 K cần 4 200 W","1 lít nước luôn có 4 200 J","Nước sôi ở 4 200 °C"],i:0,why:"Nhiệt dung riêng là nhiệt lượng cần để 1 kg chất nóng lên 1 K."},
     {id:"p11-q3",q:"Quá trình nào nhả nhiệt cho môi trường?",a:["Nóng chảy","Hóa hơi","Ngưng tụ","Đun nóng"],i:2,why:"Hơi nước ngưng tụ thành nước lỏng thì nhả nhiệt."},
     {id:"p17-q1",q:"Đọc nhiệt kế nên đặt mắt như thế nào?",a:["Trên mức chất lỏng","Ngang mức chất lỏng","Dưới mức chất lỏng","Nghiêng 45°"],i:1,why:"Mắt ngang mức chất lỏng để tránh sai số thị sai."},
     {id:"p29-q4",q:"Đếm được 10 dao động trong 4,0 s. Chu kỳ dao động là?",a:["0,25 s","0,40 s","2,5 s","40 s"],i:1,why:"T = t/N = 4,0/10 = 0,40 s."},
-    {id:"p31-q4",q:"Nung 0,5 kg đồng lên 20 K cần bao nhiêu nhiệt lượng? (c = 380 J/(kg·K))",a:["380 J","3 800 J","7 600 J","19 000 J"],i:1,why:"Q = 0,5·380·20 = 3 800 J."},
+    {id:"p31-q4",q:"Nung nóng 0,5 kg đồng thêm 20 K cần bao nhiêu nhiệt lượng? (c = 380 J/(kg·K))",a:["380 J","3 800 J","7 600 J","19 000 J"],i:1,why:"Q = 0,5·380·20 = 3 800 J."},
     {id:"p33-q4",q:"Hóa hơi là quá trình chuyển trạng thái nào?",a:["Lỏng sang khí và thu nhiệt","Khí sang lỏng và nhả nhiệt","Rắn sang lỏng và nhả nhiệt","Lỏng sang rắn và thu nhiệt"],i:0,why:"Chất lỏng cần nhận nhiệt để trở thành hơi."},
     {id:"p35-q5",q:"Kim vôn kế lệch ngược khi đo điện áp giữa hai đầu đèn. Cần làm gì?",a:["Đổi hai đầu dây nối đồng hồ","Tăng thang đo","Giảm thang đo","Mắc thêm một điện trở"],i:0,why:"Đấu nhầm cực làm kim lệch ngược, cần đổi đầu dây."},
     {id:"p55-q2",q:"Chất nào sau đây truyền được âm thanh?",a:["Thép","Chân không","Ánh sáng","Từ trường"],i:0,why:"Âm là sóng cơ cần môi trường vật chất; thép truyền âm được, chân không thì không."},
@@ -285,7 +285,7 @@ window.VUNG1_POOL = {
     {id:"p41-q2",q:"Aptomat tự động ngắt khi nào?",a:["Dòng điện vượt giá trị định mức","Điện áp giảm nhẹ","Có người đứng trong phòng","Đèn sáng yếu"],i:0,why:"Aptomat bảo vệ mạch khi quá tải hoặc chạm mát."},
     {id:"p43-q1",q:"Vật 4 kg nhận gia tốc 2,5 m/s². Hợp lực tác dụng là?",a:["6,5 N","10 N","1,6 N","40 N"],i:1,why:"F = m·a = 4·2,5 = 10 N."},
     {id:"p45-q1",q:"Lực 200 N tác dụng lên diện tích 0,02 m². Áp suất là?",a:["4 Pa","100 Pa","10 000 Pa","200 000 Pa"],i:2,why:"p = F/S = 200/0,02 = 10 000 Pa."},
-    {id:"p51-q2",q:"Chất lỏng có d = 8000 N/m³ ở độ sâu 1,5 m gây áp suất bằng?",a:["8 000 Pa","12 000 Pa","16 000 Pa","120 000 Pa"],i:1,why:"p = d·h = 8000·1,5 = 12 000 Pa."},
+    {id:"p51-q2",q:"Chất lỏng có d = 8 000 N/m³ ở độ sâu 1,5 m gây áp suất bằng?",a:["8 000 Pa","12 000 Pa","16 000 Pa","120 000 Pa"],i:1,why:"p = d·h = 8 000·1,5 = 12 000 Pa."},
     {id:"p7-q3",q:"Hiện tượng ánh sáng trắng tách thành nhiều màu gọi là?",a:["Phản xạ","Tán xạ","Tán sắc","Dẫn nhiệt"],i:2,why:"Tán sắc làm các màu khúc xạ khác nhau và tách ra."},
     {id:"p5-q4",q:"Tiếng động phát ra cách người nghe 340 m. Nghe thấy sau bao lâu?",a:["0,1 s","1 s","3,4 s","34 s"],i:1,why:"t = s/v = 340/340 = 1 s."},
     {id:"p23-q3",q:"Vật 2 kg ở cao 5 m (g = 10) có thế năng là?",a:["10 J","50 J","100 J","200 J"],i:2,why:"Wt = mgh = 2·10·5 = 100 J."},
@@ -501,7 +501,7 @@ window.VUNG1_POOL = {
     qs: [
     {id:"p2-q4",q:"Cách mắc ampe kế vào mạch đúng là?",a:["Song song","Nối tiếp","Mắc vào hai cực pin","Không cần mắc"],i:1,why:"Ampe kế mắc nối tiếp để dòng cần đo chạy qua nó."},
     {id:"p12-q3",q:"Điện trở tăng khi nào?",a:["Dây dài hơn với cùng vật liệu và tiết diện","Dây ngắn hơn","Tiết diện lớn hơn","Điện áp nhỏ hơn"],i:0,why:"R = ρL/S; giữ ρ, S không đổi thì L tăng làm R tăng."},
-    {id:"p21-q1",q:"Đơn vị đo áp suất là?",a:["N","J","Pa","W"],i:2,why:"Áp suất đo bằng paxcan (Pa) = N/m² = N/m²."},
+    {id:"p21-q1",q:"Đơn vị đo áp suất là?",a:["N","J","Pa","W"],i:2,why:"Áp suất đo bằng paxcan (Pa) = N/m²."},
     {id:"p30-q3",q:"Khi nào nên đọc kết quả trên nhiệt kế?",a:["Ngay khi vừa nhúng vào nước","Khi cột chất lỏng đã đứng yên","Ngay sau khi lấy nhiệt kế ra","Khi bầu chạm đáy cốc"],i:1,why:"Cần đợi cột chất lỏng ổn định mới đọc."},
     {id:"p32-q3",q:"Áo màu đen khi phơi dưới nắng nóng hơn áo trắng vì?",a:["Hấp thụ bức xạ nhiều hơn","Phản xạ bức xạ nhiều hơn","Không hấp thụ bức xạ","Tự phát ra nhiệt"],i:0,why:"Màu đen hấp thụ phần lớn bức xạ tới."},
     {id:"p34-q3",q:"Hạt mang điện chuyển dời trong dây kim loại là gì?",a:["Ê-lê-trôn tự do","Prô-tôn","Nơ-trôn","Phân tử nước"],i:0,why:"Kim loại có ê-lê-trôn tự do di chuyển khi có điện trường."},
@@ -512,7 +512,7 @@ window.VUNG1_POOL = {
     {id:"p19-q2",q:"Trọng lực của vật hướng về đâu?",a:["Thẳng đứng xuống","Thẳng đứng lên","Theo chiều chuyển động","Ngang"],i:0,why:"Trọng lực là lực hút của Trái Đất, luôn hướng thẳng đứng xuống."},
     {id:"p24-q1",q:"Dụng cụ tách ánh sáng trắng thành dải màu là?",a:["Gương phẳng","Lăng kính","Thấu kính lõm","Ampe kế"],i:1,why:"Lăng kính làm các màu khúc xạ khác nhau nên tách ra."},
     {id:"p26-q4",q:"Nam châm điện mất từ tính khi?",a:["Tăng dòng điện","Ngắt dòng điện","Thêm cuộn dây","Đặt gần sắt"],i:1,why:"Từ tính chỉ tồn tại khi dòng điện chạy qua cuộn dây."},
-    {id:"p37-q5",q:"Đối với đoạn mạch chỉ có điện trở thuần, giá trị R = U/I có đặc điểm gì?",a:["Tăng tỉ lệ với U","Không đổi khi U thay đổi","Bằng I/U","Bằng U·I"],i:1,why:"R là đặc trưng của dẫn thể, không phụ thuộc U và I."},
+    {id:"p37-q5",q:"Đối với đoạn mạch chỉ có điện trở thuần, giá trị R = U/I có đặc điểm gì?",a:["Tăng tỉ lệ với U","Không đổi khi U thay đổi","Bằng I/U","Bằng U·I"],i:1,why:"R là đặc trưng của vật dẫn có điện trở thuần, không phụ thuộc U và I."},
     {id:"p39-q5",q:"Đèn 6 V – 12 W và đèn 6 V – 6 W mắc song song vào nguồn 6 V. Đèn nào sáng hơn?",a:["Đèn 12 W","Đèn 6 W","Cả hai sáng như nhau","Cả hai đều không sáng"],i:0,why:"Cùng điện áp định mức, công suất lớn hơn cho sáng hơn."},
     {id:"p41-q5",q:"Khi có người bị điện giật, việc cần làm đầu tiên là gì?",a:["Kéo tay người đó ngay","Cắt đứt dây bằng kìm","Ngắt nguồn hoặc dùng vật khô đẩy người ra","Đổ nước lên người bị giật"],i:2,why:"Phải tách nạn nhân khỏi nguồn điện an toàn trước khi cứu hộ."},
     {id:"p43-q5",q:"Hợp lực 12 N tác dụng lên vật 3 kg. Gia tốc của vật là?",a:["4 m/s²","9 m/s²","36 m/s²","0,25 m/s²"],i:0,why:"a = F/m = 12/3 = 4 m/s²."},
@@ -580,7 +580,7 @@ window.VUNG1_POOL = {
     {id:"p9-q4",q:"Nguồn năng lượng nào sau đây là tái tạo?",a:["Than đá","Dầu mỏ","Năng lượng gió","Khí đốt"],i:2,why:"Gió được tự nhiên bổ sung liên tục nên là năng lượng tái tạo."},
     {id:"p27-q4",q:"Hiệu suất của máy điện thực tế luôn?",a:["Bằng 100%","Lớn hơn 1","Nhỏ hơn 1","Bằng 0"],i:2,why:"Một phần năng lượng hao dưới dạng nhiệt và ma sát."},
     {id:"p47-q1",q:"Ánh sáng đi từ nước sang không khí với góc tới nhỏ hơn góc tới hạn thì tia khúc xạ?",a:["Lệch về pháp tuyến","Lệch xa pháp tuyến","Không đổi hướng","Dừng hẳn"],i:1,why:"Với góc tới nhỏ hơn góc tới hạn, đi từ chiết suất lớn sang nhỏ nên tia lệch xa pháp tuyến; quá góc tới hạn chỉ có phản xạ toàn phần."},
-    {id:"p53-q1",q:"Công 1 200 J sinh ra trong 30 s. Công suất là?",a:["30 W","40 W","1200 W","36 000 W"],i:1,why:"Công suất là công chia thời gian: P = A/t = 1200/30 = 40 W."}
+    {id:"p53-q1",q:"Công 1 200 J sinh ra trong 30 s. Công suất là?",a:["30 W","40 W","1 200 W","36 000 W"],i:1,why:"Công suất là công chia thời gian: P = A/t = 1 200/30 = 40 W."}
     ]
   },
   v4nhathang: {
@@ -658,7 +658,7 @@ window.VUNG1_POOL = {
     {id:"p24-q3",q:"Vật màu đen có đặc điểm gì?",a:["Phản xạ mọi màu","Hấp thụ hầu hết ánh sáng","Phản xạ đỏ","Không hấp thụ gì"],i:1,why:"Vật đen hấp thụ gần như toàn bộ ánh sáng chiếu tới."},
     {id:"p36-q3",q:"Vật liệu nào thích hợp làm dây dẫn điện?",a:["Đồng","Cao su","Nhựa","Sứ"],i:0,why:"Đồng có điện trở suất rất nhỏ nên dẫn điện tốt."},
     {id:"p38-q3",q:"Hai đèn mắc nối tiếp vào nguồn 12 V, mỗi đèn sáng bình thường ở 6 V. Một đèn cháy hở mạch thì đèn kia?",a:["Sáng hơn bình thường","Cũng tắt","Vẫn sáng bình thường","Cháy ngay lập tức"],i:1,why:"Hở một điểm làm toàn mạch nối tiếp không còn dòng điện."},
-    {id:"p40-q2",q:"Thiết bị 220 V công suất 1000 W dòng chạy xấp xỉ là?",a:["0,22 A","4,5 A","22 A","220 A"],i:1,why:"I = P/U = 1000/220 ≈ 4,5 A."},
+    {id:"p40-q2",q:"Thiết bị 220 V công suất 1 000 W dòng chạy xấp xỉ là?",a:["0,22 A","4,5 A","22 A","220 A"],i:1,why:"I = P/U = 1 000/220 ≈ 4,5 A."},
     {id:"p42-q2",q:"Xe đi 90 km trong 1,5 giờ. Vận tốc trung bình là?",a:["45 km/h","60 km/h","90 km/h","135 km/h"],i:1,why:"v = 90/1,5 = 60 km/h."},
     {id:"p44-q2",q:"Ma sát nghỉ có vai trò gì?",a:["Luôn làm vật chuyển động nhanh hơn","Giữ vật không trượt dù có lực xu hướng trượt","Triệt tiêu trọng lực","Tăng vận tốc vật"],i:1,why:"Ma sát nghỉ cân bằng thành phần lực xu hướng gây trượt."},
     {id:"p50-q1",q:"Cùng khối lượng, cùng tăng 10 °C, nước hay sắt cần nhiệt lượng lớn hơn? (c_nước > c_sắt)",a:["Sắt","Nước","Bằng nhau","Không so sánh được"],i:1,why:"Q = mcΔT; cùng m và ΔT thì chất có nhiệt dung riêng lớn cần nhiệt lượng lớn hơn."},
@@ -667,7 +667,7 @@ window.VUNG1_POOL = {
     {id:"p14-q1",q:"(Nâng cao) Nguồn có E = 12 V, r = 1 Ω mắc với R = 5 Ω. Dòng điện là?",a:["1 A","2 A","2,4 A","3 A"],i:1,why:"I = E/(R + r) = 12/(5 + 1) = 2 A."},
     {id:"p28-q1",q:"Nguồn nào KHÔNG phải năng lượng tái tạo?",a:["Gió","Mặt trời","Than đá","Thủy điện"],i:2,why:"Than đá là nhiên liệu hóa thạch, có hạn và không tự bổ sung nhanh."},
     {id:"p47-q2",q:"Chiết suất của nước bằng 1,33 có nghĩa là gì?",a:["Ánh sáng trong nước nhanh hơn trong chân không","Tốc độ ánh sáng trong chân không lớn hơn trong nước 1,33 lần","Nước có nhiệt độ 1,33 °C","Góc tới luôn bằng 1,33°"],i:1,why:"n = c/v nên c lớn hơn v đúng 1,33 lần."},
-    {id:"p53-q2",q:"Máy tiêu thụ 2 500 J, sinh ích 2 000 J. Hiệu suất là?",a:["20%","70%","80%","125%"],i:2,why:"H = (2000/2500)·100% = 80%."}
+    {id:"p53-q2",q:"Máy tiêu thụ 2 500 J, sinh ích 2 000 J. Hiệu suất là?",a:["20%","70%","80%","125%"],i:2,why:"H = (2 000/2 500)·100% = 80%."}
     ]
   },
   v5myson: {
@@ -748,11 +748,11 @@ window.VUNG1_POOL = {
     {id:"p40-q3",q:"Máy 2 kW chạy 30 phút tiêu thụ điện năng là?",a:["0,5 kWh","1 kWh","2 kWh","60 kWh"],i:1,why:"A = 2 kW·0,5 h = 1 kWh."},
     {id:"p42-q3",q:"Đổi 72 km/h sang mét trên giây được?",a:["10 m/s","20 m/s","72 m/s","200 m/s"],i:1,why:"Chia cho 3,6 (vì 1 m/s = 3,6 km/h): 72 : 3,6 = 20 m/s."},
     {id:"p44-q3",q:"Cách nào giúp đi không trượt trên sàn ướt?",a:["Đánh bóng sàn","Dùng dép có đế nhám","Thêm dầu lên sàn","Giảm áp lực lên mặt sàn"],i:1,why:"Đế nhám tăng ma sát giữa dép và sàn."},
-    {id:"p50-q2",q:"2 kg nước (c = 4 200 J/(kg·K)) nóng thêm 5 °C cần nhiệt lượng là?",a:["8 400 J","21 000 J","42 000 J","84 000 J"],i:2,why:"Q = 2·4200·5 = 42 000 J."},
+    {id:"p50-q2",q:"2 kg nước (c = 4 200 J/(kg·K)) nóng thêm 5 °C cần nhiệt lượng là?",a:["8 400 J","21 000 J","42 000 J","84 000 J"],i:2,why:"Q = 2·4 200·5 = 42 000 J."},
     {id:"p54-q4",q:"Chiết suất môi trường bằng 1,5. Tốc độ ánh sáng trong môi trường đó bằng bao nhiêu lần tốc độ trong chân không?",a:["1,5 lần","Bằng nhau","2/3 lần","1/2 lần"],i:2,why:"n = c/v = 1,5 nên v = c/1,5 = 2c/3."},
     {id:"p5-q1",q:"Dao động có chu kỳ 0,2 s. Tần số là?",a:["2 Hz","5 Hz","0,2 Hz","20 Hz"],i:1,why:"f = 1/T = 1/0,2 = 5 Hz."},
     {id:"p14-q2",q:"(Nâng cao) Khi nguồn cấp điện, hiệu điện thế ở hai đầu nguồn U bằng?",a:["E + I·r","E − I·r","I·r","E/R"],i:1,why:"Một phần điện thế mất trên điện trở trong: U = E − I·r."},
-    {id:"p28-q2",q:"Máy nhận 1 000 J, có ích 750 J. Hiệu suất là?",a:["25%","75%","100%","133%"],i:1,why:"H = 750/1000·100% = 75%."},
+    {id:"p28-q2",q:"Máy nhận 1 000 J, có ích 750 J. Hiệu suất là?",a:["25%","75%","100%","133%"],i:1,why:"H = 750/1 000·100% = 75%."},
     {id:"p47-q3",q:"Vật đặt cách thấu kính hội tụ 30 cm, tiêu cự 10 cm. Ảnh có đặc điểm gì?",a:["Ảo, cùng chiều, lớn hơn","Thật, ngược chiều, nhỏ hơn","Thật, cùng cỡ","Không tạo ảnh"],i:1,why:"Vật ở ngoài 2f nên cho ảnh thật, ngược chiều và nhỏ hơn."},
     {id:"p53-q3",q:"Công suất 1 W có nghĩa là gì?",a:["Sinh công 1 J trong 1 s","Sinh công 1 J trong 1 phút","Tiêu thụ 1 J trong 1 giờ","Sinh công 1 000 J trong 1 s"],i:0,why:"1 W = 1 J/s: sinh công 1 joule trong 1 giây."}
     ]
@@ -833,7 +833,7 @@ window.VUNG1_POOL = {
     qs: [
     {id:"p1-q1",q:"20 °C bằng bao nhiêu Kelvin?",a:["253 K","293 K","273 K","320 K"],i:1,why:"T = t + 273 = 20 + 273 = 293 K."},
     {id:"p1-q2",q:"Công thức tính nhiệt lượng làm nóng vật là?",a:["Q = m·c·Δt","Q = m/t","Q = c/m","Q = m·v"],i:0,why:"Nhiệt lượng tỉ lệ với khối lượng, nhiệt dung riêng và độ tăng nhiệt độ."},
-    {id:"p1-q3",q:"Nước có c = 4 200 J/(kg·K). Con số 4200 cho biết gì?",a:["1 kg nước nóng lên 1 K cần 4 200 J","1 kg nước nóng lên 1 K cần 4200 W","1 lít nước luôn có 4 200 J","Nước sôi ở 4200 °C"],i:0,why:"Nhiệt dung riêng là nhiệt lượng cần để 1 kg chất nóng lên 1 K."},
+    {id:"p1-q3",q:"Nước có c = 4 200 J/(kg·K). Con số 4 200 cho biết gì?",a:["1 kg nước nóng lên 1 K cần 4 200 J","1 kg nước nóng lên 1 K cần 4 200 W","1 lít nước luôn có 4 200 J","Nước sôi ở 4 200 °C"],i:0,why:"Nhiệt dung riêng là nhiệt lượng cần để 1 kg chất nóng lên 1 K."},
     {id:"p1-q4",q:"Đun 1 kg nước từ 20 °C lên 100 °C cần bao nhiêu nhiệt lượng? (c = 4 200 J/(kg·K))",a:["84 000 J","336 000 J","42 000 J","4 200 J"],i:1,why:"Q = 1·4200·(100 − 20) = 336 000 J."},
     {id:"p2-q1",q:"Đơn vị đo cường độ dòng điện là?",a:["Vôn","Ampe","Ôm","Oát"],i:1,why:"Cường độ dòng điện đo bằng ampe (A)."},
     {id:"p2-q2",q:"Dụng cụ đo hiệu điện thế là?",a:["Ampe kế","Vôn kế","Nhiệt kế","Cân"],i:1,why:"Vôn kế mắc song song với đoạn mạch cần đo hiệu điện thế."},
