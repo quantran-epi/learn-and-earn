@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "physics",
-  "version": "255ed49684",
+  "version": "cd7eac91f9",
   "steps": [
     {
       "id": "p1",
@@ -79,7 +79,7 @@
         "Ngoài nguồn, chiều dòng điện quy ước từ cực dương sang cực âm (bên trong nguồn ngược lại).",
         "Ampe kế mắc nối tiếp; vôn kế mắc song song."
       ],
-      "formula": "I = Qđiện / t",
+      "formula": "Cường độ dòng điện đo bằng ampe kế, đơn vị ampe (A)",
       "questions": [
         {
           "id": "p2-q1",
@@ -264,7 +264,7 @@
       "title": "Điện trở & định luật Ôm",
       "emoji": "🧮",
       "level": "Dễ",
-      "idea": "Điện trở cản trở dòng điện. Với dây dẫn thuần trở, cường độ dòng điện tỉ lệ thuận với hiệu điện thế.",
+      "idea": "Điện trở cản trở dòng điện. Với một đoạn dây dẫn có điện trở R không đổi, cường độ dòng điện tỉ lệ thuận với hiệu điện thế.",
       "facts": [
         "Định luật Ôm: I = U/R.",
         "Điện trở đo bằng ôm (Ω); R = U/I.",
@@ -1031,7 +1031,7 @@
             "Hiệu điện thế định mức để thiết bị hoạt động bình thường"
           ],
           "answer": 3,
-          "why": "Con số vôn ghi trên thiết bị là hiệu điện thế định mức: mắc đúng 220 V thì thiết bị hoạt động bình thường. Loại A vì đơn vị vôn không phải ampe; loại C vì 220 Ω là điện trở; loại D vì công suất đo bằng oát."
+          "why": "Con số vôn ghi trên thiết bị là hiệu điện thế định mức: mắc đúng 220 V thì thiết bị hoạt động bình thường. Ba phương án còn lại sai đơn vị: vôn không phải ampe (dòng điện), không phải ôm (điện trở), không phải oát (công suất)."
         },
         {
           "id": "p35-q5",
@@ -1118,7 +1118,7 @@
       "idea": "Vật đứng yên hoặc chuyển động thẳng đều khi tổng các lực bằng không; ma sát chống lại xu hướng trượt.",
       "facts": [
         "Cân bằng lực: tổng hợp lực bằng 0.",
-        "Ma sát nghỉ tự điều chỉnh đến giá trị cực đại.",
+        "Ma sát nghỉ có độ lớn bằng lực đẩy, tăng dần tới một giá trị lớn nhất; vượt giá trị đó vật bắt đầu trượt.",
         "Ma sát trượt tăng khi vật ép chặt hơn vào bề mặt tiếp xúc."
       ],
       "formula": "ΣF = 0",
@@ -2135,12 +2135,12 @@
       "title": "Điện trở & độ dẫn của dây",
       "emoji": "🧮",
       "level": "Trung bình",
-      "idea": "Điện trở phụ thuộc vật liệu, chiều dài, tiết diện dây và cả nhiệt độ của dây dẫn.",
+      "idea": "Điện trở phụ thuộc vật liệu, chiều dài và tiết diện của dây dẫn.",
       "facts": [
         "R = ρ·L/S, ρ là điện trở suất của vật liệu.",
         "Dây càng dài thì điện trở càng lớn; tiết diện càng to thì điện trở càng nhỏ.",
         "Đồng, nhôm dẫn điện tốt; cao su, nhựa là chất cách điện.",
-        "Với kim loại, điện trở thường tăng khi nhiệt độ tăng."
+        "Biến trở là điện trở có thể thay đổi trị số, dùng để điều chỉnh cường độ dòng điện trong mạch."
       ],
       "formula": "R = ρ·L / S",
       "questions": [
@@ -2182,15 +2182,15 @@
         },
         {
           "id": "p36-q4",
-          "q": "Với dây kim loại, khi nhiệt độ tăng thì điện trở thường?",
+          "q": "Điện trở của một dây dẫn phụ thuộc vào những yếu tố nào?",
           "options": [
-            "Không đổi",
-            "Trở về 0",
-            "Giảm đi",
-            "Tăng lên"
+            "Hiệu điện thế đặt vào hai đầu dây",
+            "Cường độ dòng điện chạy qua dây",
+            "Màu sắc vỏ dây",
+            "Vật liệu, chiều dài và tiết diện dây"
           ],
           "answer": 3,
-          "why": "Dao động nhiệt của mạng tinh thể cản trở ê-lê-trôn nên R tăng."
+          "why": "R = ρ·L/S: điện trở phụ thuộc vật liệu (ρ), chiều dài L và tiết diện S của dây. Loại màu vỏ dây, hiệu điện thế và cường độ dòng điện vì không có trong công thức."
         },
         {
           "id": "p36-q5",
@@ -2672,7 +2672,7 @@
         "Định luật II Niu-tơn: F_hợp = m·a, gia tốc cùng hướng hợp lực.",
         "Cùng hợp lực, khối lượng càng lớn thì gia tốc càng nhỏ.",
         "Định luật III: lực tác dụng và phản tác dụng bằng nhau, ngược hướng, tác dụng lên hai vật khác nhau.",
-        "Vật nằm ngang, chỉ chịu trọng lực và phản lực pháp tuyến thì hai lực này cân bằng nhau."
+        "Vật nằm ngang, chỉ chịu trọng lực và lực đỡ của mặt sàn thì hai lực này cân bằng nhau."
       ],
       "formula": "F = m·a",
       "questions": [
@@ -2714,7 +2714,7 @@
         },
         {
           "id": "p43-q4",
-          "q": "Vật 5 kg nằm yên trên sàn ngang. Phản lực của sàn lớn bằng bao nhiêu? (g = 10 m/s²)",
+          "q": "Vật 5 kg nằm yên trên sàn ngang. Lực đỡ của sàn lớn bằng bao nhiêu? (g = 10 m/s²)",
           "options": [
             "500 N",
             "10 N",
@@ -2722,7 +2722,7 @@
             "50 N"
           ],
           "answer": 3,
-          "why": "Vật cân bằng nên phản lực bằng trọng lực mg = 50 N."
+          "why": "Vật cân bằng nên lực đỡ bằng trọng lực mg = 5·10 = 50 N."
         },
         {
           "id": "p43-q5",
@@ -3021,9 +3021,9 @@
       "title": "Khúc xạ & tán sắc ánh sáng",
       "emoji": "🌈",
       "level": "Khó",
-      "idea": "Ánh sáng đổi hướng khi đi sang môi trường có chiết suất khác nhau. Ánh sáng trắng gồm nhiều màu.",
+      "idea": "Ánh sáng đổi hướng khi đi sang môi trường chiết quang hơn hoặc kém hơn. Ánh sáng trắng gồm nhiều màu.",
       "facts": [
-        "Nước có chiết suất khoảng 1,33, lớn hơn không khí nên chiết quang hơn.",
+        "Nước chiết quang hơn không khí.",
         "Đi từ môi trường chiết quang kém sang chiết quang hơn, tia khúc xạ lệch về phía pháp tuyến.",
         "Lăng kính tách ánh sáng trắng thành dải màu: tán sắc."
       ],
@@ -3039,7 +3039,7 @@
             "Lệch xa pháp tuyến"
           ],
           "answer": 2,
-          "why": "Nước có chiết suất lớn hơn không khí nên tia lệch về pháp tuyến."
+          "why": "Nước chiết quang hơn không khí nên tia lệch về phía pháp tuyến."
         },
         {
           "id": "p7-q3",
@@ -3055,7 +3055,7 @@
         },
         {
           "id": "p54-q2",
-          "q": "Ánh sáng từ không khí vào thủy tinh có chiết suất lớn hơn thì lệch về đâu?",
+          "q": "Ánh sáng từ không khí vào thủy tinh (chiết quang hơn không khí) thì lệch về đâu?",
           "options": [
             "Pháp tuyến",
             "Không đổi",
@@ -3063,7 +3063,7 @@
             "Ngược lại hoàn toàn"
           ],
           "answer": 0,
-          "why": "Thủy tinh chiết suất lớn hơn không khí nên tia lệch về pháp tuyến."
+          "why": "Thủy tinh chiết quang hơn không khí nên tia khúc xạ lệch về phía pháp tuyến."
         },
         {
           "id": "p54-q3",
@@ -3084,12 +3084,12 @@
       "title": "Thấu kính & kính lúp",
       "emoji": "🔎",
       "level": "Khó",
-      "idea": "Thấu kính hội tụ làm tia sáng đi qua hội tụ tại tiêu điểm. Kính lúp là thấu kính hội tụ dùng để phóng đại.",
+      "idea": "Thấu kính hội tụ cho chùm tia tới song song hội tụ tại tiêu điểm. Kính lúp là thấu kính hội tụ dùng để phóng đại.",
       "facts": [
-        "Thấu kính hội tụ có tiêu cự dương; thấu kính phân kỳ có tiêu cự âm.",
+        "Thấu kính hội tụ có phần rìa mỏng hơn phần giữa; thấu kính phân kỳ có phần rìa dày hơn phần giữa.",
         "Vật ngoài tiêu cự cho ảnh thật; vật trong tiêu cự cho ảnh ảo, cùng chiều.",
         "Kính lúp cho ảnh ảo, cùng chiều và lớn hơn vật.",
-        "Nâng cao: độ phóng đại kính lúp xấp xỉ 25/f với f tính bằng cm."
+        "Nâng cao: số bội giác kính lúp G = 25/f với f tính bằng cm."
       ],
       "formula": "Số bội giác kính lúp: G = 25/f (f tính bằng cm)",
       "questions": [
@@ -3131,7 +3131,7 @@
         },
         {
           "id": "p8-q4",
-          "q": "(Nâng cao) Kính lúp có f = 5 cm. Độ phóng đại xấp xỉ là?",
+          "q": "(Nâng cao) Kính lúp có f = 5 cm. Số bội giác xấp xỉ là?",
           "options": [
             "5 lần",
             "2 lần",
@@ -3139,7 +3139,7 @@
             "125 lần"
           ],
           "answer": 0,
-          "why": "M ≈ 25/f = 25/5 = 5 lần."
+          "why": "G = 25/f = 25/5 = 5 lần. Loại 2 vì lấy 25/125; loại 25 và 125 vì không chia cho f."
         }
       ]
     },
@@ -3544,10 +3544,10 @@
       "title": "Khúc xạ & thấu kính",
       "emoji": "🔎",
       "level": "Khó",
-      "idea": "Ánh sáng đổi hướng khi sang môi trường khác chiết suất; thấu kính hội tụ tạo ảnh tùy vị trí vật.",
+      "idea": "Ánh sáng đổi hướng khi sang môi trường chiết quang hơn hoặc kém hơn; thấu kính hội tụ tạo ảnh tùy vị trí vật.",
       "facts": [
-        "Từ môi trường chiết suất nhỏ sang lớn, tia khúc xạ lệch về pháp tuyến.",
-        "Nước có chiết suất xấp xỉ 1,33 nên chiết quang hơn không khí.",
+        "Đi từ môi trường chiết quang kém sang chiết quang hơn, tia khúc xạ lệch về phía pháp tuyến.",
+        "Nước chiết quang hơn không khí.",
         "Thấu kính hội tụ: vật ngoài 2f cho ảnh thật nhỏ; vật giữa f và 2f cho ảnh thật lớn.",
         "Vật trong tiêu cự cho ảnh ảo, cùng chiều, phóng đại — đó là nguyên lý kính lúp."
       ],

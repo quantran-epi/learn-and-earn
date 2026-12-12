@@ -27,7 +27,7 @@ export const PHYSICS_STEPS = [
       'Ngoài nguồn, chiều dòng điện quy ước từ cực dương sang cực âm (bên trong nguồn ngược lại).',
       'Ampe kế mắc nối tiếp; vôn kế mắc song song.',
     ],
-    formula: 'I = Qđiện / t',
+    formula: 'Cường độ dòng điện đo bằng ampe kế, đơn vị ampe (A)',
     questions: [
       { id: 'p2-q1', q: 'Đơn vị đo cường độ dòng điện là?', options: ['Vôn', 'Ampe', 'Ôm', 'Oát'], answer: 1, why: 'Cường độ dòng điện đo bằng ampe (A).' },
       { id: 'p2-q2', q: 'Dụng cụ đo hiệu điện thế là?', options: ['Ampe kế', 'Vôn kế', 'Nhiệt kế', 'Cân'], answer: 1, why: 'Vôn kế mắc song song với đoạn mạch cần đo hiệu điện thế.' },
@@ -88,35 +88,35 @@ export const PHYSICS_STEPS = [
   },
   {
     id: 'p7', title: 'Khúc xạ & tán sắc ánh sáng', emoji: '🌈', level: 'Khó',
-    idea: 'Ánh sáng đổi hướng khi đi sang môi trường có chiết suất khác nhau. Ánh sáng trắng gồm nhiều màu.',
+    idea: 'Ánh sáng đổi hướng khi đi sang môi trường chiết quang hơn hoặc kém hơn. Ánh sáng trắng gồm nhiều màu.',
     facts: [
-      'Nước có chiết suất khoảng 1,33, lớn hơn không khí nên chiết quang hơn.',
+      'Nước chiết quang hơn không khí.',
       'Đi từ môi trường chiết quang kém sang chiết quang hơn, tia khúc xạ lệch về phía pháp tuyến.',
       'Lăng kính tách ánh sáng trắng thành dải màu: tán sắc.',
     ],
     formula: 'Tia lệch về phía pháp tuyến khi đi sang môi trường chiết quang hơn',
     questions: [
-      { id: 'p7-q1', q: 'Ánh sáng đi từ không khí vào nước thì tia khúc xạ?', options: ['Lệch xa pháp tuyến', 'Lệch về pháp tuyến', 'Không đổi hướng', 'Dừng hẳn'], answer: 1, why: 'Nước có chiết suất lớn hơn không khí nên tia lệch về pháp tuyến.' },
+      { id: 'p7-q1', q: 'Ánh sáng đi từ không khí vào nước thì tia khúc xạ?', options: ['Lệch xa pháp tuyến', 'Lệch về pháp tuyến', 'Không đổi hướng', 'Dừng hẳn'], answer: 1, why: 'Nước chiết quang hơn không khí nên tia lệch về phía pháp tuyến.' },
       { id: 'p7-q3', q: 'Hiện tượng ánh sáng trắng tách thành nhiều màu gọi là?', options: ['Phản xạ', 'Tán xạ', 'Tán sắc', 'Dẫn nhiệt'], answer: 2, why: 'Tán sắc làm các màu khúc xạ khác nhau và tách ra.' },
-      { id: 'p54-q2', q: 'Ánh sáng từ không khí vào thủy tinh có chiết suất lớn hơn thì lệch về đâu?', options: ['Pháp tuyến', 'Xa pháp tuyến', 'Không đổi', 'Ngược lại hoàn toàn'], answer: 0, why: 'Thủy tinh chiết suất lớn hơn không khí nên tia lệch về pháp tuyến.' },
+      { id: 'p54-q2', q: 'Ánh sáng từ không khí vào thủy tinh (chiết quang hơn không khí) thì lệch về đâu?', options: ['Pháp tuyến', 'Xa pháp tuyến', 'Không đổi', 'Ngược lại hoàn toàn'], answer: 0, why: 'Thủy tinh chiết quang hơn không khí nên tia khúc xạ lệch về phía pháp tuyến.' },
       { id: 'p54-q3', q: 'Đáy hồ bơi nhìn nông hơn là do?', options: ['Phản xạ', 'Khúc xạ', 'Nhiệt độ', 'Áp suất'], answer: 1, why: 'Tia sáng từ đáy ra không khí bị khúc xạ.' },
     ],
   },
   {
     id: 'p8', title: 'Thấu kính & kính lúp', emoji: '🔎', level: 'Khó',
-    idea: 'Thấu kính hội tụ làm tia sáng đi qua hội tụ tại tiêu điểm. Kính lúp là thấu kính hội tụ dùng để phóng đại.',
+    idea: 'Thấu kính hội tụ cho chùm tia tới song song hội tụ tại tiêu điểm. Kính lúp là thấu kính hội tụ dùng để phóng đại.',
     facts: [
-      'Thấu kính hội tụ có tiêu cự dương; thấu kính phân kỳ có tiêu cự âm.',
+      'Thấu kính hội tụ có phần rìa mỏng hơn phần giữa; thấu kính phân kỳ có phần rìa dày hơn phần giữa.',
       'Vật ngoài tiêu cự cho ảnh thật; vật trong tiêu cự cho ảnh ảo, cùng chiều.',
       'Kính lúp cho ảnh ảo, cùng chiều và lớn hơn vật.',
-      'Nâng cao: độ phóng đại kính lúp xấp xỉ 25/f với f tính bằng cm.',
+      'Nâng cao: số bội giác kính lúp G = 25/f với f tính bằng cm.',
     ],
     formula: 'Số bội giác kính lúp: G = 25/f (f tính bằng cm)',
     questions: [
       { id: 'p8-q1', q: 'Vật đặt ngoài tiêu cự thấu kính hội tụ cho ảnh nào?', options: ['Ảo', 'Thật', 'Không có ảnh', 'Luôn nhỏ hơn vật'], answer: 1, why: 'Ngoài tiêu cự thì các tia hội tụ thật phía sau thấu kính.' },
       { id: 'p8-q2', q: 'Kính lúp dùng loại thấu kính nào?', options: ['Phân kỳ', 'Hội tụ', 'Gương phẳng', 'Lăng kính'], answer: 1, why: 'Kính lúp là thấu kính hội tụ đặt vật trong tiêu cự.' },
       { id: 'p8-q3', q: 'Ảnh nhìn qua kính lúp có đặc điểm gì?', options: ['Thật, ngược chiều', 'Ảo, cùng chiều, phóng đại', 'Thật, cùng cỡ', 'Ảo, nhỏ hơn'], answer: 1, why: 'Kính lúp tạo ảnh ảo, cùng chiều và lớn hơn vật.' },
-      { id: 'p8-q4', q: '(Nâng cao) Kính lúp có f = 5 cm. Độ phóng đại xấp xỉ là?', options: ['2 lần', '5 lần', '25 lần', '125 lần'], answer: 1, why: 'M ≈ 25/f = 25/5 = 5 lần.' },
+      { id: 'p8-q4', q: '(Nâng cao) Kính lúp có f = 5 cm. Số bội giác xấp xỉ là?', options: ['2 lần', '5 lần', '25 lần', '125 lần'], answer: 1, why: 'G = 25/f = 25/5 = 5 lần. Loại 2 vì lấy 25/125; loại 25 và 125 vì không chia cho f.' },
     ],
   },
   {
@@ -189,7 +189,7 @@ export const PHYSICS_STEPS = [
   },
   {
     id: 'p12', title: 'Điện trở & định luật Ôm', emoji: '🧮', level: 'Dễ',
-    idea: 'Điện trở cản trở dòng điện. Với dây dẫn thuần trở, cường độ dòng điện tỉ lệ thuận với hiệu điện thế.',
+    idea: 'Điện trở cản trở dòng điện. Với một đoạn dây dẫn có điện trở R không đổi, cường độ dòng điện tỉ lệ thuận với hiệu điện thế.',
     facts: [
       'Định luật Ôm: I = U/R.',
       'Điện trở đo bằng ôm (Ω); R = U/I.',

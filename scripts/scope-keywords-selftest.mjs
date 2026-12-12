@@ -18,7 +18,10 @@ const PHYS = ['phản xạ toàn phần', 'góc tới hạn', 'chiết suất tu
   'điện trở trong', 'định luật ôm cho toàn mạch', 'sóng dừng', 'giao thoa', 'nhiệt động lực học',
   // vòng 6: các cụm phải bỏ khỏi Lý 9
   'máy biến áp', 'sin i / sin r', 'sin i/sin r', '1/f = 1/d', 'từ thông', 'cosα',
-  'f = k·Δl', 'u = a/q', 'u = a / q'];
+  'f = k·Δl', 'u = a/q', 'u = a / q',
+  // vòng 7: thuật ngữ lớp 10–11 còn sót ở Lý 9
+  'chiết suất', 'phản lực pháp tuyến', 'thuần trở', 'mạng tinh thể', 'tiêu cự dương',
+  'độ phóng đại'];
 
 // Thuật ngữ trùng chữ nhưng ĐÚNG lớp 9 — đã đọc tay từng câu (xem knowledge-review-log.md).
 const ALLOW = new Map([

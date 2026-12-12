@@ -202,7 +202,7 @@ export const EXPANSION_STEPS = {
       idea: 'Vật đứng yên hoặc chuyển động thẳng đều khi tổng các lực bằng không; ma sát chống lại xu hướng trượt.',
       facts: [
         'Cân bằng lực: tổng hợp lực bằng 0.',
-        'Ma sát nghỉ tự điều chỉnh đến giá trị cực đại.',
+        'Ma sát nghỉ có độ lớn bằng lực đẩy, tăng dần tới một giá trị lớn nhất; vượt giá trị đó vật bắt đầu trượt.',
         'Ma sát trượt tăng khi vật ép chặt hơn vào bề mặt tiếp xúc.',
       ],
       formula: 'ΣF = 0',
