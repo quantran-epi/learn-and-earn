@@ -1,0 +1,247 @@
+// Minigame Nối từ tiếng Anh — logic thuần, chạy trên server.
+// Luật (sếp chốt 2026-12-12):
+//   dễ 5 từ · trung bình 15 từ · khó 30 từ; thưởng 10/20/30 điểm khi nối đủ.
+//   mỗi từ 30 giây; quá giờ là thua.
+//   2 lượt/ngày + lượt admin tặng; trừ lượt NGAY LÚC BẮT ĐẦU (thắng hay thua đều mất).
+// Toàn bộ chuỗi + hạn giờ nằm ở đây, client chỉ gửi từng từ — không tin client.
+export const CHAIN_LEVELS = {
+  easy: { goal: 5, points: 10, name: 'Dễ' },
+  medium: { goal: 15, points: 20, name: 'Trung bình' },
+  hard: { goal: 30, points: 30, name: 'Khó' },
+};
+export const CHAIN_DAILY_TURNS = 2;
+export const CHAIN_TURN_MS = 30_000;
+export const CHAIN_MAX_WORD = 20;
+export const CHAIN_RECENT_MAX = 20;
+// ---- LỊCH MỞ MINIGAME ----
+// Lịch nằm ở data.config.minigames (server, sửa được qua admin) — KHÔNG hard-code rải rác.
+// days = các thứ mở, 0 = CN, 1 = T2 … 6 = T7 (giờ VN).
+export const MINIGAMES = [
+  { id: 'chain', name: 'Nối từ tiếng Anh', icon: '🔤', desc: 'Nối từ bằng chữ cái cuối, 30 giây mỗi từ.', daily: CHAIN_DAILY_TURNS },
+];
+export const MINIGAME_DEFAULT_SCHEDULE = { chain: [6, 0] };   // thứ 7 + CN
+
+const DAY_LABEL = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+const dayOrder = (d) => (d === 0 ? 7 : d);                    // tuần Việt bắt đầu T2, CN cuối
+
+// "T7, CN" — đọc từ danh sách thứ.
+export const scheduleLabel = (days) => {
+  const ds = [...new Set((Array.isArray(days) ? days : []).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))]
+    .sort((a, b) => dayOrder(a) - dayOrder(b));
+  return ds.map((d) => DAY_LABEL[d]).join(', ');
+};
+
+// Lịch hiện hành của một game, đã migrate từ config (thiếu thì về mặc định).
+export function scheduleOf(config, id) {
+  const raw = config?.minigames?.[id];
+  const days = Array.isArray(raw?.days) ? raw.days : (MINIGAME_DEFAULT_SCHEDULE[id] || []);
+  return [...new Set(days.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))];
+}
+
+// Thứ của hôm nay theo giờ VN (0 = CN).
+const WD_NUM = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+export const vnWeekday = (ts = Date.now()) => {
+  const wd = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'short' }).format(new Date(ts));
+  return WD_NUM[wd] ?? 0;
+};
+
+export const isOpenToday = (config, id, ts = Date.now()) => scheduleOf(config, id).includes(vnWeekday(ts));
+
+// Nhãn "hôm nay" / "thứ 7" cho ngày mở gần nhất — client hiện dòng lý do khi đóng.
+export const nextOpenLabel = (days, ts = Date.now()) => {
+  const today = vnWeekday(ts);
+  for (let i = 0; i < 7; i++) {
+    const d = (today + i) % 7;
+    if (days.includes(d)) return i === 0 ? 'hôm nay' : DAY_LABEL[d];
+  }
+  return 'không có lịch';
+};
+
+// Từ khởi đầu: phổ biến, chữ cái cuối dễ nối tiếp (a,e,i,o,r,s,t,n,y,d,k).
+export const CHAIN_START_WORDS = [
+  'apple', 'orange', 'banana', 'piano', 'radio', 'camera', 'garden', 'window', 'monkey',
+  'dragon', 'rocket', 'planet', 'tiger', 'river', 'summer', 'winter', 'yellow', 'purple',
+  'pencil', 'school', 'guitar', 'island', 'market', 'number', 'forest', 'flower', 'silver',
+  'candle', 'engine', 'hunter', 'jumper', 'kitten', 'lemon', 'mango', 'needle', 'ocean',
+  'parrot', 'puzzle', 'rabbit', 'saddle', 'tunnel', 'umbrella', 'violin', 'walnut', 'yogurt',
+];
+
+const DAY_MS = 86_400_000;
+const vnToday = (ts) => new Date(ts).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+const num = (v) => (Number.isFinite(Number(v)) && Number(v) >= 0 ? Math.floor(Number(v)) : 0);
+const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+
+// Chuẩn hoá state.chain tại chỗ (KHÔNG thay object: các hàm khác đang giữ tham chiếu),
+// reset sang ngày mới.
+export function chainOf(state, now = Date.now()) {
+  const day = vnToday(now);
+  let c = isObj(state.chain) ? state.chain : null;
+  if (!c || c.day !== day) {
+    c = { day, used: 0, bonus: 0, recent: [], run: null };
+    state.chain = c;
+  }
+  c.used = num(c.used);
+  c.bonus = num(c.bonus);
+  c.recent = (Array.isArray(c.recent) ? c.recent : []).filter((w) => typeof w === 'string').slice(-CHAIN_RECENT_MAX);
+  if (!isObj(c.run)) c.run = null;
+  return c;
+}
+
+export function turnsLeft(state, now = Date.now()) {
+  const c = chainOf(state, now);
+  return Math.max(0, CHAIN_DAILY_TURNS + c.bonus - c.used);
+}
+
+// Lượt đang chơi (nếu có) — hạn giờ đã qua thì coi như thua và dọn đi.
+export function liveRun(state, now = Date.now()) {
+  const c = chainOf(state, now);
+  const r = c.run;
+  if (!r) return null;
+  return now <= num(r.deadlineAt) ? r : null;
+}
+
+// Bỏ lượt đang chơi vì quá giờ. Trả true nếu vừa bỏ (client cần hiện "hết giờ").
+// Chỉ tính giờ trong LƯỢT USER: lúc AI đang nghĩ deadlineAt = 0, không được coi là hết giờ.
+export function expireRun(state, now = Date.now()) {
+  const c = chainOf(state, now);
+  if (!c.run) return false;
+  if (c.run.turns === 'ai') return false;
+  if (now <= num(c.run.deadlineAt)) return false;
+  c.run = null;
+  return true;
+}
+
+const lastLetter = (w) => String(w).slice(-1).toLowerCase();
+
+// Bắt đầu lượt. Trả {run} hoặc ném lỗi có `code` để route dịch thành câu tiếng Việt.
+// Lượt AI mở màn: chain[0] là từ của AI, user phải nối tiếp chữ cái cuối của nó.
+export function startRun(state, level, now = Date.now()) {
+  const lv = CHAIN_LEVELS[level];
+  if (!lv) { const e = new Error('Mức không hợp lệ'); e.code = 'level'; throw e; }
+  const c = chainOf(state, now);
+  if (c.run && now <= num(c.run.deadlineAt)) {
+    // Đang có lượt chạy dở: trả lại lượt đó, không trừ thêm, không cho chọn lại từ đầu.
+    return { run: c.run, resumed: true };
+  }
+  if (turnsLeft(state, now) <= 0) { const e = new Error('Hết lượt hôm nay'); e.code = 'turns'; throw e; }
+  // Từ mở màn khác lần trước — hạn chế trùng trong 20 lượt gần nhất.
+  const pool = CHAIN_START_WORDS.filter((w) => !c.recent.includes(w));
+  const bag = pool.length ? pool : CHAIN_START_WORDS;
+  const word = bag[Math.floor(Math.random() * bag.length)];
+  c.recent = [...c.recent, word].slice(-CHAIN_RECENT_MAX);
+  c.used += 1;
+  // turns = lượt theo thứ tự: 'ai' mở màn, rồi 'user', rồi 'ai'… Chỉ đếm từ của user.
+  // deadlineAt = hạn của LƯỢT USER gần nhất; lượt AI thì null (không tính giờ user).
+  c.run = {
+    id: `ch-${now.toString(36)}-${Math.floor(Math.random() * 1296).toString(36)}`,
+    level, goal: lv.goal, turns: 'user',
+    chain: [{ word, by: 'ai' }], startWord: word, letter: lastLetter(word),
+    userWords: 0, deadlineAt: now + CHAIN_TURN_MS, startedAt: now,
+  };
+  return { run: c.run, resumed: false };
+}
+
+const wordList = (run) => run.chain.map((x) => (typeof x === 'string' ? x : x.word));
+// Chặn dùng lại từ của cả hai bên — không thể né bằng cách lặp từ AI vừa ra.
+const usedWords = (run) => new Set(wordList(run).map((w) => String(w).toLowerCase()));
+
+// Một lượt của USER: kiểm định dạng/chữ cái/lặp tại chỗ, rồi nhờ AI xác nhận từ thật.
+// Trả {won, ...}; KHÔNG bao giờ tự trừ lượt chơi (đã trừ lúc start). Ném lỗi có `code`
+// cho các ca sai/ hết giờ / AI hỏng.
+export async function userTurn(state, word, english, now = () => Date.now()) {
+  const t0 = now();
+  const c = chainOf(state, t0);
+  if (expireRun(state, t0)) { const e = new Error('Hết giờ — lượt này thua'); e.code = 'timeout'; throw e; }
+  const r = c.run;
+  if (!r) { const e = new Error('Chưa có lượt nào đang chơi'); e.code = 'norun'; throw e; }
+  if (r.turns !== 'user') { const e = new Error('Đang là lượt của AI'); e.code = 'notyourturn'; throw e; }
+  const w = String(word || '').trim().toLowerCase();
+  if (!/^[a-z]{2,20}$/.test(w)) { const e = new Error('Chỉ dùng chữ cái tiếng Anh, 2–20 ký tự'); e.code = 'format'; throw e; }
+  if (w[0] !== r.letter) { const e = new Error(`Phải bắt đầu bằng chữ ${r.letter.toUpperCase()}`); e.code = 'letter'; throw e; }
+  if (usedWords(r).has(w)) { const e = new Error('Từ này đã dùng rồi'); e.code = 'repeat'; throw e; }
+
+  // Giờ user được GIỮ NGUYÊN trong lúc AI chấm: không chốt hạn mới theo đồng hồ AI.
+  const remaining = Math.max(0, num(r.deadlineAt) - t0);
+  let isWord = false;
+  try {
+    isWord = await english(w);
+  } catch {
+    const e = new Error('AI đang bận, thử lại sau vài giây. Bạn không mất lượt.');
+    e.code = 'ai';
+    throw e;
+  }
+  const t1 = now();
+  if (!isWord) {
+    // AI chấm từ tốn thời gian: cộng bù để user không bị phạt vì AI chậm.
+    r.deadlineAt = t1 + remaining;
+    const e = new Error('Không phải từ tiếng Anh'); e.code = 'notenglish'; throw e;
+  }
+
+  r.chain.push({ word: w, by: 'user' });
+  r.userWords = num(r.userWords) + 1;
+  r.letter = lastLetter(w);
+  const lv = CHAIN_LEVELS[r.level] || CHAIN_LEVELS.easy;
+  if (r.userWords >= r.goal) {
+    c.run = null;
+    return { ok: true, won: true, gained: lv.points, userWords: r.userWords, goal: r.goal, level: r.level, chain: wordList(r), letter: '', dueAi: false };
+  }
+  // Còn lượt: đến AI. Chưa chạy giờ user cho tới khi AI nối xong.
+  r.turns = 'ai';
+  r.deadlineAt = 0;
+  return { ok: true, won: false, userWords: r.userWords, goal: r.goal, level: r.level, chain: wordList(r), letter: r.letter, dueAi: true };
+}
+
+// Một lượt của AI: `pickWord(letter, usedSet)` async trả một từ hoặc null khi bí.
+// Trả {word} hoặc {stuck:true}. Ném lỗi `code:'ai'` khi AI hỏng (không mất lượt oan).
+export async function aiTurn(state, pickWord, now = () => Date.now()) {
+  const t0 = now();
+  const c = chainOf(state, t0);
+  const r = c.run;
+  if (!r) { const e = new Error('Chưa có lượt nào đang chơi'); e.code = 'norun'; throw e; }
+  if (r.turns !== 'ai') { const e = new Error('Chưa đến lượt AI'); e.code = 'notaiturn'; throw e; }
+  const used = usedWords(r);
+  let word = null;
+  try {
+    word = await pickWord(r.letter, used);
+  } catch {
+    const e = new Error('AI đang bận, thử lại sau vài giây. Bạn không mất lượt.');
+    e.code = 'ai';
+    throw e;
+  }
+  const t1 = now();
+  const lv = CHAIN_LEVELS[r.level] || CHAIN_LEVELS.easy;
+  if (!word) {
+    // AI chịu thua (sếp chốt cách A): kết thúc lượt NGAY, user thắng + đủ điểm mức.
+    // Không trả lại 30 giây, không cho đi tiếp. Cùng cửa thắng với win thường.
+    c.run = null;
+    return { ok: true, aiGaveUp: true, won: true, gained: lv.points, level: r.level, chain: wordList(r), userWords: num(r.userWords), goal: r.goal, letter: '' };
+  }
+  const w = String(word).trim().toLowerCase();
+  if (!/^[a-z]{2,20}$/.test(w) || w[0] !== r.letter || used.has(w)) {
+    const e = new Error('AI trả từ không hợp lệ');
+    e.code = 'ai';
+    throw e;
+  }
+  r.chain.push({ word: w, by: 'ai' });
+  r.letter = lastLetter(w);
+  r.turns = 'user';
+  r.deadlineAt = t1 + CHAIN_TURN_MS;
+  return { ok: true, stuck: false, aiGaveUp: false, won: false, word: w, chain: wordList(r), letter: r.letter, deadlineAt: r.deadlineAt, userWords: r.userWords, goal: r.goal };
+}
+
+// Bản cho client: chỉ thứ cần để vẽ, không lộ recent/bonus thừa.
+export function chainForClient(state, now = Date.now()) {
+  const run = liveRun(state, now);
+  return {
+    turnsLeft: turnsLeft(state, now),
+    daily: CHAIN_DAILY_TURNS,
+    levels: Object.entries(CHAIN_LEVELS).map(([id, v]) => ({ id, name: v.name, goal: v.goal, points: v.points })),
+    turnMs: CHAIN_TURN_MS,
+    run: run ? {
+      id: run.id, level: run.level, goal: run.goal, turns: run.turns,
+      chain: wordList(run), by: Array.isArray(run.chain) ? run.chain.map((x) => (typeof x === 'string' ? 'ai' : x.by)) : [],
+      startWord: run.startWord, letter: run.letter, userWords: num(run.userWords),
+      deadlineAt: run.turns === 'user' ? num(run.deadlineAt) : 0,
+    } : null,
+  };
+}

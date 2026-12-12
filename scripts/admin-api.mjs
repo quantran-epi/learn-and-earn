@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { applyCheerEdit, applyRewardEdit, activeCheers, eventPhase, eventPhaseFor, eventPhaseOpen, givePoints, logPoints, newData, promotionsOf, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState, EVENT_TYPES, isEventType, REGION_PIECES, regionOf } from './local-state.mjs';
 import { summarize } from './lesson-log.mjs';
+import { chainOf, turnsLeft, MINIGAMES, scheduleLabel, scheduleOf as configSchedule } from './word-chain.mjs';
 
 // Cùng quy ước id user với app: số Telegram hoặc "u:<tên>".
 const USER_RE = /^(\d{5,20}|u:[a-z0-9_]{3,20})$/;
@@ -252,7 +253,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
         state: p.endsAt <= now ? 'expired' : 'running',
         rewardNames: p.scope === 'all' ? [] : p.ids.slice(0, 4).map((id) => (data.config.rewards || []).find((r) => r.id === id)?.name || id),
       })).sort((a, b) => b.endsAt - a.endsAt);
-      return json(res, { ok: true, rewards, users, eventTypes, regions, rate: data.config.rate, cheers: activeCheers(data.config), promo: activePromo(data.config), promotions, configV: data.config.configV, shopV: data.config.shopV, eventWindows: data.config.eventWindows || {}, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null } });
+      return json(res, { ok: true, rewards, users, eventTypes, regions, rate: data.config.rate, cheers: activeCheers(data.config), promo: activePromo(data.config), promotions, configV: data.config.configV, shopV: data.config.shopV, eventWindows: data.config.eventWindows || {}, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null }, minigames: MINIGAMES.map((g) => ({ id: g.id, name: g.name, days: configSchedule(data.config, g.id) })) });
     }
     return denied(res);
   }
@@ -484,6 +485,38 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       if (data.admin.log.length > LOG_MAX) data.admin.log = data.admin.log.slice(-LOG_MAX);
       save();
       return json(res, { ok: true, gained: out.gained, xp: out.after, gift: out.gift });
+    }
+
+    if (route === 'minigame-schedule') {
+      // Lịch mở minigame: lưu vào data.config.minigames[id].days (0 = CN … 6 = T7).
+      // Server đọc lại mỗi lần gọi API nên có hiệu lực ngay, không phải restart.
+      const id = String(body?.id || '');
+      if (!MINIGAMES.some((g) => g.id === id)) return json(res, { ok: false, error: 'Minigame không hợp lệ' }, 400);
+      const days = [...new Set((Array.isArray(body?.days) ? body.days : []).map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))];
+      data.config.minigames = data.config.minigames && typeof data.config.minigames === 'object' ? data.config.minigames : {};
+      data.config.minigames[id] = { ...(data.config.minigames[id] || {}), days };
+      data.admin.log.push({ at: Date.now(), action: 'minigame-schedule', id, days, ip });
+      if (data.admin.log.length > LOG_MAX) data.admin.log = data.admin.log.slice(-LOG_MAX);
+      save();
+      return json(res, { ok: true, id, days, schedule: scheduleLabel(days) });
+    }
+
+    if (route === 'chain-give') {
+      // Tặng lượt Nối từ. Cộng vào `bonus` của hôm nay (không đụng `used`), nên lượt
+      // tặng chỉ dùng được trong ngày — sang ngày lượt tặng reset như lượt thường.
+      const uid = String(body?.userId || '');
+      if (!USER_RE.test(uid)) return json(res, { ok: false, error: 'User không hợp lệ' }, 400);
+      if (!data.users[uid]) return json(res, { ok: false, error: 'User chưa đăng nhập app lần nào' }, 400);
+      const amount = Math.round(Number(body?.amount));
+      if (!Number.isFinite(amount) || amount < 1 || amount > 20) return json(res, { ok: false, error: 'Số lượt phải từ 1 đến 20' }, 400);
+      const st = readState(data, uid);
+      const c = chainOf(st);
+      c.bonus += amount;
+      writeState(data, uid, st);
+      data.admin.log.push({ at: Date.now(), action: 'chain-give', userId: uid, amount, ip });
+      if (data.admin.log.length > LOG_MAX) data.admin.log = data.admin.log.slice(-LOG_MAX);
+      save();
+      return json(res, { ok: true, bonus: c.bonus, turnsLeft: turnsLeft(st) });
     }
 
     if (route === 'event') {

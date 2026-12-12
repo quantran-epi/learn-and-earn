@@ -12,6 +12,7 @@ import { createAdmin } from './admin-api.mjs';
 import { createBackup } from './backup.mjs';
 import { createPresence } from './presence.mjs';
 import { createLessonLog } from './lesson-log.mjs';
+import { chainOf, chainForClient, startRun, userTurn, aiTurn, turnsLeft, MINIGAMES, scheduleOf, scheduleLabel, isOpenToday, nextOpenLabel } from './word-chain.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const contentDir = join(here, '..', 'content');
@@ -736,6 +737,74 @@ async function askAi(prompt) {
 const sendJson = (res, body, status, origin) => {  res.writeHead(status, { ...corsFor(origin), 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(body));
 };
+
+// AI kiểm 1 từ có phải từ tiếng Anh thật. Trả true/false; ném lỗi khi AI hỏng
+// (route /chain dịch thành "AI đang bận" và KHÔNG trừ lượt).
+const LOCAL_WORDS = (() => {
+  try { return new Set(readFileSync('/usr/share/dict/words', 'utf8').toLowerCase().split('\n').map((w) => w.trim())); }
+  catch { return null; }
+})();
+async function aiIsEnglishWord(word) {
+  const w = String(word || '').toLowerCase();
+  // Từ điển hệ thống (1971 Webster) chỉ dùng để ACCEPT NHANH — nó thiếu số nhiều/biến thể
+  // ("apples", "happily") nên KHÔNG được dùng để từ chối; từ không có trong đó vẫn hỏi AI.
+  if (LOCAL_WORDS && LOCAL_WORDS.size && LOCAL_WORDS.has(w)) return true;
+  const prompt = `Is "${w}" a real English word (a common noun, verb, adjective or adverb)? Ignore names and abbreviations. Answer with JSON only, no prose: {"ok":true} or {"ok":false}`;
+  const res = await fetch(`${cfg.aiBase}/chat/completions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(cfg.aiKey ? { Authorization: `Bearer ${cfg.aiKey}` } : {}) },
+    body: JSON.stringify({
+      model: cfg.aiModel,
+      messages: [{ role: 'system', content: 'You check English words. Reply with JSON only.' }, { role: 'user', content: prompt }],
+      temperature: 0,
+      // KHÔNG hạ dưới 300: model đốt token vào reasoning trước khi trả content, budget nhỏ
+      // (40) làm content rỗng → "AI không trả JSON hợp lệ" (đã gặp 2026-12-12).
+      max_tokens: 300,
+      reasoning_effort: 'low',
+    }),
+    signal: AbortSignal.timeout(12_000),
+  });
+  const raw = await res.text();
+  if (!res.ok) throw new Error(`AI HTTP ${res.status}`);
+  const text = pickAnswer(raw) || '';
+  const m = text.match(/"ok"\s*:\s*(true|false)/i);
+  if (!m) throw new Error('AI không trả JSON hợp lệ');
+  return m[1].toLowerCase() === 'true';
+}
+// AI chọn 1 từ nối tiếp khi đến lượt nó. Không tìm ra từ hợp lệ -> trả null (AI bí),
+// `aiTurn` sẽ bỏ lượt AI và trả lại lượt user. Ném lỗi khi AI hỏng (không phạt user).
+async function aiPickWord(letter, used) {
+  const tried = new Set();
+  // Hỏi tối đa 3 lượt: model đôi khi ra từ sai chữ cái / từ đã dùng / từ không thật.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const avoid = [...used, ...tried].slice(-40).join(', ');
+    const prompt = `Word chain game. The current word ends with "${letter}". Reply with ONE common English word starting with "${letter}" that is NOT in this list: ${avoid || '(none)'}. JSON only, no prose: {"word":"..."}`;
+    const res = await fetch(`${cfg.aiBase}/chat/completions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(cfg.aiKey ? { Authorization: `Bearer ${cfg.aiKey}` } : {}) },
+      body: JSON.stringify({
+        model: cfg.aiModel,
+        messages: [{ role: 'system', content: 'You play a word chain game. Reply with JSON only.' }, { role: 'user', content: prompt }],
+        temperature: 0.6,
+        max_tokens: 300,
+        reasoning_effort: 'low',
+      }),
+      signal: AbortSignal.timeout(12_000),
+    });
+    const raw = await res.text();
+    if (!res.ok) throw new Error(`AI HTTP ${res.status}`);
+    const text = pickAnswer(raw) || '';
+    const m = text.match(/"word"\s*:\s*"([a-zA-Z]{2,20})"/);
+    if (!m) continue;
+    const w = m[1].toLowerCase();
+    tried.add(w);
+    // Chỉ nhận từ đúng chữ cái + chưa dùng + CÓ trong từ điển hệ thống (nếu có từ điển).
+    // Từ ngoài từ điển vẫn cho qua — AI đã tự sinh nên không cần hỏi lại chính nó.
+    if (w[0] !== letter || used.has(w)) continue;
+    return w;
+  }
+  return null;
+}
 // Backup data.json về Telegram theo định kỳ; bản local giữ 24 bản mới nhất.
 const backup = createBackup({ data, save, sendDocument, dir: join(here, '..', 'backups') });
 // Presence: file riêng, ghi gộp 30s, KHÔNG vào data.json và KHÔNG vào backup Telegram.
@@ -855,6 +924,100 @@ createServer(async (req, res) => {
     try { return sendJson(res, { ok: true, answer: await askAi(body.prompt) }, 200, origin); } catch (err) { return sendJson(res, { ok: false, error: err.message }, 400, origin); }
   }
 
+  if (url.pathname === '/minigames') {
+    // Danh sách minigame + lịch mở. Client KHÔNG hard-code lịch; ngoài lịch vẫn liệt kê
+    // (disabled + lý do) để user biết khi nào mở.
+    const minUser = sessionUser();
+    const now = Date.now();
+    const list = MINIGAMES.map((g) => {
+      const days = scheduleOf(data.config, g.id);
+      const open = isOpenToday(data.config, g.id, now);
+      const st = minUser ? readState(data, minUser) : null;
+      return {
+        id: g.id, name: g.name, icon: g.icon, desc: g.desc, daily: g.daily,
+        days, schedule: scheduleLabel(days), open,
+        nextOpen: open ? 'hôm nay' : nextOpenLabel(days, now),
+        turnsLeft: st ? turnsLeft(st, now) : null,
+      };
+    });
+    return sendJson(res, { ok: true, games: list, now }, 200, origin);
+  }
+
+  if (url.pathname === '/chain') {
+    // Nối từ tiếng Anh. Lượt + chuỗi + hạn giờ ở server; client chỉ gửi từng từ.
+    // Trừ lượt NGAY LÚC BẮT ĐẦU (thắng hay thua đều mất) — không thể đóng app để né thua.
+    const chainUser = sessionUser();
+    if (!chainUser) return sendJson(res, { ok: false, error: 'Chưa đăng nhập' }, 401, origin);
+    const now = Date.now();
+    const hits = (data.askHits[chainUser] || []).filter((t) => now - t < 60_000);
+    if (hits.length >= 30) return sendJson(res, { ok: false, error: 'Chậm chút nhé — bạn nối hơi nhanh' }, 429, origin);
+    data.askHits[chainUser] = [...hits, now];
+    const st = readState(data, chainUser);
+    const op = clean(body.op, 10);
+    try {
+      // Lịch mở do SERVER quyết: ngoài lịch thì chặn cả start lẫn link, không chỉ ẩn nút.
+      if ((op === 'start' || op === 'link') && !isOpenToday(data.config, 'chain', now)) {
+        return sendJson(res, { ok: false, code: 'closed', error: `Game chỉ mở ${scheduleLabel(scheduleOf(data.config, 'chain'))}`, turnsLeft: turnsLeft(st, now) }, 403, origin);
+      }
+      if (op === 'state') {
+        return sendJson(res, { ok: true, ...chainForClient(st, now), now }, 200, origin);
+      }
+      if (op === 'start') {
+        const { run, resumed } = startRun(st, clean(body.level, 10), now);
+        writeState(data, chainUser, st);
+        save();
+        // AI mở màn: trả chuỗi (1 từ của AI) để client vẽ ngay.
+        return sendJson(res, { ok: true, resumed, run: chainForClient(st, now).run, turnsLeft: turnsLeft(st, now), now }, 200, origin);
+      }
+      // Cửa thắng DUY NHẤT: user đủ từ, hoặc AI chịu thua. Cộng điểm một lần, ghi sổ cái.
+      // run đã bị clear trong cả hai nhánh nên gọi lại không cộng đôi (idempotent).
+      const awardWin = (w) => {
+        const rate = typeof data.config.rate === 'number' ? data.config.rate : 1;
+        const gained = Math.round(w.gained * rate);
+        st.xp = Math.min(1e7, Math.max(0, Math.round(Number(st.xp) || 0)) + gained);
+        logPoints(data, chainUser, 'chain', gained, st.xp, `Nối từ — ${w.level} ${w.userWords} từ${w.aiGaveUp ? ' (AI chịu thua)' : ''}`);
+        return { ...w, gained, xp: st.xp };
+      };
+      if (op === 'link') {
+        // 1 lượt user -> kiểm -> 1 lượt AI -> trả chuỗi. Từ + hạn giờ nằm ở server.
+        const u = await userTurn(st, body.word, aiIsEnglishWord, () => Date.now());
+        if (u.won) {
+          const out = awardWin(u);
+          writeState(data, chainUser, st);
+          save();
+          return sendJson(res, { ok: true, ...out, ...chainForClient(st, now), turnsLeft: turnsLeft(st, now), now }, 200, origin);
+        }
+        // Chưa thắng -> đến lượt AI. AI không tìm được từ = AI CHỊU THUA, user thắng luôn.
+        const a = await aiTurn(st, aiPickWord, () => Date.now());
+        const out = a.aiGaveUp ? awardWin(a) : a;
+        writeState(data, chainUser, st);
+        save();
+        return sendJson(res, { ok: true, ...u, ai: out, won: !!a.aiGaveUp, aiGaveUp: !!a.aiGaveUp, gained: out.gained || 0, xp: st.xp, ...chainForClient(st, now), turnsLeft: turnsLeft(st, now), now }, 200, origin);
+      }
+      if (op === 'ai') {
+        // Thử lại lượt AI (AI lỗi trước đó). Không đụng lượt chơi của user.
+        const a = await aiTurn(st, aiPickWord, () => Date.now());
+        const out = a.aiGaveUp ? awardWin(a) : a;
+        writeState(data, chainUser, st);
+        save();
+        return sendJson(res, { ok: true, ai: out, won: !!a.aiGaveUp, aiGaveUp: !!a.aiGaveUp, gained: out.gained || 0, xp: st.xp, ...chainForClient(st, now), turnsLeft: turnsLeft(st, now), now }, 200, origin);
+      }
+      if (op === 'giveUp') {
+        // Bỏ lượt đang chơi (thua chủ động). Không hoàn lượt, không cộng điểm.
+        chainOf(st, now).run = null;
+        writeState(data, chainUser, st);
+        save();
+        return sendJson(res, { ok: true, turnsLeft: turnsLeft(st, now) }, 200, origin);
+      }
+      return sendJson(res, { ok: false, error: 'Thao tác không hợp lệ' }, 400, origin);
+    } catch (err) {
+      // Lỗi luật chơi: trả câu tiếng Việt + mã để UI phân biệt "AI bận" với "sai từ".
+      writeState(data, chainUser, st);
+      if (err?.code === 'ai') return sendJson(res, { ok: false, code: 'ai', error: err.message, retry: true, turnsLeft: turnsLeft(st, now) }, 200, origin);
+      return sendJson(res, { ok: false, code: err?.code || '', error: err.message, turnsLeft: turnsLeft(st, now) }, 400, origin);
+    }
+  }
+
   if (url.pathname === '/exam') {
     const examUser = sessionUser();
     if (!examUser) return sendJson(res, { ok: false, error: 'Chưa đăng nhập' }, 401, origin);
@@ -945,8 +1108,14 @@ createServer(async (req, res) => {
   return sendJson(res, { ok: false, error: 'invalid payload' }, 400, origin);
 }).listen(cfg.port, '127.0.0.1', () => console.log(`Local server sẵn sàng: http://localhost:${cfg.port}`));
 
+// BOT_POLL=0: máy phụ (test/E2E trên bản sao data, cổng khác) — vẫn phục vụ HTTP nhưng
+// KHÔNG giữ long polling Telegram. Hai process cùng token sẽ đá văng nhau (Conflict).
+if (process.env.BOT_POLL === '0') {
+  console.log('BOT_POLL=0 — không chạy bot Telegram (chỉ HTTP).');
+} else {
 console.log('Bot admin đang chạy bằng long polling...');
 for (;;) {
   try { await pollTelegram(); }
   catch (err) { console.error(`Poll lỗi: ${err.message}`); await new Promise((r) => setTimeout(r, 3000)); }
+}
 }

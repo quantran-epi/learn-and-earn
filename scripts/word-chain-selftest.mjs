@@ -1,0 +1,271 @@
+// Kiểm tra luật Nối từ (đấu với AI): 2 lượt/ngày trừ lúc bắt đầu, AI mở màn, xen kẽ lượt,
+// chỉ đếm từ của user, chữ cái nối, không lặp, AI lỗi/chậm KHÔNG phạt user, AI bí trả lượt,
+// lịch mở. Chạy: node scripts/word-chain-selftest.mjs
+import assert from 'node:assert/strict';
+import { readState, writeState, newData, logPoints } from './local-state.mjs';
+import { CHAIN_LEVELS, CHAIN_TURN_MS, CHAIN_DAILY_TURNS, chainOf, turnsLeft, startRun, userTurn, aiTurn, expireRun, chainForClient, scheduleLabel, scheduleOf, vnWeekday, isOpenToday, nextOpenLabel } from './word-chain.mjs';
+
+const TRUE = async () => true;
+const state0 = () => ({ chain: null });
+const NOON = new Date('2026-12-12T12:00:00+07:00').getTime();
+const clock = (t) => () => t;
+const alph = (i) => { let s = ''; do { s = String.fromCharCode(97 + (i % 26)) + s; i = Math.floor(i / 26); } while (i > 0); return s; };
+const wordFor = (letter, i) => `${letter}z${alph(i)}`;
+// AI luôn tìm được từ hợp lệ, tránh từ đã dùng.
+const aiOk = (i = 0) => async (letter, used) => {
+  for (let k = 0; k < 500; k++) { const w = `${letter}y${alph(i + k)}`; if (!used.has(w)) return w; }
+  return null;
+};
+const aiStuck = async () => null;
+
+// --- lượt: 2/ngày, trừ lúc bắt đầu, AI mở màn ---
+{
+  const s = state0();
+  assert.equal(turnsLeft(s, NOON), CHAIN_DAILY_TURNS);
+  const { run } = startRun(s, 'easy', NOON);
+  assert.equal(run.turns, 'user', 'AI mở màn xong là lượt user');
+  assert.equal(run.chain.length, 1);
+  assert.equal(run.chain[0].by, 'ai', 'từ mở màn do AI ra');
+  assert.equal(run.userWords, 0, 'chưa đếm từ user');
+  assert.equal(turnsLeft(s, NOON), 1, 'bắt đầu = trừ 1 lượt ngay');
+  const again = startRun(s, 'hard', NOON + 1000);
+  assert.equal(again.resumed, true, 'lượt dở được nối tiếp');
+  assert.equal(turnsLeft(s, NOON + 1000), 1, 'không trừ thêm lượt');
+  assert.equal(again.run.level, 'easy', 'không cho đổi mức giữa lượt');
+}
+
+// --- hết lượt ---
+{
+  const s = state0();
+  startRun(s, 'easy', NOON);
+  assert.equal(expireRun(s, NOON + CHAIN_TURN_MS + 1), true);
+  startRun(s, 'easy', NOON + CHAIN_TURN_MS + 2);
+  expireRun(s, NOON + 2 * CHAIN_TURN_MS + 5);
+  assert.equal(turnsLeft(s, NOON + 3 * CHAIN_TURN_MS), 0, 'hết 2 lượt');
+  assert.throws(() => startRun(s, 'easy', NOON + 3 * CHAIN_TURN_MS), /Hết lượt/);
+}
+
+// --- admin tặng lượt ---
+{
+  const s = state0();
+  const c = chainOf(s, NOON);
+  c.used = 2; c.bonus = 1;
+  assert.equal(turnsLeft(s, NOON), 1);
+}
+
+// --- từ mở màn đổi mỗi lần ---
+{
+  const s = state0();
+  const words = new Set();
+  for (let i = 0; i < 12; i++) {
+    const { run } = startRun(s, 'easy', NOON);
+    words.add(run.startWord);
+    s.chain.run = null; s.chain.used = 0; s.chain.bonus = 10;
+  }
+  assert.ok(words.size >= 10, `từ mở màn phải đổi (được ${words.size}/12)`);
+}
+
+// --- luồng xen kẽ: user nối -> AI nối -> user…, chỉ đếm từ user ---
+{
+  const s = state0();
+  const { run } = startRun(s, 'easy', NOON);
+  assert.equal(run.chain[0].by, 'ai');
+  await assert.rejects(aiTurn(s, aiOk(), clock(NOON)), /Chưa đến lượt AI/, 'lượt đầu là của user');
+  const u1 = await userTurn(s, wordFor(run.letter, 1), TRUE, clock(NOON + 1000));
+  assert.equal(u1.userWords, 1, 'đếm 1 từ user');
+  assert.equal(u1.dueAi, true, 'xong lượt user -> tới AI');
+  assert.equal(chainOf(s, NOON).run.turns, 'ai');
+  assert.equal(chainOf(s, NOON).run.deadlineAt, 0, 'lượt AI không chạy giờ user');
+  await assert.rejects(userTurn(s, 'zzz', TRUE, clock(NOON + 1100)), /lượt của AI/, 'không cho user đi 2 lần');
+  const a1 = await aiTurn(s, aiOk(), clock(NOON + 3000));
+  assert.equal(a1.stuck, false);
+  assert.equal(a1.chain.length, 3, 'chuỗi có 3 từ');
+  assert.equal(a1.chain.at(-1), a1.word, 'từ AI nằm cuối chuỗi');
+  assert.equal(chainOf(s, NOON).run.turns, 'user', 'AI xong -> lại lượt user');
+  assert.equal(chainOf(s, NOON).run.deadlineAt, NOON + 3000 + CHAIN_TURN_MS, 'giờ user chạy lại đủ 30s');
+  assert.equal(chainOf(s, NOON).run.userWords, 1, 'từ AI KHÔNG đếm vào mục tiêu');
+}
+
+// --- thắng khi đủ từ CỦA USER, đúng điểm mức ---
+for (const level of ['easy', 'medium', 'hard']) {
+  const s = state0();
+  startRun(s, level, NOON);
+  let t = NOON + 1000, i = 0, res = null;
+  while (!res) {
+    const r = chainOf(s, NOON).run;
+    const u = await userTurn(s, wordFor(r.letter, ++i), TRUE, clock(t));
+    t += 500;
+    if (u.won) { res = u; break; }
+    const a = await aiTurn(s, aiOk(i * 100), clock(t));
+    t += 500;
+    assert.equal(a.stuck, false);
+  }
+  assert.equal(res.won, true);
+  assert.equal(res.gained, CHAIN_LEVELS[level].points, `điểm mức ${level}`);
+  assert.equal(res.userWords, CHAIN_LEVELS[level].goal, `user nối đủ ${CHAIN_LEVELS[level].goal} từ`);
+  assert.equal(chainOf(s, NOON).run, null, 'thắng xong dọn lượt');
+}
+
+// --- sai chữ cái / lặp từ (kể cả từ AI vừa ra) ---
+{
+  const s = state0();
+  const { run } = startRun(s, 'easy', NOON);
+  await assert.rejects(userTurn(s, 'zzz', TRUE, clock(NOON)), /chữ/);
+  // Lặp đúng từ AI vừa ra: nếu từ mở màn không bắt đầu bằng chữ nó cần thì lỗi chữ cái
+  // được ưu tiên; dựng chuỗi riêng để chắc chắn rơi vào nhánh lặp.
+  const loopS = state0();
+  const loopRun = startRun(loopS, 'easy', NOON).run;
+  const sameLetter = wordFor(loopRun.letter, 1);
+  await userTurn(loopS, sameLetter, TRUE, clock(NOON + 100));
+  const badAi = await aiTurn(loopS, async () => sameLetter, clock(NOON + 200)).catch((e) => e);
+  assert.equal(badAi.code, 'ai', 'AI trả từ trùng/sai -> coi là AI hỏng, không ghi vào chuỗi');
+  assert.equal(chainOf(loopS, NOON).run.chain.length, 2, 'chuỗi không dài thêm');
+  assert.equal(chainOf(loopS, NOON).run.turns, 'ai', 'vẫn lượt AI để thử lại');
+  await assert.rejects(userTurn(s, `${run.letter}qq`, async () => false, clock(NOON)), /Không phải từ tiếng Anh/);
+}
+
+// --- AI chấm từ user chậm 10s: hạn đẩy theo đúng phần giây user còn lại ---
+{
+  const s = state0();
+  const { run } = startRun(s, 'easy', NOON);
+  const sentAt = NOON + CHAIN_TURN_MS - 8_000;     // user gửi lúc còn 8s
+  let reads = 0;
+  const drift = () => (reads++ === 0 ? sentAt : sentAt + 10_000);   // AI mất 10s rồi từ chối
+  const err = await userTurn(s, wordFor(run.letter, 1), async () => false, drift).catch((e) => e);
+  assert.equal(err.code, 'notenglish');
+  assert.equal(chainOf(s, NOON).run.deadlineAt, sentAt + 10_000 + 8_000, 'AI chậm không ăn giờ user');
+}
+
+// --- lượt AI chậm: user được đủ 30s sau khi AI xong ---
+{
+  const s = state0();
+  const { run } = startRun(s, 'easy', NOON);
+  await userTurn(s, wordFor(run.letter, 1), TRUE, clock(NOON + 1000));
+  const a = await aiTurn(s, aiOk(), clock(NOON + 11_000));     // AI nghĩ 10s
+  assert.equal(a.deadlineAt, NOON + 11_000 + CHAIN_TURN_MS, 'user có đủ 30 giây sau khi AI xong');
+}
+
+// --- AI lỗi: không mất lượt, chuỗi nguyên, không kẹt lượt AI ---
+{
+  const s = state0();
+  const { run } = startRun(s, 'easy', NOON);
+  const boom = async () => { throw new Error('9router 500'); };
+  const err = await userTurn(s, wordFor(run.letter, 1), boom, clock(NOON + 500)).catch((e) => e);
+  assert.equal(err.code, 'ai');
+  assert.equal(turnsLeft(s, NOON + 500), 1, 'AI lỗi không trừ lượt');
+  assert.equal(chainOf(s, NOON + 500).run.turns, 'user', 'vẫn lượt user để thử lại');
+  assert.equal(chainOf(s, NOON + 500).run.chain.length, 1, 'chuỗi còn nguyên');
+  const u = await userTurn(s, wordFor(run.letter, 2), TRUE, clock(NOON + 1000));
+  assert.equal(u.dueAi, true);
+  const err2 = await aiTurn(s, boom, clock(NOON + 1500)).catch((e) => e);
+  assert.equal(err2.code, 'ai');
+  assert.equal(chainOf(s, NOON + 1500).run.turns, 'ai', 'AI nối lỗi thì vẫn lượt AI, không kẹt user');
+}
+
+// --- AI không tìm được từ = AI CHỊU THUA, user thắng lượt + đủ điểm mức ---
+for (const level of ['easy', 'medium', 'hard']) {
+  const s = state0();
+  const { run } = startRun(s, level, NOON);
+  await userTurn(s, wordFor(run.letter, 1), TRUE, clock(NOON + 1000));
+  const a = await aiTurn(s, aiStuck, clock(NOON + 2000));
+  assert.equal(a.aiGaveUp, true, 'AI không tìm được từ -> chịu thua');
+  assert.equal(a.won, true, 'user thắng lượt');
+  assert.equal(a.gained, CHAIN_LEVELS[level].points, `nhận đủ điểm mức ${level}`);
+  assert.equal(chainOf(s, NOON).run, null, 'kết thúc ngay, không trả lượt');
+}
+
+// --- AI chịu thua xong thì không còn lượt để nối/cộng điểm lần hai ---
+{
+  const s = state0();
+  startRun(s, 'easy', NOON);
+  const letter = chainOf(s, NOON).run.letter;
+  await userTurn(s, wordFor(letter, 1), TRUE, clock(NOON + 1000));
+  await aiTurn(s, aiStuck, clock(NOON + 2000));
+  const err = await userTurn(s, 'apple', TRUE, clock(NOON + 3000)).catch((e) => e);
+  assert.equal(err.code, 'norun', 'hết lượt sau khi AI chịu thua');
+}
+
+// --- quá giờ = thua ---
+{
+  const s = state0();
+  const { run } = startRun(s, 'easy', NOON);
+  const err = await userTurn(s, wordFor(run.letter, 1), TRUE, clock(NOON + CHAIN_TURN_MS + 1)).catch((e) => e);
+  assert.equal(err.code, 'timeout');
+  assert.equal(chainOf(s, NOON + CHAIN_TURN_MS + 1).run, null);
+}
+
+// --- qua ngày: reset 2 lượt ---
+{
+  const s = state0();
+  const c = chainOf(s, NOON);
+  c.used = 2;
+  assert.equal(turnsLeft(s, NOON), 0);
+  assert.equal(turnsLeft(s, NOON + 86_400_000), CHAIN_DAILY_TURNS);
+}
+
+// --- client view: có ai/user, không lộ bonus/recent ---
+{
+  const s = state0();
+  startRun(s, 'medium', NOON);
+  const v = chainForClient(s, NOON);
+  assert.equal(v.run.goal, 15);
+  assert.equal(v.run.turns, 'user');
+  assert.deepEqual(v.run.by, ['ai']);
+  assert.equal(v.bonus, undefined);
+  assert.equal(v.run.recent, undefined);
+}
+
+// --- tích hợp: điểm vào xp + sổ cái ---
+{
+  const data = newData();
+  const uid = 'u:chainer';
+  const st = readState(data, uid);
+  st.chain = null;
+  startRun(st, 'easy', NOON);
+  let i = 0, res = null;
+  while (!res) {
+    const r = chainOf(st, NOON).run;
+    const u = await userTurn(st, wordFor(r.letter, ++i), TRUE, clock(NOON + i * 100));
+    if (u.won) { res = u; break; }
+    await aiTurn(st, aiOk(i * 100), clock(NOON + i * 100 + 50));
+  }
+  st.xp = (Number(st.xp) || 0) + res.gained;
+  writeState(data, uid, st);
+  logPoints(data, uid, 'chain', res.gained, st.xp, 'Nối từ tiếng Anh');
+  assert.equal(readState(data, uid).xp, 10);
+  assert.equal(data.xpLog.at(-1).type, 'chain');
+}
+
+// --- lịch mở: đọc từ config, mặc định T7+CN ---
+{
+  const cfg = {};
+  assert.deepEqual(scheduleOf(cfg, 'chain'), [6, 0]);
+  assert.equal(scheduleLabel(scheduleOf(cfg, 'chain')), 'T7, CN');
+  const sat = new Date('2026-12-12T12:00:00+07:00').getTime();
+  const mon = new Date('2026-12-14T12:00:00+07:00').getTime();
+  assert.equal(vnWeekday(sat), 6);
+  assert.equal(vnWeekday(mon), 1);
+  assert.equal(isOpenToday(cfg, 'chain', sat), true);
+  assert.equal(isOpenToday(cfg, 'chain', mon), false);
+  assert.equal(nextOpenLabel([6, 0], mon), 'T7');
+  cfg.minigames = { chain: { days: [1] } };
+  assert.equal(isOpenToday(cfg, 'chain', mon), true);
+  assert.equal(isOpenToday(cfg, 'chain', sat), false);
+}
+
+// --- thắng xong không nối tiếp được nữa ---
+{
+  const s = state0();
+  startRun(s, 'easy', NOON);
+  let i = 0, res = null;
+  while (!res) {
+    const r = chainOf(s, NOON).run;
+    const u = await userTurn(s, wordFor(r.letter, ++i), TRUE, clock(NOON + i * 100));
+    if (u.won) { res = u; break; }
+    await aiTurn(s, aiOk(i * 100), clock(NOON + i * 100 + 50));
+  }
+  const err = await userTurn(s, 'apple', TRUE, clock(NOON + 9999)).catch((e) => e);
+  assert.equal(err.code, 'norun');
+}
+
+console.log('OK — nối từ: 2 lượt/ngày trừ lúc start, AI mở màn + xen kẽ, chỉ đếm từ user, chữ cái, không lặp, AI lỗi/chậm không phạt user, AI chịu thua = user thắng, qua ngày reset, lịch T7+CN');

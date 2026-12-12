@@ -67,6 +67,8 @@ export const EMPTY_STATE = () => ({
   winter12: { done: {} },   // 12 Đêm: { done: { <đêm>: {right,total,at} } }
   fish: { done: {}, try: {}, rewardAt: 0 }, // Cá Lớn: { done: {<vùng>}, try: {<vùng>: n}, rewardAt }
   sponza: { found: {}, finalAt: 0 }, // Ngôi Đền: { found: { <vật>: {...} }, finalAt }
+  // Nối từ tiếng Anh: { day, used, bonus, recent:[], run }. Luật + hạn giờ ở scripts/word-chain.mjs.
+  chain: null,
   // Sự kiện, TỔNG QUÁT theo loại: { [eventType]: { on: ts, data: {...} } }. Rỗng = user không thấy gì.
   // Thêm loại event mới = thêm một khoá, không phải sửa schema.
   events: {},

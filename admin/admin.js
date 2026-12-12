@@ -295,7 +295,8 @@
         + '<span class="item-name">' + esc(u.id) + ev + '</span>'
         + '<span class="item-sub">' + u.xp + '✦ · ' + u.streak + ' ngày streak · ' + u.activeDays + ' ngày active</span>'
         + '<span class="item-sub">' + last + '</span></span>'
-        + '<span class="item-cost">+' + '✦' + '</span></button></li>';
+        + '<span class="item-cost">+' + '✦' + '</span></button>'
+        + '<button class="btn btn-ghost btn-sm" type="button" data-chain-give="' + esc(u.id) + '">Tặng lượt nối từ</button></li>';
     }).join('');
   }
 
@@ -423,6 +424,36 @@
     }, function () { cb.disabled = false; cb.checked = !want; note('Lỗi mạng', true); });
   }
 
+  // Tặng lượt nối từ. Copy đã duyệt: hộp riêng "Tặng lượt nối từ · <userId>".
+  var chainGiveUid = '';
+  function openChainGive(uid) {
+    chainGiveUid = uid;
+    $('cg-title').textContent = 'Tặng lượt nối từ · ' + uid;
+    $('cg-amount').value = '1';
+    $('cg-msg').className = 'msg';
+    $('cg-msg').textContent = '';
+    openDlg($('d-chaingive'));
+  }
+  (function bindChainGive() {
+    var list = $('u-list');
+    list.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-chain-give]');
+      if (b) { e.stopPropagation(); openChainGive(b.getAttribute('data-chain-give')); }
+    }, true);
+  })();
+  $('cg-save').onclick = function () {
+    if (!chainGiveUid) return;
+    var btn = this;
+    btn.disabled = true;
+    api('chain-give', { userId: chainGiveUid, amount: Number($('cg-amount').value) }).then(function (res) {
+      btn.disabled = false;
+      if (!res.body.ok) { $('cg-msg').className = 'msg bad'; $('cg-msg').textContent = res.body.error || 'Chưa tặng được'; return; }
+      closeDlg($('d-chaingive'));
+      note('Đã tặng lượt · còn ' + res.body.turnsLeft + ' lượt hôm nay');
+      load();
+    });
+  };
+
   var giving = null;
   $('u-list').onclick = function (e) {
     var btn = e.target.closest('[data-user]');
@@ -518,8 +549,47 @@
   };
 
   // ---------- Cấu hình ----------
+  var DAYS = [['T2',1],['T3',2],['T4',3],['T5',4],['T6',5],['T7',6],['CN',0]];
+  function renderMinigameSchedule() {
+    var box = $('c-minigames');
+    if (!box) return;
+    box.innerHTML = (state.minigames || []).map(function (g) {
+      var on = g.days || [];
+      return '<div class="field"><span>' + esc(g.name) + '</span><div class="row mini-days">'
+        + DAYS.map(function (d) {
+          return '<label class="row"><input type="checkbox" data-mini-day="' + g.id + '" value="' + d[1] + '"' + (on.indexOf(d[1]) >= 0 ? ' checked' : '') + '> ' + d[0] + '</label>';
+        }).join('') + '</div></div>';
+    }).join('') || '<p class="muted sm">Chưa có minigame.</p>';
+  }
+
+  $('c-mini-save').onclick = function () {
+    var btn = this;
+    var games = state.minigames || [];
+    var jobs = games.map(function (g) {
+      var days = Array.prototype.map.call(document.querySelectorAll('[data-mini-day="' + g.id + '"]:checked'), function (cb) { return Number(cb.value); });
+      return [g.id, days];
+    });
+    btn.disabled = true;
+    var chain = Promise.resolve(), fail = null;
+    jobs.forEach(function (j) {
+      chain = chain.then(function () {
+        if (fail) return;
+        return api('minigame-schedule', { id: j[0], days: j[1] }).then(function (res) {
+          if (!res.body.ok) fail = res.body.error || 'Chưa lưu được';
+        });
+      });
+    });
+    chain.then(function () {
+      btn.disabled = false;
+      if (fail) return note(fail, true);
+      note('Đã lưu lịch minigame');
+      load();
+    });
+  };
+
   function renderConfig() {
     $('c-rate').value = state.rate;
+    renderMinigameSchedule();
     $('c-cheers').innerHTML = (state.cheers || []).map(function (t, i) {
       return '<li class="item item-static"><span class="item-main"><span class="item-name">' + (i + 1) + '. ' + esc(t) + '</span></span>'
         + '<button class="btn btn-ghost btn-sm" data-cheer-edit="' + i + '">Sửa</button>'
@@ -758,7 +828,7 @@
         + totals.map(function (k) {
           var v = points.byType[k];
           return '<div class="lesson-q"><span class="lesson-q-main">' + (TYPE_ICON[k] || '•') + ' ' + esc(TYPE_LABEL[k] || k) + '</span>'
-            + '<span class="lesson-q-tag" style="color:' + (v < 0 ? '#D64545' : '#16794A') + '">' + fmtPoints(v) + ' ✦</span></div>';
+            + '<span class="lesson-q-tag ' + (v < 0 ? 'is-bad' : 'is-ok') + '">' + fmtPoints(v) + ' ✦</span></div>';
         }).join('') + '</div></li>';
     }
     $('pt-list').innerHTML += rows.map(function (r) {
@@ -766,7 +836,7 @@
       return '<li class="item item-static"><div class="item-main">'
         + '<div class="lesson-title">' + (TYPE_ICON[r.type] || '•') + ' ' + esc(TYPE_LABEL[r.type] || r.type) + ' · ' + esc(r.userId) + '</div>'
         + '<div class="item-sub">' + fmtFull(r.at) + (r.why ? ' · ' + esc(r.why) : '') + '</div>'
-        + '</div><span class="item-cost ' + cls + '" style="color:' + (r.gained < 0 ? '#D64545' : '#16794A') + '">' + fmtPoints(r.gained) + '<small class="muted"> → ' + (r.after === null ? '—' : r.after.toLocaleString('vi-VN')) + '</small></span></li>';
+        + '</div><span class="item-cost ' + cls + '">' + fmtPoints(r.gained) + '<small class="muted"> → ' + (r.after === null ? '—' : r.after.toLocaleString('vi-VN')) + '</small></span></li>';
     }).join('') || '<li><p class="muted">Không có lần đổi điểm nào trong khoảng này.</p></li>';
   }
 

@@ -139,6 +139,10 @@ details.card[open] summary { margin-bottom: var(--sp-3); }
 .lesson-q-tag { flex: 0 0 auto; white-space: nowrap; font-weight: 800; font-size: 11px; }
 .lesson-q.is-ok .lesson-q-tag { color: #16794A; }
 .lesson-q.is-bad .lesson-q-tag { color: #D64545; }
+/* Tab Điểm: cộng/trừ tô màu bằng class, KHÔNG dùng style="" — CSP của trang là
+   style-src 'self' nên thuộc tính style bị chặn và mọi số điểm ra màu vàng mặc định. */
+.item-cost.is-ok { color: #16794A; }
+.item-cost.is-bad { color: #D64545; }
 .lesson-block { display: grid; gap: 2px; }
 .lesson-block + .lesson-block { margin-top: var(--sp-3); border-top: 1px solid var(--line); padding-top: var(--sp-3); }
 .lesson-head { font-size: 11px; font-weight: 800; letter-spacing: .06em; color: var(--ink-soft); text-transform: uppercase; }

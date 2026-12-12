@@ -18,7 +18,9 @@ tự restart mỗi 60s — kiểm tra nó sống trước khi restart tay (trán
 ```sh
 lsof -ti :8787 | head -1                      # pid server
 curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8787/content/manifest   # 200 = sống
-tailscale funnel status | grep "127.0.0.1:8787"                                    # funnel trỏ đúng
+tailscale funnel status | grep -E "127.0.0.1:(8901|8787)"                          # funnel trỏ đúng
+# 8901 = proxy tĩnh (đúng khi proxy sống: forward POST xuống 8787 + phục vụ docs/, index.html).
+# Chỉ thấy 8787 khi KHÔNG có proxy — khi đó file tĩnh 404 hàng loạt.
 curl -s -o /dev/null -w '%{http_code}\n' https://quans-mac-mini.tailcf66a2.ts.net/content/manifest  # 200 = ra ngoài được
 pgrep -fl 'bots-watchdog.sh'                  # watchdog còn sống?
 ```

@@ -17,7 +17,7 @@ const MYSTERY_HINTS = {
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const screens = ['home', 'lesson', 'practice', 'exam', 'missions', 'rewards', 'promos', 'gifts', 'collection', 'profile', 'map'];
+const screens = ['home', 'lesson', 'practice', 'exam', 'missions', 'rewards', 'promos', 'gifts', 'collection', 'profile', 'map', 'minigames'];
 const GRADE_NAMES = { grade9: 'Lớp 9', grade8: 'Lớp 8', grade7: 'Lớp 7', grade6: 'Lớp 6', grade10: 'Lớp 10' };
 let aiSeq = 0;
 const actionId = () => globalThis.crypto?.randomUUID?.() || `a-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -1291,6 +1291,84 @@ function paintPromoFab() {
   if (!promoTick) promoTick = setInterval(paintPromoFab, 1000);
 }
 
+// ---------- Minigame: màn danh sách + nút nổi mở màn ----------
+// Lịch mở do server quyết (POST /minigames), client chỉ hiển thị. Ngoài lịch vẫn liệt kê,
+// nút disable + lý do; server cũng chặn ở /chain nên không thể lách bằng cách gọi thẳng.
+let miniData = null;
+async function loadMinigames() {
+  const endpoint = getState().endpoint;
+  if (!endpoint) return null;
+  try {
+    const res = await fetch(`${endpoint}/minigames`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: getState().token }),
+    });
+    const data = await res.json();
+    if (data && data.ok) miniData = data.games;
+  } catch { /* mất mạng: giữ dữ liệu cũ, màn vẫn vẽ được */ }
+  return miniData;
+}
+
+function renderMinigames() {
+  const el = $('#screen-minigames');
+  const games = miniData;
+  const openCount = (games || []).filter((g) => g.open).length;
+  const played = (games || []).filter((g) => g.turnsLeft === 0).length;
+  const head = games
+    ? `${games.length} game · ${openCount} mở hôm nay${played ? ` · ${played} hết lượt` : ''}`
+    : 'Đang tải…';
+  el.innerHTML = `
+    <div class="mini-head">
+      <h2>Minigame</h2>
+      <p class="muted">Mỗi game mở theo lịch riêng. Chọn một game để chơi.</p>
+      <span class="mini-count">${esc(head)}</span>
+    </div>
+    ${!games ? '<div class="mini-skel" aria-hidden="true"></div>' : games.map((g) => {
+      const ready = g.open && (g.turnsLeft === null || g.turnsLeft > 0);
+      const reason = !g.open ? (g.nextOpen === 'không có lịch' ? 'Đóng hôm nay' : `Đóng hôm nay · mở ${g.nextOpen}`) : 'Hết lượt hôm nay';
+      return `<article class="mini-kcard ${g.open ? 'is-open' : 'is-closed'}">
+        <div class="mini-kcard-top">
+          <span class="mini-ico" aria-hidden="true">${esc(g.icon)}</span>
+          <div class="mini-kcard-main">
+            <div class="mini-kcard-name">
+              <b>${esc(g.name)}</b>
+              <span class="mini-badge ${g.open ? 'is-open' : 'is-closed'}">${g.open ? 'Mở hôm nay' : 'Đóng hôm nay'}</span>
+            </div>
+            <p class="mini-desc">${esc(g.desc)}</p>
+            <div class="mini-meta">
+              <span class="mini-tag">📅 ${g.schedule ? `Mở ${esc(g.schedule)}` : 'Chưa đặt lịch'}</span>
+              <span class="mini-tag">🎯 ${g.daily} lượt mỗi ngày</span>
+            </div>
+          </div>
+        </div>
+        <div class="mini-kcard-foot">
+          ${ready
+            ? `<button class="mini-go" type="button" data-mini="${esc(g.id)}">Chơi →</button>`
+            : `<button class="mini-go" type="button" disabled>${esc(g.open ? 'Hết lượt' : 'Đóng hôm nay')}</button>
+               <span class="mini-why">${esc(reason)}</span>`}
+        </div>
+      </article>`;
+    }).join('')}
+    ${games && games.length < 2 ? `<div class="mini-soon"><b>Sắp có game mới</b><span>Đang chuẩn bị thêm trò chơi — quay lại nhé.</span></div>` : ''}`;
+  el.querySelectorAll('[data-mini]').forEach((b) => {
+    b.onclick = () => location.assign('./docs/word-chain.html');
+  });
+  if (!games) loadMinigames().then(() => { if (view.name === 'minigames') renderMinigames(); });
+}
+
+// Nút nổi Minigame: CHỈ icon game (sếp chốt 2026-12-12). Bấm → màn danh sách minigame;
+// lịch mở nằm trong danh sách, không nằm trên nút.
+function paintMiniFab() {
+  let el = $('#mini-fab');
+  if (el) return;
+  el = document.createElement('button');
+  el.id = 'mini-fab'; el.className = 'mini-fab'; el.type = 'button';
+  el.setAttribute('aria-label', 'Minigame');
+  el.innerHTML = '<span class="mini-fab-ico" aria-hidden="true">🎮</span>';
+  el.onclick = () => show('minigames');
+  document.body.appendChild(el);
+}
+
 function promoDialog(promo) {
   return new Promise((resolve) => {
     const dlg = document.createElement('dialog');
@@ -2283,6 +2361,19 @@ function sanitizeAiHtml(html) {
   return String(html || '').replace(/\r/g, '').split('\n').filter((x) => x.trim()).map((x) => `<p>${esc(x)}</p>`).join('') || '<p class="muted">AI không trả về nội dung.</p>';
 }
 
+// Loading khi gọi AI: spinner ba chấm nhịp thở + câu cute xoay 2.5 giây.
+// Dùng chung cho giải thích bài luyện/thử thách (modal) và mọi chỗ chờ AI khác.
+const AI_CUTE = ['Đang nhờ AI nghĩ chút xíu…', 'AI đang gọt bút chì…', 'Chờ AI lật sách tra cứu…', 'AI đang vắt óc suy nghĩ…', 'Sắp xong rồi, đợi AI thêm chút nha…'];
+let aiCuteTimer = 0;
+function stopAiLoading() { clearInterval(aiCuteTimer); aiCuteTimer = 0; }
+function startAiLoading(host) {
+  stopAiLoading();
+  host.innerHTML = `<div class="ai-load"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="txt"><span class="ai-load-txt">${AI_CUTE[0]}</span><span class="sub">Thường mất vài giây thôi.</span></span></div>`;
+  const label = host.querySelector('.ai-load-txt');
+  let i = 0;
+  aiCuteTimer = setInterval(() => { i = (i + 1) % AI_CUTE.length; if (label) label.textContent = AI_CUTE[i]; }, 2500);
+}
+
 // subjectOf: event vùng đất dùng môn của địa danh, không phải môn đang chọn ở topbar.
 async function askAI(item, subjectOf) {
   const modal = $('#ai-modal');
@@ -2296,8 +2387,8 @@ async function askAI(item, subjectOf) {
     'Trả lời bằng HTML ngắn gọn, chỉ dùng <p>, <strong>, <ul>, <li>, <code>. Không dùng thuộc tính, class, id, script, style, ảnh hoặc link. Tối đa 400 từ.',
   ].join('\n');
   modal.hidden = false;
-  body.innerHTML = '<p class="muted">Đang gửi câu hỏi tới AI...</p>';
-  $('#ai-close').onclick = () => { aiSeq++; modal.hidden = true; };
+  startAiLoading(body);
+  $('#ai-close').onclick = () => { aiSeq++; stopAiLoading(); modal.hidden = true; };
   try {
     const res = await fetch(`${getState().endpoint || ''}/ask`, {
       method: 'POST',
@@ -2305,9 +2396,11 @@ async function askAI(item, subjectOf) {
       body: JSON.stringify({ prompt, token: getState().token }),
     }).then((r) => r.json().catch(() => ({ ok: false, error: `HTTP ${r.status}` })));
     if (seq !== aiSeq) return;
+    stopAiLoading();
     if (!res.ok) throw new Error(res.error || 'AI chưa trả lời được');
     body.innerHTML = `<div class="ai-answer">${sanitizeAiHtml(res.answer || '')}</div>`;
   } catch (err) {
+    stopAiLoading();
     if (seq === aiSeq) body.innerHTML = `<p>${esc(err.message)}</p><p class="muted">Kiểm tra địa chỉ kết nối trong phần Cá nhân.</p>`;
   }
 }
@@ -2401,8 +2494,9 @@ async function hydrate() {
 
 function render() {
   renderStats();
-  ({ home: renderHome, lesson: renderLesson, practice: renderPractice, exam: renderExam, missions: renderMissions, rewards: renderRewards, promos: renderPromos, gifts: renderGifts, collection: renderCollection, profile: renderProfile, map: renderMap }[view.name] || renderHome)();
+  ({ home: renderHome, lesson: renderLesson, practice: renderPractice, exam: renderExam, missions: renderMissions, rewards: renderRewards, promos: renderPromos, gifts: renderGifts, collection: renderCollection, profile: renderProfile, map: renderMap, minigames: renderMinigames }[view.name] || renderHome)();
   paintPromoFab();
+  paintMiniFab();
   checkPromoExpiry();
 }
 

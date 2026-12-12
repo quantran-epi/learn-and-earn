@@ -1,0 +1,251 @@
+// Trang chơi Nối từ tiếng Anh. Cùng origin với app nên đọc kết nối đã lưu
+// (IndexedDB len10-quest / auth:v1) qua js/event-api.js — không nhét token vào URL.
+// Luật + đồng hồ ở server; trang này CHỈ hiển thị. Sai lệch đồng hồ máy không ảnh hưởng:
+// mọi hạn giờ tính bằng hiệu (serverNow - serverNowLúcNhận) + deadlineAt server trả.
+import { eventSession } from './event-api.js';
+import { floatGain } from './event-fx.js';
+
+const $ = (id) => document.getElementById(id);
+const LEVEL_KEY = 'chain:level';
+// Loading cute đã duyệt — xoay 2.5 giây/câu.
+const CUTE = ['Đang nhờ AI nghĩ chút xíu…', 'AI đang gọt bút chì…', 'Chờ AI lật sách tra cứu…', 'AI đang vắt óc suy nghĩ…', 'Sắp xong rồi, đợi AI thêm chút nha…'];
+
+const view = { level: localStorage.getItem(LEVEL_KEY) || 'easy', sess: null, run: null, timer: 0, cute: 0, loading: false };
+let clockSkew = 0;      // serverNow - Date.now() lúc nhận phản hồi
+
+const syncClock = (serverNow) => { if (Number.isFinite(serverNow)) clockSkew = serverNow - Date.now(); };
+const nowOnServer = () => Date.now() + clockSkew;
+const show = (el) => { for (const id of ['v-start', 'v-play', 'v-end', 'v-block']) $(id).hidden = id !== el; };
+const setMsg = (t, kind = '') => { const el = $('v-msg'); el.textContent = t || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); };
+
+// Route riêng POST /chain (không phải root như action của event).
+async function call(op, payload = {}) {
+  try {
+    const res = await fetch(`${view.sess.endpoint}/chain`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: view.sess.token, op, ...payload }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (data && Number.isFinite(data.now)) syncClock(data.now);
+    if (!res.ok || !data.ok) return { ok: false, error: data.error || `HTTP ${res.status}` };
+    return { ok: true, data };
+  } catch {
+    return { ok: false, error: 'Không kết nối được server' };
+  }
+}
+
+// ---------- Loading AI dùng chung (spinner + câu cute) ----------
+function startLoading(text) {
+  view.loading = true;
+  stopTimer();
+  $('v-ask').hidden = true;
+  $('v-loading').hidden = false;
+  if (text) $('v-load-txt').textContent = text;
+  else {
+    $('v-load-txt').textContent = CUTE[0];
+    clearInterval(view.cute);
+    view.cute = setInterval(() => {
+      const i = CUTE.indexOf($('v-load-txt').textContent);
+      $('v-load-txt').textContent = CUTE[(i + 1) % CUTE.length];
+    }, 2500);
+  }
+}
+function stopLoading() {
+  view.loading = false;
+  clearInterval(view.cute); view.cute = 0;
+  $('v-loading').hidden = true;
+}
+
+// ---------- Countdown: chỉ chạy trong LƯỢT CỦA BẠN ----------
+function stopTimer() { clearInterval(view.timer); view.timer = 0; }
+const RING = 2 * Math.PI * 30;   // chu vi vòng r=30
+function startTimer(deadlineAt) {
+  stopTimer();
+  if (!deadlineAt) return;
+  const ring = $('v-ring');
+  const paint = () => {
+    const left = Math.max(0, deadlineAt - nowOnServer());
+    const frac = Math.max(0, Math.min(1, left / 30000));
+    if (ring) ring.style.strokeDashoffset = String(RING * (1 - frac));
+    $('v-timer').classList.toggle('low', left <= 10000);
+    $('v-timer').classList.remove('turn-ai');
+    $('v-secs').textContent = String(Math.ceil(left / 1000));
+    $('v-turn').textContent = `Lượt của bạn · còn ${Math.ceil(left / 1000)}s`;
+    if (left <= 0) { stopTimer(); refresh(); }   // server quyết thắng/thua
+  };
+  paint();
+  view.timer = setInterval(paint, 200);
+}
+
+function paintChain(run, freshFrom = -1) {
+  const by = run.by || [];
+  const box = $('v-chain');
+  const prev = box.querySelectorAll('.bubble').length;
+  box.innerHTML = run.chain.map((w, i) => {
+    const ai = by[i] === 'ai';
+    return `<div class="bubble ${ai ? '' : 'me'} ${i >= freshFrom && i >= prev ? 'new' : ''}">
+      <span class="who" aria-hidden="true">${ai ? '🤖' : '🙋'}</span><span class="txt">${esc(w)}</span></div>`;
+  }).join('');
+  if (run.chain.length > prev) box.scrollTop = box.scrollHeight;
+  $('v-progress').textContent = `Bạn đã nối: ${run.userWords}/${run.goal}`;
+}
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function paintPlay(run) {
+  view.run = run;
+  show('v-play');
+  paintChain(run);
+  if (run.turns === 'ai') {
+    // Lượt AI: đồng hồ dừng, hiện loading tới khi AI nối xong.
+    $('v-turn').textContent = 'Lượt của AI';
+    $('v-timer').classList.add('turn-ai');
+    $('v-timer').classList.remove('low');
+    $('v-secs').textContent = '🤖';
+    $('v-hint').textContent = `AI phải nối tiếp bằng chữ ${run.letter.toUpperCase()}`;
+    startLoading('AI đang tìm từ…');
+    runAiTurn();
+    return;
+  }
+  $('v-hint').textContent = `Nối tiếp bằng chữ ${run.letter.toUpperCase()}`;
+  $('v-ask').hidden = false;
+  $('v-word').value = '';
+  $('v-word').disabled = false;
+  $('v-send').disabled = false;
+  setMsg('');
+  startTimer(run.deadlineAt);
+  setTimeout(() => { try { $('v-word').focus(); } catch {} }, 60);
+}
+
+// AI chưa kịp nối ở lần trước (mất mạng / AI lỗi): gọi op 'ai'.
+async function runAiTurn() {
+  const r = await call('ai');
+  if (!r.ok) { stopLoading(); setMsg(r.error || 'AI đang bận, thử lại sau vài giây. Bạn không mất lượt.', 'bad'); $('v-ask').hidden = false; $('v-send').disabled = false; return; }
+  stopLoading();
+  const d = r.data;
+  if (d.won) return finish(d);
+  paintPlay(d.run);
+}
+
+// ---------- Bắt đầu ----------
+function paintLevels(levels) {
+  $('v-levels').innerHTML = levels.map((l) => `
+    <button type="button" data-lvl="${l.id}" aria-pressed="${l.id === view.level}">
+      <span class="grow"><b>${esc(l.name)} · ${l.goal} từ</b><small>${l.points} điểm mỗi lần thắng</small></span>
+    </button>`).join('');
+  [...$('v-levels').querySelectorAll('[data-lvl]')].forEach((b) => {
+    b.onclick = () => {
+      view.level = b.dataset.lvl;
+      localStorage.setItem(LEVEL_KEY, view.level);
+      [...$('v-levels').querySelectorAll('[data-lvl]')].forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.lvl === view.level)));
+    };
+  });
+}
+
+async function startGame() {
+  $('v-go').disabled = true;
+  const r = await call('start', { level: view.level });
+  $('v-go').disabled = false;
+  if (!r.ok) {
+    if (r.error && r.error.startsWith('Game chỉ mở')) return block(r.error);
+    if (r.error && r.error.startsWith('Hết lượt')) return block('Hết lượt hôm nay', 'Mai quay lại nhé.');
+    return setMsg(r.error || 'Chưa bắt đầu được', 'bad');
+  }
+  paintPlay(r.data.run);
+  $('v-turns') && ($('v-turns').textContent = `Lượt còn lại hôm nay: ${r.data.turnsLeft}`);
+}
+
+function block(title, sub = '') {
+  show('v-block');
+  $('v-block-body').innerHTML = `<b>${esc(title)}</b>${sub ? `<br><span class="muted">${esc(sub)}</span>` : ''}`;
+}
+
+// ---------- Kết thúc ----------
+async function finish(d) {
+  stopLoading(); stopTimer();
+  show('v-end');
+  const cache = Number(localStorage.getItem('chain:xp') || 0);
+  localStorage.setItem('chain:xp', String(Number(d.xp) || cache));
+  if (d.won) {
+    $('v-end-ico').textContent = d.aiGaveUp ? '🤖' : '🎉';
+    $('v-end-title').textContent = d.aiGaveUp ? 'AI chịu thua!' : 'Thắng!';
+    $('v-end-body').innerHTML = `Chuỗi ${d.userWords} từ của bạn. <b>+${d.gained} ✦</b>`;
+    floatGain(d.gained, 'Nối từ tiếng Anh');
+    $('v-again').textContent = 'Chơi lại';
+    $('v-again').hidden = false;
+    $('v-close').hidden = true;
+  } else {
+    $('v-end-ico').textContent = '⏰';
+    $('v-end-title').textContent = 'Hết lượt';
+    $('v-end-body').innerHTML = `Chuỗi dừng ở ${d.userWords || 0}/${d.goal || 0} từ.`;
+    $('v-again').textContent = 'Chơi lại';
+    $('v-again').hidden = false;
+    $('v-close').hidden = false;
+  }
+}
+
+// Đồng hồ chạy hết -> hỏi server trạng thái thật (server quyết thắng/thua).
+async function refresh() {
+  const r = await call('state');
+  if (!r.ok) return;
+  const d = r.data;
+  if (!d.run) {
+    stopLoading();
+    return finish({ won: false, userWords: 0, goal: 0 });
+  }
+  if (d.run.turns === 'ai') { paintPlay(d.run); return; }
+  paintPlay(d.run);
+}
+
+// ---------- Gửi từ ----------
+$('v-send').onclick = () => {
+  const w = $('v-word').value.trim().toLowerCase();
+  if (!/^[a-z]{2,20}$/.test(w)) return setMsg('Chỉ dùng chữ cái tiếng Anh, 2–20 ký tự', 'bad');
+  $('v-confirm-body').textContent = `Bạn gửi “${w}”. Sau khi gửi không sửa được.`;
+  $('v-confirm').showModal ? $('v-confirm').showModal() : $('v-confirm').setAttribute('open', '');
+  pendingWord = w;
+};
+$('v-word').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); $('v-send').click(); } };
+let pendingWord = '';
+const closeConfirm = () => { if ($('v-confirm').close) $('v-confirm').close(); else $('v-confirm').removeAttribute('open'); };
+$('v-no').onclick = closeConfirm;
+$('v-yes').onclick = async () => {
+  const w = pendingWord;
+  closeConfirm();
+  if (!w) return;
+  stopTimer();
+  $('v-word').disabled = true;
+  $('v-send').disabled = true;
+  startLoading();          // câu cute: đang chờ AI kiểm tra từ
+  const r = await call('link', { word: w });
+  stopLoading();
+  if (!r.ok) {
+    if (r.error && r.error.startsWith('Hết giờ')) return refresh();
+    $('v-word').disabled = false;
+    $('v-send').disabled = false;
+    setMsg(r.error || 'Chưa gửi được', 'bad');
+    // Sai thì tiếp tục lượt hiện tại (giờ vẫn chạy theo server).
+    return startTimer(view.run?.deadlineAt);
+  }
+  const d = r.data;
+  if (d.won) return finish(d);
+  if (d.ai && d.ai.aiGaveUp) return finish(d.ai);
+  paintPlay(d.run);
+};
+
+$('v-go').onclick = startGame;
+$('v-again').onclick = () => { show('v-start'); startGame(); };
+$('v-close').onclick = () => location.assign('../index.html#minigames');
+
+// ---------- Khởi động ----------
+(async () => {
+  view.sess = await eventSession();
+  if (!view.sess) { block('Chưa đăng ký tài khoản', 'Mở app, đăng ký rồi quay lại nhé.'); return; }
+  const r = await call('state');
+  if (!r.ok) { block(r.error || 'Không tải được', 'Kiểm tra kết nối rồi thử lại.'); return; }
+  const d = r.data;
+  paintLevels(d.levels || []);
+  if (d.run) return paintPlay(d.run);
+  show('v-start');
+  $('v-turns').textContent = `Lượt còn lại hôm nay: ${d.turnsLeft}`;
+  if (d.turnsLeft <= 0) { $('v-go').disabled = true; $('v-turns').textContent = 'Hết lượt hôm nay'; }
+})();

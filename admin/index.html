@@ -84,6 +84,13 @@
           <select id="c-seed-level" aria-label="Mức seed"><option value="1">1 · giàu điểm, chưa học</option><option value="2" selected>2 · gần đủ</option><option value="3">3 · đủ hết</option></select>
           <button id="c-seed" class="btn btn-sm">Seed</button>
         </div>
+        <div class="card">
+        <h3>Lịch mở minigame</h3>
+        <p class="muted sm">Ngày trong tuần game mở (giờ VN). Ngoài lịch user thấy game ở trạng thái đóng và server chặn.</p>
+        <div id="c-minigames"></div>
+        <button id="c-mini-save" class="btn btn-block">Lưu lịch</button>
+      </div>
+      <div class="card">
         <button id="c-reset" class="btn btn-ghost btn-block danger">↺ Đặt lại cấu hình về mặc định</button>
         <p class="muted sm">Chỉ đặt lại quà/tỉ lệ/khuyến mãi/câu khích lệ. Điểm và tiến trình của user giữ nguyên. Bot: /reset</p>
       </div>
@@ -234,6 +241,17 @@
   <p class="muted sm">Có lời nhắn thì user thấy thông báo tặng điểm khi mở app.</p>
   <p id="g-msg" class="msg" role="status"></p>
   <button id="g-save" class="btn btn-block">Cộng điểm</button>
+</dialog>
+
+<!-- Tặng lượt nối từ -->
+<dialog id="d-chaingive" class="sheet">
+  <form method="dialog" class="sheet-head">
+    <h3 id="cg-title">Tặng lượt nối từ</h3>
+    <button class="icon-btn" value="close" aria-label="Đóng">✕</button>
+  </form>
+  <div class="field"><span>Số lượt</span><input id="cg-amount" type="number" min="1" max="20" step="1" value="1" inputmode="numeric"></div>
+  <p id="cg-msg" class="msg" role="status"></p>
+  <button id="cg-save" class="btn btn-block" type="button">Tặng lượt</button>
 </dialog>
 
 <!-- Khung thời gian khi push: hiện trước mỗi lần push, lưu khung (nếu có) rồi mới push -->
