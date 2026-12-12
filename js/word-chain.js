@@ -239,7 +239,10 @@ async function finish(d) {
   } else {
     $('v-end-ico').textContent = '⏰';
     $('v-end-title').textContent = 'Hết lượt';
-    $('v-end-body').innerHTML = `Chuỗi dừng ở ${d.userWords || 0}/${d.goal || 0} từ.`
+    const why = d.reason === 'timeout' ? 'Hết giờ — lượt này thua.'
+      : d.reason === 'idle' ? 'Lượt bị huỷ vì bỏ dở quá 30 phút.'
+        : d.reason === 'giveup' ? 'Bạn đã dừng lượt.' : '';
+    $('v-end-body').innerHTML = why + ` Chuỗi dừng ở ${d.userWords || 0}/${d.goal || 0} từ.`
       + (d.refunded ? ' <b>Lượt này được hoàn</b> vì chưa nối được từ nào — bạn thử lại nhé.' : '');
     $('v-again').textContent = 'Chơi lại';
     $('v-again').hidden = false;
@@ -263,7 +266,7 @@ async function refresh(pre = null) {
     stopLoading();
     // Server gửi kèm `last` (số từ của lượt vừa kết thúc) — trước đây client tự điền 0/0.
     const last = d.last || {};
-    return finish({ won: false, userWords: last.userWords || (view.run ? view.run.userWords : 0), goal: last.goal || (view.run ? view.run.goal : 0), refunded: !!last.refunded, turnsLeft: d.turnsLeft });
+    return finish({ won: false, userWords: last.userWords || (view.run ? view.run.userWords : 0), goal: last.goal || (view.run ? view.run.goal : 0), refunded: !!last.refunded, reason: last.reason || '', turnsLeft: d.turnsLeft });
   }
   paintPlay(d.run);
 }

@@ -611,3 +611,27 @@ console.log(`OK — nối từ: ${runsDone} lượt có kiểm chống lặp tro
   expireRun(s5, t + CHAIN_IDLE_MS + 1);
   assert.equal(turnsLeft(s5, t + CHAIN_IDLE_MS + 1), CHAIN_DAILY_TURNS - 1, 'bỏ dở SAU khi đã chơi => mất lượt (đúng thiết kế)');
 }
+
+// --- last.reason: màn kết thúc nói đúng chuyện gì xảy ra ---
+{
+  const s = state0();
+  startRun(s, 'easy', NOON);
+  endRun(s, NOON + 1000, 'timeout');
+  assert.equal(chainOf(s, NOON + 1000).last.reason, 'timeout', 'hết giờ => reason timeout');
+
+  const s2 = state0();
+  startRun(s2, 'easy', NOON);
+  expireRun(s2, NOON + CHAIN_IDLE_MS + 1);
+  assert.equal(chainOf(s2, NOON + CHAIN_IDLE_MS + 1).last.reason, 'idle', 'bỏ dở quá 30 phút => reason idle');
+
+  const s3 = state0();
+  startRun(s3, 'easy', NOON);
+  endRun(s3, NOON + 1000, 'giveup');
+  assert.equal(chainOf(s3, NOON + 1000).last.reason, 'giveup', 'tự dừng => reason giveup');
+
+  // reason rác không lọt vào client.
+  const s4 = state0();
+  startRun(s4, 'easy', NOON);
+  endRun(s4, NOON + 1000, 'hacked');
+  assert.equal(chainOf(s4, NOON + 1000).last.reason, '', 'reason lạ bị chuẩn hoá về rỗng');
+}

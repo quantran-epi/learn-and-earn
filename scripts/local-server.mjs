@@ -1040,13 +1040,13 @@ createServer(async (req, res) => {
         // Đồng hồ ở CLIENT: nó tự biết hết giờ và gọi op này. Server KHÔNG kiểm giờ,
         // chỉ đóng lượt (giữ số từ cho màn kết thúc) và trả trạng thái.
         const tNow = Date.now();
-        endRun(st, tNow); writeState(data, chainUser, st);
+        endRun(st, tNow, 'timeout'); writeState(data, chainUser, st);
         save();
         return sendJson(res, { ok: true, turnsLeft: turnsLeft(st, tNow), ...chainForClient(st, tNow) }, 200, origin);
       }
       if (op === 'giveUp') {
         // Dùng endRun (không phải gán run=null) để màn kết thúc còn biết số từ đã nối.
-        endRun(st, now); writeState(data, chainUser, st);
+        endRun(st, now, 'giveup'); writeState(data, chainUser, st);
         save();
         return sendJson(res, { ok: true, turnsLeft: turnsLeft(st, now), ...chainForClient(st, now) }, 200, origin);
       }
@@ -1059,7 +1059,7 @@ createServer(async (req, res) => {
       // HOÀN LƯỢT: op 'start' đã trừ lượt rồi mới gặp lỗi (AI mở màn hỏng, data lỗi) thì
       // user chưa chơi được gì — trả lại lượt, đừng để mất oan vì server.
       if (op === 'start' && st.chain && st.chain.run && !st.chain.run.card && !Number(st.chain.run.userWords)) {
-        endRun(st, errNow);
+        endRun(st, errNow, 'giveup');
       }
       writeState(data, chainUser, st);
       const runNow = chainForClient(st, errNow).run;
