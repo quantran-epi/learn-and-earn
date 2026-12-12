@@ -194,7 +194,7 @@ function paintCards(n) {
 function outOfTurns(d, noCards = false) {
   if (d && d.cards != null) paintCards(d.cards);
   block('Hết lượt hôm nay', view.cards > 0
-    ? `Bạn còn ${view.cards} thẻ bài. Đổi 1 thẻ để chơi thêm một lượt.`
+    ? 'Đổi 1 thẻ để chơi thêm một lượt của game này.'
     : (noCards ? 'Bạn chưa có thẻ. Hoàn thành nhiệm vụ để kiếm thêm.' : 'Mai quay lại nhé — hoặc nhận thẻ từ nhiệm vụ.'));
   const btn = $('v-block-card');
   if (!btn) return;

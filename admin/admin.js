@@ -518,21 +518,27 @@
   };
 
   // ---------- Thẻ bài: số thẻ từng user + tặng + sổ thẻ ----------
+  var cardUsersCtx = null;
   function renderCards() {
     var users = $('card-users');
     var log = $('card-log');
     if (!users || !log) return;
     var who = {};
     (state.users || []).forEach(function (u) { who[u.id] = u; });
+    cardUsersCtx = users;
     users.innerHTML = (state.users || []).slice().sort(function (a, b) { return (b.cards || 0) - (a.cards || 0); }).map(function (u) {
-      return '<li class="row-item"><span class="grow"><b>' + esc(u.id) + '</b><br><small class="muted">' + (u.cards || 0) + ' thẻ · ' + (u.activeDays || 0) + ' ngày hoạt động</small></span>'
+      return '<li class="item item-static"><span class="item-main"><span class="item-name">' + esc(u.id) + '</span>'
+        + '<span class="item-sub">' + (u.cards || 0) + ' thẻ · ' + (u.activeDays || 0) + ' ngày hoạt động</span></span>'
         + '<button class="btn btn-sm" type="button" data-card-gift="' + esc(u.id) + '">+1 thẻ</button></li>';
     }).join('') || '<li><p class="muted">Chưa có người dùng.</p></li>';
     log.innerHTML = (state.cardLog || []).map(function (x) {
       var when = x.at ? new Date(x.at).toLocaleString('vi-VN') : '';
-      return '<li class="row-item"><span class="grow"><b>' + esc(x.userId) + '</b> · ' + (x.delta > 0 ? '+' : '') + x.delta + ' thẻ<br><small class="muted">' + esc(when) + ' · còn ' + x.after + ' · ' + esc(x.why || '') + '</small></span></li>';
+      return '<li class="item item-static"><span class="item-main"><span class="item-name">' + esc(x.userId) + ' · ' + (x.delta > 0 ? '+' : '') + x.delta + ' thẻ</span>'
+        + '<span class="item-sub">' + esc(when) + ' · còn ' + x.after + ' · ' + esc(x.why || '') + '</span></span></li>';
     }).join('') || '<li><p class="muted">Chưa có giao dịch thẻ.</p></li>';
-    users.onclick = function (e) {
+    if (!cardUsersCtx || cardUsersCtx.dataset.wired) return;
+    cardUsersCtx.dataset.wired = '1';
+    cardUsersCtx.onclick = function (e) {
       var b = e.target.closest('[data-card-gift]');
       if (!b) return;
       b.disabled = true;
@@ -1083,7 +1089,7 @@
   navBtns.forEach(function (b) {
     b.onclick = function () {
       navBtns.forEach(function (x) { x.className = x === b ? 'on' : ''; });
-      ['rewards', 'promo', 'orders', 'minigames', 'users', 'events', 'backup', 'activity', 'lessons', 'points', 'config']
+      ['rewards', 'promo', 'orders', 'minigames', 'cards', 'users', 'events', 'backup', 'activity', 'lessons', 'points', 'config']
         .forEach(function (t) { $('scr-' + t).hidden = t !== b.dataset.nav; });
       setDrawer(false);
       window.scrollTo(0, 0);

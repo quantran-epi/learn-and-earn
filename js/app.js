@@ -475,8 +475,7 @@ function renderMissions() {
       ${claimable ? `<div class="missions-callout">${claimable} nhiệm vụ đã xong — nhận thưởng ngay bên dưới! 👇</div>` : ''}
     </div>
     <div class="card missions-card">
-      <div class="missions-group-title">🎴 Thẻ bài <small class="muted">· tối đa 2 thẻ/ngày</small></div>
-      <p class="muted">🎴 Thẻ bài: ${Number(s.cards) || 0}</p>
+      <div class="missions-group-title">🎴 Thẻ bài <small class="muted">· đang có ${Number(s.cards) || 0} · tối đa 2 thẻ/ngày</small></div>
       <ul class="missions-list">${(s.cardMissions || []).map((m) => missionCardRow(m)).join('')}</ul>
     </div>
     <div class="card missions-card">

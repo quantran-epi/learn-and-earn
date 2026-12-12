@@ -10,7 +10,7 @@ const TITLES = { wordfill: 'Đoán chữ còn thiếu', listen: 'Nghe & chọn t
 const PROMPTS = { wordfill: 'Đoán các chữ cái còn thiếu', listen: 'Nghe rồi chọn đúng một từ', scramble: 'Xếp thành từ đúng' };
 const LEVEL_LABEL = { easy: 'Dễ', medium: 'Trung bình', hard: 'Khó' };
 
-const view = { level: localStorage.getItem(LEVEL_KEY) || 'easy', sess: null, run: null, round: null, timer: 0, deadline: 0, typed: [], picked: -1 };
+const view = { level: localStorage.getItem(LEVEL_KEY) || 'easy', sess: null, run: null, round: null, timer: 0, deadline: 0, typed: [], picked: -1, xp: 0 };
 let clockSkew = 0;
 const syncClock = (ms) => { if (Number.isFinite(ms)) clockSkew = ms - performance.now(); };
 const serverNow = () => performance.now() + clockSkew;
@@ -28,6 +28,8 @@ async function call(op, payload = {}) {
     });
     const data = await res.json().catch(() => ({}));
     if (data && Number.isFinite(data.now)) syncClock(data.now);
+    // Mọi response có xp (state/answer/hint) đều cập nhật — hộp mua gợi ý hiện "Bạn còn N điểm".
+    if (data && Number.isFinite(Number(data.xp))) view.xp = Number(data.xp);
     if (!res.ok || !data.ok) return { ok: false, code: data.code || '', error: data.error || `HTTP ${res.status}`, data };
     return { ok: true, data };
   } catch { return { ok: false, code: '', error: 'Không kết nối được server' }; }
@@ -252,10 +254,31 @@ $('v-sc-check').onclick = () => {
   if (word.length !== view.typed.length || view.typed.some((v, i) => !v && !mask[i])) return setMsg('Còn ô trống — xếp hết đã nhé');
   answer(word);
 };
+// Hộp xác nhận mua gợi ý — cùng class .confirm-modal với app.js để dùng chung CSS.
+function askPaidHint(xp) {
+  return new Promise((resolve) => {
+    const dlg = document.createElement('dialog');
+    dlg.className = 'confirm-modal';
+    dlg.innerHTML = '<div class="confirm-ico">🎴</div><h3 class="confirm-title">Đổi 5 điểm lấy 1 gợi ý?</h3>'
+      + `<p class="confirm-body">Mở thêm 1 chữ của từ này. Bạn còn ${xp} điểm.</p>`
+      + '<div class="confirm-actions"><button class="btn btn-ghost" type="button" data-act="cancel">Để sau</button>'
+      + '<button class="btn" type="button" data-act="ok">Đổi điểm</button></div>';
+    const done = (v) => { resolve(v); dlg.close(); dlg.remove(); };
+    dlg.addEventListener('click', (e) => {
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'ok') done(true); else if (act === 'cancel' || e.target === dlg) done(false);
+    });
+    dlg.addEventListener('cancel', (e) => { e.preventDefault(); done(false); });
+    document.body.appendChild(dlg);
+    dlg.showModal();
+    dlg.querySelector('[data-act="ok"]')?.focus();
+  });
+}
+
 $('v-sc-hint').onclick = async function () {
   this.disabled = true;
   const paid = this.dataset.paid === '1';
-  this.disabled = true;
+  if (paid && !(await askPaidHint(Number(view.xp) || 0))) { this.disabled = false; return; }
   const r = await call('hint', paid ? { paid: true } : {});
   if (!r.ok) { this.disabled = false; return setMsg(r.error || 'Chưa mở được gợi ý'); }
   if (paid) setMsg(`Đã đổi 1 gợi ý · còn ${r.data && r.data.xp != null ? r.data.xp : '?'} điểm`, false);
@@ -314,7 +337,7 @@ function block(title, sub = '') {
 function outOfTurns(d, noCards = false) {
   if (d && d.cards != null) paintCards(d.cards);
   block('Hết lượt hôm nay', view.cards > 0
-    ? `Bạn còn ${view.cards} thẻ bài. Đổi 1 thẻ để chơi thêm một lượt.`
+    ? 'Đổi 1 thẻ để chơi thêm một lượt của game này.'
     : (noCards ? 'Bạn chưa có thẻ. Hoàn thành nhiệm vụ để kiếm thêm.' : 'Mai quay lại nhé — hoặc nhận thẻ từ nhiệm vụ.'));
   const btn = $('v-block-card');
   btn.hidden = !(view.cards > 0);

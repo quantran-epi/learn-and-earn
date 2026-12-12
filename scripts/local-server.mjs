@@ -1104,12 +1104,13 @@ createServer(async (req, res) => {
         let round = null;
         const xpBefore = Math.round(Number(mst.xp) || 0);
         try { round = useHint(mst, game, now, body.paid === true); }
-        catch (e) { return sendJson(res, { ok: false, code: e.code || 'hint', error: e.message, xp: xpBefore, ...view(gameOf(mst, game, now).run) }, 400, origin); }
-        // Trả điểm: ghi sổ cái để tab Điểm admin thấy (-3 mỗi gợi ý mua).
+        // view() có ok:true — rải trước rồi mới tới ok:false, không thì lỗi thành công.
+        catch (e) { return sendJson(res, { ...view(gameOf(mst, game, now).run), ok: false, code: e.code || 'hint', error: e.message, xp: xpBefore }, 400, origin); }
+        // Trả điểm: ghi sổ cái để tab Điểm admin thấy (-5 mỗi gợi ý mua).
         const spent = xpBefore - Math.round(Number(mst.xp) || 0);
         if (spent > 0) logPoints(data, mUser, 'hint', -spent, mst.xp, `Mua gợi ý — ${GAMES[game].name}`);
         writeState(data, mUser, mst); save();
-        if (!round) return sendJson(res, { ok: false, code: 'hint', error: 'Câu này đã dùng gợi ý rồi', ...view(gameOf(mst, game, now).run) }, 400, origin);
+        if (!round) return sendJson(res, { ...view(gameOf(mst, game, now).run), ok: false, code: 'hint', error: 'Câu này đã dùng gợi ý rồi' }, 400, origin);
         const r2 = gameOf(mst, game, now).run;
         return sendJson(res, view(r2, { xp: mst.xp }), 200, origin);
       }
