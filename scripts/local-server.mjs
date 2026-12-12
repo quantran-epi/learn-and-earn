@@ -1018,7 +1018,11 @@ createServer(async (req, res) => {
         const out = a.aiGaveUp ? awardWin(a) : a;
         writeState(data, chainUser, st);
         save();
-        return sendJson(res, { ok: true, ...u, ai: out, won: !!a.aiGaveUp, aiGaveUp: !!a.aiGaveUp, gained: out.gained || 0, xp: st.xp, ...chainForClient(st, now), turnsLeft: turnsLeft(st, now), now }, 200, origin);
+        // `now` phải lấy SAU khi AI trả lời: deadlineAt của lượt user mới được chốt ở đó.
+        // Dùng `now` cũ (đầu request) làm client tưởng đồng hồ đã trôi đúng thời gian AI
+        // nghĩ → hiện ít giây hơn thực tế và báo hết giờ sớm.
+        const now1 = Date.now();
+        return sendJson(res, { ok: true, ...u, ai: out, won: !!a.aiGaveUp, aiGaveUp: !!a.aiGaveUp, gained: out.gained || 0, xp: st.xp, ...chainForClient(st, now1), turnsLeft: turnsLeft(st, now1), now: now1 }, 200, origin);
       }
       if (op === 'ai') {
         // Thử lại lượt AI (AI lỗi trước đó). Không đụng lượt chơi của user.
@@ -1026,7 +1030,8 @@ createServer(async (req, res) => {
         const out = a.aiGaveUp ? awardWin(a) : a;
         writeState(data, chainUser, st);
         save();
-        return sendJson(res, { ok: true, ai: out, won: !!a.aiGaveUp, aiGaveUp: !!a.aiGaveUp, gained: out.gained || 0, xp: st.xp, ...chainForClient(st, now), turnsLeft: turnsLeft(st, now), now }, 200, origin);
+        const now2 = Date.now();
+        return sendJson(res, { ok: true, ai: out, won: !!a.aiGaveUp, aiGaveUp: !!a.aiGaveUp, gained: out.gained || 0, xp: st.xp, ...chainForClient(st, now2), turnsLeft: turnsLeft(st, now2), now: now2 }, 200, origin);
       }
       if (op === 'giveUp') {
         // Dùng endRun (không phải gán run=null) để màn kết thúc còn biết số từ đã nối.
@@ -1037,9 +1042,14 @@ createServer(async (req, res) => {
       return sendJson(res, { ok: false, error: 'Thao tác không hợp lệ' }, 400, origin);
     } catch (err) {
       // Lỗi luật chơi: trả câu tiếng Việt + mã để UI phân biệt "AI bận" với "sai từ".
+      // Kèm msLeft tính lại TẠI THỜI ĐIỂM TRẢ: client bắt đầu đếm lại từ đúng con số này
+      // (không đếm tiếp từ số cũ sau khi AI đã chấm xong → không dư giờ).
       writeState(data, chainUser, st);
-      if (err?.code === 'ai') return sendJson(res, { ok: false, code: 'ai', error: err.message, retry: true, turnsLeft: turnsLeft(st, now) }, 200, origin);
-      return sendJson(res, { ok: false, code: err?.code || '', error: err.message, turnsLeft: turnsLeft(st, now) }, 400, origin);
+      const errNow = Date.now();
+      const runNow = chainForClient(st, errNow).run;
+      const extra = { msLeft: runNow ? runNow.msLeft : 0, turnMs: runNow ? runNow.turnMs : 0, turnsLeft: turnsLeft(st, errNow) };
+      if (err?.code === 'ai') return sendJson(res, { ok: false, code: 'ai', error: err.message, retry: true, ...extra }, 200, origin);
+      return sendJson(res, { ok: false, code: err?.code || '', error: err.message, ...extra }, 400, origin);
     }
   }
 

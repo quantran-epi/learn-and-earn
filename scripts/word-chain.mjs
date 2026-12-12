@@ -126,6 +126,9 @@ export function liveRun(state, now = Date.now()) {
   const c = chainOf(state, now);
   const r = c.run;
   if (!r) return null;
+  // Lượt AI: deadlineAt = 0 (đồng hồ pause) nhưng lượt VẪN sống — trả về để client tải
+  // lại trang giữa lượt AI thấy đúng trạng thái, không tưởng đã thua.
+  if (r.turns === 'ai') return r;
   return now <= num(r.deadlineAt) ? r : null;
 }
 
@@ -298,7 +301,12 @@ export function chainForClient(state, now = Date.now()) {
       id: run.id, level: run.level, goal: run.goal, turns: run.turns,
       chain: wordList(run), by: Array.isArray(run.chain) ? run.chain.map((x) => (typeof x === 'string' ? 'ai' : x.by)) : [],
       startWord: run.startWord, letter: run.letter, userWords: num(run.userWords),
-      deadlineAt: run.turns === 'user' ? num(run.deadlineAt) : 0,
+      // Client tự đếm bằng performance.now(); server chỉ cấp THỜI LƯỢNG còn lại, không
+      // gửi mốc tuyệt đối (đổi giờ máy không ảnh hưởng, không ai dùng nhầm deadlineAt).
+      msLeft: run.turns === 'user' ? Math.max(0, num(run.deadlineAt) - now) : 0,
+      // Thời gian của RIÊNG mức này: client vẽ vòng tròn theo đúng ngân sách của lượt,
+      // không dùng view.turnMs chung (mức Siêu khó 15s từng bị vẽ theo 30s).
+      turnMs: CHAIN_LEVEL_MS[run.level] || CHAIN_TURN_MS,
     } : null,
   };
 }

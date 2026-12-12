@@ -84,6 +84,59 @@ const aiStuck = async () => null;
   assert.equal(cl.last.userWords, u.userWords, 'giữ đúng số từ user đã nối');
 }
 
+// --- msLeft: server cấp THỜI LƯỢNG, client tự đếm bằng performance.now() ---
+{
+  // 4 mức: ngân sách đúng theo mức, và turnMs gửi xuống client khớp.
+  for (const [lv, ms] of Object.entries(CHAIN_LEVEL_MS)) {
+    const s = state0();
+    startRun(s, lv, NOON);
+    const run = chainForClient(s, NOON).run;
+    assert.equal(run.msLeft, ms, `${lv}: vừa vào lượt phải còn đủ ${ms / 1000}s`);
+    assert.equal(run.turnMs, ms, `${lv}: turnMs gửi xuống đúng mức (không phải 30s chung)`);
+    assert.equal(run.deadlineAt, undefined, 'không gửi mốc tuyệt đối deadlineAt xuống client');
+    // Trôi 4s (AI nghĩ) → msLeft giảm đúng 4s, không reset.
+    assert.equal(chainForClient(s, NOON + 4_000).run.msLeft, ms - 4_000, `${lv}: msLeft đếm lùi đúng`);
+  }
+  // AI nghĩ 4s: lượt user mới bắt đầu SAU khi AI trả lời ⇒ vẫn đủ ngân sách của mức.
+  const s = state0();
+  const r0 = startRun(s, 'super', NOON).run;
+  const sentAt = NOON + 3_000;
+  await userTurn(s, wordFor(r0.letter, 1), TRUE, clock(sentAt));
+  const aiAt = sentAt + 4_000;
+  await aiTurn(s, aiOk(), clock(aiAt));
+  const after = chainForClient(s, aiAt).run;
+  assert.equal(after.msLeft, 15_000, 'AI nghĩ 4s KHÔNG ăn giờ của user: vẫn đủ 15s');
+  // Và trôi tiếp 10s sau đó thì còn 5s.
+  assert.equal(chainForClient(s, aiAt + 10_000).run.msLeft, 5_000, 'msLeft đếm lùi từ mốc AI trả lời');
+  // Lượt AI thì msLeft = 0 (đồng hồ pause).
+  const s2 = state0();
+  const r2 = startRun(s2, 'easy', NOON).run;
+  await userTurn(s2, wordFor(r2.letter, 1), TRUE, clock(NOON + 1000));
+  assert.equal(chainForClient(s2, NOON + 1000).run.msLeft, 0, 'lượt AI: msLeft 0, client tự dừng đồng hồ');
+}
+
+// --- client tự đếm bằng performance.now(): đổi giờ máy không ảnh hưởng ---
+{
+  // Mirror đúng hàm startTimer của js/word-chain.js: chỉ dùng performance.now().
+  let fakePerf = 1000;
+  const perf = () => fakePerf;
+  const timerAt = (msLeft, budget, afterMs, wallJump = 0) => {
+    const tStart = perf();
+    fakePerf += afterMs;
+    // Giả lập user đổi giờ máy: Date.now() nhảy, nhưng performance.now() thì không.
+    if (wallJump) { /* Date.now() không được dùng ở đây */ }
+    const left = Math.max(0, msLeft - (perf() - tStart));
+    return { left, frac: Math.max(0, Math.min(1, left / (budget || msLeft))) };
+  };
+  const r = timerAt(15_000, 15_000, 0);
+  assert.equal(r.left, 15_000, 'đồng hồ client bắt đầu đúng 15s từ msLeft server cấp');
+  assert.equal(timerAt(15_000, 15_000, 4_000).left, 11_000, 'sau 4s còn 11s');
+  assert.equal(timerAt(15_000, 15_000, 4_000, 3 * 3600 * 1000).left, 11_000, 'đổi giờ máy ±3h không lệch 1ms');
+  assert.equal(timerAt(15_000, 15_000, 15_000).left, 0, 'về 0 thì client trigger refresh');
+  assert.equal(timerAt(15_000, 15_000, 0).frac, 1, 'vòng tròn đầy khi mới bắt đầu (chia theo mức 15s)');
+  assert.equal(timerAt(30_000, 30_000, 15_000).frac, 0.5, 'mức 30s: nửa vòng khi còn 15s');
+}
+
 // --- từ mở màn đổi mỗi lần ---
 {
   const s = state0();

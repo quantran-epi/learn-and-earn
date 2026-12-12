@@ -1,7 +1,8 @@
 // Trang chơi Nối từ tiếng Anh. Cùng origin với app nên đọc kết nối đã lưu
 // (IndexedDB len10-quest / auth:v1) qua js/event-api.js — không nhét token vào URL.
-// Luật + đồng hồ ở server; trang này CHỈ hiển thị. Sai lệch đồng hồ máy không ảnh hưởng:
-// mọi hạn giờ tính bằng hiệu (serverNow - serverNowLúcNhận) + deadlineAt server trả.
+// Luật + quyết thắng/thua ở server; trang này CHỈ hiển thị.
+// Đồng hồ đếm bằng performance.now() (đơn điệu) từ `msLeft` server cấp — đổi giờ máy hay
+// lệch đồng hồ đều không ảnh hưởng. Server vẫn là nơi CHỐT hạn khi nhận từ.
 import { eventSession } from './event-api.js';
 import { floatGain } from './event-fx.js';
 
@@ -10,11 +11,7 @@ const LEVEL_KEY = 'chain:level';
 // Loading cute đã duyệt — xoay 2.5 giây/câu.
 const CUTE = ['Đang nhờ AI nghĩ chút xíu…', 'AI đang gọt bút chì…', 'Chờ AI lật sách tra cứu…', 'AI đang vắt óc suy nghĩ…', 'Sắp xong rồi, đợi AI thêm chút nha…'];
 
-const view = { level: localStorage.getItem(LEVEL_KEY) || 'easy', sess: null, run: null, timer: 0, cute: 0, loading: false, turnMs: 30000 };
-let clockSkew = 0;      // serverNow - Date.now() lúc nhận phản hồi
-
-const syncClock = (serverNow) => { if (Number.isFinite(serverNow)) clockSkew = serverNow - Date.now(); };
-const nowOnServer = () => Date.now() + clockSkew;
+const view = { level: localStorage.getItem(LEVEL_KEY) || 'easy', sess: null, run: null, timer: 0, cute: 0, loading: false };
 const show = (el) => { for (const id of ['v-start', 'v-play', 'v-end', 'v-block']) $(id).hidden = id !== el; };
 const setMsg = (t, kind = '') => { const el = $('v-msg'); el.textContent = t || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); };
 
@@ -26,8 +23,7 @@ async function call(op, payload = {}) {
       body: JSON.stringify({ token: view.sess.token, op, ...payload }),
     });
     const data = await res.json().catch(() => ({}));
-    if (data && Number.isFinite(data.now)) syncClock(data.now);
-    if (!res.ok || !data.ok) return { ok: false, code: data.code || '', error: data.error || `HTTP ${res.status}` };
+    if (!res.ok || !data.ok) return { ok: false, code: data.code || '', error: data.error || `HTTP ${res.status}`, data };
     return { ok: true, data };
   } catch {
     return { ok: false, error: 'Không kết nối được server' };
@@ -59,13 +55,17 @@ function stopLoading() {
 // ---------- Countdown: chỉ chạy trong LƯỢT CỦA BẠN ----------
 function stopTimer() { clearInterval(view.timer); view.timer = 0; }
 const RING = 2 * Math.PI * 30;   // chu vi vòng r=30
-function startTimer(deadlineAt) {
+// `msLeft` do server cấp tại thời điểm trả lời; đếm tiếp bằng performance.now() nên đổi
+// giờ máy không ảnh hưởng. `budget` là thời gian của mức (run.turnMs) để vẽ vòng tròn.
+function startTimer(msLeft, budget = 0) {
   stopTimer();
-  if (!deadlineAt) return;
+  if (!(msLeft > 0)) return;
+  const total = budget || msLeft;
+  const t0 = performance.now();
   const ring = $('v-ring');
   const paint = () => {
-    const left = Math.max(0, deadlineAt - nowOnServer());
-    const frac = Math.max(0, Math.min(1, left / (view.turnMs || 30000)));
+    const left = Math.max(0, msLeft - (performance.now() - t0));
+    const frac = Math.max(0, Math.min(1, left / total));
     if (ring) ring.style.strokeDashoffset = String(RING * (1 - frac));
     $('v-timer').classList.toggle('low', left <= 10000);
     $('v-timer').classList.remove('turn-ai');
@@ -93,16 +93,17 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 
 // Sai từ / lỗi mạng / AI bận: mở lại ô nhập NGAY trong lượt hiện tại. Ô chỉ biến mất khi
 // hết giờ, khi chuyển lượt AI, hoặc khi kết thúc lượt — không ẩn vì một câu từ chối.
-function resumeAsk(text, bad = true) {
+// `msLeft` + `turnMs` mới nhất server trả trong chính phản hồi lỗi này — không đếm tiếp
+// từ con số cũ (sẽ dư thời gian sau khi AI chấm xong).
+function resumeAsk(text, bad = true, msLeft = 0, turnMs = 0) {
   stopLoading();
   $('v-ask').hidden = false;
   $('v-word').disabled = false;
   $('v-send').disabled = false;
   $('v-word').value = '';
   setMsg(text || '', bad ? 'bad' : '');
-  const deadline = view.run && view.run.deadlineAt;
-  if (!deadline) return;
-  startTimer(deadline);
+  if (view.run) { view.run.msLeft = msLeft; if (turnMs) view.run.turnMs = turnMs; }
+  startTimer(msLeft, turnMs || (view.run && view.run.turnMs));
   setTimeout(() => { try { $('v-word').focus(); } catch {} }, 40);
 }
 
@@ -127,14 +128,14 @@ function paintPlay(run) {
   $('v-word').disabled = false;
   $('v-send').disabled = false;
   setMsg('');
-  startTimer(run.deadlineAt);
+  startTimer(run.msLeft, run.turnMs);
   setTimeout(() => { try { $('v-word').focus(); } catch {} }, 60);
 }
 
 // AI chưa kịp nối ở lần trước (mất mạng / AI lỗi): gọi op 'ai'.
 async function runAiTurn() {
   const r = await call('ai');
-  if (!r.ok) { resumeAsk(r.error || 'AI đang bận, thử lại sau vài giây. Bạn không mất lượt.'); return; }
+  if (!r.ok) { resumeAsk(r.error || 'AI đang bận, thử lại sau vài giây. Bạn không mất lượt.', true, r.data?.msLeft, r.data?.turnMs); return; }
   stopLoading();
   const d = r.data;
   if (d.won) return finish(d);
@@ -177,7 +178,6 @@ async function startGame(withCard = false) {
     return setMsg(r.error || 'Chưa bắt đầu được', 'bad');
   }
   paintCards(r.data.cards);
-  view.turnMs = (r.data.levels || []).find((l) => l.id === view.level)?.turnMs || 30000;
   paintPlay(r.data.run);
   paintTurns(r.data.turnsLeft);
 }
@@ -273,9 +273,9 @@ $('v-yes').onclick = async () => {
   if (!r.ok) {
     // Hết giờ (server chốt) thì thua thật; còn lại đều trả lại ô nhập cho user gõ tiếp.
     if (r.code === 'timeout' || (r.error && r.error.startsWith('Hết giờ'))) return refresh();
-    if (r.code === 'ai') return resumeAsk(r.error || 'AI đang bận, thử lại sau vài giây. Bạn không mất lượt.');
+    if (r.code === 'ai') return resumeAsk(r.error || 'AI đang bận, thử lại sau vài giây. Bạn không mất lượt.', true, r.data?.msLeft, r.data?.turnMs);
     if (r.code === 'norun' || r.code === 'notyourturn') return refresh();
-    return resumeAsk(r.error || 'Chưa gửi được, thử lại nhé');
+    return resumeAsk(r.error || 'Chưa gửi được, thử lại nhé', true, r.data?.msLeft, r.data?.turnMs);
   }
   stopLoading();
   const d = r.data;
