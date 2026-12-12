@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "math",
-  "version": "5641bca347",
+  "version": "8cbd95a7aa",
   "steps": [
     {
       "id": "m1",
@@ -1581,7 +1581,7 @@
             "x = 4"
           ],
           "answer": 3,
-          "why": "Bình phương hai vế: x + 5 = 9 → x = 4. Thử lại: √(4 + 5) = 3, đúng. Loại 14 vì 14 + 5 = 19; loại 9 vì 9 + 5 = 14; loại −2 vì căn của 3 khác 3."
+          "why": "Bình phương hai vế: x + 5 = 9 → x = 4. Thử lại: √(4 + 5) = 3, đúng. Loại 14 vì 14 + 5 = 19; loại 9 vì 9 + 5 = 14; loại −2 vì −2 + 5 = 3 và √3 ≠ 3."
         },
         {
           "id": "m39-q5",
@@ -1953,16 +1953,16 @@
     },
     {
       "id": "m57",
-      "title": "Xác suất: trực quan cây và bảng",
+      "title": "Xác suất: liệt kê kết quả",
       "emoji": "🌳",
       "level": "Trung bình",
-      "idea": "Với hai bước thí nghiệm độc lập, nhân xác suất trên cùng nhánh; cộng các nhánh thỏa mãn.",
+      "idea": "Liệt kê đủ mọi kết quả đồng khả năng của phép thử rồi đếm số kết quả thuận lợi; xác suất = số thuận lợi / tổng số kết quả.",
       "facts": [
-        "Xác suất mỗi kết quả nằm trong [0; 1].",
-        "Tổng xác suất của mọi kết quả bằng 1.",
-        "Hai biến cố độc lập: P(A và B) = P(A)·P(B)."
+        "Gieo hai lần thì liệt kê theo cặp: đồng xu có 2 · 2 = 4 kết quả, xúc xắc có 6 · 6 = 36 kết quả.",
+        "Rút bi có hoàn lại: lần hai vẫn đủ số bi như lần đầu, nên túi 5 bi rút 2 lần có 5 · 5 = 25 kết quả.",
+        "0 ≤ P(E) ≤ 1; tổng xác suất của mọi kết quả bằng 1."
       ],
-      "formula": "P(A và B) = P(A)·P(B)",
+      "formula": "P(E) = số kết quả thuận lợi / tổng số kết quả",
       "questions": [
         {
           "id": "m57-q1",
@@ -2342,7 +2342,7 @@
             "cạnh đối chia cạnh huyền"
           ],
           "answer": 3,
-          "why": "sin = đối/huyền. Loại “kề/huyền” vì đó là cos; loại “đối/kề” vì đó là tan; loại “huyền/đối” vì nghịch đảo của sin (cosec)."
+          "why": "sin = đối/huyền. Loại “kề/huyền” vì đó là cos; loại “đối/kề” vì đó là tan; loại “huyền/đối” vì đó là nghịch đảo của sin, không phải sin."
         },
         {
           "id": "m65-q2",
@@ -3142,7 +3142,7 @@
             "5/36"
           ],
           "answer": 1,
-          "why": "1 − P(cả hai không ra 6) = 1 − (5/6)² = 11/36."
+          "why": "Liệt kê 36 cặp: 6 cặp có số thứ nhất bằng 6, 6 cặp có số thứ hai bằng 6, cặp (6;6) đếm hai lần nên có 6 + 6 − 1 = 11 cặp thuận lợi. Xác suất 11/36."
         },
         {
           "id": "m18-q3",
@@ -3154,7 +3154,7 @@
             "2/5"
           ],
           "answer": 1,
-          "why": "(4/10) · (4/10) = 4/25."
+          "why": "Mỗi lần rút có 10 khả năng nên hai lần có 10 · 10 = 100 kết quả đồng khả năng; lần nào cũng có 4 cách ra bi đỏ nên có 4 · 4 = 16 kết quả đỏ–đỏ. Xác suất 16/100 = 4/25."
         },
         {
           "id": "m18-q4",
@@ -3568,13 +3568,14 @@
         "Hai tam giác đồng dạng khi các góc tương ứng bằng nhau và cạnh tỉ lệ.",
         "Các dấu hiệu: góc–góc, cạnh–góc–cạnh, cạnh–cạnh–cạnh.",
         "Tỉ số chu vi bằng tỉ số đồng dạng; tỉ số diện tích bằng bình phương tỉ số đó.",
-        "Hai tam giác đồng dạng có các góc tương ứng bằng nhau và các cạnh tương ứng tỉ lệ."
+        "Hai tam giác đồng dạng có các góc tương ứng bằng nhau và các cạnh tương ứng tỉ lệ.",
+        "Tỉ số đồng dạng k áp cho mọi cặp cạnh tương ứng: A′B′/AB = B′C′/BC = C′A′/CA = k."
       ],
-      "formula": "Tỉ số chu vi = tỉ số đồng dạng · tỉ số diện tích = (tỉ số đồng dạng)²",
+      "formula": "Tỉ số chu vi = tỉ số đồng dạng ; tỉ số diện tích = (tỉ số đồng dạng)²",
       "questions": [
         {
           "id": "m26-q1",
-          "q": "Hai tam giác đồng dạng có tỉ số từ tam giác nhỏ sang lớn bằng 2. Chu vi tam giác nhỏ là 12 thì chu vi tam giác lớn là?",
+          "q": "Hai tam giác đồng dạng, tam giác lớn có các cạnh gấp 2 lần tam giác nhỏ. Chu vi tam giác nhỏ là 12 thì chu vi tam giác lớn là?",
           "options": [
             "48",
             "14",
@@ -3597,18 +3598,6 @@
           "why": "Diện tích tỉ lệ theo bình phương: 5·3² = 45."
         },
         {
-          "id": "m26-q5",
-          "q": "Hai tam giác đồng dạng với tỉ số đồng dạng (nhỏ : lớn) bằng 2/3. Cạnh của tam giác nhỏ dài 6 cm thì cạnh tương ứng của tam giác lớn là?",
-          "options": [
-            "9 cm",
-            "8 cm",
-            "12 cm",
-            "4 cm"
-          ],
-          "answer": 0,
-          "why": "Cạnh tương ứng tỉ lệ theo tỉ số đồng dạng: 6/x = 2/3 nên x = 9 cm. Loại 4 vì đó là 6 · 2/3 (nhân ngược); loại 8 và 12 vì không đúng tỉ số."
-        },
-        {
           "id": "m26-q4",
           "q": "Dấu hiệu nào đủ để kết luận hai tam giác đồng dạng?",
           "options": [
@@ -3619,6 +3608,18 @@
           ],
           "answer": 3,
           "why": "Ba cạnh tỉ lệ là dấu hiệu đồng dạng cạnh–cạnh–cạnh."
+        },
+        {
+          "id": "m26-q5",
+          "q": "Hai tam giác đồng dạng với tỉ số đồng dạng (nhỏ : lớn) bằng 2/3. Cạnh của tam giác nhỏ dài 6 cm thì cạnh tương ứng của tam giác lớn là?",
+          "options": [
+            "9 cm",
+            "8 cm",
+            "12 cm",
+            "4 cm"
+          ],
+          "answer": 0,
+          "why": "Cạnh tương ứng tỉ lệ theo tỉ số đồng dạng: 6/x = 2/3 nên x = 9 cm. Loại 4 vì đó là 6 · 2/3 (nhân ngược); loại 8 và 12 vì không đúng tỉ số."
         }
       ]
     },
@@ -3660,18 +3661,6 @@
           "why": "Đường kính chắn cung 180°, nửa cung là 90°."
         },
         {
-          "id": "m27-q5",
-          "q": "Góc tạo bởi tiếp tuyến và dây cung chắn cung 90° có số đo bằng?",
-          "options": [
-            "45°",
-            "135°",
-            "90°",
-            "180°"
-          ],
-          "answer": 0,
-          "why": "Góc giữa tiếp tuyến và dây cung bằng nửa số đo cung bị chắn: 90°/2 = 45°. Loại 90 vì đó là số đo cung; loại 135 và 180 vì vượt quá nửa cung."
-        },
-        {
           "id": "m27-q4",
           "q": "Hai tiếp tuyến từ M chạm đường tròn tại A, B và góc AMB = 70°. Cung nhỏ AB đo?",
           "options": [
@@ -3682,6 +3671,18 @@
           ],
           "answer": 3,
           "why": "Cung nhỏ AB = 180° − 70° = 110°."
+        },
+        {
+          "id": "m27-q5",
+          "q": "Góc tạo bởi tiếp tuyến và dây cung chắn cung 90° có số đo bằng?",
+          "options": [
+            "45°",
+            "135°",
+            "90°",
+            "180°"
+          ],
+          "answer": 0,
+          "why": "Góc giữa tiếp tuyến và dây cung bằng nửa số đo cung bị chắn: 90°/2 = 45°. Loại 90 vì đó là số đo cung; loại 135 và 180 vì vượt quá nửa cung."
         }
       ]
     },
@@ -3695,7 +3696,7 @@
         "Khối hộp chữ nhật có V = abc và diện tích toàn phần 2(ab + bc + ca).",
         "Khối lập phương cạnh a có V = a³ và diện tích toàn phần 6a²."
       ],
-      "formula": "V_hộp = a·b·c · V_lập phương = a³",
+      "formula": "V_hộp = a·b·c ; V_lập phương = a³",
       "questions": [
         {
           "id": "m28-q3",

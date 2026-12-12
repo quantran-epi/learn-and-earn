@@ -116,14 +116,14 @@ export const EXPANSION_STEPS = {
       ],
     },
     {
-      id: 'm57', title: 'Xác suất: trực quan cây và bảng', emoji: '🌳', level: 'Trung bình',
-      idea: 'Với hai bước thí nghiệm độc lập, nhân xác suất trên cùng nhánh; cộng các nhánh thỏa mãn.',
+      id: 'm57', title: 'Xác suất: liệt kê kết quả', emoji: '🌳', level: 'Trung bình',
+      idea: 'Liệt kê đủ mọi kết quả đồng khả năng của phép thử rồi đếm số kết quả thuận lợi; xác suất = số thuận lợi / tổng số kết quả.',
       facts: [
-        'Xác suất mỗi kết quả nằm trong [0; 1].',
-        'Tổng xác suất của mọi kết quả bằng 1.',
-        'Hai biến cố độc lập: P(A và B) = P(A)·P(B).',
+        'Gieo hai lần thì liệt kê theo cặp: đồng xu có 2 · 2 = 4 kết quả, xúc xắc có 6 · 6 = 36 kết quả.',
+        'Rút bi có hoàn lại: lần hai vẫn đủ số bi như lần đầu, nên túi 5 bi rút 2 lần có 5 · 5 = 25 kết quả.',
+        '0 ≤ P(E) ≤ 1; tổng xác suất của mọi kết quả bằng 1.',
       ],
-      formula: 'P(A và B) = P(A)·P(B)',
+      formula: 'P(E) = số kết quả thuận lợi / tổng số kết quả',
       questions: [
         { id: 'm57-q1', q: 'Gieo xúc xắc công bằng, xác suất mặt 6 là?', options: ['1/2', '1/3', '1/6', '6'], answer: 2, why: 'Có 6 mặt đồng khả năng nên P = 1/6.' },
         { id: 'm57-q2', q: 'Gieo đồng xu 2 lần. Xác suất cả hai lần đều mặt sấp là?', options: ['1/2', '1/3', '1/4', '1/8'], answer: 2, why: 'Hai lần gieo có 2 · 2 = 4 kết quả đồng khả năng: SS, SN, NS, NN. Chỉ SS là thuận lợi nên xác suất 1/4.' },

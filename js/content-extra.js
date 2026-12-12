@@ -127,7 +127,7 @@ export const EXTRA_STEPS = {
       ],
       formula: 'sin α = đối/huyền ; cos α = kề/huyền ; tan α = đối/kề',
       questions: [
-        { id: 'm65-q1', q: 'Trong tam giác vuông, sin của một góc nhọn bằng?', options: ['cạnh kề chia cạnh huyền', 'cạnh đối chia cạnh kề', 'cạnh đối chia cạnh huyền', 'cạnh huyền chia cạnh đối'], answer: 2, why: 'sin = đối/huyền. Loại “kề/huyền” vì đó là cos; loại “đối/kề” vì đó là tan; loại “huyền/đối” vì nghịch đảo của sin (cosec).' },
+        { id: 'm65-q1', q: 'Trong tam giác vuông, sin của một góc nhọn bằng?', options: ['cạnh kề chia cạnh huyền', 'cạnh đối chia cạnh kề', 'cạnh đối chia cạnh huyền', 'cạnh huyền chia cạnh đối'], answer: 2, why: 'sin = đối/huyền. Loại “kề/huyền” vì đó là cos; loại “đối/kề” vì đó là tan; loại “huyền/đối” vì đó là nghịch đảo của sin, không phải sin.' },
         { id: 'm65-q2', q: 'Tam giác ABC vuông tại A, BC = 10 cm, góc B = 30°. Độ dài AC bằng?', options: ['5 cm', '5√3 cm', '10/√3 cm', '10 cm'], answer: 0, why: 'AC là cạnh đối của góc B nên AC = BC·sin 30° = 10·0,5 = 5 cm. Loại 5√3 vì đó là AB = BC·cos 30°; loại 10/√3 vì lẫn tan; loại 10 vì lấy bằng cạnh huyền.' },
         { id: 'm65-q3', q: 'Giá trị của tan 45° bằng?', options: ['0', '1', '√2', '1/2'], answer: 1, why: 'tan 45° = 1 vì hai cạnh góc vuông bằng nhau. Loại 0 là sin 0°; loại √2 là giá trị của sin 45° nhân đôi; loại 1/2 là sin 30°.' },
         { id: 'm65-q4', q: 'Giá trị của cos 60° bằng?', options: ['√3/2', '1/2', '√2/2', '1'], answer: 1, why: 'cos 60° = 1/2. Loại √3/2 là sin 60°; loại √2/2 là cos 45°; loại 1 là cos 0°.' },

@@ -289,8 +289,8 @@ export const MATH_STEPS = [
     formula: 'P(E) = n(E)/n(Ω)',
     questions: [
       { id: 'm18-q1', q: 'Gieo hai xúc xắc, xác suất tổng bằng 2 là?', options: ['1/36', '1/18', '1/6', '1/12'], answer: 0, why: 'Chỉ có kết quả (1; 1) trong 36 kết quả.' },
-      { id: 'm18-q2', q: 'Gieo hai xúc xắc, xác suất có ít nhất một mặt 6 là?', options: ['1/36', '5/36', '11/36', '1/6'], answer: 2, why: '1 − P(cả hai không ra 6) = 1 − (5/6)² = 11/36.' },
-      { id: 'm18-q3', q: 'Túi có 4 bi đỏ, 6 bi xanh. Rút có hoàn lại hai lần, xác suất cả hai đều đỏ là?', options: ['2/5', '4/25', '1/5', '8/25'], answer: 1, why: '(4/10) · (4/10) = 4/25.' },
+      { id: 'm18-q2', q: 'Gieo hai xúc xắc, xác suất có ít nhất một mặt 6 là?', options: ['1/36', '5/36', '11/36', '1/6'], answer: 2, why: 'Liệt kê 36 cặp: 6 cặp có số thứ nhất bằng 6, 6 cặp có số thứ hai bằng 6, cặp (6;6) đếm hai lần nên có 6 + 6 − 1 = 11 cặp thuận lợi. Xác suất 11/36.' },
+      { id: 'm18-q3', q: 'Túi có 4 bi đỏ, 6 bi xanh. Rút có hoàn lại hai lần, xác suất cả hai đều đỏ là?', options: ['2/5', '4/25', '1/5', '8/25'], answer: 1, why: 'Mỗi lần rút có 10 khả năng nên hai lần có 10 · 10 = 100 kết quả đồng khả năng; lần nào cũng có 4 cách ra bi đỏ nên có 4 · 4 = 16 kết quả đỏ–đỏ. Xác suất 16/100 = 4/25.' },
       { id: 'm18-q4', q: 'Gieo hai xúc xắc cân đối. Xác suất tổng số chấm bằng 7 là?', options: ['1/6', '1/9', '1/12', '5/36'], answer: 0, why: 'Có 6 kết quả thuận lợi: (1;6), (2;5), (3;4), (4;3), (5;2), (6;1) trong 36 kết quả đồng khả năng nên xác suất là 6/36 = 1/6. Loại 1/9 vì lấy 4/36; loại 1/12 vì lấy 3/36; loại 5/36 vì đếm thiếu một cặp.' },
     ],
   },
@@ -404,13 +404,14 @@ export const MATH_STEPS = [
       'Các dấu hiệu: góc–góc, cạnh–góc–cạnh, cạnh–cạnh–cạnh.',
       'Tỉ số chu vi bằng tỉ số đồng dạng; tỉ số diện tích bằng bình phương tỉ số đó.',
       'Hai tam giác đồng dạng có các góc tương ứng bằng nhau và các cạnh tương ứng tỉ lệ.',
+      'Tỉ số đồng dạng k áp cho mọi cặp cạnh tương ứng: A′B′/AB = B′C′/BC = C′A′/CA = k.',
     ],
-    formula: 'Tỉ số chu vi = tỉ số đồng dạng · tỉ số diện tích = (tỉ số đồng dạng)²',
+    formula: 'Tỉ số chu vi = tỉ số đồng dạng ; tỉ số diện tích = (tỉ số đồng dạng)²',
     questions: [
-      { id: 'm26-q1', q: 'Hai tam giác đồng dạng có tỉ số từ tam giác nhỏ sang lớn bằng 2. Chu vi tam giác nhỏ là 12 thì chu vi tam giác lớn là?', options: ['14', '18', '24', '48'], answer: 2, why: 'Chu vi tỉ lệ theo tỉ số đồng dạng: 12·2 = 24.' },
+      { id: 'm26-q1', q: 'Hai tam giác đồng dạng, tam giác lớn có các cạnh gấp 2 lần tam giác nhỏ. Chu vi tam giác nhỏ là 12 thì chu vi tam giác lớn là?', options: ['14', '18', '24', '48'], answer: 2, why: 'Chu vi tỉ lệ theo tỉ số đồng dạng: 12·2 = 24.' },
       { id: 'm26-q2', q: 'Tỉ số đồng dạng là 3, diện tích tam giác nhỏ là 5. Diện tích tam giác lớn là?', options: ['8', '45', '15', '135'], answer: 1, why: 'Diện tích tỉ lệ theo bình phương: 5·3² = 45.' },
-      { id: 'm26-q5', q: 'Hai tam giác đồng dạng với tỉ số đồng dạng (nhỏ : lớn) bằng 2/3. Cạnh của tam giác nhỏ dài 6 cm thì cạnh tương ứng của tam giác lớn là?', options: ['4 cm', '9 cm', '8 cm', '12 cm'], answer: 1, why: 'Cạnh tương ứng tỉ lệ theo tỉ số đồng dạng: 6/x = 2/3 nên x = 9 cm. Loại 4 vì đó là 6 · 2/3 (nhân ngược); loại 8 và 12 vì không đúng tỉ số.' },
       { id: 'm26-q4', q: 'Dấu hiệu nào đủ để kết luận hai tam giác đồng dạng?', options: ['Một góc bằng nhau', 'Chu vi bằng nhau', 'Ba cạnh tỉ lệ', 'Hai cạnh bằng nhau'], answer: 2, why: 'Ba cạnh tỉ lệ là dấu hiệu đồng dạng cạnh–cạnh–cạnh.' },
+      { id: 'm26-q5', q: 'Hai tam giác đồng dạng với tỉ số đồng dạng (nhỏ : lớn) bằng 2/3. Cạnh của tam giác nhỏ dài 6 cm thì cạnh tương ứng của tam giác lớn là?', options: ['4 cm', '9 cm', '8 cm', '12 cm'], answer: 1, why: 'Cạnh tương ứng tỉ lệ theo tỉ số đồng dạng: 6/x = 2/3 nên x = 9 cm. Loại 4 vì đó là 6 · 2/3 (nhân ngược); loại 8 và 12 vì không đúng tỉ số.' },
     ],
   },
   {
@@ -425,8 +426,8 @@ export const MATH_STEPS = [
     questions: [
       { id: 'm27-q1', q: 'Góc nội tiếp chắn cung 120° bằng?', options: ['60°', '120°', '240°', '30°'], answer: 0, why: 'Góc nội tiếp bằng nửa số đo cung: 120°/2 = 60°.' },
       { id: 'm27-q2', q: 'Góc nội tiếp chắn một đường kính bằng?', options: ['45°', '60°', '90°', '180°'], answer: 2, why: 'Đường kính chắn cung 180°, nửa cung là 90°.' },
-      { id: 'm27-q5', q: 'Góc tạo bởi tiếp tuyến và dây cung chắn cung 90° có số đo bằng?', options: ['45°', '90°', '135°', '180°'], answer: 0, why: 'Góc giữa tiếp tuyến và dây cung bằng nửa số đo cung bị chắn: 90°/2 = 45°. Loại 90 vì đó là số đo cung; loại 135 và 180 vì vượt quá nửa cung.' },
       { id: 'm27-q4', q: 'Hai tiếp tuyến từ M chạm đường tròn tại A, B và góc AMB = 70°. Cung nhỏ AB đo?', options: ['70°', '90°', '110°', '140°'], answer: 2, why: 'Cung nhỏ AB = 180° − 70° = 110°.' },
+      { id: 'm27-q5', q: 'Góc tạo bởi tiếp tuyến và dây cung chắn cung 90° có số đo bằng?', options: ['45°', '90°', '135°', '180°'], answer: 0, why: 'Góc giữa tiếp tuyến và dây cung bằng nửa số đo cung bị chắn: 90°/2 = 45°. Loại 90 vì đó là số đo cung; loại 135 và 180 vì vượt quá nửa cung.' },
     ],
   },
   {
@@ -436,7 +437,7 @@ export const MATH_STEPS = [
       'Khối hộp chữ nhật có V = abc và diện tích toàn phần 2(ab + bc + ca).',
       'Khối lập phương cạnh a có V = a³ và diện tích toàn phần 6a².',
     ],
-    formula: 'V_hộp = a·b·c · V_lập phương = a³',
+    formula: 'V_hộp = a·b·c ; V_lập phương = a³',
     questions: [
       { id: 'm28-q3', q: 'Khối hộp chữ nhật 2 × 3 × 4 có thể tích là?', options: ['9', '12', '24', '48'], answer: 2, why: 'Thể tích hình hộp chữ nhật là tích ba kích thước: 2·3·4 = 24.' },
       { id: 'm28-q4', q: 'Khối lập phương cạnh 3 có diện tích toàn phần là?', options: ['18', '27', '36', '54'], answer: 3, why: 'Hình lập phương có 6 mặt vuông cạnh 3, mỗi mặt 9: S = 6·9 = 54.' },

@@ -168,7 +168,7 @@ export const MATH_EXTRA_LESSONS = [
       { id: 'm39-q1', q: 'Giải phương trình √(x + 7) = 4.', options: ['x = 9', 'x = 11', 'x = 16', 'x = 23'], answer: 0, why: 'Cần x + 7 ≥ 0; bình phương: x + 7 = 16 nên x = 9, thỏa mãn.' },
       { id: 'm39-q2', q: 'Giải phương trình √(3x − 2) = x − 2.', options: ['x = 1', 'x = 2', 'x = 4', 'x = 6'], answer: 3, why: 'Cần x ≥ 2. Bình phương: 3x − 2 = (x − 2)² → x = 1 hoặc 6; x = 1 bị loại, x = 6 thỏa mãn.' },
       { id: 'm39-q3', q: 'Tập nghiệm đầy đủ của phương trình √(x² − 4x + 4) = 3 là?', options: ['x = 5', 'x = −1', 'x = 5 hoặc x = −1', 'x = 3'], answer: 2, why: 'Vế trái là |x − 2| = 3 nên x − 2 = ±3, suy ra x = 5 hoặc x = −1.' },
-      { id: 'm39-q4', q: 'Giải √(x + 5) = 3.', options: ['x = 4', 'x = 14', 'x = 9', 'x = −2'], answer: 0, why: 'Bình phương hai vế: x + 5 = 9 → x = 4. Thử lại: √(4 + 5) = 3, đúng. Loại 14 vì 14 + 5 = 19; loại 9 vì 9 + 5 = 14; loại −2 vì căn của 3 khác 3.' },
+      { id: 'm39-q4', q: 'Giải √(x + 5) = 3.', options: ['x = 4', 'x = 14', 'x = 9', 'x = −2'], answer: 0, why: 'Bình phương hai vế: x + 5 = 9 → x = 4. Thử lại: √(4 + 5) = 3, đúng. Loại 14 vì 14 + 5 = 19; loại 9 vì 9 + 5 = 14; loại −2 vì −2 + 5 = 3 và √3 ≠ 3.' },
       { id: 'm39-q5', q: 'Giải phương trình √(x + 1) + √(x + 6) = 5.', options: ['x = −1', 'x = 0', 'x = 3', 'x = 8'], answer: 2, why: 'Đặt a = √(x + 1), b = √(x + 6). Có b² − a² = 5 và a + b = 5 nên b − a = 1; suy ra b = 3, a = 2, do đó x = 3.' },
     ],
   },
