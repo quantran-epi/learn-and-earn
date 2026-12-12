@@ -30,7 +30,11 @@ export const STEPS = {
 // chỉ ẩn khỏi UI, không phát vào đề mới. Câu của chúng vẫn nằm trong QUESTION_INDEX nên
 // đề đã phát trước đó vẫn nộp được. Xoá hẳn khỏi mảng là xáo toàn bộ chương phía sau.
 export const HIDDEN_STEP_IDS = new Set([
-  'm15', 'm21', 'm22', 'm23', 'm24', 'm29', 'm40', 'm41', 'p48',
+  'm15', 'm21', 'm22', 'm23', 'm24', 'm29', 'm40', 'm41',
+  // p48 TỪNG bị ẩn với lý do "cảm ứng điện từ ngoài lớp 9" — SAI: SGK Vật lý 9 có bài
+  // hiện tượng cảm ứng điện từ + máy phát điện + động cơ điện (cùng chủ đề p9/p27 đang
+  // hiển thị). Đã hiện lại (2026-12-12). Chỉ bỏ câu p48-q5 (máy biến áp) vì thuộc phần
+  // truyền tải điện năng, đã nằm trong RETIRED_QUESTIONS.
 ]);
 for (const subject of Object.keys(STEPS)) {
   for (const step of STEPS[subject]) if (HIDDEN_STEP_IDS.has(step.id)) step.hidden = true;

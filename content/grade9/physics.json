@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "physics",
-  "version": "537e545104",
+  "version": "b7710e42e8",
   "steps": [
     {
       "id": "p1",
@@ -3678,8 +3678,7 @@
           "answer": 3,
           "why": "Từ thông qua cuộn biến thiên nên xuất hiện dòng cảm ứng."
         }
-      ],
-      "hidden": true
+      ]
     },
     {
       "id": "p53",
