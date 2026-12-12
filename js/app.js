@@ -680,6 +680,7 @@ function renderHome() {
   const list = stepList(subject, view.grade);
   const doneCount = list.filter((x) => s.progress[x.key]).length;
   // Chia chương trên danh sách ĐẦY ĐỦ để số chương khớp server, rồi bỏ step ẩn khi vẽ.
+  const numOf = new Map(list.map((st, i) => [st.id, i + 1]));
   const chapters = chaptersOf(stepListAll(subject, view.grade))
     .map((ch) => ({ ...ch, steps: ch.steps.filter((st) => !st.hidden) }))
     .filter((ch) => ch.steps.length);
@@ -713,14 +714,17 @@ function renderHome() {
         ${shown.map((step) => {
           const key = view.grade === 'grade9' ? `${subject}:${step.id}` : `${view.grade}:${subject}:${step.id}`;
           const p = s.progress[key];
+          // Số thứ tự tính trên DANH SÁCH HIỂN THỊ, theo ID: `chapters` được tạo từ một lần
+          // map khác nên so indexOf theo tham chiếu object luôn ra -1 (lỗi "Bài 0").
+          const num = numOf.get(step.id) || 0;
           const isCurrent = step.id === next.id;
           const badge = step.level === 'Dễ' ? '' : step.level === 'Khó' ? 'hard' : '';
           const rank = rankOfLevel(step.level);
           const rm = RANK_META[rank];
           const collected = hasCard(p);
           const hint = collected ? `đã nhặt thẻ ${rm.icon} — học lại vẫn có điểm` : `đúng 100% mở 1 thẻ ${rm.icon} bộ ${dropHint(rank)}`;
-          return `<button class="step ${p ? 'is-done' : ''} ${collected ? 'is-collected' : ''} ${isCurrent ? 'is-current' : ''}" type="button" data-step="${step.id}" aria-label="Bài ${list.indexOf(step) + 1}: ${esc(step.title)}${collected ? ' — đã nhặt thẻ' : ''}">
-            <span class="step-dot"><span>${list.indexOf(step) + 1}</span></span>
+          return `<button class="step ${p ? 'is-done' : ''} ${collected ? 'is-collected' : ''} ${isCurrent ? 'is-current' : ''}" type="button" data-step="${step.id}" aria-label="Bài ${num}: ${esc(step.title)}${collected ? ' — đã nhặt thẻ' : ''}">
+            <span class="step-dot"><span>${num}</span></span>
             <span class="step-card"><span class="row"><span class="title">${esc(step.title)}${collected ? '<span class="card-badge" title="Đã nhặt thẻ">🎴</span>' : ''}</span><span class="badge-level ${badge}">${p ? stars(p.stars) : esc(step.level)}</span></span><span class="desc">${isCurrent ? '▶ Đang học · ' : ''}${hint}</span></span>
           </button>`;
         }).join('')}
