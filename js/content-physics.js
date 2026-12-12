@@ -98,9 +98,10 @@ export const PHYSICS_STEPS = [
     formula: 'Nâng cao: sin i / sin r = n₂ / n₁ · lớp 9: tia lệch về/phía pháp tuyến',
     questions: [
       { id: 'p7-q1', q: 'Ánh sáng đi từ không khí vào nước thì tia khúc xạ?', options: ['Lệch xa pháp tuyến', 'Lệch về pháp tuyến', 'Không đổi hướng', 'Dừng hẳn'], answer: 1, why: 'Nước có chiết suất lớn hơn không khí nên tia lệch về pháp tuyến.' },
-      { id: 'p7-q2', q: 'Công thức chiết suất n = c/v cho biết gì?', options: ['Nhiệt độ môi trường', 'Tỉ số tốc độ ánh sáng trong chân không và môi trường', 'Độ to của âm', 'Khối lượng vật'], answer: 1, why: 'n là tỉ số giữa tốc độ ánh sáng trong chân không và trong môi trường.' },
       { id: 'p7-q3', q: 'Hiện tượng ánh sáng trắng tách thành nhiều màu gọi là?', options: ['Phản xạ', 'Tán xạ', 'Tán sắc', 'Dẫn nhiệt'], answer: 2, why: 'Tán sắc làm các màu khúc xạ khác nhau và tách ra.' },
       { id: 'p7-q4', q: '(Nâng cao) Điều kiện để có phản xạ toàn phần là ánh sáng đi từ?', options: ['n nhỏ sang n lớn', 'n lớn sang n nhỏ', 'Chân không sang nước', 'Khí sang chất rắn'], answer: 1, why: 'Cần đi từ môi trường chiết suất lớn sang nhỏ và góc tới đủ lớn.' },
+      { id: 'p54-q2', q: 'Ánh sáng từ không khí vào thủy tinh có chiết suất lớn hơn thì lệch về đâu?', options: ['Pháp tuyến', 'Xa pháp tuyến', 'Không đổi', 'Ngược lại hoàn toàn'], answer: 0, why: 'Thủy tinh chiết suất lớn hơn không khí nên tia lệch về pháp tuyến.' },
+      { id: 'p54-q3', q: 'Đáy hồ bơi nhìn nông hơn là do?', options: ['Phản xạ', 'Khúc xạ', 'Nhiệt độ', 'Áp suất'], answer: 1, why: 'Tia sáng từ đáy ra không khí bị khúc xạ.' },
     ],
   },
   {
@@ -220,23 +221,6 @@ export const PHYSICS_STEPS = [
       { id: 'p13-q2', q: 'Hai điện trở 6 Ω mắc song song cho tổng điện trở?', options: ['12 Ω', '6 Ω', '3 Ω', '1 Ω'], answer: 2, why: 'Hai điện trở bằng nhau mắc song song: R = 6/2 = 3 Ω.' },
       { id: 'p13-q3', q: 'Trong mạch nối tiếp, đại lượng nào bằng nhau ở các điện trở?', options: ['Hiệu điện thế', 'Cường độ dòng điện', 'Điện trở', 'Công suất'], answer: 1, why: 'Không có điểm nhánh nên cùng một dòng điện chạy qua các điện trở.' },
       { id: 'p13-q4', q: 'Trong mạch song song, đại lượng nào bằng nhau ở hai nhánh?', options: ['Cường độ dòng điện', 'Hiệu điện thế', 'Điện trở', 'Nhiệt độ'], answer: 1, why: 'Hai nhánh mắc giữa cùng hai điểm nên có cùng hiệu điện thế.' },
-    ],
-  },
-  {
-    id: 'p14', title: 'Nguồn điện & mạch thực tế (nâng cao)', emoji: '🔋', level: 'Khó',
-    idea: 'Nâng cao: nguồn có điện trở trong; công thức I = E/(R + r) và U = E − I·r nằm ngoài chuẩn lớp 9. Phần lớp 9 là nhận biết nguồn một chiều/xoay chiều.',
-    facts: [
-      'Nâng cao: công thức đoạn mạch có nguồn I = E/(R + r).',
-      'Nâng cao: r là điện trở trong; E là suất điện động.',
-      'Nâng cao: hiệu điện thế ngoài U = E − I·r; công suất có ích P = U·I.',
-      'Pin, acquy là nguồn một chiều; ổ cắm là nguồn xoay chiều.',
-    ],
-    formula: 'Nâng cao: I = E / (R + r)',
-    questions: [
-      { id: 'p14-q1', q: '(Nâng cao) Nguồn có E = 12 V, r = 1 Ω mắc với R = 5 Ω. Dòng điện là?', options: ['1 A', '2 A', '2,4 A', '3 A'], answer: 1, why: 'I = E/(R + r) = 12/(5 + 1) = 2 A.' },
-      { id: 'p14-q2', q: '(Nâng cao) Khi nguồn cấp điện, hiệu điện thế ở hai đầu nguồn U bằng?', options: ['E + I·r', 'E − I·r', 'I·r', 'E/R'], answer: 1, why: 'Một phần điện thế mất trên điện trở trong: U = E − I·r.' },
-      { id: 'p14-q3', q: 'Acquy ô tô cung cấp dòng điện gì?', options: ['Xoay chiều', 'Một chiều', 'Không có chiều', 'Tần số 50 Hz'], answer: 1, why: 'Acquy là nguồn một chiều, có cực dương và cực âm cố định.' },
-      { id: 'p14-q4', q: '(Nâng cao) Điện trở trong r càng lớn thì với cùng E và R, dòng điện?', options: ['Càng lớn', 'Càng nhỏ', 'Không đổi', 'Bằng không'], answer: 1, why: 'Tổng điện trở R + r tăng nên I giảm.' },
     ],
   },
   {

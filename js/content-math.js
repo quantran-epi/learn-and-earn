@@ -262,23 +262,6 @@ export const MATH_STEPS = [
     ],
   },
   {
-    id: 'm16', title: 'Hàm số bậc hai & parabol', emoji: '📈', level: 'Khó',
-    idea: 'Đồ thị y = ax² + bx + c là parabol; đỉnh và trục đối xứng giúp vẽ và đọc đồ thị nhanh.',
-    facts: [
-      'Đỉnh I(−b/(2a) ; −Δ/(4a)); trục đối xứng là đường thẳng x = −b/(2a).',
-      'a > 0: parabol lõm lên, đỉnh là điểm thấp nhất.',
-      'a < 0: parabol lõm xuống, đỉnh là điểm cao nhất.',
-      'Giao điểm với trục Ox là nghiệm của ax² + bx + c = 0.',
-    ],
-    formula: 'I(−b/(2a) ; −Δ/(4a))',
-    questions: [
-      { id: 'm16-q1', q: 'Đỉnh của parabol y = x² − 2x + 3 là?', options: ['(1; 2)', '(−1; 2)', '(1; 3)', '(2; 1)'], answer: 0, why: 'x = −b/2a = 1, y = 1 − 2 + 3 = 2.' },
-      { id: 'm16-q2', q: 'Parabol y = −x² + 4x có bề lõm?', options: ['Lên', 'Xuống', 'Ngang', 'Không xác định'], answer: 1, why: 'a = −1 < 0 nên parabol lõm xuống.' },
-      { id: 'm16-q3', q: 'Trục đối xứng của y = 2x² + 8x + 1 là?', options: ['x = 2', 'x = −2', 'x = 4', 'x = −4'], answer: 1, why: 'Trục đối xứng x = −b/(2a); với a = 2, b = 8 được x = −8/4 = −2.' },
-      { id: 'm16-q4', q: 'Đồ thị y = x² − 4 cắt trục Ox tại?', options: ['(2; 0) và (−2; 0)', '(4; 0) và (−4; 0)', '(0; −4)', 'không cắt'], answer: 0, why: 'x² − 4 = 0 → x = ±2.' },
-    ],
-  },
-  {
     id: 'm17', title: 'Thống kê: trung bình, trung vị, mốt', emoji: '📋', level: 'Khó',
     idea: 'Ba số đặc trưng thường dùng để tóm tắt một dãy dữ liệu: trung bình, trung vị và mốt.',
     facts: [
@@ -310,23 +293,6 @@ export const MATH_STEPS = [
       { id: 'm18-q2', q: 'Gieo hai xúc xắc, xác suất có ít nhất một mặt 6 là?', options: ['1/36', '5/36', '11/36', '1/6'], answer: 2, why: '1 − P(cả hai không ra 6) = 1 − (5/6)² = 11/36.' },
       { id: 'm18-q3', q: 'Túi có 4 bi đỏ, 6 bi xanh. Rút có hoàn lại hai lần, xác suất cả hai đều đỏ là?', options: ['2/5', '4/25', '1/5', '8/25'], answer: 1, why: '(4/10) · (4/10) = 4/25.' },
       { id: 'm18-q4', q: 'P(A) = 0,4; P(B) = 0,3; A và B độc lập. P(A và B) bằng?', options: ['0,1', '0,12', '0,7', '0,42'], answer: 1, why: 'Hai biến cố độc lập nên nhân xác suất: P(A và B) = 0,4 · 0,3 = 0,12.' },
-    ],
-  },
-  {
-    id: 'm19', title: 'Mặt phẳng tọa độ: khoảng cách, trung điểm', emoji: '🗺️', level: 'Khó',
-    idea: 'Từ tọa độ hai điểm, tính được khoảng cách và tọa độ trung điểm của đoạn nối.',
-    facts: [
-      'Khoảng cách AB = √((x₂ − x₁)² + (y₂ − y₁)²).',
-      'Trung điểm I có tọa độ ((x₁ + x₂)/2 ; (y₁ + y₂)/2).',
-      'Điểm trên trục Ox có y = 0; trên trục Oy có x = 0.',
-      'Góc phần tư thứ nhất có x > 0 và y > 0.',
-    ],
-    formula: 'AB = √((x₂ − x₁)² + (y₂ − y₁)²)',
-    questions: [
-      { id: 'm19-q1', q: 'Khoảng cách giữa A(1; 2) và B(4; 6) là?', options: ['3', '4', '5', '7'], answer: 2, why: 'AB = √(3² + 4²) = √25 = 5.' },
-      { id: 'm19-q2', q: 'Trung điểm của A(2; 3) và B(6; 7) là?', options: ['(4; 5)', '(3; 4)', '(8; 10)', '(2; 2)'], answer: 0, why: '((2 + 6)/2 ; (3 + 7)/2) = (4; 5).' },
-      { id: 'm19-q3', q: 'Điểm nào thuộc góc phần tư thứ ba?', options: ['(1; 2)', '(−1; 2)', '(−1; −2)', '(1; −2)'], answer: 2, why: 'Góc phần tư thứ ba có cả x và y âm.' },
-      { id: 'm19-q4', q: 'Điểm M(0; −3) nằm trên?', options: ['trục Ox', 'trục Oy', 'góc phần tư thứ nhất', 'góc phần tư thứ tư'], answer: 1, why: 'Hoành độ bằng 0 nên điểm nằm trên trục Oy.' },
     ],
   },
   {

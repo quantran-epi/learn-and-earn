@@ -358,7 +358,6 @@ export const PHYSICS_EXTRA_LESSONS = [
       { id: 'p48-q2', q: 'Dây có dòng điện đặt trong từ trường chịu lực. Cách nào làm đổi chiều lực đó?', options: ['Đổi chiều dòng điện hoặc chiều từ trường', 'Làm dây dài hơn', 'Giảm cường độ dòng điện', 'Đổi màu vỏ dây'], answer: 0, why: 'Chiều lực phụ thuộc chiều dòng và chiều từ trường.' },
       { id: 'p48-q3', q: 'Làm thế nào để tăng từ tính của nam châm điện?', options: ['Giảm số vòng cuộn dây', 'Tăng dòng điện qua cuộn dây', 'Ngắt dòng điện qua cuộn', 'Thay dây đồng bằng dây nhựa'], answer: 1, why: 'Từ trường tỉ lệ với số vòng dây và cường độ dòng điện.' },
       { id: 'p48-q4', q: 'Cuộn dây quay trong từ trường sinh ra dòng điện. Đó là hiện tượng gì?', options: ['Cảm ứng điện từ', 'Phản xạ ánh sáng', 'Dẫn nhiệt', 'Quán tính'], answer: 0, why: 'Từ thông qua cuộn biến thiên nên xuất hiện dòng cảm ứng.' },
-      { id: 'p48-q5', q: 'Máy biến áp chỉ hoạt động với loại dòng điện nào?', options: ['Dòng một chiều', 'Dòng xoay chiều', 'Dòng không đổi chiều', 'Dòng không có cường độ'], answer: 1, why: 'Cần từ thông biến thiên nên máy biến áp dùng dòng xoay chiều.' },
     ],
   },
 ];

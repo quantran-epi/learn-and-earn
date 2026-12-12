@@ -230,22 +230,6 @@ export const EXPANSION_STEPS = {
       ],
     },
     {
-      id: 'p54', title: 'Khúc xạ và chiết suất trong đời sống', emoji: '🔍', level: 'Trung bình',
-      idea: 'Ánh sáng đổi hướng khi sang môi trường khác; hiện tượng này giải thích cây gãy trong nước và đáy bể nông hơn.',
-      facts: [
-        'Chiết suất n = c/v, lớn hơn 1 với môi trường vật chất.',
-        'Từ không khí vào nước, tia lệch về pháp tuyến.',
-        'Đáy bể nhìn nông hơn độ sâu thật do khúc xạ.',
-      ],
-      formula: 'n = c/v',
-      questions: [
-        { id: 'p54-q1', q: 'Chiết suất của chân không bằng?', options: ['0', '1', '1,33', 'Vô cực'], answer: 1, why: 'Chiết suất chân không quy ước bằng 1.' },
-        { id: 'p54-q2', q: 'Ánh sáng từ không khí vào thủy tinh có chiết suất lớn hơn thì lệch về đâu?', options: ['Pháp tuyến', 'Xa pháp tuyến', 'Không đổi', 'Ngược lại hoàn toàn'], answer: 0, why: 'Thủy tinh chiết suất lớn hơn không khí nên tia lệch về pháp tuyến.' },
-        { id: 'p54-q3', q: 'Đáy hồ bơi nhìn nông hơn là do?', options: ['Phản xạ', 'Khúc xạ', 'Nhiệt độ', 'Áp suất'], answer: 1, why: 'Tia sáng từ đáy ra không khí bị khúc xạ.' },
-        { id: 'p54-q4', q: 'Chiết suất môi trường bằng 1,5. Tốc độ ánh sáng trong môi trường đó bằng bao nhiêu lần tốc độ trong chân không?', options: ['1,5 lần', 'Bằng nhau', '2/3 lần', '1/2 lần'], answer: 2, why: 'n = c/v = 1,5 nên v = c/1,5 = 2c/3.' },
-      ],
-    },
-    {
       id: 'p55', title: 'Âm thanh: cường độ và sức khỏe', emoji: '🔊', level: 'Dễ',
       idea: 'Độ to liên quan đến biên độ và cường độ; tiếng quá lớn có hại cho thính giác.',
       facts: [

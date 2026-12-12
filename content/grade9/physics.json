@@ -3017,69 +3017,6 @@
       ]
     },
     {
-      "id": "p54",
-      "title": "Khúc xạ và chiết suất trong đời sống",
-      "emoji": "🔍",
-      "level": "Trung bình",
-      "idea": "Ánh sáng đổi hướng khi sang môi trường khác; hiện tượng này giải thích cây gãy trong nước và đáy bể nông hơn.",
-      "facts": [
-        "Chiết suất n = c/v, lớn hơn 1 với môi trường vật chất.",
-        "Từ không khí vào nước, tia lệch về pháp tuyến.",
-        "Đáy bể nhìn nông hơn độ sâu thật do khúc xạ."
-      ],
-      "formula": "n = c/v",
-      "questions": [
-        {
-          "id": "p54-q1",
-          "q": "Chiết suất của chân không bằng?",
-          "options": [
-            "Vô cực",
-            "1,33",
-            "0",
-            "1"
-          ],
-          "answer": 3,
-          "why": "Chiết suất chân không quy ước bằng 1."
-        },
-        {
-          "id": "p54-q2",
-          "q": "Ánh sáng từ không khí vào thủy tinh có chiết suất lớn hơn thì lệch về đâu?",
-          "options": [
-            "Pháp tuyến",
-            "Không đổi",
-            "Xa pháp tuyến",
-            "Ngược lại hoàn toàn"
-          ],
-          "answer": 0,
-          "why": "Thủy tinh chiết suất lớn hơn không khí nên tia lệch về pháp tuyến."
-        },
-        {
-          "id": "p54-q3",
-          "q": "Đáy hồ bơi nhìn nông hơn là do?",
-          "options": [
-            "Nhiệt độ",
-            "Khúc xạ",
-            "Áp suất",
-            "Phản xạ"
-          ],
-          "answer": 1,
-          "why": "Tia sáng từ đáy ra không khí bị khúc xạ."
-        },
-        {
-          "id": "p54-q4",
-          "q": "Chiết suất môi trường bằng 1,5. Tốc độ ánh sáng trong môi trường đó bằng bao nhiêu lần tốc độ trong chân không?",
-          "options": [
-            "1,5 lần",
-            "Bằng nhau",
-            "2/3 lần",
-            "1/2 lần"
-          ],
-          "answer": 2,
-          "why": "n = c/v = 1,5 nên v = c/1,5 = 2c/3."
-        }
-      ]
-    },
-    {
       "id": "p7",
       "title": "Khúc xạ & tán sắc ánh sáng",
       "emoji": "🌈",
@@ -3106,18 +3043,6 @@
           "why": "Nước có chiết suất lớn hơn không khí nên tia lệch về pháp tuyến."
         },
         {
-          "id": "p7-q2",
-          "q": "Công thức chiết suất n = c/v cho biết gì?",
-          "options": [
-            "Khối lượng vật",
-            "Nhiệt độ môi trường",
-            "Tỉ số tốc độ ánh sáng trong chân không và môi trường",
-            "Độ to của âm"
-          ],
-          "answer": 2,
-          "why": "n là tỉ số giữa tốc độ ánh sáng trong chân không và trong môi trường."
-        },
-        {
           "id": "p7-q3",
           "q": "Hiện tượng ánh sáng trắng tách thành nhiều màu gọi là?",
           "options": [
@@ -3140,6 +3065,30 @@
           ],
           "answer": 3,
           "why": "Cần đi từ môi trường chiết suất lớn sang nhỏ và góc tới đủ lớn."
+        },
+        {
+          "id": "p54-q2",
+          "q": "Ánh sáng từ không khí vào thủy tinh có chiết suất lớn hơn thì lệch về đâu?",
+          "options": [
+            "Pháp tuyến",
+            "Không đổi",
+            "Xa pháp tuyến",
+            "Ngược lại hoàn toàn"
+          ],
+          "answer": 0,
+          "why": "Thủy tinh chiết suất lớn hơn không khí nên tia lệch về pháp tuyến."
+        },
+        {
+          "id": "p54-q3",
+          "q": "Đáy hồ bơi nhìn nông hơn là do?",
+          "options": [
+            "Nhiệt độ",
+            "Khúc xạ",
+            "Áp suất",
+            "Phản xạ"
+          ],
+          "answer": 1,
+          "why": "Tia sáng từ đáy ra không khí bị khúc xạ."
         }
       ]
     },
@@ -3332,70 +3281,6 @@
           ],
           "answer": 2,
           "why": "Gió được tự nhiên bổ sung liên tục nên là năng lượng tái tạo."
-        }
-      ]
-    },
-    {
-      "id": "p14",
-      "title": "Nguồn điện & mạch thực tế (nâng cao)",
-      "emoji": "🔋",
-      "level": "Khó",
-      "idea": "Nâng cao: nguồn có điện trở trong; công thức I = E/(R + r) và U = E − I·r nằm ngoài chuẩn lớp 9. Phần lớp 9 là nhận biết nguồn một chiều/xoay chiều.",
-      "facts": [
-        "Nâng cao: công thức đoạn mạch có nguồn I = E/(R + r).",
-        "Nâng cao: r là điện trở trong; E là suất điện động.",
-        "Nâng cao: hiệu điện thế ngoài U = E − I·r; công suất có ích P = U·I.",
-        "Pin, acquy là nguồn một chiều; ổ cắm là nguồn xoay chiều."
-      ],
-      "formula": "Nâng cao: I = E / (R + r)",
-      "questions": [
-        {
-          "id": "p14-q1",
-          "q": "(Nâng cao) Nguồn có E = 12 V, r = 1 Ω mắc với R = 5 Ω. Dòng điện là?",
-          "options": [
-            "3 A",
-            "1 A",
-            "2,4 A",
-            "2 A"
-          ],
-          "answer": 3,
-          "why": "I = E/(R + r) = 12/(5 + 1) = 2 A."
-        },
-        {
-          "id": "p14-q2",
-          "q": "(Nâng cao) Khi nguồn cấp điện, hiệu điện thế ở hai đầu nguồn U bằng?",
-          "options": [
-            "E + I·r",
-            "E − I·r",
-            "E/R",
-            "I·r"
-          ],
-          "answer": 1,
-          "why": "Một phần điện thế mất trên điện trở trong: U = E − I·r."
-        },
-        {
-          "id": "p14-q3",
-          "q": "Acquy ô tô cung cấp dòng điện gì?",
-          "options": [
-            "Không có chiều",
-            "Xoay chiều",
-            "Một chiều",
-            "Tần số 50 Hz"
-          ],
-          "answer": 2,
-          "why": "Acquy là nguồn một chiều, có cực dương và cực âm cố định."
-        },
-        {
-          "id": "p14-q4",
-          "q": "(Nâng cao) Điện trở trong r càng lớn thì với cùng E và R, dòng điện?",
-          "options": [
-            "Càng lớn",
-            "Không đổi",
-            "Càng nhỏ",
-            "Bằng không"
-          ],
-          "answer": 2,
-          "why": "Tổng điện trở R + r tăng nên I giảm."
         }
       ]
     },
@@ -3804,18 +3689,6 @@
           ],
           "answer": 3,
           "why": "Từ thông qua cuộn biến thiên nên xuất hiện dòng cảm ứng."
-        },
-        {
-          "id": "p48-q5",
-          "q": "Máy biến áp chỉ hoạt động với loại dòng điện nào?",
-          "options": [
-            "Dòng không đổi chiều",
-            "Dòng xoay chiều",
-            "Dòng không có cường độ",
-            "Dòng một chiều"
-          ],
-          "answer": 1,
-          "why": "Cần từ thông biến thiên nên máy biến áp dùng dòng xoay chiều."
         }
       ]
     },

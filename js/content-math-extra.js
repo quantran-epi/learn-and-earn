@@ -207,24 +207,6 @@ export const MATH_EXTRA_LESSONS = [
     ],
   },
   {
-    id: 'm42', title: 'Parabol y = ax² + bx + c', emoji: '📈', level: 'Khó',
-    idea: 'Đồ thị hàm số bậc hai là parabol với đỉnh I(−b/2a; −Δ/4a) và trục đối xứng x = −b/2a.',
-    facts: [
-      'a > 0 thì parabol lõm lên, đỉnh là điểm thấp nhất; a < 0 thì lõm xuống.',
-      'Đồ thị cắt trục Ox tại nghiệm của ax² + bx + c = 0.',
-      'Đồ thị cắt trục Oy tại (0; c).',
-      'Tọa độ đỉnh có thể tìm bằng cách đặt x = −b/(2a) rồi tính y.',
-    ],
-    formula: 'I(−b/(2a) ; −Δ/(4a))',
-    questions: [
-      { id: 'm42-q1', q: 'Tìm tọa độ đỉnh của parabol y = x² − 4x + 7.', options: ['(2; 3)', '(−2; 3)', '(2; 7)', '(4; 7)'], answer: 0, why: 'x = −(−4)/(2·1) = 2, y = 4 − 8 + 7 = 3.' },
-      { id: 'm42-q2', q: 'Trục đối xứng của parabol y = −2x² + 8x + 1 là?', options: ['x = −2', 'x = 2', 'x = 4', 'x = 8'], answer: 1, why: 'x = −b/(2a) = −8/(−4) = 2.' },
-      { id: 'm42-q3', q: 'Parabol y = −x² + 2x + 3 cắt trục Ox tại những điểm nào?', options: ['(1; 0) và (3; 0)', '(−1; 0) và (3; 0)', '(0; 3) và (0; 0)', 'Không cắt Ox'], answer: 1, why: 'Giải −x² + 2x + 3 = 0 cho x = −1 và x = 3.' },
-      { id: 'm42-q4', q: 'Parabol y = 3x² + 2x − 5 cắt trục Oy tại điểm nào?', options: ['(0; 5)', '(0; −5)', '(3; 0)', '(1; 0)'], answer: 1, why: 'Đặt x = 0 thì y = c = −5.' },
-      { id: 'm42-q5', q: 'Parabol y = −x² + 4x − 5 nằm hoàn toàn phía nào so với trục Ox?', options: ['Phía trên', 'Phía dưới', 'Cắt Ox tại hai điểm', 'Chạm Ox tại một điểm'], answer: 1, why: 'Δ = 16 − 20 = −4 < 0 và a < 0 nên parabol luôn nằm dưới Ox.' },
-    ],
-  },
-  {
     id: 'm43', title: 'Tam giác: đường cao, trung tuyến, đường phân giác', emoji: '🔺', level: 'Trung bình',
     idea: 'Các đường đặc biệt trong tam giác liên hệ với trung điểm, góc và diện tích.',
     facts: [
