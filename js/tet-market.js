@@ -358,6 +358,7 @@ export async function mountMarket(host) {
   let onTap = null;              // UI gắn callback: onTap({id:'lixi',index,hide()})
   const lixiHooks = [];          // điểm treo bao lì xì trên cành đào, đổ đầy lúc dựng cây
   const lixiTaps = [];           // index bao → tap entry, để UI ẩn bao server đã ghi nhận
+  const lixiSpots = [];          // [x, z] từng bao — crowd né chỗ này để không che
 
   const TX = makeMaterials();
   const S = TX.std;
@@ -2296,23 +2297,20 @@ export async function mountMarket(host) {
     // emissive mạnh: bao phải NỔI giữa cảnh tối và giữa chùm hoa đào cùng tông hồng
     const envM = new THREE.MeshPhongMaterial({ map: envTex, side: THREE.DoubleSide, emissive: 0x9a1a0c, emissiveMap: envTex, shininess: 40 });
     mats.push(envM);
-    const envG = new THREE.PlaneGeometry(0.2, 0.29);   // to hơn bao thật: cảnh toon, bao nhỏ không nhận ra
+    const envG = new THREE.PlaneGeometry(0.3, 0.42);   // to hơn bao thật: vật phải bắt mắt, không phải chi tiết nền
 
     // [x, y, z, rotX, rotY, rotZ] — toạ độ THẾ GIỚI (quầy có group xoay riêng).
     const spots = [];
-    // 6 bao nằm trên MÉP TRƯỚC mặt quầy, dựng nghiêng về phía khách.
-    // NPC luôn đứng lệch +x (xem khối figure) nên đặt bao về phía -x để không bị che.
-    const COUNTER_Y = { 'bat-dia': 0.57, 'cau-doi': 0.435 };
+    // 6 bao TREO CAO 2.2 m ở cột trước quầy — trên đường chân trời mái, đám đông không che được.
+    // Chợ Tết thật cũng treo lì xì trên cành/cột tầm này.
     [0, 1, 3, 4, 5, 7].forEach(function (si) {
       const s = STALLS[si];
-      const round = s.kind === 'bat-dia';
-      const cy = COUNTER_Y[s.kind] || 0.9;
-      const lx = round ? -0.34 : -(s.w / 2 - 0.2);
-      const lz = round ? 0.3 : (s.d - 0.5) / 2 - 0.06;
+      const lx = -(s.w / 2 - 0.06);                    // bên trái quầy
+      const lz = s.d / 2 + 0.05;                       // sát mép trước quầy
       spots.push([
-        s.x + lx * Math.cos(s.ry) - lz * Math.sin(s.ry), cy + 0.1,
+        s.x + lx * Math.cos(s.ry) - lz * Math.sin(s.ry), 1.72,
         s.z + lz * Math.cos(s.ry) + lx * Math.sin(s.ry),
-        -Math.PI / 2 + 0.6, s.ry + rnd(-0.16, 0.16), rnd(-0.08, 0.08),
+        -Math.PI / 2 + 0.15, s.ry + rnd(-0.16, 0.16), rnd(-0.08, 0.08),
       ]);
     });
     // 3 bao cắm nghiêng TRONG thúng treo bên hông gánh (thúng: tâm y 0,74, cao 0,32 → miệng 0,90)
@@ -2349,13 +2347,14 @@ export async function mountMarket(host) {
       dummy.rotation.set(p[3], p[4], p[5]);
       dummy.scale.set(1, 1, 1); dummy.updateMatrix(); envs.setMatrixAt(i, dummy.matrix);
       glowPos[i * 3] = p[0]; glowPos[i * 3 + 1] = p[1] + 0.02; glowPos[i * 3 + 2] = p[2];
+      lixiSpots.push([p[0], p[2]]);
     });
     scene.add(envs); props.push(envs); geos.push(envG);
 
     // quầng ấm để mắt bắt được trong tối — MỘT Points cho cả 12 bao, không thêm draw call
     const eg = new THREE.BufferGeometry();
     eg.setAttribute('position', new THREE.BufferAttribute(glowPos, 3));
-    const em = new THREE.PointsMaterial({ map: softDot('255,190,120'), size: 0.3, transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffb060 });
+    const em = new THREE.PointsMaterial({ map: softDot('255,190,120'), size: 0.45, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffb060 });
     const glow2 = new THREE.Points(eg, em); scene.add(glow2); props.push(glow2); geos.push(eg); mats.push(em);
 
     const gp = eg.attributes.position;
@@ -2999,14 +2998,15 @@ export async function mountMarket(host) {
     [0, 2, 4, 5, 7].forEach(function (si) {
       const st = STALLS[si];
       const fx = Math.sin(st.ry), fz = Math.cos(st.ry);     // hướng mặt quầy (local +z)
-      const bx = st.x + fx * (st.d / 2 + 1.15), bz = st.z + fz * (st.d / 2 + 1.15);
-      const n = 2 + ((Math.random() * 3) | 0);
+      // đứng cách quầy ~1.9 m (d/2 + 1.9): đủ xa để thấy mặt hàng + bao, như người ngó hàng thật
+      const bx = st.x + fx * (st.d / 2 + 1.9), bz = st.z + fz * (st.d / 2 + 1.9);
+      const n = 2 + ((Math.random() * 2) | 0);   // 2–3 người/cụm (trước 2–4)
       const face = Math.atan2(-fx, -fz);         // quay mặt VÀO quầy
       for (let i = 0; i < n; i++) {
         const pose = i === 0 && Math.random() < 0.7 ? 'reach' : 'stand';
-        // xếp thành hàng ngang trước quầy (trục vuông góc hướng nhìn), cách nhau 0.5
+        // xếp hàng ngang, cách nhau 0.55 cho thoáng
         const sx = Math.cos(face), sz = -Math.sin(face);
-        const off = (i - (n - 1) / 2) * 0.5;
+        const off = (i - (n - 1) / 2) * 0.55;
         addAgent(pose, 'cluster', {
           x: bx + sx * off + rnd(-0.05, 0.05), z: bz + sz * off + rnd(-0.05, 0.05),
           ry: face + rnd(-0.35, 0.35), ph: rnd(0, 6.283), sc: rnd(0.94, 1.04), si: si,
@@ -3014,12 +3014,18 @@ export async function mountMarket(host) {
       }
     });
     // 2) đi dạo tản mát: mỗi người 1 path 3–4 điểm quanh sân, tốc độ khác nhau
+    // clearOf: né quầy VÀ né bán kính 1.2 m quanh mỗi bao lì xì (NPC đứng chồng che mất bao)
+    const LIXI_CLEAR = 0.9;
+    const STALL_GAP = 0.7;   // người đi cũng không dán lưng vào quầy (vùng 2,5 m trước quầy thoáng)
     const clearOf = function (x, z, pad) {
       for (let k = 0; k < STALLS.length; k++) {
         const st = STALLS[k]; if (!st.w) continue;
         const dx = x - st.x, dz = z - st.z;
         const lx = dx * Math.cos(st.ry) - dz * Math.sin(st.ry), lz = dz * Math.cos(st.ry) + dx * Math.sin(st.ry);
-        if (Math.abs(lx) < st.w / 2 + pad && Math.abs(lz) < st.d / 2 + pad) return false;
+        if (Math.abs(lx) < st.w / 2 + pad + STALL_GAP && Math.abs(lz) < st.d / 2 + pad + STALL_GAP) return false;
+      }
+      for (let k = 0; k < lixiSpots.length; k++) {
+        if (Math.hypot(x - lixiSpots[k][0], z - lixiSpots[k][1]) < LIXI_CLEAR) return false;
       }
       return true;
     };
@@ -3111,7 +3117,14 @@ export async function mountMarket(host) {
         }
         if (ag.kind === 'cluster') {
           // đứng quay vào quầy; đầu liếc; giơ tay thì nhấp nhô nhẹ
-          dummy.position.set(o.x + Math.sin(t * 0.6 + o.ph) * 0.02, 0, o.z + Math.cos(t * 0.5 + o.ph) * 0.02);   // đứng yên: chân chạm đất
+          // né bao lì xì: nếu lỡ đứng chồng lên bao thì đẩy ra ngoài (bán kính 1.1 m)
+          let cx = o.x, cz = o.z;
+          for (let k = 0; k < lixiSpots.length; k++) {
+            const dxl = cx - lixiSpots[k][0], dzl = cz - lixiSpots[k][1];
+            const dl = Math.hypot(dxl, dzl);
+            if (dl > 0.001 && dl < 1.1) { cx = lixiSpots[k][0] + (dxl / dl) * 1.1; cz = lixiSpots[k][1] + (dzl / dl) * 1.1; }
+          }
+          dummy.position.set(cx + Math.sin(t * 0.6 + o.ph) * 0.02, 0, cz + Math.cos(t * 0.5 + o.ph) * 0.02);   // đứng yên: chân chạm đất
           dummy.rotation.set(0, o.ry + Math.sin(t * 0.45 + o.ph) * 0.22, 0);
           dummy.scale.setScalar(o.sc);
         } else {
@@ -3132,7 +3145,7 @@ export async function mountMarket(host) {
             } else {
               const st = Math.min(d, o.sp * (dt || 0.016));
               const nx2 = o.x + (dx / d) * st, nz2 = o.z + (dz / d) * st;
-              // đoạn nối 2 waypoint có thể cắt quầy: gặp quầy thì bỏ waypoint, đi tiếp — không xuyên
+              // đoạn nối 2 waypoint có thể cắt quầy/bao: gặp thì bỏ waypoint, đi tiếp — không xuyên
               if (clearOf(nx2, nz2, 0.45)) { o.x = nx2; o.z = nz2; o.ry = Math.atan2(dx, dz); }
               else o.pt = (o.pt + 1) % o.path.length;
             }
