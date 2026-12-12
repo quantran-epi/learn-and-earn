@@ -103,12 +103,8 @@ function paintWordfill(round) {
   paint();
 }
 
-// Bàn phím gợi ý: luôn có đủ chữ của đáp án + vài chữ nhiễu, không theo thứ tự.
-function lettersOf(round) {
-  const base = [...new Set((round.mask || round.letters).filter(Boolean))];
-  const extra = 'etaoinshr'.split('').filter((c) => !base.includes(c)).slice(0, Math.max(0, 8 - base.length));
-  return [...base, ...extra].sort(() => Math.random() - 0.5);
-}
+// Server gửi sẵn tập chữ cho bàn phím (đủ chữ của đáp án + nhiễu, đã xáo).
+function lettersOf(round) { return round.keys || [...new Set((round.mask || []).filter(Boolean))]; }
 
 function tapKey(k, round) {
   if (k === 'del') { if (view.slot != null) view.typed[view.slot] = ''; }
@@ -212,16 +208,17 @@ async function answer(value) {
     return;
   }
   // Đúng: sang từ tiếp. Server trả round mới (đã che đáp án) + msLeft.
-  view.deadline = serverNow() + d.msLeft;
+  view.deadline = serverNow() + (d.deadlineAt ? Math.max(0, d.deadlineAt - (d.now || Date.now())) : d.msLeft);
+  view.ms = d.deadlineAt ? Math.max(1000, d.deadlineAt - (d.now || Date.now())) : view.ms;
   paintRound(d.round, { idx: d.run.idx, rounds: d.run.rounds });
   paintTurns(d.turnsLeft);
   setMsg('');
 }
 
 $('v-wf-check').onclick = () => {
-  const word = view.typed.join('');
-  if (word.includes('') || view.typed.some((v) => !v)) return setMsg('Còn ô trống — điền hết đã nhé');
-  answer(word);
+  // KHÔNG dùng word.includes('') — chuỗi nào cũng chứa '', sẽ chặn mọi lần gửi.
+  if (view.typed.some((v) => !v)) return setMsg('Còn ô trống — điền hết đã nhé');
+  answer(view.typed.join(''));
 };
 $('v-sc-check').onclick = () => {
   if (view.typed.some((v) => !v)) return setMsg('Còn ô trống — xếp hết đã nhé');

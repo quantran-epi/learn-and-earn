@@ -10,7 +10,7 @@ const LEVEL_KEY = 'chain:level';
 // Loading cute đã duyệt — xoay 2.5 giây/câu.
 const CUTE = ['Đang nhờ AI nghĩ chút xíu…', 'AI đang gọt bút chì…', 'Chờ AI lật sách tra cứu…', 'AI đang vắt óc suy nghĩ…', 'Sắp xong rồi, đợi AI thêm chút nha…'];
 
-const view = { level: localStorage.getItem(LEVEL_KEY) || 'easy', sess: null, run: null, timer: 0, cute: 0, loading: false };
+const view = { level: localStorage.getItem(LEVEL_KEY) || 'easy', sess: null, run: null, timer: 0, cute: 0, loading: false, turnMs: 30000 };
 let clockSkew = 0;      // serverNow - Date.now() lúc nhận phản hồi
 
 const syncClock = (serverNow) => { if (Number.isFinite(serverNow)) clockSkew = serverNow - Date.now(); };
@@ -65,7 +65,7 @@ function startTimer(deadlineAt) {
   const ring = $('v-ring');
   const paint = () => {
     const left = Math.max(0, deadlineAt - nowOnServer());
-    const frac = Math.max(0, Math.min(1, left / 30000));
+    const frac = Math.max(0, Math.min(1, left / (view.turnMs || 30000)));
     if (ring) ring.style.strokeDashoffset = String(RING * (1 - frac));
     $('v-timer').classList.toggle('low', left <= 10000);
     $('v-timer').classList.remove('turn-ai');
@@ -145,7 +145,7 @@ async function runAiTurn() {
 function paintLevels(levels) {
   $('v-levels').innerHTML = levels.map((l) => `
     <button type="button" data-lvl="${l.id}" aria-pressed="${l.id === view.level}">
-      <span class="grow"><b>${esc(l.name)} · ${l.goal} từ</b><small>${l.points} điểm mỗi lần thắng</small></span>
+      <span class="grow"><b>${esc(l.name)} · ${l.goal} từ</b><small>${l.points} điểm · ${Math.round((l.turnMs || 30000) / 1000)} giây mỗi từ</small></span>
     </button>`).join('');
   [...$('v-levels').querySelectorAll('[data-lvl]')].forEach((b) => {
     b.onclick = () => {
@@ -174,6 +174,7 @@ async function startGame() {
     if (r.error && r.error.startsWith('Hết lượt')) return block('Hết lượt hôm nay', 'Mai quay lại nhé.');
     return setMsg(r.error || 'Chưa bắt đầu được', 'bad');
   }
+  view.turnMs = (r.data.levels || []).find((l) => l.id === view.level)?.turnMs || 30000;
   paintPlay(r.data.run);
   paintTurns(r.data.turnsLeft);
 }

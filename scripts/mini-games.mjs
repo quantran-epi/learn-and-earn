@@ -15,21 +15,34 @@ const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
 // word|nghĩa tiếng Việt. Một pool dùng cho cả 3 game (nghe lấy từ 4–7 chữ cho dễ nghe).
 export const POOL = [
-  'desk|bàn học', 'lamp|đèn bàn', 'tree|cái cây', 'milk|sữa', 'rain|mưa', 'book|quyển sách',
-  'door|cửa ra vào', 'fish|con cá', 'hand|bàn tay', 'moon|mặt trăng', 'star|ngôi sao', 'bird|con chim',
-  'table|cái bàn', 'apple|quả táo', 'water|nước', 'green|màu xanh lá', 'house|ngôi nhà', 'river|dòng sông',
-  'bread|bánh mì', 'chair|cái ghế', 'cloud|đám mây', 'dream|giấc mơ', 'fruit|trái cây', 'music|âm nhạc',
-  'garden|khu vườn', 'orange|quả cam', 'pencil|bút chì', 'school|trường học', 'summer|mùa hè', 'winter|mùa đông',
-  'window|cửa sổ', 'yellow|màu vàng', 'purple|màu tím', 'rocket|tên lửa', 'island|hòn đảo', 'monkey|con khỉ',
-  'flower|bông hoa', 'parent|bố hoặc mẹ', 'sister|chị hoặc em gái', 'friend|người bạn', 'market|chợ', 'castle|lâu đài',
-  'animal|động vật', 'banana|quả chuối', 'bridge|cây cầu', 'camera|máy ảnh', 'engine|động cơ', 'forest|khu rừng',
-  'guitar|đàn ghi ta', 'kitten|con mèo con', 'lemon|quả chanh', 'number|con số', 'planet|hành tinh', 'rabbit|con thỏ',
-  'silver|màu bạc', 'tunnel|đường hầm', 'umbrella|cái ô', 'violin|đàn vi-ô-lông', 'walnut|quả óc chó', 'yogurt|sữa chua',
-  'elephant|con voi', 'mountain|ngọn núi', 'hospital|bệnh viện', 'birthday|sinh nhật', 'computer|máy tính', 'notebook|quyển vở',
-  'sandwich|bánh mì kẹp', 'pillow|cái gối', 'bicycle|xe đạp', 'library|thư viện', 'calendar|lịch', 'chocolate|sô-cô-la',
-  'butterfly|con bướm', 'telephone|điện thoại', 'adventure|cuộc phiêu lưu', 'dictionary|từ điển', 'strawberry|quả dâu tây',
-  'playground|sân chơi', 'vegetable|rau củ', 'beautiful|đẹp', 'wonderful|tuyệt vời', 'important|quan trọng',
-  'watermelon|quả dưa hấu', 'basketball|bóng rổ',
+  // Nguồn: từ vựng tiếng Anh lớp 9 (content/grade9/english.json + chương trình lớp 9),
+  // đã bỏ các từ quá cơ bản (cat, dog, book...). Mỗi dòng: từ|nghĩa tiếng Việt.
+  'although|mặc dù', 'because|bởi vì', 'environment|môi trường', 'pollution|sự ô nhiễm',
+  'discover|khám phá', 'invention|phát minh', 'tradition|truyền thống', 'celebrate|tổ chức kỷ niệm',
+  'generation|thế hệ', 'communicate|giao tiếp', 'experience|kinh nghiệm', 'knowledge|kiến thức',
+  'education|giáo dục', 'important|quan trọng', 'difficult|khó khăn', 'necessary|cần thiết',
+  'possible|có thể', 'dangerous|nguy hiểm', 'beautiful|đẹp', 'expensive|đắt tiền',
+  'convenient|thuận tiện', 'comfortable|thoải mái', 'responsible|có trách nhiệm', 'population|dân số',
+  'temperature|nhiệt độ', 'adventure|cuộc phiêu lưu', 'equipment|thiết bị', 'instrument|nhạc cụ',
+  'vegetable|rau củ', 'celebration|lễ kỷ niệm', 'competition|cuộc thi', 'exhibition|cuộc triển lãm',
+  'technology|công nghệ', 'information|thông tin', 'connection|sự kết nối', 'comfort|sự thoải mái',
+  'suggestion|lời gợi ý', 'preparation|sự chuẩn bị', 'expression|cách diễn đạt', 'achievement|thành tựu',
+  'encourage|khuyến khích', 'improve|cải thiện', 'protect|bảo vệ', 'provide|cung cấp',
+  'receive|nhận được', 'remember|nhớ', 'understand|hiểu', 'describe|mô tả',
+  'consider|xem xét', 'continue|tiếp tục', 'introduce|giới thiệu', 'translate|dịch',
+  'volunteer|tình nguyện', 'material|vật liệu', 'modern|hiện đại', 'culture|văn hoá',
+  'religion|tôn giáo', 'distance|khoảng cách', 'language|ngôn ngữ', 'holiday|kỳ nghỉ',
+  'festival|lễ hội', 'garbage|rác', 'recycle|tái chế', 'natural|tự nhiên',
+  'southern|thuộc miền nam', 'northern|thuộc miền bắc', 'villager|dân làng', 'national|thuộc quốc gia',
+  'creative|sáng tạo', 'inventor|nhà phát minh', 'discovery|sự khám phá', 'audience|khán giả',
+  'hometown|quê nhà', 'program|chương trình', 'message|tin nhắn', 'decision|quyết định',
+  'attention|sự chú ý', 'attitude|thái độ', 'majority|đa số', 'quality|chất lượng',
+  // Từ 5–6 chữ (mức Dễ) — vẫn là từ vựng lớp 9.
+  'easy|dễ', 'hard|khó', 'late|muộn', 'safe|an toàn', 'good|tốt', 'best|tốt nhất', 'though|mặc dù', 'almost|gần như', 'enough|đủ', 'famous|nổi tiếng',
+  'health|sức khoẻ', 'future|tương lai', 'safety|sự an toàn', 'advice|lời khuyên', 'career|sự nghiệp',
+  'sports|thể thao', 'travel|du lịch', 'design|thiết kế', 'energy|năng lượng', 'freedom|tự do',
+  'history|lịch sử', 'respect|sự tôn trọng', 'balance|sự cân bằng', 'journey|hành trình', 'library|thư viện',
+  'delicious|ngon', 'favourite|yêu thích', 'cultural|thuộc văn hoá', 'wonderful|tuyệt vời',
 ].map((row) => { const [w, vi] = row.split('|'); return { w: w.replace(/\d+$/, ''), vi }; });
 
 // Luật từng game. `len` = độ dài từ cho từng mức.
@@ -38,27 +51,30 @@ export const GAMES = {
     id: 'wordfill', name: 'Đoán chữ còn thiếu', icon: '⌨️', daily: 2,
     desc: 'Đoán các chữ cái còn thiếu để hoàn thành từ tiếng Anh.',
     levels: {
-      easy: { name: 'Dễ', rounds: 5, reveal: 2, ms: 90_000, points: 10, len: [4, 5] },
-      medium: { name: 'Trung bình', rounds: 8, reveal: 2, ms: 100_000, points: 20, len: [6, 7] },
-      hard: { name: 'Khó', rounds: 10, reveal: 1, ms: 120_000, points: 30, len: [8, 10] },
+      easy: { name: 'Dễ', rounds: 5, ms: 30000, points: 15, reveal: 2, len: [4, 5] },
+      medium: { name: 'Trung bình', rounds: 5, ms: 20000, points: 20, reveal: 2, len: [6, 7] },
+      hard: { name: 'Khó', rounds: 5, ms: 15000, points: 30, reveal: 1, len: [8, 10] },
+      super: { name: 'Siêu cấp', rounds: 5, ms: 15000, points: 50, reveal: 1, len: [9, 12] },
     },
   },
   listen: {
     id: 'listen', name: 'Nghe & chọn từ', icon: '🔊', daily: 3,
     desc: 'Nghe một từ tiếng Anh rồi chọn đúng từ vừa nghe.',
     levels: {
-      easy: { name: 'Dễ', rounds: 5, options: 3, ms: 60_000, points: 10, len: [4, 6] },
-      medium: { name: 'Trung bình', rounds: 10, options: 4, ms: 90_000, points: 20, len: [4, 7] },
-      hard: { name: 'Khó', rounds: 15, options: 4, ms: 120_000, points: 30, len: [5, 8] },
+      easy: { name: 'Dễ', rounds: 5, ms: 30000, points: 15, options: 3, len: [4, 6] },
+      medium: { name: 'Trung bình', rounds: 5, ms: 20000, points: 20, options: 4, len: [6, 8] },
+      hard: { name: 'Khó', rounds: 5, ms: 15000, points: 30, options: 4, len: [8, 10] },
+      super: { name: 'Siêu cấp', rounds: 5, ms: 15000, points: 50, options: 4, len: [9, 12] },
     },
   },
   scramble: {
     id: 'scramble', name: 'Xếp chữ', icon: '🔤', daily: 3,
     desc: 'Xếp các chữ cái lộn xộn thành từ tiếng Anh đúng.',
     levels: {
-      easy: { name: 'Dễ', rounds: 5, hints: 3, ms: 90_000, points: 10, len: [4, 5] },
-      medium: { name: 'Trung bình', rounds: 10, hints: 2, ms: 120_000, points: 20, len: [5, 6] },
-      hard: { name: 'Khó', rounds: 15, hints: 1, ms: 150_000, points: 30, len: [6, 7] },
+      easy: { name: 'Dễ', rounds: 5, ms: 30000, points: 15, hints: 3, len: [4, 5] },
+      medium: { name: 'Trung bình', rounds: 5, ms: 20000, points: 20, hints: 2, len: [6, 7] },
+      hard: { name: 'Khó', rounds: 5, ms: 15000, points: 30, hints: 1, len: [8, 10] },
+      super: { name: 'Siêu cấp', rounds: 5, ms: 15000, points: 50, hints: 0, len: [9, 12] },
     },
   },
 };
@@ -131,7 +147,12 @@ function roundFor(game, lv, used, rnd = Math.random) {
   const pickWord = (bag.length ? bag : wordsFor(lv.len, rnd))[0] || POOL[0];
   used.add(pickWord.w);
   const base = { word: pickWord.w, vi: pickWord.vi, len: pickWord.w.length };
-  if (game === 'wordfill') return { ...base, mask: maskOf(pickWord.w, lv.reveal, rnd) };
+  if (game === 'wordfill') {
+    // Bàn phím: đủ chữ của đáp án + 2 chữ nhiễu, xáo sẵn (chỉ là tập chữ, không lộ thứ tự).
+    const decoy = [...'qwxyzjkv'].filter((c) => !pickWord.w.includes(c)).slice(0, 2);
+    const keys = [...pickWord.w.split(''), ...decoy].sort(() => rnd() - 0.5);
+    return { ...base, mask: maskOf(pickWord.w, lv.reveal, rnd), keys };
+  }
   if (game === 'listen') {
     const opts = [pickWord, ...distractors(pickWord.w, lv.options - 1, rnd)].map((p) => p.w);
     return { ...base, speak: pickWord.w, options: opts.sort(() => rnd() - 0.5) };
@@ -194,9 +215,13 @@ export function submit(state, game, payload, now = Date.now()) {
     const s = String(payload == null ? '' : payload).toLowerCase().replace(/[^a-z]/g, '');
     ok = s === round.word;
   } else {
-    const i = Number(payload);
-    picked = round.options[i] || null;
-    ok = picked === round.word;
+    // Number(null) === 0 và Number('') === 0 — nếu không chặn thì payload rỗng sẽ được
+    // tính là "chọn lựa chọn #0", có thể trùng đáp án (bug thật, test bắt 2026-12-12).
+    const raw = payload;
+    const valid = (typeof raw === 'number' && Number.isInteger(raw)) || (typeof raw === 'string' && /^\d{1,2}$/.test(raw));
+    const i = valid ? Number(raw) : -1;
+    picked = i >= 0 ? round.options[i] || null : null;
+    ok = picked != null && picked === round.word;
   }
   if (!ok) {
     // Sai trong hạn: cho làm lại chính từ đó, hạn KHÔNG đổi.
@@ -207,7 +232,9 @@ export function submit(state, game, payload, now = Date.now()) {
     c.run = null;
     return { ok: true, correct: true, won: true, gained: lv.points, level: r.level, rounds: r.rounds.length, word: round.word, vi: round.vi };
   }
-  return { ok: true, correct: true, won: false, next: r.rounds[r.idx], idx: r.idx, rounds: r.rounds.length, word: round.word, vi: round.vi };
+  // Mỗi từ có hạn RIÊNG: xong từ này thì bắt đầu tính giờ cho từ tiếp (15s/từ ở mức khó).
+  r.deadlineAt = now + lv.ms;
+  return { ok: true, correct: true, won: false, next: r.rounds[r.idx], idx: r.idx, rounds: r.rounds.length, word: round.word, vi: round.vi, deadlineAt: r.deadlineAt };
 }
 
 // Bỏ lượt đang chơi (thua chủ động), không hoàn lượt.

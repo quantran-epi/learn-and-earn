@@ -3,7 +3,7 @@
 // lịch mở. Chạy: node scripts/word-chain-selftest.mjs
 import assert from 'node:assert/strict';
 import { readState, writeState, newData, logPoints } from './local-state.mjs';
-import { CHAIN_LEVELS, CHAIN_TURN_MS, CHAIN_DAILY_TURNS, chainOf, turnsLeft, startRun, userTurn, aiTurn, expireRun, chainForClient, scheduleLabel, scheduleOf, vnWeekday, isOpenToday, nextOpenLabel } from './word-chain.mjs';
+import { CHAIN_LEVELS, CHAIN_LEVEL_MS, CHAIN_TURN_MS, CHAIN_DAILY_TURNS, chainOf, turnsLeft, startRun, userTurn, aiTurn, expireRun, chainForClient, scheduleLabel, scheduleOf, vnWeekday, isOpenToday, nextOpenLabel } from './word-chain.mjs';
 
 const TRUE = async () => true;
 const state0 = () => ({ chain: null });
@@ -51,6 +51,29 @@ const aiStuck = async () => null;
   const c = chainOf(s, NOON);
   c.used = 2; c.bonus = 1;
   assert.equal(turnsLeft(s, NOON), 1);
+}
+
+// --- Siêu khó: 15s/lượt user, 50 từ, 50 điểm; AI không tính giờ ---
+{
+  const s = state0();
+  const { run } = startRun(s, 'super', NOON);
+  assert.equal(run.deadlineAt - NOON, 15_000, 'siêu khó: lượt user chỉ 15s');
+  assert.equal(CHAIN_LEVELS.super.goal, 50);
+  assert.equal(CHAIN_LEVELS.super.points, 50);
+  // gửi sát hạn (còn 1s) vẫn hợp lệ
+  const sentAt = NOON + 14_000;
+  const u = await userTurn(s, wordFor(run.letter, 1), TRUE, clock(sentAt));
+  assert.equal(u.ok, true, 'submit sát hạn 15s vẫn hợp lệ');
+  // qua hạn thì thua, không gọi AI
+  const s2 = state0();
+  const r2 = startRun(s2, 'super', NOON).run;
+  let asked = 0;
+  const err = await userTurn(s2, wordFor(r2.letter, 1), async () => { asked++; return true; }, clock(NOON + 15_001)).catch((e) => e);
+  assert.equal(err.code, 'timeout', 'quá 15s => thua');
+  assert.equal(asked, 0);
+  // lượt AI xong vẫn chỉ 15s cho user
+  const a = await aiTurn(s, aiOk(), clock(sentAt + 5_000));
+  assert.equal(a.deadlineAt - (sentAt + 5_000), 15_000, 'lượt AI không ăn giờ; user vẫn 15s');
 }
 
 // --- từ mở màn đổi mỗi lần ---
@@ -306,4 +329,4 @@ for (const level of ['easy', 'medium', 'hard']) {
   assert.equal(err.code, 'norun');
 }
 
-console.log('OK — nối từ: 2 lượt/ngày trừ lúc start, AI mở màn + xen kẽ, chỉ đếm từ user, chữ cái, không lặp, AI lỗi/chậm không phạt user, AI chịu thua = user thắng, qua ngày reset, lịch T7+CN');
+console.log('OK — nối từ: 2 lượt/ngày trừ lúc start, AI mở màn + xen kẽ, chỉ đếm từ user, chữ cái, không lặp, AI lỗi/chậm không phạt user, AI chịu thua = user thắng, qua ngày reset, lịch T7+CN; siêu khó 15s/từ +50');

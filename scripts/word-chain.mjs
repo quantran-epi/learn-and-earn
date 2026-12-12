@@ -8,7 +8,10 @@ export const CHAIN_LEVELS = {
   easy: { goal: 5, points: 10, name: 'Dễ' },
   medium: { goal: 15, points: 20, name: 'Trung bình' },
   hard: { goal: 30, points: 30, name: 'Khó' },
+  super: { goal: 50, points: 50, name: 'Siêu khó' },
 };
+// Mỗi mức có thời gian riêng cho lượt USER (mức Siêu khó chỉ 15s/từ). Lượt AI không tính giờ.
+export const CHAIN_LEVEL_MS = { easy: 30_000, medium: 30_000, hard: 30_000, super: 15_000 };
 export const CHAIN_DAILY_TURNS = 2;
 export const CHAIN_TURN_MS = 30_000;
 export const CHAIN_MAX_WORD = 20;
@@ -139,7 +142,7 @@ export function startRun(state, level, now = Date.now()) {
     id: `ch-${now.toString(36)}-${Math.floor(Math.random() * 1296).toString(36)}`,
     level, goal: lv.goal, turns: 'user',
     chain: [{ word, by: 'ai' }], startWord: word, letter: lastLetter(word),
-    userWords: 0, deadlineAt: now + CHAIN_TURN_MS, startedAt: now,
+    userWords: 0, deadlineAt: now + (CHAIN_LEVEL_MS[level] || CHAIN_TURN_MS), startedAt: now,
   };
   return { run: c.run, resumed: false };
 }
@@ -232,7 +235,7 @@ export async function aiTurn(state, pickWord, now = () => Date.now()) {
   r.chain.push({ word: w, by: 'ai' });
   r.letter = lastLetter(w);
   r.turns = 'user';
-  r.deadlineAt = t1 + CHAIN_TURN_MS;
+  r.deadlineAt = t1 + (CHAIN_LEVEL_MS[r.level] || CHAIN_TURN_MS);
   return { ok: true, stuck: false, aiGaveUp: false, won: false, word: w, chain: wordList(r), letter: r.letter, deadlineAt: r.deadlineAt, userWords: r.userWords, goal: r.goal };
 }
 
@@ -242,7 +245,7 @@ export function chainForClient(state, now = Date.now()) {
   return {
     turnsLeft: turnsLeft(state, now),
     daily: CHAIN_DAILY_TURNS,
-    levels: Object.entries(CHAIN_LEVELS).map(([id, v]) => ({ id, name: v.name, goal: v.goal, points: v.points })),
+    levels: Object.entries(CHAIN_LEVELS).map(([id, v]) => ({ id, name: v.name, goal: v.goal, points: v.points, turnMs: CHAIN_LEVEL_MS[id] || CHAIN_TURN_MS })),
     turnMs: CHAIN_TURN_MS,
     run: run ? {
       id: run.id, level: run.level, goal: run.goal, turns: run.turns,

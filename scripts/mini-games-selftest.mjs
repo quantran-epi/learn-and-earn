@@ -65,7 +65,7 @@ const seq = (vals) => { let i = 0; return () => vals[i++ % vals.length]; };
 
 // --- wordfill: mặt nạ che đúng `reveal` chữ, phần còn lại rỗng ---
 {
-  for (const level of ['easy', 'medium', 'hard']) {
+  for (const level of ['easy', 'medium', 'hard', 'super']) {
     const s = state0();
     const { run } = startGame(s, 'wordfill', level, NOON);
     assert.equal(run.rounds.length, GAMES.wordfill.levels[level].rounds, `${level}: đúng số từ`);
@@ -82,7 +82,7 @@ const seq = (vals) => { let i = 0; return () => vals[i++ % vals.length]; };
 
 // --- listen: có lựa chọn chứa đáp án, đúng số lựa chọn, không trùng ---
 {
-  for (const level of ['easy', 'medium', 'hard']) {
+  for (const level of ['easy', 'medium', 'hard', 'super']) {
     const s = state0();
     const { run } = startGame(s, 'listen', level, NOON);
     const want = GAMES.listen.levels[level].options;
@@ -97,7 +97,7 @@ const seq = (vals) => { let i = 0; return () => vals[i++ % vals.length]; };
 
 // --- scramble: mỗi từ có chữ xáo khác đáp án + số gợi ý đúng mức ---
 {
-  for (const level of ['easy', 'medium', 'hard']) {
+  for (const level of ['easy', 'medium', 'hard', 'super']) {
     const s = state0();
     const { run } = startGame(s, 'scramble', level, NOON);
     for (const r of run.rounds) {
@@ -180,4 +180,135 @@ for (const [id, g] of Object.entries(GAMES)) {
   assert.deepEqual(scheduleOf(config, 'wordfill'), [2]);
 }
 
-console.log('OK — 3 minigame: pool 4–10 chữ có nghĩa TV, xếp chữ LUÔN khác thứ tự đáp án (60 lần liên tiếp + rnd xấu), lượt trừ lúc start, hạn chốt lúc nhận request, sai thì sửa không đổi hạn, thắng +10/20/30, gợi ý trừ server, per-user + reset ngày, lịch riêng từng game');
+// --- 4 mức: 5 câu/mức, 15s/câu ở Khó + Siêu cấp, điểm 15/20/30/50, đúng hết mới thắng ---
+{
+  const want = { easy: [15, 30_000], medium: [20, 20_000], hard: [30, 15_000], super: [50, 15_000] };
+  for (const [id] of Object.entries(GAMES)) {
+    for (const [lv, [pts, ms]] of Object.entries(want)) {
+      const s = state0();
+      const { run } = startGame(s, id, lv, NOON);
+      assert.equal(run.rounds.length, 5, `${id}/${lv}: đúng 5 câu`);
+      assert.equal(run.deadlineAt - NOON, ms, `${id}/${lv}: ${ms / 1000}s cho câu đầu`);
+      assert.equal(GAMES[id].levels[lv].points, pts, `${id}/${lv}: ${pts} điểm`);
+      // trả lời đúng 5 lần => thắng đúng điểm
+      let out = null, t = NOON + 100;
+      for (let i = 0; i < 5; i++) {
+        const rd = gameOf(s, id, NOON).run.rounds[i];
+        out = submit(s, id, id === 'listen' ? rd.options.indexOf(rd.word) : rd.word, t);
+        t += 100;
+        if (i < 4) assert.equal(out.won, false, `${id}/${lv}: chưa đủ 5 câu thì chưa thắng`);
+      }
+      assert.equal(out.won, true);
+      assert.equal(out.gained, pts, `${id}/${lv}: +${pts}`);
+    }
+  }
+  // Khó: mỗi câu có hạn riêng 15s, không cộng dồn
+  const s = state0();
+  const { run } = startGame(s, 'wordfill', 'hard', NOON);
+  const rd0 = gameOf(s, 'wordfill', NOON).run.rounds[0];
+  submit(s, 'wordfill', rd0.word, NOON + 5_000);
+  const r2 = gameOf(s, 'wordfill', NOON).run;
+  assert.equal(r2.deadlineAt - (NOON + 5_000), 15_000, 'câu tiếp cũng 15s, tính từ lúc xong câu trước');
+}
+
+console.log('OK — 3 minigame: pool 4–10 chữ có nghĩa TV, xếp chữ LUÔN khác thứ tự đáp án (60 lần liên tiếp + rnd xấu), lượt trừ lúc start, hạn chốt lúc nhận request, sai thì sửa không đổi hạn, thắng +15/20/30/50 (5 câu/mức), gợi ý trừ server, per-user + reset ngày, lịch riêng từng game');
+
+// ================= EDGE CASES =================
+// 1) Gửi trùng (double-click / retry mạng): câu 2 phải được nhận, không bị tính là sai.
+{
+  for (const [id] of Object.entries(GAMES)) {
+    const s = state0();
+    startGame(s, id, 'easy', NOON);
+    const r0 = gameOf(s, id, NOON).run.rounds[0];
+    const val = (rd) => (id === 'listen' ? rd.options.indexOf(rd.word) : rd.word);
+    const a1 = submit(s, id, val(r0), NOON + 100);
+    assert.equal(a1.correct, true);
+    // gửi LẠI đúng câu vừa xong (client retry) => server đang ở câu 2, phải trả correct=false
+    // chứ không được nhảy cóc/đánh dấu đúng (chống cộng điểm oan).
+    const a2 = submit(s, id, val(r0), NOON + 150);
+    // Game gõ: gửi lặp là chuỗi của câu trước => luôn sai. Game nghe: index đó có thể trùng
+    // đáp án câu sau (hợp lệ), nên chỉ kiểm không nhảy quá 1 câu và không cộng điểm.
+    if (id !== 'listen') assert.equal(a2.correct, false, `${id}: gửi lặp phải sai`);
+    assert.ok(!a2.won || a2.correct, `${id}: gửi lặp không được thắng oan`);
+    const idx = gameOf(s, id, NOON).run ? gameOf(s, id, NOON).run.idx : 5;
+    assert.ok(idx <= 2, `${id}: mỗi lần gửi chỉ tiến tối đa 1 câu (idx=${idx})`);
+  }
+}
+// 2) Submit rỗng / rác: không crash, không đúng.
+{
+  for (const [id] of Object.entries(GAMES)) {
+    const s = state0();
+    startGame(s, id, 'easy', NOON);
+    for (const v of [null, undefined, '', '   ', '!!!', -1, 999, {}, []]) {
+      const o = submit(s, id, v, NOON + 100);
+      assert.equal(o.correct, false, `${id}: giá trị rác ${JSON.stringify(v)} không được đúng`);
+    }
+    assert.equal(gameOf(s, id, NOON).run.idx, 0, `${id}: vẫn câu 1 sau loạt rác`);
+  }
+}
+// 3) wordfill: gõ HOA/thường lẫn, có khoảng trắng => vẫn so đúng.
+{
+  const s = state0();
+  const r = startGame(s, 'wordfill', 'easy', NOON).run.rounds[0];
+  const o = submit(s, 'wordfill', ` ${r.word.toUpperCase()} `, NOON + 100);
+  assert.equal(o.correct, true, 'chuẩn hoá hoa/thường + khoảng trắng');
+}
+// 4) Resume giữa lượt: hạn KHÔNG bị reset, câu hiện tại giữ nguyên.
+{
+  const s = state0();
+  const r = startGame(s, 'scramble', 'easy', NOON);
+  const dl = r.run.deadlineAt;
+  const again = startGame(s, 'scramble', 'easy', NOON + 5_000);
+  assert.equal(again.resumed, true);
+  assert.equal(gameOf(s, 'scramble', NOON).run.deadlineAt, dl, 'resume không gia hạn');
+  assert.equal(again.run.rounds[again.run.idx].word, r.run.rounds[0].word, 'vẫn đúng câu đang làm');
+}
+// 5) Hết lượt: start bị chặn; giveUp không hoàn lượt; ngày mới có lại.
+{
+  const s = state0();
+  const daily = GAMES.listen.daily;
+  for (let i = 0; i < daily; i++) { startGame(s, 'listen', 'easy', NOON + i * 1e6); giveUp(s, 'listen', NOON + i * 1e6); }
+  assert.throws(() => startGame(s, 'listen', 'easy', NOON + 9e6), /Hết lượt/);
+  assert.equal(turnsLeftOf(s, 'listen', NOON + 86_400_000), daily, 'ngày mới reset');
+}
+// 6) Siêu cấp scramble: 0 gợi ý => useHint trả null ngay.
+{
+  const s = state0();
+  startGame(s, 'scramble', 'super', NOON);
+  assert.equal(useHint(s, 'scramble', NOON), null, 'siêu cấp không có gợi ý');
+}
+// 7) Từ ngắn/1 chữ: scramble không lộ thứ tự dù xáo thất bại.
+{
+  assert.deepEqual(scrambleLetters('a').join(''), 'a');
+  assert.deepEqual(scrambleLetters('ab', () => 0).join(''), 'ba', '2 chữ vẫn đảo được');
+}
+// 8) Mask wordfill: không bao giờ lộ hết cả từ (luôn còn ít nhất 1 ô trống).
+{
+  for (const lv of ['easy', 'medium', 'hard', 'super']) {
+    for (let i = 0; i < 30; i++) {
+      const s = state0();
+      const run = startGame(s, 'wordfill', lv, NOON).run;
+      for (const r of run.rounds) assert.ok(r.mask.some((c) => !c), `${lv}: còn ít nhất 1 ô trống`);
+    }
+  }
+}
+// 9) listen: đáp án luôn nằm trong options và không lặp; options không rỗng.
+{
+  for (let i = 0; i < 30; i++) {
+    const s = state0();
+    for (const r of startGame(s, 'listen', 'hard', NOON).run.rounds) {
+      assert.ok(r.options.includes(r.word));
+      assert.equal(new Set(r.options).size, r.options.length);
+    }
+  }
+}
+// 10) Không trừ lượt khi start bị chặn vì hết lượt.
+{
+  const s = state0();
+  const c = gameOf(s, 'wordfill', NOON);
+  c.used = GAMES.wordfill.daily;
+  try { startGame(s, 'wordfill', 'easy', NOON); } catch {}
+  assert.equal(gameOf(s, 'wordfill', NOON).used, GAMES.wordfill.daily, 'không trừ thêm khi bị chặn');
+  assert.equal(gameOf(s, 'wordfill', NOON).run, null, 'không tạo run khi bị chặn');
+}
+console.log('OK — edge cases: gửi lặp, giá trị rác, hoa/thường, resume không gia hạn, hết lượt, siêu cấp 0 gợi ý, mask luôn còn ô trống, options hợp lệ, không trừ lượt khi bị chặn');

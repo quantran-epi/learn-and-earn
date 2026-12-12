@@ -961,7 +961,7 @@ createServer(async (req, res) => {
     try {
       // Lịch mở do SERVER quyết: ngoài lịch thì chặn cả start lẫn link, không chỉ ẩn nút.
       if ((op === 'start' || op === 'link') && !isOpenToday(data.config, 'chain', now)) {
-        return sendJson(res, { ok: false, code: 'closed', error: `Game chỉ mở ${scheduleLabel(scheduleOf(data.config, 'chain'))}`, turnsLeft: turnsLeft(st, now) }, 403, origin);
+        return sendJson(res, { ok: false, code: 'closed', error: scheduleLabel(scheduleOf(data.config, 'chain')) ? `Game chỉ mở ${scheduleLabel(scheduleOf(data.config, 'chain'))}` : 'Game chưa có lịch mở', turnsLeft: turnsLeft(st, now) }, 403, origin);
       }
       if (op === 'state') {
         return sendJson(res, { ok: true, ...chainForClient(st, now), now }, 200, origin);
@@ -1022,9 +1022,9 @@ createServer(async (req, res) => {
     }
   }
 
-  const extraHint = (g, v) => g === 'wordfill' ? `${v.rounds} từ · ${v.len[0]}–${v.len[1]} chữ · mở ${v.reveal} chữ · ${Math.round(v.ms / 1000)} giây`
-    : g === 'listen' ? `${v.rounds} câu · ${v.options} lựa chọn · ${Math.round(v.ms / 1000)} giây`
-      : `${v.rounds} từ · ${v.len[0]}–${v.len[1]} chữ · ${v.hints} gợi ý · ${Math.round(v.ms / 1000)} giây`;
+  const extraHint = (g, v) => g === 'wordfill' ? `${v.len[0]}–${v.len[1]} chữ · mở ${v.reveal} chữ · ${Math.round(v.ms / 1000)} giây mỗi từ`
+    : g === 'listen' ? `${v.options} lựa chọn · ${Math.round(v.ms / 1000)} giây mỗi câu`
+      : `${v.len[0]}–${v.len[1]} chữ · ${v.hints} gợi ý · ${Math.round(v.ms / 1000)} giây mỗi từ`;
 
   if (url.pathname === '/mini') {
     // 3 game mới (wordfill, listen, scramble). Cùng luật hạ tầng với /chain: trừ lượt lúc
@@ -1059,6 +1059,8 @@ createServer(async (req, res) => {
       game,
       turnsLeft: turnsLeftOf(mst, game, now),
       msLeft: msLeft(r, now),
+      deadlineAt: r ? Number(r.deadlineAt) : 0,
+      now,
       run: r ? { id: r.id, level: r.level, idx: r.idx, rounds: r.rounds.length } : null,
       round: publicRound(r ? r.rounds[r.idx] : null),
       ...extra,
@@ -1076,7 +1078,8 @@ createServer(async (req, res) => {
         return sendJson(res, view(r), 200, origin);
       }
       if (op === 'start' || op === 'answer' || op === 'hint') {
-        if (!cfgOpen()) return sendJson(res, { ok: false, code: 'closed', error: `Game chỉ mở ${scheduleLabel(scheduleOf(data.config, game))}`, turnsLeft: turnsLeftOf(mst, game, now) }, 403, origin);
+        const label = scheduleLabel(scheduleOf(data.config, game));
+        if (!cfgOpen()) return sendJson(res, { ok: false, code: 'closed', error: label ? `Game chỉ mở ${label}` : 'Game chưa có lịch mở', turnsLeft: turnsLeftOf(mst, game, now) }, 403, origin);
       }
       if (op === 'start') {
         const { run, resumed } = startGame(mst, game, clean(body.level, 10), now);
