@@ -1361,7 +1361,9 @@ createServer(async (req, res) => {
       if (body.action?.type === 'buy' && !out.duplicate) {
         const order = out.state.redemptions.at(-1);
         const boxNote = out.opened ? `\n🎁 Hộp bí ẩn (${order.boxCost}✦) mở ra: ${out.opened.icon} ${out.opened.name} (${out.opened.cost}✦)` : '';
-        if (order) await send(`🎁 Đổi quà mới\nUser: ${userId}\nQuà: ${order.icon || '🎁'} ${order.name}\nGiá: ${order.cost}✦${boxNote}\nMã đơn: ${order.rid}\nCòn lại: ${out.state.xp}✦`, orderButtons([{ ...order, userId }])).catch(() => {});
+        // KHÔNG await: Telegram treo không được giữ response của user (sếp chốt 2026-12-13
+        // — báo tele có thể lỗi, cộng/đổi điểm thì không). Lỗi gửi nuốt, đơn đã lưu rồi.
+        if (order) send(`🎁 Đổi quà mới\nUser: ${userId}\nQuà: ${order.icon || '🎁'} ${order.name}\nGiá: ${order.cost}✦${boxNote}\nMã đơn: ${order.rid}\nCòn lại: ${out.state.xp}✦`, orderButtons([{ ...order, userId }])).catch(() => {});
       }
       const fresh = readState(data, userId);
       const { attempt: _logged, ...clientOut } = out;   // attempt chỉ dành cho nhật ký, không trả về app

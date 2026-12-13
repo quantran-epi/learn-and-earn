@@ -135,3 +135,26 @@ assert.equal(rep[0].runs, 2, 'đếm 2 lượt');
 assert.equal(rep[0].correct, 8, 'cộng đúng');
 assert.equal(rep[0].total, 10, 'cộng tổng');
 console.log('OK — bài làm nhiều lần: gom theo stepId, bỏ exam/1-lần, cộng đúng/tổng đúng');
+
+// --- Streak: ngày nào được tính là "hoạt động" ---
+// Chuỗi NGÀY LỊCH VN có HOẠT ĐỘNG HỌC THẬT. touchDay() là chỗ duy nhất tăng streak.
+// Đường gọi touchDay: làm bài body/thử thách/boss (applyAction), claimMission, vùng event,
+// 12 đêm, cá, đền, mở bao lì xì Tết. KHÔNG gọi: mở app (visit), nối từ, mini game, đại số —
+// các đường này chỉ cộng điểm. Test quét source để thiếu/chèn nhầm chỗ là fail ngay.
+{
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../scripts/local-state.mjs', import.meta.url), 'utf8');
+  const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+  const inTouchDay = src.indexOf('export function touchDay');
+  const before = strip(src.slice(0, inTouchDay));
+  assert.equal((before.match(/touchDay\(/g) || []).length, 0, 'touchDay là nguồn duy nhất tăng streak');
+  assert.match(src, /state\.streak = state\.lastActiveDay === yesterday \? state\.streak \+ 1 : 1/,
+    'streak +1 chỉ khi lần học cuối đúng HÔM QUA, ngược lại reset 1');
+  const sites = (src.match(/touchDay\(state\)/g) || []).length;
+  assert.ok(sites >= 6, `touchDay được gọi ở ${sites} đường hoạt động thật (làm bài, mission, event, đêm, cá, đền, lì xì)`);
+  // Đường chỉ cộng điểm thì KHÔNG được đụng streak — nối từ/mini game/đại số nằm ở
+  // local-server.mjs, nên phải không có touchDay nào trong file đó.
+  const srv = strip(readFileSync(new URL('../scripts/local-server.mjs', import.meta.url), 'utf8'));
+  assert.equal((srv.match(/touchDay/g) || []).length, 0, 'nối từ / mini game / đại số không tính streak');
+}
+console.log('OK — streak chỉ tăng ở touchDay, +1 khi lần cuối đúng hôm qua, reset khi nghỉ');
