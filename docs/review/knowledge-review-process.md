@@ -22,3 +22,17 @@ luật bị phát biểu SAI.
 ## Vì sao không dựa vào "soát kỹ hơn"
 Số học có phản hồi: thử lại là biết đúng sai. Luật thì không — WHY sai luật đọc vẫn
 trôi chảy, và tự người viết càng khó thấy vì họ đã tin luật đó đúng.
+
+## CHUỐI CÔNG CỤ ĐÃ ĐỦ (chốt 2026-12-13) — KHÔNG THÊM NỮA
+| Công cụ | Chặn gì |
+|---|---|
+| `law-registry-selftest` | WHY nêu luật mà lệch bộ luật đã chốt / thiếu khỏi registry |
+| `scope-keywords-selftest` | Thuật ngữ kiến thức ngoài lớp 9 (Toán 31 / Lý 45 / Anh 7) |
+| `why-letter-selftest` | WHY trỏ vị trí phương án (chữ cái, hoặc cả tập mà không nêu tên) |
+| `answer-integrity-selftest` | 2 đáp án cùng đúng, mạo từ a/an theo âm, trùng bộ phương án |
+| `verify-math-answers` | Truth độc lập cho câu Toán trong CASES |
+| `knowledge-snapshot-selftest` | Câu bị đổi nội dung mà không cập nhật có chủ đích |
+| `precommit-content-check` | Copy-slip khi sửa; lộ dữ liệu riêng trong docs/ |
+| `winter-content-selftest` | Trùng id/đề của content-winter |
+
+Vòng 15 trở đi dùng đúng chuỗi này. Muốn thêm công cụ phải có ca thật lọt qua cả chuỗi.
