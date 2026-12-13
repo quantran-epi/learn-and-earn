@@ -308,7 +308,7 @@ export const MATH_STEPS = [
       { id: 'm20-q1', q: 'Đường thẳng y = 2x − 3 cắt trục Oy tại?', options: ['(0; −3)', '(0; 3)', '(2; −3)', '(−3; 0)'], answer: 0, why: 'Đặt x = 0 thì y = −3.' },
       { id: 'm20-q2', q: 'Hệ số góc của đường thẳng qua A(0; 1) và B(2; 5) là?', options: ['1', '2', '4', '1/2'], answer: 1, why: 'a = (5 − 1)/(2 − 0) = 2.' },
       { id: 'm20-q3', q: 'Đường thẳng nào song song với y = 3x + 1?', options: ['y = 3x − 2', 'y = −3x + 1', 'y = (1/3)x + 1', 'y = −x + 3'], answer: 0, why: 'Song song thì cùng hệ số góc a = 3.' },
-      { id: 'm20-q4', q: 'Đường thẳng nào cắt đường thẳng y = 2x − 1?', options: ['y = 2x + 3', 'y = 2x + 7', 'y = −x + 3', 'y = 2x − 5'], answer: 2, why: 'Hai đường thẳng cắt nhau khi hệ số góc khác nhau: y = −x + 3 có hệ số góc −1 ≠ 2. Ba đường còn lại đều có hệ số góc 2 nên song song với đường đã cho.' },
+      { id: 'm20-q4', q: 'Đường thẳng nào cắt đường thẳng y = 2x − 1?', options: ['y = 2x + 3', 'y = 2x + 7', 'y = −x + 3', 'y = 2x − 5'], answer: 2, why: 'Hai đường thẳng cắt nhau khi hệ số góc khác nhau: y = −x + 3 có hệ số góc −1 ≠ 2. Các đường y = 2x + 3, y = 2x + 7, y = 2x − 5 đều có hệ số góc 2 nên song song với đường đã cho.' },
     ],
   },
   {

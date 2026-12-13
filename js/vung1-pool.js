@@ -25,7 +25,7 @@ window.VUNG1_POOL = {
     {id:"m3-q2",q:"Giải −2x > 4.",a:["x < −2","x > −2","x > 2","x < 2"],i:0,why:"Chia cho −2 < 0 nên đổi chiều: x < −2."},
     {id:"m9-q3",q:"Tính (√5 + √2)(√5 − √2).",a:["√3","7","3","25 − 4"],i:2,why:"A² − B² = 5 − 2 = 3."},
     {id:"m34-q4",q:"Hai số có tổng 24 và hiệu 8. Số nhỏ là?",a:["16","12","6","8"],i:3,why:"Gọi x > y: x + y = 24, x − y = 8 → y = (24 − 8)/2 = 8."},
-    {id:"m36-q5",q:"Đường thẳng nào song song với y = (1/2)x + 3?",a:["y = (1/2)x − 4","y = 2x + 3","y = −(1/2)x","y = −2x + 1"],i:0,why:"Song song khi cùng hệ số góc và khác tung độ gốc: y = (1/2)x − 4 cùng hệ số góc 1/2. Ba đường còn lại có hệ số góc khác 1/2 nên cắt đường đã cho."},
+    {id:"m36-q5",q:"Đường thẳng nào song song với y = (1/2)x + 3?",a:["y = (1/2)x − 4","y = 2x + 3","y = −(1/2)x","y = −2x + 1"],i:0,why:"Song song khi cùng hệ số góc và khác tung độ gốc: y = (1/2)x − 4 cùng hệ số góc 1/2. Các đường y = 2x + 3 (a = 2), y = −(1/2)x (a = −1/2), y = −2x + 1 (a = −2) đều có hệ số góc khác 1/2 nên cắt đường đã cho."},
     {id:"m39-q1",q:"Giải phương trình √(x + 7) = 4.",a:["x = 16","x = 9","x = 23","x = 11"],i:1,why:"Cần x + 7 ≥ 0; bình phương: x + 7 = 16 nên x = 9, thỏa mãn."},
     {id:"m44-q3",q:"Trong tam giác vuông ABC tại C, biết AB = 13, AC = 5. Tính BC.",a:["8","12","18","10"],i:1,why:"BC² = AB² − AC² = 169 − 25 = 144 nên BC = 12."},
     {id:"m51-q3",q:"Cho phương trình x² − 3x − 4 = 0. Tính 1/x₁ + 1/x₂.",a:["3/4","−4/3","4/3","−3/4"],i:3,why:"S = 3, P = −4 nên S/P = −3/4."},
@@ -256,7 +256,7 @@ window.VUNG1_POOL = {
     {id:"m11-q4",q:"Lon hình trụ r = 5 cm, h = 10 cm chứa bao nhiêu ml? (π ≈ 3,14)",a:["785 ml","1 570 ml","250 ml","3 140 ml"],i:0,why:"V = π·5²·10 ≈ 785 cm³ = 785 ml."},
     {id:"m13-q2",q:"Giải √(x + 4) = 5.",a:["1","29","9","21"],i:3,why:"x + 4 = 25 → x = 21."},
     {id:"m17-q2",q:"Dãy 3; 1; 4; 1; 5 có trung vị là?",a:["1","5","4","3"],i:3,why:"Sắp xếp: 1; 1; 3; 4; 5. Giữa là 3."},
-    {id:"m20-q4",q:"Đường thẳng nào cắt đường thẳng y = 2x − 1?",a:["y = 2x + 3","y = 2x + 7","y = −x + 3","y = 2x − 5"],i:2,why:"Hai đường thẳng cắt nhau khi hệ số góc khác nhau: y = −x + 3 có hệ số góc −1 ≠ 2. Ba đường còn lại đều có hệ số góc 2 nên song song với đường đã cho."},
+    {id:"m20-q4",q:"Đường thẳng nào cắt đường thẳng y = 2x − 1?",a:["y = 2x + 3","y = 2x + 7","y = −x + 3","y = 2x − 5"],i:2,why:"Hai đường thẳng cắt nhau khi hệ số góc khác nhau: y = −x + 3 có hệ số góc −1 ≠ 2. Các đường y = 2x + 3, y = 2x + 7, y = 2x − 5 đều có hệ số góc 2 nên song song với đường đã cho."},
     {id:"m27-q2",q:"Góc nội tiếp chắn một đường kính bằng?",a:["60°","45°","180°","90°"],i:3,why:"Đường kính chắn cung 180°, nửa cung là 90°."},
     {id:"m46-q5",q:"Đường thẳng d cách tâm O một đoạn bằng bán kính R. d là gì của đường tròn?",a:["Cát tuyến","Tiếp tuyến","Không cắt","Đường kính"],i:1,why:"Khoảng cách từ tâm đến đường thẳng bằng bán kính thì đường thẳng tiếp xúc đường tròn."},
     {id:"m49-q1",q:"Khi làm bài trắc nghiệm, bước nên làm đầu tiên là gì?",a:["Đoán đáp án","Bỏ qua câu khó","Đọc kỹ đề và xác định dữ kiện","Chọn đáp án dài nhất"],i:2,why:"Hiểu đúng đề và dữ kiện giúp tránh chọn nhầm phương án dù biết công thức."},
@@ -338,7 +338,7 @@ window.VUNG1_POOL = {
     {id:"m51-q4",q:"Biểu thức nào dùng Viète được ngay?",a:["3x₁ − x₂","x₁/x₂","x₁² + x₂²","x₁ + 2x₂"],i:2,why:"x₁² + x₂² đối xứng qua hai nghiệm nên biểu được theo S, P."},
     {id:"m60-q3",q:"Phương trình nào nhận 2 và 5 làm nghiệm?",a:["x² + 7x + 10 = 0","x² − 10x + 7 = 0","x² − 7x + 10 = 0","x² − 7x − 10 = 0"],i:2,why:"Tổng bằng 7, tích bằng 10 nên phương trình là x² − 7x + 10 = 0. Loại “x² − 7x − 10” vì tích phải là +10; loại “x² + 7x + 10” vì tổng hai nghiệm phải là 7, không phải −7; loại “x² − 10x + 7” vì đã đảo tổng thành tích."},
     {id:"m63-q3",q:"Nghiệm của bất phương trình 4x + 8 ≤ 0 là?",a:["x ≥ 2","x ≥ −2","x ≤ −2","x ≤ 2"],i:2,why:"4x ≤ −8 nên x ≤ −2. Loại x ≥ −2 vì đổi chiều sai; loại x ≤ 2 và x ≥ 2 vì chuyển 8 sang vế phải thành +8."},
-    {id:"m65-q3",q:"Giá trị của tan 45° bằng?",a:["√2","1/2","0","1"],i:3,why:"tan 45° = 1 vì hai cạnh góc vuông bằng nhau. Loại 0 là sin 0°; loại √2 là giá trị của sin 45° nhân đôi; loại 1/2 là sin 30°."},
+    {id:"m65-q3",q:"Giá trị của tan 45° bằng?",a:["√2","1/2","0","1"],i:3,why:"tan 45° = 1 vì hai cạnh góc vuông bằng nhau. Loại 0 là sin 0°; loại √2 ≈ 1,41 vì không phải giá trị tan 45°; loại 1/2 là sin 30°."},
     {id:"m5-q3",q:"Tứ giác nội tiếp có một góc 70°. Góc đối diện bằng?",a:["140°","110°","70°","20°"],i:1,why:"Hai góc đối bổ sung: 180° − 70° = 110°."},
     {id:"m6-q1",q:"Phương trình x² − 5x + 6 = 0 có hai nghiệm là?",a:["2 và 3","0 và 5","1 và 6","−2 và −3"],i:0,why:"Tích 6, tổng 5 → 2 và 3."},
     {id:"m13-q3",q:"Giải √(2x − 3) = x − 3.",a:["2","2 và 6","6","3"],i:2,why:"Cần x ≥ 3. Bình phương cho x = 2 hoặc 6; x = 2 làm vế phải âm nên bị loại."},
@@ -348,7 +348,7 @@ window.VUNG1_POOL = {
     {id:"m47-q1",q:"Tứ giác ABCD nội tiếp có góc B = 115°. Tính góc D.",a:["115°","55°","65°","230°"],i:2,why:"B + D = 180° nên D = 180° − 115° = 65°."},
     {id:"m49-q2",q:"Giải phương trình có ẩn ở mẫu, việc bắt buộc là?",a:["Bỏ qua nghiệm lạ","Bình phương hai vế","Nhân cả hai vế với x","Tìm điều kiện xác định"],i:3,why:"Mẫu phải khác 0, nên phải đặt điều kiện xác định trước khi giải."},
     {id:"m56-q3",q:"Tứ giác ABCD nội tiếp, góc B = 110°. Góc D bằng?",a:["20°","140°","70°","110°"],i:2,why:"Hai góc đối bổ sung: 180° − 110° = 70°."},
-    {id:"m66-q5",q:"Từ điểm M nằm ngoài đường tròn kẻ hai tiếp tuyến MA, MB. Kết luận nào đúng?",a:["MA = MB","MA < MB","MA = 2·MB","MA > MB"],i:0,why:"Hai tiếp tuyến kẻ từ một điểm ngoài đường tròn có độ dài bằng nhau: MA = MB. Ba khẳng định còn lại đều nói hai tiếp tuyến khác độ dài, trái với tính chất này."}
+    {id:"m66-q5",q:"Từ điểm M nằm ngoài đường tròn kẻ hai tiếp tuyến MA, MB. Kết luận nào đúng?",a:["MA = MB","MA < MB","MA = 2·MB","MA > MB"],i:0,why:"Hai tiếp tuyến kẻ từ một điểm ngoài đường tròn có độ dài bằng nhau: MA = MB. Loại MA > MB, MA < MB, MA = 2·MB: cả ba đều sai khi nói hai tiếp tuyến khác độ dài, trái với tính chất này."}
     ]
   },
   v3quangtri: {

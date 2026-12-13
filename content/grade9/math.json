@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "math",
-  "version": "b1729605d9",
+  "version": "1c51e0ed55",
   "steps": [
     {
       "id": "m1",
@@ -1224,7 +1224,7 @@
     },
     {
       "id": "m35",
-      "title": "Hệ phương trình & bài toán thực tế",
+      "title": "Hệ phương trình: bài toán mua bán",
       "emoji": "🛒",
       "level": "Trung bình",
       "idea": "Đọc kỹ đề, gọi hai ẩn, lập hệ từ hai dữ kiện rồi giải và kiểm tra điều kiện thực tế.",
@@ -1368,7 +1368,7 @@
             "y = −2x + 1"
           ],
           "answer": 0,
-          "why": "Song song khi cùng hệ số góc và khác tung độ gốc: y = (1/2)x − 4 cùng hệ số góc 1/2. Ba đường còn lại có hệ số góc khác 1/2 nên cắt đường đã cho."
+          "why": "Song song khi cùng hệ số góc và khác tung độ gốc: y = (1/2)x − 4 cùng hệ số góc 1/2. Các đường y = 2x + 3 (a = 2), y = −(1/2)x (a = −1/2), y = −2x + 1 (a = −2) đều có hệ số góc khác 1/2 nên cắt đường đã cho."
         }
       ]
     },
@@ -1524,7 +1524,7 @@
     },
     {
       "id": "m39",
-      "title": "Phương trình chứa căn thức",
+      "title": "Phương trình chứa căn: cô lập rồi bình phương",
       "emoji": "🔍",
       "level": "Trung bình",
       "idea": "Cô lập căn rồi bình phương; điều kiện của vế không chứa căn và phép kiểm tra giúp loại nghiệm lạ.",
@@ -2168,7 +2168,7 @@
     },
     {
       "id": "m63",
-      "title": "Bất phương trình bậc nhất một ẩn",
+      "title": "Bất phương trình: quy tắc đổi chiều",
       "emoji": "⚖️",
       "level": "Trung bình",
       "idea": "Giải như phương trình, nhưng nhân hoặc chia hai vế cho số âm thì phải đổi chiều bất đẳng thức.",
@@ -2365,7 +2365,7 @@
             "1"
           ],
           "answer": 3,
-          "why": "tan 45° = 1 vì hai cạnh góc vuông bằng nhau. Loại 0 là sin 0°; loại √2 là giá trị của sin 45° nhân đôi; loại 1/2 là sin 30°."
+          "why": "tan 45° = 1 vì hai cạnh góc vuông bằng nhau. Loại 0 là sin 0°; loại √2 ≈ 1,41 vì không phải giá trị tan 45°; loại 1/2 là sin 30°."
         },
         {
           "id": "m65-q4",
@@ -2395,7 +2395,7 @@
     },
     {
       "id": "m67",
-      "title": "Thống kê: trung bình, trung vị, mốt",
+      "title": "Thống kê: đọc bảng số liệu",
       "emoji": "📊",
       "level": "Trung bình",
       "idea": "Trung bình cộng dùng cho tổng thể, trung vị chia đôi dãy đã sắp xếp, mốt là giá trị xuất hiện nhiều nhất.",
@@ -3229,7 +3229,7 @@
             "y = 2x − 5"
           ],
           "answer": 2,
-          "why": "Hai đường thẳng cắt nhau khi hệ số góc khác nhau: y = −x + 3 có hệ số góc −1 ≠ 2. Ba đường còn lại đều có hệ số góc 2 nên song song với đường đã cho."
+          "why": "Hai đường thẳng cắt nhau khi hệ số góc khác nhau: y = −x + 3 có hệ số góc −1 ≠ 2. Các đường y = 2x + 3, y = 2x + 7, y = 2x − 5 đều có hệ số góc 2 nên song song với đường đã cho."
         }
       ]
     },
@@ -4529,7 +4529,7 @@
             "MA > MB"
           ],
           "answer": 0,
-          "why": "Hai tiếp tuyến kẻ từ một điểm ngoài đường tròn có độ dài bằng nhau: MA = MB. Ba khẳng định còn lại đều nói hai tiếp tuyến khác độ dài, trái với tính chất này."
+          "why": "Hai tiếp tuyến kẻ từ một điểm ngoài đường tròn có độ dài bằng nhau: MA = MB. Loại MA > MB, MA < MB, MA = 2·MB: cả ba đều sai khi nói hai tiếp tuyến khác độ dài, trái với tính chất này."
         }
       ]
     },

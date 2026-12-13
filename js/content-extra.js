@@ -4,7 +4,7 @@
 // Đề thi thử KHÔNG thêm ở đây — chỉ dùng đề trộn ngẫu nhiên (sếp chốt 2026-12-11).
 
 // Đợt 2026-12-12: 50 câu Toán (m59–m68) + 100 câu Tiếng Anh (e59–e78).
-// Mỗi “why” nêu cách ra đáp án đúng và lý do ba phương án còn lại sai.
+// Mỗi “why” nêu cách ra đáp án đúng và lý do từng phương án nhiễu sai.
 
 export const EXTRA_STEPS = {
   math: [
@@ -81,7 +81,7 @@ export const EXTRA_STEPS = {
       ],
     },
     {
-      id: 'm63', title: 'Bất phương trình bậc nhất một ẩn', emoji: '⚖️', level: 'Trung bình',
+      id: 'm63', title: 'Bất phương trình: quy tắc đổi chiều', emoji: '⚖️', level: 'Trung bình',
       idea: 'Giải như phương trình, nhưng nhân hoặc chia hai vế cho số âm thì phải đổi chiều bất đẳng thức.',
       facts: [
         'Cộng hoặc trừ cùng một số vào hai vế: chiều bất đẳng thức giữ nguyên.',
@@ -128,7 +128,7 @@ export const EXTRA_STEPS = {
       questions: [
         { id: 'm65-q1', q: 'Trong tam giác vuông, sin của một góc nhọn bằng?', options: ['cạnh kề chia cạnh huyền', 'cạnh đối chia cạnh kề', 'cạnh đối chia cạnh huyền', 'cạnh huyền chia cạnh đối'], answer: 2, why: 'sin = đối/huyền. Loại “kề/huyền” vì đó là cos; loại “đối/kề” vì đó là tan; loại “huyền/đối” vì đó là nghịch đảo của sin, không phải sin.' },
         { id: 'm65-q2', q: 'Tam giác ABC vuông tại A, BC = 10 cm, góc B = 30°. Độ dài AC bằng?', options: ['5 cm', '5√3 cm', '10/√3 cm', '10 cm'], answer: 0, why: 'AC là cạnh đối của góc B nên AC = BC·sin 30° = 10·0,5 = 5 cm. Loại 5√3 vì đó là AB = BC·cos 30°; loại 10/√3 vì lấy BC·tan30° thay vì BC·sin30°; loại 10 vì lấy bằng cạnh huyền.' },
-        { id: 'm65-q3', q: 'Giá trị của tan 45° bằng?', options: ['0', '1', '√2', '1/2'], answer: 1, why: 'tan 45° = 1 vì hai cạnh góc vuông bằng nhau. Loại 0 là sin 0°; loại √2 là giá trị của sin 45° nhân đôi; loại 1/2 là sin 30°.' },
+        { id: 'm65-q3', q: 'Giá trị của tan 45° bằng?', options: ['0', '1', '√2', '1/2'], answer: 1, why: 'tan 45° = 1 vì hai cạnh góc vuông bằng nhau. Loại 0 là sin 0°; loại √2 ≈ 1,41 vì không phải giá trị tan 45°; loại 1/2 là sin 30°.' },
         { id: 'm65-q4', q: 'Giá trị của cos 60° bằng?', options: ['√3/2', '1/2', '√2/2', '1'], answer: 1, why: 'cos 60° = 1/2. Loại √3/2 là sin 60°; loại √2/2 là cos 45°; loại 1 là cos 0°.' },
         { id: 'm65-q5', q: 'Cho góc nhọn α với sin α = 3/5. Giá trị cos α bằng?', options: ['4/5', '3/4', '5/3', '5/4'], answer: 0, why: 'sin²α + cos²α = 1 nên cos²α = 1 − 9/25 = 16/25, do α nhọn nên cos α = 4/5. Loại 3/4 là tan α; loại 5/3 và 5/4 là nghịch đảo, sai vì cos của góc nhọn luôn nhỏ hơn 1.' },
       ],
@@ -148,11 +148,11 @@ export const EXTRA_STEPS = {
         { id: 'm66-q2', q: 'Góc nội tiếp chắn nửa đường tròn có số đo bằng?', options: ['45°', '60°', '90°', '180°'], answer: 2, why: 'Nửa đường tròn là 180° nên góc nội tiếp bằng 90°. Loại 45° vì chia đôi thêm lần nữa; loại 60° không có cơ sở; loại 180° là số đo cung chứ không phải góc.' },
         { id: 'm66-q3', q: 'Tiếp tuyến của đường tròn tại một điểm có quan hệ gì với bán kính đi qua điểm đó?', options: ['Song song', 'Trùng nhau', 'Vuông góc', 'Tạo góc 45°'], answer: 2, why: 'Tiếp tuyến vuông góc với bán kính tại tiếp điểm. Loại “song song” và “trùng nhau” vì tiếp tuyến chỉ chạm đường tròn tại một điểm; loại “45°” không đúng định nghĩa.' },
         { id: 'm66-q4', q: 'Tứ giác ABCD nội tiếp đường tròn. Điều kiện nào luôn đúng?', options: ['Góc A + góc C = 180°', 'Góc A + góc B = 180°', 'AB = CD', 'AC = BD'], answer: 0, why: 'Hai góc đối của tứ giác nội tiếp bù nhau nên A + C = 180°. Loại A + B vì A và B là hai góc kề; loại AB = CD và AC = BD không được bảo đảm cho tứ giác nội tiếp bất kỳ.' },
-        { id: 'm66-q5', q: 'Từ điểm M nằm ngoài đường tròn kẻ hai tiếp tuyến MA, MB. Kết luận nào đúng?', options: ['MA > MB', 'MA = MB', 'MA < MB', 'MA = 2·MB'], answer: 1, why: 'Hai tiếp tuyến kẻ từ một điểm ngoài đường tròn có độ dài bằng nhau: MA = MB. Ba khẳng định còn lại đều nói hai tiếp tuyến khác độ dài, trái với tính chất này.' },
+        { id: 'm66-q5', q: 'Từ điểm M nằm ngoài đường tròn kẻ hai tiếp tuyến MA, MB. Kết luận nào đúng?', options: ['MA > MB', 'MA = MB', 'MA < MB', 'MA = 2·MB'], answer: 1, why: 'Hai tiếp tuyến kẻ từ một điểm ngoài đường tròn có độ dài bằng nhau: MA = MB. Loại MA > MB, MA < MB, MA = 2·MB: cả ba đều sai khi nói hai tiếp tuyến khác độ dài, trái với tính chất này.' },
       ],
     },
     {
-      id: 'm67', title: 'Thống kê: trung bình, trung vị, mốt', emoji: '📊', level: 'Trung bình',
+      id: 'm67', title: 'Thống kê: đọc bảng số liệu', emoji: '📊', level: 'Trung bình',
       idea: 'Trung bình cộng dùng cho tổng thể, trung vị chia đôi dãy đã sắp xếp, mốt là giá trị xuất hiện nhiều nhất.',
       facts: [
         'Trung bình cộng = tổng các giá trị chia số giá trị.',
