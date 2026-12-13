@@ -45,31 +45,31 @@ for (const { sub, q } of all) {
   }
 }
 
-// ── 3. WHY nhắc BIỂU THỨC THEO ẨN không có trong đề ───────────────────────────
-// Bắt "why còn câu chữ của đề cũ". Chỉ xét biểu thức có ẩn (x = 25, √x, x² − 7x…),
-// KHÔNG xét con số trần: số trung gian trong phép tính là hợp lệ nên xét số sẽ nhiễu
-// (bản đầu xét số cho 89 cảnh báo, gần hết là nhiễu).
-const numsOf = (s) => (String(s).match(/\d+(?:[,.−-]\d+)?/g) || []).map((x) => x.replace(/[−–]/g, '-').replace(',', '.'));
+// ── 3. WHY nhắc một GIÁ TRỊ LÀ PHƯƠNG ÁN nhưng KHÔNG phải đáp án ────────────────
+// Bắt "why còn câu chữ của đề cũ": WHY kết luận x = 3 trong khi đáp án là x = 5 và 3
+// nằm trong 4 phương án — dấu hiệu WHY viết cho phiên bản đề khác.
+//
+// KHÔNG báo mọi "x = N" ngoài đề: phần lớn là bước trung gian hợp lệ (đề tìm y,
+// WHY giải ra x = 6 rồi mới suy y; x là biến của công thức C(x); ẩn của tỉ lệ 6/x).
+// Bản đầu báo mọi "x = N" ⇒ 11 cảnh báo toàn nhiễu, che lỗi thật.
 const exprOf = (s) => {
   const out = new Set();
   const t = String(s).replace(/[−–]/g, '-');
-  // "x = 25", "x = 4", "x = 5 hoặc x = −1"
-  for (const m of t.matchAll(/\bx\s*=\s*(-?\d+(?:[.,]\d+)?)/g)) out.add(`x=${m[1].replace(',', '.')}`);
-  // "√(x + 5)", "√x", "x² − 7x"
-  for (const m of t.matchAll(/√\s*\(?\s*[x]\s*([-+]\s*\d+)?/g)) out.add(`√x${(m[1] || '').replace(/\s+/g, '')}`);
+  for (const m of t.matchAll(/\bx\s*=\s*(-?\d+(?:[.,]\d+)?)/g)) out.add(m[1].replace(',', '.'));
   return out;
 };
 const warnings = [];
 for (const { sub, q } of all) {
-  const inStem = exprOf([q.q, ...q.options].join(' '));
-  // Giá trị của ĐÁP ÁN ĐÚNG: WHY nêu "x = 9" khi 9 là đáp án là bước tính bình thường,
-  // không phải dấu hiệu đề cũ. Chỉ cảnh báo khi WHY nêu giá trị KHÁC đáp án.
-  const answerNums = new Set([...numsOf(String(q.options[q.answer] ?? ''))].map((x) => x.replace(',', '.')));
-  for (const e of exprOf(q.why || '')) {
-    if (inStem.has(e)) continue;
-    const val = e.startsWith('x=') ? e.slice(2) : null;
-    if (val && answerNums.has(val)) continue;
-    warnings.push(`${sub}/${q.id}: WHY nhắc "${e}" nhưng đề/phương án không có`);
+  const why = String(q.why || '');
+  const answerNums = (String(q.options[q.answer] ?? '').match(/-?\d+(?:[.,]\d+)?/g) || []).map((x) => x.replace(',', '.'));
+  const optionNums = new Set(q.options.flatMap((o) => (String(o).match(/-?\d+(?:[.,]\d+)?/g) || []).map((x) => x.replace(',', '.'))));
+  // WHY có nêu giá trị đáp án không (bất kỳ dạng "k = 3", "y = 3", "hoặc 6")? Có ⇒ WHY
+  // đang giải đúng đề: các "x = N" khác là nghiệm ngoại lai / bước trung gian, hợp lệ.
+  const confirmsAnswer = answerNums.some((n) => new RegExp(`(^|[^\\d.,-])${n.replace('.', '\\.')}([^\\d]|$)`).test(why));
+  if (confirmsAnswer) continue;
+  for (const val of exprOf(why)) {
+    if (!optionNums.has(val)) continue; // không phải phương án: giá trị trung gian
+    warnings.push(`${sub}/${q.id}: WHY nêu "x = ${val}" (là một phương án, không phải đáp án) mà không nêu giá trị đáp án — nghi WHY viết cho đề cũ`);
   }
 }
 
