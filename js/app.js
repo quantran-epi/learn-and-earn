@@ -1864,9 +1864,12 @@ function renderRewards() {
       // Hộp bí ẩn luôn to + có vệt sáng, kể cả khi chưa đủ cấp mở: nó là điểm nhấn
       // của cả trang. Trước đây `unlocked &&` làm hộp tụt về cỡ quà thường khi khoá.
       const special = !!r.mystery || (unlocked && hot);
+      const soldOut = !!r.soldOut;
       const btn = !unlocked
         ? `<button class="btn" type="button" data-locked="${esc(r.id)}" disabled>🔒 ${secret ? `Bí mật · ${gate.minDays} ngày` : `Còn ${lvLeft} ngày`}</button>`
-        : `<button class="btn" type="button" data-reward="${esc(r.id)}" ${cost <= 0 || s.xp < cost ? 'disabled' : ''}>${s.xp < cost ? `Còn ${cost - s.xp} ✦ nữa` : label}</button>`;
+        : soldOut
+          ? `<button class="btn" type="button" disabled>✅ Đã hết lượt đổi</button>`
+          : `<button class="btn" type="button" data-reward="${esc(r.id)}" ${cost <= 0 || s.xp < cost ? 'disabled' : ''}>${s.xp < cost ? `Còn ${cost - s.xp} ✦ nữa` : label}</button>`;
       const ribbon = !unlocked
         ? `<span class="reward-ribbon is-lock">${secret ? 'BÍ MẬT' : `CẤP ${gate.level.lv}`}</span>`
         : r.mystery ? '<span class="reward-ribbon">BÍ ẨN</span>' : hot ? '<span class="reward-ribbon is-hot">XỊN</span>' : '';
@@ -1875,8 +1878,9 @@ function renderRewards() {
       const name = hidden ? 'Quà bí mật' : esc(r.name || 'Quà');
       const hint = hidden
         ? `<span class="tiny muted">🔒 Mở ở Cấp ${gate.level.lv} ${gate.level.emoji} · từ ${gate.minDays || gate.level.days} ngày học chăm${(gate.minDays || gate.level.days) > days ? ` (bạn có ${days})` : ''}</span>`
-        : r.mystery ? `<span class="tiny muted">${esc(MYSTERY_HINTS[r.id] || 'Mở ra là biết — có thể trúng quà xịn!')}</span>` : '';
-      return `<div class="reward-card ${pending ? 'is-owned' : ''} ${!unlocked ? 'is-locked' : ''} ${r.mystery ? 'is-mystery' : ''} ${hot ? 'is-hot' : ''} ${special ? 'is-special' : ''} ${hidden ? 'is-secret' : ''}"${r.mystery ? ` data-box="${esc(r.id)}"` : ''} data-reward-id="${esc(r.id)}">${ribbon}<span class="reward-icon">${icon}</span><b>${name}</b><span class="cost">${cost} ✦</span>${hint}${r.originalCost ? `<span class="tiny muted"><s>${r.originalCost} ✦</s></span>` : ''}${pending ? `<span class="tiny muted">⏳ Đang trên đường tới</span>` : ''}${btn}</div>`;
+        : r.mystery ? `<span class="tiny muted">${esc(MYSTERY_HINTS[r.id] || 'Mở ra là biết — có thể trúng quà xịn!')}</span>`
+        : r.limit != null ? `<span class="tiny muted">${r.soldOut ? `✅ Đã đổi đủ ${r.bought}/${r.limit} lượt` : `Còn lại: ${r.limit - r.bought}/${r.limit}`}</span>` : '';
+      return `<div class="reward-card ${pending ? 'is-owned' : ''} ${!unlocked ? 'is-locked' : ''} ${r.mystery ? 'is-mystery' : ''} ${hot ? 'is-hot' : ''} ${special ? 'is-special' : ''} ${hidden ? 'is-secret' : ''} ${soldOut ? 'is-soldout' : ''}"${r.mystery ? ` data-box="${esc(r.id)}"` : ''} data-reward-id="${esc(r.id)}">${ribbon}<span class="reward-icon">${icon}</span><b>${name}</b><span class="cost">${cost} ✦</span>${hint}${r.originalCost ? `<span class="tiny muted"><s>${r.originalCost} ✦</s></span>` : ''}${pending ? `<span class="tiny muted">⏳ Đang trên đường tới</span>` : ''}${btn}</div>`;
     }).join('')}</div>` : '<div class="card muted">Quà đang được chuẩn bị. Ghé lại xíu nữa nhé!</div>'}`;
   if ($('#open-gifts')) $('#open-gifts').onclick = () => show('gifts');
   bindPromoLinks();

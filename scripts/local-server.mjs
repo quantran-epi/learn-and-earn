@@ -239,9 +239,10 @@ const editMenu = (id) => {
   const r = data.config.rewards.find((x) => x.id === clean(id, 80));
   if (!r) return null;
   return {
-    text: `✏️ Sửa quà\n${r.icon} ${r.name} — ${r.cost}✦\nMã: ${r.id}`,
+    text: `✏️ Sửa quà\n${r.icon} ${r.name} — ${r.cost}✦\nGiới hạn mỗi người: ${r.limitPerUser || r.stock || 'không giới hạn'}\nMã: ${r.id}`,
     markup: kb([
       [btn('📝 Đổi tên', `editf:name:${r.id}`), btn('💰 Đổi giá', `editf:cost:${r.id}`)],
+      [btn('🔢 Giới hạn đổi', `editf:stock:${r.id}`)],
       [btn('🎨 Đổi icon', `editf:icon:${r.id}`), btn('🗑 Xoá quà', `del:${r.id}`)],
       [btn('↩️ Danh sách quà', 'menu:rewards')],
     ]),
@@ -496,12 +497,13 @@ async function adminCommand(text) {
     const field = clean(args[0], 10), id = clean(args[1], 80);
     const r = data.config.rewards.find((x) => x.id === id);
     if (!r) return send('Không tìm thấy quà.', kb([[btn('🎁 Quà', 'menu:rewards')]]));
-    if (!['name', 'cost', 'icon'].includes(field)) return send('Dùng: /editf name|cost|icon <mã quà>', kb([[btn('🎁 Quà', 'menu:rewards')]]));
+    if (!['name', 'cost', 'icon', 'stock'].includes(field)) return send('Dùng: /editf name|cost|icon|stock <mã quà>', kb([[btn('🎁 Quà', 'menu:rewards')]]));
     pendingEdit = { id, field };
     const hint = {
       name: `Gửi tên mới cho quà ${r.icon} ${r.name}:\n\nVí dụ: Máy tính bảng Samsung`,
       cost: `Gửi giá mới (số ✦) cho quà ${r.icon} ${r.name} (đang ${r.cost}✦):\n\nVí dụ: 12000`,
       icon: `Gửi emoji mới cho quà ${r.icon} ${r.name}:\n\nVí dụ: 💻`,
+      stock: `Gửi số lần tối đa MỖI NGƯỜI được đổi ${r.icon} ${r.name} (đang ${r.limitPerUser || r.stock || 'không giới hạn'}).\nGửi 0 để bỏ giới hạn.\n\nVí dụ: 3`,
     }[field];
     return send(hint, kb([[btn('↩️ Huỷ', `edit:${id}`)]]));
   }
@@ -1358,7 +1360,17 @@ createServer(async (req, res) => {
       const fresh = readState(data, userId);
       const { attempt: _logged, ...clientOut } = out;   // attempt chỉ dành cho nhật ký, không trả về app
       return sendJson(res, { ok: true, ...clientOut, rewards: clientRewards(config, userId, fresh), rate: config.rate, eventWindows: eventWindowsFor(readState(data, userId), config), ...promoFields(fresh, config), ...shopFields(fresh, config) }, 200, origin);
-    } catch (err) { return sendJson(res, { ok: false, error: err.message }, 400, origin); }
+    } catch (err) {
+      // Ghi log khi bị CHẶN vì hết lượt đổi quà (sếp yêu cầu admin thấy được).
+      if (err.code === 'REWARD_LIMIT') {
+        try {
+          const id = clean(body.action?.rewardId, 80);
+          const item = (data.config.rewards || []).find((r) => r.id === id);
+          logPoints(data, userId, 'blocked', 0, readState(data, userId).xp, `Chặn: ${item?.name || id} đủ ${err.limit} lượt`);
+        } catch { /* log lỗi không được đổi phản hồi */ }
+      }
+      return sendJson(res, { ok: false, error: err.message }, 400, origin);
+    }
   }
   return sendJson(res, { ok: false, error: 'invalid payload' }, 400, origin);
 }).listen(cfg.port, '127.0.0.1', () => console.log(`Local server sẵn sàng: http://localhost:${cfg.port}`));

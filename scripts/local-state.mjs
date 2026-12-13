@@ -330,8 +330,17 @@ export function promoConflict(config, { scope, ids }, now = Date.now()) {
   return '';
 }
 
-export function effectiveRewards(config, now = Date.now()) {
-  const running = runningPromotions(config, now);
+// Giới hạn đổi quà mỗi user: ưu tiên limitPerUser, không có thì lấy stock. null = vô hạn.
+export function rewardLimit(item) {
+  if (!item) return null;
+  const lp = Number(item.limitPerUser);
+  if (Number.isFinite(lp) && lp > 0) return Math.floor(lp);
+  const st = Number(item.stock);
+  if (Number.isFinite(st) && st > 0) return Math.floor(st);
+  return null;
+}
+
+export function effectiveRewards(config, now = Date.now()) {  const running = runningPromotions(config, now);
   if (!running.length) return [...config.rewards].sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
   const all = running.find((p) => p.scope === 'all');
   const picked = new Map();
@@ -352,10 +361,19 @@ export function clientRewards(config, userId = '', state = {}, now = Date.now())
   const owned = new Set([...(state.rewards || []), ...(state.redemptions || []).map((r) => r && r.rewardId)]);
   const days = daysFor(state.activeDays || 0, state.streak || 0);
   const level = levelFor(state.activeDays || 0, state.streak || 0);
+  // Đếm số lần đã đổi mỗi món để UI hiện "Còn lại: N/M" và disable nút.
+  const bought = {};
+  for (const r of state.redemptions || []) {
+    if (!r) continue;
+    const k = r.boxId || r.rewardId;
+    if (k) bought[k] = (bought[k] || 0) + 1;
+  }
   return list.map((r) => {
-    if (!masked.has(r.id) || owned.has(r.id)) return r;
-    if (r.tierOnly && isRewardUnlocked(r, level, state.activeDays || 0, state.streak || 0)) return r;
-    return { ...r, name: 'Quà bí mật', icon: '❓', masked: true };
+    const limit = rewardLimit(r);
+    const extra = limit == null ? {} : { limit, bought: bought[r.id] || 0, soldOut: (bought[r.id] || 0) >= limit };
+    if (!masked.has(r.id) || owned.has(r.id)) return { ...r, ...extra };
+    if (r.tierOnly && isRewardUnlocked(r, level, state.activeDays || 0, state.streak || 0)) return { ...r, ...extra };
+    return { ...r, ...extra, name: 'Quà bí mật', icon: '❓', masked: true };
   });
 }
 
@@ -906,6 +924,20 @@ export function applyAction(data, userId, action, actionId) {
       if (gate.minDays > days) throw new Error(`Quà này chỉ mở sau ${gate.minDays} ngày học chăm — bạn đang có ${days} ngày. Cố lên!`);
       throw new Error(`Món này mở ở Cấp ${gate.level.lv} ${gate.level.emoji} — học thêm ${Math.max(0, gate.level.days - days)} ngày nữa nhé`);
     }
+    // Giới hạn số lần đổi MỖI USER (sếp 2026-12-13): chặn 1 người mua tích trữ để trục lợi.
+    // limitPerUser mặc định = stock; cả hai null/không đặt = không giới hạn (config cũ).
+    // Đếm các đơn còn hiệu lực của đúng món này; hộp bí ẩn tính theo boxId (mua hộp).
+    const limit = rewardLimit(item);
+    if (limit != null) {
+      const bought = (state.redemptions || []).filter((r) => r && (r.boxId === id || r.rewardId === id) && !r.refunded).length;
+      if (bought >= limit) {
+        const err = new Error(`Món này mỗi người chỉ đổi được ${limit} lần, bạn đã đổi đủ rồi.`);
+        err.code = 'REWARD_LIMIT';
+        err.limit = limit;
+        err.bought = bought;
+        throw err;
+      }
+    }
     if (state.xp < cost) throw new Error('Chưa đủ điểm');
     state.xp -= cost;
     spend = cost;
@@ -1346,7 +1378,15 @@ export function applyRewardEdit(config, id, field, rawValue) {
     const icon = seg;
     if (!icon) throw new Error('Cần một emoji');
     r.icon = icon;
-  } else throw new Error('Chỉ sửa được name, cost hoặc icon');
+  } else if (field === 'stock') {
+    // Số lần tối đa mỗi user được đổi món này. Chuỗi rỗng / "0" / "off" = bỏ giới hạn.
+    const raw = String(value).toLowerCase();
+    if (!value || raw === '0' || raw === 'off' || raw === 'khong') { delete r.limitPerUser; delete r.stock; return r; }
+    const n = Math.round(Number(value));
+    if (!Number.isFinite(n) || n < 1 || n > 1000) throw new Error('Giới hạn phải là số từ 1 đến 1000 (hoặc 0 = bỏ giới hạn)');
+    r.stock = n;
+    r.limitPerUser = n;
+  } else throw new Error('Chỉ sửa được name, cost, icon hoặc stock');
   return r;
 }
 

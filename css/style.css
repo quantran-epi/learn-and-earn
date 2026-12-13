@@ -389,6 +389,9 @@ main { padding: 8px 16px 24px; outline: none; }
 .reward-card .cost { font-weight: 800; color: #A76E05; }
 .reward-card .btn { min-height: 38px; margin-top: auto; }
 .reward-card.is-owned { border-color: var(--mint); }
+/* Hết lượt đổi (giới hạn per-user): mờ nhẹ, viền xám, không nổi bật như quà mua được. */
+.reward-card.is-soldout { background: #FBFAFE; border-color: var(--line); box-shadow: none; }
+.reward-card.is-soldout .reward-icon { opacity: .75; }
 .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .settings-row:last-child { border-bottom: 0; }
 /* Danh sách lợi ích trong popup mời đăng ký: gọn, không kẻ từng dòng. */
