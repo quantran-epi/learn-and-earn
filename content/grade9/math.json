@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "math",
-  "version": "fdd02e4567",
+  "version": "5673a59d25",
   "steps": [
     {
       "id": "m1",
@@ -818,7 +818,7 @@
             "2√3"
           ],
           "answer": 0,
-          "why": "√(3/4) = √3/√4 = √3/2. Loại 3/2 vì bỏ mất căn ở tử; loại √3/4 vì để mẫu chưa lấy căn; loại 2√3 vì đảo vị trí tử và mẫu."
+          "why": "√(3/4) = √3/√4 = √3/2. Loại 3/2 vì bỏ mất căn ở tử; loại √3/4 vì để mẫu chưa lấy căn; loại 2√3 vì nhân 3·4 trong căn (√12) thay vì chia cho 4."
         },
         {
           "id": "m61-q3",
@@ -830,7 +830,7 @@
             "√2/2"
           ],
           "answer": 3,
-          "why": "Nhân cả tử và mẫu với √2: 1/√2 = √2/2. Loại √2 vì thiếu mẫu 2; loại 1/2 vì mất căn ở tử; loại 2√2 vì nhân nhầm thêm 2."
+          "why": "Nhân cả tử và mẫu với √2: 1/√2 = √2/2. Loại √2 vì thiếu mẫu 2; loại 1/2 vì mất căn ở tử; loại 2√2 vì bỏ mẫu 2 rồi nhân đôi tử, tức gấp 4 lần đáp án đúng."
         },
         {
           "id": "m61-q4",
