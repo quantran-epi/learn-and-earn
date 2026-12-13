@@ -20,3 +20,9 @@ vì nhiễu "nghe cũng được" — phải biết trước cặp nào nguy hi�
 - `e63-q1` (v13): tôi đổi sang "The girl ___ we met yesterday" với đáp án whom — "who" làm tân ngữ vẫn đúng ⇒ vẫn 2 đáp án. Sửa thành "The girl ___ mother is a nurse" → whose.
 - `e14-q2` (v13): "She is ___ honest girl" với "the" trong options — "the" đúng ngữ pháp ⇒ 2 đáp án. Đổi "the" → "any".
 - `e74-q1`, `e56-q2` (v11): "Because" cũng đúng khi đề không loại được mệnh đề. Đổi nhiễu sang "Because of" + mệnh đề (sai ngữ pháp).
+
+## QUY TẮC KHI SỬA ĐỀ ANH
+An toàn KHÔNG phải vĩnh viễn. `e44-q2` ("village ___ I was born" → where) an toàn CHỈ vì
+"born" không nhận tân ngữ trực tiếp; đổi thành "the village ___ I visited" thì which/that
+đều đúng. Vậy: **mỗi lần sửa đề/options của câu Anh, grep lại cặp bẫy tương ứng trong
+bảng trên** — đừng chỉ sửa một chiều rồi coi là xong.
