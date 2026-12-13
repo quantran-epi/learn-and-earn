@@ -207,6 +207,22 @@ details.card[open] summary { margin-bottom: var(--sp-3); }
 .lesson-block { display: grid; gap: 2px; }
 .lesson-block + .lesson-block { margin-top: var(--sp-3); border-top: 1px solid var(--line); padding-top: var(--sp-3); }
 .lesson-head { font-size: 11px; font-weight: 800; letter-spacing: .06em; color: var(--ink-soft); text-transform: uppercase; }
+/* Tab Bài làm: bảng "Bài làm nhiều lần" — thanh tỉ lệ theo số lượt. Width theo class lv1..lv10
+   (CSP style-src 'self' chặn style="" và thuộc tính style từ JS, nên lượng tử hoá bằng class). */
+.rep-row { display: grid; grid-template-columns: minmax(0, 1fr) 88px auto; align-items: center; gap: var(--sp-2); padding: var(--sp-2) 0; border-top: 1px dashed var(--line); font-size: 12px; }
+.rep-name { min-width: 0; overflow-wrap: anywhere; color: var(--ink); font-weight: 600; }
+.rep-bar { height: 8px; border-radius: 999px; background: #ECEAF4; overflow: hidden; }
+.rep-bar-fill { display: block; height: 100%; border-radius: 999px; background: var(--purple, #6C5CE7); }
+.rep-tag { flex: 0 0 auto; white-space: nowrap; font-weight: 800; font-size: 11px; color: var(--ink-soft); }
+.rep-bar-fill.lv1 { width: 10%; } .rep-bar-fill.lv2 { width: 20%; } .rep-bar-fill.lv3 { width: 30%; }
+.rep-bar-fill.lv4 { width: 40%; } .rep-bar-fill.lv5 { width: 50%; } .rep-bar-fill.lv6 { width: 60%; }
+.rep-bar-fill.lv7 { width: 70%; } .rep-bar-fill.lv8 { width: 80%; } .rep-bar-fill.lv9 { width: 90%; }
+.rep-bar-fill.lv10 { width: 100%; }
+/* Máy hẹp: bỏ thanh, giữ tên + số lượt (tap target đã ≥44px vì mỗi dòng padding dọc ≥8px + dòng cao). */
+@media (max-width: 520px) {
+  .rep-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .rep-bar { display: none; }
+}
 /* Tab Event: chọn loại + chọn user. */
 .ev-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-2) 0 var(--sp-3); }
 .ev-row { cursor: default; }

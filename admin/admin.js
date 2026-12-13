@@ -899,15 +899,40 @@
     var s = lessons.summary || {};
     $('l-sum').textContent = lessons.entries.length + ' lượt · ' + (s.answers || 0) + ' câu · đúng ' + (s.accuracy || 0) + '%'
       + (lessons.userId ? ' · user ' + lessons.userId : ' · ' + (s.users || 0) + ' user');
+    // Bỏ mục "Câu hay sai nhất" (sếp 2026-12-13) — thay bằng thống kê BÀI LÀM NHIỀU LẦN:
+    // bài nào user làm đi làm lại, kèm số lượt và độ chính xác trung bình. Số lượt tính từ
+    // entries ở chế độ luyện (complete) + boss theo stepId; thử thách (exam) không gắn step.
+    var byStep = {};
+    for (var i = 0; i < lessons.entries.length; i++) {
+      var e = lessons.entries[i];
+      if (!e || e.mode === 'exam' || !e.stepId) continue;
+      var k = e.subject + ':' + e.stepId;
+      var r = byStep[k] || (byStep[k] = { stepId: e.stepId, subject: e.subject, stepTitle: e.stepTitle || e.stepId, runs: 0, correct: 0, total: 0 });
+      r.runs++; r.correct += e.correct || 0; r.total += e.total || 0;
+      if (e.stepTitle) r.stepTitle = e.stepTitle;
+    }
     var top = [];
-    if ((s.wrong || []).length) {
-      top.push('<div class="lesson-block"><div class="lesson-head">Câu hay sai nhất</div>'
-        + s.wrong.map(function (q) {
-          return '<div class="lesson-q"><span class="lesson-q-main">' + esc(q.q || q.id) + '</span><span class="lesson-q-tag">' + q.wrong + ' lần sai</span></div>';
+    var ranked = Object.keys(byStep).map(function (k) { return byStep[k]; })
+      .filter(function (r) { return r.runs > 1 && r.total > 0; })
+      .sort(function (a, b) { return b.runs - a.runs; })
+      .slice(0, 10);
+    if (ranked.length) {
+      var maxRuns = ranked[0].runs;
+      top.push('<div class="lesson-block"><div class="lesson-head">Bài làm nhiều lần · ' + ranked.length + ' bài</div>'
+        + ranked.map(function (r) {
+          var pct = r.total ? Math.round((r.correct / r.total) * 100) : 0;
+          var lv = Math.max(1, Math.min(10, Math.round((r.runs / maxRuns) * 10)));
+          return '<div class="rep-row" title="' + esc(r.subject + ' · ' + r.stepId) + '">'
+            + '<span class="rep-name">' + esc(SUBJECT_LABEL[r.subject] || r.subject) + ' · ' + esc(r.stepTitle) + '</span>'
+            + '<span class="rep-bar"><span class="rep-bar-fill lv' + lv + '"></span></span>'
+            + '<span class="rep-tag">' + r.runs + ' lượt · ' + pct + '%</span></div>';
         }).join('') + '</div>');
+    } else {
+      top.push('<div class="lesson-block"><div class="lesson-head">Bài làm nhiều lần</div>'
+        + '<p class="muted sm">Chưa có bài nào user làm lại nhiều lần trong khoảng đang xem.</p></div>');
     }
     $('l-top').innerHTML = top.join('');
-    $('l-top').hidden = !top.length;
+    $('l-top').hidden = false;
     $('l-list').innerHTML = lessons.entries.map(function (e) {
       var pct = e.total ? Math.round((e.correct / e.total) * 100) : 0;
       var rows = (e.items || []).map(function (it) {

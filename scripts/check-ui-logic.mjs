@@ -107,3 +107,31 @@ assert.equal(levelFor(fresh.activeDays, 0).lv, levelFor(fresh.activeDays, origin
 }
 
 console.log('OK — streakForClient, không mutate gốc, cấp không tụt; ô nhập nối từ không biến mất khi từ bị từ chối');
+
+// --- Tab Bài làm: gom "bài làm nhiều lần" theo stepId, bỏ exam và bài chỉ làm 1 lần ---
+// Cùng thuật toán với renderLessons() trong admin/admin.js (giữ đồng bộ khi sửa 1 bên).
+const repeatRuns = (entries) => {
+  const byStep = {};
+  for (const e of entries) {
+    if (!e || e.mode === 'exam' || !e.stepId) continue;
+    const k = `${e.subject}:${e.stepId}`;
+    const r = byStep[k] || (byStep[k] = { stepId: e.stepId, subject: e.subject, runs: 0, correct: 0, total: 0 });
+    r.runs++; r.correct += e.correct || 0; r.total += e.total || 0;
+  }
+  return Object.values(byStep).filter((r) => r.runs > 1 && r.total > 0).sort((a, b) => b.runs - a.runs);
+};
+assert.equal(repeatRuns([
+  { mode: 'complete', subject: 'math', stepId: 'm6', correct: 5, total: 5 },
+  { mode: 'complete', subject: 'math', stepId: 'm6', correct: 3, total: 5 },
+  { mode: 'boss', subject: 'math', stepId: 'm6', correct: 8, total: 8 },
+  { mode: 'complete', subject: 'math', stepId: 'm9', correct: 4, total: 4 },
+  { mode: 'exam', subject: 'math', stepId: '', correct: 10, total: 10 },
+]).length, 1, 'chỉ m6 làm >1 lần; m9 1 lần và exam bị loại');
+const rep = repeatRuns([
+  { mode: 'complete', subject: 'math', stepId: 'm6', correct: 5, total: 5 },
+  { mode: 'complete', subject: 'math', stepId: 'm6', correct: 3, total: 5 },
+]);
+assert.equal(rep[0].runs, 2, 'đếm 2 lượt');
+assert.equal(rep[0].correct, 8, 'cộng đúng');
+assert.equal(rep[0].total, 10, 'cộng tổng');
+console.log('OK — bài làm nhiều lần: gom theo stepId, bỏ exam/1-lần, cộng đúng/tổng đúng');
