@@ -612,3 +612,11 @@ Anh 1 HIGH + 1 MED + 3 LOW `1374cc3` · Lý 3 LOW `23daa6a` · Toán 1 LOW `2a32
 ⇒ v15 CÓ LỖI (HIGH e25-q2 do tôi gây v14). **Chuỗi mới = v16 + v17.**
 BÀI HỌC mới: log ghi "đã đổi X" KHÔNG có nghĩa cặp trùng đã hết — v14 tôi đổi m56-q3
 nhưng m66-q4 vẫn trùng khít. Phải quét lại bằng script sau mỗi lần sửa trùng.
+
+## VÒNG 16 TIẾN ĐỘ
+- Lý: 0 HIGH / 0 MED / 2 LOW `ed67423` (2 ca đối chiếu, giữ theo luật sếp). Agent bắt
+  REGISTRY LỆCH: v15 sửa p54-q2 nhưng registry ghi luật cũ. Đã sửa. DẠNG 11: test chỉ
+  kiểm được TỒN TẠI, không kiểm được ĐÚNG. Peer chốt: KHÔNG tự động hoá check luật văn
+  xuôi (sẽ sinh FP); dùng prompt agent "câu có trong registry → đối chiếu luật".
+- Toán: 3 LOW `ce4e689`. m47-q4 thêm "cùng phía so với AD" (đúng định lý cung chứa góc).
+- Anh: chờ.
