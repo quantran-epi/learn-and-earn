@@ -24,6 +24,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2 # cần HEAD^ cho bước lint diff nội dung
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -34,6 +35,10 @@ jobs:
         run: npm run build
       - name: Test
         run: npm test
+      # Hook pre-commit không chạy trên CI (core.hooksPath là config máy local).
+      # Gọi thẳng với --range để CI cũng chặn "sửa 1 chỗ sót bản copy".
+      - name: Lint content diff (copy còn sót)
+        run: npm run precommit -- --range "HEAD^..HEAD"
       - name: Fail if generated files are stale
         run: |
           git diff --exit-code css/gap-fallback.css js/app.legacy.js || {
