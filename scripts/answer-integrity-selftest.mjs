@@ -96,6 +96,27 @@ for (const { sub, q } of all) {
   if (art === 'an' && !vowel) fail(`${sub}/${q.id}: đề dùng "an" nhưng đáp án "${ans}" bắt đầu bằng phụ âm ⇒ phải là "a"`);
 }
 
+// ── 5. Mạo từ "a/an" đứng trước MỘT TỪ có sẵn trong đề cũng phải khớp âm ─────────
+// Peer chỉ ra: test mục 4 chỉ soát mạo từ ngay trước chỗ trống. Đề có thể sai ở chỗ
+// khác, ví dụ "He works as a employee" nếu ai đó sửa stem mà không sửa mạo từ.
+// Bỏ qua: chỗ trống, từ viết hoa toàn bộ/viết tắt (an MBA), từ có số (a 5-year-old).
+const ARTICLES = /\b(a|an)\s+([A-Za-z][\w'-]*)/gi;
+for (const { sub, q } of all) {
+  if (!/english/i.test(sub)) continue;
+  const stem = String(q.q);
+  for (const m of stem.matchAll(ARTICLES)) {
+    const art = m[1].toLowerCase();
+    const word = m[2];
+    if (word.startsWith('_')) continue;               // đã soát ở mục 4
+    if (/^[A-Z0-9]+$/.test(word)) continue;           // viết tắt / toàn hoa: bỏ qua
+    if (/\d/.test(word)) continue;                    // a 5-year-old
+    if (/^(one|once|ubiquitous)$/i.test(word)) continue;
+    const vowel = startsWithVowelSound(word);
+    if (art === 'a' && vowel) fail(`${sub}/${q.id}: đề viết "a ${word}" nhưng từ bắt đầu bằng nguyên âm ⇒ phải là "an"`);
+    if (art === 'an' && !vowel) fail(`${sub}/${q.id}: đề viết "an ${word}" nhưng từ bắt đầu bằng phụ âm ⇒ phải là "a"`);
+  }
+}
+
 for (const w of warnings) console.log('CẢNH BÁO ' + w);
 const checked = all.filter(({ q }) => Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length).length;
 console.log(`Chặn đáp án/phương án: ${checked} câu · lỗi ${failures.length} · WHY-nghi-vấn ${warnings.length}`);
