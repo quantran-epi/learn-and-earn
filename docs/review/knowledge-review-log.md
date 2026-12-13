@@ -799,3 +799,20 @@ tức công cụ chống trùng, dùng mù, lại sinh HIGH. WHY còn tự thừ
 QUY TẮC: đổi nhiễu để tránh trùng ⇒ chạy `answer-integrity-selftest` NGAY trong cùng
 bước sửa, không đợi vòng sau. Và: WHY tự thừa nhận một nhiễu "cũng đúng" là dấu hiệu
 đỏ tuyệt đối — phải đổi nhiễu, không được viết WHY bào chữa.
+
+## LỖI DẠNG 15: WHY tự khai bộ phương án THIẾU đáp án chuẩn (v18)
+e45-q3: "He said that he ___ there the previous day." Lời nói gốc quá khứ đơn
+"I was there yesterday" phải lùi thành had been, nhưng options là is/was/has been/will be
+— KHÔNG có had been. WHY tự viết "was ... là đáp án duy nhất đúng trong 4 lựa chọn"
+= tự khai bộ phương án hỏng, đồng thời dạy luật sai ("khi mốc đã đổi rõ thì was vẫn
+chấp nhận"). Đây là HIGH: đáp án đúng chuẩn không tồn tại trong 4 phương án.
+QUY TẮC: WHY có cụm "duy nhất đúng trong N lựa chọn" / "không có phương án/đáp án đúng"
+/ "đáp án đúng không có trong" = dấu hiệu đỏ tuyệt đối, y như "cũng đúng".
+Đã chặn tự động: answer-integrity-selftest mục 7 (deficient regex + 4 ca tự kiểm +
+âm bản thử trên chính WHY cũ đã xác nhận bắt được).
+
+## Vòng 18 tổng kết
+- Toán: 1 MED (m33 ký hiệu khoảng (−∞; 3] thuộc Toán 10) — 0bc4c7f
+- Lý: chờ agent
+- Anh: 1 HIGH (e45-q3) — d7fca5a, live f219eea3eb
+⇒ v18 CÓ lỗi, chuỗi reset. Cần v19 + v20 liên tiếp 0 lỗi (mọi mức) mới đạt chuẩn.
