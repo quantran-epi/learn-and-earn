@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          fetch-depth: 2 # cần HEAD^ cho bước lint diff nội dung
+          fetch-depth: 2 # đủ cho fallback HEAD^..HEAD khi push nhánh mới
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -35,10 +35,21 @@ jobs:
         run: npm run build
       - name: Test
         run: npm test
-      # Hook pre-commit không chạy trên CI (core.hooksPath là config máy local).
-      # Gọi thẳng với --range để CI cũng chặn "sửa 1 chỗ sót bản copy".
+      # Hook pre-commit không chạy trên CI (core.hooksPath là config máy local) nên gọi
+      # thẳng ở đây. Soát CẢ lần push: github.event.before là SHA đầu trước push; SHA đó
+      # chưa có trong bản clone nông nên fetch riêng depth 1 (rẻ hơn fetch-depth: 0).
+      # Push nhánh mới thì before toàn số 0 → rơi về HEAD^..HEAD.
       - name: Lint content diff (copy còn sót)
-        run: npm run precommit -- --range "HEAD^..HEAD"
+        run: |
+          BEFORE="${{ github.event.before }}"
+          if [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -qE '^0+$' \
+             && git fetch --no-tags --depth=1 origin "$BEFORE" 2>/dev/null; then
+            RANGE="$BEFORE..${{ github.sha }}"
+          else
+            RANGE="HEAD^..HEAD"
+          fi
+          echo "range: $RANGE"
+          npm run precommit -- --range "$RANGE"
       - name: Fail if generated files are stale
         run: |
           git diff --exit-code css/gap-fallback.css js/app.legacy.js || {
