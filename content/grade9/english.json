@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "61411209c4",
+  "version": "0a5e0219e0",
   "steps": [
     {
       "id": "e6",
@@ -2373,10 +2373,10 @@
             "a",
             "an",
             "some",
-            "the"
+            "any"
           ],
           "answer": 1,
-          "why": "“for the first time” là lần đầu nhắc tới, và eagle bắt đầu bằng âm /iː/ → an eagle. Loại “a” vì sai mạo từ trước nguyên âm; loại “the” vì chưa xác định; loại “some” vì không dùng với danh từ đếm được số ít."
+          "why": "“for the first time” là lần đầu nhắc tới, và eagle bắt đầu bằng âm /iː/ → an eagle. Loại “a”: sai mạo từ trước nguyên âm; loại “any”: không dùng ở câu khẳng định trơn; loại “some”: không dùng với danh từ đếm được số ít."
         },
         {
           "id": "e36-q2",
@@ -2409,10 +2409,10 @@
             "a",
             "any",
             "an",
-            "the"
+            "some"
           ],
           "answer": 2,
-          "why": "hour bắt đầu bằng nguyên âm /aʊ/ (h câm) → an. Loại “a” vì sai âm; “the” vì chưa xác định; “any” vô nghĩa ở đây."
+          "why": "hour bắt đầu bằng nguyên âm /aʊ/ (h câm) → an. Loại “a”: sai âm; loại “some” và “any”: không dùng với danh từ đếm được số ít kiểu này."
         },
         {
           "id": "e36-q5",

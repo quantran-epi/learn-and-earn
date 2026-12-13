@@ -142,10 +142,10 @@ export const ENGLISH_EXTRA_LESSONS = [
     ],
     formula: 'an + âm nguyên âm · the + đã xác định · Ø + cụm cố định',
     questions: [
-      { id: 'e36-q1', q: 'I saw ___ eagle flying over the lake for the first time.', options: ['a', 'an', 'the', 'some'], answer: 1, why: '“for the first time” là lần đầu nhắc tới, và eagle bắt đầu bằng âm /iː/ → an eagle. Loại “a” vì sai mạo từ trước nguyên âm; loại “the” vì chưa xác định; loại “some” vì không dùng với danh từ đếm được số ít.' },
+      { id: 'e36-q1', q: 'I saw ___ eagle flying over the lake for the first time.', options: ['a', 'an', 'any', 'some'], answer: 1, why: '“for the first time” là lần đầu nhắc tới, và eagle bắt đầu bằng âm /iː/ → an eagle. Loại “a”: sai mạo từ trước nguyên âm; loại “any”: không dùng ở câu khẳng định trơn; loại “some”: không dùng với danh từ đếm được số ít.' },
       { id: 'e36-q2', q: '___ water in this bottle is cold.', options: ['A', 'An', 'The', 'Few'], answer: 2, why: 'Nước trong chai này đã xác định → The water. “A/An” sai vì water không đếm được; “Few” chỉ đi với danh từ đếm được số nhiều.' },
       { id: 'e36-q3', q: 'She goes to ___ bed at ten every night.', options: ['a', 'an', 'any', 'no article'], answer: 3, why: '“go to bed” là cụm cố định chỉ hoạt động đi ngủ, không dùng mạo từ. Loại “a” và “an” vì không nói “go to a bed” trong nghĩa này; loại “any” vì “go to any bed” đổi nghĩa sang “cái giường bất kỳ”, không phải đi ngủ.' },
-      { id: 'e36-q4', q: 'It is ___ hour’s walk to the station.', options: ['a', 'an', 'the', 'any'], answer: 1, why: 'hour bắt đầu bằng nguyên âm /aʊ/ (h câm) → an. Loại “a” vì sai âm; “the” vì chưa xác định; “any” vô nghĩa ở đây.' },
+      { id: 'e36-q4', q: 'It is ___ hour’s walk to the station.', options: ['a', 'an', 'some', 'any'], answer: 1, why: 'hour bắt đầu bằng nguyên âm /aʊ/ (h câm) → an. Loại “a”: sai âm; loại “some” và “any”: không dùng với danh từ đếm được số ít kiểu này.' },
       { id: 'e36-q5', q: 'Which noun is uncountable?', options: ['Advice', 'Suggestion', 'Applicant', 'Interview'], answer: 0, why: 'advice là danh từ không đếm được; không nói "an advice".' },
     ],
   },
