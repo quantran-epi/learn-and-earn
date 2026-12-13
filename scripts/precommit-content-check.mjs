@@ -9,7 +9,7 @@
 // Dùng: npm run precommit                     (local: diff ĐÃ STAGE)
 //       npm run precommit -- --range A..B     (CI: diff cả lần push)
 import { execSync } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
 const argOf = (name) => {
   const i = process.argv.indexOf(name);
@@ -24,6 +24,11 @@ const contentFiles = readdirSync('js')
   .map((f) => `js/${f}`);
 for (const f of readdirSync('content/grade9')) {
   if (f.endsWith('.json')) contentFiles.push(`content/grade9/${f}`);
+}
+// Bản sinh từ nguồn (gen-vung1-pool.mjs): sửa content-*.js mà quên regen thì 2 bản
+// lệch nhau và event "Vùng đất báu vật" phục vụ câu cũ.
+for (const f of ['js/vung1-pool.js', 'scripts/vung1-pool.mjs']) {
+  if (existsSync(f)) contentFiles.push(f);
 }
 
 let diff = '';

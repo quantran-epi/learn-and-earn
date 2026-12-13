@@ -9,7 +9,7 @@
 //
 // Quét: js/content*.js (nguồn), content/grade9/*.json (bản phát cho client).
 // Bundle js/app.legacy.js là bản build từ nguồn — chỉ cần quét khi sửa tay vào nó.
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { readdirSync } from 'node:fs';
 
@@ -29,6 +29,10 @@ for (const f of readdirSync(`${root}js`)) {
 }
 for (const f of readdirSync(`${root}content/grade9`)) {
   if (f.endsWith('.json')) files.push(`content/grade9/${f}`);
+}
+// Bản sinh từ nguồn — sửa nguồn mà quên regen thì bản copy còn ở đây.
+for (const f of ['js/vung1-pool.js', 'scripts/vung1-pool.mjs']) {
+  if (existsSync(`${root}${f}`)) files.push(f);
 }
 
 const hits = [];
