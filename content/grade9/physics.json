@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "physics",
-  "version": "37888d9db5",
+  "version": "297e46b714",
   "steps": [
     {
       "id": "p1",
@@ -79,7 +79,7 @@
         "Ngoài nguồn, chiều dòng điện quy ước từ cực dương sang cực âm (bên trong nguồn ngược lại).",
         "Ampe kế mắc nối tiếp; vôn kế mắc song song."
       ],
-      "formula": "Cường độ dòng điện đo bằng ampe kế, đơn vị ampe (A)",
+      "formula": "U đo bằng vôn kế (V) ; I đo bằng ampe kế (A)",
       "questions": [
         {
           "id": "p2-q1",
@@ -159,15 +159,15 @@
         },
         {
           "id": "p10-q2",
-          "q": "Nhiệt từ Mặt Trời tới Trái Đất truyền bằng cách nào?",
+          "q": "Kim loại dẫn nhiệt tốt hơn gỗ vì kim loại có?",
           "options": [
-            "Dẫn nhiệt",
-            "Đối lưu",
-            "Ma sát",
-            "Bức xạ"
+            "Nhiều êlectron tự do",
+            "Nhiều lỗ rỗng",
+            "Nhiệt độ cao hơn",
+            "Khối lượng riêng nhỏ"
           ],
-          "answer": 3,
-          "why": "Bức xạ có thể truyền qua chân không giữa Mặt Trời và Trái Đất."
+          "answer": 0,
+          "why": "Kim loại có nhiều êlectron tự do nên truyền nhiệt nhanh; loại lỗ rỗng, khối lượng riêng nhỏ, nhiệt độ cao: đều không quyết định tính dẫn nhiệt."
         },
         {
           "id": "p10-q3",
@@ -247,15 +247,15 @@
         },
         {
           "id": "p11-q4",
-          "q": "Đốt cháy 0,5 kg củi (năng suất tỏa nhiệt xấp xỉ 1,5·10⁷ J/kg) tỏa nhiệt lượng xấp xỉ bao nhiêu?",
+          "q": "Nước đá đang tan ở 0 °C, tiếp tục cấp nhiệt thì nhiệt độ của nước đá?",
           "options": [
-            "7,5·10⁷ J",
-            "7,5·10⁶ J",
-            "1,5·10⁷ J",
-            "5·10⁶ J"
+            "Nhảy lên 100 °C",
+            "Giữ nguyên 0 °C cho tới khi tan hết",
+            "Giảm xuống",
+            "Tăng dần ngay"
           ],
           "answer": 1,
-          "why": "Q = m·q ≈ 0,5·1,5·10⁷ = 7,5·10⁶ J."
+          "why": "Trong suốt quá trình nóng chảy, nhiệt độ giữ nguyên ở 0 °C; loại tăng dần ngay, giảm xuống, nhảy lên 100 °C: đều sai vì nhiệt lượng dùng để phá vỡ liên kết tinh thể."
         }
       ]
     },
@@ -335,7 +335,7 @@
         "Không chạm vào dây điện hở; rút phích cắm bằng tay khô.",
         "Cầu chì hoặc aptomat tự ngắt mạch khi dòng quá lớn."
       ],
-      "formula": "Điện an toàn: tay khô, dây kín, có tiếp địa",
+      "formula": "Tác dụng: nhiệt, từ, hóa học",
       "questions": [
         {
           "id": "p16-q1",
@@ -821,7 +821,7 @@
     },
     {
       "id": "p33",
-      "title": "Nóng chảy & hóa hơi",
+      "title": "Bay hơi & ngưng tụ",
       "emoji": "💧",
       "level": "Dễ",
       "idea": "Khi đổi trạng thái, chất thu hoặc nhả nhiệt ở nhiệt độ không đổi trong suốt quá trình.",
@@ -883,15 +883,15 @@
         },
         {
           "id": "p33-q5",
-          "q": "Quần ướt khô nhanh hơn khi phơi nơi gió và có nắng vì?",
+          "q": "Khi phơi quần áo, yếu tố nào làm nước bay hơi nhanh hơn?",
           "options": [
-            "Gió làm tăng tốc độ bay hơi",
+            "Gió thổi và nắng sưởi ấm",
             "Nắng làm nước đông lại",
             "Gió làm chậm bay hơi",
             "Gió làm nước sôi"
           ],
           "answer": 0,
-          "why": "Gió thổi hơi nước đi và nắng cung cấp nhiệt, nên bay hơi nhanh hơn."
+          "why": "Gió mang hơi nước đi, nắng sưởi ấm làm nước bay hơi nhanh; loại gió làm chậm, nắng làm đông, gió làm sôi: đều trái hiện tượng."
         }
       ]
     },
@@ -907,7 +907,7 @@
         "Trong dây kim loại, hạt mang điện là ê-lê-trôn tự do.",
         "Ampe kế đo cường độ dòng điện, mắc nối tiếp trong mạch."
       ],
-      "formula": "Cường độ dòng điện đo bằng ampe kế, đơn vị ampe (A)",
+      "formula": "U đo bằng vôn kế (V) ; I đo bằng ampe kế (A)",
       "questions": [
         {
           "id": "p34-q1",
@@ -1035,15 +1035,15 @@
         },
         {
           "id": "p35-q5",
-          "q": "Kim vôn kế lệch ngược khi đo điện áp giữa hai đầu đèn. Cần làm gì?",
+          "q": "Vôn kế được mắc như thế nào để đo hiệu điện thế giữa hai đầu bóng đèn?",
           "options": [
-            "Mắc thêm một điện trở",
-            "Giảm thang đo",
-            "Tăng thang đo",
-            "Đổi hai đầu dây nối đồng hồ"
+            "Nối tắt hai đầu đèn",
+            "Thay cho nguồn điện",
+            "Nối tiếp với bóng đèn",
+            "Song song với bóng đèn"
           ],
           "answer": 3,
-          "why": "Đấu nhầm cực làm kim lệch ngược, cần đổi đầu dây."
+          "why": "Vôn kế đo hiệu điện thế giữa hai điểm nên mắc song song; loại nối tiếp: sai vì vôn kế có điện trở lớn, loại thay nguồn, nối tắt: làm mất hiệu điện thế cần đo."
         }
       ]
     },
@@ -1758,7 +1758,7 @@
         "Trọng lực là lực hút của Trái Đất, hướng thẳng đứng xuống.",
         "Lực đàn hồi xuất hiện khi vật bị biến dạng."
       ],
-      "formula": "A tác dụng lực lên B thì B tác dụng lực cùng độ lớn, ngược chiều lên A",
+      "formula": "A ↔ B: hai lực cùng độ lớn, ngược hướng",
       "questions": [
         {
           "id": "p19-q1",
@@ -2078,7 +2078,7 @@
         "Dòng điện chạy trong dây dẫn sinh từ trường quanh dây.",
         "Nam châm điện có từ tính khi có dòng điện chạy qua cuộn dây."
       ],
-      "formula": "Cùng cực đẩy – khác cực hút",
+      "formula": "Ngoài nam châm: N → S",
       "questions": [
         {
           "id": "p26-q1",
@@ -2522,7 +2522,7 @@
         "Tiếp địa dẫn dòng rò xuống đất, bảo vệ người dùng vỏ kim loại.",
         "Ngắt điện trước khi sửa chữa; cứu người bị giật bằng cách cắt nguồn trước."
       ],
-      "formula": "Tay khô – dây kín – có tiếp địa",
+      "formula": "Nước/da ướt: điện trở giảm, nguy hiểm hơn",
       "questions": [
         {
           "id": "p41-q1",
@@ -3055,15 +3055,15 @@
         },
         {
           "id": "p54-q2",
-          "q": "Ánh sáng từ không khí vào thủy tinh xiên góc (thủy tinh chiết quang hơn không khí) thì lệch về đâu?",
+          "q": "Ánh sáng truyền xiên góc từ nước ra không khí thì tia khúc xạ?",
           "options": [
-            "Pháp tuyến",
-            "Không đổi",
-            "Xa pháp tuyến",
-            "Ngược lại hoàn toàn"
+            "Lệch xa pháp tuyến",
+            "Không đổi hướng",
+            "Lệch về pháp tuyến",
+            "Quay ngược lại"
           ],
           "answer": 0,
-          "why": "Thủy tinh chiết quang hơn không khí nên tia khúc xạ lệch về phía pháp tuyến."
+          "why": "Nước chiết quang hơn không khí nên ra không khí tia lệch XA pháp tuyến; loại lệch về pháp tuyến, không đổi hướng, quay ngược: đều sai chiều khúc xạ."
         },
         {
           "id": "p54-q3",
@@ -3183,15 +3183,15 @@
         },
         {
           "id": "p5-q3",
-          "q": "Âm có tần số 500 Hz so với âm 250 Hz thì nghe như thế nào?",
+          "q": "Biên độ dao động của âm càng lớn thì ta nghe âm đó?",
           "options": [
-            "Cao hơn",
             "To hơn",
             "Trầm hơn",
+            "Cao hơn",
             "Nhỏ hơn"
           ],
           "answer": 0,
-          "why": "Tần số càng lớn thì cao độ càng cao; 500 Hz nghe cao hơn 250 Hz."
+          "why": "Biên độ quyết định độ to, tần số quyết định cao độ; loại cao hơn, trầm hơn: đó là tần số, loại nhỏ hơn: ngược với biên độ lớn."
         },
         {
           "id": "p5-q4",
@@ -3259,15 +3259,15 @@
         },
         {
           "id": "p9-q4",
-          "q": "Nguồn năng lượng nào sau đây là tái tạo?",
+          "q": "Máy nhận 500 J, hữu ích 400 J thì hiệu suất bằng?",
           "options": [
-            "Dầu mỏ",
-            "Than đá",
-            "Năng lượng gió",
-            "Khí đốt"
+            "20%",
+            "80%",
+            "125%",
+            "90%"
           ],
-          "answer": 2,
-          "why": "Gió được tự nhiên bổ sung liên tục nên là năng lượng tái tạo."
+          "answer": 1,
+          "why": "H = A ích/A nhận = 400/500 = 80%; loại 20% là phần hao phí, 125% lấy ngược tỉ số, 90% không khớp phép chia."
         }
       ]
     },
@@ -3347,7 +3347,7 @@
         "Máy phát và động cơ là hai quá trình chuyển hóa ngược chiều.",
         "Hiệu suất luôn nhỏ hơn 1 do có tổn hao nhiệt và ma sát."
       ],
-      "formula": "Cơ năng → điện năng → cơ năng",
+      "formula": "Cơ năng ↔ điện năng",
       "questions": [
         {
           "id": "p27-q1",
@@ -3627,7 +3627,7 @@
         "Dòng điện trong dây dẫn đặt trong từ trường chịu lực; đổi chiều dòng hoặc từ trường thì đổi chiều lực.",
         "Máy phát điện biến cơ năng thành điện năng; động cơ điện biến điện năng thành cơ năng."
       ],
-      "formula": "Cùng cực đẩy – khác cực hút",
+      "formula": "Ngoài nam châm: N → S ; đổi chiều → đổi chiều lực",
       "questions": [
         {
           "id": "p48-q1",

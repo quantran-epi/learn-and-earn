@@ -27,7 +27,7 @@ export const PHYSICS_STEPS = [
       'Ngoài nguồn, chiều dòng điện quy ước từ cực dương sang cực âm (bên trong nguồn ngược lại).',
       'Ampe kế mắc nối tiếp; vôn kế mắc song song.',
     ],
-    formula: 'Cường độ dòng điện đo bằng ampe kế, đơn vị ampe (A)',
+    formula: 'U đo bằng vôn kế (V) ; I đo bằng ampe kế (A)',
     questions: [
       { id: 'p2-q1', q: 'Đơn vị đo cường độ dòng điện là?', options: ['Vôn', 'Ampe', 'Ôm', 'Oát'], answer: 1, why: 'Cường độ dòng điện đo bằng ampe (A).' },
       { id: 'p2-q2', q: 'Dụng cụ đo hiệu điện thế là?', options: ['Ampe kế', 'Vôn kế', 'Nhiệt kế', 'Cân'], answer: 1, why: 'Vôn kế mắc song song với đoạn mạch cần đo hiệu điện thế.' },
@@ -98,7 +98,7 @@ export const PHYSICS_STEPS = [
     questions: [
       { id: 'p7-q1', q: 'Ánh sáng đi xiên góc từ không khí vào nước thì tia khúc xạ?', options: ['Lệch xa pháp tuyến', 'Lệch về pháp tuyến', 'Không đổi hướng', 'Dừng hẳn'], answer: 1, why: 'Nước chiết quang hơn không khí nên tia lệch về phía pháp tuyến.' },
       { id: 'p7-q3', q: 'Hiện tượng ánh sáng trắng tách thành nhiều màu gọi là?', options: ['Phản xạ', 'Tán xạ', 'Tán sắc', 'Dẫn nhiệt'], answer: 2, why: 'Tán sắc làm các màu khúc xạ khác nhau và tách ra.' },
-      { id: 'p54-q2', q: 'Ánh sáng từ không khí vào thủy tinh xiên góc (thủy tinh chiết quang hơn không khí) thì lệch về đâu?', options: ['Pháp tuyến', 'Xa pháp tuyến', 'Không đổi', 'Ngược lại hoàn toàn'], answer: 0, why: 'Thủy tinh chiết quang hơn không khí nên tia khúc xạ lệch về phía pháp tuyến.' },
+      { id: 'p54-q2', q: 'Ánh sáng truyền xiên góc từ nước ra không khí thì tia khúc xạ?', options: ['Lệch xa pháp tuyến', 'Lệch về pháp tuyến', 'Không đổi hướng', 'Quay ngược lại'], answer: 0, why: 'Nước chiết quang hơn không khí nên ra không khí tia lệch XA pháp tuyến; loại lệch về pháp tuyến, không đổi hướng, quay ngược: đều sai chiều khúc xạ.' },
       { id: 'p54-q3', q: 'Đáy hồ bơi nhìn nông hơn là do?', options: ['Phản xạ', 'Khúc xạ', 'Nhiệt độ', 'Áp suất'], answer: 1, why: 'Tia sáng từ đáy ra không khí bị khúc xạ.' },
     ],
   },
@@ -132,7 +132,7 @@ export const PHYSICS_STEPS = [
     questions: [
       { id: 'p5-q1', q: 'Dao động có chu kỳ 0,2 s. Tần số là?', options: ['2 Hz', '5 Hz', '0,2 Hz', '20 Hz'], answer: 1, why: 'f = 1/T = 1/0,2 = 5 Hz.' },
       { id: 'p5-q2', q: 'Âm thanh KHÔNG truyền được qua môi trường nào?', options: ['Chân không', 'Không khí', 'Nước', 'Thép'], answer: 0, why: 'Âm thanh là sóng cơ, phải có môi trường vật chất để truyền. Chân không không có hạt vật chất nên âm thanh không truyền qua được; không khí, nước, thép đều truyền được.' },
-      { id: 'p5-q3', q: 'Âm có tần số 500 Hz so với âm 250 Hz thì nghe như thế nào?', options: ['Cao hơn', 'Trầm hơn', 'To hơn', 'Nhỏ hơn'], answer: 0, why: 'Tần số càng lớn thì cao độ càng cao; 500 Hz nghe cao hơn 250 Hz.' },
+      { id: 'p5-q3', q: 'Biên độ dao động của âm càng lớn thì ta nghe âm đó?', options: ['To hơn', 'Cao hơn', 'Trầm hơn', 'Nhỏ hơn'], answer: 0, why: 'Biên độ quyết định độ to, tần số quyết định cao độ; loại cao hơn, trầm hơn: đó là tần số, loại nhỏ hơn: ngược với biên độ lớn.' },
       { id: 'p5-q4', q: 'Tiếng động phát ra cách người nghe 340 m. Biết vận tốc âm trong không khí là 340 m/s. Người đó nghe thấy sau bao lâu?', options: ['0,1 s', '1 s', '3,4 s', '34 s'], answer: 1, why: 't = s/v = 340/340 = 1 s.' },
     ],
   },
@@ -150,7 +150,7 @@ export const PHYSICS_STEPS = [
       { id: 'p9-q1', q: 'Hiện tượng cảm ứng điện từ là gì?', options: ['Dòng điện sinh nhiệt', 'Từ trường biến thiên sinh dòng điện', 'Ánh sáng sinh điện', 'Vật nóng sinh điện'], answer: 1, why: 'Từ trường qua mạch biến thiên (ví dụ quay cuộn dây trong từ trường) sinh dòng điện cảm ứng.' },
       { id: 'p9-q2', q: 'Máy phát điện hoạt động dựa trên nguyên lý nào?', options: ['Quán tính', 'Cảm ứng điện từ', 'Đối lưu', 'Khúc xạ'], answer: 1, why: 'Quay cuộn dây trong từ trường làm từ trường qua mạch biến thiên và sinh điện.' },
       { id: 'p9-q3', q: 'Tần số dòng điện xoay chiều dùng trong mạng điện Việt Nam là?', options: ['25 Hz', '50 Hz', '100 Hz', '220 Hz'], answer: 1, why: 'Mạng điện dân dụng ở Việt Nam dùng dòng 50 Hz.' },
-      { id: 'p9-q4', q: 'Nguồn năng lượng nào sau đây là tái tạo?', options: ['Than đá', 'Dầu mỏ', 'Năng lượng gió', 'Khí đốt'], answer: 2, why: 'Gió được tự nhiên bổ sung liên tục nên là năng lượng tái tạo.' },
+      { id: 'p9-q4', q: 'Máy nhận 500 J, hữu ích 400 J thì hiệu suất bằng?', options: ['80%', '20%', '125%', '90%'], answer: 0, why: 'H = A ích/A nhận = 400/500 = 80%; loại 20% là phần hao phí, 125% lấy ngược tỉ số, 90% không khớp phép chia.' },
     ],
   },
   {
@@ -165,7 +165,7 @@ export const PHYSICS_STEPS = [
     formula: 'Nóng → lạnh',
     questions: [
       { id: 'p10-q1', q: 'Cách truyền nhiệt chủ yếu trong chất lỏng là?', options: ['Dẫn nhiệt', 'Đối lưu', 'Bức xạ', 'Quang hợp'], answer: 1, why: 'Phần chất lỏng nóng lên nhẹ hơn nên đi lên, tạo đối lưu.' },
-      { id: 'p10-q2', q: 'Nhiệt từ Mặt Trời tới Trái Đất truyền bằng cách nào?', options: ['Dẫn nhiệt', 'Đối lưu', 'Bức xạ', 'Ma sát'], answer: 2, why: 'Bức xạ có thể truyền qua chân không giữa Mặt Trời và Trái Đất.' },
+      { id: 'p10-q2', q: 'Kim loại dẫn nhiệt tốt hơn gỗ vì kim loại có?', options: ['Nhiều êlectron tự do', 'Nhiều lỗ rỗng', 'Khối lượng riêng nhỏ', 'Nhiệt độ cao hơn'], answer: 0, why: 'Kim loại có nhiều êlectron tự do nên truyền nhiệt nhanh; loại lỗ rỗng, khối lượng riêng nhỏ, nhiệt độ cao: đều không quyết định tính dẫn nhiệt.' },
       { id: 'p10-q3', q: 'Cán thìa kim loại nóng lên khi đặt trong nước sôi nhờ?', options: ['Dẫn nhiệt', 'Đối lưu', 'Bức xạ', 'Phản xạ'], answer: 0, why: 'Nhiệt truyền qua chiều dài thìa kim loại bằng dẫn nhiệt.' },
       { id: 'p10-q4', q: 'Vật liệu nào cách nhiệt tốt hơn?', options: ['Đồng', 'Nhôm', 'Xốp', 'Sắt'], answer: 2, why: 'Xốp chứa nhiều không khí nên dẫn nhiệt kém, dùng làm cách nhiệt.' },
     ],
@@ -184,7 +184,7 @@ export const PHYSICS_STEPS = [
       { id: 'p11-q1', q: 'Công thức nhiệt lượng nóng chảy là?', options: ['Q = m·c·Δt', 'Q = m·λ', 'Q = m·L', 'Q = P·t'], answer: 1, why: 'λ là nhiệt nóng chảy riêng; Q = m·λ.' },
       { id: 'p11-q2', q: 'Khi nước đang sôi, tiếp tục đun thì nhiệt độ của nước?', options: ['Tăng nhanh', 'Giữ nguyên', 'Giảm dần', 'Về 0 °C'], answer: 1, why: 'Nhiệt lượng lúc đó dùng để hóa hơi, không làm tăng nhiệt độ.' },
       { id: 'p11-q3', q: 'Quá trình nào nhả nhiệt cho môi trường?', options: ['Nóng chảy', 'Hóa hơi', 'Ngưng tụ', 'Đun nóng'], answer: 2, why: 'Hơi nước ngưng tụ thành nước lỏng thì nhả nhiệt.' },
-      { id: 'p11-q4', q: 'Đốt cháy 0,5 kg củi (năng suất tỏa nhiệt xấp xỉ 1,5·10⁷ J/kg) tỏa nhiệt lượng xấp xỉ bao nhiêu?', options: ['7,5·10⁶ J', '5·10⁶ J', '1,5·10⁷ J', '7,5·10⁷ J'], answer: 0, why: 'Q = m·q ≈ 0,5·1,5·10⁷ = 7,5·10⁶ J.' },
+      { id: 'p11-q4', q: 'Nước đá đang tan ở 0 °C, tiếp tục cấp nhiệt thì nhiệt độ của nước đá?', options: ['Giữ nguyên 0 °C cho tới khi tan hết', 'Tăng dần ngay', 'Giảm xuống', 'Nhảy lên 100 °C'], answer: 0, why: 'Trong suốt quá trình nóng chảy, nhiệt độ giữ nguyên ở 0 °C; loại tăng dần ngay, giảm xuống, nhảy lên 100 °C: đều sai vì nhiệt lượng dùng để phá vỡ liên kết tinh thể.' },
     ],
   },
   {
@@ -247,7 +247,7 @@ export const PHYSICS_STEPS = [
       'Không chạm vào dây điện hở; rút phích cắm bằng tay khô.',
       'Cầu chì hoặc aptomat tự ngắt mạch khi dòng quá lớn.',
     ],
-    formula: 'Điện an toàn: tay khô, dây kín, có tiếp địa',
+    formula: 'Tác dụng: nhiệt, từ, hóa học',
     questions: [
       { id: 'p16-q1', q: 'Ứng dụng của tác dụng nhiệt của dòng điện là?', options: ['Quạt điện', 'Bàn ủi', 'Nam châm điện', 'Chuông điện'], answer: 1, why: 'Bàn ủi dùng dòng điện để sinh nhiệt.' },
       { id: 'p16-q2', q: 'Thiết bị nào dùng tác dụng từ của dòng điện?', options: ['Ấm điện', 'Lò nướng', 'Nam châm điện', 'Đèn sợi đốt'], answer: 2, why: 'Cuộn dây có dòng điện sinh từ trường, hút nam châm.' },
@@ -298,7 +298,7 @@ export const PHYSICS_STEPS = [
       'Trọng lực là lực hút của Trái Đất, hướng thẳng đứng xuống.',
       'Lực đàn hồi xuất hiện khi vật bị biến dạng.',
     ],
-    formula: 'A tác dụng lực lên B thì B tác dụng lực cùng độ lớn, ngược chiều lên A',
+    formula: 'A ↔ B: hai lực cùng độ lớn, ngược hướng',
     questions: [
       { id: 'p19-q1', q: 'A đẩy B thì B tác dụng lực lên A thế nào?', options: ['Cùng hướng, bằng nhau', 'Ngược hướng, bằng nhau', 'Cùng vật, triệt tiêu', 'Không liên quan'], answer: 1, why: 'Hai lực bằng nhau nhưng ngược hướng, tác dụng lên hai vật khác nhau.' },
       { id: 'p19-q2', q: 'Trọng lực của vật hướng về đâu?', options: ['Thẳng đứng xuống', 'Thẳng đứng lên', 'Theo chiều chuyển động', 'Ngang'], answer: 0, why: 'Trọng lực là lực hút của Trái Đất, luôn hướng thẳng đứng xuống.' },
@@ -417,7 +417,7 @@ export const PHYSICS_STEPS = [
       'Dòng điện chạy trong dây dẫn sinh từ trường quanh dây.',
       'Nam châm điện có từ tính khi có dòng điện chạy qua cuộn dây.',
     ],
-    formula: 'Cùng cực đẩy – khác cực hút',
+    formula: 'Ngoài nam châm: N → S',
     questions: [
       { id: 'p26-q1', q: 'Hai cực cùng tên của nam châm thì?', options: ['Hút nhau', 'Đẩy nhau', 'Không tác dụng', 'Triệt tiêu'], answer: 1, why: 'Cùng cực đẩy nhau, khác cực hút nhau.' },
       { id: 'p26-q2', q: 'Ngoài nam châm, đường sức từ đi?', options: ['Từ N sang S', 'Từ S sang N', 'Theo chiều kim đồng hồ', 'Không có chiều'], answer: 0, why: 'Quy ước đường sức từ đi ra cực N và vào cực S.' },
@@ -434,7 +434,7 @@ export const PHYSICS_STEPS = [
       'Máy phát và động cơ là hai quá trình chuyển hóa ngược chiều.',
       'Hiệu suất luôn nhỏ hơn 1 do có tổn hao nhiệt và ma sát.',
     ],
-    formula: 'Cơ năng → điện năng → cơ năng',
+    formula: 'Cơ năng ↔ điện năng',
     questions: [
       { id: 'p27-q1', q: 'Máy phát điện chuyển hóa năng lượng nào thành điện năng?', options: ['Nhiệt năng', 'Cơ năng', 'Hóa năng', 'Quang năng'], answer: 1, why: 'Quay roto (cơ năng) trong từ trường sinh dòng điện.' },
       { id: 'p27-q2', q: 'Động cơ điện hoạt động dựa trên tác dụng nào?', options: ['Nhiệt của dòng điện', 'Từ trường lên dây có dòng', 'Khúc xạ ánh sáng', 'Đối lưu'], answer: 1, why: 'Dây có dòng điện đặt trong từ trường chịu lực và quay.' },

@@ -28,7 +28,10 @@ const PHYS = ['phản xạ toàn phần', 'góc tới hạn', 'chiết suất tu
   // vòng 13: 4 lần liền (p7-q2, p54-q4, p47-q1, p43-q2) định luật/công thức lớp 10 còn
   // sót vì chỉ rà diff. Cùng mảng, không tách.
   'rơi tự do', 'f = ma', 'f=ma', '½mv²', 'mv²', 'mgh', 'gia tốc', 'm/s²', 'm/s2',
-  'độ giảm điện thế'];
+  'độ giảm điện thế',
+  // vòng 13: TÔI tự nhét 2 công thức lớp 11 vào lúc "dọn formula" (I = Q/t, F_AB = −F_BA).
+  // Mẫu chữ khác hẳn từ khoá cũ nên phải thêm đúng dạng ký hiệu.
+  'i = q/t', 'i=q/t', 'q/t', 'f_ab', '−f_ba', 'f_ba'];
 
 // Tiếng Anh lớp 10+. KHÔNG đưa 'đảo ngữ' vào: e73 dạy tường thuật câu hỏi và dùng
 // đúng cụm "không đảo ngữ" ở lớp 9. Chỉ chặn dạng BÀI của lớp trên.

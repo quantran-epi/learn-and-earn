@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "c2ee779e26",
+  "version": "a3d15132d4",
   "steps": [
     {
       "id": "e6",
@@ -1305,7 +1305,7 @@
             "a newsroom"
           ],
           "answer": 1,
-          "why": "Lộ trình học là secondary school rồi tới high school. Ba lựa chọn còn lại đều là nơi làm việc, không phải cấp học tiếp theo."
+          "why": "Lộ trình học là secondary school rồi tới high school. Loại a hospital, a factory, a newsroom: đều là nơi làm việc, không phải cấp học tiếp theo."
         },
         {
           "id": "e69-q4",
@@ -3335,7 +3335,7 @@
             "The room cleans well."
           ],
           "answer": 0,
-          "why": "“was cleaned” có be + V3 nên là bị động. Ba câu còn lại không có dạng be + V3: “cleans” chủ động, “is cleaning” chủ động tiếp diễn, “has been clean” là be + tính từ."
+          "why": "“was cleaned” có be + V3 nên là bị động. Loại “cleans”, “is cleaning”, “has been clean”: không có dạng be + V3, lần lượt là chủ động, chủ động tiếp diễn, và be + tính từ."
         },
         {
           "id": "e62-q5",
@@ -3755,7 +3755,7 @@
             "shoulding"
           ],
           "answer": 0,
-          "why": "should là modal, không chia và đi với động từ nguyên mẫu: should see. Ba lựa chọn còn lại đều sai hình thức modal."
+          "why": "should là modal, không chia và đi với động từ nguyên mẫu: should see. Loại shoulds, to should, shoulding: đều sai hình thức modal."
         },
         {
           "id": "e71-q2",
@@ -5406,7 +5406,7 @@
             "Thirty minutes"
           ],
           "answer": 0,
-          "why": "Bài ghi rõ “twenty minutes”. Ba lựa chọn còn lại là các con số không xuất hiện trong đoạn."
+          "why": "Bài ghi rõ “twenty minutes”. Loại ten, fifteen, thirty minutes: đều không xuất hiện trong đoạn."
         },
         {
           "id": "e76-q3",
@@ -5430,7 +5430,7 @@
             "To go on holiday"
           ],
           "answer": 1,
-          "why": "Câu nêu rõ Lan tiết kiệm để mua xe đạp. Ba lựa chọn còn lại không có trong đoạn văn."
+          "why": "Câu nêu rõ Lan tiết kiệm để mua xe đạp. Loại to go on holiday, to pay for school, to help her friend: đều không có trong đoạn văn."
         },
         {
           "id": "e76-q5",

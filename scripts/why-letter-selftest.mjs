@@ -27,7 +27,27 @@ const GEOMETRY_OK = /góc|điểm|đỉnh|cạnh|tam giác|tứ giác|đường/
 // Vòng 12: cùng bản chất với "Loại A" nhưng chỉ vào CẢ TẬP vị trí — "ba phương án còn lại
 // đều có hệ số góc 2". Xáo phương án không làm câu SAI, nhưng người đọc phải tự dò 3 chỗ;
 // đổi sang nêu nội dung ("ba đường còn lại") là rõ hơn. Đã sửa 7 câu, chặn tái diễn.
-const SET_REF = /(?:ba|3|các|những)\s+phương\s*án\s+còn\s+lại/giu;
+// Mở rộng vòng 13: chỉ bắt danh từ "phương án" là thiếu — tôi đã "sửa" thành
+// "ba đường còn lại" (v12) và nó vẫn là tham chiếu tập, agent v13 bắt lại. Bắt mọi
+// danh từ chỉ tập phương án, VÀ "cả ba/tất cả ba".
+const SET_REF = new RegExp(
+  '(?:ba|3|hai|2|bốn|4|các|những)\\s+(?:phương\\s*án|đáp\\s*án|lựa\\s*chọn|option|câu|' +
+  'khẳng\\s*định|biểu\\s*thức|đường\\s*thẳng|đường|đáp\\s*số)\\s+còn\\s+lại' +
+  '|(?:cả|tất\\s*cả)\\s+(?:ba|3)(?![\\p{L}\\p{N}])', 'giu');
+
+// WHY có "nêu tên" phương án không? So theo TOKEN ≥4 ký tự, không so chuỗi con:
+// "10" nằm trong "10/√3" gây khớp giả, còn tiếng Anh "take"/"have" thì cần khớp từ.
+// Đủ 3/4 phương án coi là đã nêu tên (1 phương án là đáp án đúng, chỉ cần 3 nhiễu).
+const norm = (s) => String(s).toLowerCase().normalize('NFC');
+function namesMostOptions(why, options) {
+  const w = norm(why);
+  const named = options.filter((o) => {
+    const toks = norm(o).split(/[^\p{L}\p{N}]+/u).filter((t) => t.length >= 4);
+    if (!toks.length) return w.includes(norm(o).trim());
+    return toks.filter((t) => w.includes(t)).length >= Math.ceil(toks.length / 2);
+  }).length;
+  return named >= Math.min(3, options.length - 1);
+}
 
 const hits = [];
 for (const [subject, steps] of Object.entries(VISIBLE_STEPS)) {
@@ -45,7 +65,12 @@ for (const [subject, steps] of Object.entries(VISIBLE_STEPS)) {
       }
       SET_REF.lastIndex = 0;
       const sm = SET_REF.exec(why);
-      if (sm) hits.push(`${subject}/${q.id}: "${sm[0].trim()}" (trỏ cả tập vị trí) — ${why.slice(Math.max(0, sm.index - 20), sm.index + 50)}`);
+      // Chỉ báo khi WHY KHÔNG nêu tên từng phương án nhiễu. Đây là điều kiện cốt lõi:
+      // "cả ba" / "ba câu còn lại" mà đã liệt kê đủ tên (m66-q5, e75-q1, e62-q4) thì
+      // người đọc không phải dò vị trí — báo nhầm loại này là tự tạo nhiễu.
+      if (sm && !namesMostOptions(why, q.options)) {
+        hits.push(`${subject}/${q.id}: "${sm[0].trim()}" (trỏ cả tập vị trí, không nêu tên) — ${why.slice(Math.max(0, sm.index - 20), sm.index + 50)}`);
+      }
     }
   }
 }
@@ -65,3 +90,19 @@ assert.ok(SET_REF.test('Ba phương án còn lại đều có hệ số góc 2')
 assert.ok(!SET_REF.test('Ba đường còn lại có hệ số góc 2'), 'bắt nhầm câu đã sửa đúng');
 SET_REF.lastIndex = 0;
 assert.ok(!SET_REF.test('Một phương án còn lại sai'), 'bắt nhầm số ít — chỉ chặn tham chiếu CẢ TẬP');
+SET_REF.lastIndex = 0;
+assert.ok(SET_REF.test('Ba đường còn lại có hệ số góc 2'), 'v12 regression: "ba đường còn lại" phải bị bắt');
+SET_REF.lastIndex = 0;
+assert.ok(!SET_REF.test('Cả hai tiếp tuyến MA, MB đều bằng nhau'), 'bắt nhầm "cả hai" (số ít đối tượng, không phải tập phương án)');
+// "cả ba" chỉ báo khi KHÔNG nêu tên từng nhiễu — m66-q5 nêu đủ 3 tên nên an toàn,
+// e75-q1 cũng nêu đủ. Kiểm bằng namesMostOptions, không kiểm regex đơn thuần.
+SET_REF.lastIndex = 0;
+assert.ok(SET_REF.test('cả ba đều sai'), 'không bắt được "cả ba"');
+assert.ok(
+  namesMostOptions('Loại MA > MB, MA < MB, MA = 2·MB: cả ba đều sai', ['MA > MB', 'MA = MB', 'MA < MB', 'MA = 2·MB']),
+  'e75/m66 regression: đã nêu tên đủ 3 nhiễu thì phải coi là an toàn',
+);
+assert.ok(
+  !namesMostOptions('Ba lựa chọn còn lại là nơi làm việc', ['a hospital', 'a factory', 'high school', 'a newsroom']),
+  'không nêu tên thì phải bị coi là nguy hiểm',
+);

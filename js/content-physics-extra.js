@@ -74,7 +74,7 @@ export const PHYSICS_EXTRA_LESSONS = [
     ],
   },
   {
-    id: 'p33', title: 'Nóng chảy & hóa hơi', emoji: '💧', level: 'Dễ',
+    id: 'p33', title: 'Bay hơi & ngưng tụ', emoji: '💧', level: 'Dễ',
     idea: 'Khi đổi trạng thái, chất thu hoặc nhả nhiệt ở nhiệt độ không đổi trong suốt quá trình.',
     facts: [
       'Nóng chảy: Q = m·λ; hóa hơi: Q = m·L.',
@@ -88,7 +88,7 @@ export const PHYSICS_EXTRA_LESSONS = [
       { id: 'p33-q2', q: 'Trong lúc nước đá đang nóng chảy, nhiệt độ của hỗn hợp?', options: ['Tăng dần', 'Giữ ở 0 °C', 'Giảm dần', 'Tăng vọt lên 100 °C'], answer: 1, why: 'Nhiệt lượng dùng để đổi trạng thái nên nhiệt độ giữ nguyên.' },
       { id: 'p33-q3', q: '0,1 kg hơi nước ngưng tụ hoàn toàn nhả ra bao nhiêu nhiệt lượng? (L = 2,26·10⁶ J/kg)', options: ['2,26·10⁵ J', '2,26·10⁶ J', '2,26·10⁴ J', '22,6 J'], answer: 0, why: 'Q = m·L = 0,1·2,26·10⁶ = 2,26·10⁵ J.' },
       { id: 'p33-q4', q: 'Hóa hơi là quá trình chuyển trạng thái nào?', options: ['Lỏng sang khí và thu nhiệt', 'Khí sang lỏng và nhả nhiệt', 'Rắn sang lỏng và nhả nhiệt', 'Lỏng sang rắn và thu nhiệt'], answer: 0, why: 'Chất lỏng cần nhận nhiệt để trở thành hơi.' },
-      { id: 'p33-q5', q: 'Quần ướt khô nhanh hơn khi phơi nơi gió và có nắng vì?', options: ['Gió làm tăng tốc độ bay hơi', 'Gió làm chậm bay hơi', 'Nắng làm nước đông lại', 'Gió làm nước sôi'], answer: 0, why: 'Gió thổi hơi nước đi và nắng cung cấp nhiệt, nên bay hơi nhanh hơn.' },
+      { id: 'p33-q5', q: 'Khi phơi quần áo, yếu tố nào làm nước bay hơi nhanh hơn?', options: ['Gió thổi và nắng sưởi ấm', 'Gió làm chậm bay hơi', 'Nắng làm nước đông lại', 'Gió làm nước sôi'], answer: 0, why: 'Gió mang hơi nước đi, nắng sưởi ấm làm nước bay hơi nhanh; loại gió làm chậm, nắng làm đông, gió làm sôi: đều trái hiện tượng.' },
     ],
   },
   {
@@ -100,7 +100,7 @@ export const PHYSICS_EXTRA_LESSONS = [
       'Trong dây kim loại, hạt mang điện là ê-lê-trôn tự do.',
       'Ampe kế đo cường độ dòng điện, mắc nối tiếp trong mạch.',
     ],
-    formula: 'Cường độ dòng điện đo bằng ampe kế, đơn vị ampe (A)',
+    formula: 'U đo bằng vôn kế (V) ; I đo bằng ampe kế (A)',
     questions: [
       { id: 'p34-q1', q: 'Điều kiện để có dòng điện chạy trong dây dẫn là gì?', options: ['Có nguồn điện và mạch dẫn kín', 'Dây được nung nóng', 'Dây đặt gần nam châm', 'Dây có màu đồng'], answer: 0, why: 'Cần có nguồn điện tạo hiệu điện thế và mạch dẫn phải kín.' },
       { id: 'p34-q2', q: 'Trong dây kim loại, ê-lê-trôn tự do chuyển động theo chiều nào?', options: ['Từ cực dương sang cực âm ngoài nguồn', 'Từ cực âm sang cực dương ngoài nguồn', 'Không có hướng xác định', 'Theo chiều kim đồng hồ'], answer: 1, why: 'Ê-lê-trôn mang điện âm nên chuyển động ngược chiều dòng điện quy ước.' },
@@ -124,7 +124,7 @@ export const PHYSICS_EXTRA_LESSONS = [
       { id: 'p35-q2', q: 'Khi đọc số chỉ vôn kế, kim lệch ngược chiều (sang trái vạch 0) thì nguyên nhân thường là?', options: ['Chọn thang đo quá lớn', 'Mắc ngược hai chốt của vôn kế', 'Vôn kế mắc nối tiếp', 'Nguồn quá yếu'], answer: 1, why: 'Kim lệch ngược chiều là dấu hiệu mắc ngược hai chốt (+ và −) của vôn kế vào mạch.' },
       { id: 'p35-q3', q: 'Hai pin 1,5 V mắc nối tiếp cùng chiều cho tổng điện áp là?', options: ['0,75 V', '1,5 V', '3,0 V', '4,5 V'], answer: 2, why: 'Cùng chiều thì cộng điện áp: 1,5 + 1,5 = 3,0 V.' },
       { id: 'p35-q4', q: 'Một thiết bị ghi 220 V. Con số đó cho biết gì?', options: ['Dòng điện qua thiết bị luôn bằng 220 A', 'Hiệu điện thế định mức để thiết bị hoạt động bình thường', 'Điện trở thiết bị bằng 220 Ω', 'Công suất thiết bị bằng 220 W'], answer: 1, why: 'Con số vôn ghi trên thiết bị là hiệu điện thế định mức: mắc đúng 220 V thì thiết bị hoạt động bình thường. Các nhiễu gán số 220 (vốn là vôn) cho sai đại lượng: ampe là dòng điện, ôm là điện trở, oát là công suất.' },
-      { id: 'p35-q5', q: 'Kim vôn kế lệch ngược khi đo điện áp giữa hai đầu đèn. Cần làm gì?', options: ['Đổi hai đầu dây nối đồng hồ', 'Tăng thang đo', 'Giảm thang đo', 'Mắc thêm một điện trở'], answer: 0, why: 'Đấu nhầm cực làm kim lệch ngược, cần đổi đầu dây.' },
+      { id: 'p35-q5', q: 'Vôn kế được mắc như thế nào để đo hiệu điện thế giữa hai đầu bóng đèn?', options: ['Song song với bóng đèn', 'Nối tiếp với bóng đèn', 'Thay cho nguồn điện', 'Nối tắt hai đầu đèn'], answer: 0, why: 'Vôn kế đo hiệu điện thế giữa hai điểm nên mắc song song; loại nối tiếp: sai vì vôn kế có điện trở lớn, loại thay nguồn, nối tắt: làm mất hiệu điện thế cần đo.' },
     ],
   },
   {
@@ -226,7 +226,7 @@ export const PHYSICS_EXTRA_LESSONS = [
       'Tiếp địa dẫn dòng rò xuống đất, bảo vệ người dùng vỏ kim loại.',
       'Ngắt điện trước khi sửa chữa; cứu người bị giật bằng cách cắt nguồn trước.',
     ],
-    formula: 'Tay khô – dây kín – có tiếp địa',
+    formula: 'Nước/da ướt: điện trở giảm, nguy hiểm hơn',
     questions: [
       { id: 'p41-q1', q: 'Vì sao không nên cắm điện khi tay ướt?', options: ['Nước làm dòng điện yếu đi', 'Nước làm pin hết nhanh hơn', 'Nước tăng dẫn điện, dễ gây giật', 'Tay ướt làm đèn mờ đi'], answer: 2, why: 'Da ướt dẫn điện tốt hơn nên dòng qua cơ thể lớn hơn.' },
       { id: 'p41-q2', q: 'Aptomat tự động ngắt khi nào?', options: ['Dòng điện vượt giá trị định mức', 'Điện áp giảm nhẹ', 'Có người đứng trong phòng', 'Đèn sáng yếu'], answer: 0, why: 'Aptomat bảo vệ mạch khi quá tải hoặc chạm mát.' },
@@ -352,7 +352,7 @@ export const PHYSICS_EXTRA_LESSONS = [
       'Dòng điện trong dây dẫn đặt trong từ trường chịu lực; đổi chiều dòng hoặc từ trường thì đổi chiều lực.',
       'Máy phát điện biến cơ năng thành điện năng; động cơ điện biến điện năng thành cơ năng.',
     ],
-    formula: 'Cùng cực đẩy – khác cực hút',
+    formula: 'Ngoài nam châm: N → S ; đổi chiều → đổi chiều lực',
     questions: [
       { id: 'p48-q1', q: 'Đặt cực Bắc của kim nam châm nhỏ gần cực Nam của một nam châm thẳng. Cực Bắc của kim hướng về đâu?', options: ['Về cực Bắc của nam châm', 'Về cực Nam của nam châm', 'Luôn hướng lên trời', 'Không xác định được'], answer: 1, why: 'Cực Bắc của kim theo chiều từ trường, hướng vào cực S của nam châm.' },
       { id: 'p48-q2', q: 'Dây có dòng điện đặt trong từ trường chịu lực. Cách nào làm đổi chiều lực đó?', options: ['Đổi chiều dòng điện hoặc chiều từ trường', 'Làm dây dài hơn', 'Giảm cường độ dòng điện', 'Đổi màu vỏ dây'], answer: 0, why: 'Chiều lực phụ thuộc chiều dòng và chiều từ trường.' },
