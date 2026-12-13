@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "physics",
-  "version": "ebdac498cf",
+  "version": "289e717fa7",
   "steps": [
     {
       "id": "p1",
@@ -955,7 +955,7 @@
             "Luôn đổi chiều theo chu kỳ"
           ],
           "answer": 2,
-          "why": "Pin và acquy cho dòng một chiều, cực dương âm cố định."
+          "why": "Pin và acquy cho dòng một chiều, cực dương và cực âm cố định."
         },
         {
           "id": "p34-q5",
@@ -1178,7 +1178,7 @@
       "title": "Âm thanh: độ to và sức khỏe",
       "emoji": "🔊",
       "level": "Dễ",
-      "idea": "Độ to liên quan đến biên độ và cường độ; tiếng quá lớn có hại cho thính giác.",
+      "idea": "Độ to phụ thuộc biên độ dao động; tiếng quá lớn có hại cho thính giác.",
       "facts": [
         "Cao độ phụ thuộc tần số; độ to phụ thuộc biên độ.",
         "Âm thanh không truyền trong chân không.",
@@ -1200,15 +1200,15 @@
         },
         {
           "id": "p55-q2",
-          "q": "Chất nào sau đây truyền được âm thanh?",
+          "q": "Môi trường nào sau đây truyền được âm thanh?",
           "options": [
-            "Ánh sáng",
+            "Không gian vũ trụ",
             "Từ trường",
             "Thép",
             "Chân không"
           ],
           "answer": 2,
-          "why": "Âm là sóng cơ cần môi trường vật chất; thép truyền âm được, chân không thì không."
+          "why": "Âm là sóng cơ cần môi trường vật chất; thép truyền âm được, còn chân không và khoảng không vũ trụ thì không."
         },
         {
           "id": "p55-q3",
@@ -1232,7 +1232,7 @@
             "Đặt tai gần loa"
           ],
           "answer": 1,
-          "why": "Giảm cường độ và thời gian tiếp xúc giúp bảo vệ tai."
+          "why": "Giảm âm lượng (độ to) và thời gian nghe giúp bảo vệ tai."
         }
       ]
     },
@@ -1371,7 +1371,7 @@
       "facts": [
         "Công A = F·s (lực cùng chiều chuyển động); đơn vị là joule (J).",
         "Công suất P = A/t; đơn vị là oát (W).",
-        "Động năng Wđ = ½mv²; thế năng Wt = mgh.",
+        "Động năng phụ thuộc khối lượng và vận tốc của vật.",
         "1 kW·h = 3,6·10⁶ J."
       ],
       "formula": "A = F·s (lực cùng chiều), P = A/t",
@@ -1390,27 +1390,27 @@
         },
         {
           "id": "p6-q2",
-          "q": "Động năng của vật 2 kg chuyển động với v = 3 m/s là?",
+          "q": "Hai vật cùng khối lượng, vật nào chạy nhanh hơn thì động năng thế nào?",
           "options": [
-            "6 J",
-            "9 J",
-            "3 J",
-            "18 J"
+            "Lớn hơn",
+            "Bằng nhau",
+            "Nhỏ hơn",
+            "Bằng không"
           ],
-          "answer": 1,
-          "why": "Động năng Wđ = ½mv²; thay m = 2, v = 3 được ½·2·9 = 9 J."
+          "answer": 0,
+          "why": "Cùng khối lượng, vận tốc lớn hơn thì động năng lớn hơn."
         },
         {
           "id": "p6-q3",
-          "q": "Thế năng của vật 1 kg ở cao 10 m là? (lấy g = 10 m/s²)",
+          "q": "Vật được nâng lên cao hơn (cùng khối lượng, cùng mốc thế năng) thì thế năng?",
           "options": [
-            "100 J",
-            "1 000 J",
-            "50 J",
-            "10 J"
+            "Không đổi",
+            "Bằng không",
+            "Nhỏ hơn",
+            "Lớn hơn"
           ],
-          "answer": 0,
-          "why": "Wt = mgh = 1·10·10 = 100 J."
+          "answer": 3,
+          "why": "Độ cao tăng thì thế năng trọng trường tăng."
         },
         {
           "id": "p6-q4",
@@ -1499,10 +1499,10 @@
       "facts": [
         "Vận tốc trung bình v = s/t.",
         "Định luật I Niu-tơn: vật đứng yên hoặc chuyển động thẳng đều nếu tổng lực bằng không.",
-        "Định luật II Niu-tơn: F = m·a.",
+        "Lực tác dụng càng lớn thì vận tốc vật thay đổi càng nhanh.",
         "Khối lượng càng lớn thì quán tính càng lớn."
       ],
-      "formula": "v = s/t, F = m·a",
+      "formula": "v = s / t",
       "questions": [
         {
           "id": "p4-q1",
@@ -1530,15 +1530,15 @@
         },
         {
           "id": "p4-q3",
-          "q": "Vật 2 kg nhận gia tốc 3 m/s². Lực tác dụng là?",
+          "q": "Xe đang chạy trên đường phẳng, tài xế đạp phanh. Lực nào làm xe chậm dần?",
           "options": [
-            "0,67 N",
-            "5 N",
-            "6 N",
-            "1 N"
+            "Lực phanh cùng chiều chuyển động",
+            "Trọng lực của xe",
+            "Lực đỡ của mặt đường",
+            "Lực phanh ngược chiều chuyển động"
           ],
-          "answer": 2,
-          "why": "F = m·a = 2·3 = 6 N."
+          "answer": 3,
+          "why": "Lực phanh cùng phương, ngược chiều chuyển động nên làm vận tốc giảm dần."
         },
         {
           "id": "p4-q4",
@@ -1753,7 +1753,7 @@
       "level": "Trung bình",
       "idea": "Lực luôn xuất hiện từ tương tác giữa hai vật. Lực có độ lớn, hướng và điểm tác dụng.",
       "facts": [
-        "Định luật III Niu-tơn: lực tác dụng và phản tác dụng bằng nhau, ngược hướng.",
+        "Hai vật tương tác: A tác dụng lực lên B thì B tác dụng lực ngược lại lên A, hai lực cùng độ lớn, ngược hướng.",
         "Hai lực này tác dụng lên hai vật khác nhau nên không triệt tiêu.",
         "Trọng lực là lực hút của Trái Đất, hướng thẳng đứng xuống.",
         "Lực đàn hồi xuất hiện khi vật bị biến dạng."
@@ -1762,7 +1762,7 @@
       "questions": [
         {
           "id": "p19-q1",
-          "q": "Theo định luật III Niu-tơn, lực tác dụng và phản tác dụng?",
+          "q": "A đẩy B thì B tác dụng lực lên A thế nào?",
           "options": [
             "Cùng vật, triệt tiêu",
             "Ngược hướng, bằng nhau",
@@ -2605,12 +2605,12 @@
           "q": "Vật chuyển động thẳng đều có đặc điểm gì?",
           "options": [
             "Vận tốc không đổi",
-            "Gia tốc tăng dần",
+            "Vật luôn đứng yên",
             "Quãng đường giảm dần",
             "Hợp lực tác dụng khác 0"
           ],
           "answer": 0,
-          "why": "Thẳng đều nghĩa là hướng và độ lớn vận tốc không đổi."
+          "why": "Thẳng đều nghĩa là hướng và độ lớn vận tốc không đổi, vật vẫn đang chuyển động."
         },
         {
           "id": "p42-q2",
@@ -2664,57 +2664,57 @@
     },
     {
       "id": "p43",
-      "title": "Lực, gia tốc & định luật Niu-tơn",
+      "title": "Lực làm biến đổi chuyển động",
       "emoji": "🚀",
       "level": "Trung bình",
-      "idea": "Hợp lực quyết định gia tốc, còn mỗi lực tác dụng luôn có lực phản tác dụng tương ứng.",
+      "idea": "Lực có thể làm vật nhanh dần, chậm dần hoặc đổi hướng; hai lực cân bằng thì vật đứng yên hoặc chuyển động thẳng đều.",
       "facts": [
-        "Định luật II Niu-tơn: F_hợp = m·a, gia tốc cùng hướng hợp lực.",
-        "Cùng hợp lực, khối lượng càng lớn thì gia tốc càng nhỏ.",
-        "Định luật III: lực tác dụng và phản tác dụng bằng nhau, ngược hướng, tác dụng lên hai vật khác nhau.",
+        "Lực cùng chiều chuyển động làm vật nhanh dần; lực ngược chiều làm vật chậm dần.",
+        "Hai lực cân bằng cùng phương, ngược chiều, cùng độ lớn và cùng đặt lên một vật.",
+        "Vật đang đứng yên chịu hai lực cân bằng thì tiếp tục đứng yên.",
         "Vật nằm ngang, chỉ chịu trọng lực và lực đỡ của mặt sàn thì hai lực này cân bằng nhau."
       ],
-      "formula": "F = m·a",
+      "formula": "Hai lực cân bằng: cùng phương, ngược chiều, cùng độ lớn",
       "questions": [
         {
           "id": "p43-q1",
-          "q": "Vật 4 kg nhận gia tốc 2,5 m/s². Hợp lực tác dụng là?",
+          "q": "Vật đang chạy, lực tác dụng cùng chiều chuyển động thì vật?",
           "options": [
-            "1,6 N",
-            "6,5 N",
-            "40 N",
-            "10 N"
+            "Đứng yên ngay",
+            "Nhanh dần",
+            "Đổi màu",
+            "Chậm dần"
           ],
-          "answer": 3,
-          "why": "F = m·a = 4·2,5 = 10 N."
+          "answer": 1,
+          "why": "Lực cùng chiều chuyển động làm vận tốc tăng dần."
         },
         {
           "id": "p43-q2",
-          "q": "Giữ nguyên hợp lực, tăng khối lượng vật lên gấp đôi thì gia tốc?",
+          "q": "Vật đang đứng yên chịu hai lực cân bằng thì?",
           "options": [
-            "Tăng gấp đôi",
-            "Không đổi",
-            "Giảm còn một nửa",
-            "Tăng gấp bốn"
+            "Chuyển động nhanh dần",
+            "Lăn tròn",
+            "Tiếp tục đứng yên",
+            "Rơi tự do"
           ],
           "answer": 2,
-          "why": "a = F/m nên khi m tăng gấp đôi thì a giảm một nửa."
+          "why": "Hai lực cân bằng triệt tiêu tác dụng nên vật đứng yên vẫn đứng yên."
         },
         {
           "id": "p43-q3",
-          "q": "Tay đẩy vào tường. Lực tường tác dụng lại tay có độ lớn thế nào?",
+          "q": "Hai lực cân bằng có đặc điểm gì?",
           "options": [
-            "Nhỏ hơn lực tay đẩy",
-            "Cùng hướng với lực tay",
-            "Bằng lực tay đẩy và ngược hướng",
-            "Bằng 0"
+            "Cùng phương, ngược chiều, cùng độ lớn",
+            "Khác phương, khác độ lớn",
+            "Cùng phương, cùng chiều, cùng độ lớn",
+            "Cùng phương, ngược chiều, khác độ lớn"
           ],
-          "answer": 2,
-          "why": "Đó là cặp lực tác dụng – phản tác dụng theo định luật III Niu-tơn."
+          "answer": 0,
+          "why": "Cân bằng nghĩa là cùng phương, ngược chiều và cùng độ lớn, cùng đặt lên một vật."
         },
         {
           "id": "p43-q4",
-          "q": "Vật 5 kg nằm yên trên sàn ngang. Lực đỡ của sàn lớn bằng bao nhiêu? (g = 10 m/s²)",
+          "q": "Vật 5 kg nằm yên trên sàn ngang. Lực đỡ của sàn bằng bao nhiêu? (g = 10 m/s²)",
           "options": [
             "500 N",
             "10 N",
@@ -2726,15 +2726,15 @@
         },
         {
           "id": "p43-q5",
-          "q": "Hợp lực 12 N tác dụng lên vật 3 kg. Gia tốc của vật là?",
+          "q": "Quả bóng đang lăn trên sân, lực ma sát làm bóng?",
           "options": [
-            "36 m/s²",
-            "0,25 m/s²",
-            "4 m/s²",
-            "9 m/s²"
+            "Bay lên cao",
+            "Đổi hướng sang ngang",
+            "Chậm dần rồi dừng",
+            "Nhanh dần"
           ],
           "answer": 2,
-          "why": "a = F/m = 12/3 = 4 m/s²."
+          "why": "Ma sát ngược chiều chuyển động nên làm bóng chậm dần rồi dừng."
         }
       ]
     },
@@ -3031,7 +3031,7 @@
       "questions": [
         {
           "id": "p7-q1",
-          "q": "Ánh sáng đi từ không khí vào nước thì tia khúc xạ?",
+          "q": "Ánh sáng đi xiên góc từ không khí vào nước thì tia khúc xạ?",
           "options": [
             "Không đổi hướng",
             "Dừng hẳn",
@@ -3055,7 +3055,7 @@
         },
         {
           "id": "p54-q2",
-          "q": "Ánh sáng từ không khí vào thủy tinh (chiết quang hơn không khí) thì lệch về đâu?",
+          "q": "Ánh sáng từ không khí vào thủy tinh xiên góc (thủy tinh chiết quang hơn không khí) thì lệch về đâu?",
           "options": [
             "Pháp tuyến",
             "Không đổi",
@@ -3278,12 +3278,12 @@
       "level": "Khó",
       "idea": "Cơ năng là tổng động năng và thế năng. Khi bỏ qua ma sát, cơ năng không đổi trong quá trình chuyển hóa.",
       "facts": [
-        "Cơ năng W = Wđ + Wt = ½mv² + mgh.",
+        "Cơ năng bằng tổng động năng và thế năng của vật.",
         "Vật rơi tự do: thế năng giảm, động năng tăng, tổng không đổi.",
         "Có ma sát thì một phần cơ năng hóa nhiệt.",
         "Chọn mốc thế năng phù hợp để tính toán đơn giản."
       ],
-      "formula": "W = ½mv² + mgh",
+      "formula": "Cơ năng = động năng + thế năng",
       "questions": [
         {
           "id": "p23-q1",
@@ -3311,15 +3311,15 @@
         },
         {
           "id": "p23-q3",
-          "q": "Vật 3 kg ở độ cao 4 m (g = 10) có thế năng là?",
+          "q": "Vật rơi tự do từ độ cao h xuống (bỏ qua ma sát). Khi độ cao giảm thì?",
           "options": [
-            "70 J",
-            "120 J",
-            "340 J",
-            "12 J"
+            "Động năng tăng, thế năng giảm",
+            "Cả hai đều tăng",
+            "Cả hai đều giảm",
+            "Động năng giảm, thế năng tăng"
           ],
-          "answer": 1,
-          "why": "Wt = mgh = 3·10·4 = 120 J. Loại 12 J vì quên nhân g; loại 70 J và 340 J vì tính sai."
+          "answer": 0,
+          "why": "Vận tốc tăng nên động năng tăng; độ cao giảm nên thế năng giảm, tổng cơ năng không đổi."
         },
         {
           "id": "p23-q4",
@@ -3555,7 +3555,7 @@
       "questions": [
         {
           "id": "p47-q1",
-          "q": "Ánh sáng truyền từ nước sang không khí. So với tia tới, tia khúc xạ?",
+          "q": "Ánh sáng truyền xiên góc từ nước sang không khí. So với tia tới, tia khúc xạ?",
           "options": [
             "Không đổi hướng",
             "Lệch về pháp tuyến",
@@ -3567,7 +3567,7 @@
         },
         {
           "id": "p47-q2",
-          "q": "Ánh sáng truyền từ không khí vào nước. So với tia tới, tia khúc xạ nằm ở đâu?",
+          "q": "Ánh sáng truyền xiên góc từ không khí vào nước. So với tia tới, tia khúc xạ nằm ở đâu?",
           "options": [
             "Trùng với tia tới",
             "Khác phía pháp tuyến, xa pháp tuyến hơn",
@@ -3575,7 +3575,7 @@
             "Cùng phía pháp tuyến, gần pháp tuyến hơn"
           ],
           "answer": 2,
-          "why": "Tia khúc xạ nằm trong mặt phẳng tới và ở bên kia pháp tuyến so với tia tới; nước chiết quang hơn không khí nên tia khúc xạ gần pháp tuyến hơn tia tới. Loại “cùng phía pháp tuyến” vì đó là phản xạ; loại “xa pháp tuyến hơn” vì ngược chiều lệch; loại “trùng tia tới” vì ánh sáng đổi hướng khi qua mặt phân cách."
+          "why": "Tia khúc xạ nằm trong mặt phẳng tới và ở bên kia pháp tuyến so với tia tới; nước chiết quang hơn không khí nên tia khúc xạ gần pháp tuyến hơn tia tới. Loại “cùng phía pháp tuyến” vì đó là phản xạ; loại “xa pháp tuyến hơn” vì ngược chiều lệch; loại “trùng tia tới” vì ánh sáng xiên góc qua mặt phân cách luôn đổi hướng."
         },
         {
           "id": "p47-q3",
@@ -3599,7 +3599,7 @@
             "Thật, nhỏ hơn"
           ],
           "answer": 2,
-          "why": "Vật nằm trong tiêu cự nên các tia không hội tụ thật."
+          "why": "Vật trong tiêu cự cho ảnh ảo, cùng chiều, lớn hơn vật vì tia ló không hội tụ thật."
         },
         {
           "id": "p47-q5",

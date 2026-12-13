@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "math",
-  "version": "3ea54c3afb",
+  "version": "fdd02e4567",
   "steps": [
     {
       "id": "m1",
@@ -2074,7 +2074,7 @@
             "11"
           ],
           "answer": 0,
-          "why": "x₁² + x₂² = (x₁ + x₂)² − 2x₁x₂ = 6² − 2·5 = 26. Loại 16 vì bỏ bước trừ 10; loại 36 vì quên trừ 2x₁x₂; loại 11 vì chỉ trừ 25 thay vì 10."
+          "why": "x₁² + x₂² = (x₁ + x₂)² − 2x₁x₂ = 6² − 2·5 = 26. Loại 16 vì trừ 20 (lấy 4x₁x₂) thay vì trừ 10; loại 36 vì quên trừ 2x₁x₂; loại 11 vì lấy 36 − 25."
         },
         {
           "id": "m60-q5",
@@ -2289,7 +2289,7 @@
             "Cắt nhau tại một điểm"
           ],
           "answer": 2,
-          "why": "Cùng a = −1 và khác b (3 ≠ 7) nên song song. Loại “cắt nhau” vì hệ số góc bằng nhau; loại “trùng nhau” vì b khác; loại “vuông góc” vì (−1)·(−1) ≠ −1."
+          "why": "Cùng a = −1 và khác b (3 ≠ 7) nên song song. Loại “cắt nhau” và “trùng nhau” vì a bằng nhau nhưng b khác nhau; loại “vuông góc” vì hai đường cùng phương nên không cắt nhau."
         },
         {
           "id": "m64-q4",
@@ -2453,7 +2453,7 @@
             "5"
           ],
           "answer": 0,
-          "why": "Tổng cũ 15, thêm 9 được 24, chia 6 được 4. Loại 3 vì giữ nguyên trung bình cũ; loại 5 vì lấy (3 + 9)/2 sai; loại 6 vì chia nhầm số lượng."
+          "why": "Tổng cũ 15, thêm 9 được 24, chia 6 được 4. Loại 3 vì giữ nguyên trung bình cũ; loại 5 vì lấy trung bình số đầu và số cuối (1 + 9)/2; loại 6 vì chia nhầm số lượng."
         },
         {
           "id": "m67-q5",
