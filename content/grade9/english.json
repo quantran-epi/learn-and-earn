@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "e7d330bfad",
+  "version": "11d6334698",
   "steps": [
     {
       "id": "e6",
@@ -2856,7 +2856,7 @@
             "employment"
           ],
           "answer": 0,
-          "why": "works as + danh từ chỉ người làm thuê → employee."
+          "why": "“a” đứng trước nguyên âm nên không thể là “a employer”; “employ” là động từ, “employment” là danh từ chỉ việc làm, không phải người. “Employee” = người làm thuê."
         },
         {
           "id": "e42-q4",
@@ -3499,7 +3499,7 @@
             "Unless you will hurry, you are late."
           ],
           "answer": 0,
-          "why": "unless = if not nên “Unless you hurry” tương đương “If you don’t hurry”. Loại “Unless you don’t hurry” vì phủ định hai lần; loại “If you hurry” vì đổi nghĩa; loại cuối sai ngữ pháp vì will sau unless."
+          "why": "unless = if not nên “Unless you hurry” tương đương “If you don’t hurry”. Loại “Unless you don’t hurry” vì phủ định hai lần; loại “If you hurry” vì đổi nghĩa; loại “Unless you will hurry, you are late” vì sai ngữ pháp (không dùng will sau unless, “are late” sai thì)."
         }
       ]
     },
@@ -3548,10 +3548,10 @@
             "production",
             "productive",
             "productively",
-            "produce"
+            "produced"
           ],
           "answer": 0,
-          "why": "Cần danh từ chỉ hoạt động sản xuất: production. Loại “produce” là động từ (hoặc danh từ chỉ nông sản); loại “productive” là tính từ; loại “productively” là trạng từ."
+          "why": "Cần danh từ chỉ hoạt động sản xuất: production. Loại “produced” là dạng quá khứ của động từ; loại “productive” là tính từ; loại “productively” là trạng từ."
         },
         {
           "id": "e67-q4",
@@ -3823,7 +3823,7 @@
       "questions": [
         {
           "id": "e74-q1",
-          "q": "Choose the correct word: ___ it was raining, we went out.",
+          "q": "Choose the correct word: ___ it was raining, we still went out.",
           "options": [
             "Because",
             "Therefore",
@@ -3831,7 +3831,7 @@
             "So"
           ],
           "answer": 2,
-          "why": "Quan hệ tương phản cần although: tuy trời mưa, chúng tôi vẫn ra ngoài. Loại “Because” vì chỉ nguyên nhân; loại “So” và “Therefore” vì chỉ kết quả."
+          "why": "“Still” cho thấy hai vế tương phản nên cần although: tuy trời mưa, chúng tôi vẫn ra ngoài. Loại “Because” vì chỉ nguyên nhân; loại “So” và “Therefore” vì chỉ kết quả."
         },
         {
           "id": "e74-q2",
@@ -3939,11 +3939,11 @@
           "options": [
             "give",
             "do",
-            "take",
+            "hold",
             "have"
           ],
           "answer": 3,
-          "why": "Cụm chuẩn là have breakfast, ăn sáng. Loại “do” và “give” vì không đi với breakfast; loại “take” vì take breakfast là cách nói cổ/ít dùng, không phải cụm chuẩn hiện đại."
+          "why": "Cụm chuẩn là have breakfast, ăn sáng. Loại “do”, “give” và “hold” vì không đi với breakfast để chỉ việc ăn sáng."
         },
         {
           "id": "e75-q5",
@@ -4031,7 +4031,7 @@
             "Reading books is useful it helps you learn new words and relax."
           ],
           "answer": 1,
-          "why": "Câu dùng because để nối hai mệnh đề rõ ràng. Loại câu đầu vì thiếu từ nối; loại câu thứ ba vì nối bằng dấu phẩy tạo câu ghép sai; loại câu cuối vì thiếu động từ và từ nối."
+          "why": "Câu dùng because để nối hai mệnh đề rõ ràng. Loại “Reading books is useful it helps you learn new words and relax” vì thiếu từ nối; loại “Reading books is useful, it helps you learn new words, relax” vì nối bằng dấu phẩy tạo câu ghép sai; loại “Reading books useful it helps learn new words relax” vì thiếu động từ và từ nối."
         }
       ]
     },
@@ -4803,7 +4803,7 @@
         },
         {
           "id": "e43-q3",
-          "q": "Can you ___ the children while I am out?",
+          "q": "Can you ___ the children while I am out? They are too young to stay alone.",
           "options": [
             "look after",
             "look into",
@@ -4811,7 +4811,7 @@
             "look up"
           ],
           "answer": 0,
-          "why": "Chăm sóc trẻ → look after."
+          "why": "Trẻ còn nhỏ không ở một mình được nên cần trông nom → look after."
         },
         {
           "id": "e43-q4",
@@ -4827,7 +4827,7 @@
         },
         {
           "id": "e43-q5",
-          "q": "Please ___ your phone during the film.",
+          "q": "Please ___ your phone during the film so it does not ring.",
           "options": [
             "switch on",
             "switch off",
@@ -4835,23 +4835,23 @@
             "turn up"
           ],
           "answer": 1,
-          "why": "Tắt điện thoại trong rạp → switch off."
+          "why": "Muốn chuông không kêu trong rạp thì phải tắt máy → switch off."
         }
       ]
     },
     {
       "id": "e44",
-      "title": "Mệnh đề quan hệ: rút gọn (nâng cao)",
+      "title": "Mệnh đề quan hệ: who, which, whose, where",
       "emoji": "🧩",
       "level": "Khó",
-      "idea": "Ngoài who/which/whose, đề nâng cao còn hỏi rút gọn mệnh đề quan hệ: bỏ đại từ + to be, giữ V-ing hoặc V3.",
+      "idea": "who/which/whose thay cho danh từ đứng trước; where thay cho nơi chốn; mệnh đề không hạn định có dấu phẩy và không dùng that.",
       "facts": [
         "whose + danh từ chỉ sở hữu của người hoặc vật.",
         "where = nơi chốn; when = thời điểm; why = lý do.",
         "Mệnh đề không định nghĩa có dấu phẩy và không dùng that.",
-        "The boy who is standing there → The boy standing there (rút gọn)."
+        "who/which làm chủ ngữ hoặc tân ngữ trong mệnh đề quan hệ."
       ],
-      "formula": "whose + noun · , who/which, · V-ing/V3 rút gọn",
+      "formula": "whose + noun · , who/which, · where = nơi chốn",
       "questions": [
         {
           "id": "e44-q1",
@@ -4903,15 +4903,15 @@
         },
         {
           "id": "e44-q5",
-          "q": "The boy ___ is my neighbour.",
+          "q": "The boy ___ is standing there is my neighbour.",
           "options": [
-            "standing there",
-            "stood there",
-            "stands there",
-            "who standing there"
+            "who",
+            "which",
+            "whose",
+            "whom"
           ],
           "answer": 0,
-          "why": "Rút gọn từ \"who is standing there\" → standing there."
+          "why": "“The boy” chỉ người và làm chủ ngữ của “is standing” nên dùng who."
         }
       ]
     },
@@ -5009,7 +5009,7 @@
           "q": "If I ___ you, I would apologise.",
           "options": [
             "will be",
-            "had been",
+            "would be",
             "am",
             "were"
           ],

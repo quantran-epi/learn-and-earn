@@ -252,7 +252,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     questions: [
       { id: 'e42-q1', q: 'She always ___ notes carefully during lectures.', options: ['takes', 'puts', 'does', 'gives'], answer: 0, why: 'take notes = ghi chép. Loại “puts”, “does”, “gives” vì không tạo cụm với notes.' },
       { id: 'e42-q2', q: 'You have ___ great progress this term.', options: ['made', 'done', 'taken', 'got'], answer: 0, why: 'make progress = tiến bộ; hiện tại hoàn thành → made.' },
-      { id: 'e42-q3', q: 'He works as a ___ in a large company.', options: ['employ', 'employee', 'employment', 'employer'], answer: 1, why: 'works as + danh từ chỉ người làm thuê → employee.' },
+      { id: 'e42-q3', q: 'He works as a ___ in a large company.', options: ['employ', 'employee', 'employment', 'employer'], answer: 1, why: '“a” đứng trước nguyên âm nên không thể là “a employer”; “employ” là động từ, “employment” là danh từ chỉ việc làm, không phải người. “Employee” = người làm thuê.' },
       { id: 'e42-q4', q: 'Please ___ your homework before the deadline.', options: ['hand in', 'hand out', 'put off', 'look after'], answer: 0, why: 'Nộp bài → hand in; hand out là phát bài.' },
       { id: 'e42-q5', q: 'The company will ___ a new product next month.', options: ['launch', 'lift', 'land', 'lend'], answer: 0, why: 'Ra mắt sản phẩm → launch a product.' },
     ],
@@ -270,27 +270,27 @@ export const ENGLISH_EXTRA_LESSONS = [
     questions: [
       { id: 'e43-q1', q: 'Don’t ___ until tomorrow what you can do today.', options: ['put off', 'put on', 'put up', 'put away'], answer: 0, why: 'put off = hoãn lại, đúng với lời khuyên làm việc ngay.' },
       { id: 'e43-q2', q: 'We ___ early to catch the first train.', options: ['set off', 'gave up', 'turned off', 'looked after'], answer: 0, why: 'Khởi hành sớm để bắt tàu → set off.' },
-      { id: 'e43-q3', q: 'Can you ___ the children while I am out?', options: ['look after', 'look for', 'look up', 'look into'], answer: 0, why: 'Chăm sóc trẻ → look after.' },
+      { id: 'e43-q3', q: 'Can you ___ the children while I am out? They are too young to stay alone.', options: ['look after', 'look for', 'look up', 'look into'], answer: 0, why: 'Trẻ còn nhỏ không ở một mình được nên cần trông nom → look after.' },
       { id: 'e43-q4', q: 'She ___ smoking after her doctor’s advice.', options: ['gave up', 'gave in', 'gave away', 'gave out'], answer: 0, why: 'Bỏ hút thuốc → give up smoking, quá khứ → gave up.' },
-      { id: 'e43-q5', q: 'Please ___ your phone during the film.', options: ['switch off', 'switch on', 'turn up', 'put on'], answer: 0, why: 'Tắt điện thoại trong rạp → switch off.' },
+      { id: 'e43-q5', q: 'Please ___ your phone during the film so it does not ring.', options: ['switch off', 'switch on', 'turn up', 'put on'], answer: 0, why: 'Muốn chuông không kêu trong rạp thì phải tắt máy → switch off.' },
     ],
   },
   {
-    id: 'e44', title: 'Mệnh đề quan hệ: rút gọn (nâng cao)', emoji: '🧩', level: 'Khó',
-    idea: 'Ngoài who/which/whose, đề nâng cao còn hỏi rút gọn mệnh đề quan hệ: bỏ đại từ + to be, giữ V-ing hoặc V3.',
+    id: 'e44', title: 'Mệnh đề quan hệ: who, which, whose, where', emoji: '🧩', level: 'Khó',
+    idea: 'who/which/whose thay cho danh từ đứng trước; where thay cho nơi chốn; mệnh đề không hạn định có dấu phẩy và không dùng that.',
     facts: [
       'whose + danh từ chỉ sở hữu của người hoặc vật.',
       'where = nơi chốn; when = thời điểm; why = lý do.',
       'Mệnh đề không định nghĩa có dấu phẩy và không dùng that.',
-      'The boy who is standing there → The boy standing there (rút gọn).',
+      'who/which làm chủ ngữ hoặc tân ngữ trong mệnh đề quan hệ.',
     ],
-    formula: 'whose + noun · , who/which, · V-ing/V3 rút gọn',
+    formula: 'whose + noun · , who/which, · where = nơi chốn',
     questions: [
       { id: 'e44-q1', q: 'The company, ___ I work for, is expanding.', options: ['which', 'whose', 'that', 'who'], answer: 0, why: 'Mệnh đề quan hệ không hạn định, chỉ công ty làm tân ngữ của giới từ for → which.' },
       { id: 'e44-q2', q: 'This is the village ___ I was born.', options: ['which', 'where', 'who', 'that'], answer: 1, why: 'Chỉ nơi sinh ra và không có giới từ → where.' },
       { id: 'e44-q3', q: 'The office, ___ windows face the park, is quiet.', options: ['who', 'whose', 'which', 'whom'], answer: 1, why: 'windows thuộc về văn phòng → whose windows.' },
       { id: 'e44-q4', q: 'The results ___ were announced yesterday surprised the whole class.', options: ['which', 'who', 'whom', 'whose'], answer: 0, why: 'Chỉ vật làm chủ ngữ trong mệnh đề quan hệ → which.' },
-      { id: 'e44-q5', q: 'The boy ___ is my neighbour.', options: ['standing there', 'stood there', 'who standing there', 'stands there'], answer: 0, why: 'Rút gọn từ "who is standing there" → standing there.' },
+      { id: 'e44-q5', q: 'The boy ___ is standing there is my neighbour.', options: ['who', 'which', 'whom', 'whose'], answer: 0, why: '“The boy” chỉ người và làm chủ ngữ của “is standing” nên dùng who.' },
     ],
   },
   {
@@ -321,7 +321,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     ],
     formula: 'If + V(s), will V · If + V2, would V · Unless + V(s), will V',
     questions: [
-      { id: 'e46-q1', q: 'If I ___ you, I would apologise.', options: ['am', 'were', 'had been', 'will be'], answer: 1, why: 'Câu điều kiện loại 2 dùng were cho mọi ngôi: If I were you.' },
+      { id: 'e46-q1', q: 'If I ___ you, I would apologise.', options: ['am', 'were', 'would be', 'will be'], answer: 1, why: 'Câu điều kiện loại 2 dùng were cho mọi ngôi: If I were you.' },
       { id: 'e46-q2', q: 'If she took the bus tomorrow, she ___ late.', options: ['isn’t', 'wouldn’t be', 'won’t be', 'wasn’t'], answer: 1, why: 'Có “tomorrow” nhưng mệnh đề if dùng V2 → điều kiện loại 2 (giả định): would + V → wouldn’t be. Loại “isn’t”, “won’t be” vì sai cấu trúc loại 2; loại “wasn’t” vì không dùng quá khứ đơn ở mệnh đề chính.' },
       { id: 'e46-q3', q: 'Unless it rains, we ___ the trip tomorrow.', options: ['will enjoy', 'enjoy', 'enjoyed', 'would enjoy'], answer: 0, why: 'Unless = if not; mệnh đề chính của loại 1 dùng will enjoy.' },
       { id: 'e46-q4', q: 'I would help you if I ___ time now.', options: ['have', 'had', 'will have', 'had had'], answer: 1, why: 'now chỉ hiện tại giả định → điều kiện loại 2: had.' },
