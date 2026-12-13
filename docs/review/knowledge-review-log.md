@@ -816,3 +816,14 @@ QUY TẮC: WHY có cụm "duy nhất đúng trong N lựa chọn" / "không có 
 - Lý: chờ agent
 - Anh: 1 HIGH (e45-q3) — d7fca5a, live f219eea3eb
 ⇒ v18 CÓ lỗi, chuỗi reset. Cần v19 + v20 liên tiếp 0 lỗi (mọi mức) mới đạt chuẩn.
+
+## Vòng 18 Lý: 0 HIGH / 0 MED / 3 LOW
+1. p25-q1/p5 "sóng cơ" — đúng vật lí (âm thanh cần môi trường vật chất), thuật ngữ định
+   danh không phải kiến thức sai; scope test 45 từ khoá Lý = 0 hit. KHÔNG sửa (chưa có
+   chứng minh sai — type 14).
+2. p11-q4 L=2,3·10⁶ vs p33-q3 L=2,26·10⁶ — mỗi đề tự cho hằng số và tính đúng theo nó;
+   lệch giá trị tham chiếu, không câu nào sai. KHÔNG sửa (churn không lỗi).
+3. p33-q1 thiếu "ở 0 °C" — đề nóng chảy mà không nói mốc, hiểu chặt còn phải đun đá tới
+   0 °C. SỬA: "Nóng chảy hoàn toàn 0,2 kg nước đá ở 0 °C..." — fd452cd, live 3439484586.
+Trùng lặp: p11/p33 gần chủ đề nhưng số liệu câu khác → GIỮ (luật sếp).
+p47-q2 + p54-q2 đối chiếu registry: đúng, không đụng.
