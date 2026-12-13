@@ -11,6 +11,7 @@ import { REWARD_PRESETS } from '../js/rewards.js';
 import { createAdmin } from './admin-api.mjs';
 import { createBackup } from './backup.mjs';
 import { createPresence } from './presence.mjs';
+import { createXpNotifier, NOTIFY_USER } from './xp-notify.mjs';
 import { createLessonLog } from './lesson-log.mjs';
 import { chainOf, chainForClient, startRun, userTurn, aiTurn, turnsLeft, endRun, expireRun, touchRun, MINIGAMES, scheduleOf, scheduleLabel, isOpenToday, nextOpenLabel } from './word-chain.mjs';
 import { LEVELS as ALG_LEVELS, publicRound as algPublicRound, startRun as algStart, submit as algSubmit, giveUp as algGiveUp, algebraOf, turnsLeftOf as algTurnsLeft, msLeft as algMsLeft, msFor as algMsFor, ALGEBRA_ID } from './math-algebra.mjs';
@@ -830,7 +831,19 @@ const presence = createPresence(join(here, 'presence.json'));
 // làm gì); VẪN báo zouk_ (sếp chốt nguyên văn 2026-12-13: "không tính quantrandev").
 // Muốn loại cả zouk_ thì thêm vào Set dưới — đó là thay đổi 1 dòng.
 const PRESENCE_EXCLUDE = new Set(['u:quantrandev']);
-const PRESENCE_SILENT_MS = 10 * 60_000;   // vừa báo thì im 10 phút, tránh báo dồn khi mạng chập
+// Báo Telegram mỗi lần u:zouk_ ĐƯỢC CỘNG ĐIỂM (sếp 2026-12-13). Chỉ user đó, chỉ delta>0,
+// gộp 5s để 1 action cộng nhiều nguồn ra 1 tin; fail-closed không làm hỏng request.
+const xpNotify = createXpNotifier({ send: (text) => send(text) });
+const noteXp = (userId, before, out, action) => {
+  try {
+    if (userId !== NOTIFY_USER || out?.duplicate) return;
+    const after = Number(out?.state?.xp);
+    if (!Number.isFinite(after)) return;
+    const delta = Math.round(after - Number(before || 0));
+    if (delta <= 0) return;
+    xpNotify.add({ userId, delta, total: after, type: String(action?.type || ''), stepId: String(action?.stepId || '') });
+  } catch { /* fail-closed */ }
+};const PRESENCE_SILENT_MS = 10 * 60_000;   // vừa báo thì im 10 phút, tránh báo dồn khi mạng chập
 const lastPresenceNotice = new Map();
 // Fail-closed: gọi từ touch() KHÔNG await — lỗi Telegram/đĩa không được làm hỏng luồng ping.
 const notePresence = (userId) => {
@@ -1318,8 +1331,10 @@ createServer(async (req, res) => {
   if (type === 'state') {
     if (presence.touch(userId)) notePresence(userId);
     const state = readState(data, userId);
+    const xpBefore = Number(state.xp) || 0;
     const visitGain = claimDailyVisit(state);   // 5 điểm/lần vào app đầu tiên trong ngày
     if (visitGain) {
+      noteXp(userId, xpBefore, { state });
       writeState(data, userId, state);
       logPoints(data, userId, 'visit', visitGain, state.xp, 'Điểm danh ngày');
       save();
@@ -1330,7 +1345,9 @@ createServer(async (req, res) => {
   if (type === 'ping') { if (presence.touch(userId)) notePresence(userId); return sendJson(res, { ok: true, cheers: activeCheers(config), rewards: clientRewards(config, userId, readState(data, userId)), rate: config.rate, eventWindows: eventWindowsFor(readState(data, userId), config), ...promoFields(readState(data, userId), config), configV: String(config.configV), ...shopFields(readState(data, userId), config) }, 200, origin); }
   if (type === 'action') {
     try {
+      const xpBefore = Number(readState(data, userId).xp) || 0;
       const out = applyAction(data, userId, body.action, clean(body.actionId, 80));
+      noteXp(userId, xpBefore, out, body.action);
       if (out.attempt) lessonLog.add(out.attempt);
       save();
       if (body.action?.type === 'buy' && !out.duplicate) {
