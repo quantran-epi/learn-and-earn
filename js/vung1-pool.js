@@ -443,7 +443,7 @@ window.VUNG1_POOL = {
     qs: [
     {id:"m2-q5",q:"Giá trị của ∛(−8) là?",a:["−4","−2","không tồn tại","2"],i:1,why:"(−2)³ = −8 nên ∛(−8) = −2."},
     {id:"m31-q2",q:"Tính 2√3 + 5√3.",a:["10√6","10√3","7√6","7√3"],i:3,why:"Các căn đồng dạng nên cộng hệ số: (2 + 5)√3 = 7√3."},
-    {id:"m33-q5",q:"Khoảng nào biểu diễn tập nghiệm −1 < x ≤ 2?",a:["[−1; 2]","(−1; 2]","(−1; 2)","[−1; 2)"],i:1,why:"Đầu trái lấy mũ tròn vì không chứa −1, đầu phải lấy vuông vì chứa 2."},
+    {id:"m33-q5",q:"Trên trục số, biểu diễn tập nghiệm −1 < x ≤ 2 dùng dấu ngoặc thế nào ở hai đầu?",a:["Mũ vuông ở cả hai đầu","Mũ tròn ở −1, mũ vuông ở 2","Mũ tròn ở cả hai đầu","Mũ vuông ở −1, mũ tròn ở 2"],i:1,why:"Bất đẳng thức có dấu “<” ở −1 nên không lấy −1 → mũ tròn; có dấu “≤” ở 2 nên lấy 2 → mũ vuông. Loại “vuông cả hai”: sai vì −1 không thuộc tập; loại “tròn cả hai”: sai vì 2 thuộc tập; loại “vuông ở −1, tròn ở 2”: đảo ngược cả hai đầu."},
     {id:"m53-q3",q:"Biểu đồ ghi điểm 7: 2 học sinh, 8: 3 học sinh, 9: 1 học sinh. Mốt của bảng điểm là?",a:["8","9","7","Không có"],i:0,why:"Điểm 8 có tần số 3, cao nhất."},
     {id:"m61-q5",q:"Tính √50 − √18.",a:["2","8√2","2√2","4√2"],i:2,why:"√50 = 5√2 và √18 = 3√2 nên hiệu là 2√2. Loại 8√2 vì cộng thay vì trừ; loại 4√2 vì tính √50 = 7√2; loại 2 vì bỏ mất √2."},
     {id:"m9-q1",q:"Rút gọn √(9x²) với x ≥ 0.",a:["−3x","9x","3x","3x + 6"],i:2,why:"√9 · √x² = 3|x| = 3x vì x ≥ 0."},
