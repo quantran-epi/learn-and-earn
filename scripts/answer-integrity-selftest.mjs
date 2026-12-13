@@ -58,19 +58,38 @@ const exprOf = (s) => {
   for (const m of t.matchAll(/\bx\s*=\s*(-?\d+(?:[.,]\d+)?)/g)) out.add(m[1].replace(',', '.'));
   return out;
 };
-const warnings = [];
-for (const { sub, q } of all) {
+const whyWarnings = (q) => {
+  const out = [];
   const why = String(q.why || '');
   const answerNums = (String(q.options[q.answer] ?? '').match(/-?\d+(?:[.,]\d+)?/g) || []).map((x) => x.replace(',', '.'));
   const optionNums = new Set(q.options.flatMap((o) => (String(o).match(/-?\d+(?:[.,]\d+)?/g) || []).map((x) => x.replace(',', '.'))));
   // WHY có nêu giá trị đáp án không (bất kỳ dạng "k = 3", "y = 3", "hoặc 6")? Có ⇒ WHY
   // đang giải đúng đề: các "x = N" khác là nghiệm ngoại lai / bước trung gian, hợp lệ.
   const confirmsAnswer = answerNums.some((n) => new RegExp(`(^|[^\\d.,-])${n.replace('.', '\\.')}([^\\d]|$)`).test(why));
-  if (confirmsAnswer) continue;
+  if (confirmsAnswer) return out;
   for (const val of exprOf(why)) {
     if (!optionNums.has(val)) continue; // không phải phương án: giá trị trung gian
-    warnings.push(`${sub}/${q.id}: WHY nêu "x = ${val}" (là một phương án, không phải đáp án) mà không nêu giá trị đáp án — nghi WHY viết cho đề cũ`);
+    out.push(`WHY nêu "x = ${val}" (là một phương án, không phải đáp án) mà không nêu giá trị đáp án — nghi WHY viết cho đề cũ`);
   }
+  return out;
+};
+const warnings = [];
+for (const { sub, q } of all) for (const w of whyWarnings(q)) warnings.push(`${sub}/${q.id}: ${w}`);
+
+// Tự kiểm chính bộ dò: nới regex sai thì test này gãy, không đợi tới khi nội dung hỏng.
+const SYNTH = [
+  // WHY viết cho đề cũ: nêu x = 6 (phương án nhiễu) mà không nêu đáp án 3 → phải bắt
+  { options: ['3', '12', '9', '6'], answer: 0, why: 'Giải ra x = 6.', want: 1 },
+  // nghiệm ngoại lai bị loại: có nêu đáp án 6 → không báo
+  { options: ['2', '6', '3', '4'], answer: 1, why: 'Bình phương cho x = 2 hoặc 6; x = 2 bị loại.', want: 0 },
+  // bước trung gian rồi suy đáp án: có nêu đáp án 3 → không báo
+  { options: ['3', '12', '9', '6'], answer: 0, why: 'Cộng hai phương trình: x = 6, suy ra y = 3.', want: 0 },
+  // giá trị trung gian không phải phương án nào → không báo
+  { options: ['3', '12', '9', '6'], answer: 0, why: 'Tính được x = 6 rồi thay vào ra y = 3 và z = 7.', want: 0 },
+];
+for (const [i, c] of SYNTH.entries()) {
+  const got = whyWarnings(c).length;
+  if (got !== c.want) failures.push(`tự kiểm bộ dò WHY #${i + 1}: mong ${c.want} cảnh báo, nhận ${got}`);
 }
 
 // ── 4. Mạo từ "a/an" trước chỗ trống phải khớp đáp án ──────────────────────────
