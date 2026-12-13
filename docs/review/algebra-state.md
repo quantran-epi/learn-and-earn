@@ -551,3 +551,32 @@ Các chỗ có "TOKEN" đều là placeholder (README `<token bot admin>`), bi�
 - LỖI CỦA TÔI: lúc dọn formula Lý đã nhét `I = Q/t` (lớp 11) và `F_AB = −F_BA`
   (Newton III đã gỡ vòng 9). Rút ngay, thêm 2 mẫu vào scope-keywords.
 - **v13 CÓ LỖI ở cả 3 môn ⇒ chuỗi mới = v14 + v15.**
+
+## CÔNG CỤ CHỐT TRƯỚC V15 (2026-12-13)
+- `law-registry-selftest`: docs/review/law-registry.md 34 câu + test 2 chiều (id lạ,
+  WHY nóng chưa vào registry, id trùng). `d6cc547`.
+- `docs/review/knowledge-review-process.md`: bước "LUẬT ĐÚNG LÀ" cho mọi WHY nêu luật.
+- `docs/review/english-distractor-traps.md`: bảng bẫy ngữ pháp + tầng nghĩa.
+- Chuỗi công cụ chốt, KHÔNG thêm nữa trừ khi có ca thật lọt qua CẢ chuỗi. `8b330f4`.
+
+## PROMPT V15 (phải chèn nguyên văn)
+Thêm vào cả 3 agent:
+1. Đọc docs/review/law-registry.md. Với mọi WHY nêu luật: viết "LUẬT ĐÚNG LÀ: ..." TRƯỚC
+   rồi so với WHY và với registry. Khác nhau ở đâu là lỗi ở đó.
+2. Từ khoá điểm nóng (luôn / lần lượt / theo luật / quy luật / không lùi / không đổi /
+   luôn đúng / bắt buộc) → soát gấp đôi.
+3. Agent Anh đọc thêm docs/review/english-distractor-traps.md.
+
+## VÒNG 14 CHỐT (2026-12-13)
+Toán 7 LOW `ffe2fab` · Lý 25 LOW `e6ed0b3` · Anh 1 HIGH + 2 MED + 16 LOW `d117fb9`.
+⇒ v14 CÓ LỖI cả 3 môn. **Chuỗi mới = v15 + v16.**
+
+### LỖI DẠNG 9: "sửa câu A sinh trùng câu B"
+3 cặp Lý v14 là REGRESSION do v13:
+- p5-q3 (v13: đổi sang biên độ) → trùng ý p25-q2
+- p35-q5 (v13: đổi sang cách mắc vôn kế) → trùng p18-q1
+- p11-q4 (v13: đổi sang nước đá tan) → trùng p33-q2
+KHÁC 8 ca trước: không phải WHY sai luật, mà sửa câu này sinh trùng câu kia.
+Test hiện tại KHÔNG bắt được (chỉ quét trùng đề/cặp phương án, không quét "câu vừa
+sửa trùng Ý câu khác").
+⇒ QUY TẮC: đổi câu sang chủ đề mới thì grep chủ đề đó trong TOÀN pool TRƯỚC khi commit.
