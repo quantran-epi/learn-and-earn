@@ -330,13 +330,22 @@ export function promoConflict(config, { scope, ids }, now = Date.now()) {
   return '';
 }
 
-// Giới hạn đổi quà mỗi user: ưu tiên limitPerUser, không có thì lấy stock. null = vô hạn.
-// Giới hạn đổi quà mỗi user. Mặc định (sếp 2026-12-13): quà giá < 2000✦ đổi tối đa
-// DEFAULT_STOCK_PER_USER=5 lần; quà >= 2000✦ (giá trị lớn, trục lợi được) chỉ 1 lần.
-// Admin đặt stock/limitPerUser thì thắng mặc định; đặt 0 / chuỗi rỗng = KHÔNG giới hạn
-// (admin chủ động mở). null trả về = vô hạn.
-export const DEFAULT_STOCK_PER_USER = 5;
-export const PREMIUM_COST = 2000;
+// Giới hạn đổi quà mỗi user. Mặc định mới (sếp chốt 2026-12-13) theo BẬC GIÁ:
+//   < 100✦ → 10 · 100–499✦ → 5 · 500–1499✦ → 3 · 1500–2000✦ → 2 (1500 tính mức 2)
+//   · > 2000✦ → 1
+// Hộp bí ẩn (item.mystery) KHÔNG giới hạn — kiểm TRƯỚC bảng giá, không thì 2 hộp
+// 800/1700 bị chặn oan. Admin đặt tay (limitPerUser / stock) luôn thắng mặc định,
+// kể cả đặt 0 = vô hạn. Trả null = vô hạn.
+export function defaultStockFor(item) {
+  if (!item) return null;
+  if (item.mystery === true) return null;              // hộp bí ẩn: vô hạn
+  const cost = num(item.cost);
+  if (cost < 100) return 10;
+  if (cost < 500) return 5;
+  if (cost < 1500) return 3;
+  if (cost <= 2000) return 2;
+  return 1;
+}
 export function rewardLimit(item) {
   if (!item) return null;
   // Admin đã đụng tay: hasOwnProperty phân biệt "không đặt" với "đặt = 0" (0 = vô hạn).
@@ -348,7 +357,7 @@ export function rewardLimit(item) {
     const st = Number(item.stock);
     return Number.isFinite(st) && st > 0 ? Math.floor(st) : null;
   }
-  return num(item.cost) >= PREMIUM_COST ? 1 : DEFAULT_STOCK_PER_USER;
+  return defaultStockFor(item);
 }
 
 export function effectiveRewards(config, now = Date.now()) {  const running = runningPromotions(config, now);

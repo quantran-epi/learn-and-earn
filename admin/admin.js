@@ -137,7 +137,7 @@
     $('d-icon').value = r.icon;
     $('d-name').value = r.name;
     $('d-cost').value = r.cost;
-    // Hiện giới hạn ĐANG có hiệu lực (kể cả mặc định 5 / 1 cho quà ≥2000✦). Ô trống = không giới hạn.
+    // Hiện giới hạn ĐANG có hiệu lực (kể cả mặc định theo bậc giá). Ô trống = không giới hạn.
     $('d-stock').value = r.limit == null ? '' : String(r.limit);
     $('d-msg').className = 'msg';
     $('d-msg').textContent = '';

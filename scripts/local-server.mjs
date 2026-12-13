@@ -6,7 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync, openSync, fsyncSync, closeSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, clientRewards, day, DEFAULT_REWARDS, effectiveRewards, expiredPromotions, formatUserReport, giftPoints, logCards, logPoints, makeExam, EMPTY_STATE, newData, promoConflict, promotionsOf, readState, runningPromotions, seedUser, stateForClient, writeState, eventWindowsFor } from './local-state.mjs';
+import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, clientRewards, day, DEFAULT_REWARDS, effectiveRewards, expiredPromotions, formatUserReport, giftPoints, logCards, logPoints, makeExam, EMPTY_STATE, newData, promoConflict, promotionsOf, readState, runningPromotions, seedUser, stateForClient, writeState, eventWindowsFor, rewardLimit } from './local-state.mjs';
 import { REWARD_PRESETS } from '../js/rewards.js';
 import { createAdmin } from './admin-api.mjs';
 import { createBackup } from './backup.mjs';
@@ -239,7 +239,7 @@ const editMenu = (id) => {
   const r = data.config.rewards.find((x) => x.id === clean(id, 80));
   if (!r) return null;
   return {
-    text: `✏️ Sửa quà\n${r.icon} ${r.name} — ${r.cost}✦\nGiới hạn mỗi người: ${r.limitPerUser || r.stock || 'không giới hạn'}\nMã: ${r.id}`,
+    text: `✏️ Sửa quà\n${r.icon} ${r.name} — ${r.cost}✦\nGiới hạn mỗi người: ${rewardLimit(r) ?? 'không giới hạn'}${r.limitPerUser != null || r.stock != null ? '' : ' (mặc định theo giá)'}\nMã: ${r.id}`,
     markup: kb([
       [btn('📝 Đổi tên', `editf:name:${r.id}`), btn('💰 Đổi giá', `editf:cost:${r.id}`)],
       [btn('🔢 Giới hạn đổi', `editf:stock:${r.id}`)],
@@ -503,7 +503,7 @@ async function adminCommand(text) {
       name: `Gửi tên mới cho quà ${r.icon} ${r.name}:\n\nVí dụ: Máy tính bảng Samsung`,
       cost: `Gửi giá mới (số ✦) cho quà ${r.icon} ${r.name} (đang ${r.cost}✦):\n\nVí dụ: 12000`,
       icon: `Gửi emoji mới cho quà ${r.icon} ${r.name}:\n\nVí dụ: 💻`,
-      stock: `Gửi số lần tối đa MỖI NGƯỜI được đổi ${r.icon} ${r.name} (đang ${r.limitPerUser || r.stock || 'không giới hạn'}).\nGửi 0 để bỏ giới hạn.\n\nVí dụ: 3`,
+      stock: `Gửi số lần tối đa MỖI NGƯỜI được đổi ${r.icon} ${r.name} (đang ${rewardLimit(r) ?? 'không giới hạn'}${r.limitPerUser != null || r.stock != null ? '' : ' — mặc định theo giá'}).\nGửi 0 để bỏ giới hạn.\n\nVí dụ: 3`,
     }[field];
     return send(hint, kb([[btn('↩️ Huỷ', `edit:${id}`)]]));
   }

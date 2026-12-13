@@ -28,14 +28,38 @@ const count = (d, item) => (d.users["u:rltest"].redemptions || []).filter((r) =>
   assert.equal(d.users["u:rltest"].xp, xpAtLimit, 'bị chặn KHÔNG trừ điểm');
 }
 
-// (d) không đặt -> MẶC ĐỊNH: quà thường 5, quà >= 2000✦ chỉ 1 (sếp 2026-12-13).
+// (d) không đặt -> MẶC ĐỊNH THEO BẬC GIÁ (sếp chốt 2026-12-13):
+//     <100✦→10 · 100–499✦→5 · 500–1499✦→3 · 1500–2000✦→2 · >2000✦→1
+//     hộp bí ẩn (mystery) -> vô hạn, kiểm TRƯỚC bảng giá.
+{
+  for (const [cost, want] of [[50, 10], [99, 10], [100, 5], [499, 5], [500, 3], [1499, 3], [1500, 2], [2000, 2], [2001, 1], [5000, 1]]) {
+    assert.equal(rewardLimit({ id: 'x', cost }), want, `cost ${cost} → mặc định ${want}`);
+  }
+  for (const cost of [300, 800, 1700]) {
+    assert.equal(rewardLimit({ id: 'box', cost, mystery: true }), null, `hộp bí ẩn ${cost}✦ không giới hạn`);
+  }
+  assert.equal(rewardLimit({ cost: 5000, limitPerUser: 2 }), 2, 'admin đặt tay thắng mặc định (cash-500k ca thật)');
+  assert.equal(rewardLimit({ cost: 5000, stock: 2 }), 2, 'stock cũng thắng mặc định');
+  assert.equal(rewardLimit({ cost: 50, stock: 0, limitPerUser: 0 }), null, 'admin đặt 0 -> vô hạn');
+}
+
+// (d0) đếm shop THẬT (config của data.json hiện tại) rơi vào từng mức — để đối chiếu tay.
 {
   const { d } = setup();
-  const cheap = d.config.rewards.find((r) => (r.cost || 0) < 2000 && !('stock' in r) && !('limitPerUser' in r));
-  const dear = d.config.rewards.find((r) => (r.cost || 0) >= 2000 && !('stock' in r) && !('limitPerUser' in r));
-  assert.equal(rewardLimit(cheap), 5, 'quà thường mặc định 5');
-  assert.equal(rewardLimit(dear), 1, 'quà >= 2000 mặc định 1');
-  assert.equal(rewardLimit({ cost: 50, stock: 0, limitPerUser: 0 }), null, 'admin đặt 0 -> vô hạn');
+  const buckets = { '10 (<100)': 0, '5 (100-499)': 0, '3 (500-1499)': 0, '2 (1500-2000)': 0, '1 (>2000)': 0, '∞ (hộp bí ẩn)': 0, 'override admin': 0 };
+  for (const r of d.config.rewards) {
+    if (r.limitPerUser != null || r.stock != null) buckets['override admin']++;
+    else if (r.mystery) buckets['∞ (hộp bí ẩn)']++;
+    else {
+      const c = Number(r.cost) || 0;
+      if (c < 100) buckets['10 (<100)']++;
+      else if (c < 500) buckets['5 (100-499)']++;
+      else if (c < 1500) buckets['3 (500-1499)']++;
+      else if (c <= 2000) buckets['2 (1500-2000)']++;
+      else buckets['1 (>2000)']++;
+    }
+  }
+  console.log('Đếm shop mặc định:', JSON.stringify(buckets));
 }
 
 // (d2) admin đặt 0 -> vô hạn thật (mua nhiều hơn 5).
@@ -81,4 +105,4 @@ const count = (d, item) => (d.users["u:rltest"].redemptions || []).filter((r) =>
   assert.deepEqual({ limit: cw.limit, bought: cw.bought, soldOut: cw.soldOut }, { limit: 1, bought: 1, soldOut: true }, 'hết lượt -> soldOut');
 }
 
-console.log('OK — giới hạn quà: mặc định 5/1, dưới/đúng/vượt, admin sửa & mở khoá, per-user, API trực tiếp bị chặn');
+console.log('OK — giới hạn quà: mặc định theo bậc 10/5/3/2/1, hộp bí ẩn vô hạn, override thắng, dưới/đúng/vượt, admin sửa & mở khoá, per-user, API trực tiếp bị chặn');
