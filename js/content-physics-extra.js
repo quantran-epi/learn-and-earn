@@ -106,7 +106,7 @@ export const PHYSICS_EXTRA_LESSONS = [
       { id: 'p34-q2', q: 'Trong dây kim loại, ê-lê-trôn tự do chuyển động theo chiều nào?', options: ['Từ cực dương sang cực âm ngoài nguồn', 'Từ cực âm sang cực dương ngoài nguồn', 'Không có hướng xác định', 'Theo chiều kim đồng hồ'], answer: 1, why: 'Ê-lê-trôn mang điện âm nên chuyển động ngược chiều dòng điện quy ước.' },
       { id: 'p34-q3', q: 'Hạt mang điện chuyển dời trong dây kim loại là gì?', options: ['Ê-lê-trôn tự do', 'Prô-tôn', 'Nơ-trôn', 'Phân tử nước'], answer: 0, why: 'Kim loại có ê-lê-trôn tự do; khi mạch kín chúng chuyển dời có hướng tạo dòng điện.' },
       { id: 'p34-q4', q: 'Dòng điện một chiều có đặc điểm gì?', options: ['Luôn đổi chiều theo chu kỳ', 'Chiều không thay đổi theo thời gian', 'Chỉ chạy trong chất rắn', 'Không đo được cường độ'], answer: 1, why: 'Pin và acquy cho dòng một chiều, cực dương và cực âm cố định.' },
-      { id: 'p34-q5', q: 'Ampe kế dùng để đo đại lượng nào?', options: ['Cường độ dòng điện', 'Công suất điện', 'Điện năng tiêu thụ', 'Cường độ ánh sáng'], answer: 0, why: 'Trên mặt ampe kế ghi đơn vị ampe (A) — đơn vị của cường độ dòng điện. Loại công suất: đo bằng oát kế; loại điện năng: đo bằng công tơ; loại cường độ ánh sáng: không phải đại lượng điện.' },
+      { id: 'p34-q5', q: 'Ampe kế dùng để đo đại lượng nào?', options: ['Cường độ dòng điện', 'Công suất điện', 'Điện năng tiêu thụ', 'Hiệu điện thế'], answer: 0, why: 'Trên mặt ampe kế ghi đơn vị ampe (A) — đơn vị của cường độ dòng điện. Loại công suất: đo bằng oát kế; loại điện năng: đo bằng công tơ; loại hiệu điện thế: đo bằng vôn kế.' },
     ],
   },
   {

@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "physics",
-  "version": "a750927d29",
+  "version": "cc45e9fa78",
   "steps": [
     {
       "id": "p1",
@@ -247,15 +247,15 @@
         },
         {
           "id": "p11-q4",
-          "q": "Đun nước đang sôi, tiếp tục cấp nhiệt thì nhiệt độ của nước?",
+          "q": "Nhiệt hoá hơi riêng của nước là 2,3·10⁶ J/kg. Hoá hơi hoàn toàn 0,1 kg nước ở 100 °C cần nhiệt lượng?",
           "options": [
-            "Vượt 100 °C ngay",
-            "Giữ nguyên 100 °C",
-            "Giảm dần",
-            "Tăng dần"
+            "4,6·10⁵ J",
+            "2,3·10⁵ J",
+            "2,3·10⁶ J",
+            "2,3·10⁴ J"
           ],
           "answer": 1,
-          "why": "Trong quá trình sôi, nhiệt lượng dùng để hoá hơi nên nhiệt độ giữ nguyên 100 °C (ở áp suất thường). Loại tăng dần và vượt 100 °C ngay: hiểu sai vai trò nhiệt hoá hơi; loại giảm dần: sai chiều."
+          "why": "Q = m·L = 0,1·2,3·10⁶ = 2,3·10⁵ J. Loại 2,3·10⁴: nhân nhầm m = 0,01; loại 2,3·10⁶: quên nhân khối lượng; loại 4,6·10⁵: lấy m = 0,2."
         }
       ]
     },
@@ -325,7 +325,7 @@
     },
     {
       "id": "p16",
-      "title": "Ba tác dụng của dòng điện",
+      "title": "Tác dụng của dòng điện",
       "emoji": "🛡️",
       "level": "Dễ",
       "idea": "Dòng điện có tác dụng nhiệt, từ và hóa học. Điện nguy hiểm khi chạm vào dây dẫn hở hoặc dùng thiết bị sai cách.",
@@ -333,9 +333,11 @@
         "Dòng điện sinh nhiệt dùng trong bếp điện, bàn ủi, ấm điện.",
         "Dòng điện sinh từ trường dùng trong nam châm điện, chuông điện.",
         "Không chạm vào dây điện hở; rút phích cắm bằng tay khô.",
-        "Cầu chì hoặc aptomat tự ngắt mạch khi dòng quá lớn."
+        "Cầu chì hoặc aptomat tự ngắt mạch khi dòng quá lớn.",
+        "Tác dụng phát sáng: bóng đèn dây tóc, đèn LED.",
+        "Tác dụng sinh lí: dòng điện chạy qua cơ thể gây co giật, nguy hiểm tính mạng."
       ],
-      "formula": "Tác dụng: nhiệt, từ, hóa học",
+      "formula": "Nhiệt · Phát sáng · Từ · Hoá học · Sinh lí",
       "questions": [
         {
           "id": "p16-q1",
@@ -963,11 +965,11 @@
           "options": [
             "Cường độ dòng điện",
             "Công suất điện",
-            "Cường độ ánh sáng",
+            "Hiệu điện thế",
             "Điện năng tiêu thụ"
           ],
           "answer": 0,
-          "why": "Trên mặt ampe kế ghi đơn vị ampe (A) — đơn vị của cường độ dòng điện. Loại công suất: đo bằng oát kế; loại điện năng: đo bằng công tơ; loại cường độ ánh sáng: không phải đại lượng điện."
+          "why": "Trên mặt ampe kế ghi đơn vị ampe (A) — đơn vị của cường độ dòng điện. Loại công suất: đo bằng oát kế; loại điện năng: đo bằng công tơ; loại hiệu điện thế: đo bằng vôn kế."
         }
       ]
     },
@@ -3055,15 +3057,15 @@
         },
         {
           "id": "p54-q2",
-          "q": "Ánh sáng truyền xiên góc từ nước ra không khí thì tia khúc xạ?",
+          "q": "Ánh sáng truyền VUÔNG GÓC với mặt phân cách giữa hai môi trường trong suốt thì?",
           "options": [
+            "Truyền thẳng, không đổi hướng",
             "Lệch xa pháp tuyến",
-            "Không đổi hướng",
             "Lệch về pháp tuyến",
-            "Quay ngược lại"
+            "Bị hấp thụ hoàn toàn"
           ],
           "answer": 0,
-          "why": "Nước chiết quang hơn không khí nên ra không khí tia lệch XA pháp tuyến; loại lệch về pháp tuyến, không đổi hướng, quay ngược: đều sai chiều khúc xạ."
+          "why": "Tia tới trùng pháp tuyến (góc tới 0°) thì góc khúc xạ cũng 0° nên tia truyền thẳng. Loại lệch về hoặc xa pháp tuyến: chỉ xảy ra khi tia xiên góc; loại bị hấp thụ hoàn toàn: môi trường trong suốt nên ánh sáng truyền qua."
         },
         {
           "id": "p54-q3",

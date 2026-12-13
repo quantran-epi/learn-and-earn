@@ -98,7 +98,7 @@ export const PHYSICS_STEPS = [
     questions: [
       { id: 'p7-q1', q: 'Ánh sáng đi xiên góc từ không khí vào nước thì tia khúc xạ?', options: ['Lệch xa pháp tuyến', 'Lệch về pháp tuyến', 'Không đổi hướng', 'Dừng hẳn'], answer: 1, why: 'Nước chiết quang hơn không khí nên tia lệch về phía pháp tuyến.' },
       { id: 'p7-q3', q: 'Hiện tượng ánh sáng trắng tách thành nhiều màu gọi là?', options: ['Phản xạ', 'Tán xạ', 'Tán sắc', 'Dẫn nhiệt'], answer: 2, why: 'Tán sắc làm các màu khúc xạ khác nhau và tách ra.' },
-      { id: 'p54-q2', q: 'Ánh sáng truyền xiên góc từ nước ra không khí thì tia khúc xạ?', options: ['Lệch xa pháp tuyến', 'Lệch về pháp tuyến', 'Không đổi hướng', 'Quay ngược lại'], answer: 0, why: 'Nước chiết quang hơn không khí nên ra không khí tia lệch XA pháp tuyến; loại lệch về pháp tuyến, không đổi hướng, quay ngược: đều sai chiều khúc xạ.' },
+      { id: 'p54-q2', q: 'Ánh sáng truyền VUÔNG GÓC với mặt phân cách giữa hai môi trường trong suốt thì?', options: ['Truyền thẳng, không đổi hướng', 'Lệch về pháp tuyến', 'Lệch xa pháp tuyến', 'Bị hấp thụ hoàn toàn'], answer: 0, why: 'Tia tới trùng pháp tuyến (góc tới 0°) thì góc khúc xạ cũng 0° nên tia truyền thẳng. Loại lệch về hoặc xa pháp tuyến: chỉ xảy ra khi tia xiên góc; loại bị hấp thụ hoàn toàn: môi trường trong suốt nên ánh sáng truyền qua.' },
       { id: 'p54-q3', q: 'Đáy hồ bơi nhìn nông hơn là do?', options: ['Phản xạ', 'Khúc xạ', 'Nhiệt độ', 'Áp suất'], answer: 1, why: 'Tia sáng từ đáy ra không khí bị khúc xạ.' },
     ],
   },
@@ -184,7 +184,7 @@ export const PHYSICS_STEPS = [
       { id: 'p11-q1', q: 'Công thức nhiệt lượng nóng chảy là?', options: ['Q = m·c·Δt', 'Q = m·λ', 'Q = m·L', 'Q = P·t'], answer: 1, why: 'λ là nhiệt nóng chảy riêng; Q = m·λ.' },
       { id: 'p11-q2', q: 'Khi nước đang sôi, tiếp tục đun thì nhiệt độ của nước?', options: ['Tăng nhanh', 'Giữ nguyên', 'Giảm dần', 'Về 0 °C'], answer: 1, why: 'Nhiệt lượng lúc đó dùng để hóa hơi, không làm tăng nhiệt độ.' },
       { id: 'p11-q3', q: 'Quá trình nào nhả nhiệt cho môi trường?', options: ['Nóng chảy', 'Hóa hơi', 'Ngưng tụ', 'Đun nóng'], answer: 2, why: 'Hơi nước ngưng tụ thành nước lỏng thì nhả nhiệt.' },
-      { id: 'p11-q4', q: 'Đun nước đang sôi, tiếp tục cấp nhiệt thì nhiệt độ của nước?', options: ['Giữ nguyên 100 °C', 'Tăng dần', 'Giảm dần', 'Vượt 100 °C ngay'], answer: 0, why: 'Trong quá trình sôi, nhiệt lượng dùng để hoá hơi nên nhiệt độ giữ nguyên 100 °C (ở áp suất thường). Loại tăng dần và vượt 100 °C ngay: hiểu sai vai trò nhiệt hoá hơi; loại giảm dần: sai chiều.' },
+      { id: 'p11-q4', q: 'Nhiệt hoá hơi riêng của nước là 2,3·10⁶ J/kg. Hoá hơi hoàn toàn 0,1 kg nước ở 100 °C cần nhiệt lượng?', options: ['2,3·10⁵ J', '2,3·10⁴ J', '2,3·10⁶ J', '4,6·10⁵ J'], answer: 0, why: 'Q = m·L = 0,1·2,3·10⁶ = 2,3·10⁵ J. Loại 2,3·10⁴: nhân nhầm m = 0,01; loại 2,3·10⁶: quên nhân khối lượng; loại 4,6·10⁵: lấy m = 0,2.' },
     ],
   },
   {
@@ -239,15 +239,17 @@ export const PHYSICS_STEPS = [
     ],
   },
   {
-    id: 'p16', title: 'Ba tác dụng của dòng điện', emoji: '🛡️', level: 'Dễ',
+    id: 'p16', title: 'Tác dụng của dòng điện', emoji: '🛡️', level: 'Dễ',
     idea: 'Dòng điện có tác dụng nhiệt, từ và hóa học. Điện nguy hiểm khi chạm vào dây dẫn hở hoặc dùng thiết bị sai cách.',
     facts: [
       'Dòng điện sinh nhiệt dùng trong bếp điện, bàn ủi, ấm điện.',
       'Dòng điện sinh từ trường dùng trong nam châm điện, chuông điện.',
       'Không chạm vào dây điện hở; rút phích cắm bằng tay khô.',
       'Cầu chì hoặc aptomat tự ngắt mạch khi dòng quá lớn.',
+      'Tác dụng phát sáng: bóng đèn dây tóc, đèn LED.',
+      'Tác dụng sinh lí: dòng điện chạy qua cơ thể gây co giật, nguy hiểm tính mạng.',
     ],
-    formula: 'Tác dụng: nhiệt, từ, hóa học',
+    formula: 'Nhiệt · Phát sáng · Từ · Hoá học · Sinh lí',
     questions: [
       { id: 'p16-q1', q: 'Ứng dụng của tác dụng nhiệt của dòng điện là?', options: ['Quạt điện', 'Bàn ủi', 'Nam châm điện', 'Chuông điện'], answer: 1, why: 'Bàn ủi dùng dòng điện để sinh nhiệt.' },
       { id: 'p16-q2', q: 'Thiết bị nào dùng tác dụng từ của dòng điện?', options: ['Ấm điện', 'Lò nướng', 'Nam châm điện', 'Đèn sợi đốt'], answer: 2, why: 'Cuộn dây có dòng điện sinh từ trường, hút nam châm.' },
