@@ -38,6 +38,13 @@ An toàn KHÔNG phải vĩnh viễn. `e44-q2` ("village ___ I was born" → wher
 đều đúng. Vậy: **mỗi lần sửa đề/options của câu Anh, grep lại cặp bẫy tương ứng trong
 bảng trên** — đừng chỉ sửa một chiều rồi coi là xong.
 
+## BỘ PHƯƠNG ÁN PHẢI CHỨA ĐÁP ÁN CHUẨN THEO LUẬT (sếp chốt v18)
+Tiêu chí: đáp án được chọn phải là dạng ĐÚNG THEO LUẬT ngữ pháp đang dạy — KHÔNG được
+"chọn phương án ít sai nhất trong 4 cái đang có". Nếu luật tường thuật đòi `had been` thì
+options phải có `had been`; không được để `was` làm đáp án rồi WHY bào chữa "duy nhất
+đúng trong 4 lựa chọn". WHY tự thừa nhận kiểu đó = tín hiệu bộ phương án hỏng ⇒
+`answer-integrity-selftest` mục 7 chặn tự động.
+
 ## INDEX GREP (dùng file này như danh sách từ khoá để grep, không chỉ để đọc)
 Mỗi lần fix một ca nhiễu-cũng-đúng, THÊM TỪ KHOÁ cụ thể vào đây. Trước khi sửa nhiễu,
 grep các từ này trên toàn pool.
@@ -51,3 +58,4 @@ grep các từ này trên toàn pool.
 | `the` | "the + danh từ" đúng khi ngữ cảnh xác định | e14-q2 (v13) |
 | `already` | already đúng ở câu khẳng định; nghĩa "đã từng" cũng khớp | e30-q3 (v14) |
 | `what` / `which` | đọc được là tân ngữ của động từ phía sau | e25-q2 (v16) |
+| `duy nhất đúng trong` / `không có phương án` / `đáp án đúng không có trong` | WHY tự khai bộ phương án thiếu dạng chuẩn — sửa OPTIONS, không bào chữa | **e45-q3 (v18)** |
