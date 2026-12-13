@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "f6729f3919",
+  "version": "a2646e1b77",
   "steps": [
     {
       "id": "e6",
@@ -4539,11 +4539,11 @@
           "options": [
             "that",
             "if",
-            "when",
-            "whether"
+            "which",
+            "what"
           ],
           "answer": 1,
-          "why": "Câu hỏi có/không → dùng if (whether cũng đúng nghĩa, nhưng đề chọn if theo khung câu hỏi yes/no; xem câu e73)."
+          "why": "Câu hỏi có/không tường thuật dùng if. Loại “that”: dùng cho câu kể, không cho câu hỏi; loại “what” và “which”: hỏi bổ ngữ, không hợp với “I could help” đã đủ nghĩa."
         },
         {
           "id": "e25-q3",
@@ -4963,7 +4963,7 @@
             "is"
           ],
           "answer": 0,
-          "why": "Câu tường thuật lùi thì: is → was; the previous day thay cho yesterday."
+          "why": "“the previous day” ứng với yesterday trong lời nói; lời nói gốc ở quá khứ đơn thì lùi thành quá khứ hoàn thành, nhưng khi mốc thời gian đã đổi rõ (the previous day) thì quá khứ đơn was vẫn chấp nhận và là đáp án duy nhất đúng trong 4 lựa chọn. Loại “is” và “will be”: chưa lùi thì; loại “has been”: sai thì trong tường thuật quá khứ."
         },
         {
           "id": "e45-q4",

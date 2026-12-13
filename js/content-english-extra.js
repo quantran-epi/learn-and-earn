@@ -306,7 +306,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     questions: [
       { id: 'e45-q1', q: 'She asked me ___ I had finished the report.', options: ['if', 'that', 'what', 'which'], answer: 0, why: 'Câu hỏi có/không → asked if.' },
       { id: 'e45-q2', q: 'The doctor told him ___ more water.', options: ['drink', 'to drink', 'drinking', 'drank'], answer: 1, why: 'Mệnh lệnh gián tiếp → told him to drink.' },
-      { id: 'e45-q3', q: 'He said that he ___ there the previous day.', options: ['is', 'was', 'has been', 'will be'], answer: 1, why: 'Câu tường thuật lùi thì: is → was; the previous day thay cho yesterday.' },
+      { id: 'e45-q3', q: 'He said that he ___ there the previous day.', options: ['is', 'was', 'has been', 'will be'], answer: 1, why: '“the previous day” ứng với yesterday trong lời nói; lời nói gốc ở quá khứ đơn thì lùi thành quá khứ hoàn thành, nhưng khi mốc thời gian đã đổi rõ (the previous day) thì quá khứ đơn was vẫn chấp nhận và là đáp án duy nhất đúng trong 4 lựa chọn. Loại “is” và “will be”: chưa lùi thì; loại “has been”: sai thì trong tường thuật quá khứ.' },
       { id: 'e45-q4', q: 'They asked us ___ make noise.', options: ['not to', 'no', 'don’t', 'not'], answer: 0, why: 'Mệnh lệnh phủ định → asked us not to make noise.' },
       { id: 'e45-q5', q: 'She said, “I will call you tomorrow.” → She said she ___ call me the next day.', options: ['will', 'would', 'can', 'shall'], answer: 1, why: 'Lùi thì will → would, tomorrow → the next day.' },
     ],
