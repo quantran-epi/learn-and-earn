@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "math",
-  "version": "abda4ad1e5",
+  "version": "c251ac3d49",
   "steps": [
     {
       "id": "m1",
@@ -348,10 +348,10 @@
             "10",
             "√4",
             "4",
-            "49 − 9"
+            "40"
           ],
           "answer": 2,
-          "why": "Dùng (A + B)(A − B) = A² − B² = 7 − 3 = 4."
+          "why": "Dùng (A + B)(A − B) = A² − B² = 7 − 3 = 4. Loại 10: lấy 7 + 3 thay vì trừ; loại √4: để nguyên dấu căn cho kết quả; loại 40: để nguyên 49 − 9 chưa khai căn."
         },
         {
           "id": "m31-q5",
@@ -3567,7 +3567,6 @@
         "Hai tam giác đồng dạng khi các góc tương ứng bằng nhau và cạnh tỉ lệ.",
         "Các dấu hiệu: góc–góc, cạnh–góc–cạnh, cạnh–cạnh–cạnh.",
         "Tỉ số chu vi bằng tỉ số đồng dạng; tỉ số diện tích bằng bình phương tỉ số đó.",
-        "Hai tam giác đồng dạng có các góc tương ứng bằng nhau và các cạnh tương ứng tỉ lệ.",
         "Tỉ số đồng dạng k áp cho mọi cặp cạnh tương ứng: A′B′/AB = B′C′/BC = C′A′/CA = k."
       ],
       "formula": "Tỉ số chu vi = tỉ số đồng dạng ; tỉ số diện tích = (tỉ số đồng dạng)²",
@@ -4092,7 +4091,7 @@
         },
         {
           "id": "m47-q4",
-          "q": "Hai đỉnh B, C của tứ giác ABCD cùng nhìn cạnh AD dưới hai góc bằng nhau. Kết luận nào đúng?",
+          "q": "Hai đỉnh B, C ở CÙNG PHÍA so với cạnh AD của tứ giác ABCD cùng nhìn cạnh AD dưới hai góc bằng nhau. Kết luận nào đúng?",
           "options": [
             "AD là đường kính",
             "ABCD là hình thang",

@@ -529,7 +529,7 @@ window.VUNG1_POOL = {
     sub: 'math', pieces: 5,
     qs: [
     {id:"m7-q2",q:"Túi có 3 bi đỏ, 2 bi xanh. Rút ngẫu nhiên 1 bi, xác suất bi đỏ?",a:["3/2","3/5","2/5","1/2"],i:1,why:"3 đỏ / 5 tổng = 3/5."},
-    {id:"m31-q4",q:"Tính (√7 + √3)(√7 − √3).",a:["10","√4","4","49 − 9"],i:2,why:"Dùng (A + B)(A − B) = A² − B² = 7 − 3 = 4."},
+    {id:"m31-q4",q:"Tính (√7 + √3)(√7 − √3).",a:["10","√4","4","40"],i:2,why:"Dùng (A + B)(A − B) = A² − B² = 7 − 3 = 4. Loại 10: lấy 7 + 3 thay vì trừ; loại √4: để nguyên dấu căn cho kết quả; loại 40: để nguyên 49 − 9 chưa khai căn."},
     {id:"m50-q2",q:"Tính Δ của x² − 4x + 4 = 0.",a:["16","0","32","4"],i:1,why:"Δ = (−4)² − 4·1·4 = 16 − 16 = 0."},
     {id:"m59-q1",q:"Nghiệm của phương trình x² − 8x + 15 = 0 là?",a:["1 và 15","−3 và −5","3 và 5","2 và 6"],i:2,why:"Δ = 64 − 60 = 4 nên x = (8 ± 2)/2 = 5 và 3. Loại −3 và −5 vì tổng bằng −8, trong khi tổng nghiệm phải là 8; loại 1 và 15 vì tích bằng 15 nhưng tổng bằng 16; loại 2 và 6 vì tích bằng 12."},
     {id:"m3-q3",q:"Tập nghiệm của x + 1 ≤ 3 là?",a:["x ≥ 4","x ≤ 2","x ≥ 2","x ≤ 4"],i:1,why:"Trừ 1 hai vế: x ≤ 2."},
@@ -548,7 +548,7 @@ window.VUNG1_POOL = {
     {id:"m18-q2",q:"Gieo hai xúc xắc, xác suất có ít nhất một mặt 6 là?",a:["1/36","11/36","1/6","5/36"],i:1,why:"Liệt kê 36 cặp: 6 cặp có số thứ nhất bằng 6, 6 cặp có số thứ hai bằng 6, cặp (6;6) đếm hai lần nên có 6 + 6 − 1 = 11 cặp thuận lợi. Xác suất 11/36."},
     {id:"m25-q4",q:"Hàm số nào đồng biến trên ℝ?",a:["y = 1/x","y = 2x + 1","y = −x²","y = −2x + 1"],i:1,why:"Hệ số góc 2 > 0 nên hàm tăng khi x tăng."},
     {id:"m28-q4",q:"Khối lập phương cạnh 3 có diện tích toàn phần là?",a:["27","36","18","54"],i:3,why:"Hình lập phương có 6 mặt vuông cạnh 3, mỗi mặt 9: S = 6·9 = 54."},
-    {id:"m47-q4",q:"Hai đỉnh B, C của tứ giác ABCD cùng nhìn cạnh AD dưới hai góc bằng nhau. Kết luận nào đúng?",a:["AD là đường kính","ABCD là hình thang","Bốn điểm A, B, C, D cùng thuộc một đường tròn","AB = CD"],i:2,why:"Hai điểm cùng nhìn một đoạn thẳng dưới hai góc bằng nhau thì cùng thuộc cung chứa góc dựng trên đoạn đó, nên bốn điểm cùng thuộc một đường tròn. Loại hình thang, AB = CD, AD là đường kính: không suy ra được từ giả thiết."},
+    {id:"m47-q4",q:"Hai đỉnh B, C ở CÙNG PHÍA so với cạnh AD của tứ giác ABCD cùng nhìn cạnh AD dưới hai góc bằng nhau. Kết luận nào đúng?",a:["AD là đường kính","ABCD là hình thang","Bốn điểm A, B, C, D cùng thuộc một đường tròn","AB = CD"],i:2,why:"Hai điểm cùng nhìn một đoạn thẳng dưới hai góc bằng nhau thì cùng thuộc cung chứa góc dựng trên đoạn đó, nên bốn điểm cùng thuộc một đường tròn. Loại hình thang, AB = CD, AD là đường kính: không suy ra được từ giả thiết."},
     {id:"m49-q5",q:"Chiến lược phân bổ thời gian hợp lý cho một đề thi là?",a:["Làm câu cuối trước","Dành đều thời gian cho mỗi câu","Không kiểm tra lại bài","Làm câu chắc trước, câu khó sau"],i:3,why:"Giải các câu chắc trước giúp lấy điểm tối đa và giữ thời gian cho câu khó."},
     {id:"m58-q2",q:"Bài toán có tham số m, bước đầu nên làm gì?",a:["Xác định điều kiện với m","Thay ngay m = 0","Chọn m tùy ý","Bỏ qua tham số"],i:0,why:"Điều kiện với m giới hạn nghiệm hợp lệ."},
     {id:"m68-q3",q:"Hình chữ nhật có chu vi 30 cm, chiều dài hơn chiều rộng 3 cm. Diện tích bằng?",a:["45 cm²","54 cm²","36 cm²","50 cm²"],i:1,why:"Nửa chu vi là 15: dài + rộng = 15 và dài − rộng = 3, suy ra dài 9 cm, rộng 6 cm, diện tích 54 cm². Loại 36 vì lấy 6²; loại 45 vì lấy 9·5; loại 50 vì lấy 10·5."}
@@ -781,7 +781,7 @@ window.VUNG1_POOL = {
     {id:"m31-q1",q:"Rút gọn √48.",a:["16√3","3√4","8√3","4√3"],i:3,why:"√48 = √(16·3) = 4√3."},
     {id:"m31-q2",q:"Tính 2√3 + 5√3.",a:["10√6","10√3","7√6","7√3"],i:3,why:"Các căn đồng dạng nên cộng hệ số: (2 + 5)√3 = 7√3."},
     {id:"m31-q3",q:"Trục căn thức ở mẫu của 2/√5 cho kết quả nào?",a:["2√5","√5/5","√5/10","2√5/5"],i:3,why:"Nhân cả tử và mẫu với √5: 2√5/5."},
-    {id:"m31-q4",q:"Tính (√7 + √3)(√7 − √3).",a:["10","√4","4","49 − 9"],i:2,why:"Dùng (A + B)(A − B) = A² − B² = 7 − 3 = 4."},
+    {id:"m31-q4",q:"Tính (√7 + √3)(√7 − √3).",a:["10","√4","4","40"],i:2,why:"Dùng (A + B)(A − B) = A² − B² = 7 − 3 = 4. Loại 10: lấy 7 + 3 thay vì trừ; loại √4: để nguyên dấu căn cho kết quả; loại 40: để nguyên 49 − 9 chưa khai căn."},
     {id:"m31-q5",q:"Rút gọn √(16x²).",a:["−4x","4x","4|x|","16x"],i:2,why:"√(16x²) = √16 · √(x²) = 4|x|. Đề không cho điều kiện của x nên không được bỏ dấu giá trị tuyệt đối. Loại 4x và −4x vì chỉ đúng khi x ≥ 0 hoặc x ≤ 0; loại 16x vì quên lấy căn của 16."}
     ]
   },
@@ -839,7 +839,7 @@ window.VUNG1_POOL = {
     {id:"m31-q1",q:"Rút gọn √48.",a:["16√3","3√4","8√3","4√3"],i:3,why:"√48 = √(16·3) = 4√3."},
     {id:"m31-q2",q:"Tính 2√3 + 5√3.",a:["10√6","10√3","7√6","7√3"],i:3,why:"Các căn đồng dạng nên cộng hệ số: (2 + 5)√3 = 7√3."},
     {id:"m31-q3",q:"Trục căn thức ở mẫu của 2/√5 cho kết quả nào?",a:["2√5","√5/5","√5/10","2√5/5"],i:3,why:"Nhân cả tử và mẫu với √5: 2√5/5."},
-    {id:"m31-q4",q:"Tính (√7 + √3)(√7 − √3).",a:["10","√4","4","49 − 9"],i:2,why:"Dùng (A + B)(A − B) = A² − B² = 7 − 3 = 4."},
+    {id:"m31-q4",q:"Tính (√7 + √3)(√7 − √3).",a:["10","√4","4","40"],i:2,why:"Dùng (A + B)(A − B) = A² − B² = 7 − 3 = 4. Loại 10: lấy 7 + 3 thay vì trừ; loại √4: để nguyên dấu căn cho kết quả; loại 40: để nguyên 49 − 9 chưa khai căn."},
     {id:"m31-q5",q:"Rút gọn √(16x²).",a:["−4x","4x","4|x|","16x"],i:2,why:"√(16x²) = √16 · √(x²) = 4|x|. Đề không cho điều kiện của x nên không được bỏ dấu giá trị tuyệt đối. Loại 4x và −4x vì chỉ đúng khi x ≥ 0 hoặc x ≤ 0; loại 16x vì quên lấy căn của 16."}
     ]
   },

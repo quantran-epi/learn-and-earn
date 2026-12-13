@@ -403,7 +403,6 @@ export const MATH_STEPS = [
       'Hai tam giác đồng dạng khi các góc tương ứng bằng nhau và cạnh tỉ lệ.',
       'Các dấu hiệu: góc–góc, cạnh–góc–cạnh, cạnh–cạnh–cạnh.',
       'Tỉ số chu vi bằng tỉ số đồng dạng; tỉ số diện tích bằng bình phương tỉ số đó.',
-      'Hai tam giác đồng dạng có các góc tương ứng bằng nhau và các cạnh tương ứng tỉ lệ.',
       'Tỉ số đồng dạng k áp cho mọi cặp cạnh tương ứng: A′B′/AB = B′C′/BC = C′A′/CA = k.',
     ],
     formula: 'Tỉ số chu vi = tỉ số đồng dạng ; tỉ số diện tích = (tỉ số đồng dạng)²',
