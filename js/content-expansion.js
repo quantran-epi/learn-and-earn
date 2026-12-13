@@ -356,7 +356,7 @@ export const EXPANSION_STEPS = {
         { id: 'e53-q1', q: 'My new phone is ___ than my old one.', options: ['expensive', 'more expensive', 'most expensive', 'the most expensive'], answer: 1, why: 'So sánh hơn tính từ dài dùng more ... than.' },
         { id: 'e53-q2', q: 'This is ___ book I have ever read.', options: ['interesting', 'the most interesting', 'more interesting', 'most interesting'], answer: 1, why: 'So sánh nhất tính từ dài dùng the most.' },
         { id: 'e53-q3', q: 'So sánh hơn của "bad" là?', options: ['badder', 'worse', 'more bad', 'worst'], answer: 1, why: 'Bad là bất quy tắc: worse.' },
-        { id: 'e53-q4', q: 'My bag is ___ than yours.', options: ['heavy', 'heavier', 'heaviest', 'more heavier'], answer: 1, why: 'Heavy là tính từ ngắn, so sánh hơn là heavier.' },
+        { id: 'e53-q4', q: 'This street is ___ than that one.', options: ['noisy', 'noisier', 'noisiest', 'more noisier'], answer: 1, why: 'Noisy là tính từ ngắn, so sánh hơn là noisier; loại noisy: thiếu dạng so sánh, noisiest: so sánh nhất, more noisier: thừa more.' },
       ],
     },
     {
@@ -417,7 +417,7 @@ export const EXPANSION_STEPS = {
       ],
       formula: 'question → keyword → scan → check',
       questions: [
-        { id: 'e57-q1', q: 'Cách đọc để tìm nhanh một tên riêng trong bài là?', options: ['Skimming', 'Scanning', 'Predicting', 'Summarising'], answer: 1, why: 'Scanning tìm chi tiết cụ thể như tên, ngày, số.' },
+        { id: 'e57-q1', q: 'Đọc lướt nhanh để nắm ý chính của cả bài gọi là?', options: ['Scanning', 'Skimming', 'Predicting', 'Drafting'], answer: 1, why: 'Skimming là đọc lướt lấy ý chính; loại Scanning: đọc quét tìm chi tiết, Predicting: đoán nội dung, Drafting: viết nháp.' },
         { id: 'e57-q2', q: 'Bài đọc: "Lan goes to school at 6.30." Câu hỏi: What time does Lan go to school? Đáp án là?', options: ['At 6.00', 'At 6.30', 'At 7.00', 'At 8.00'], answer: 1, why: 'Thông tin trực tiếp trong bài là 6.30.' },
         { id: 'e57-q3', q: 'Nếu câu hỏi có "NOT", bạn nên?', options: ['Chọn câu đúng bài', 'Chọn câu không đúng bài', 'Bỏ qua câu hỏi', 'Chọn câu dài nhất'], answer: 1, why: 'NOT yêu cầu tìm thông tin trái với bài.' },
         { id: 'e57-q4', q: 'Đáp án có cùng từ với bài đọc luôn đúng không?', options: ['Luôn đúng', 'Chưa chắc, cần đối chiếu ngữ cảnh', 'Luôn sai', 'Không cần đọc bài'], answer: 1, why: 'Bài đọc thường dùng bẫy lặp từ nhưng sai ngữ cảnh.' },

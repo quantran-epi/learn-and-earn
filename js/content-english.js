@@ -12,7 +12,7 @@ export const ENGLISH_STEPS = [
     ],
     formula: 'worked /t/ · played /d/ · wanted /ɪd/',
     questions: [
-      { id: 'e6-q1', q: 'Từ nào có cách phát âm -ed khác với các từ còn lại?', options: ['worked', 'washed', 'wanted', 'liked'], answer: 2, why: 'wanted đọc /ɪd/; ba từ kia đọc /t/. Mẹo: sau âm /t/, /d/ thì -ed đọc /ɪd/.' },
+      { id: 'e6-q1', q: 'Từ nào có cách phát âm -ed khác với các từ còn lại?', options: ['worked', 'washed', 'wanted', 'liked'], answer: 2, why: 'wanted đọc /ɪd/; worked, washed, liked đều đọc /t/. Mẹo: sau âm /t/, /d/ thì -ed đọc /ɪd/.' },
       { id: 'e6-q2', q: 'Trọng âm của từ enjoy rơi vào âm tiết nào?', options: ['1', '2', '3', 'Không có'], answer: 1, why: 'enJOY — nhấn âm tiết thứ 2. Đọc thử: en-JOY!' },
       { id: 'e6-q3', q: 'Câu hỏi ngữ âm thường kiểm tra điều gì?', options: ['Ngữ pháp', 'Phát âm & trọng âm', 'Từ vựng chuyên ngành', 'Viết đoạn'], answer: 1, why: 'Ngữ âm hỏi cách đọc và chỗ nhấn âm, không hỏi thì động từ.' },
       { id: 'e6-q4', q: 'Từ boxes có âm -s đọc là?', options: ['/s/', '/z/', '/ɪz/', '/d/'], answer: 2, why: 'Sau /s/, /z/, /tʃ/, /dʒ/ thì -s đọc /ɪz/: boxES.' },
@@ -237,7 +237,7 @@ export const ENGLISH_STEPS = [
     formula: 'a/an + đếm được số ít · some + không đếm được',
     questions: [
       { id: 'e14-q1', q: 'I need ___ advice.', options: ['a', 'an', 'some', 'many'], answer: 2, why: 'advice không đếm được → some advice. Loại “a” và “an” vì không dùng mạo từ với danh từ không đếm được; loại “many” vì many chỉ đi với danh từ đếm được số nhiều.' },
-      { id: 'e14-q2', q: 'She is ___ honest girl.', options: ['a', 'an', 'the', 'no article'], answer: 1, why: 'Chữ h câm; honest bắt đầu bằng âm /ɒ/ → an.' },
+      { id: 'e14-q2', q: 'She is ___ honest girl.', options: ['a', 'an', 'any', 'no article'], answer: 1, why: 'Chữ h câm, honest bắt đầu bằng âm /ɒ/ nên dùng an. Loại a vì a đứng trước âm phụ; loại any vì any không dùng ở câu khẳng định với danh từ số ít nghĩa này; loại no article vì danh từ đếm được số ít cần mạo từ.' },
       { id: 'e14-q3', q: 'There ___ some milk in the fridge.', options: ['is', 'are', 'have', 'has'], answer: 0, why: 'milk không đếm được → There is.' },
       { id: 'e14-q4', q: 'I bought ___ apples and ___ bread.', options: ['a / a', 'some / some', 'many / a', 'an / some'], answer: 1, why: 'apples số nhiều và bread không đếm được → some / some.' },
     ],
@@ -426,7 +426,7 @@ export const ENGLISH_STEPS = [
       { id: 'e25-q1', q: 'He told me ___ the door.', options: ['close', 'to close', 'closing', 'closed'], answer: 1, why: 'told + tân ngữ + to V → to close.' },
       { id: 'e25-q2', q: 'She asked me ___ I could help.', options: ['that', 'if', 'what', 'which'], answer: 1, why: 'Câu hỏi có/không → asked if.' },
       { id: 'e25-q3', q: "The teacher said, 'Don't talk.' → She told us ___.", options: ['not to talk', 'don\'t talk', 'not talk', 'to not talking'], answer: 0, why: 'Mệnh lệnh phủ định → told us not to talk.' },
-      { id: 'e25-q4', q: "He said yesterday, 'I am busy.' → He said he ___ busy.", options: ['were', 'was', 'being', 'will be'], answer: 1, why: 'Có mốc quá khứ yesterday; lùi thì am → was. Loại “were” vì sai chia với he; loại “being” vì thiếu be; loại “will be” vì chưa lùi thì.' },
+      { id: 'e25-q4', q: "She said, 'I can help you.' → She said she ___ help me.", options: ['can', 'could', 'must', 'would'], answer: 1, why: 'Tường thuật lùi thì can → could. Loại “can” vì chưa lùi thì; loại “must” và “would”: must không lùi thành must ở nghĩa này, would không thay cho can khi nói khả năng.' },
     ],
   },
   {
@@ -475,9 +475,9 @@ export const ENGLISH_STEPS = [
     formula: 'Dear ... → body → Yours sincerely',
     questions: [
       { id: 'e28-q1', q: 'Which opening suits a formal email?', options: ['Hi mate,', 'Dear Mr. Smith,', 'Yo!', 'Hey there,'], answer: 1, why: 'Dear + họ/tên là cách mở đầu trang trọng.' },
-      { id: 'e28-q2', q: 'Which sentence closes a formal email best?', options: ['See ya!', 'Yours sincerely,', 'Bye now!', 'Take care!'], answer: 1, why: 'Yours sincerely, là lời kết trang trọng, các câu kia thân mật.' },
+      { id: 'e28-q2', q: 'Which sentence closes a formal email best?', options: ['See ya!', 'Yours sincerely,', 'Bye now!', 'Take care!'], answer: 1, why: 'Yours sincerely, là lời kết trang trọng. Loại See ya!, Bye now!, Take care!: đều là lối thân mật.' },
       { id: 'e28-q3', q: 'A good paragraph usually has...', options: ['topic sentence, supporting sentences, closing sentence', 'only examples', 'only a title', 'questions only'], answer: 0, why: 'Ba phần giúp đoạn văn mạch lạc, dễ đọc.' },
-      { id: 'e28-q4', q: 'Which sentence is a topic sentence?', options: ['I live in a small town near the river.', 'It has a market and a park.', 'People often walk there.', 'I love it very much.'], answer: 0, why: '“I live in a small town near the river” nêu ý khái quát và tự đứng một mình được. Ba câu kia mở bằng It/there hoặc chỉ nêu cảm xúc nên phải có câu trước làm tiền ngữ.' },
+      { id: 'e28-q4', q: 'Which sentence is a topic sentence?', options: ['I live in a small town near the river.', 'It has a market and a park.', 'People often walk there.', 'I love it very much.'], answer: 0, why: '“I live in a small town near the river” nêu ý khái quát và tự đứng một mình được. Loại “It has a market and a park”, “People often walk there”, “I love it very much”: đều dựa vào câu trước làm tiền ngữ hoặc chỉ nêu cảm xúc.' },
     ],
   },
 ];

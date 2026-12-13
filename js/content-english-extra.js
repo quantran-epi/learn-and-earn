@@ -286,7 +286,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     ],
     formula: 'whose + noun · , who/which, · where = nơi chốn',
     questions: [
-      { id: 'e44-q1', q: 'The company, ___ I work for, is expanding.', options: ['which', 'whose', 'that', 'who'], answer: 0, why: 'Mệnh đề quan hệ không hạn định, chỉ công ty làm tân ngữ của giới từ for → which.' },
+      { id: 'e44-q1', q: 'The company, ___ I work for, is expanding.', options: ['which', 'whose', 'whom', 'who'], answer: 0, why: 'Mệnh đề quan hệ không hạn định, chỉ công ty làm tân ngữ của giới từ for → which.' },
       { id: 'e44-q2', q: 'This is the village ___ I was born.', options: ['which', 'where', 'who', 'that'], answer: 1, why: 'Chỉ nơi sinh ra và không có giới từ → where.' },
       { id: 'e44-q3', q: 'The office, ___ windows face the park, is quiet.', options: ['who', 'whose', 'which', 'whom'], answer: 1, why: 'windows thuộc về văn phòng → whose windows.' },
       { id: 'e44-q4', q: 'The results ___ were announced yesterday surprised the whole class.', options: ['which', 'who', 'whom', 'whose'], answer: 0, why: 'Chỉ vật làm chủ ngữ trong mệnh đề quan hệ → which.' },

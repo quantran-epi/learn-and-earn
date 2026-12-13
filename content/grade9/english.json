@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "a3d15132d4",
+  "version": "59d560fb69",
   "steps": [
     {
       "id": "e6",
@@ -27,7 +27,7 @@
             "worked"
           ],
           "answer": 1,
-          "why": "wanted đọc /ɪd/; ba từ kia đọc /t/. Mẹo: sau âm /t/, /d/ thì -ed đọc /ɪd/."
+          "why": "wanted đọc /ɪd/; worked, washed, liked đều đọc /t/. Mẹo: sau âm /t/, /d/ thì -ed đọc /ɪd/."
         },
         {
           "id": "e6-q2",
@@ -815,15 +815,15 @@
         },
         {
           "id": "e53-q4",
-          "q": "My bag is ___ than yours.",
+          "q": "This street is ___ than that one.",
           "options": [
-            "more heavier",
-            "heavier",
-            "heavy",
-            "heaviest"
+            "more noisier",
+            "noisier",
+            "noisy",
+            "noisiest"
           ],
           "answer": 1,
-          "why": "Heavy là tính từ ngắn, so sánh hơn là heavier."
+          "why": "Noisy là tính từ ngắn, so sánh hơn là noisier; loại noisy: thiếu dạng so sánh, noisiest: so sánh nhất, more noisier: thừa more."
         }
       ]
     },
@@ -1045,15 +1045,15 @@
       "questions": [
         {
           "id": "e60-q1",
-          "q": "Choose the correct form: We ___ a great film last night.",
+          "q": "Choose the correct form: She ___ her keys an hour ago.",
           "options": [
-            "see",
-            "saw",
-            "seeing",
-            "seen"
+            "loses",
+            "lost",
+            "lose",
+            "losing"
           ],
           "answer": 1,
-          "why": "“last night” là mốc quá khứ nên dùng V2 của see là saw. Loại “see” vì chưa chia; loại “seen” là V3, không làm động từ chính ở quá khứ đơn (V3 đứng sau have/has ở thì hoàn thành hoặc sau be ở bị động); loại “seeing” vì thiếu trợ động từ."
+          "why": "“an hour ago” là mốc quá khứ nên dùng V2 của lose là lost. Loại “loses” và “lose” vì sai thì; loại “losing” vì thiếu trợ động từ."
         },
         {
           "id": "e60-q2",
@@ -1069,15 +1069,15 @@
         },
         {
           "id": "e60-q3",
-          "q": "Choose the correct form: They ___ to Da Lat last summer.",
+          "q": "Choose the correct form: My parents ___ the museum last Sunday.",
           "options": [
-            "gone",
-            "go",
-            "went",
-            "going"
+            "visiting",
+            "visit",
+            "visited",
+            "visits"
           ],
           "answer": 2,
-          "why": "“last summer” là mốc quá khứ nên dùng went. Loại “go” vì chưa chia; loại “gone” là V3; loại “going” vì thiếu trợ động từ."
+          "why": "“last Sunday” là mốc quá khứ nên dùng visited. Loại “visit” và “visits” vì sai thì; loại “visiting” vì thiếu trợ động từ."
         },
         {
           "id": "e60-q4",
@@ -1643,12 +1643,12 @@
           "q": "She is ___ honest girl.",
           "options": [
             "no article",
-            "the",
+            "any",
             "an",
             "a"
           ],
           "answer": 2,
-          "why": "Chữ h câm; honest bắt đầu bằng âm /ɒ/ → an."
+          "why": "Chữ h câm, honest bắt đầu bằng âm /ɒ/ nên dùng an. Loại a vì a đứng trước âm phụ; loại any vì any không dùng ở câu khẳng định với danh từ số ít nghĩa này; loại no article vì danh từ đếm được số ít cần mạo từ."
         },
         {
           "id": "e14-q3",
@@ -3151,15 +3151,15 @@
       "questions": [
         {
           "id": "e57-q1",
-          "q": "Cách đọc để tìm nhanh một tên riêng trong bài là?",
+          "q": "Đọc lướt nhanh để nắm ý chính của cả bài gọi là?",
           "options": [
             "Predicting",
-            "Skimming",
-            "Summarising",
-            "Scanning"
+            "Scanning",
+            "Drafting",
+            "Skimming"
           ],
           "answer": 3,
-          "why": "Scanning tìm chi tiết cụ thể như tên, ngày, số."
+          "why": "Skimming là đọc lướt lấy ý chính; loại Scanning: đọc quét tìm chi tiết, Predicting: đoán nội dung, Drafting: viết nháp."
         },
         {
           "id": "e57-q2",
@@ -3227,15 +3227,15 @@
         },
         {
           "id": "e61-q2",
-          "q": "Choose the correct word: I have known him ___ ten years.",
+          "q": "Choose the correct word: She has lived here ___ 2019.",
           "options": [
-            "during",
-            "for",
+            "ago",
             "since",
-            "from"
+            "for",
+            "during"
           ],
           "answer": 1,
-          "why": "“ten years” là khoảng thời gian nên dùng for. Loại “since” vì since cần một mốc; loại “from” và “during” không dùng với khoảng thời gian trong thì này."
+          "why": "“2019” là mốc thời gian nên dùng since. Loại “for” vì for cần khoảng thời gian; loại “during” cần danh từ chỉ giai đoạn; loại “ago” đứng sau khoảng thời gian, không đứng trước mốc."
         },
         {
           "id": "e61-q3",
@@ -3367,27 +3367,27 @@
       "questions": [
         {
           "id": "e63-q1",
-          "q": "Choose the correct word: The man ___ lives next door is a doctor.",
+          "q": "Choose the correct word: The girl ___ mother is a nurse is my cousin.",
           "options": [
-            "who",
-            "whose",
             "which",
+            "whose",
+            "who",
             "where"
           ],
-          "answer": 0,
-          "why": "“The man” là người làm chủ ngữ nên dùng who. Loại “which” chỉ dùng cho vật; loại “whose” cần danh từ sở hữu theo sau; loại “where” chỉ nơi chốn."
+          "answer": 1,
+          "why": "“whose” chỉ sở hữu, đứng trước danh từ “mother”. Loại “who” và “which” vì không nối được với danh từ theo sau; loại “where” chỉ nơi chốn."
         },
         {
           "id": "e63-q2",
-          "q": "Choose the correct word: This is the book ___ I bought yesterday.",
+          "q": "Choose the correct word: The house ___ has a red door is mine.",
           "options": [
             "who",
-            "which",
-            "where",
-            "whose"
+            "whose",
+            "whom",
+            "which"
           ],
-          "answer": 1,
-          "why": "“the book” là vật nên dùng which. Loại “who” vì chỉ người; loại “whose” thiếu danh từ sở hữu; loại “where” chỉ nơi chốn."
+          "answer": 3,
+          "why": "“The house” là vật làm chủ ngữ nên dùng which. Loại “who” và “whom” vì chỉ người; loại “whose” cần danh từ sở hữu theo sau."
         },
         {
           "id": "e63-q3",
@@ -3467,15 +3467,15 @@
         },
         {
           "id": "e64-q3",
-          "q": "Choose the correct form: If she studies hard, she ___ the exam next month.",
+          "q": "Choose the correct form: If it rains tomorrow, we ___ at home.",
           "options": [
-            "would pass",
-            "will pass",
-            "pass",
-            "passed"
+            "would stay",
+            "will stay",
+            "stay",
+            "stayed"
           ],
           "answer": 1,
-          "why": "Câu điều kiện loại 1 nên mệnh đề chính là will pass. Loại “pass” vì sai chia với she và thiếu will; loại “passed” và “would pass” thuộc loại 2, sai nghĩa."
+          "why": "Điều kiện loại 1 nên mệnh đề chính dùng will stay. Loại “stay” vì thiếu will; loại “stayed” và “would stay” thuộc loại 2, sai nghĩa."
         },
         {
           "id": "e64-q4",
@@ -3719,15 +3719,15 @@
         },
         {
           "id": "e70-q5",
-          "q": "Choose the correct word: Regular exercise helps you keep ___.",
+          "q": "Choose the correct word: She wants to stay ___ and never gets ill.",
           "options": [
-            "fit",
-            "fitness",
-            "fitted",
-            "fitting"
+            "health",
+            "healthy",
+            "unhealthy",
+            "healthily"
           ],
-          "answer": 0,
-          "why": "Cụm cố định là keep fit, giữ dáng khỏe. Loại “fitness” là danh từ, không đi sau keep trong cụm này; loại “fitting” và “fitted” sai dạng."
+          "answer": 1,
+          "why": "stay + tính từ: stay healthy. Loại “health” là danh từ; loại “healthily” là trạng từ; loại “unhealthy” nghĩa ngược."
         }
       ]
     },
@@ -3759,15 +3759,15 @@
         },
         {
           "id": "e71-q2",
-          "q": "Choose the correct form: She ___ swim very well when she was five.",
+          "q": "Choose the correct form: When I was small, I ___ ride a bike.",
           "options": [
-            "should",
             "must",
+            "may",
             "could",
             "can"
           ],
           "answer": 2,
-          "why": "Khả năng trong quá khứ dùng could: could swim. Loại “can” là hiện tại; loại “must” là bắt buộc; loại “should” là lời khuyên."
+          "why": "Khả năng trong quá khứ dùng could: could ride. Loại “can” là hiện tại; loại “may” là xin phép/khả năng hiện tại; loại “must” là bắt buộc."
         },
         {
           "id": "e71-q3",
@@ -3987,15 +3987,15 @@
         },
         {
           "id": "e77-q2",
-          "q": "Which connector shows a result?",
+          "q": "Which connector adds another idea?",
           "options": [
             "However",
-            "For example",
-            "Therefore",
-            "Furthermore"
+            "So",
+            "Besides",
+            "Therefore"
           ],
           "answer": 2,
-          "why": "Therefore nghĩa là vì vậy, chỉ kết quả. Loại Furthermore là bổ sung; However là tương phản; For example là ví dụ."
+          "why": "Besides nghĩa là ngoài ra, thêm ý. Loại Therefore và So: chỉ kết quả; However: tương phản."
         },
         {
           "id": "e77-q3",
@@ -4559,15 +4559,15 @@
         },
         {
           "id": "e25-q4",
-          "q": "He said yesterday, 'I am busy.' → He said he ___ busy.",
+          "q": "She said, 'I can help you.' → She said she ___ help me.",
           "options": [
-            "was",
-            "were",
-            "will be",
-            "being"
+            "could",
+            "can",
+            "would",
+            "must"
           ],
           "answer": 0,
-          "why": "Có mốc quá khứ yesterday; lùi thì am → was. Loại “were” vì sai chia với he; loại “being” vì thiếu be; loại “will be” vì chưa lùi thì."
+          "why": "Tường thuật lùi thì can → could. Loại “can” vì chưa lùi thì; loại “must” và “would”: must không lùi thành must ở nghĩa này, would không thay cho can khi nói khả năng."
         }
       ]
     },
@@ -4735,7 +4735,7 @@
             "See ya!"
           ],
           "answer": 1,
-          "why": "Yours sincerely, là lời kết trang trọng, các câu kia thân mật."
+          "why": "Yours sincerely, là lời kết trang trọng. Loại See ya!, Bye now!, Take care!: đều là lối thân mật."
         },
         {
           "id": "e28-q3",
@@ -4759,7 +4759,7 @@
             "People often walk there."
           ],
           "answer": 0,
-          "why": "“I live in a small town near the river” nêu ý khái quát và tự đứng một mình được. Ba câu kia mở bằng It/there hoặc chỉ nêu cảm xúc nên phải có câu trước làm tiền ngữ."
+          "why": "“I live in a small town near the river” nêu ý khái quát và tự đứng một mình được. Loại “It has a market and a park”, “People often walk there”, “I love it very much”: đều dựa vào câu trước làm tiền ngữ hoặc chỉ nêu cảm xúc."
         }
       ]
     },
@@ -4859,7 +4859,7 @@
           "options": [
             "which",
             "whose",
-            "that",
+            "whom",
             "who"
           ],
           "answer": 0,
