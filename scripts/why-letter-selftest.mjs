@@ -24,6 +24,11 @@ const POSITIONAL = [
 // câu math/m66-q4 dùng "Loại A + B vì A và B là hai góc kề" là ĐÚNG nghĩa hình học.
 const GEOMETRY_OK = /góc|điểm|đỉnh|cạnh|tam giác|tứ giác|đường/i;
 
+// Vòng 12: cùng bản chất với "Loại A" nhưng chỉ vào CẢ TẬP vị trí — "ba phương án còn lại
+// đều có hệ số góc 2". Xáo phương án không làm câu SAI, nhưng người đọc phải tự dò 3 chỗ;
+// đổi sang nêu nội dung ("ba đường còn lại") là rõ hơn. Đã sửa 7 câu, chặn tái diễn.
+const SET_REF = /(?:ba|3|các|những)\s+phương\s*án\s+còn\s+lại/giu;
+
 const hits = [];
 for (const [subject, steps] of Object.entries(VISIBLE_STEPS)) {
   for (const st of steps) {
@@ -38,6 +43,9 @@ for (const [subject, steps] of Object.entries(VISIBLE_STEPS)) {
         hits.push(`${subject}/${q.id}: "${m[0].trim()}" — ${why.slice(Math.max(0, m.index - 25), m.index + 45)}`);
         break;
       }
+      SET_REF.lastIndex = 0;
+      const sm = SET_REF.exec(why);
+      if (sm) hits.push(`${subject}/${q.id}: "${sm[0].trim()}" (trỏ cả tập vị trí) — ${why.slice(Math.max(0, sm.index - 20), sm.index + 50)}`);
     }
   }
 }
@@ -47,3 +55,13 @@ assert.equal(hits.length, 0, `${hits.length} câu WHY dùng chữ cái phương 
 
 const n = Object.values(VISIBLE_STEPS).reduce((a, s) => a + s.reduce((b, x) => b + x.questions.length, 0), 0);
 console.log(`WHY dùng chữ cái phương án: ${n} câu · 0 hit — OK (WHY nêu tên nội dung như "loại Because" được chấp nhận)`);
+
+// Tự kiểm 2 bộ bắt: câu giả phải ra hit, câu nêu nội dung phải KHÔNG bị bắt.
+POSITIONAL[0].lastIndex = 0;
+assert.ok(POSITIONAL[0].test('Loại A vì sai đơn vị'), 'không bắt được "Loại A"');
+assert.ok(!/góc/.test('Loại A vì sai đơn vị'), 'giả định nền sai');
+SET_REF.lastIndex = 0;
+assert.ok(SET_REF.test('Ba phương án còn lại đều có hệ số góc 2'), 'không bắt được "Ba phương án còn lại"');
+assert.ok(!SET_REF.test('Ba đường còn lại có hệ số góc 2'), 'bắt nhầm câu đã sửa đúng');
+SET_REF.lastIndex = 0;
+assert.ok(!SET_REF.test('Một phương án còn lại sai'), 'bắt nhầm số ít — chỉ chặn tham chiếu CẢ TẬP');
