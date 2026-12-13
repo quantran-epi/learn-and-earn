@@ -180,6 +180,29 @@ for (const { sub, q } of all) {
 }
 if (admit.length) { console.log('LỖI WHY thừa nhận nhiễu cũng đúng:\n  ' + admit.join('\n  ')); failures.push(...admit); }
 
+// WHY tự thừa nhận ĐÁP ÁN ĐÚNG CHUẨN KHÔNG CÓ trong 4 phương án — kiểu "x là đáp án duy
+// nhất đúng trong 4 lựa chọn" hoặc "không có phương án đúng". Ca thật v18 e45-q3: đề tường
+// thuật quá khứ đơn đáng lẽ had been, options thiếu had been, WHY viết "was ... là đáp án duy
+// nhất đúng trong 4 lựa chọn" ⇒ tự khai bộ phương án hỏng. Chặn tự động.
+const deficient = /(duy\s+nhất\s+(?:có\s+thể\s+)?đúng\s+trong\s+\d+\s+lựa\s+chọn|không\s+có\s+(?:phương\s+án|đáp\s+án)\s+(?:nào\s+)?đúng|đáp\s+án\s+đúng\s+không\s+(?:có|nằm)\s+trong)/iu;
+const bad = [];
+for (const { sub, q } of all) {
+  const why = q.why || '';
+  if (deficient.test(why)) bad.push(`${sub}/${q.id}: WHY thừa nhận bộ phương án thiếu đáp án đúng chuẩn`);
+}
+// Tự kiểm bộ dò: câu mẫu phải bắt, câu thường không bắt.
+const DEFICIT_SYNTH = [
+  { why: 'was là đáp án duy nhất đúng trong 4 lựa chọn.', want: 1 },
+  { why: 'Không có phương án nào đúng, đành chọn was.', want: 1 },
+  { why: 'Đáp án đúng không có trong bốn phương án.', want: 1 },
+  { why: 'Quá khứ đơn lùi thành had been; loại is và has been vì sai thì.', want: 0 },
+];
+for (const [i, c] of DEFICIT_SYNTH.entries()) {
+  const got = deficient.test(c.why) ? 1 : 0;
+  if (got !== c.want) failures.push(`tự kiểm bộ dò thiếu-đáp-án #${i + 1}: mong ${c.want}, nhận ${got}`);
+}
+if (bad.length) { console.log('LỖI WHY thừa nhận thiếu đáp án:\n  ' + bad.join('\n  ')); failures.push(...bad); }
+
 for (const w of warnings) console.log('CẢNH BÁO ' + w);
 for (const w of dupWarn) console.log('CẢNH BÁO ' + w);
 const checked = all.filter(({ q }) => Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length).length;

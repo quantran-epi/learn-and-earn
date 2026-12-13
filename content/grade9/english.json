@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "4fb1532bc5",
+  "version": "f219eea3eb",
   "steps": [
     {
       "id": "e6",
@@ -4957,13 +4957,13 @@
           "id": "e45-q3",
           "q": "He said that he ___ there the previous day.",
           "options": [
-            "was",
-            "will be",
             "has been",
+            "will be",
+            "had been",
             "is"
           ],
-          "answer": 0,
-          "why": "“the previous day” ứng với yesterday trong lời nói; lời nói gốc ở quá khứ đơn thì lùi thành quá khứ hoàn thành, nhưng khi mốc thời gian đã đổi rõ (the previous day) thì quá khứ đơn was vẫn chấp nhận và là đáp án duy nhất đúng trong 4 lựa chọn. Loại “is” và “will be”: chưa lùi thì; loại “has been”: sai thì trong tường thuật quá khứ."
+          "answer": 2,
+          "why": "Lời nói gốc là “I was there yesterday” (quá khứ đơn) → lùi thì thành quá khứ hoàn thành: had been; “the previous day” chính là yesterday đã đổi mốc. Loại “is” và “has been”: thì hiện tại; loại “will be”: thì tương lai — đều chưa lùi thì."
         },
         {
           "id": "e45-q4",
