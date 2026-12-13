@@ -13,7 +13,10 @@ const MATH = ['đạo hàm', 'tích phân', 'logarit', 'ma trận', 'số phức
   // lớp 10–11, đã lọt vào bank 2 lần (m46-q3 phương tích, m18-q4 quy tắc nhân) — vòng 6
   'phương tích', 'định thức', 'xác suất có điều kiện', 'độc lập', 'quy tắc cộng xác suất',
   // vòng 7: m57 còn nguyên bản copy của m18 → thêm cụm cụ thể, không chỉ từ đơn
-  'quy tắc nhân', 'nhân xác suất', 'biến cố độc lập', 'cộng xác suất', 'cosec', 'tích hệ số góc', 'a·a′ = −1', 'pythagoras', 'vận tốc tương đối'];
+  'quy tắc nhân', 'nhân xác suất', 'biến cố độc lập', 'cộng xác suất', 'cosec', 'tích hệ số góc', 'a·a′ = −1', 'pythagoras', 'vận tốc tương đối',
+  // vòng 13: quét cả pool chứ không chỉ diff — 3 lần liền kiến thức lớp 10+ lọt qua
+  // vì vòng trước chỉ rà câu vừa sửa. Giữ trong mảng này, KHÔNG tạo mảng thứ 2.
+  'tích vô hướng', 'bất phương trình bậc hai', 'dấu tam thức'];
 const PHYS = ['phản xạ toàn phần', 'góc tới hạn', 'chiết suất tuyệt đối', 'suất điện động',
   'điện trở trong', 'định luật ôm cho toàn mạch', 'sóng dừng', 'giao thoa', 'nhiệt động lực học',
   // vòng 6: các cụm phải bỏ khỏi Lý 9
@@ -21,7 +24,16 @@ const PHYS = ['phản xạ toàn phần', 'góc tới hạn', 'chiết suất tu
   'f = k·Δl', 'u = a/q', 'u = a / q',
   // vòng 7: thuật ngữ lớp 10–11 còn sót ở Lý 9
   'chiết suất', 'phản lực pháp tuyến', 'thuần trở', 'mạng tinh thể', 'tiêu cự dương',
-  'độ phóng đại', 'cường độ âm', 'điện trường', 'quang phổ', 'độ dẫn', 'i = q / t'];
+  'độ phóng đại', 'cường độ âm', 'điện trường', 'quang phổ', 'độ dẫn', 'i = q / t',
+  // vòng 13: 4 lần liền (p7-q2, p54-q4, p47-q1, p43-q2) định luật/công thức lớp 10 còn
+  // sót vì chỉ rà diff. Cùng mảng, không tách.
+  'rơi tự do', 'f = ma', 'f=ma', '½mv²', 'mv²', 'mgh', 'gia tốc', 'm/s²', 'm/s2',
+  'độ giảm điện thế'];
+
+// Tiếng Anh lớp 10+. KHÔNG đưa 'đảo ngữ' vào: e73 dạy tường thuật câu hỏi và dùng
+// đúng cụm "không đảo ngữ" ở lớp 9. Chỉ chặn dạng BÀI của lớp trên.
+const ENG = ['rút gọn mệnh đề quan hệ', 'mệnh đề quan hệ rút gọn', 'câu điều kiện hỗn hợp',
+  'điều kiện hỗn hợp', 'câu chẻ', 'mệnh đề danh ngữ', 'câu giả định'];
 
 // Thuật ngữ trùng chữ nhưng ĐÚNG lớp 9 — đã đọc tay từng câu (xem knowledge-review-log.md).
 const ALLOW = new Map([
@@ -30,7 +42,7 @@ const ALLOW = new Map([
 
 const hits = [];
 for (const [subject, steps] of Object.entries(VISIBLE_STEPS)) {
-  const keys = subject === 'math' ? MATH : subject === 'physics' ? PHYS : [];
+  const keys = subject === 'math' ? MATH : subject === 'physics' ? PHYS : ENG;
   for (const step of steps) {
     if (ALLOW.has(`${subject}/${step.id}`)) continue;
     // Phần MÔ TẢ của step (idea/facts/formula/title) — đây là chỗ 3 lần liền bị lọt.
@@ -59,7 +71,7 @@ const n = Object.values(VISIBLE_STEPS).reduce((a, s) => a + s.reduce((b, x) => b
 // nhưng không fail (nội dung đã ẩn, không dạy ai).
 const hiddenHits = [];
 for (const [subject, steps] of Object.entries(STEPS)) {
-  const keys = subject === 'math' ? MATH : subject === 'physics' ? PHYS : [];
+  const keys = subject === 'math' ? MATH : subject === 'physics' ? PHYS : ENG;
   for (const step of steps) {
     if (!step.hidden) continue;
     const meta = [step.title, step.idea, step.formula, ...(step.facts || [])].join(' ').toLowerCase();
@@ -68,4 +80,12 @@ for (const [subject, steps] of Object.entries(STEPS)) {
 }
 if (hiddenHits.length) console.log(`Step ĐANG ẨN còn từ khoá lớp 10+ (không fail, chỉ để dọn dần):\n  ${hiddenHits.join('\n  ')}`);
 
-console.log(`Quét từ khoá ngoài lớp 9: ${n} câu hiển thị · 0 hit (Toán ${MATH.length} từ khoá, Lý ${PHYS.length}) · ${hiddenHits.length} chỗ ở step ẩn — OK`);
+console.log(`Quét từ khoá ngoài lớp 9: ${n} câu hiển thị · 0 hit (Toán ${MATH.length}, Lý ${PHYS.length}, Anh ${ENG.length} từ khoá) · ${hiddenHits.length} chỗ ở step ẩn — OK`);
+
+// Tự kiểm bộ quét không bị "nuôi câm": nhét câu giả có từ khoá, phải ra hit.
+// Vòng 13 thêm Toán/Lý/Anh vào cùng 1 lượt — không có test này thì 1 lần gõ sai
+// chữ trong mảng là bộ quét im lặng bỏ qua cả 3 môn mà vẫn báo OK.
+for (const [keys, probe] of [[MATH, 'tích vô hướng'], [PHYS, 'rơi tự do'], [ENG, 'câu chẻ']]) {
+  const blob = `câu giả: ${probe}`.toLowerCase();
+  assert.ok(keys.some((k) => blob.includes(k)), `bộ quét bỏ sót "${probe}"`);
+}
