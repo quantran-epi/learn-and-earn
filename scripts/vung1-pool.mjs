@@ -254,7 +254,7 @@ export const VUNG1_POOL = {
     {id:"m11-q4",q:"Lon hình trụ r = 5 cm, h = 10 cm chứa bao nhiêu ml? (π ≈ 3,14)",a:["785 ml","1 570 ml","250 ml","3 140 ml"],i:0,why:"V = π·5²·10 ≈ 785 cm³ = 785 ml."},
     {id:"m13-q2",q:"Giải √(x + 4) = 5.",a:["1","29","9","21"],i:3,why:"x + 4 = 25 → x = 21."},
     {id:"m17-q2",q:"Dãy 3; 1; 4; 1; 5 có trung vị là?",a:["1","5","4","3"],i:3,why:"Sắp xếp: 1; 1; 3; 4; 5. Giữa là 3."},
-    {id:"m20-q4",q:"Đường thẳng nào cắt đường thẳng y = 2x − 1?",a:["y = 2x + 3","y = 3x","y = −x + 3","y = 2x − 5"],i:2,why:"Hai đường thẳng cắt nhau khi hệ số góc khác nhau: y = −x + 3 có hệ số góc −1 ≠ 2. Ba phương án còn lại có hệ số góc 2 hoặc 3 nên không cắt theo cách duy nhất đã nêu."},
+    {id:"m20-q4",q:"Đường thẳng nào cắt đường thẳng y = 2x − 1?",a:["y = 2x + 3","y = 2x + 7","y = −x + 3","y = 2x − 5"],i:2,why:"Hai đường thẳng cắt nhau khi hệ số góc khác nhau: y = −x + 3 có hệ số góc −1 ≠ 2. Ba phương án còn lại đều có hệ số góc 2 nên song song với đường đã cho."},
     {id:"m27-q2",q:"Góc nội tiếp chắn một đường kính bằng?",a:["60°","45°","180°","90°"],i:3,why:"Đường kính chắn cung 180°, nửa cung là 90°."},
     {id:"m46-q5",q:"Đường thẳng d cách tâm O một đoạn bằng bán kính R. d là gì của đường tròn?",a:["Cát tuyến","Tiếp tuyến","Không cắt","Đường kính"],i:1,why:"Khoảng cách từ tâm đến đường thẳng bằng bán kính thì đường thẳng tiếp xúc đường tròn."},
     {id:"m49-q1",q:"Khi làm bài trắc nghiệm, bước nên làm đầu tiên là gì?",a:["Đoán đáp án","Bỏ qua câu khó","Đọc kỹ đề và xác định dữ kiện","Chọn đáp án dài nhất"],i:2,why:"Hiểu đúng đề và dữ kiện giúp tránh chọn nhầm phương án dù biết công thức."},

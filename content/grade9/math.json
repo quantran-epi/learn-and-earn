@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "math",
-  "version": "ace8f5e46d",
+  "version": "3ea54c3afb",
   "steps": [
     {
       "id": "m1",
@@ -3224,12 +3224,12 @@
           "q": "Đường thẳng nào cắt đường thẳng y = 2x − 1?",
           "options": [
             "y = 2x + 3",
-            "y = 3x",
+            "y = 2x + 7",
             "y = −x + 3",
             "y = 2x − 5"
           ],
           "answer": 2,
-          "why": "Hai đường thẳng cắt nhau khi hệ số góc khác nhau: y = −x + 3 có hệ số góc −1 ≠ 2. Ba phương án còn lại có hệ số góc 2 hoặc 3 nên không cắt theo cách duy nhất đã nêu."
+          "why": "Hai đường thẳng cắt nhau khi hệ số góc khác nhau: y = −x + 3 có hệ số góc −1 ≠ 2. Ba phương án còn lại đều có hệ số góc 2 nên song song với đường đã cho."
         }
       ]
     },
