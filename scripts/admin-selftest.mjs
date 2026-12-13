@@ -201,6 +201,11 @@ const st = jsonOf(get('/admin/api/state', auth));
 assert.equal(st.ok, true);
 assert.equal(st.users.find((u) => u.id === 'u:test').xp, 777);
 assert.equal(st.users.find((u) => u.id === 'u:test').lastOrder.name, 'Chuột');
+// Cấp chăm chỉ: levelFor(max(activeDays, streak)) — 9 ngày active > streak 4 → Cấp 2 (từ 7 ngày).
+assert.deepEqual(st.users.find((u) => u.id === 'u:test').level, { lv: 2, emoji: '🐣', name: 'Tập tành' });
+data.users['u:test'] = { ...readState(data, 'u:test'), streak: 50, activeDays: 9 };
+assert.equal(jsonOf(get('/admin/api/state', auth)).users.find((u) => u.id === 'u:test').level.lv, 4,
+  'streak 50 ngày phải tính cấp theo streak, không chỉ activeDays');
 assert.ok(st.rewards.length > 20);
 
 // --- Backup: đổi tần suất + backup ngay ---

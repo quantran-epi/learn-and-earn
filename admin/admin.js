@@ -291,9 +291,10 @@
         ? 'Đơn gần nhất: ' + esc(u.lastOrder.name || 'Quà') + ' · ' + u.lastOrder.cost + '✦ · ' + fmtTime(u.lastOrder.at) + (u.lastOrder.fulfilled ? ' · đã gửi' : ' · chờ gửi')
         : 'Chưa đổi quà';
       var ev = (u.events && u.events.length) ? ' · 🎪 ' + u.events.length + ' event' : '';
+      var lv = u.level ? ' · ' + u.level.emoji + ' Cấp ' + u.level.lv + ' ' + esc(u.level.name) : '';
       return '<li class="user-row"><button class="item" data-user="' + esc(u.id) + '"><span class="item-main">'
         + '<span class="item-name">' + esc(u.id) + ev + '</span>'
-        + '<span class="item-sub">' + u.xp + '✦ · ' + u.streak + ' ngày streak · ' + u.activeDays + ' ngày active</span>'
+        + '<span class="item-sub">' + u.xp + '✦ · ' + u.streak + ' ngày streak · ' + u.activeDays + ' ngày active' + lv + '</span>'
         + '<span class="item-sub">' + last + '</span></span>'
         + '<span class="item-cost">+' + '✦' + '</span></button></li>';
     }).join('');

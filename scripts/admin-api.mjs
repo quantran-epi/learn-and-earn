@@ -8,6 +8,7 @@ import { applyCheerEdit, applyRewardEdit, activeCheers, eventPhase, eventPhaseFo
 import { summarize } from './lesson-log.mjs';
 import { chainOf, turnsLeft, MINIGAMES, scheduleLabel, scheduleOf as configSchedule } from './word-chain.mjs';
 import { giftCards } from './mini-games.mjs';
+import { levelFor } from '../js/levels.js';
 
 // Cùng quy ước id user với app: số Telegram hoặc "u:<tên>".
 const USER_RE = /^(\d{5,20}|u:[a-z0-9_]{3,20})$/;
@@ -243,6 +244,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
           .map((t) => [t, st.events[t].data.window]));
         return {
           id, xp: Number(st.xp) || 0, streak: Number(st.streak) || 0, activeDays: Number(st.activeDays) || 0,
+          level: (() => { const l = levelFor(Number(st.activeDays) || 0, Number(st.streak) || 0); return { lv: l.lv, emoji: l.emoji, name: l.name }; })(),
           cards: Number(st.cards) || 0,
           events, regions, all, test, testTypes, windows,
           lastOrder: last ? { name: last.name || '', cost: last.cost || 0, at: last.at || 0, fulfilled: !!last.fulfilled } : null,
