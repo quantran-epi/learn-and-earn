@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "74098b6b34",
+  "version": "61411209c4",
   "steps": [
     {
       "id": "e6",
@@ -2652,7 +2652,7 @@
             "Despite"
           ],
           "answer": 3,
-          "why": "Sau chỗ trống là cụm danh từ the rain → Despite; Although cần một mệnh đề."
+          "why": "Sau chỗ trống là cụm danh từ “the rain” nên dùng Despite. Loại Although: cần mệnh đề; loại Because: cần mệnh đề và chỉ nguyên nhân; loại However: là trạng từ nối, không đứng trước cụm danh từ kiểu này."
         }
       ]
     },

@@ -200,7 +200,7 @@ export const ENGLISH_EXTRA_LESSONS = [
       { id: 'e39-q2', q: 'It was raining hard; ___, we decided to go out.', options: ['however', 'therefore', 'besides', 'moreover'], answer: 0, why: 'Mưa to nhưng vẫn đi → ý đối lập → however.' },
       { id: 'e39-q3', q: 'He worked hard, ___ he passed the exam.', options: ['so', 'but', 'although', 'however'], answer: 0, why: 'Làm việc chăm chỉ nên đậu bài: kết quả → so.' },
       { id: 'e39-q4', q: 'She is kind and helpful; ___, she is always on time.', options: ['moreover', 'however', 'although', 'instead'], answer: 0, why: 'Thêm một ý tốt cùng hướng → moreover.' },
-      { id: 'e39-q5', q: 'Choose the correct word: ___ the rain, we went hiking.', options: ['Despite', 'Although', 'Because', 'However'], answer: 0, why: 'Sau chỗ trống là cụm danh từ the rain → Despite; Although cần một mệnh đề.' },
+      { id: 'e39-q5', q: 'Choose the correct word: ___ the rain, we went hiking.', options: ['Despite', 'Although', 'Because', 'However'], answer: 0, why: 'Sau chỗ trống là cụm danh từ “the rain” nên dùng Despite. Loại Although: cần mệnh đề; loại Because: cần mệnh đề và chỉ nguyên nhân; loại However: là trạng từ nối, không đứng trước cụm danh từ kiểu này.' },
     ],
   },
   {
