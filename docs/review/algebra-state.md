@@ -620,3 +620,18 @@ nhưng m66-q4 vẫn trùng khít. Phải quét lại bằng script sau mỗi l�
   xuôi (sẽ sinh FP); dùng prompt agent "câu có trong registry → đối chiếu luật".
 - Toán: 3 LOW `ce4e689`. m47-q4 thêm "cùng phía so với AD" (đúng định lý cung chứa góc).
 - Anh: chờ.
+
+- Anh: 2 HIGH + 1 MED + 6 LOW `5c8c77e`.
+  HIGH e63-q5: "pronoun dùng cho cả người và vật" — WHOSE cũng được cả hai, WHY lại
+  ghi "whose chỉ sở hữu" (MÂU THUẪN chính facts project dạy "whose dùng cho cả người
+  và vật"). → khoá chủ ngữ + bỏ whose.
+  HIGH e56-q4: nhiễu "despite" cũng đúng — TÁI DIỄN bug đã fix ở e40-q1 vòng 2.
+  → đổi despite → though (cùng cách chữa e40-q1).
+
+## VÒNG 16 CHỐT
+Toán 3 LOW `ce4e689` · Lý 2 LOW `ed67423` · Anh 2 HIGH + 1 MED + 6 LOW `5c8c77e`.
+⇒ v16 CÓ LỖI (2 HIGH). **Chuỗi mới = v17 + v18.**
+
+## DẠNG LỖI 12: đã fix ở câu A nhưng câu B cùng dạng còn nguyên
+e40-q1 (vòng 2) sửa nhiễu "Despite" → "Though"; e56-q4 (vòng 16) vẫn còn "despite".
+⇒ Khi sửa một nhiễu vì nó cũng đúng: grep TỪ ĐÓ trong toàn pool, không chỉ câu đang sửa.
