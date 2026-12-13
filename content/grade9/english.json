@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "11d6334698",
+  "version": "ffbfc4dbad",
   "steps": [
     {
       "id": "e6",
@@ -3823,15 +3823,15 @@
       "questions": [
         {
           "id": "e74-q1",
-          "q": "Choose the correct word: ___ it was raining, we still went out.",
+          "q": "Choose the correct word: ___ it was raining, we went out.",
           "options": [
-            "Because",
+            "Because of",
             "Therefore",
             "Although",
             "So"
           ],
           "answer": 2,
-          "why": "“Still” cho thấy hai vế tương phản nên cần although: tuy trời mưa, chúng tôi vẫn ra ngoài. Loại “Because” vì chỉ nguyên nhân; loại “So” và “Therefore” vì chỉ kết quả."
+          "why": "“Although + mệnh đề” diễn tả sự tương phản: tuy trời mưa, chúng tôi vẫn ra ngoài. Loại “Because of” vì sau nó phải là danh từ, không phải mệnh đề; loại “So” và “Therefore” vì sai nghĩa (chỉ kết quả, không chỉ sự nhượng bộ)."
         },
         {
           "id": "e74-q2",
