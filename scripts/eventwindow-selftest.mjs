@@ -131,4 +131,38 @@ assert.equal((await push()).ok, true);
   assert.deepEqual(Object.keys(eventWindowsFor(readState(d, C), d.config)), [], 'C không có khung nào');
 }
 
+// ── Khung riêng đặt TRƯỚC khi bật event phải sống sót qua readState ─────────────
+// Ca thật (2026-12-13): admin đặt khung riêng cho u:zouk_ winter12 = 11/12..25/12,
+// route event-window tạo vỏ {on:0, data:{window}}; readState cũ xoá vỏ vì !on ⇒ user
+// rơi về khung chung 11..12/12 ⇒ hôm sau báo "Sự kiện đã hết hạn", push không được.
+{
+  const W = 'u:zouk_'; // id giả lập, không phải data thật
+  const d = {
+    config: { eventWindows: { winter12: { startAt: '2026-12-11', endAt: '2026-12-12' } } },
+    users: { [W]: { xp: 1, events: { winter12: { on: 0, data: { window: { startAt: '2026-12-11', endAt: '2026-12-25' } } } } } },
+  };
+  const st = readState(d, W);
+  assert.ok(st.events.winter12, 'vỏ có khung riêng phải được giữ, không bị xoá vì on=0');
+  assert.deepEqual(userEventWindow(st, d.config, 'winter12'), { startAt: '2026-12-11', endAt: '2026-12-25' }, 'khung riêng thắng khung chung');
+  assert.equal(eventPhaseFor(st, d.config, 'winter12'), 'active', 'ngày 25/12 vẫn trong khung riêng');
+
+  // Khung riêng ĐÃ HẾT hạn trong khi khung chung còn hạn: vẫn theo khung riêng.
+  const d2 = {
+    config: { eventWindows: { winter12: { startAt: '2026-12-01', endAt: '2026-12-31' } } },
+    users: { [W]: { events: { winter12: { on: 0, data: { window: { startAt: '2026-11-01', endAt: '2026-11-30' } } } } } },
+  };
+  assert.equal(eventPhaseFor(readState(d2, W), d2.config, 'winter12'), 'expired', 'khung riêng đã hết thì hết, không bị khung chung kéo dài');
+
+  // Vỏ rỗng (không có data) vẫn bị xoá — không để lại rác.
+  const d3 = { config: {}, users: { [W]: { events: { winter12: { on: 0, data: {} } } } } };
+  assert.deepEqual(readState(d3, W).events, {}, 'vỏ rỗng vẫn bị xoá');
+
+  // Vỏ có khung nhưng user CHƯA bật: applyAction phải chặn (lỗi khác thông điệp khung
+  // ngày cũng chấp nhận — điều cần chứng minh là KHÔNG chấm được).
+  assert.throws(
+    () => applyAction(d, W, { type: 'winter12', itemId: 'lantern', answers: ANSWERS }, W + '-w'),
+    'vỏ không có .on vẫn phải chặn chấm điểm',
+  );
+}
+
 console.log('eventwindow-selftest: OK — không khung = luôn mở, endAt tính cả ngày, applyAction + admin push chặn ngoài khung, khung RIÊNG từng user (không đè nhau), fallback khung chung, gỡ event = mất khung');

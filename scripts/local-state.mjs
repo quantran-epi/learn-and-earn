@@ -423,7 +423,10 @@ export function readState(data, userId) {
   for (const [type, ev] of Object.entries(state.events)) {
     if (!isEventType(type) || !isObj(ev)) { delete state.events[type]; continue; }
     const on = Number(ev.on) || 0;
-    if (!on) { delete state.events[type]; continue; }   // tắt = không để lại vỏ rỗng
+    // Chưa bật mà CÓ data (vd khung ngày admin đặt riêng) thì GIỮ vỏ: xoá đi là mất
+    // khung riêng, user rơi về khung chung và báo sai "hết hạn". Route event-window
+    // cố ý tạo vỏ {on:0} để gắn khung trước khi bật. applyAction vẫn chặn vì thiếu .on.
+    if (!on && !(isObj(ev.data) && Object.keys(ev.data).length)) { delete state.events[type]; continue; }
     state.events[type] = { on, data: isObj(ev.data) ? ev.data : {} };
   }
   if (!Array.isArray(state.eventSeen)) state.eventSeen = [];
