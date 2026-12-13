@@ -280,7 +280,7 @@ Ba vùng đã commit và deploy (hash local = hash prod cho `js/app.js`, `js/vun
 | Việc | Trạng thái |
 |---|---|
 | Schema | `state.events = { <loại>: { on: ts, data: {...} } }` thay `state.event`. Danh mục loại: `EVENT_TYPES` trong `scripts/local-state.mjs` |
-| Migration | `state.event = {v1: ts}` → `events.treasure_land`; `readState` migrate khi đọc, server ghi lại đĩa 1 lần lúc boot. Dữ liệu thật `u:quantrandev` giữ 331✦, `events.treasure_land.data.regions.v1` đúng |
+| Migration | `state.event = {v1: ts}` → `events.treasure_land`; `readState` migrate khi đọc, server ghi lại đĩa 1 lần lúc boot. Dữ liệu thật của user chính giữ nguyên số vàng, `events.treasure_land.data.regions.v1` đúng |
 | Admin | Tab **Event**: chọn loại (kèm số user đang bật) → chọn vùng (danh sách do server trả) → tick user → Bật/Tắt. Payload `{type, region?, userIds[], on}` |
 | Client | `eventOpen(type)`, `eventRegionOpen(id)`, popup `EVENT_NEWS[type]` — thêm loại = thêm 1 dòng bảng + 1 nhánh render |
 | Test | `region-selftest` (ngưỡng, xoay bộ, chống tự chế đáp án, idempotent, migrate), `admin-actions-selftest` (thiếu/loại lạ/vùng lạ bị chặn, bật 2 user, tắt hết vùng → bỏ loại), browser: popup + map + admin Event tab |
