@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "a2646e1b77",
+  "version": "74098b6b34",
   "steps": [
     {
       "id": "e6",
@@ -1980,7 +1980,7 @@
             "Although"
           ],
           "answer": 3,
-          "why": "Mưa nhưng vẫn vui → Although."
+          "why": "Tương phản nên dùng Although. Loại Because: chỉ nguyên nhân; Therefore: chỉ kết quả; However: là trạng từ nối, không đứng trước mệnh đề phụ."
         },
         {
           "id": "e19-q4",
@@ -2604,7 +2604,7 @@
             "So"
           ],
           "answer": 2,
-          "why": "Trẻ nhưng giàu kinh nghiệm → nhượng bộ → Although."
+          "why": "Nhượng bộ nên dùng Although. Loại Because: chỉ nguyên nhân; So và Therefore: chỉ kết quả."
         },
         {
           "id": "e39-q2",
@@ -3127,12 +3127,12 @@
           "q": "The outdoor concert was called off ___ the heavy storm.",
           "options": [
             "although",
-            "despite",
+            "though",
             "because",
             "because of"
           ],
           "answer": 3,
-          "why": "Sau because of là cụm danh từ “the heavy storm”. “Because” cần mệnh đề; “although” và “despite” chỉ sự nhượng bộ, sai nghĩa."
+          "why": "Sau because of là cụm danh từ “the heavy storm”. Loại “because”: cần mệnh đề; loại “although” và “though”: chỉ sự nhượng bộ và cần mệnh đề, sai nghĩa lẫn cấu trúc."
         }
       ]
     },
@@ -3415,15 +3415,15 @@
         },
         {
           "id": "e63-q5",
-          "q": "Which relative pronoun can refer to both people and things?",
+          "q": "Which relative pronoun can replace BOTH a person subject and a thing subject?",
           "options": [
-            "whose",
+            "whom",
             "who",
             "which",
             "that"
           ],
           "answer": 3,
-          "why": "that dùng được cho cả người và vật trong mệnh đề xác định. Loại “who” vì chỉ người; loại “which” vì chỉ vật; loại “whose” vì chỉ sở hữu."
+          "why": "that làm chủ ngữ thay được cả người lẫn vật trong mệnh đề xác định. Loại “who” vì chỉ người; loại “which” vì chỉ vật; loại “whom” vì chỉ làm tân ngữ, không làm chủ ngữ."
         }
       ]
     },
@@ -4535,7 +4535,7 @@
         },
         {
           "id": "e25-q2",
-          "q": "She asked me ___ I could help.",
+          "q": "She asked, “Can you help me?” → She asked me ___ I could help her.",
           "options": [
             "that",
             "if",
@@ -4543,7 +4543,7 @@
             "what"
           ],
           "answer": 1,
-          "why": "Câu hỏi có/không tường thuật dùng if. Loại “that”: dùng cho câu kể, không cho câu hỏi; loại “what” và “which”: hỏi bổ ngữ, không hợp với “I could help” đã đủ nghĩa."
+          "why": "Lời nói gốc là câu hỏi CÓ/KHÔNG nên tường thuật dùng if. Loại “that”: dùng cho câu kể; loại “what” và “which”: hỏi bổ ngữ, nhưng “help her” đã có tân ngữ nên không chỗ cho chúng."
         },
         {
           "id": "e25-q3",

@@ -404,7 +404,7 @@ export const EXPANSION_STEPS = {
         { id: 'e56-q1', q: 'The match was cancelled ___ the field was flooded.', options: ['because', 'because of', 'although', 'however'], answer: 0, why: 'Sau because là một mệnh đề có chủ ngữ và động từ.' },
         { id: 'e56-q2', q: '___ he is tired, he still keeps working.', options: ['Although', 'Because of', 'However', 'So'], answer: 0, why: 'Hai vế tương phản (mệt nhưng vẫn làm) → Although. Loại “Because of” vì sau nó phải là danh từ, đề là mệnh đề; “However” là trạng từ nối, không đứng trước mệnh đề phụ; “So” chỉ kết quả.' },
         { id: 'e56-q3', q: 'The road was closed. ___, we arrived on time.', options: ['Because', 'Although', 'However', 'So'], answer: 2, why: 'However nêu sự đối lập giữa hai câu.' },
-        { id: 'e56-q4', q: 'The outdoor concert was called off ___ the heavy storm.', options: ['because', 'because of', 'although', 'despite'], answer: 1, why: 'Sau because of là cụm danh từ “the heavy storm”. “Because” cần mệnh đề; “although” và “despite” chỉ sự nhượng bộ, sai nghĩa.' },
+        { id: 'e56-q4', q: 'The outdoor concert was called off ___ the heavy storm.', options: ['because', 'because of', 'although', 'though'], answer: 1, why: 'Sau because of là cụm danh từ “the heavy storm”. Loại “because”: cần mệnh đề; loại “although” và “though”: chỉ sự nhượng bộ và cần mệnh đề, sai nghĩa lẫn cấu trúc.' },
       ],
     },
     {

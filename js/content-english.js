@@ -323,7 +323,7 @@ export const ENGLISH_STEPS = [
     questions: [
       { id: 'e19-q1', q: 'I like tea, ___ my brother prefers coffee; our tastes are opposite.', options: ['and', 'but', 'so', 'because'], answer: 1, why: '“our tastes are opposite” cho thấy hai ý đối lập nên dùng but. Loại “and” vì and nối hai ý cùng chiều, không hợp với vế đối lập; loại “so” vì chỉ kết quả; loại “because” vì chỉ nguyên nhân.' },
       { id: 'e19-q2', q: 'He was tired, ___ he went to bed early.', options: ['so', 'but', 'because', 'or'], answer: 0, why: 'Mệt nên đi ngủ sớm: quan hệ kết quả → so. Loại but và or: tương phản và lựa chọn; loại because: chỉ nguyên nhân, nhưng vế sau mới là kết quả.' },
-      { id: 'e19-q3', q: '___ it rained, we enjoyed the trip.', options: ['Although', 'Because', 'However', 'Therefore'], answer: 0, why: 'Mưa nhưng vẫn vui → Although.' },
+      { id: 'e19-q3', q: '___ it rained, we enjoyed the trip.', options: ['Although', 'Because', 'However', 'Therefore'], answer: 0, why: 'Tương phản nên dùng Although. Loại Because: chỉ nguyên nhân; Therefore: chỉ kết quả; However: là trạng từ nối, không đứng trước mệnh đề phụ.' },
       { id: 'e19-q4', q: 'I stayed home ___ I felt sick.', options: ['because', 'so', 'although', 'but'], answer: 0, why: 'Ở nhà là kết quả, lý do là ốm → because.' },
     ],
   },
@@ -424,7 +424,7 @@ export const ENGLISH_STEPS = [
     formula: 'told + O + to V  |  asked + if/whether + S + V',
     questions: [
       { id: 'e25-q1', q: 'He told me ___ the door.', options: ['close', 'to close', 'closing', 'closed'], answer: 1, why: 'told + tân ngữ + to V → to close.' },
-      { id: 'e25-q2', q: 'She asked me ___ I could help.', options: ['that', 'if', 'what', 'which'], answer: 1, why: 'Câu hỏi có/không tường thuật dùng if. Loại “that”: dùng cho câu kể, không cho câu hỏi; loại “what” và “which”: hỏi bổ ngữ, không hợp với “I could help” đã đủ nghĩa.' },
+      { id: 'e25-q2', q: 'She asked, “Can you help me?” → She asked me ___ I could help her.', options: ['that', 'if', 'what', 'which'], answer: 1, why: 'Lời nói gốc là câu hỏi CÓ/KHÔNG nên tường thuật dùng if. Loại “that”: dùng cho câu kể; loại “what” và “which”: hỏi bổ ngữ, nhưng “help her” đã có tân ngữ nên không chỗ cho chúng.' },
       { id: 'e25-q3', q: "The teacher said, 'Don't talk.' → She told us ___.", options: ['not to talk', 'don\'t talk', 'not talk', 'to not talking'], answer: 0, why: 'Mệnh lệnh phủ định → told us not to talk.' },
       { id: 'e25-q4', q: "She said, 'I can help you.' → She said she ___ help me.", options: ['can', 'could', 'must', 'would'], answer: 1, why: 'Tường thuật lùi thì can → could. Loại “can” vì chưa lùi thì; loại “must”: must đổi nghĩa sang bắt buộc, không tương đương “can” nói khả năng; loại “would”: would không thay cho can khi nói khả năng.' },
     ],

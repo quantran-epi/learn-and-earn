@@ -277,7 +277,7 @@ export const EXTRA_STEPS = {
         { id: 'e63-q2', q: 'Choose the correct word: The house ___ has a red door is mine.', options: ['who', 'which', 'whose', 'whom'], answer: 1, why: '“The house” là vật làm chủ ngữ nên dùng which. Loại “who” và “whom” vì chỉ người; loại “whose” cần danh từ sở hữu theo sau.' },
         { id: 'e63-q3', q: 'Choose the correct word: The girl ___ bag was stolen is crying.', options: ['who', 'which', 'whose', 'that'], answer: 2, why: 'Cần đại từ sở hữu đứng trước danh từ “bag” nên dùng whose. Loại “who” và “that” không chỉ sở hữu; loại “which” vì chỉ vật.' },
         { id: 'e63-q4', q: 'Choose the correct word: I know a boy ___ speaks three languages.', options: ['which', 'whose', 'who', 'where'], answer: 2, why: '“a boy” là người làm chủ ngữ nên dùng who. Loại “which” chỉ vật; loại “whose” cần danh từ theo sau; loại “where” chỉ nơi chốn.' },
-        { id: 'e63-q5', q: 'Which relative pronoun can refer to both people and things?', options: ['who', 'which', 'that', 'whose'], answer: 2, why: 'that dùng được cho cả người và vật trong mệnh đề xác định. Loại “who” vì chỉ người; loại “which” vì chỉ vật; loại “whose” vì chỉ sở hữu.' },
+        { id: 'e63-q5', q: 'Which relative pronoun can replace BOTH a person subject and a thing subject?', options: ['who', 'which', 'that', 'whom'], answer: 2, why: 'that làm chủ ngữ thay được cả người lẫn vật trong mệnh đề xác định. Loại “who” vì chỉ người; loại “which” vì chỉ vật; loại “whom” vì chỉ làm tân ngữ, không làm chủ ngữ.' },
       ],
     },
     {

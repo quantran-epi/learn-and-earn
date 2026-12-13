@@ -196,7 +196,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     ],
     formula: 'Although + S + V · Despite + noun · However, ...',
     questions: [
-      { id: 'e39-q1', q: '___ he is young, he has a lot of experience.', options: ['Although', 'Because', 'So', 'Therefore'], answer: 0, why: 'Trẻ nhưng giàu kinh nghiệm → nhượng bộ → Although.' },
+      { id: 'e39-q1', q: '___ he is young, he has a lot of experience.', options: ['Although', 'Because', 'So', 'Therefore'], answer: 0, why: 'Nhượng bộ nên dùng Although. Loại Because: chỉ nguyên nhân; So và Therefore: chỉ kết quả.' },
       { id: 'e39-q2', q: 'It was raining hard; ___, we decided to go out.', options: ['however', 'therefore', 'besides', 'moreover'], answer: 0, why: 'Mưa to nhưng vẫn đi → ý đối lập → however.' },
       { id: 'e39-q3', q: 'He worked hard, ___ he passed the exam.', options: ['so', 'but', 'although', 'however'], answer: 0, why: 'Làm việc chăm chỉ nên đậu bài: kết quả → so.' },
       { id: 'e39-q4', q: 'She is kind and helpful; ___, she is always on time.', options: ['moreover', 'however', 'although', 'instead'], answer: 0, why: 'Thêm một ý tốt cùng hướng → moreover.' },
