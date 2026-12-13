@@ -591,3 +591,18 @@ BỔ SUNG quy tắc grep: grep cả TỪ KHOÁ VẬT LÝ/NGỮ PHÁP CỐT LÕI 
 ## CHẾ ĐỘ BÁO CÁO (peer đặt 2026-12-13)
 Chỉ báo peer khi: (a) có HIGH, (b) một vòng 0 lỗi mọi mức, (c) bị chặn thật.
 Vòng LOW-only: chạy tiếp im lặng, ghi state. Không báo từng vòng.
+
+## NGUYÊN TẮC (peer chốt 2026-12-13)
+"Cái gì kiểm được bằng máy thì kiểm bằng máy, đừng để trong đầu người. NHƯNG chỉ biến
+thành test những cái ĐÃ CÓ CA THẬT." — không xây test phòng xa không có ca.
+
+## VÒNG 15 TIẾN ĐỘ
+- Anh: 1 HIGH + 1 MED + 3 LOW → `1374cc3`. HIGH e25-q2 = LỖI TÔI ở v14 (né trùng
+  bằng whether/when → 2 đáp án). Đã log dạng 10 `babe730`, chặn máy `b68098c`
+  (answer-integrity bắt WHY tự thừa nhận "cũng đúng").
+- Lý: 3 LOW → `23daa6a`. p11-q4 TRÙNG HOÀN TOÀN p11-q2 (tôi gây ở v14) → đổi sang
+  tính Q=m·L. p16 thiếu phát sáng/sinh lí. p34-q5 nhiễu ngoài phạm vi. p54-q2 trùng
+  hoàn toàn p47-q1 → đổi sang truyền vuông góc.
+  TỰ BẮT: bản đầu dùng nhiễu "Phản xạ toàn phần"/WHY "góc tới hạn" (lớp 11) —
+  scope-keywords bắt đúng, đổi sang "Bị hấp thụ hoàn toàn".
+- Toán: chờ.
