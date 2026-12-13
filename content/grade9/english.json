@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "0a5e0219e0",
+  "version": "4fb1532bc5",
   "steps": [
     {
       "id": "e6",
@@ -823,7 +823,7 @@
             "noisiest"
           ],
           "answer": 1,
-          "why": "Noisy là tính từ ngắn, so sánh hơn là noisier; loại noisy: thiếu dạng so sánh, noisiest: so sánh nhất, more noisier: thừa more."
+          "why": "Noisy tận cùng bằng -y nên so sánh hơn đổi y → ier: noisier; loại noisy: thiếu dạng so sánh, noisiest: so sánh nhất, more noisier: thừa more."
         }
       ]
     },
@@ -2376,7 +2376,7 @@
             "any"
           ],
           "answer": 1,
-          "why": "“for the first time” là lần đầu nhắc tới, và eagle bắt đầu bằng âm /iː/ → an eagle. Loại “a”: sai mạo từ trước nguyên âm; loại “any”: không dùng ở câu khẳng định trơn; loại “some”: không dùng với danh từ đếm được số ít."
+          "why": "“for the first time” là lần đầu nhắc tới, và eagle bắt đầu bằng âm /iː/ → an eagle. Loại “a”: sai mạo từ trước nguyên âm; loại “any”: không dùng ở câu khẳng định trơn; loại “some”: thường không dùng cho danh từ đếm được số ít ở nghĩa “một cái” tại đây số ít."
         },
         {
           "id": "e36-q2",

@@ -356,7 +356,7 @@ export const EXPANSION_STEPS = {
         { id: 'e53-q1', q: 'My new phone is ___ than my old one.', options: ['expensive', 'more expensive', 'most expensive', 'the most expensive'], answer: 1, why: 'So sánh hơn tính từ dài dùng more ... than.' },
         { id: 'e53-q2', q: 'This is ___ book I have ever read.', options: ['interesting', 'the most interesting', 'more interesting', 'most interesting'], answer: 1, why: 'So sánh nhất tính từ dài dùng the most.' },
         { id: 'e53-q3', q: 'So sánh hơn của "bad" là?', options: ['badder', 'worse', 'more bad', 'worst'], answer: 1, why: 'Bad là bất quy tắc: worse.' },
-        { id: 'e53-q4', q: 'This street is ___ than that one.', options: ['noisy', 'noisier', 'noisiest', 'more noisier'], answer: 1, why: 'Noisy là tính từ ngắn, so sánh hơn là noisier; loại noisy: thiếu dạng so sánh, noisiest: so sánh nhất, more noisier: thừa more.' },
+        { id: 'e53-q4', q: 'This street is ___ than that one.', options: ['noisy', 'noisier', 'noisiest', 'more noisier'], answer: 1, why: 'Noisy tận cùng bằng -y nên so sánh hơn đổi y → ier: noisier; loại noisy: thiếu dạng so sánh, noisiest: so sánh nhất, more noisier: thừa more.' },
       ],
     },
     {
