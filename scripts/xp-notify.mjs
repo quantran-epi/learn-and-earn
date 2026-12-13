@@ -10,6 +10,7 @@ const WINDOW_MS = 5000;
 const TYPE_LABEL = {
   complete: 'Luyện bài', exam: 'Thử thách', boss: 'Boss chương', visit: 'Điểm danh',
   mission: 'Nhiệm vụ', event: 'Event', puzzle: 'Đố vui', game: 'Mini game', lixi: 'Bao lì xì',
+  chain: 'Nối từ', algebra: 'Đại số',
 };
 
 // send(text) → Promise. now() → ms. Trả về { add(entry), flush(), pending() } để test được.

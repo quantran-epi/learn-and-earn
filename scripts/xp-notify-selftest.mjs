@@ -87,4 +87,18 @@ const run = () => {
   assert.equal(n.pending(), null, 'buffer đã xả dù send treo');
 }
 
+// (h) 2 ván thắng cách nhau <5s (mini game rồi nối từ) -> 1 tin, delta CỘNG DỒN đúng,
+// parts liệt kê đủ 2 tên. Sếp/peer hỏi đúng ca bấm nhanh nhiều game liên tiếp.
+{
+  const { sent, n, tick } = run();
+  n.add({ userId: 'u:zouk_', delta: 30, total: 5300, type: 'chain' });
+  tick(1800);
+  n.add({ userId: 'u:zouk_', delta: 45, total: 5345, type: 'game' });
+  n.flush();
+  assert.equal(sent.length, 1, '2 ván <5s gộp 1 tin');
+  assert.match(sent[0], /\+75 ✦/, 'delta 30+45 = 75');
+  assert.match(sent[0], /tổng 5345 ✦/, 'tổng lấy ván mới nhất');
+  assert.match(sent[0], /Nối từ \+ Mini game/, 'liệt kê đủ 2 nguồn');
+}
+
 console.log('OK — xp-notify: 1 tin khi cộng điểm, im khi tiêu điểm/user khác, gộp liên tiếp, fail-closed, send treo không chặn');
