@@ -743,3 +743,18 @@ m46-q4/m66-q4 "A và B" = tên điểm hình học; e6-q3 regex khớp chữ "c"
 e57-q4 "Đáp án c…" khớp "cùng" trong "Đáp án có cùng từ…".
 Hai lần quét độc lập cùng ra 0 ca thật ⇒ pool sạch dạng vị trí.
 (.workspace nằm trong .gitignore — log chỉ ở máy, không commit.)
+
+## LUẬT TRÙNG LẶP (sếp, qua peer, 2026-12-13)
+Nguyên văn: "Trùng hoàn toàn mới bỏ, còn trùng dạng khác số liệu thì là 1 dạng ôn tập, giữ lại được".
+⇒ CHỈ bỏ khi: cùng đề NGUYÊN VĂN, hoặc cùng bộ 4 phương án + cùng đáp án (học viên gặp lại
+y hệt). Cùng DẠNG nhưng khác số liệu = câu ôn tập hợp lệ, GIỮ.
+Áp dụng v14: giữ 3/5 câu "góc đối bù nhau" (m5-q3, m10-q1, m47-q1 — khác step, khác số),
+chỉ đổi 2 câu trùng khít hơn (m46-q2 trùng dạng liên tiếp, m56-q3 trùng dạng).
+Giữ 4 nhóm trùng bộ số ngắn ({2,3,4,5}) — trùng tình cờ, khác chủ đề.
+
+## TRUTH ĐỘC LẬP PHẢI CẬP NHẬT CÙNG COMMIT (v14)
+Sửa m67-q3 (đổi dãy) nhưng quên CASES trong `scripts/verify-math-answers.mjs` vẫn ghi
+truth=3 → test máy FAIL ngay. Đây là giá trị thật của truth độc lập: WHY có thể sửa cùng
+đề, nhưng truth viết tay thì không tự đổi.
+⇒ QUY TẮC: sửa BẤT KỲ câu nào có id trong CASES của verify-math-answers → cập nhật truth
+TRONG CÙNG COMMIT, không để vòng sau.
