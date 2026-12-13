@@ -29,7 +29,7 @@ Cột "Luật đúng là" là câu tự phát biểu, KHÔNG chép từ WHY. L�
 | physics/p42-q1 | Chuyển động thẳng đều: quỹ đạo thẳng, vận tốc có hướng và độ lớn KHÔNG ĐỔI. |
 | physics/p42-q5 | Thẳng đều: `s = v·t` với v không đổi ⇒ đồ thị s–t là đường thẳng qua gốc. |
 | physics/p44-q4 | Lực đàn hồi của lò xo hướng về vị trí cân bằng (chống lại biến dạng), tức ngược chiều biến dạng. |
-| physics/p54-q2 | Từ môi trường chiết quang HƠN sang KÉM hơn (nước → không khí), tia khúc xạ lệch XA pháp tuyến. |
+| physics/p54-q2 | Truyền VUÔNG GÓC mặt phân cách (tia tới trùng pháp tuyến, góc tới 0°) thì truyền thẳng, không đổi hướng. |
 | physics/p23-q3 | Bỏ qua sức cản: cơ năng bảo toàn. Độ cao giảm ⇒ thế năng giảm, động năng tăng, tổng không đổi. |
 | physics/p46-q4 | Ảnh qua gương phẳng luôn đối xứng với vật qua mặt gương: vật dịch 10 cm lại gần thì ảnh cũng dịch 10 cm. |
 | physics/p47-q1 | Nước → không khí (đặc → loãng hơn): tia khúc xạ lệch XA pháp tuyến. |

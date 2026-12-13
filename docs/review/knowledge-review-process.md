@@ -46,3 +46,11 @@ Sau MỖI lần sửa nội dung, chạy NGAY — không đợi vòng sau:
 2. Script quét trùng bộ phương án + cùng đáp án — vì "đã đổi X" trong log không có nghĩa
    cặp trùng đã hết (v14 đổi m56-q3 nhưng m66-q4 vẫn trùng khít).
 Cả hai đều rẻ, cả hai đều đã bắt được lỗi thật.
+
+## REGISTRY LỆCH KHI SỬA CÂU (ca thật v16, agent Lý bắt)
+Sửa p54-q2 ở v15 (nước→không khí ⇒ truyền vuông góc) nhưng registry vẫn ghi luật CŨ.
+`law-registry-selftest` KHÔNG bắt được — nó chỉ kiểm id tồn tại + coverage từ khoá điểm
+nóng, không đọc được luật có còn khớp nội dung câu hay không.
+⇒ Khi sửa nội dung một câu có trong registry: cập nhật dòng registry TRONG CÙNG COMMIT.
+Không tự động hoá được (phải hiểu luật), nên đưa vào prompt agent: "câu nào có trong
+registry thì đối chiếu cả luật registry với nội dung hiện tại".
