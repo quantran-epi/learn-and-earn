@@ -331,13 +331,24 @@ export function promoConflict(config, { scope, ids }, now = Date.now()) {
 }
 
 // Giới hạn đổi quà mỗi user: ưu tiên limitPerUser, không có thì lấy stock. null = vô hạn.
+// Giới hạn đổi quà mỗi user. Mặc định (sếp 2026-12-13): quà giá < 2000✦ đổi tối đa
+// DEFAULT_STOCK_PER_USER=5 lần; quà >= 2000✦ (giá trị lớn, trục lợi được) chỉ 1 lần.
+// Admin đặt stock/limitPerUser thì thắng mặc định; đặt 0 / chuỗi rỗng = KHÔNG giới hạn
+// (admin chủ động mở). null trả về = vô hạn.
+export const DEFAULT_STOCK_PER_USER = 5;
+export const PREMIUM_COST = 2000;
 export function rewardLimit(item) {
   if (!item) return null;
-  const lp = Number(item.limitPerUser);
-  if (Number.isFinite(lp) && lp > 0) return Math.floor(lp);
-  const st = Number(item.stock);
-  if (Number.isFinite(st) && st > 0) return Math.floor(st);
-  return null;
+  // Admin đã đụng tay: hasOwnProperty phân biệt "không đặt" với "đặt = 0" (0 = vô hạn).
+  if (Object.prototype.hasOwnProperty.call(item, 'limitPerUser')) {
+    const lp = Number(item.limitPerUser);
+    return Number.isFinite(lp) && lp > 0 ? Math.floor(lp) : null;
+  }
+  if (Object.prototype.hasOwnProperty.call(item, 'stock')) {
+    const st = Number(item.stock);
+    return Number.isFinite(st) && st > 0 ? Math.floor(st) : null;
+  }
+  return num(item.cost) >= PREMIUM_COST ? 1 : DEFAULT_STOCK_PER_USER;
 }
 
 export function effectiveRewards(config, now = Date.now()) {  const running = runningPromotions(config, now);
@@ -535,6 +546,9 @@ export function logCards(data, userId, delta, after, why = '') {
   data.cardLog.push({ userId, delta: d, at: Date.now(), after: Math.max(0, Math.round(Number(after) || 0)), why: String(why || '').slice(0, 80) });
   if (data.cardLog.length > CARD_LOG_MAX) data.cardLog = data.cardLog.slice(-CARD_LOG_MAX);
 }
+// ⚠️ project convention: mọi chỗ gọi logPoints() với gained > 0 PHẢI gọi noteXp() ngay
+// cạnh đó (scripts/local-server.mjs == noteXp). Thiếu noteXp = user được cộng điểm mà
+// admin không nhận thông báo Telegram (bug thật 2026-12-13: minigame/algebra bị bỏ sót).
 export function logPoints(data, userId, type, gained, after, why = '') {
   const delta = Math.round(Number(gained) || 0);
   if (!delta) return;
@@ -1381,7 +1395,8 @@ export function applyRewardEdit(config, id, field, rawValue) {
   } else if (field === 'stock') {
     // Số lần tối đa mỗi user được đổi món này. Chuỗi rỗng / "0" / "off" = bỏ giới hạn.
     const raw = String(value).toLowerCase();
-    if (!value || raw === '0' || raw === 'off' || raw === 'khong') { delete r.limitPerUser; delete r.stock; return r; }
+    if (!value || raw === 'off' || raw === 'khong') { delete r.limitPerUser; delete r.stock; return r; }
+    if (raw === '0') { r.stock = 0; r.limitPerUser = 0; return r; }
     const n = Math.round(Number(value));
     if (!Number.isFinite(n) || n < 1 || n > 1000) throw new Error('Giới hạn phải là số từ 1 đến 1000 (hoặc 0 = bỏ giới hạn)');
     r.stock = n;

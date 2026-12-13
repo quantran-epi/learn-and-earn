@@ -1036,8 +1036,10 @@ createServer(async (req, res) => {
       const awardWin = (w) => {
         const rate = typeof data.config.rate === 'number' ? data.config.rate : 1;
         const gained = Math.round(w.gained * rate);
-        st.xp = Math.min(1e7, Math.max(0, Math.round(Number(st.xp) || 0)) + gained);
+        const xpBefore = Math.round(Number(st.xp) || 0);
+        st.xp = Math.min(1e7, Math.max(0, xpBefore + gained));
         logPoints(data, chainUser, 'chain', gained, st.xp, `Nối từ — ${w.level} ${w.userWords} từ${w.aiGaveUp ? ' (AI chịu thua)' : ''}`);
+        noteXp(chainUser, xpBefore, { state: st }, { type: 'chain' });
         return { ...w, gained, xp: st.xp };
       };
       if (op === 'link') {
@@ -1123,8 +1125,10 @@ createServer(async (req, res) => {
     const award = (w) => {
       const rate = typeof data.config.rate === 'number' ? data.config.rate : 1;
       const gained = Math.round(w.gained * rate);
-      mst.xp = Math.min(1e7, Math.max(0, Math.round(Number(mst.xp) || 0)) + gained);
+      const xpBefore = Math.round(Number(mst.xp) || 0);
+      mst.xp = Math.min(1e7, Math.max(0, xpBefore + gained));
       logPoints(data, mUser, game, gained, mst.xp, `${GAMES[game].name} — ${w.level} ${w.rounds} từ`);
+      noteXp(mUser, xpBefore, { state: mst }, { type: game });
       return { ...w, gained, xp: mst.xp };
     };
     // KHÔNG gửi đáp án xuống client với game gõ/xếp (chỉ gửi mặt nạ). Game nghe buộc phải
@@ -1252,8 +1256,10 @@ createServer(async (req, res) => {
         if (out.won) {
           const rate = typeof data.config.rate === 'number' ? data.config.rate : 1;
           const gained = Math.round(out.gained * rate);
-          st.xp = Math.min(1e7, Math.max(0, Math.round(Number(st.xp) || 0)) + gained);
+          const xpBefore = Math.round(Number(st.xp) || 0);
+          st.xp = Math.min(1e7, Math.max(0, xpBefore + gained));
           logPoints(data, aUser, ALGEBRA_ID, gained, st.xp, `Đại số tương tác — ${out.level} ${out.rounds} câu`);
+          noteXp(aUser, xpBefore, { state: st }, { type: 'algebra' });
           writeState(data, aUser, st); save();
           return sendJson(res, { ...view(null, out), gained, xp: st.xp }, 200, origin);
         }

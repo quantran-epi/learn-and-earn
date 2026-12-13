@@ -28,12 +28,22 @@ const count = (d, item) => (d.users["u:rltest"].redemptions || []).filter((r) =>
   assert.equal(d.users["u:rltest"].xp, xpAtLimit, 'bị chặn KHÔNG trừ điểm');
 }
 
-// (d) config không stock/limitPerUser -> không giới hạn.
+// (d) không đặt -> MẶC ĐỊNH: quà thường 5, quà >= 2000✦ chỉ 1 (sếp 2026-12-13).
 {
-  const { d, item, u } = setup();
-  assert.equal(rewardLimit(item), null, 'không đặt -> null');
-  buy(d, item, 'x1'); buy(d, item, 'x2'); buy(d, item, 'x3');
-  assert.equal(count(d, item), 3, 'không giới hạn -> mua 3 lần');
+  const { d } = setup();
+  const cheap = d.config.rewards.find((r) => (r.cost || 0) < 2000 && !('stock' in r) && !('limitPerUser' in r));
+  const dear = d.config.rewards.find((r) => (r.cost || 0) >= 2000 && !('stock' in r) && !('limitPerUser' in r));
+  assert.equal(rewardLimit(cheap), 5, 'quà thường mặc định 5');
+  assert.equal(rewardLimit(dear), 1, 'quà >= 2000 mặc định 1');
+  assert.equal(rewardLimit({ cost: 50, stock: 0, limitPerUser: 0 }), null, 'admin đặt 0 -> vô hạn');
+}
+
+// (d2) admin đặt 0 -> vô hạn thật (mua nhiều hơn 5).
+{
+  const { d, item } = setup();
+  item.stock = 0; item.limitPerUser = 0;
+  buy(d, item, 'q1'); buy(d, item, 'q2'); buy(d, item, 'q3'); buy(d, item, 'q4'); buy(d, item, 'q5'); buy(d, item, 'q6');
+  assert.equal(count(d, item), 6, 'admin mở khoá -> mua 6 lần');
 }
 
 // (e) admin sửa stock -> có hiệu lực ngay.
@@ -71,4 +81,4 @@ const count = (d, item) => (d.users["u:rltest"].redemptions || []).filter((r) =>
   assert.deepEqual({ limit: cw.limit, bought: cw.bought, soldOut: cw.soldOut }, { limit: 1, bought: 1, soldOut: true }, 'hết lượt -> soldOut');
 }
 
-console.log('OK — giới hạn quà: dưới/đúng/vượt, config cũ vô hạn, admin sửa tức thì, per-user, API trực tiếp bị chặn');
+console.log('OK — giới hạn quà: mặc định 5/1, dưới/đúng/vượt, admin sửa & mở khoá, per-user, API trực tiếp bị chặn');
