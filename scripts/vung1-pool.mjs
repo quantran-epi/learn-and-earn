@@ -96,7 +96,7 @@ export const VUNG1_POOL = {
     {id:"p16-q3",q:"Việc làm an toàn khi dùng điện là?",a:["Đấu nối tùy ý","Chạm vào dây hở","Rút phích bằng tay ướt","Tắt điện trước khi sửa mạch"],i:3,why:"Ngắt điện trước khi sửa giúp tránh giật điện."},
     {id:"p29-q1",q:"Dụng cụ nào dùng để đo chiều dài của chiếc bàn?",a:["Ampe kế","Thước dây","Nhiệt kế","Cân tiểu ly"],i:1,why:"Thước dây đo chiều dài; các dụng cụ kia đo khối lượng, nhiệt độ và dòng điện."},
     {id:"p31-q1",q:"Đơn vị của nhiệt dung riêng là gì?",a:["J/(kg·K)","J/kg","N/m","W/(m·K)"],i:0,why:"c có đơn vị năng lượng trên khối lượng và độ chênh nhiệt độ; J/(kg·K) tương đương J/(kg·°C) khi nói về độ chênh."},
-    {id:"p33-q1",q:"Nóng chảy 0,2 kg nước đá cần bao nhiêu nhiệt lượng? (λ = 3,34·10⁵ J/kg)",a:["1,67·10⁴ J","3,34·10⁴ J","6,68·10⁴ J","6,68·10⁵ J"],i:2,why:"Q = m·λ = 0,2·3,34·10⁵ = 6,68·10⁴ J."},
+    {id:"p33-q1",q:"Nóng chảy hoàn toàn 0,2 kg nước đá ở 0 °C cần bao nhiêu nhiệt lượng? (λ = 3,34·10⁵ J/kg)",a:["1,67·10⁴ J","3,34·10⁴ J","6,68·10⁴ J","6,68·10⁵ J"],i:2,why:"Q = m·λ = 0,2·3,34·10⁵ = 6,68·10⁴ J."},
     {id:"p35-q1",q:"Đơn vị đo hiệu điện thế là gì?",a:["Vôn","J","Ôm","Ampe"],i:0,why:"Ký hiệu của vôn là V, ghi trên thang vôn kế."},
     {id:"p52-q2",q:"Đẩy nhẹ hộp nhưng hộp vẫn đứng yên. Ma sát tác dụng?",a:["Bằng lực đẩy, ngược chiều","Cùng chiều lực đẩy","Bằng 0","Lớn hơn lực đẩy"],i:0,why:"Ma sát nghỉ cân bằng lực đẩy."},
     {id:"p56-q4",q:"Thêm điện trở song song vào mạch thì tổng điện trở?",a:["Tăng","Giảm","Không đổi","Bằng 0"],i:1,why:"Song song tạo thêm đường dẫn nên tổng điện trở giảm."},
