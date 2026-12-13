@@ -82,10 +82,10 @@ export const VUNG1_POOL = {
     {id:"m14-q4",q:"Phương trình nào có nghiệm kép x = 2?",a:["x² − 4x + 3 = 0","x² + 4x + 4 = 0","x² − 2x + 1 = 0","x² − 4x + 4 = 0"],i:3,why:"(x − 2)² = x² − 4x + 4."},
     {id:"m20-q1",q:"Đường thẳng y = 2x − 3 cắt trục Oy tại?",a:["(0; 3)","(−3; 0)","(0; −3)","(2; −3)"],i:2,why:"Đặt x = 0 thì y = −3."},
     {id:"m26-q4",q:"Dấu hiệu nào đủ để kết luận hai tam giác đồng dạng?",a:["Hai cạnh bằng nhau","Chu vi bằng nhau","Một góc bằng nhau","Ba cạnh tỉ lệ"],i:3,why:"Ba cạnh tỉ lệ là dấu hiệu đồng dạng cạnh–cạnh–cạnh."},
-    {id:"m46-q2",q:"ABCD là tứ giác nội tiếp (O). Biết góc A = 72°. Tính góc C.",a:["108°","18°","144°","72°"],i:0,why:"Tứ giác nội tiếp có hai góc đối bổ sung: 180° − 72° = 108°."},
+    {id:"m46-q2",q:"ABCD là tứ giác nội tiếp. Góc ngoài tại đỉnh A bằng 72°. Tính góc C.",a:["108°","18°","144°","72°"],i:3,why:"Góc ngoài tại một đỉnh của tứ giác nội tiếp bằng góc trong ở đỉnh ĐỐI DIỆN, nên C = 72°. Loại 108°: đó là góc trong A (bù với góc ngoài); loại 144° và 18°: không có cơ sở."},
     {id:"m48-q2",q:"Dãy 4; 9; 2; 7; 5 có trung vị là?",a:["7","5","4","9"],i:1,why:"Sắp xếp: 2; 4; 5; 7; 9; giá trị giữa là 5."},
     {id:"m55-q3",q:"Hai tiếp tuyến từ M chạm tại A, B. MA = 9 thì MB bằng?",a:["Không xác định","81","9","18"],i:2,why:"Hai tiếp tuyến từ cùng một điểm ngoài bằng nhau nên MB = MA = 9."},
-    {id:"m66-q1",q:"Góc nội tiếp chắn cung 80° có số đo bằng?",a:["40°","20°","80°","160°"],i:0,why:"Góc nội tiếp bằng nửa cung bị chắn: 80°/2 = 40°. Loại 80° vì lấy bằng cung; loại 160° vì nhân đôi; loại 20° vì chia 4."}
+    {id:"m66-q1",q:"Góc nội tiếp chắn cung 120° có số đo bằng?",a:["60°","30°","120°","240°"],i:0,why:"Góc nội tiếp bằng nửa cung bị chắn: 120°/2 = 60°. Loại 120° vì lấy bằng cung; loại 240° vì nhân đôi; loại 30° vì chia 4."}
     ]
   },
   ghenh: {
@@ -172,7 +172,7 @@ export const VUNG1_POOL = {
     {id:"m46-q3",q:"Từ điểm M ngoài (O) kẻ hai tiếp tuyến MA, MB (A, B là tiếp điểm). Biết góc AMB = 60°. Số đo góc AOB bằng?",a:["90°","180°","60°","120°"],i:3,why:"Tứ giác MAOB có góc A = góc B = 90° (tiếp tuyến vuông góc bán kính) nên góc AMB + góc AOB = 360° − 90° − 90° = 180°, suy ra góc AOB = 180° − 60° = 120°."},
     {id:"m48-q4",q:"Dãy 10; 12; 14; 16 có trung vị bằng?",a:["12","13","15","14"],i:1,why:"Có chẵn giá trị nên trung vị là (12 + 14)/2 = 13."},
     {id:"m55-q4",q:"Khoảng cách từ O đến một tiếp tuyến của (O; 4) là?",a:["4","8","2","16"],i:0,why:"Tiếp tuyến cách tâm đúng một bán kính."},
-    {id:"m66-q2",q:"Góc nội tiếp chắn nửa đường tròn có số đo bằng?",a:["90°","45°","60°","180°"],i:0,why:"Nửa đường tròn là 180° nên góc nội tiếp bằng 90°. Loại 45° vì chia đôi thêm lần nữa; loại 60° không có cơ sở; loại 180° là số đo cung chứ không phải góc."}
+    {id:"m66-q2",q:"Góc ở tâm chắn cung 130° có số đo bằng?",a:["260°","65°","130°","115°"],i:2,why:"Góc ở tâm có số đo bằng số đo cung bị chắn: 130°. Loại 65°: đó là nửa cung, dùng cho góc nội tiếp; loại 260°: nhân đôi; loại 115°: không có cơ sở."}
     ]
   },
   v2dongvan: {
@@ -345,7 +345,7 @@ export const VUNG1_POOL = {
     {id:"m27-q4",q:"Hai tiếp tuyến từ M chạm đường tròn tại A, B và góc AMB = 70°. Cung nhỏ AB đo?",a:["140°","90°","70°","110°"],i:3,why:"Cung nhỏ AB = 180° − 70° = 110°."},
     {id:"m47-q1",q:"Tứ giác ABCD nội tiếp có góc B = 115°. Tính góc D.",a:["115°","55°","65°","230°"],i:2,why:"B + D = 180° nên D = 180° − 115° = 65°."},
     {id:"m49-q2",q:"Giải phương trình có ẩn ở mẫu, việc bắt buộc là?",a:["Bỏ qua nghiệm lạ","Bình phương hai vế","Nhân cả hai vế với x","Tìm điều kiện xác định"],i:3,why:"Mẫu phải khác 0, nên phải đặt điều kiện xác định trước khi giải."},
-    {id:"m56-q3",q:"Tứ giác ABCD nội tiếp, góc B = 110°. Góc D bằng?",a:["20°","140°","70°","110°"],i:2,why:"Hai góc đối bổ sung: 180° − 110° = 70°."},
+    {id:"m56-q3",q:"Tứ giác ABCD nội tiếp đường tròn. Khẳng định nào luôn đúng?",a:["AC = BD","AB = CD","A + B = 180°","A + C = 180°"],i:3,why:"Chỉ hai góc ĐỐI mới bù nhau: A + C = 180° và B + D = 180°. Loại A + B: A và B là hai góc kề; loại AB = CD và AC = BD: tứ giác nội tiếp bất kỳ không bảo đảm các cạnh hay đường chéo bằng nhau."},
     {id:"m66-q5",q:"Từ điểm M nằm ngoài đường tròn kẻ hai tiếp tuyến MA, MB. Kết luận nào đúng?",a:["MA = MB","MA < MB","MA = 2·MB","MA > MB"],i:0,why:"Hai tiếp tuyến kẻ từ một điểm ngoài đường tròn có độ dài bằng nhau: MA = MB. Loại MA > MB, MA < MB, MA = 2·MB: cả ba đều sai khi nói hai tiếp tuyến khác độ dài, trái với tính chất này."}
     ]
   },
@@ -452,7 +452,7 @@ export const VUNG1_POOL = {
     {id:"m54-q1",q:"Thuê xe 100k rồi 20k mỗi km. Hàm chi phí theo x km là?",a:["100x + 20","120x","20 + 100x","100 + 20x"],i:3,why:"Cố định 100k, mỗi km thêm 20k."},
     {id:"m60-q4",q:"Cho x² − 6x + 5 = 0 có hai nghiệm x₁, x₂. Giá trị x₁² + x₂² bằng?",a:["26","36","16","11"],i:0,why:"x₁² + x₂² = (x₁ + x₂)² − 2x₁x₂ = 6² − 2·5 = 26. Loại 16 vì trừ 20 (lấy 4x₁x₂) thay vì trừ 10; loại 36 vì quên trừ 2x₁x₂; loại 11 vì lấy S² − P² = 36 − 25 thay vì S² − 2P."},
     {id:"m63-q4",q:"Số nào sau đây là nghiệm của bất phương trình 5x − 4 < 6?",a:["1","4","2","3"],i:0,why:"5x < 10 nên x < 2, chỉ số 1 thỏa. Loại 2 vì 5·2 − 4 = 6, không nhỏ hơn 6; loại 3 và 4 vì vế trái còn lớn hơn nữa."},
-    {id:"m65-q4",q:"Giá trị của cos 60° bằng?",a:["√3/2","1/2","1","√2/2"],i:1,why:"cos 60° = 1/2. Loại √3/2 là sin 60°; loại √2/2 là cos 45°; loại 1 là cos 0°."},
+    {id:"m65-q4",q:"Giá trị của cos 60° bằng?",a:["√3/2","1/2","0","√2/2"],i:1,why:"cos 60° = 1/2. Loại √3/2 là sin 60°; loại √2/2 là cos 45°; loại 0 là cos 90°."},
     {id:"m5-q4",q:"Chu vi đường tròn bán kính 3 là?",a:["6π","3π","9π","12π"],i:0,why:"Chu vi đường tròn C = 2πr; thay r = 3 được C = 2π·3 = 6π."},
     {id:"m6-q2",q:"Δ của x² + 2x + 1 bằng?",a:["1","0","4","8"],i:1,why:"Δ = 4 − 4 = 0, nghiệm kép x = −1."},
     {id:"m13-q4",q:"Giải √x + 2 = 5 (căn chỉ trên x).",a:["7","25","9","3"],i:2,why:"Chuyển 2 sang vế phải: √x = 3, bình phương hai vế được x = 9 (thỏa x ≥ 0)."},
@@ -546,7 +546,7 @@ export const VUNG1_POOL = {
     {id:"m18-q2",q:"Gieo hai xúc xắc, xác suất có ít nhất một mặt 6 là?",a:["1/36","11/36","1/6","5/36"],i:1,why:"Liệt kê 36 cặp: 6 cặp có số thứ nhất bằng 6, 6 cặp có số thứ hai bằng 6, cặp (6;6) đếm hai lần nên có 6 + 6 − 1 = 11 cặp thuận lợi. Xác suất 11/36."},
     {id:"m25-q4",q:"Hàm số nào đồng biến trên ℝ?",a:["y = 1/x","y = 2x + 1","y = −x²","y = −2x + 1"],i:1,why:"Hệ số góc 2 > 0 nên hàm tăng khi x tăng."},
     {id:"m28-q4",q:"Khối lập phương cạnh 3 có diện tích toàn phần là?",a:["27","36","18","54"],i:3,why:"Hình lập phương có 6 mặt vuông cạnh 3, mỗi mặt 9: S = 6·9 = 54."},
-    {id:"m47-q4",q:"Dấu hiệu nào đủ kết luận tứ giác ABCD nội tiếp?",a:["AC vuông góc BD","AB = CD","A + C = 180°","A = B"],i:2,why:"Tổng hai góc đối bằng 180° là dấu hiệu nhận biết tứ giác nội tiếp."},
+    {id:"m47-q4",q:"Hai đỉnh B, C của tứ giác ABCD cùng nhìn cạnh AD dưới hai góc bằng nhau. Kết luận nào đúng?",a:["AD là đường kính","ABCD là hình thang","Bốn điểm A, B, C, D cùng thuộc một đường tròn","AB = CD"],i:2,why:"Hai điểm cùng nhìn một đoạn thẳng dưới hai góc bằng nhau thì cùng thuộc cung chứa góc dựng trên đoạn đó, nên bốn điểm cùng thuộc một đường tròn. Loại hình thang, AB = CD, AD là đường kính: không suy ra được từ giả thiết."},
     {id:"m49-q5",q:"Chiến lược phân bổ thời gian hợp lý cho một đề thi là?",a:["Làm câu cuối trước","Dành đều thời gian cho mỗi câu","Không kiểm tra lại bài","Làm câu chắc trước, câu khó sau"],i:3,why:"Giải các câu chắc trước giúp lấy điểm tối đa và giữ thời gian cho câu khó."},
     {id:"m58-q2",q:"Bài toán có tham số m, bước đầu nên làm gì?",a:["Xác định điều kiện với m","Thay ngay m = 0","Chọn m tùy ý","Bỏ qua tham số"],i:0,why:"Điều kiện với m giới hạn nghiệm hợp lệ."},
     {id:"m68-q3",q:"Hình chữ nhật có chu vi 30 cm, chiều dài hơn chiều rộng 3 cm. Diện tích bằng?",a:["45 cm²","54 cm²","36 cm²","50 cm²"],i:1,why:"Nửa chu vi là 15: dài + rộng = 15 và dài − rộng = 3, suy ra dài 9 cm, rộng 6 cm, diện tích 54 cm². Loại 36 vì lấy 6²; loại 45 vì lấy 9·5; loại 50 vì lấy 10·5."}
@@ -684,7 +684,7 @@ export const VUNG1_POOL = {
     {id:"m57-q1",q:"Gieo xúc xắc công bằng, xác suất mặt 6 là?",a:["1/6","1/3","1/2","6"],i:0,why:"Có 6 mặt đồng khả năng nên P = 1/6."},
     {id:"m62-q3",q:"Hệ {x + 2y = 8; 3x − 2y = 0} có nghiệm là?",a:["(2; 3)","(4; 2)","(3; 2)","(1; 3)"],i:0,why:"Cộng hai phương trình: 4x = 8 nên x = 2, thay vào x + 2y = 8 được y = 3. Loại (3; 2) vì 3x − 2y = 5; loại (4; 2) vì 3x − 2y = 8; loại (1; 3) vì x + 2y = 7."},
     {id:"m64-q3",q:"Hai đường thẳng y = −x + 3 và y = −x + 7 quan hệ thế nào?",a:["Vuông góc","Trùng nhau","Song song","Cắt nhau tại một điểm"],i:2,why:"Cùng a = −1 và khác b (3 ≠ 7) nên song song. Loại “cắt nhau” và “trùng nhau” vì a bằng nhau nhưng b khác nhau; loại “vuông góc” vì hai đường cùng phương nên không cắt nhau."},
-    {id:"m67-q3",q:"Mốt của dãy 2, 3, 3, 4, 5 là?",a:["3","2","4","5"],i:0,why:"Giá trị 3 xuất hiện hai lần, nhiều hơn mọi giá trị khác nên là mốt. Loại 2, 4, 5 vì mỗi giá trị chỉ xuất hiện một lần."},
+    {id:"m67-q3",q:"Mốt của dãy 4, 6, 6, 7, 9, 9, 9 là?",a:["6","4","7","9"],i:3,why:"Giá trị 9 xuất hiện ba lần, nhiều nhất nên là mốt. Loại 4 và 7 vì chỉ xuất hiện một lần; loại 6 vì xuất hiện hai lần, ít hơn 9."},
     {id:"m10-q4",q:"Điều kiện để tứ giác nội tiếp là?",a:["Hai góc đối bằng nhau","Có một góc vuông","Bốn cạnh bằng nhau","Tổng hai góc đối bằng 180°"],i:3,why:"Dấu hiệu kinh điển: tổng hai góc đối bằng 180°."},
     {id:"m12-q2",q:"Hệ {2x + 3y = 12; x = y + 1}. Giá trị y là?",a:["4","3","1","2"],i:3,why:"Thay x = y + 1: 2(y + 1) + 3y = 12 → 5y = 10 → y = 2."},
     {id:"m14-q3",q:"Theo Viète, tích nghiệm của 3x² + 6x − 5 = 0 là?",a:["−2","2","−5/3","5/3"],i:2,why:"Viète: tích hai nghiệm bằng c/a; ở đây a = 3, c = −5 nên x₁x₂ = −5/3."},

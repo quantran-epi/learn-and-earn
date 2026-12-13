@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "math",
-  "version": "1c51e0ed55",
+  "version": "d9c2644ed0",
   "steps": [
     {
       "id": "m1",
@@ -2373,11 +2373,11 @@
           "options": [
             "√3/2",
             "1/2",
-            "1",
+            "0",
             "√2/2"
           ],
           "answer": 1,
-          "why": "cos 60° = 1/2. Loại √3/2 là sin 60°; loại √2/2 là cos 45°; loại 1 là cos 0°."
+          "why": "cos 60° = 1/2. Loại √3/2 là sin 60°; loại √2/2 là cos 45°; loại 0 là cos 90°."
         },
         {
           "id": "m65-q5",
@@ -2433,15 +2433,15 @@
         },
         {
           "id": "m67-q3",
-          "q": "Mốt của dãy 2, 3, 3, 4, 5 là?",
+          "q": "Mốt của dãy 4, 6, 6, 7, 9, 9, 9 là?",
           "options": [
-            "3",
-            "2",
+            "6",
             "4",
-            "5"
+            "7",
+            "9"
           ],
-          "answer": 0,
-          "why": "Giá trị 3 xuất hiện hai lần, nhiều hơn mọi giá trị khác nên là mốt. Loại 2, 4, 5 vì mỗi giá trị chỉ xuất hiện một lần."
+          "answer": 3,
+          "why": "Giá trị 9 xuất hiện ba lần, nhiều nhất nên là mốt. Loại 4 và 7 vì chỉ xuất hiện một lần; loại 6 vì xuất hiện hai lần, ít hơn 9."
         },
         {
           "id": "m67-q4",
@@ -3992,15 +3992,15 @@
         },
         {
           "id": "m46-q2",
-          "q": "ABCD là tứ giác nội tiếp (O). Biết góc A = 72°. Tính góc C.",
+          "q": "ABCD là tứ giác nội tiếp. Góc ngoài tại đỉnh A bằng 72°. Tính góc C.",
           "options": [
             "108°",
             "18°",
             "144°",
             "72°"
           ],
-          "answer": 0,
-          "why": "Tứ giác nội tiếp có hai góc đối bổ sung: 180° − 72° = 108°."
+          "answer": 3,
+          "why": "Góc ngoài tại một đỉnh của tứ giác nội tiếp bằng góc trong ở đỉnh ĐỐI DIỆN, nên C = 72°. Loại 108°: đó là góc trong A (bù với góc ngoài); loại 144° và 18°: không có cơ sở."
         },
         {
           "id": "m46-q3",
@@ -4092,15 +4092,15 @@
         },
         {
           "id": "m47-q4",
-          "q": "Dấu hiệu nào đủ kết luận tứ giác ABCD nội tiếp?",
+          "q": "Hai đỉnh B, C của tứ giác ABCD cùng nhìn cạnh AD dưới hai góc bằng nhau. Kết luận nào đúng?",
           "options": [
-            "AC vuông góc BD",
-            "AB = CD",
-            "A + C = 180°",
-            "A = B"
+            "AD là đường kính",
+            "ABCD là hình thang",
+            "Bốn điểm A, B, C, D cùng thuộc một đường tròn",
+            "AB = CD"
           ],
           "answer": 2,
-          "why": "Tổng hai góc đối bằng 180° là dấu hiệu nhận biết tứ giác nội tiếp."
+          "why": "Hai điểm cùng nhìn một đoạn thẳng dưới hai góc bằng nhau thì cùng thuộc cung chứa góc dựng trên đoạn đó, nên bốn điểm cùng thuộc một đường tròn. Loại hình thang, AB = CD, AD là đường kính: không suy ra được từ giả thiết."
         },
         {
           "id": "m47-q5",
@@ -4370,15 +4370,15 @@
         },
         {
           "id": "m56-q3",
-          "q": "Tứ giác ABCD nội tiếp, góc B = 110°. Góc D bằng?",
+          "q": "Tứ giác ABCD nội tiếp đường tròn. Khẳng định nào luôn đúng?",
           "options": [
-            "20°",
-            "140°",
-            "70°",
-            "110°"
+            "AC = BD",
+            "AB = CD",
+            "A + B = 180°",
+            "A + C = 180°"
           ],
-          "answer": 2,
-          "why": "Hai góc đối bổ sung: 180° − 110° = 70°."
+          "answer": 3,
+          "why": "Chỉ hai góc ĐỐI mới bù nhau: A + C = 180° và B + D = 180°. Loại A + B: A và B là hai góc kề; loại AB = CD và AC = BD: tứ giác nội tiếp bất kỳ không bảo đảm các cạnh hay đường chéo bằng nhau."
         },
         {
           "id": "m56-q4",
@@ -4473,27 +4473,27 @@
       "questions": [
         {
           "id": "m66-q1",
-          "q": "Góc nội tiếp chắn cung 80° có số đo bằng?",
+          "q": "Góc nội tiếp chắn cung 120° có số đo bằng?",
           "options": [
-            "40°",
-            "20°",
-            "80°",
-            "160°"
+            "60°",
+            "30°",
+            "120°",
+            "240°"
           ],
           "answer": 0,
-          "why": "Góc nội tiếp bằng nửa cung bị chắn: 80°/2 = 40°. Loại 80° vì lấy bằng cung; loại 160° vì nhân đôi; loại 20° vì chia 4."
+          "why": "Góc nội tiếp bằng nửa cung bị chắn: 120°/2 = 60°. Loại 120° vì lấy bằng cung; loại 240° vì nhân đôi; loại 30° vì chia 4."
         },
         {
           "id": "m66-q2",
-          "q": "Góc nội tiếp chắn nửa đường tròn có số đo bằng?",
+          "q": "Góc ở tâm chắn cung 130° có số đo bằng?",
           "options": [
-            "90°",
-            "45°",
-            "60°",
-            "180°"
+            "260°",
+            "65°",
+            "130°",
+            "115°"
           ],
-          "answer": 0,
-          "why": "Nửa đường tròn là 180° nên góc nội tiếp bằng 90°. Loại 45° vì chia đôi thêm lần nữa; loại 60° không có cơ sở; loại 180° là số đo cung chứ không phải góc."
+          "answer": 2,
+          "why": "Góc ở tâm có số đo bằng số đo cung bị chắn: 130°. Loại 65°: đó là nửa cung, dùng cho góc nội tiếp; loại 260°: nhân đôi; loại 115°: không có cơ sở."
         },
         {
           "id": "m66-q3",

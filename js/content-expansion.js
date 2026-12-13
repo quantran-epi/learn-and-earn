@@ -111,7 +111,7 @@ export const EXPANSION_STEPS = {
       questions: [
         { id: 'm56-q1', q: 'Góc nội tiếp chắn cung 150°. Số đo góc là?', options: ['75°', '150°', '300°', '37,5°'], answer: 0, why: 'Góc nội tiếp bằng nửa số đo cung bị chắn: 150° : 2 = 75°.' },
         { id: 'm56-q2', q: 'Góc ở tâm chắn cung 80°. Số đo góc nội tiếp chắn cùng cung là?', options: ['20°', '40°', '80°', '160°'], answer: 1, why: 'Góc nội tiếp bằng nửa góc ở tâm cùng cung: 80/2 = 40°.' },
-        { id: 'm56-q3', q: 'Tứ giác ABCD nội tiếp, góc B = 110°. Góc D bằng?', options: ['70°', '110°', '140°', '20°'], answer: 0, why: 'Hai góc đối bổ sung: 180° − 110° = 70°.' },
+        { id: 'm56-q3', q: 'Tứ giác ABCD nội tiếp đường tròn. Khẳng định nào luôn đúng?', options: ['A + B = 180°', 'A + C = 180°', 'AB = CD', 'AC = BD'], answer: 1, why: 'Chỉ hai góc ĐỐI mới bù nhau: A + C = 180° và B + D = 180°. Loại A + B: A và B là hai góc kề; loại AB = CD và AC = BD: tứ giác nội tiếp bất kỳ không bảo đảm các cạnh hay đường chéo bằng nhau.' },
         { id: 'm56-q4', q: 'Góc tạo bởi tiếp tuyến và dây cung chắn cung 100°. Góc đó bằng?', options: ['50°', '100°', '200°', '25°'], answer: 0, why: 'Góc tiếp tuyến–dây cung bằng nửa số đo cung chắn.' },
       ],
     },

@@ -272,7 +272,7 @@ export const MATH_EXTRA_LESSONS = [
     formula: 'Góc nội tiếp = ½ · góc ở tâm',
     questions: [
       { id: 'm46-q1', q: 'Trên đường tròn (O), góc nội tiếp chắn cung AB đo 130°. Góc đó bằng?', options: ['50°', '65°', '130°', '260°'], answer: 1, why: 'Góc nội tiếp bằng nửa số đo cung: 130°/2 = 65°.' },
-      { id: 'm46-q2', q: 'ABCD là tứ giác nội tiếp (O). Biết góc A = 72°. Tính góc C.', options: ['72°', '108°', '144°', '18°'], answer: 1, why: 'Tứ giác nội tiếp có hai góc đối bổ sung: 180° − 72° = 108°.' },
+      { id: 'm46-q2', q: 'ABCD là tứ giác nội tiếp. Góc ngoài tại đỉnh A bằng 72°. Tính góc C.', options: ['72°', '108°', '144°', '18°'], answer: 0, why: 'Góc ngoài tại một đỉnh của tứ giác nội tiếp bằng góc trong ở đỉnh ĐỐI DIỆN, nên C = 72°. Loại 108°: đó là góc trong A (bù với góc ngoài); loại 144° và 18°: không có cơ sở.' },
       { id: 'm46-q3', q: 'Từ điểm M ngoài (O) kẻ hai tiếp tuyến MA, MB (A, B là tiếp điểm). Biết góc AMB = 60°. Số đo góc AOB bằng?', options: ['60°', '90°', '120°', '180°'], answer: 2, why: 'Tứ giác MAOB có góc A = góc B = 90° (tiếp tuyến vuông góc bán kính) nên góc AMB + góc AOB = 360° − 90° − 90° = 180°, suy ra góc AOB = 180° − 60° = 120°.' },
       { id: 'm46-q4', q: 'Hai tiếp tuyến từ M chạm (O) tại A và B. Biết MA = 7 thì MB bằng?', options: ['3,5', '7', '14', '49'], answer: 1, why: 'Hai tiếp tuyến từ cùng một điểm ngoài đường tròn có độ dài bằng nhau.' },
       { id: 'm46-q5', q: 'Đường thẳng d cách tâm O một đoạn bằng bán kính R. d là gì của đường tròn?', options: ['Cát tuyến', 'Tiếp tuyến', 'Đường kính', 'Không cắt'], answer: 1, why: 'Khoảng cách từ tâm đến đường thẳng bằng bán kính thì đường thẳng tiếp xúc đường tròn.' },
@@ -292,7 +292,7 @@ export const MATH_EXTRA_LESSONS = [
       { id: 'm47-q1', q: 'Tứ giác ABCD nội tiếp có góc B = 115°. Tính góc D.', options: ['55°', '65°', '115°', '230°'], answer: 1, why: 'B + D = 180° nên D = 180° − 115° = 65°.' },
       { id: 'm47-q2', q: 'Đa giác đều 12 cạnh có góc ở tâm bằng?', options: ['12°', '24°', '30°', '60°'], answer: 2, why: 'Chia đều 360° quanh tâm cho 12 đỉnh: 360° : 12 = 30° mỗi góc ở tâm.' },
       { id: 'm47-q3', q: 'Mỗi góc trong của ngũ giác đều bằng?', options: ['72°', '108°', '120°', '144°'], answer: 1, why: '(5 − 2)·180°/5 = 108°.' },
-      { id: 'm47-q4', q: 'Dấu hiệu nào đủ kết luận tứ giác ABCD nội tiếp?', options: ['AB = CD', 'A + C = 180°', 'A = B', 'AC vuông góc BD'], answer: 1, why: 'Tổng hai góc đối bằng 180° là dấu hiệu nhận biết tứ giác nội tiếp.' },
+      { id: 'm47-q4', q: 'Hai đỉnh B, C của tứ giác ABCD cùng nhìn cạnh AD dưới hai góc bằng nhau. Kết luận nào đúng?', options: ['ABCD là hình thang', 'Bốn điểm A, B, C, D cùng thuộc một đường tròn', 'AB = CD', 'AD là đường kính'], answer: 1, why: 'Hai điểm cùng nhìn một đoạn thẳng dưới hai góc bằng nhau thì cùng thuộc cung chứa góc dựng trên đoạn đó, nên bốn điểm cùng thuộc một đường tròn. Loại hình thang, AB = CD, AD là đường kính: không suy ra được từ giả thiết.' },
       { id: 'm47-q5', q: 'Tứ giác nội tiếp ABCD có góc ngoài tại B bằng 80°. Góc D bằng?', options: ['80°', '100°', '10°', '160°'], answer: 0, why: 'Góc ngoài tại B bằng góc trong đối diện D.' },
     ],
   },
