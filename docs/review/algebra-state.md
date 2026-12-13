@@ -606,3 +606,9 @@ thành test những cái ĐÃ CÓ CA THẬT." — không xây test phòng xa kh�
   TỰ BẮT: bản đầu dùng nhiễu "Phản xạ toàn phần"/WHY "góc tới hạn" (lớp 11) —
   scope-keywords bắt đúng, đổi sang "Bị hấp thụ hoàn toàn".
 - Toán: chờ.
+
+## VÒNG 15 CHỐT
+Anh 1 HIGH + 1 MED + 3 LOW `1374cc3` · Lý 3 LOW `23daa6a` · Toán 1 LOW `2a32404`.
+⇒ v15 CÓ LỖI (HIGH e25-q2 do tôi gây v14). **Chuỗi mới = v16 + v17.**
+BÀI HỌC mới: log ghi "đã đổi X" KHÔNG có nghĩa cặp trùng đã hết — v14 tôi đổi m56-q3
+nhưng m66-q4 vẫn trùng khít. Phải quét lại bằng script sau mỗi lần sửa trùng.
