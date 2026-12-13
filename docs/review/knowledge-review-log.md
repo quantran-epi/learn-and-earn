@@ -827,3 +827,27 @@ QUY TẮC: WHY có cụm "duy nhất đúng trong N lựa chọn" / "không có 
    0 °C. SỬA: "Nóng chảy hoàn toàn 0,2 kg nước đá ở 0 °C..." — fd452cd, live 3439484586.
 Trùng lặp: p11/p33 gần chủ đề nhưng số liệu câu khác → GIỮ (luật sếp).
 p47-q2 + p54-q2 đối chiếu registry: đúng, không đụng.
+
+## LỆNH SẾP (v19): chạy 2 vòng nữa rồi DỪNG
+- Chạy v19 + v20 đủ 3 môn.
+- v20 xong mà chưa đạt 2 vòng liên tiếp 0 lỗi mọi mức ⇒ STOP loop review.
+- Trước khi dừng: dọn SẠCH mọi lỗi KIẾN THỨC SAI (HIGH): đáp án sai, 2 đáp án đúng,
+  nhiễu còn đúng, ngoài lớp 9, WHY dạy sai luật. LOW hình thức (trùng dạng ôn tập,
+  chữ nghĩa) ghi log, không cần dọn hết.
+- Báo tổng kết cuối: số vòng, lỗi còn lại, live version.
+
+## Vòng 19 (đang chạy)
+- Toán: 0 HIGH / 0 MED / 1 LOW (m30-q4 "b nhỏ nhất" — agent không khẳng định sai;
+  kiểm độc lập 5√2/2√5/10√5/25√2 là 4 giá trị khác nhau ⇒ không sửa).
+- Lý: 0/0/0. Cảnh báo p47-q1 vs p7-q1 xác nhận cố ý đúng (hai chiều truyền ngược).
+- Anh: chờ agent.
+
+## Vòng 19 kết quả: Toán 0/0/1 LOW · Lý 0/0/0 · Anh 0/0/5 LOW
+- m30-q4 (LOW, GIỮ): "b nhỏ nhất" — agent không khẳng định sai; 4 phương án là 4 giá
+  trị khác nhau (5√2≈7,07; 2√5≈4,47; 10√5≈22,4; 25√2≈35,4); peer tự kiểm xác nhận.
+- Lý: sạch, 0 lỗi.
+- Anh 5 LOW, SỬA CẢ 5 (ưu tiên dọn nhiễu tranh cãi theo lệnh sếp):
+  e36-q1 some→the/no article; e36-q4 some→half; e44-q1 who→that (mệnh đề không hạn
+  định cấm that); e71-q4 WHY "need modal chỉ ở câu hỏi/phủ định"; e64 fact sẽ→will.
+  3fc384c238 live.
+⇒ v19 CÓ lỗi (LOW). Cần v20. Nếu v20 cũng có lỗi ⇒ dừng theo lệnh sếp sau khi dọn HIGH.
