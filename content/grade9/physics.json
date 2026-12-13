@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "physics",
-  "version": "9ef5e4d39b",
+  "version": "1da5afb8f4",
   "steps": [
     {
       "id": "p1",
@@ -1031,7 +1031,7 @@
             "Hiệu điện thế định mức để thiết bị hoạt động bình thường"
           ],
           "answer": 3,
-          "why": "Con số vôn ghi trên thiết bị là hiệu điện thế định mức: mắc đúng 220 V thì thiết bị hoạt động bình thường. Ba phương án còn lại sai đơn vị: vôn không phải ampe (dòng điện), không phải ôm (điện trở), không phải oát (công suất)."
+          "why": "Con số vôn ghi trên thiết bị là hiệu điện thế định mức: mắc đúng 220 V thì thiết bị hoạt động bình thường. Các nhiễu sai đơn vị: vôn không phải ampe (dòng điện), không phải ôm (điện trở), không phải oát (công suất)."
         },
         {
           "id": "p35-q5",
@@ -1547,7 +1547,7 @@
             "Khúc xạ",
             "Bảo toàn năng lượng",
             "Quán tính",
-            "Tác dụng – phản tác dụng"
+            "Định luật phản xạ ánh sáng"
           ],
           "answer": 2,
           "why": "Định luật I khẳng định mọi vật có quán tính."
@@ -2020,13 +2020,13 @@
           "id": "p25-q1",
           "q": "Âm thanh là loại sóng gì?",
           "options": [
-            "Sóng cơ",
             "Sóng ánh sáng",
-            "Sóng điện từ",
-            "Sóng nhiệt"
+            "Sóng nhiệt",
+            "Sóng cơ",
+            "Không phải sóng"
           ],
-          "answer": 0,
-          "why": "Âm thanh cần môi trường vật chất để truyền nên là sóng cơ. Loại sóng điện từ và sóng ánh sáng vì truyền được trong chân không; “sóng nhiệt” không phải loại sóng trong chương trình."
+          "answer": 2,
+          "why": "Âm thanh cần môi trường vật chất để truyền nên là sóng cơ. Sóng ánh sáng là loại sóng khác; “sóng nhiệt” không phải loại sóng trong chương trình; âm thanh đúng là sóng."
         },
         {
           "id": "p25-q2",
@@ -3307,7 +3307,7 @@
             "Tăng dần"
           ],
           "answer": 3,
-          "why": "Vận tốctăng dần nên động năng tăng dần."
+          "why": "Vận tốc tăng dần nên động năng tăng dần."
         },
         {
           "id": "p23-q3",

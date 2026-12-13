@@ -83,7 +83,7 @@ export const PHYSICS_STEPS = [
       { id: 'p4-q1', q: 'Đi 120 m trong 20 s. Vận tốc trung bình là?', options: ['4 m/s', '6 m/s', '10 m/s', '12 m/s'], answer: 1, why: 'v = s/t = 120/20 = 6 m/s.' },
       { id: 'p4-q2', q: 'Đơn vị đo lực là?', options: ['J', 'W', 'N', 'Pa'], answer: 2, why: 'Lực đo bằng niu-tơn (N).' },
       { id: 'p4-q3', q: 'Xe đang chạy trên đường phẳng, tài xế đạp phanh. Lực nào làm xe chậm dần?', options: ['Lực phanh ngược chiều chuyển động', 'Trọng lực của xe', 'Lực đỡ của mặt đường', 'Lực phanh cùng chiều chuyển động'], answer: 0, why: 'Lực phanh cùng phương, ngược chiều chuyển động nên làm vận tốc giảm dần.' },
-      { id: 'p4-q4', q: 'Định luật I Niu-tơn còn gọi là định luật nào?', options: ['Quán tính', 'Tác dụng – phản tác dụng', 'Bảo toàn năng lượng', 'Khúc xạ'], answer: 0, why: 'Định luật I khẳng định mọi vật có quán tính.' },
+      { id: 'p4-q4', q: 'Định luật I Niu-tơn còn gọi là định luật nào?', options: ['Quán tính', 'Định luật phản xạ ánh sáng', 'Bảo toàn năng lượng', 'Khúc xạ'], answer: 0, why: 'Định luật I khẳng định mọi vật có quán tính.' },
     ],
   },
   {
@@ -369,7 +369,7 @@ export const PHYSICS_STEPS = [
     formula: 'Cơ năng = động năng + thế năng',
     questions: [
       { id: 'p23-q1', q: 'Thành phần của cơ năng là gì?', options: ['Nhiệt năng và điện năng', 'Động năng và thế năng', 'Áp suất và thể tích', 'Công suất và thời gian'], answer: 1, why: 'Cơ năng gồm động năng và thế năng.' },
-      { id: 'p23-q2', q: 'Vật rơi từ trên cao xuống, bỏ qua sức cản không khí. Động năng của vật?', options: ['Tăng dần', 'Giảm dần', 'Không đổi', 'Bằng không'], answer: 0, why: 'Vận tốctăng dần nên động năng tăng dần.' },
+      { id: 'p23-q2', q: 'Vật rơi từ trên cao xuống, bỏ qua sức cản không khí. Động năng của vật?', options: ['Tăng dần', 'Giảm dần', 'Không đổi', 'Bằng không'], answer: 0, why: 'Vận tốc tăng dần nên động năng tăng dần.' },
       { id: 'p23-q3', q: 'Vật rơi từ trên cao xuống (bỏ qua sức cản không khí). Khi độ cao giảm thì?', options: ['Động năng giảm, thế năng tăng', 'Động năng tăng, thế năng giảm', 'Cả hai đều tăng', 'Cả hai đều giảm'], answer: 1, why: 'Vận tốc tăng nên động năng tăng; độ cao giảm nên thế năng giảm, tổng cơ năng không đổi.' },
       { id: 'p23-q4', q: 'Khi có ma sát, cơ năng của hệ?', options: ['Luôn tăng', 'Giảm vì cơ năng chuyển hoá thành nhiệt năng', 'Không đổi', 'Bằng động năng'], answer: 1, why: 'Ma sát biến một phần cơ năng thành nhiệt năng.' },
     ],
@@ -402,7 +402,7 @@ export const PHYSICS_STEPS = [
     ],
     formula: 'f = 1/T; v = s/t',
     questions: [
-      { id: 'p25-q1', q: 'Âm thanh là loại sóng gì?', options: ['Sóng điện từ', 'Sóng cơ', 'Sóng ánh sáng', 'Sóng nhiệt'], answer: 1, why: 'Âm thanh cần môi trường vật chất để truyền nên là sóng cơ. Loại sóng điện từ và sóng ánh sáng vì truyền được trong chân không; “sóng nhiệt” không phải loại sóng trong chương trình.' },
+      { id: 'p25-q1', q: 'Âm thanh là loại sóng gì?', options: ['Sóng cơ', 'Sóng ánh sáng', 'Sóng nhiệt', 'Không phải sóng'], answer: 0, why: 'Âm thanh cần môi trường vật chất để truyền nên là sóng cơ. Sóng ánh sáng là loại sóng khác; “sóng nhiệt” không phải loại sóng trong chương trình; âm thanh đúng là sóng.' },
       { id: 'p25-q2', q: 'Muốn âm to hơn cần tăng đại lượng nào?', options: ['Tần số', 'Chu kỳ', 'Biên độ', 'Vận tốc truyền'], answer: 2, why: 'Biên độ dao động càng lớn thì âm càng to.' },
       { id: 'p25-q3', q: 'Âm có tần số thấp thì cao độ của nó?', options: ['Cao hơn', 'Thấp hơn', 'To hơn', 'Không đổi'], answer: 1, why: 'Tần số thấp cho cao độ thấp, âm trầm.' },
       { id: 'p25-q4', q: 'Âm thanh truyền nhanh nhất trong môi trường nào?', options: ['Gỗ', 'Không khí', 'Nước', 'Thép'], answer: 3, why: 'Chất rắn như thép truyền âm nhanh hơn chất lỏng và chất khí.' },
