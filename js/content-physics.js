@@ -27,7 +27,7 @@ export const PHYSICS_STEPS = [
       'Ngoài nguồn, chiều dòng điện quy ước từ cực dương sang cực âm (bên trong nguồn ngược lại).',
       'Ampe kế mắc nối tiếp; vôn kế mắc song song.',
     ],
-    formula: 'U đo bằng vôn kế (V) ; I đo bằng ampe kế (A)',
+    formula: 'Ampe kế: A · Vôn kế: V',
     questions: [
       { id: 'p2-q1', q: 'Đơn vị đo cường độ dòng điện là?', options: ['Vôn', 'Ampe', 'Ôm', 'Oát'], answer: 1, why: 'Cường độ dòng điện đo bằng ampe (A).' },
       { id: 'p2-q2', q: 'Dụng cụ đo hiệu điện thế là?', options: ['Ampe kế', 'Vôn kế', 'Nhiệt kế', 'Cân'], answer: 1, why: 'Vôn kế mắc song song với đoạn mạch cần đo hiệu điện thế.' },
@@ -94,7 +94,7 @@ export const PHYSICS_STEPS = [
       'Đi từ môi trường chiết quang kém sang chiết quang hơn, tia khúc xạ lệch về phía pháp tuyến.',
       'Lăng kính tách ánh sáng trắng thành dải màu: tán sắc.',
     ],
-    formula: 'Tia lệch về phía pháp tuyến khi đi sang môi trường chiết quang hơn',
+    formula: 'Sang môi trường chiết quang hơn: lệch về pháp tuyến',
     questions: [
       { id: 'p7-q1', q: 'Ánh sáng đi xiên góc từ không khí vào nước thì tia khúc xạ?', options: ['Lệch xa pháp tuyến', 'Lệch về pháp tuyến', 'Không đổi hướng', 'Dừng hẳn'], answer: 1, why: 'Nước chiết quang hơn không khí nên tia lệch về phía pháp tuyến.' },
       { id: 'p7-q3', q: 'Hiện tượng ánh sáng trắng tách thành nhiều màu gọi là?', options: ['Phản xạ', 'Tán xạ', 'Tán sắc', 'Dẫn nhiệt'], answer: 2, why: 'Tán sắc làm các màu khúc xạ khác nhau và tách ra.' },
@@ -132,7 +132,7 @@ export const PHYSICS_STEPS = [
     questions: [
       { id: 'p5-q1', q: 'Dao động có chu kỳ 0,2 s. Tần số là?', options: ['2 Hz', '5 Hz', '0,2 Hz', '20 Hz'], answer: 1, why: 'f = 1/T = 1/0,2 = 5 Hz.' },
       { id: 'p5-q2', q: 'Âm thanh KHÔNG truyền được qua môi trường nào?', options: ['Chân không', 'Không khí', 'Nước', 'Thép'], answer: 0, why: 'Âm thanh là sóng cơ, phải có môi trường vật chất để truyền. Chân không không có hạt vật chất nên âm thanh không truyền qua được; không khí, nước, thép đều truyền được.' },
-      { id: 'p5-q3', q: 'Biên độ dao động của âm càng lớn thì ta nghe âm đó?', options: ['To hơn', 'Cao hơn', 'Trầm hơn', 'Nhỏ hơn'], answer: 0, why: 'Biên độ quyết định độ to, tần số quyết định cao độ; loại cao hơn, trầm hơn: đó là tần số, loại nhỏ hơn: ngược với biên độ lớn.' },
+      { id: 'p5-q3', q: 'Âm có tần số 500 Hz so với âm 250 Hz thì nghe thế nào?', options: ['Cao hơn', 'Trầm hơn', 'To hơn', 'Nhỏ hơn'], answer: 0, why: 'Tần số càng lớn thì cao độ càng cao: 500 Hz nghe cao hơn 250 Hz. Loại trầm hơn: ngược chiều; loại to hơn và nhỏ hơn: đó là biên độ, không phải tần số.' },
       { id: 'p5-q4', q: 'Tiếng động phát ra cách người nghe 340 m. Biết vận tốc âm trong không khí là 340 m/s. Người đó nghe thấy sau bao lâu?', options: ['0,1 s', '1 s', '3,4 s', '34 s'], answer: 1, why: 't = s/v = 340/340 = 1 s.' },
     ],
   },
@@ -184,11 +184,11 @@ export const PHYSICS_STEPS = [
       { id: 'p11-q1', q: 'Công thức nhiệt lượng nóng chảy là?', options: ['Q = m·c·Δt', 'Q = m·λ', 'Q = m·L', 'Q = P·t'], answer: 1, why: 'λ là nhiệt nóng chảy riêng; Q = m·λ.' },
       { id: 'p11-q2', q: 'Khi nước đang sôi, tiếp tục đun thì nhiệt độ của nước?', options: ['Tăng nhanh', 'Giữ nguyên', 'Giảm dần', 'Về 0 °C'], answer: 1, why: 'Nhiệt lượng lúc đó dùng để hóa hơi, không làm tăng nhiệt độ.' },
       { id: 'p11-q3', q: 'Quá trình nào nhả nhiệt cho môi trường?', options: ['Nóng chảy', 'Hóa hơi', 'Ngưng tụ', 'Đun nóng'], answer: 2, why: 'Hơi nước ngưng tụ thành nước lỏng thì nhả nhiệt.' },
-      { id: 'p11-q4', q: 'Nước đá đang tan ở 0 °C, tiếp tục cấp nhiệt thì nhiệt độ của nước đá?', options: ['Giữ nguyên 0 °C cho tới khi tan hết', 'Tăng dần ngay', 'Giảm xuống', 'Nhảy lên 100 °C'], answer: 0, why: 'Trong suốt quá trình nóng chảy, nhiệt độ giữ nguyên ở 0 °C; loại tăng dần ngay, giảm xuống, nhảy lên 100 °C: đều sai vì nhiệt lượng dùng để phá vỡ liên kết tinh thể.' },
+      { id: 'p11-q4', q: 'Đun nước đang sôi, tiếp tục cấp nhiệt thì nhiệt độ của nước?', options: ['Giữ nguyên 100 °C', 'Tăng dần', 'Giảm dần', 'Vượt 100 °C ngay'], answer: 0, why: 'Trong quá trình sôi, nhiệt lượng dùng để hoá hơi nên nhiệt độ giữ nguyên 100 °C (ở áp suất thường). Loại tăng dần và vượt 100 °C ngay: hiểu sai vai trò nhiệt hoá hơi; loại giảm dần: sai chiều.' },
     ],
   },
   {
-    id: 'p12', title: 'Điện trở & định luật Ôm', emoji: '🧮', level: 'Dễ',
+    id: 'p12', title: 'Định luật Ôm cho đoạn mạch', emoji: '🧮', level: 'Dễ',
     idea: 'Điện trở cản trở dòng điện. Với một đoạn dây dẫn có điện trở R không đổi, cường độ dòng điện tỉ lệ thuận với hiệu điện thế.',
     facts: [
       'Định luật Ôm: I = U/R.',
@@ -239,7 +239,7 @@ export const PHYSICS_STEPS = [
     ],
   },
   {
-    id: 'p16', title: 'Tác dụng của dòng điện & an toàn điện', emoji: '🛡️', level: 'Dễ',
+    id: 'p16', title: 'Ba tác dụng của dòng điện', emoji: '🛡️', level: 'Dễ',
     idea: 'Dòng điện có tác dụng nhiệt, từ và hóa học. Điện nguy hiểm khi chạm vào dây dẫn hở hoặc dùng thiết bị sai cách.',
     facts: [
       'Dòng điện sinh nhiệt dùng trong bếp điện, bàn ủi, ấm điện.',
@@ -456,7 +456,7 @@ export const PHYSICS_STEPS = [
       { id: 'p28-q1', q: 'Nguồn nào KHÔNG phải năng lượng tái tạo?', options: ['Gió', 'Mặt trời', 'Than đá', 'Thủy điện'], answer: 2, why: 'Than đá là nhiên liệu hóa thạch, có hạn và không tự bổ sung nhanh.' },
       { id: 'p28-q2', q: 'Máy nhận 1 000 J, có ích 750 J. Hiệu suất là?', options: ['25%', '75%', '100%', '133%'], answer: 1, why: 'H = 750/1 000·100% = 75%.' },
       { id: 'p28-q3', q: 'Biện pháp tiết kiệm điện hợp lý là?', options: ['Để đèn sáng cả ngày', 'Tắt thiết bị khi không dùng', 'Luôn mở cửa khi dùng điều hòa', 'Dùng công suất lớn nhất'], answer: 1, why: 'Tắt thiết bị khi không cần giúp giảm điện năng tiêu thụ.' },
-      { id: 'p28-q4', q: 'Điện mặt trời chuyển hóa năng lượng gì thành điện năng?', options: ['Quang năng', 'Nhiệt năng', 'Cơ năng', 'Hóa năng'], answer: 0, why: 'Tấm pin quang điện hấp thụ ánh sáng và sinh điện trực tiếp.' },
+      { id: 'p28-q4', q: 'Điện mặt trời chuyển hóa năng lượng gì thành điện năng?', options: ['Quang năng', 'Âm năng', 'Cơ năng', 'Hóa năng'], answer: 0, why: 'Tấm pin quang điện hấp thụ ánh sáng và sinh điện trực tiếp.' },
     ],
   },
 ];

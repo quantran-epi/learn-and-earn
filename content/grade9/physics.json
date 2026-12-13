@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "physics",
-  "version": "297e46b714",
+  "version": "a750927d29",
   "steps": [
     {
       "id": "p1",
@@ -79,7 +79,7 @@
         "Ngoài nguồn, chiều dòng điện quy ước từ cực dương sang cực âm (bên trong nguồn ngược lại).",
         "Ampe kế mắc nối tiếp; vôn kế mắc song song."
       ],
-      "formula": "U đo bằng vôn kế (V) ; I đo bằng ampe kế (A)",
+      "formula": "Ampe kế: A · Vôn kế: V",
       "questions": [
         {
           "id": "p2-q1",
@@ -247,21 +247,21 @@
         },
         {
           "id": "p11-q4",
-          "q": "Nước đá đang tan ở 0 °C, tiếp tục cấp nhiệt thì nhiệt độ của nước đá?",
+          "q": "Đun nước đang sôi, tiếp tục cấp nhiệt thì nhiệt độ của nước?",
           "options": [
-            "Nhảy lên 100 °C",
-            "Giữ nguyên 0 °C cho tới khi tan hết",
-            "Giảm xuống",
-            "Tăng dần ngay"
+            "Vượt 100 °C ngay",
+            "Giữ nguyên 100 °C",
+            "Giảm dần",
+            "Tăng dần"
           ],
           "answer": 1,
-          "why": "Trong suốt quá trình nóng chảy, nhiệt độ giữ nguyên ở 0 °C; loại tăng dần ngay, giảm xuống, nhảy lên 100 °C: đều sai vì nhiệt lượng dùng để phá vỡ liên kết tinh thể."
+          "why": "Trong quá trình sôi, nhiệt lượng dùng để hoá hơi nên nhiệt độ giữ nguyên 100 °C (ở áp suất thường). Loại tăng dần và vượt 100 °C ngay: hiểu sai vai trò nhiệt hoá hơi; loại giảm dần: sai chiều."
         }
       ]
     },
     {
       "id": "p12",
-      "title": "Điện trở & định luật Ôm",
+      "title": "Định luật Ôm cho đoạn mạch",
       "emoji": "🧮",
       "level": "Dễ",
       "idea": "Điện trở cản trở dòng điện. Với một đoạn dây dẫn có điện trở R không đổi, cường độ dòng điện tỉ lệ thuận với hiệu điện thế.",
@@ -325,7 +325,7 @@
     },
     {
       "id": "p16",
-      "title": "Tác dụng của dòng điện & an toàn điện",
+      "title": "Ba tác dụng của dòng điện",
       "emoji": "🛡️",
       "level": "Dễ",
       "idea": "Dòng điện có tác dụng nhiệt, từ và hóa học. Điện nguy hiểm khi chạm vào dây dẫn hở hoặc dùng thiết bị sai cách.",
@@ -821,7 +821,7 @@
     },
     {
       "id": "p33",
-      "title": "Bay hơi & ngưng tụ",
+      "title": "Sự chuyển thể: nóng chảy & bay hơi",
       "emoji": "💧",
       "level": "Dễ",
       "idea": "Khi đổi trạng thái, chất thu hoặc nhả nhiệt ở nhiệt độ không đổi trong suốt quá trình.",
@@ -907,7 +907,7 @@
         "Trong dây kim loại, hạt mang điện là ê-lê-trôn tự do.",
         "Ampe kế đo cường độ dòng điện, mắc nối tiếp trong mạch."
       ],
-      "formula": "U đo bằng vôn kế (V) ; I đo bằng ampe kế (A)",
+      "formula": "Chiều quy ước: + → − (ngoài nguồn)",
       "questions": [
         {
           "id": "p34-q1",
@@ -962,12 +962,12 @@
           "q": "Ampe kế dùng để đo đại lượng nào?",
           "options": [
             "Cường độ dòng điện",
-            "Hiệu điện thế",
-            "Nhiệt độ",
-            "Điện trở"
+            "Công suất điện",
+            "Cường độ ánh sáng",
+            "Điện năng tiêu thụ"
           ],
           "answer": 0,
-          "why": "Trên mặt ampe kế ghi đơn vị ampe (A)."
+          "why": "Trên mặt ampe kế ghi đơn vị ampe (A) — đơn vị của cường độ dòng điện. Loại công suất: đo bằng oát kế; loại điện năng: đo bằng công tơ; loại cường độ ánh sáng: không phải đại lượng điện."
         }
       ]
     },
@@ -983,7 +983,7 @@
         "Pin mắc nối tiếp cùng chiều cộng điện áp; ngược chiều thì trừ nhau.",
         "Kim đồng hồ lệch ngược nghĩa là đã đấu nhầm cực."
       ],
-      "formula": "Hiệu điện thế đo bằng vôn (V)",
+      "formula": "U: vôn (V) — đo bằng vôn kế, mắc song song",
       "questions": [
         {
           "id": "p35-q1",
@@ -1035,15 +1035,15 @@
         },
         {
           "id": "p35-q5",
-          "q": "Vôn kế được mắc như thế nào để đo hiệu điện thế giữa hai đầu bóng đèn?",
+          "q": "Vì sao vôn kế phải có điện trở rất lớn?",
           "options": [
-            "Nối tắt hai đầu đèn",
-            "Thay cho nguồn điện",
-            "Nối tiếp với bóng đèn",
-            "Song song với bóng đèn"
+            "Để mạch nóng lên nhanh",
+            "Để tự sinh ra điện áp",
+            "Để đo được dòng điện lớn",
+            "Để không làm thay đổi dòng điện của mạch cần đo"
           ],
           "answer": 3,
-          "why": "Vôn kế đo hiệu điện thế giữa hai điểm nên mắc song song; loại nối tiếp: sai vì vôn kế có điện trở lớn, loại thay nguồn, nối tắt: làm mất hiệu điện thế cần đo."
+          "why": "Vôn kế mắc song song; điện trở rất lớn thì dòng qua vôn kế không đáng kể, không làm sai lệch mạch đang đo. Loại đo dòng lớn: đó là ampe kế; loại tự sinh điện áp và làm nóng: vô nghĩa."
         }
       ]
     },
@@ -2436,7 +2436,7 @@
     },
     {
       "id": "p40",
-      "title": "Công suất & điện năng",
+      "title": "Điện năng tiêu thụ & hoá đơn",
       "emoji": "💡",
       "level": "Trung bình",
       "idea": "Công suất cho biết tốc độ tiêu thụ năng lượng; hóa đơn điện dựa trên điện năng tính bằng kW·h.",
@@ -2522,7 +2522,7 @@
         "Tiếp địa dẫn dòng rò xuống đất, bảo vệ người dùng vỏ kim loại.",
         "Ngắt điện trước khi sửa chữa; cứu người bị giật bằng cách cắt nguồn trước."
       ],
-      "formula": "Nước/da ướt: điện trở giảm, nguy hiểm hơn",
+      "formula": "Da ướt → R giảm → I tăng",
       "questions": [
         {
           "id": "p41-q1",
@@ -2674,7 +2674,7 @@
         "Vật đang đứng yên chịu hai lực cân bằng thì tiếp tục đứng yên.",
         "Vật nằm ngang, chỉ chịu trọng lực và lực đỡ của mặt sàn thì hai lực này cân bằng nhau."
       ],
-      "formula": "Hai lực cân bằng: cùng phương, ngược chiều, cùng độ lớn",
+      "formula": "Cân bằng: cùng phương, ngược chiều, cùng độ lớn",
       "questions": [
         {
           "id": "p43-q1",
@@ -2750,18 +2750,18 @@
         "Lực đàn hồi của lò xo xuất hiện khi lò xo bị biến dạng, hướng ngược chiều biến dạng.",
         "Dầu bôi trơn giảm ma sát; đế nhám hoặc tăng áp lực tăng ma sát."
       ],
-      "formula": "Lò xo biến dạng càng nhiều thì lực đàn hồi càng lớn",
+      "formula": "Biến dạng ↑ → lực đàn hồi ↑",
       "questions": [
         {
           "id": "p44-q1",
           "q": "Lò xo bị kéo dãn nhiều hơn thì lực đàn hồi thay đổi thế nào?",
           "options": [
-            "Bằng không",
-            "Lớn hơn",
+            "Triệt tiêu",
+            "Yếu hơn",
             "Không đổi",
-            "Nhỏ hơn"
+            "Mạnh hơn"
           ],
-          "answer": 1,
+          "answer": 3,
           "why": "Lò xo biến dạng càng nhiều thì xu hướng phục hồi càng mạnh, nên lực đàn hồi càng lớn."
         },
         {
@@ -3027,7 +3027,7 @@
         "Đi từ môi trường chiết quang kém sang chiết quang hơn, tia khúc xạ lệch về phía pháp tuyến.",
         "Lăng kính tách ánh sáng trắng thành dải màu: tán sắc."
       ],
-      "formula": "Tia lệch về phía pháp tuyến khi đi sang môi trường chiết quang hơn",
+      "formula": "Sang môi trường chiết quang hơn: lệch về pháp tuyến",
       "questions": [
         {
           "id": "p7-q1",
@@ -3183,15 +3183,15 @@
         },
         {
           "id": "p5-q3",
-          "q": "Biên độ dao động của âm càng lớn thì ta nghe âm đó?",
+          "q": "Âm có tần số 500 Hz so với âm 250 Hz thì nghe thế nào?",
           "options": [
+            "Cao hơn",
             "To hơn",
             "Trầm hơn",
-            "Cao hơn",
             "Nhỏ hơn"
           ],
           "answer": 0,
-          "why": "Biên độ quyết định độ to, tần số quyết định cao độ; loại cao hơn, trầm hơn: đó là tần số, loại nhỏ hơn: ngược với biên độ lớn."
+          "why": "Tần số càng lớn thì cao độ càng cao: 500 Hz nghe cao hơn 250 Hz. Loại trầm hơn: ngược chiều; loại to hơn và nhỏ hơn: đó là biên độ, không phải tần số."
         },
         {
           "id": "p5-q4",
@@ -3455,7 +3455,7 @@
           "options": [
             "Hóa năng",
             "Cơ năng",
-            "Nhiệt năng",
+            "Âm năng",
             "Quang năng"
           ],
           "answer": 3,
@@ -3465,7 +3465,7 @@
     },
     {
       "id": "p46",
-      "title": "Phản xạ ánh sáng & gương (nâng cao)",
+      "title": "Gương phẳng & gương cầu",
       "emoji": "🪞",
       "level": "Khó",
       "idea": "Góc phản xạ bằng góc tới; gương phẳng cho ảnh ảo đối xứng, gương lồi cho trường nhìn rộng.",
@@ -3551,7 +3551,7 @@
         "Thấu kính hội tụ: vật ngoài 2f cho ảnh thật nhỏ; vật giữa f và 2f cho ảnh thật lớn.",
         "Vật trong tiêu cự cho ảnh ảo, cùng chiều, phóng đại — đó là nguyên lý kính lúp."
       ],
-      "formula": "Thấu kính hội tụ: vật ngoài tiêu cự cho ảnh thật, ngược chiều",
+      "formula": "d > f: ảnh thật, ngược chiều",
       "questions": [
         {
           "id": "p47-q1",
@@ -3617,7 +3617,7 @@
     },
     {
       "id": "p48",
-      "title": "Từ trường, nam châm & cảm ứng (nâng cao)",
+      "title": "Cảm ứng điện từ & lực từ (nâng cao)",
       "emoji": "🧲",
       "level": "Khó",
       "idea": "Nam châm và dòng điện đều sinh từ trường; từ trường biến thiên có thể sinh dòng điện cảm ứng.",
@@ -3627,7 +3627,7 @@
         "Dòng điện trong dây dẫn đặt trong từ trường chịu lực; đổi chiều dòng hoặc từ trường thì đổi chiều lực.",
         "Máy phát điện biến cơ năng thành điện năng; động cơ điện biến điện năng thành cơ năng."
       ],
-      "formula": "Ngoài nam châm: N → S ; đổi chiều → đổi chiều lực",
+      "formula": "Ngoài nam châm: N → S",
       "questions": [
         {
           "id": "p48-q1",
@@ -3667,7 +3667,7 @@
         },
         {
           "id": "p48-q4",
-          "q": "Cuộn dây quay trong từ trường sinh ra dòng điện. Đó là hiện tượng gì?",
+          "q": "Đinamô xe đạp phát điện cho đèn nhờ nguyên tắc nào?",
           "options": [
             "Quán tính",
             "Dẫn nhiệt",
@@ -3675,7 +3675,7 @@
             "Cảm ứng điện từ"
           ],
           "answer": 3,
-          "why": "Quay cuộn dây trong từ trường làm từ trường qua cuộn biến thiên nên xuất hiện dòng cảm ứng."
+          "why": "Bánh xe quay làm nam châm quay trong cuộn dây, từ trường qua cuộn biến thiên nên sinh dòng điện cảm ứng. Loại phản xạ ánh sáng và dẫn nhiệt: không liên quan; loại quán tính: không sinh điện."
         }
       ]
     },

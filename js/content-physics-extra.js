@@ -74,7 +74,7 @@ export const PHYSICS_EXTRA_LESSONS = [
     ],
   },
   {
-    id: 'p33', title: 'Bay hơi & ngưng tụ', emoji: '💧', level: 'Dễ',
+    id: 'p33', title: 'Sự chuyển thể: nóng chảy & bay hơi', emoji: '💧', level: 'Dễ',
     idea: 'Khi đổi trạng thái, chất thu hoặc nhả nhiệt ở nhiệt độ không đổi trong suốt quá trình.',
     facts: [
       'Nóng chảy: Q = m·λ; hóa hơi: Q = m·L.',
@@ -100,13 +100,13 @@ export const PHYSICS_EXTRA_LESSONS = [
       'Trong dây kim loại, hạt mang điện là ê-lê-trôn tự do.',
       'Ampe kế đo cường độ dòng điện, mắc nối tiếp trong mạch.',
     ],
-    formula: 'U đo bằng vôn kế (V) ; I đo bằng ampe kế (A)',
+    formula: 'Chiều quy ước: + → − (ngoài nguồn)',
     questions: [
       { id: 'p34-q1', q: 'Điều kiện để có dòng điện chạy trong dây dẫn là gì?', options: ['Có nguồn điện và mạch dẫn kín', 'Dây được nung nóng', 'Dây đặt gần nam châm', 'Dây có màu đồng'], answer: 0, why: 'Cần có nguồn điện tạo hiệu điện thế và mạch dẫn phải kín.' },
       { id: 'p34-q2', q: 'Trong dây kim loại, ê-lê-trôn tự do chuyển động theo chiều nào?', options: ['Từ cực dương sang cực âm ngoài nguồn', 'Từ cực âm sang cực dương ngoài nguồn', 'Không có hướng xác định', 'Theo chiều kim đồng hồ'], answer: 1, why: 'Ê-lê-trôn mang điện âm nên chuyển động ngược chiều dòng điện quy ước.' },
       { id: 'p34-q3', q: 'Hạt mang điện chuyển dời trong dây kim loại là gì?', options: ['Ê-lê-trôn tự do', 'Prô-tôn', 'Nơ-trôn', 'Phân tử nước'], answer: 0, why: 'Kim loại có ê-lê-trôn tự do; khi mạch kín chúng chuyển dời có hướng tạo dòng điện.' },
       { id: 'p34-q4', q: 'Dòng điện một chiều có đặc điểm gì?', options: ['Luôn đổi chiều theo chu kỳ', 'Chiều không thay đổi theo thời gian', 'Chỉ chạy trong chất rắn', 'Không đo được cường độ'], answer: 1, why: 'Pin và acquy cho dòng một chiều, cực dương và cực âm cố định.' },
-      { id: 'p34-q5', q: 'Ampe kế dùng để đo đại lượng nào?', options: ['Cường độ dòng điện', 'Hiệu điện thế', 'Điện trở', 'Nhiệt độ'], answer: 0, why: 'Trên mặt ampe kế ghi đơn vị ampe (A).' },
+      { id: 'p34-q5', q: 'Ampe kế dùng để đo đại lượng nào?', options: ['Cường độ dòng điện', 'Công suất điện', 'Điện năng tiêu thụ', 'Cường độ ánh sáng'], answer: 0, why: 'Trên mặt ampe kế ghi đơn vị ampe (A) — đơn vị của cường độ dòng điện. Loại công suất: đo bằng oát kế; loại điện năng: đo bằng công tơ; loại cường độ ánh sáng: không phải đại lượng điện.' },
     ],
   },
   {
@@ -118,13 +118,13 @@ export const PHYSICS_EXTRA_LESSONS = [
       'Pin mắc nối tiếp cùng chiều cộng điện áp; ngược chiều thì trừ nhau.',
       'Kim đồng hồ lệch ngược nghĩa là đã đấu nhầm cực.',
     ],
-    formula: 'Hiệu điện thế đo bằng vôn (V)',
+    formula: 'U: vôn (V) — đo bằng vôn kế, mắc song song',
     questions: [
       { id: 'p35-q1', q: 'Đơn vị đo hiệu điện thế là gì?', options: ['Vôn', 'Ampe', 'Ôm', 'J'], answer: 0, why: 'Ký hiệu của vôn là V, ghi trên thang vôn kế.' },
       { id: 'p35-q2', q: 'Khi đọc số chỉ vôn kế, kim lệch ngược chiều (sang trái vạch 0) thì nguyên nhân thường là?', options: ['Chọn thang đo quá lớn', 'Mắc ngược hai chốt của vôn kế', 'Vôn kế mắc nối tiếp', 'Nguồn quá yếu'], answer: 1, why: 'Kim lệch ngược chiều là dấu hiệu mắc ngược hai chốt (+ và −) của vôn kế vào mạch.' },
       { id: 'p35-q3', q: 'Hai pin 1,5 V mắc nối tiếp cùng chiều cho tổng điện áp là?', options: ['0,75 V', '1,5 V', '3,0 V', '4,5 V'], answer: 2, why: 'Cùng chiều thì cộng điện áp: 1,5 + 1,5 = 3,0 V.' },
       { id: 'p35-q4', q: 'Một thiết bị ghi 220 V. Con số đó cho biết gì?', options: ['Dòng điện qua thiết bị luôn bằng 220 A', 'Hiệu điện thế định mức để thiết bị hoạt động bình thường', 'Điện trở thiết bị bằng 220 Ω', 'Công suất thiết bị bằng 220 W'], answer: 1, why: 'Con số vôn ghi trên thiết bị là hiệu điện thế định mức: mắc đúng 220 V thì thiết bị hoạt động bình thường. Các nhiễu gán số 220 (vốn là vôn) cho sai đại lượng: ampe là dòng điện, ôm là điện trở, oát là công suất.' },
-      { id: 'p35-q5', q: 'Vôn kế được mắc như thế nào để đo hiệu điện thế giữa hai đầu bóng đèn?', options: ['Song song với bóng đèn', 'Nối tiếp với bóng đèn', 'Thay cho nguồn điện', 'Nối tắt hai đầu đèn'], answer: 0, why: 'Vôn kế đo hiệu điện thế giữa hai điểm nên mắc song song; loại nối tiếp: sai vì vôn kế có điện trở lớn, loại thay nguồn, nối tắt: làm mất hiệu điện thế cần đo.' },
+      { id: 'p35-q5', q: 'Vì sao vôn kế phải có điện trở rất lớn?', options: ['Để không làm thay đổi dòng điện của mạch cần đo', 'Để đo được dòng điện lớn', 'Để tự sinh ra điện áp', 'Để mạch nóng lên nhanh'], answer: 0, why: 'Vôn kế mắc song song; điện trở rất lớn thì dòng qua vôn kế không đáng kể, không làm sai lệch mạch đang đo. Loại đo dòng lớn: đó là ampe kế; loại tự sinh điện áp và làm nóng: vô nghĩa.' },
     ],
   },
   {
@@ -200,7 +200,7 @@ export const PHYSICS_EXTRA_LESSONS = [
     ],
   },
   {
-    id: 'p40', title: 'Công suất & điện năng', emoji: '💡', level: 'Trung bình',
+    id: 'p40', title: 'Điện năng tiêu thụ & hoá đơn', emoji: '💡', level: 'Trung bình',
     idea: 'Công suất cho biết tốc độ tiêu thụ năng lượng; hóa đơn điện dựa trên điện năng tính bằng kW·h.',
     facts: [
       'P = U·I, đơn vị oát (W).',
@@ -226,7 +226,7 @@ export const PHYSICS_EXTRA_LESSONS = [
       'Tiếp địa dẫn dòng rò xuống đất, bảo vệ người dùng vỏ kim loại.',
       'Ngắt điện trước khi sửa chữa; cứu người bị giật bằng cách cắt nguồn trước.',
     ],
-    formula: 'Nước/da ướt: điện trở giảm, nguy hiểm hơn',
+    formula: 'Da ướt → R giảm → I tăng',
     questions: [
       { id: 'p41-q1', q: 'Vì sao không nên cắm điện khi tay ướt?', options: ['Nước làm dòng điện yếu đi', 'Nước làm pin hết nhanh hơn', 'Nước tăng dẫn điện, dễ gây giật', 'Tay ướt làm đèn mờ đi'], answer: 2, why: 'Da ướt dẫn điện tốt hơn nên dòng qua cơ thể lớn hơn.' },
       { id: 'p41-q2', q: 'Aptomat tự động ngắt khi nào?', options: ['Dòng điện vượt giá trị định mức', 'Điện áp giảm nhẹ', 'Có người đứng trong phòng', 'Đèn sáng yếu'], answer: 0, why: 'Aptomat bảo vệ mạch khi quá tải hoặc chạm mát.' },
@@ -262,7 +262,7 @@ export const PHYSICS_EXTRA_LESSONS = [
       'Vật đang đứng yên chịu hai lực cân bằng thì tiếp tục đứng yên.',
       'Vật nằm ngang, chỉ chịu trọng lực và lực đỡ của mặt sàn thì hai lực này cân bằng nhau.',
     ],
-    formula: 'Hai lực cân bằng: cùng phương, ngược chiều, cùng độ lớn',
+    formula: 'Cân bằng: cùng phương, ngược chiều, cùng độ lớn',
     questions: [
       { id: 'p43-q1', q: 'Vật đang chạy, lực tác dụng cùng chiều chuyển động thì vật?', options: ['Nhanh dần', 'Chậm dần', 'Đứng yên ngay', 'Đổi màu'], answer: 0, why: 'Lực cùng chiều chuyển động làm vận tốc tăng dần.' },
       { id: 'p43-q2', q: 'Vật đang đứng yên chịu hai lực cân bằng thì?', options: ['Chuyển động nhanh dần', 'Tiếp tục đứng yên', 'Lăn tròn mãi', 'Đổi hướng chuyển động'], answer: 1, why: 'Hai lực cân bằng triệt tiêu tác dụng nên vật đứng yên vẫn đứng yên.' },
@@ -280,9 +280,9 @@ export const PHYSICS_EXTRA_LESSONS = [
       'Lực đàn hồi của lò xo xuất hiện khi lò xo bị biến dạng, hướng ngược chiều biến dạng.',
       'Dầu bôi trơn giảm ma sát; đế nhám hoặc tăng áp lực tăng ma sát.',
     ],
-    formula: 'Lò xo biến dạng càng nhiều thì lực đàn hồi càng lớn',
+    formula: 'Biến dạng ↑ → lực đàn hồi ↑',
     questions: [
-      { id: 'p44-q1', q: 'Lò xo bị kéo dãn nhiều hơn thì lực đàn hồi thay đổi thế nào?', options: ['Nhỏ hơn', 'Lớn hơn', 'Không đổi', 'Bằng không'], answer: 1, why: 'Lò xo biến dạng càng nhiều thì xu hướng phục hồi càng mạnh, nên lực đàn hồi càng lớn.' },
+      { id: 'p44-q1', q: 'Lò xo bị kéo dãn nhiều hơn thì lực đàn hồi thay đổi thế nào?', options: ['Mạnh hơn', 'Yếu hơn', 'Không đổi', 'Triệt tiêu'], answer: 0, why: 'Lò xo biến dạng càng nhiều thì xu hướng phục hồi càng mạnh, nên lực đàn hồi càng lớn.' },
       { id: 'p44-q2', q: 'Ma sát nghỉ có vai trò gì?', options: ['Luôn làm vật chuyển động nhanh hơn', 'Giữ vật không trượt dù có lực xu hướng trượt', 'Triệt tiêu trọng lực', 'Tăng vận tốc vật'], answer: 1, why: 'Ma sát nghỉ cân bằng thành phần lực xu hướng gây trượt.' },
       { id: 'p44-q3', q: 'Cách nào giúp đi không trượt trên sàn ướt?', options: ['Đánh bóng sàn', 'Dùng dép có đế nhám', 'Thêm dầu lên sàn', 'Giảm áp lực lên mặt sàn'], answer: 1, why: 'Đế nhám tăng ma sát giữa dép và sàn.' },
       { id: 'p44-q4', q: 'Lực đàn hồi của lò xo hướng như thế nào?', options: ['Ngược chiều biến dạng, về dạng ban đầu', 'Cùng chiều biến dạng', 'Thẳng đứng xuống', 'Theo chiều vật đang chuyển động'], answer: 0, why: 'Lò xo luôn có xu hướng khôi phục hình dạng cũ.' },
@@ -308,7 +308,7 @@ export const PHYSICS_EXTRA_LESSONS = [
     ],
   },
   {
-    id: 'p46', title: 'Phản xạ ánh sáng & gương (nâng cao)', emoji: '🪞', level: 'Khó',
+    id: 'p46', title: 'Gương phẳng & gương cầu', emoji: '🪞', level: 'Khó',
     idea: 'Góc phản xạ bằng góc tới; gương phẳng cho ảnh ảo đối xứng, gương lồi cho trường nhìn rộng.',
     facts: [
       'Góc tới và góc phản xạ đều đo so với pháp tuyến tại điểm tới.',
@@ -334,7 +334,7 @@ export const PHYSICS_EXTRA_LESSONS = [
       'Thấu kính hội tụ: vật ngoài 2f cho ảnh thật nhỏ; vật giữa f và 2f cho ảnh thật lớn.',
       'Vật trong tiêu cự cho ảnh ảo, cùng chiều, phóng đại — đó là nguyên lý kính lúp.',
     ],
-    formula: 'Thấu kính hội tụ: vật ngoài tiêu cự cho ảnh thật, ngược chiều',
+    formula: 'd > f: ảnh thật, ngược chiều',
     questions: [
       { id: 'p47-q1', q: 'Ánh sáng truyền xiên góc từ nước sang không khí. So với tia tới, tia khúc xạ?', options: ['Lệch về pháp tuyến', 'Lệch xa pháp tuyến', 'Không đổi hướng', 'Dừng hẳn'], answer: 1, why: 'Nước chiết quang hơn không khí, ánh sáng đi sang môi trường kém chiết quang hơn nên tia khúc xạ lệch xa pháp tuyến. Loại “lệch về pháp tuyến” vì đó là chiều ngược lại; “không đổi hướng” và “dừng hẳn” sai hiện tượng.' },
       { id: 'p47-q2', q: 'Ánh sáng truyền xiên góc từ không khí vào nước. So với tia tới, tia khúc xạ nằm ở đâu?', options: ['Cùng phía pháp tuyến, gần pháp tuyến hơn', 'Khác phía pháp tuyến, gần pháp tuyến hơn', 'Khác phía pháp tuyến, xa pháp tuyến hơn', 'Trùng với tia tới'], answer: 1, why: 'Tia khúc xạ nằm trong mặt phẳng tới và ở bên kia pháp tuyến so với tia tới; nước chiết quang hơn không khí nên tia khúc xạ gần pháp tuyến hơn tia tới. Loại “cùng phía pháp tuyến” vì không có tia ló nào cùng phía pháp tuyến với tia tới (tia phản xạ cũng ở bên kia); loại “xa pháp tuyến hơn” vì ngược chiều lệch; loại “trùng tia tới” vì ánh sáng xiên góc qua mặt phân cách luôn đổi hướng.' },
@@ -344,7 +344,7 @@ export const PHYSICS_EXTRA_LESSONS = [
     ],
   },
   {
-    id: 'p48', title: 'Từ trường, nam châm & cảm ứng (nâng cao)', emoji: '🧲', level: 'Khó',
+    id: 'p48', title: 'Cảm ứng điện từ & lực từ (nâng cao)', emoji: '🧲', level: 'Khó',
     idea: 'Nam châm và dòng điện đều sinh từ trường; từ trường biến thiên có thể sinh dòng điện cảm ứng.',
     facts: [
       'Ngoài nam châm, đường sức từ đi từ cực N sang cực S.',
@@ -352,12 +352,12 @@ export const PHYSICS_EXTRA_LESSONS = [
       'Dòng điện trong dây dẫn đặt trong từ trường chịu lực; đổi chiều dòng hoặc từ trường thì đổi chiều lực.',
       'Máy phát điện biến cơ năng thành điện năng; động cơ điện biến điện năng thành cơ năng.',
     ],
-    formula: 'Ngoài nam châm: N → S ; đổi chiều → đổi chiều lực',
+    formula: 'Ngoài nam châm: N → S',
     questions: [
       { id: 'p48-q1', q: 'Đặt cực Bắc của kim nam châm nhỏ gần cực Nam của một nam châm thẳng. Cực Bắc của kim hướng về đâu?', options: ['Về cực Bắc của nam châm', 'Về cực Nam của nam châm', 'Luôn hướng lên trời', 'Không xác định được'], answer: 1, why: 'Cực Bắc của kim theo chiều từ trường, hướng vào cực S của nam châm.' },
       { id: 'p48-q2', q: 'Dây có dòng điện đặt trong từ trường chịu lực. Cách nào làm đổi chiều lực đó?', options: ['Đổi chiều dòng điện hoặc chiều từ trường', 'Làm dây dài hơn', 'Giảm cường độ dòng điện', 'Đổi màu vỏ dây'], answer: 0, why: 'Chiều lực phụ thuộc chiều dòng và chiều từ trường.' },
       { id: 'p48-q3', q: 'Làm thế nào để tăng từ tính của nam châm điện?', options: ['Giảm số vòng cuộn dây', 'Tăng dòng điện qua cuộn dây', 'Ngắt dòng điện qua cuộn', 'Thay dây đồng bằng dây nhựa'], answer: 1, why: 'Từ trường tỉ lệ với số vòng dây và cường độ dòng điện.' },
-      { id: 'p48-q4', q: 'Cuộn dây quay trong từ trường sinh ra dòng điện. Đó là hiện tượng gì?', options: ['Cảm ứng điện từ', 'Phản xạ ánh sáng', 'Dẫn nhiệt', 'Quán tính'], answer: 0, why: 'Quay cuộn dây trong từ trường làm từ trường qua cuộn biến thiên nên xuất hiện dòng cảm ứng.' },
+      { id: 'p48-q4', q: 'Đinamô xe đạp phát điện cho đèn nhờ nguyên tắc nào?', options: ['Cảm ứng điện từ', 'Phản xạ ánh sáng', 'Dẫn nhiệt', 'Quán tính'], answer: 0, why: 'Bánh xe quay làm nam châm quay trong cuộn dây, từ trường qua cuộn biến thiên nên sinh dòng điện cảm ứng. Loại phản xạ ánh sáng và dẫn nhiệt: không liên quan; loại quán tính: không sinh điện.' },
     ],
   },
 ];
