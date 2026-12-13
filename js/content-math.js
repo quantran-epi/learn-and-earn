@@ -70,7 +70,7 @@ export const MATH_STEPS = [
     ],
   },
   {
-    id: 'm8', title: 'Phương trình tích và phương trình chứa căn', emoji: '🧩', level: 'Trung bình',
+    id: 'm8', title: 'Phương trình tích, chứa căn và chứa ẩn ở mẫu', emoji: '🧩', level: 'Trung bình',
     idea: 'Dùng tích AB = 0 để tách thành các phương trình đơn giản hơn; nhớ điều kiện xác định với ẩn ở mẫu và kiểm tra nghiệm sau khi bình phương.',
     facts: [
       'Ẩn ở mẫu: tìm điều kiện xác định (mẫu khác 0) trước khi giải.',
@@ -300,7 +300,6 @@ export const MATH_STEPS = [
     facts: [
       'Đường thẳng y = ax + b cắt trục Oy tại điểm (0; b).',
       '|a| càng lớn thì đường thẳng càng dốc; a > 0 thì đi lên, a < 0 thì đi xuống.',
-      'Hai đường thẳng song song có cùng hệ số góc.',
       'Hai đường thẳng song song khi cùng hệ số góc và khác tung độ gốc; hai đường thẳng cắt nhau khi hệ số góc khác nhau.',
     ],
     formula: 'y = ax + b',
