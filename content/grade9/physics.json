@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "physics",
-  "version": "1da5afb8f4",
+  "version": "0c6f663d12",
   "steps": [
     {
       "id": "p1",
@@ -1031,7 +1031,7 @@
             "Hiệu điện thế định mức để thiết bị hoạt động bình thường"
           ],
           "answer": 3,
-          "why": "Con số vôn ghi trên thiết bị là hiệu điện thế định mức: mắc đúng 220 V thì thiết bị hoạt động bình thường. Các nhiễu sai đơn vị: vôn không phải ampe (dòng điện), không phải ôm (điện trở), không phải oát (công suất)."
+          "why": "Con số vôn ghi trên thiết bị là hiệu điện thế định mức: mắc đúng 220 V thì thiết bị hoạt động bình thường. Các nhiễu gán số 220 (vốn là vôn) cho sai đại lượng: ampe là dòng điện, ôm là điện trở, oát là công suất."
         },
         {
           "id": "p35-q5",
@@ -2318,7 +2318,7 @@
             "Tổng các điện áp thành phần"
           ],
           "answer": 3,
-          "why": "Tổng độ giảm điện thế dọc mạch bằng điện áp nguồn."
+          "why": "Trong mạch nối tiếp, hiệu điện thế của nguồn bằng tổng các hiệu điện thế trên các điện trở thành phần."
         },
         {
           "id": "p38-q3",
@@ -3575,7 +3575,7 @@
             "Cùng phía pháp tuyến, gần pháp tuyến hơn"
           ],
           "answer": 2,
-          "why": "Tia khúc xạ nằm trong mặt phẳng tới và ở bên kia pháp tuyến so với tia tới; nước chiết quang hơn không khí nên tia khúc xạ gần pháp tuyến hơn tia tới. Loại “cùng phía pháp tuyến” vì đó là phản xạ; loại “xa pháp tuyến hơn” vì ngược chiều lệch; loại “trùng tia tới” vì ánh sáng xiên góc qua mặt phân cách luôn đổi hướng."
+          "why": "Tia khúc xạ nằm trong mặt phẳng tới và ở bên kia pháp tuyến so với tia tới; nước chiết quang hơn không khí nên tia khúc xạ gần pháp tuyến hơn tia tới. Loại “cùng phía pháp tuyến” vì không có tia ló nào cùng phía pháp tuyến với tia tới (tia phản xạ cũng ở bên kia); loại “xa pháp tuyến hơn” vì ngược chiều lệch; loại “trùng tia tới” vì ánh sáng xiên góc qua mặt phân cách luôn đổi hướng."
         },
         {
           "id": "p47-q3",
