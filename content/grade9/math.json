@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "math",
-  "version": "b61a71dd52",
+  "version": "abda4ad1e5",
   "steps": [
     {
       "id": "m1",
@@ -4509,15 +4509,15 @@
         },
         {
           "id": "m66-q4",
-          "q": "Tứ giác ABCD nội tiếp đường tròn. Điều kiện nào luôn đúng?",
+          "q": "Tứ giác ABCD nội tiếp đường tròn, góc A = 65°. Góc ngoài tại đỉnh C bằng?",
           "options": [
-            "AB = CD",
-            "AC = BD",
-            "Góc A + góc B = 180°",
-            "Góc A + góc C = 180°"
+            "90°",
+            "25°",
+            "115°",
+            "65°"
           ],
           "answer": 3,
-          "why": "Hai góc đối của tứ giác nội tiếp bù nhau nên A + C = 180°. Loại A + B vì A và B là hai góc kề; loại AB = CD và AC = BD không được bảo đảm cho tứ giác nội tiếp bất kỳ."
+          "why": "Góc ngoài tại C bù với góc trong C; góc trong C bù với A nên C = 180° − 65° = 115°, góc ngoài tại C = 180° − 115° = 65°, đúng bằng góc A. Loại 115°: đó là góc trong C; loại 90° và 25°: không khớp phép tính."
         },
         {
           "id": "m66-q5",

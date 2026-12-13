@@ -259,7 +259,7 @@ export const VUNG1_POOL = {
     {id:"m46-q5",q:"Đường thẳng d cách tâm O một đoạn bằng bán kính R. d là gì của đường tròn?",a:["Cát tuyến","Tiếp tuyến","Không cắt","Đường kính"],i:1,why:"Khoảng cách từ tâm đến đường thẳng bằng bán kính thì đường thẳng tiếp xúc đường tròn."},
     {id:"m49-q1",q:"Khi làm bài trắc nghiệm, bước nên làm đầu tiên là gì?",a:["Đoán đáp án","Bỏ qua câu khó","Đọc kỹ đề và xác định dữ kiện","Chọn đáp án dài nhất"],i:2,why:"Hiểu đúng đề và dữ kiện giúp tránh chọn nhầm phương án dù biết công thức."},
     {id:"m56-q2",q:"Góc ở tâm chắn cung 80°. Số đo góc nội tiếp chắn cùng cung là?",a:["40°","80°","160°","20°"],i:0,why:"Góc nội tiếp bằng nửa góc ở tâm cùng cung: 80/2 = 40°."},
-    {id:"m66-q4",q:"Tứ giác ABCD nội tiếp đường tròn. Điều kiện nào luôn đúng?",a:["AB = CD","AC = BD","Góc A + góc B = 180°","Góc A + góc C = 180°"],i:3,why:"Hai góc đối của tứ giác nội tiếp bù nhau nên A + C = 180°. Loại A + B vì A và B là hai góc kề; loại AB = CD và AC = BD không được bảo đảm cho tứ giác nội tiếp bất kỳ."}
+    {id:"m66-q4",q:"Tứ giác ABCD nội tiếp đường tròn, góc A = 65°. Góc ngoài tại đỉnh C bằng?",a:["90°","25°","115°","65°"],i:3,why:"Góc ngoài tại C bù với góc trong C; góc trong C bù với A nên C = 180° − 65° = 115°, góc ngoài tại C = 180° − 115° = 65°, đúng bằng góc A. Loại 115°: đó là góc trong C; loại 90° và 25°: không khớp phép tính."}
     ]
   },
   v2vuong: {
