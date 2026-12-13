@@ -758,3 +758,35 @@ truth=3 → test máy FAIL ngay. Đây là giá trị thật của truth độc 
 đề, nhưng truth viết tay thì không tự đổi.
 ⇒ QUY TẮC: sửa BẤT KỲ câu nào có id trong CASES của verify-math-answers → cập nhật truth
 TRONG CÙNG COMMIT, không để vòng sau.
+
+## LỖI REVIEW TRƯỚC SINH LỖI SAU — ĐẾM (2026-12-13, peer yêu cầu)
+Đếm các ca mà bản sửa của TÔI ở vòng trước tạo ra lỗi mới, hoặc chính WHY tôi viết sai:
+
+| # | Vòng gây | Ca | Loại | Vòng bắt |
+|---|---|---|---|---|
+| 1 | v1 (patch) | p37-q4 "Dẫn thể có R = 20 Ω" vô nghĩa | patch hỏng câu | CRITICAL, cùng vòng |
+| 2 | v9 (`617493b`) | WHY e42-q3 nói NGƯỢC luật a/an ("'a' trước nguyên âm"); stem "He works as a ___" + employee làm CẢ 4 phương án sai | WHY dạy sai luật + đề sai | v10 |
+| 3 | v11 (`237d495`) | p25-q1 nhiễu "Sóng nước"/"Sóng ngang" đều là sóng cơ → sẽ thành 2 đáp án | tự bắt trước khi commit | cùng vòng |
+| 4 | v12 (`5018959`) | "ba đường còn lại" — vẫn tham chiếu tập vị trí, tôi đổi danh từ chứ không nêu nội dung | sửa nửa vời | v13 |
+| 5 | v13 (`8dfc449`) | dọn formula Lý đã NHÉT `I = Q/t` (lớp 11) + `F_AB = −F_BA` (Newton III đã gỡ v9) | tự tạo kiến thức ngoài phạm vi | tự bắt cùng vòng |
+| 6 | v13 (`f219d99`) | WHY e25-q4 nói "must không lùi thành must" — SAI, must giữ nguyên khi tường thuật | WHY dạy sai luật | v14 |
+| 7 | v14 | sửa e4-q2 để lại "If I were you" ở e46-q1/e64-q2 | copy-slip | HOOK precommit bắt |
+| 8 | v14 | sửa m67-q3 nhưng quên CASES truth | truth lệch đề | test máy bắt |
+
+Xu hướng: 8 ca / 14 vòng. 3 ca phải chờ vòng sau mới bắt (2, 4, 6) — cả 3 đều thuộc
+dạng "WHY/đề mô tả luật" chứ không phải số học. 4 ca tự bắt trong cùng vòng.
+1 ca chỉ hook bắt được (7). ⇒ Hai lỗ hổng còn lại: (a) WHY dạy luật — agent phải đọc
+như giáo viên chấm, không chỉ thử phép tính; (b) copy-slip — hook đã lo.
+
+## HOOK PRECOMMIT BẮT CHÍNH NGƯỜI VIẾT (v14)
+Lần đầu hook bắt lỗi của chính tác giả patch, không phải của agent: sửa e4-q2 xong,
+"If I were you" còn nguyên ở e46-q1 và e64-q2. Đây là bằng chứng hook hoạt động đúng
+mục đích — không ai, kể cả người vừa sửa, đáng tin để tự nhớ hết chỗ copy.
+
+## BẪY TẦNG NGHĨA (mới, v14)
+e30-q3: "has ___ been to Hue before, so she is excited" + nhiễu "already".
+Ngữ pháp: already ĐÚNG ở câu khẳng định. Nghĩa: "đã từng đến rồi" cũng giải thích được
+"háo hức" (háo hức vì lần này khác lần trước) ⇒ 2 đáp án.
+Khác bẫy ngữ pháp: không có luật nào sai, chỉ là đề KHÔNG LOẠI ĐƯỢC cách hiểu thứ hai.
+Cách chặn: đề phải có câu loại nghĩa (vd "her very first time there").
+⇒ Đã thêm mục "tầng nghĩa" vào docs/review/english-distractor-traps.md.

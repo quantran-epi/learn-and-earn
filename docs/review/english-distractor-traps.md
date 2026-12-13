@@ -16,6 +16,16 @@ vì nhiễu "nghe cũng được" — phải biết trước cặp nào nguy hi�
 | some / any | "any" đúng trong câu hỏi/phủ định/câu khẳng định nghĩa "bất kỳ" | Câu khẳng định khẳng định trơn ⇒ any sai; nếu có "bất kỳ" thì any đúng |
 | shall / will | "shall" vẫn đúng với I/we trong tiếng Anh Anh | Tránh để shall làm nhiễu ở câu không nhắm tiếng Anh Anh |
 
+## TẦNG NGHĨA (khác tầng ngữ pháp)
+Ngữ pháp đúng nhưng NGHĨA vẫn khớp ⇒ cũng là 2 đáp án. Không có luật nào bị vi phạm,
+chỉ là đề không loại được cách hiểu thứ hai.
+
+| Ca | Vì sao nhiễu đúng nghĩa | Cách chặn |
+|---|---|---|
+| already / never + "before, so … excited" | "đã từng đến rồi" cũng giải thích được háo hức (lần này khác lần trước) | Khoá bằng câu loại nghĩa: "so this trip will be her very first time there" |
+| because / so khi vế sau vừa là kết quả vừa là lý do | "He was tired, so…" vs "He was tired, because…" tuỳ cách đọc | Đề phải có từ nối nghĩa rõ; hoặc hỏi thẳng "quan hệ gì" |
+| will / be going to | cả hai đều nói tương lai; khác sắc thái | Khoá: "quyết định ngay lúc nói" ⇒ will; "đã định trước" ⇒ be going to |
+
 ## Ca đã gặp
 - `e63-q1` (v13): tôi đổi sang "The girl ___ we met yesterday" với đáp án whom — "who" làm tân ngữ vẫn đúng ⇒ vẫn 2 đáp án. Sửa thành "The girl ___ mother is a nurse" → whose.
 - `e14-q2` (v13): "She is ___ honest girl" với "the" trong options — "the" đúng ngữ pháp ⇒ 2 đáp án. Đổi "the" → "any".
@@ -26,3 +36,4 @@ An toàn KHÔNG phải vĩnh viễn. `e44-q2` ("village ___ I was born" → wher
 "born" không nhận tân ngữ trực tiếp; đổi thành "the village ___ I visited" thì which/that
 đều đúng. Vậy: **mỗi lần sửa đề/options của câu Anh, grep lại cặp bẫy tương ứng trong
 bảng trên** — đừng chỉ sửa một chiều rồi coi là xong.
+- `e30-q3` (v14): "has ___ been to Hue before, so she is excited" + nhiễu "already" — ngữ pháp đúng, NGHĨA "đã từng đến" cũng giải thích được háo hức ⇒ 2 đáp án. Sửa: thêm "so this trip will be her very first time there".
