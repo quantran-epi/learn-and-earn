@@ -506,3 +506,48 @@ deploy.yml `upload-pages-artifact` path ".".
 Log gốc có ID 2 user chính + sha256 data.json thật ⇒ không được commit nguyên.
 GIẢI: `scripts/sync-review-log.mjs` chép + che (u:<user-1>, u:<user-2>, <sha256-data.json>,
 <host-tailnet>), tự throw nếu còn sót. Chạy cuối mỗi vòng. Commit `ce7d7c2`.
+
+## SỰ CỐ LỘ LOG (2026-12-13) — BÀI HỌC
+Commit `ce7d7c2` đẩy docs/review/ lên Pages. Regex che `https://[\w-]+\.ts\.net`
+KHÔNG khớp host nhiều nhãn (`<host-tailnet>`) vì `[\w-]` không có dấu
+chấm ⇒ hostname Funnel lọt. Peer bắt. Sửa `19a17cd`.
+Mức độ: hostname VỐN public trong js/store.js DEFAULT_ENDPOINT + README (client tải về).
+Không lộ mới. Rủi ro thấp (Funnel cần Tailscale auth).
+BÀI HỌC: (1) viết regex che thì test bằng chính chuỗi thật, đừng test bằng chuỗi tưởng tượng
+ngắn hơn; (2) bất kỳ file TRACKED nào cũng 200 trên Pages — scripts/*.mjs, package.json đều
+public; chỉ scripts/data.json an toàn vì gitignored.
+Phát hiện thêm: docs/EVENT-REGIONS-PLAN.md chứa u:<user-1> → che ở `2f60022`.
+
+## 3 LỚP CHỐNG LỘ docs/ (2026-12-13, xong)
+1. `scripts/sync-review-log.mjs` — che khi sync + MUST_NOT_SURVIVE throw.
+2. `scripts/precommit-content-check.mjs` — nhánh docs/: file changed dưới docs/ thì grep
+   `u:* | *<host-tailnet> | <machine> | <tailnet> | sha64`, fail exit 1. Test 2 chiều thật
+   (docs/__leaktest.md chứa u:<user-2> → FAIL; câu sạch → pass). Commit `d52ff17`.
+3. `scripts/sync-review-log-selftest.mjs` trong `npm test` — regex thật trên chuỗi thật.
+Live đã verify 0 hit cả 3 file docs public (peer grep độc lập xác nhận).
+
+## QUÉT BÍ MẬT TOÀN REPO (2026-12-13)
+git grep tracked: 0 bot-token dạng `bot<id>:<hash>`, 0 private key, 0 sk-*, 0 AKIA*.
+Các chỗ có "TOKEN" đều là placeholder (README `<token bot admin>`), biến môi trường
+(`process.env.BOT_TOKEN`), hoặc giá trị test (`selftest.js 'test-token'`).
+⇒ Không có bí mật thật nào trong file tracked/Pages.
+
+## VÒNG 13 (2026-12-13)
+- Toán: **8 LOW, 0 HIGH/0 MED** → `f219d99`. 4 cặp trùng tiêu đề (m35/m12, m39/m13,
+  m67/m17, m63/m33) + 3 câu WHY "ba đường còn lại" + m65-q3 WHY gượng.
+  **LỖI CỦA TÔI LẶP LẠI:** v12 tôi sửa 3 câu thành "ba đường còn lại" — vẫn là tham chiếu
+  tập vị trí (đổi "phương án"→"đường" chứ không nêu nội dung). v13 bắt lại. Bài học:
+  khi sửa "tham chiếu vị trí" thì phải NÊU NỘI DUNG, không chỉ đổi danh từ.
+- Lý, Anh: chờ.
+- v13 CÓ LỖI ⇒ streak reset tiếp. Chuỗi mới = v14 + v15.
+
+- Lý: **11 LOW, 0 HIGH/0 MED** → `8dfc449`. 8 formula văn xuôi, 6 cặp trùng ý,
+  1 đề logic sai (p33-q5 "gió và nắng" mà đáp án chỉ nói gió), 1 câu lạc chủ đề (p11-q4).
+  why-letter-selftest mở rộng: SET_REF mọi danh từ + "cả ba", và CHỈ báo khi WHY
+  không nêu tên ≥3 phương án (so token ≥4 ký tự). Tiêm câu thật vào content → fail đúng.
+- Anh: **1 MED + 20 LOW** → `5523065`. MED e14-q2 "the" cũng đúng. 12 cặp trùng đề/bộ
+  phương án. Tự bắt thêm: e63-q1 "whom" — "who" làm tân ngữ vẫn đúng ⇒ vẫn 2 đáp án,
+  đổi hẳn sang whose + danh từ.
+- LỖI CỦA TÔI: lúc dọn formula Lý đã nhét `I = Q/t` (lớp 11) và `F_AB = −F_BA`
+  (Newton III đã gỡ vòng 9). Rút ngay, thêm 2 mẫu vào scope-keywords.
+- **v13 CÓ LỖI ở cả 3 môn ⇒ chuỗi mới = v14 + v15.**
