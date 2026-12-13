@@ -36,7 +36,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     questions: [
       { id: 'e30-q1', q: 'I ___ this book three times so far.', options: ['read', 'have read', 'am reading', 'had read'], answer: 1, why: 'so far tính đến hiện tại → have read; đọc V3 của read vẫn viết read.' },
       { id: 'e30-q2', q: 'She ___ to London in 2019 and has lived there since.', options: ['moves', 'moved', 'has moved', 'is moving'], answer: 1, why: 'in 2019 là mốc cụ thể → moved; mệnh đề sau mới dùng has lived.' },
-      { id: 'e30-q3', q: 'She has ___ been to Hue before, so she is excited.', options: ['ever', 'never', 'yet', 'already'], answer: 1, why: '“so she is excited” cho thấy đây là lần đầu → never, phủ định trải nghiệm. “ever” dùng trong câu hỏi hoặc so sánh; “yet” đứng cuối câu phủ định; “already” là khẳng định.' },
+      { id: 'e30-q3', q: 'She has ___ been to Hue, so this trip will be her very first time there.', options: ['ever', 'never', 'yet', 'already'], answer: 1, why: '“her very first time” buộc phải là never, phủ định trải nghiệm. Loại ever: dùng trong câu hỏi hoặc so sánh; loại yet: đứng cuối câu phủ định; loại already: nghĩa đã từng, trái với “lần đầu tiên”.' },
       { id: 'e30-q4', q: 'They have been friends ___ they were children.', options: ['for', 'since', 'from', 'during'], answer: 1, why: 'since + mệnh đề quá khứ chỉ điểm bắt đầu: since they were children.' },
       { id: 'e30-q5', q: 'The train has just ___.', options: ['arrive', 'arrived', 'arriving', 'arrives'], answer: 1, why: 'has just + V3 → arrived; just là dấu hiệu hiện tại hoàn thành.' },
     ],
@@ -53,7 +53,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     formula: 'will V · be going to V · be + V-ing',
     questions: [
       { id: 'e31-q1', q: 'Everything is booked: we ___ to Hue on Friday.', options: ['are flying', 'would fly', 'flew', 'flies'], answer: 0, why: 'Everything is booked → lịch đã xếp cụ thể → are flying.' },
-      { id: 'e31-q2', q: 'The soup tastes a bit bland. I ___ add some salt.', options: ['will', 'am', 'was', 'have'], answer: 0, why: 'Quyết định ngay lúc nói (vừa nếm thử) → will add. “am” thiếu V-ing; “was” sai thì; “have” thiếu V3.' },
+      { id: 'e31-q2', q: 'The soup tastes a bit bland. I ___ add some salt.', options: ['will', 'am', 'did', 'have'], answer: 0, why: 'Quyết định ngay lúc nói (vừa nếm thử) → will add. Loại am: thiếu V-ing; loại did: sai thì; loại have: thiếu V3.' },
       { id: 'e31-q3', q: 'The sky is full of grey clouds. It ___ snow soon.', options: ['snows', 'is going to', 'was going to', 'snowed'], answer: 1, why: 'Có bằng chứng nhìn thấy trước (mây xám) → dự đoán tương lai gần bằng is going to snow.' },
       { id: 'e31-q4', q: 'We ___ dinner with our grandparents this Sunday; we have already booked the table.', options: ['are having', 'would have', 'had', 'has'], answer: 0, why: 'Việc đã sắp xếp cố định (đã đặt bàn) dùng hiện tại tiếp diễn cho kế hoạch tương lai: are having. “would have” là điều kiện; “had” là quá khứ; “has” sai chia với we.' },
       { id: 'e31-q5', q: 'I think robots ___ more useful in the future.', options: ['become', 'became', 'will become', 'are becoming'], answer: 2, why: 'I think + in the future → dự đoán tương lai → will become.' },
@@ -72,7 +72,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     questions: [
       { id: 'e32-q1', q: 'Students ___ bring their ID cards to the exam; it is compulsory.', options: ['must', 'may', 'might', 'needn’t'], answer: 0, why: 'compulsory = bắt buộc → must.' },
       { id: 'e32-q2', q: 'You ___ smoke here. It is forbidden.', options: ['mustn’t', 'don’t have to', 'may', 'could'], answer: 0, why: 'forbidden = bị cấm → mustn’t; don’t have to chỉ là không cần.' },
-      { id: 'e32-q3', q: '___ you pass me the salt, please?', options: ['Could', 'Must', 'Should', 'Need'], answer: 0, why: 'Could you...? là cách nhờ lịch sự; các modal kia không hợp ngữ cảnh này.' },
+      { id: 'e32-q3', q: '___ you pass me the salt, please?', options: ['Could', 'Must', 'Should', 'Need'], answer: 0, why: 'Could you...? là cách nhờ lịch sự. Loại Must: nghĩa bắt buộc; loại Should: lời khuyên; loại Need: nghĩa cần thiết — không dùng để nhờ vả.' },
       { id: 'e32-q4', q: 'We ___ go camping in the mountains last summer because it rained all week.', options: ['can’t', 'couldn’t', 'may not', 'mustn’t'], answer: 1, why: '“last summer” và “because it rained” là khả năng bị cản ở quá khứ → couldn’t. “can’t” sai thì (hiện tại); “may not” và “mustn’t” sai thì với “last summer” (không có dạng quá khứ phù hợp ở đây).' },
       { id: 'e32-q5', q: 'You ___ worry about the test; we have prepared well.', options: ['needn’t', 'must', 'couldn’t', 'can’t'], answer: 0, why: 'Không cần lo vì đã chuẩn bị kỹ → needn’t worry. Loại “must” vì must mang nghĩa bắt buộc, trái hẳn ý câu.' },
     ],
@@ -88,9 +88,9 @@ export const ENGLISH_EXTRA_LESSONS = [
     ],
     formula: 'S + be + V3 (by + O)',
     questions: [
-      { id: 'e33-q1', q: 'Rice ___ by farmers in the Mekong Delta every year.', options: ['grows', 'is grown', 'grew', 'is growing'], answer: 1, why: 'Lúa nhận hành động “được trồng” (có tác nhân by farmers) → bị động hiện tại → is grown. “grows” và “is growing” là chủ động nên sai ở đây.' },
+      { id: 'e33-q1', q: 'This temple ___ by local people in the 19th century.', options: ['builds', 'is built', 'was built', 'is building'], answer: 2, why: 'Ngôi đền nhận hành động “được xây” ở mốc quá khứ thế kỷ 19 → bị động quá khứ was built. Loại “builds” và “is building”: chủ động; loại “is built”: sai thì so với mốc quá khứ.' },
       { id: 'e33-q2', q: 'The window ___ by a strong wind last night.', options: ['breaks', 'broke', 'was broken', 'has broken'], answer: 2, why: 'last night + bị động → was broken.' },
-      { id: 'e33-q3', q: 'The classroom ___ every day.', options: ['cleans', 'is cleaned', 'cleaned', 'has cleaned'], answer: 1, why: 'Phòng học được dọn → bị động hiện tại → is cleaned.' },
+      { id: 'e33-q3', q: 'Millions of emails ___ every day.', options: ['sends', 'are sent', 'sent', 'is sending'], answer: 1, why: 'Email nhận hành động “được gửi” mỗi ngày → bị động hiện tại, chủ ngữ số nhiều nên are sent. Loại sends và is sending: chủ động; loại sent: quá khứ đơn chủ động.' },
       { id: 'e33-q4', q: 'Which sentence is passive?', options: ['The chef cooked dinner.', 'Dinner was cooked by the chef.', 'The chef is cooking dinner.', 'The chef will cook dinner.'], answer: 1, why: 'Câu bị động có dạng be + V3: dinner was cooked.' },
       { id: 'e33-q5', q: 'This song ___ by millions of people last year.', options: ['listened', 'was listened to', 'is listened to', 'listens'], answer: 1, why: 'last year → quá khứ; listen to có giới từ, bị động vẫn giữ to: was listened to.' },
     ],
@@ -321,7 +321,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     ],
     formula: 'If + V(s), will V · If + V2, would V · Unless + V(s), will V',
     questions: [
-      { id: 'e46-q1', q: 'If I ___ you, I would apologise.', options: ['am', 'were', 'would be', 'will be'], answer: 1, why: 'Câu điều kiện loại 2 dùng were cho mọi ngôi: If I were you.' },
+      { id: 'e46-q1', q: 'If I ___ you, I would apologise.', options: ['am', 'were', 'would be', 'will be'], answer: 1, why: 'Điều kiện loại 2 giả định trái hiện tại nên mệnh đề if dùng were với mọi ngôi. Loại “am” và “will be”: thuộc loại 1; loại “would be”: không dùng would trong mệnh đề if.' },
       { id: 'e46-q2', q: 'If she took the bus tomorrow, she ___ late.', options: ['isn’t', 'wouldn’t be', 'won’t be', 'wasn’t'], answer: 1, why: 'Có “tomorrow” nhưng mệnh đề if dùng V2 → điều kiện loại 2 (giả định): would + V → wouldn’t be. Loại “isn’t”, “won’t be” vì sai cấu trúc loại 2; loại “wasn’t” vì không dùng quá khứ đơn ở mệnh đề chính.' },
       { id: 'e46-q3', q: 'Unless it rains, we ___ the trip tomorrow.', options: ['will enjoy', 'enjoy', 'enjoyed', 'would enjoy'], answer: 0, why: 'Unless = if not; mệnh đề chính của loại 1 dùng will enjoy.' },
       { id: 'e46-q4', q: 'If she ___ harder, she would pass the exam.', options: ['works', 'worked', 'will work', 'had worked'], answer: 1, why: 'Điều kiện loại 2 (trái hiện tại) dùng quá khứ đơn cho mệnh đề if: worked. Loại “works” vì đó là loại 1; “will work” không dùng sau if; “had worked” là loại 3 (trái quá khứ).' },

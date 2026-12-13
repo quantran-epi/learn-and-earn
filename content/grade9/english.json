@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "59d560fb69",
+  "version": "f6729f3919",
   "steps": [
     {
       "id": "e6",
@@ -190,7 +190,7 @@
             "am"
           ],
           "answer": 2,
-          "why": "Quyết định ngay lúc nói → will, không phải kế hoạch cũ."
+          "why": "Quyết định ngay lúc nói → will, không phải kế hoạch đã định trước. Loại am: thiếu V-ing; loại was: sai thì; loại have: thiếu V3."
         },
         {
           "id": "e10-q4",
@@ -310,15 +310,15 @@
         },
         {
           "id": "e12-q3",
-          "q": "She has lived here ___ 2020.",
+          "q": "We have known each other ___ ten years.",
           "options": [
-            "for",
-            "from",
             "since",
-            "during"
+            "during",
+            "for",
+            "ago"
           ],
           "answer": 2,
-          "why": "2020 là mốc → since."
+          "why": "ten years là khoảng thời gian nên dùng for. Loại since: cần mốc; loại during: cần danh từ chỉ giai đoạn; loại ago: đứng sau khoảng thời gian."
         },
         {
           "id": "e12-q4",
@@ -450,7 +450,7 @@
         },
         {
           "id": "e30-q3",
-          "q": "She has ___ been to Hue before, so she is excited.",
+          "q": "She has ___ been to Hue, so this trip will be her very first time there.",
           "options": [
             "already",
             "never",
@@ -458,7 +458,7 @@
             "ever"
           ],
           "answer": 1,
-          "why": "“so she is excited” cho thấy đây là lần đầu → never, phủ định trải nghiệm. “ever” dùng trong câu hỏi hoặc so sánh; “yet” đứng cuối câu phủ định; “already” là khẳng định."
+          "why": "“her very first time” buộc phải là never, phủ định trải nghiệm. Loại ever: dùng trong câu hỏi hoặc so sánh; loại yet: đứng cuối câu phủ định; loại already: nghĩa đã từng, trái với “lần đầu tiên”."
         },
         {
           "id": "e30-q4",
@@ -517,12 +517,12 @@
           "q": "The soup tastes a bit bland. I ___ add some salt.",
           "options": [
             "am",
-            "was",
+            "did",
             "will",
             "have"
           ],
           "answer": 2,
-          "why": "Quyết định ngay lúc nói (vừa nếm thử) → will add. “am” thiếu V-ing; “was” sai thì; “have” thiếu V3."
+          "why": "Quyết định ngay lúc nói (vừa nếm thử) → will add. Loại am: thiếu V-ing; loại did: sai thì; loại have: thiếu V3."
         },
         {
           "id": "e31-q3",
@@ -610,7 +610,7 @@
             "Need"
           ],
           "answer": 2,
-          "why": "Could you...? là cách nhờ lịch sự; các modal kia không hợp ngữ cảnh này."
+          "why": "Could you...? là cách nhờ lịch sự. Loại Must: nghĩa bắt buộc; loại Should: lời khuyên; loại Need: nghĩa cần thiết — không dùng để nhờ vả."
         },
         {
           "id": "e32-q4",
@@ -1512,7 +1512,7 @@
         },
         {
           "id": "e3-q3",
-          "q": "The bridge ___ next year.",
+          "q": "A new hospital ___ in our town next year.",
           "options": [
             "will be built",
             "will build",
@@ -1520,7 +1520,7 @@
             "is built"
           ],
           "answer": 0,
-          "why": "next year + bị động → will be built."
+          "why": "next year chỉ tương lai, bệnh viện nhận hành động nên dùng will be built. Loại will build: chủ động; loại is built: sai thì; loại built: quá khứ đơn chủ động."
         },
         {
           "id": "e3-q4",
@@ -1564,7 +1564,7 @@
       "questions": [
         {
           "id": "e13-q1",
-          "q": "This book is ___ than that one.",
+          "q": "Life in the city is ___ than life in the countryside.",
           "options": [
             "most interesting",
             "interesting",
@@ -1572,7 +1572,7 @@
             "interestinger"
           ],
           "answer": 2,
-          "why": "interesting dài → more interesting than."
+          "why": "interesting là tính từ dài nên so sánh hơn dùng more interesting. Loại interesting: thiếu so sánh; loại most interesting: so sánh nhất; loại interestinger: sai dạng."
         },
         {
           "id": "e13-q2",
@@ -1783,12 +1783,12 @@
           "q": "He ___ swim when he was five.",
           "options": [
             "could",
-            "must",
-            "may",
+            "should",
+            "might",
             "can"
           ],
           "answer": 0,
-          "why": "Năng lực quá khứ → could."
+          "why": "Năng lực trong quá khứ dùng could. Loại can: hiện tại; loại might: khả năng phỏng đoán, không chỉ năng lực; loại should: lời khuyên."
         },
         {
           "id": "e16-q4",
@@ -1963,12 +1963,12 @@
           "q": "He was tired, ___ he went to bed early.",
           "options": [
             "so",
-            "however",
+            "or",
             "but",
-            "although"
+            "because"
           ],
           "answer": 0,
-          "why": "Mệt nên đi ngủ sớm → so chỉ kết quả."
+          "why": "Mệt nên đi ngủ sớm: quan hệ kết quả → so. Loại but và or: tương phản và lựa chọn; loại because: chỉ nguyên nhân, nhưng vế sau mới là kết quả."
         },
         {
           "id": "e19-q3",
@@ -2140,15 +2140,15 @@
       "questions": [
         {
           "id": "e33-q1",
-          "q": "Rice ___ by farmers in the Mekong Delta every year.",
+          "q": "This temple ___ by local people in the 19th century.",
           "options": [
-            "is growing",
-            "is grown",
-            "grows",
-            "grew"
+            "is building",
+            "is built",
+            "builds",
+            "was built"
           ],
-          "answer": 1,
-          "why": "Lúa nhận hành động “được trồng” (có tác nhân by farmers) → bị động hiện tại → is grown. “grows” và “is growing” là chủ động nên sai ở đây."
+          "answer": 3,
+          "why": "Ngôi đền nhận hành động “được xây” ở mốc quá khứ thế kỷ 19 → bị động quá khứ was built. Loại “builds” và “is building”: chủ động; loại “is built”: sai thì so với mốc quá khứ."
         },
         {
           "id": "e33-q2",
@@ -2164,15 +2164,15 @@
         },
         {
           "id": "e33-q3",
-          "q": "The classroom ___ every day.",
+          "q": "Millions of emails ___ every day.",
           "options": [
-            "cleans",
-            "has cleaned",
-            "cleaned",
-            "is cleaned"
+            "sends",
+            "is sending",
+            "sent",
+            "are sent"
           ],
           "answer": 3,
-          "why": "Phòng học được dọn → bị động hiện tại → is cleaned."
+          "why": "Email nhận hành động “được gửi” mỗi ngày → bị động hiện tại, chủ ngữ số nhiều nên are sent. Loại sends và is sending: chủ động; loại sent: quá khứ đơn chủ động."
         },
         {
           "id": "e33-q4",
@@ -3463,7 +3463,7 @@
             "will be"
           ],
           "answer": 2,
-          "why": "Câu điều kiện loại 2 dùng were cho mọi ngôi: If I were you. Loại “am” và “will be” vì đó là loại 1; loại “be” vì thiếu chia thì."
+          "why": "Điều kiện loại 2 giả định trái hiện tại: mệnh đề if dùng were với mọi ngôi. Loại “am” và “will be” vì thuộc loại 1 (có thật); loại “be” vì thiếu chia thì."
         },
         {
           "id": "e64-q3",
@@ -3987,15 +3987,15 @@
         },
         {
           "id": "e77-q2",
-          "q": "Which connector adds another idea?",
+          "q": "Which connector shows contrast?",
           "options": [
             "However",
             "So",
             "Besides",
             "Therefore"
           ],
-          "answer": 2,
-          "why": "Besides nghĩa là ngoài ra, thêm ý. Loại Therefore và So: chỉ kết quả; However: tương phản."
+          "answer": 0,
+          "why": "However nghĩa là tuy nhiên, chỉ tương phản. Loại Therefore và So: chỉ kết quả; Besides: bổ sung."
         },
         {
           "id": "e77-q3",
@@ -4051,19 +4051,19 @@
       "questions": [
         {
           "id": "e4-q1",
-          "q": "If it ___ tomorrow, we will stay home.",
+          "q": "If you ___ hard, you will pass the exam.",
           "options": [
-            "rained",
-            "rain",
-            "will rain",
-            "rains"
+            "studied",
+            "study",
+            "will study",
+            "studies"
           ],
-          "answer": 3,
-          "why": "Loại 1: mệnh đề if dùng present simple → rains."
+          "answer": 1,
+          "why": "Mệnh đề if loại 1 dùng hiện tại đơn; chủ ngữ you nên dùng study. Loại studies: sai chia; loại will study: không dùng will trong mệnh đề if; loại studied: sai thì."
         },
         {
           "id": "e4-q2",
-          "q": "If I ___ rich, I would travel a lot.",
+          "q": "If I ___ a bird, I would fly everywhere.",
           "options": [
             "were",
             "am",
@@ -4071,7 +4071,7 @@
             "will be"
           ],
           "answer": 0,
-          "why": "Loại 2 dùng were cho mọi ngôi: If I were you."
+          "why": "Điều kiện loại 2 dùng were cho mọi ngôi. Loại am và will be: thuộc loại 1; loại is: sai chia với I."
         },
         {
           "id": "e4-q3",
@@ -4139,15 +4139,15 @@
         },
         {
           "id": "e8-q2",
-          "q": "The man ___ car was stolen reported it to the police.",
+          "q": "That is the park ___ we often play football.",
           "options": [
             "who",
             "which",
             "where",
             "whose"
           ],
-          "answer": 3,
-          "why": "“car” thuộc về “the man” nên dùng whose. “who” thay cho chủ ngữ; “which” chỉ vật; “where” chỉ nơi chốn."
+          "answer": 2,
+          "why": "Chỉ nơi chốn nên dùng where. Loại who và whose: chỉ người; loại which: chỉ vật, không thay cho cụm trạng ngữ chỉ nơi chốn."
         },
         {
           "id": "e8-q3",
@@ -4227,15 +4227,15 @@
         },
         {
           "id": "e5-q4",
-          "q": "Cách đọc lướt để nắm ý chính gọi là gì?",
+          "q": "Đoán nội dung đoạn văn từ tiêu đề và hình ảnh trước khi đọc gọi là?",
           "options": [
-            "Writing",
-            "Listening",
+            "Predicting",
+            "Summarising",
             "Scanning",
             "Skimming"
           ],
-          "answer": 3,
-          "why": "Skimming lướt nhanh tiêu đề và câu đầu để bắt ý chính."
+          "answer": 0,
+          "why": "Predicting là đoán trước nội dung. Loại Scanning: quét tìm chi tiết; Skimming: lướt lấy ý chính; Summarising: tóm tắt sau khi đọc."
         },
         {
           "id": "e5-q5",
@@ -4539,11 +4539,11 @@
           "options": [
             "that",
             "if",
-            "which",
-            "what"
+            "when",
+            "whether"
           ],
           "answer": 1,
-          "why": "Câu hỏi có/không → asked if."
+          "why": "Câu hỏi có/không → dùng if (whether cũng đúng nghĩa, nhưng đề chọn if theo khung câu hỏi yes/no; xem câu e73)."
         },
         {
           "id": "e25-q3",
@@ -4567,7 +4567,7 @@
             "must"
           ],
           "answer": 0,
-          "why": "Tường thuật lùi thì can → could. Loại “can” vì chưa lùi thì; loại “must” và “would”: must không lùi thành must ở nghĩa này, would không thay cho can khi nói khả năng."
+          "why": "Tường thuật lùi thì can → could. Loại “can” vì chưa lùi thì; loại “must”: must đổi nghĩa sang bắt buộc, không tương đương “can” nói khả năng; loại “would”: would không thay cho can khi nói khả năng."
         }
       ]
     },
@@ -5014,7 +5014,7 @@
             "were"
           ],
           "answer": 3,
-          "why": "Câu điều kiện loại 2 dùng were cho mọi ngôi: If I were you."
+          "why": "Điều kiện loại 2 giả định trái hiện tại nên mệnh đề if dùng were với mọi ngôi. Loại “am” và “will be”: thuộc loại 1; loại “would be”: không dùng would trong mệnh đề if."
         },
         {
           "id": "e46-q2",
@@ -5498,7 +5498,7 @@
         },
         {
           "id": "e78-q4",
-          "q": "Choose the correct word: She hurt ___ while cooking.",
+          "q": "Choose the correct word: She cut ___ badly while she was cooking alone.",
           "options": [
             "she",
             "herself",
@@ -5506,7 +5506,7 @@
             "hers"
           ],
           "answer": 1,
-          "why": "Chủ ngữ và tân ngữ cùng một người nên dùng đại từ phản thân herself. Loại her vì tự làm đau chính mình; loại hers là đại từ sở hữu; loại she là chủ ngữ."
+          "why": "Chủ ngữ và tân ngữ cùng một người, lại thêm “alone” nên dùng đại từ phản thân herself. Loại her: tân ngữ thường, cần một người khác làm đối tượng — mâu thuẫn với “alone”; loại hers: đại từ sở hữu; loại she: chủ ngữ."
         },
         {
           "id": "e78-q5",

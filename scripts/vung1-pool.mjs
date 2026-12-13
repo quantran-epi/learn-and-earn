@@ -85,7 +85,7 @@ export const VUNG1_POOL = {
     {id:"m46-q2",q:"ABCD là tứ giác nội tiếp. Góc ngoài tại đỉnh A bằng 72°. Tính góc C.",a:["108°","18°","144°","72°"],i:3,why:"Góc ngoài tại một đỉnh của tứ giác nội tiếp bằng góc trong ở đỉnh ĐỐI DIỆN, nên C = 72°. Loại 108°: đó là góc trong A (bù với góc ngoài); loại 144° và 18°: không có cơ sở."},
     {id:"m48-q2",q:"Dãy 4; 9; 2; 7; 5 có trung vị là?",a:["7","5","4","9"],i:1,why:"Sắp xếp: 2; 4; 5; 7; 9; giá trị giữa là 5."},
     {id:"m55-q3",q:"Hai tiếp tuyến từ M chạm tại A, B. MA = 9 thì MB bằng?",a:["Không xác định","81","9","18"],i:2,why:"Hai tiếp tuyến từ cùng một điểm ngoài bằng nhau nên MB = MA = 9."},
-    {id:"m66-q1",q:"Góc nội tiếp chắn cung 120° có số đo bằng?",a:["60°","30°","120°","240°"],i:0,why:"Góc nội tiếp bằng nửa cung bị chắn: 120°/2 = 60°. Loại 120° vì lấy bằng cung; loại 240° vì nhân đôi; loại 30° vì chia 4."}
+    {id:"m66-q1",q:"Góc nội tiếp chắn cung 140° có số đo bằng?",a:["70°","35°","140°","280°"],i:0,why:"Góc nội tiếp bằng nửa cung bị chắn: 140°/2 = 70°. Loại 140° vì lấy bằng cung; loại 280° vì nhân đôi; loại 35° vì chia 4."}
     ]
   },
   ghenh: {
@@ -383,14 +383,14 @@ export const VUNG1_POOL = {
     qs: [
     {id:"e6-q3",q:"Câu hỏi ngữ âm thường kiểm tra điều gì?",a:["Từ vựng chuyên ngành","Ngữ pháp","Viết đoạn","Phát âm & trọng âm"],i:3,why:"Ngữ âm hỏi cách đọc và chỗ nhấn âm, không hỏi thì động từ."},
     {id:"e12-q1",q:"We will meet ___ 8 a.m. ___ Monday.",a:["on / at","in / on","at / on","at / in"],i:2,why:"at 8 a.m. (giờ), on Monday (ngày)."},
-    {id:"e31-q2",q:"The soup tastes a bit bland. I ___ add some salt.",a:["am","was","will","have"],i:2,why:"Quyết định ngay lúc nói (vừa nếm thử) → will add. “am” thiếu V-ing; “was” sai thì; “have” thiếu V3."},
+    {id:"e31-q2",q:"The soup tastes a bit bland. I ___ add some salt.",a:["am","did","will","have"],i:2,why:"Quyết định ngay lúc nói (vừa nếm thử) → will add. Loại am: thiếu V-ing; loại did: sai thì; loại have: thiếu V3."},
     {id:"e50-q3",q:"___ you visit Hue last summer?",a:["Do","Was","Did","Have"],i:2,why:"Câu hỏi về thời điểm quá khứ dùng Did. “Was” không đi với động từ thường; “Do” là hiện tại; “Have” là hiện tại hoàn thành."},
     {id:"e59-q1",q:"Choose the correct form: My sister ___ the piano every evening.",a:["is play","playing","play","plays"],i:3,why:"“My sister” là ngôi thứ ba số ít, thì hiện tại đơn nên thêm -s: plays. Loại “play” vì thiếu -s; loại “playing” vì thiếu trợ động từ; loại “is play” vì sai cấu trúc."},
     {id:"e66-q1",q:"Choose the correct preposition: We have English ___ Monday.",a:["in","on","at","by"],i:1,why:"Trước thứ trong tuần dùng on: on Monday. Loại “in” vì in dùng cho khoảng rộng hơn; loại “at” vì at dùng cho giờ; loại “by” vì nghĩa là hạn chót."},
     {id:"e7-q1",q:"Từ nào chỉ di sản?",a:["horizon","heritage","habit","harvest"],i:1,why:"heritage = di sản; đừng nhầm với habit = thói quen."},
     {id:"e14-q3",q:"There ___ some milk in the fridge.",a:["is","has","are","have"],i:0,why:"milk không đếm được → There is."},
     {id:"e18-q2",q:"She is a ___ singer. (fame)",a:["fame","famous","famously","faming"],i:1,why:"Cần tính từ trước danh từ singer → famous."},
-    {id:"e33-q1",q:"Rice ___ by farmers in the Mekong Delta every year.",a:["is growing","is grown","grows","grew"],i:1,why:"Lúa nhận hành động “được trồng” (có tác nhân by farmers) → bị động hiện tại → is grown. “grows” và “is growing” là chủ động nên sai ở đây."},
+    {id:"e33-q1",q:"This temple ___ by local people in the 19th century.",a:["is building","is built","builds","was built"],i:3,why:"Ngôi đền nhận hành động “được xây” ở mốc quá khứ thế kỷ 19 → bị động quá khứ was built. Loại “builds” và “is building”: chủ động; loại “is built”: sai thì so với mốc quá khứ."},
     {id:"e36-q1",q:"I saw ___ eagle flying over the lake for the first time.",a:["a","an","some","the"],i:1,why:"“for the first time” là lần đầu nhắc tới, và eagle bắt đầu bằng âm /iː/ → an eagle. Loại “a” vì sai mạo từ trước nguyên âm; loại “the” vì chưa xác định; loại “some” vì không dùng với danh từ đếm được số ít."},
     {id:"e39-q1",q:"___ he is young, he has a lot of experience.",a:["Because","Therefore","Although","So"],i:2,why:"Trẻ nhưng giàu kinh nghiệm → nhượng bộ → Although."},
     {id:"e42-q1",q:"She always ___ notes carefully during lectures.",a:["gives","does","puts","takes"],i:3,why:"take notes = ghi chép. Loại “puts”, “does”, “gives” vì không tạo cụm với notes."},
@@ -701,7 +701,7 @@ export const VUNG1_POOL = {
     sub: 'english', pieces: 6,
     qs: [
     {id:"e1-q2",q:"Look! The dog ___ after the cat.",a:["ran","run","runs","is running"],i:3,why:"Look! báo hiệu hành động đang xảy ra → is running."},
-    {id:"e12-q3",q:"She has lived here ___ 2020.",a:["for","from","since","during"],i:2,why:"2020 là mốc → since."},
+    {id:"e12-q3",q:"We have known each other ___ ten years.",a:["since","during","for","ago"],i:2,why:"ten years là khoảng thời gian nên dùng for. Loại since: cần mốc; loại during: cần danh từ chỉ giai đoạn; loại ago: đứng sau khoảng thời gian."},
     {id:"e31-q4",q:"We ___ dinner with our grandparents this Sunday; we have already booked the table.",a:["are having","has","had","would have"],i:0,why:"Việc đã sắp xếp cố định (đã đặt bàn) dùng hiện tại tiếp diễn cho kế hoạch tương lai: are having. “would have” là điều kiện; “had” là quá khứ; “has” sai chia với we."},
     {id:"e53-q1",q:"My new phone is ___ than my old one.",a:["most expensive","more expensive","the most expensive","expensive"],i:1,why:"So sánh hơn tính từ dài dùng more ... than."},
     {id:"e59-q3",q:"Which sentence is correct with the negative form?",a:["He doesn’t like coffee.","He doesn’t likes coffee.","He not like coffee.","He don’t like coffee."],i:0,why:"Sau doesn’t dùng động từ nguyên mẫu: doesn’t like. Loại “doesn’t likes” vì thừa -s; loại “don’t” vì sai trợ động từ với he; loại “not like” vì thiếu trợ động từ."},
@@ -709,7 +709,7 @@ export const VUNG1_POOL = {
     {id:"e7-q3",q:"Từ destination nghĩa là gì?",a:["Vé máy bay","Khách sạn","Lịch trình","Điểm đến"],i:3,why:"destination = điểm đến / nơi bạn định đến."},
     {id:"e15-q1",q:"The work must ___ before Friday.",a:["is finishing","be finished","finish","finished"],i:1,why:"Modal + bị động → must be finished."},
     {id:"e18-q4",q:"He spoke ___ during the meeting. (polite)",a:["polite","politeness","politely","impolite"],i:2,why:"Trạng từ sửa động từ spoke → politely."},
-    {id:"e33-q3",q:"The classroom ___ every day.",a:["cleans","has cleaned","cleaned","is cleaned"],i:3,why:"Phòng học được dọn → bị động hiện tại → is cleaned."},
+    {id:"e33-q3",q:"Millions of emails ___ every day.",a:["sends","is sending","sent","are sent"],i:3,why:"Email nhận hành động “được gửi” mỗi ngày → bị động hiện tại, chủ ngữ số nhiều nên are sent. Loại sends và is sending: chủ động; loại sent: quá khứ đơn chủ động."},
     {id:"e36-q3",q:"She goes to ___ bed at ten every night.",a:["any","an","a","no article"],i:3,why:"“go to bed” là cụm cố định chỉ hoạt động đi ngủ, không dùng mạo từ. Loại “a” và “an” vì không nói “go to a bed” trong nghĩa này; loại “any” vì “go to any bed” đổi nghĩa sang “cái giường bất kỳ”, không phải đi ngủ."},
     {id:"e39-q3",q:"He worked hard, ___ he passed the exam.",a:["although","so","but","however"],i:1,why:"Làm việc chăm chỉ nên đậu bài: kết quả → so."},
     {id:"e42-q3",q:"He is an ___ in a large company: the company pays him a monthly salary.",a:["employee","employer","employ","employment"],i:0,why:"Người được công ty trả lương để làm việc là người làm thuê → employee. “Employ” là động từ; “employment” là danh từ chỉ việc làm, không phải người; “employer” là người tuyển dụng và trả lương, không phải người nhận lương."},
@@ -890,7 +890,7 @@ export const VUNG1_POOL = {
     {id:"e62-q3",q:"Choose the correct passive form: These toys ___ in China.",a:["are making","made","are made","make"],i:2,why:"Chủ ngữ số nhiều nhận hành động nên dùng are made. Loại “make” và “made” là chủ động; loại “are making” là chủ động tiếp diễn."},
     {id:"e67-q3",q:"Choose the correct noun: The company plans to increase ___.",a:["production","productive","productively","produced"],i:0,why:"Cần danh từ chỉ hoạt động sản xuất: production. Loại “produced” là dạng quá khứ của động từ; loại “productive” là tính từ; loại “productively” là trạng từ."},
     {id:"e71-q2",q:"Choose the correct form: When I was small, I ___ ride a bike.",a:["must","may","could","can"],i:2,why:"Khả năng trong quá khứ dùng could: could ride. Loại “can” là hiện tại; loại “may” là xin phép/khả năng hiện tại; loại “must” là bắt buộc."},
-    {id:"e77-q2",q:"Which connector adds another idea?",a:["However","So","Besides","Therefore"],i:2,why:"Besides nghĩa là ngoài ra, thêm ý. Loại Therefore và So: chỉ kết quả; However: tương phản."},
+    {id:"e77-q2",q:"Which connector shows contrast?",a:["However","So","Besides","Therefore"],i:0,why:"However nghĩa là tuy nhiên, chỉ tương phản. Loại Therefore và So: chỉ kết quả; Besides: bổ sung."},
     {id:"e5-q3",q:"Khi làm rớt bút của một người bạn, bạn nói gì?",a:["Sorry","Thank you","Please","Goodbye"],i:0,why:"Xin lỗi bằng Sorry — ngắn gọn mà đủ lịch sự."},
     {id:"e24-q1",q:"If I ___ more time now, I would travel.",a:["have","had had","will have","had"],i:3,why:"Tưởng tượng hiện tại (now) → điều kiện loại 2: had. Loại “had had” vì đó là loại 3 (trái quá khứ), không hợp “now”."},
     {id:"e27-q3",q:"Which phrase means 'start a journey'?",a:["set off","look after","put off","turn off"],i:0,why:"set off = xuất phát; put off là hoãn lại."},

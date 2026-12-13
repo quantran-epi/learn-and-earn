@@ -82,7 +82,7 @@ export const ENGLISH_STEPS = [
     questions: [
       { id: 'e3-q1', q: 'The letter ___ by Mary yesterday.', options: ['writes', 'was written', 'is written', 'wrote'], answer: 1, why: 'yesterday → quá khứ; bị động → was written.' },
       { id: 'e3-q2', q: 'English ___ in many countries.', options: ['speaks', 'is spoken', 'spoke', 'is speaking'], answer: 1, why: 'Hiện tại, bị động → is spoken.' },
-      { id: 'e3-q3', q: 'The bridge ___ next year.', options: ['will build', 'will be built', 'is built', 'built'], answer: 1, why: 'next year + bị động → will be built.' },
+      { id: 'e3-q3', q: 'A new hospital ___ in our town next year.', options: ['will build', 'will be built', 'is built', 'built'], answer: 1, why: 'next year chỉ tương lai, bệnh viện nhận hành động nên dùng will be built. Loại will build: chủ động; loại is built: sai thì; loại built: quá khứ đơn chủ động.' },
       { id: 'e3-q4', q: 'She sings very ___.', options: ['beautiful', 'beauty', 'beautifully', 'beautifull'], answer: 2, why: 'Cần trạng từ bổ nghĩa cho động từ sings → beautifully.' },
       { id: 'e3-q5', q: 'His ___ is very kind. (danh từ chỉ người)', options: ['friend', 'friendly', 'friendship', 'friendlily'], answer: 0, why: 'Cần danh từ chỉ người → friend.' },
     ],
@@ -98,8 +98,8 @@ export const ENGLISH_STEPS = [
     ],
     formula: 'If + V(present), will + V  |  If + V2, would + V',
     questions: [
-      { id: 'e4-q1', q: 'If it ___ tomorrow, we will stay home.', options: ['rain', 'rains', 'will rain', 'rained'], answer: 1, why: 'Loại 1: mệnh đề if dùng present simple → rains.' },
-      { id: 'e4-q2', q: 'If I ___ rich, I would travel a lot.', options: ['am', 'is', 'were', 'will be'], answer: 2, why: 'Loại 2 dùng were cho mọi ngôi: If I were you.' },
+      { id: 'e4-q1', q: 'If you ___ hard, you will pass the exam.', options: ['study', 'studies', 'will study', 'studied'], answer: 0, why: 'Mệnh đề if loại 1 dùng hiện tại đơn; chủ ngữ you nên dùng study. Loại studies: sai chia; loại will study: không dùng will trong mệnh đề if; loại studied: sai thì.' },
+      { id: 'e4-q2', q: 'If I ___ a bird, I would fly everywhere.', options: ['am', 'is', 'were', 'will be'], answer: 2, why: 'Điều kiện loại 2 dùng were cho mọi ngôi. Loại am và will be: thuộc loại 1; loại is: sai chia với I.' },
       { id: 'e4-q3', q: 'Yesterday he said that he ___ busy.', options: ['were', 'was', 'being', 'are'], answer: 1, why: 'Có mốc quá khứ Yesterday và tường thuật lùi thì: is → was. Loại “were” vì sai chia với he; loại “being” vì thiếu be; loại “are” vì sai thì và sai chia.' },
       { id: 'e4-q4', q: 'Do you know where ___?', options: ['is he', 'he is', 'he was is', 'was he'], answer: 1, why: 'Câu hỏi gián tiếp: chủ ngữ trước, động từ sau → he is.' },
       { id: 'e4-q5', q: 'If you study hard, I am sure you ___ the exam.', options: ['pass', 'will pass', 'passed', 'would pass'], answer: 1, why: 'Câu dự đoán (I am sure) nên mệnh đề chính dùng will → will pass; “pass” là hiện tại đơn, không dùng cho lời dự đoán.' },
@@ -117,7 +117,7 @@ export const ENGLISH_STEPS = [
     formula: 'who / which / whose / where  ·  said (that) + lùi thì',
     questions: [
       { id: 'e8-q1', q: 'The man ___ is talking to Mary is my teacher.', options: ['which', 'who', 'whose', 'where'], answer: 1, why: 'Chỉ người làm chủ ngữ → who.' },
-      { id: 'e8-q2', q: 'The man ___ car was stolen reported it to the police.', options: ['who', 'whose', 'which', 'where'], answer: 1, why: '“car” thuộc về “the man” nên dùng whose. “who” thay cho chủ ngữ; “which” chỉ vật; “where” chỉ nơi chốn.' },
+      { id: 'e8-q2', q: 'That is the park ___ we often play football.', options: ['who', 'whose', 'which', 'where'], answer: 3, why: 'Chỉ nơi chốn nên dùng where. Loại who và whose: chỉ người; loại which: chỉ vật, không thay cho cụm trạng ngữ chỉ nơi chốn.' },
       { id: 'e8-q3', q: 'At that time she said that she ___ tired.', options: ['were', 'was', 'been', 'are'], answer: 1, why: 'At that time là mốc quá khứ; tường thuật lùi thì am/is → was. Loại “were” vì sai chia với she; loại “been” vì thiếu be; loại “are” vì sai thì và sai chia.' },
       { id: 'e8-q4', q: 'Câu nào có mệnh đề quan hệ KHÔNG định nghĩa?', options: ['The girl who sits next to me is Ann.', 'My sister, who lives in Hanoi, is a nurse.', 'The book which you gave me is great.', 'I know a man who can help.'], answer: 1, why: 'Có dấu phẩy hai bên → mệnh đề không định nghĩa.' },
     ],
@@ -136,7 +136,7 @@ export const ENGLISH_STEPS = [
       { id: 'e5-q1', q: 'Trong câu Although it rained, we went out, từ although nghĩa là gì?', options: ['Vì', 'Mặc dù', 'Sau khi', 'Nếu'], answer: 1, why: 'Although chỉ nhượng bộ: mặc dù. Trời mưa nhưng vẫn đi.' },
       { id: 'e5-q2', q: 'Câu trả lời tự nhiên cho câu hỏi How are you?', options: ['I am 15.', "I'm fine, thanks.", 'It is Monday.', 'My name is Ann.'], answer: 1, why: 'Hỏi thăm sức khỏe → "I\'m fine, thanks." là câu mẫu.' },
       { id: 'e5-q3', q: 'Khi làm rớt bút của một người bạn, bạn nói gì?', options: ['Thank you', 'Sorry', 'Goodbye', 'Please'], answer: 1, why: 'Xin lỗi bằng Sorry — ngắn gọn mà đủ lịch sự.' },
-      { id: 'e5-q4', q: 'Cách đọc lướt để nắm ý chính gọi là gì?', options: ['Scanning', 'Skimming', 'Writing', 'Listening'], answer: 1, why: 'Skimming lướt nhanh tiêu đề và câu đầu để bắt ý chính.' },
+      { id: 'e5-q4', q: 'Đoán nội dung đoạn văn từ tiêu đề và hình ảnh trước khi đọc gọi là?', options: ['Scanning', 'Skimming', 'Predicting', 'Summarising'], answer: 2, why: 'Predicting là đoán trước nội dung. Loại Scanning: quét tìm chi tiết; Skimming: lướt lấy ý chính; Summarising: tóm tắt sau khi đọc.' },
       { id: 'e5-q5', q: 'Từ however trong bài đọc báo hiệu điều gì?', options: ['Nguyên nhân', 'Đối lập', 'Thời gian', 'Ví dụ'], answer: 1, why: 'However giống but: chuyển hướng ý đang nói.' },
     ],
   },
@@ -170,7 +170,7 @@ export const ENGLISH_STEPS = [
     questions: [
       { id: 'e10-q1', q: 'I think we ___ the museum tomorrow.', options: ['visit', 'will visit', 'visited', 'visits'], answer: 1, why: 'I think + tomorrow → dự đoán tương lai: will visit.' },
       { id: 'e10-q2', q: 'Look at the clouds! It ___ rain.', options: ['rains', 'is going to', 'was', 'has'], answer: 1, why: 'Có dấu hiệu nhìn thấy trước → be going to.' },
-      { id: 'e10-q3', q: 'This box is heavy. I ___ help you.', options: ['will', 'am', 'was', 'have'], answer: 0, why: 'Quyết định ngay lúc nói → will, không phải kế hoạch cũ.' },
+      { id: 'e10-q3', q: 'This box is heavy. I ___ help you.', options: ['will', 'am', 'was', 'have'], answer: 0, why: 'Quyết định ngay lúc nói → will, không phải kế hoạch đã định trước. Loại am: thiếu V-ing; loại was: sai thì; loại have: thiếu V3.' },
       { id: 'e10-q4', q: 'Our flight ___ at 6 p.m. according to the timetable.', options: ['leaves', 'would leave', 'left', 'is left'], answer: 0, why: 'Lịch trình cố định dùng present simple: leaves.' },
     ],
   },
@@ -204,7 +204,7 @@ export const ENGLISH_STEPS = [
     questions: [
       { id: 'e12-q1', q: 'We will meet ___ 8 a.m. ___ Monday.', options: ['in / on', 'at / on', 'on / at', 'at / in'], answer: 1, why: 'at 8 a.m. (giờ), on Monday (ngày).' },
       { id: 'e12-q2', q: 'The cat jumped ___ the table.', options: ['onto', 'into', 'in', 'at'], answer: 0, why: 'Nhảy lên mặt bàn → onto.' },
-      { id: 'e12-q3', q: 'She has lived here ___ 2020.', options: ['for', 'since', 'from', 'during'], answer: 1, why: '2020 là mốc → since.' },
+      { id: 'e12-q3', q: 'We have known each other ___ ten years.', options: ['since', 'for', 'during', 'ago'], answer: 1, why: 'ten years là khoảng thời gian nên dùng for. Loại since: cần mốc; loại during: cần danh từ chỉ giai đoạn; loại ago: đứng sau khoảng thời gian.' },
       { id: 'e12-q4', q: 'The picture is ___ the wall.', options: ['on', 'in', 'at', 'to'], answer: 0, why: 'Tranh treo trên mặt tường → on the wall.' },
     ],
   },
@@ -219,7 +219,7 @@ export const ENGLISH_STEPS = [
     ],
     formula: 'more + adj + than  |  the + adj + est',
     questions: [
-      { id: 'e13-q1', q: 'This book is ___ than that one.', options: ['interesting', 'more interesting', 'most interesting', 'interestinger'], answer: 1, why: 'interesting dài → more interesting than.' },
+      { id: 'e13-q1', q: 'Life in the city is ___ than life in the countryside.', options: ['interesting', 'more interesting', 'most interesting', 'interestinger'], answer: 1, why: 'interesting là tính từ dài nên so sánh hơn dùng more interesting. Loại interesting: thiếu so sánh; loại most interesting: so sánh nhất; loại interestinger: sai dạng.' },
       { id: 'e13-q2', q: 'Mount Everest is ___ mountain in the world.', options: ['high', 'higher', 'the highest', 'highest'], answer: 2, why: 'So sánh nhất có the: the highest.' },
       { id: 'e13-q3', q: 'The sooner you start, ___ you finish.', options: ['the sooner', 'sooner', 'the soonest', 'more sooner'], answer: 0, why: 'Cấu trúc song song: The sooner..., the sooner...' },
       { id: 'e13-q4', q: 'My house is twice ___ yours.', options: ['as big as', 'bigger', 'as big', 'more big'], answer: 0, why: 'Gấp đôi → twice as big as.' },
@@ -272,7 +272,7 @@ export const ENGLISH_STEPS = [
     questions: [
       { id: 'e16-q1', q: 'By law, you ___ wear a helmet when riding a motorbike.', options: ['must', 'might', 'could', 'would'], answer: 0, why: '“By law” + quy định bắt buộc → must. Loại “might”, “could”, “would” vì đều chỉ khả năng/điều kiện, không diễn tả bắt buộc.' },
       { id: 'e16-q2', q: '___ I come in, please?', options: ['Am', 'May', 'Will', 'Need'], answer: 1, why: 'Xin phép lịch sự → May I come in, please? Loại “Will” vì will I come in là hỏi về tương lai, không phải xin phép; loại “Need” vì need I come in là hỏi sự cần thiết; “Am” sai vì không có động từ chính đi kèm.' },
-      { id: 'e16-q3', q: 'He ___ swim when he was five.', options: ['can', 'could', 'may', 'must'], answer: 1, why: 'Năng lực quá khứ → could.' },
+      { id: 'e16-q3', q: 'He ___ swim when he was five.', options: ['can', 'could', 'might', 'should'], answer: 1, why: 'Năng lực trong quá khứ dùng could. Loại can: hiện tại; loại might: khả năng phỏng đoán, không chỉ năng lực; loại should: lời khuyên.' },
       { id: 'e16-q4', q: 'You ___ see a doctor if the pain continues.', options: ['should', 'must not', 'need not', 'could not'], answer: 0, why: 'Đây là lời khuyên → should.' },
     ],
   },
@@ -322,7 +322,7 @@ export const ENGLISH_STEPS = [
     formula: 'but = đối lập · so = kết quả · because = lý do',
     questions: [
       { id: 'e19-q1', q: 'I like tea, ___ my brother prefers coffee; our tastes are opposite.', options: ['and', 'but', 'so', 'because'], answer: 1, why: '“our tastes are opposite” cho thấy hai ý đối lập nên dùng but. Loại “and” vì and nối hai ý cùng chiều, không hợp với vế đối lập; loại “so” vì chỉ kết quả; loại “because” vì chỉ nguyên nhân.' },
-      { id: 'e19-q2', q: 'He was tired, ___ he went to bed early.', options: ['so', 'but', 'although', 'however'], answer: 0, why: 'Mệt nên đi ngủ sớm → so chỉ kết quả.' },
+      { id: 'e19-q2', q: 'He was tired, ___ he went to bed early.', options: ['so', 'but', 'because', 'or'], answer: 0, why: 'Mệt nên đi ngủ sớm: quan hệ kết quả → so. Loại but và or: tương phản và lựa chọn; loại because: chỉ nguyên nhân, nhưng vế sau mới là kết quả.' },
       { id: 'e19-q3', q: '___ it rained, we enjoyed the trip.', options: ['Although', 'Because', 'However', 'Therefore'], answer: 0, why: 'Mưa nhưng vẫn vui → Although.' },
       { id: 'e19-q4', q: 'I stayed home ___ I felt sick.', options: ['because', 'so', 'although', 'but'], answer: 0, why: 'Ở nhà là kết quả, lý do là ốm → because.' },
     ],
@@ -424,9 +424,9 @@ export const ENGLISH_STEPS = [
     formula: 'told + O + to V  |  asked + if/whether + S + V',
     questions: [
       { id: 'e25-q1', q: 'He told me ___ the door.', options: ['close', 'to close', 'closing', 'closed'], answer: 1, why: 'told + tân ngữ + to V → to close.' },
-      { id: 'e25-q2', q: 'She asked me ___ I could help.', options: ['that', 'if', 'what', 'which'], answer: 1, why: 'Câu hỏi có/không → asked if.' },
+      { id: 'e25-q2', q: 'She asked me ___ I could help.', options: ['that', 'if', 'whether', 'when'], answer: 1, why: 'Câu hỏi có/không → dùng if (whether cũng đúng nghĩa, nhưng đề chọn if theo khung câu hỏi yes/no; xem câu e73).' },
       { id: 'e25-q3', q: "The teacher said, 'Don't talk.' → She told us ___.", options: ['not to talk', 'don\'t talk', 'not talk', 'to not talking'], answer: 0, why: 'Mệnh lệnh phủ định → told us not to talk.' },
-      { id: 'e25-q4', q: "She said, 'I can help you.' → She said she ___ help me.", options: ['can', 'could', 'must', 'would'], answer: 1, why: 'Tường thuật lùi thì can → could. Loại “can” vì chưa lùi thì; loại “must” và “would”: must không lùi thành must ở nghĩa này, would không thay cho can khi nói khả năng.' },
+      { id: 'e25-q4', q: "She said, 'I can help you.' → She said she ___ help me.", options: ['can', 'could', 'must', 'would'], answer: 1, why: 'Tường thuật lùi thì can → could. Loại “can” vì chưa lùi thì; loại “must”: must đổi nghĩa sang bắt buộc, không tương đương “can” nói khả năng; loại “would”: would không thay cho can khi nói khả năng.' },
     ],
   },
   {

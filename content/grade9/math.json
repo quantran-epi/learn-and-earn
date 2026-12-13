@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "math",
-  "version": "d9c2644ed0",
+  "version": "b61a71dd52",
   "steps": [
     {
       "id": "m1",
@@ -4473,15 +4473,15 @@
       "questions": [
         {
           "id": "m66-q1",
-          "q": "Góc nội tiếp chắn cung 120° có số đo bằng?",
+          "q": "Góc nội tiếp chắn cung 140° có số đo bằng?",
           "options": [
-            "60°",
-            "30°",
-            "120°",
-            "240°"
+            "70°",
+            "35°",
+            "140°",
+            "280°"
           ],
           "answer": 0,
-          "why": "Góc nội tiếp bằng nửa cung bị chắn: 120°/2 = 60°. Loại 120° vì lấy bằng cung; loại 240° vì nhân đôi; loại 30° vì chia 4."
+          "why": "Góc nội tiếp bằng nửa cung bị chắn: 140°/2 = 70°. Loại 140° vì lấy bằng cung; loại 280° vì nhân đôi; loại 35° vì chia 4."
         },
         {
           "id": "m66-q2",
