@@ -54,3 +54,9 @@ nóng, không đọc được luật có còn khớp nội dung câu hay không.
 ⇒ Khi sửa nội dung một câu có trong registry: cập nhật dòng registry TRONG CÙNG COMMIT.
 Không tự động hoá được (phải hiểu luật), nên đưa vào prompt agent: "câu nào có trong
 registry thì đối chiếu cả luật registry với nội dung hiện tại".
+
+## KHÔNG TỰ ĐỘNG HOÁ CHECK "LUẬT VĂN XUÔI CÓ ĐÚNG KHÔNG" (peer chốt 2026-12-13)
+Mọi nỗ lực regex hoá việc kiểm luật văn xuôi sẽ tạo FP nhiều hơn lỗi bắt được. Giới hạn
+này là THẬT, không phải thiếu sót cần khắc phục.
+Biện pháp thay thế (đã có, đủ): prompt agent "câu có trong registry → đối chiếu luật
+registry với nội dung hiện tại".
