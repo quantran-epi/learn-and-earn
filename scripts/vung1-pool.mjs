@@ -403,7 +403,7 @@ export const VUNG1_POOL = {
     {id:"e23-q2",q:"He ___ be at the library; I saw him at the gym.",a:["should","must","can't","may"],i:2,why:"Bạn vừa thấy ở phòng gym → chắc chắn không ở thư viện."},
     {id:"e26-q4",q:"The man ___ spoke to you is our principal.",a:["where","whose","which","who"],i:3,why:"Chỉ người làm chủ ngữ → who."},
     {id:"e44-q1",q:"The company, ___ I work for, is expanding.",a:["which","whose","that","who"],i:0,why:"Mệnh đề quan hệ không hạn định, chỉ công ty làm tân ngữ của giới từ for → which."},
-    {id:"e46-q4",q:"I would help you if I ___ time now.",a:["have","had had","will have","had"],i:3,why:"now chỉ hiện tại giả định → điều kiện loại 2: had."},
+    {id:"e46-q4",q:"If she ___ harder, she would pass the exam.",a:["works","had worked","will work","worked"],i:3,why:"Điều kiện loại 2 (trái hiện tại) dùng quá khứ đơn cho mệnh đề if: worked. Loại “works” vì đó là loại 1; “will work” không dùng sau if; “had worked” là loại 3 (trái quá khứ)."},
     {id:"e73-q3",q:"Report the question: “Do you like coffee?” she asked me.",a:["She asked me if I liked coffee.","She asked me that I liked coffee.","She asked me if I liking coffee.","She asked me do I like coffee."],i:0,why:"Câu hỏi yes/no dùng if và lùi thì like → liked: she asked me if I liked coffee. Loại “do I like” vì giữ đảo ngữ; loại “if I liking” vì sai dạng động từ; loại “that” vì that dùng cho câu kể, không cho câu hỏi."}
     ]
   },

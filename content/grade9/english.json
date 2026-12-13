@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "7848b31f32",
+  "version": "8a5b1ae3a5",
   "steps": [
     {
       "id": "e6",
@@ -4139,15 +4139,15 @@
         },
         {
           "id": "e8-q2",
-          "q": "The book ___ I bought yesterday is interesting.",
+          "q": "The man ___ car was stolen reported it to the police.",
           "options": [
             "who",
             "which",
             "where",
             "whose"
           ],
-          "answer": 1,
-          "why": "Chỉ vật → which (hoặc that)."
+          "answer": 3,
+          "why": "“car” thuộc về “the man” nên dùng whose. “who” thay cho chủ ngữ; “which” chỉ vật; “where” chỉ nơi chốn."
         },
         {
           "id": "e8-q3",
@@ -4587,15 +4587,15 @@
       "questions": [
         {
           "id": "e26-q1",
-          "q": "The woman ___ car was stolen called the police.",
+          "q": "This is the house ___ we lived when I was small.",
           "options": [
-            "who",
             "which",
             "where",
-            "whose"
+            "whose",
+            "who"
           ],
-          "answer": 3,
-          "why": "car thuộc về người phụ nữ → whose car."
+          "answer": 1,
+          "why": "Chỉ nơi chốn và không có giới từ đứng trước → where. “which” cần giới từ (in which); “who”/“whose” dùng cho người."
         },
         {
           "id": "e26-q2",
@@ -5042,15 +5042,15 @@
         },
         {
           "id": "e46-q4",
-          "q": "I would help you if I ___ time now.",
+          "q": "If she ___ harder, she would pass the exam.",
           "options": [
-            "have",
-            "had had",
-            "will have",
-            "had"
+            "works",
+            "had worked",
+            "will work",
+            "worked"
           ],
           "answer": 3,
-          "why": "now chỉ hiện tại giả định → điều kiện loại 2: had."
+          "why": "Điều kiện loại 2 (trái hiện tại) dùng quá khứ đơn cho mệnh đề if: worked. Loại “works” vì đó là loại 1; “will work” không dùng sau if; “had worked” là loại 3 (trái quá khứ)."
         },
         {
           "id": "e46-q5",

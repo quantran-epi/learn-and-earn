@@ -117,7 +117,7 @@ export const ENGLISH_STEPS = [
     formula: 'who / which / whose / where  ·  said (that) + lùi thì',
     questions: [
       { id: 'e8-q1', q: 'The man ___ is talking to Mary is my teacher.', options: ['which', 'who', 'whose', 'where'], answer: 1, why: 'Chỉ người làm chủ ngữ → who.' },
-      { id: 'e8-q2', q: 'The book ___ I bought yesterday is interesting.', options: ['who', 'whose', 'which', 'where'], answer: 2, why: 'Chỉ vật → which (hoặc that).' },
+      { id: 'e8-q2', q: 'The man ___ car was stolen reported it to the police.', options: ['who', 'whose', 'which', 'where'], answer: 1, why: '“car” thuộc về “the man” nên dùng whose. “who” thay cho chủ ngữ; “which” chỉ vật; “where” chỉ nơi chốn.' },
       { id: 'e8-q3', q: 'At that time she said that she ___ tired.', options: ['were', 'was', 'been', 'are'], answer: 1, why: 'At that time là mốc quá khứ; tường thuật lùi thì am/is → was. Loại “were” vì sai chia với she; loại “been” vì thiếu be; loại “are” vì sai thì và sai chia.' },
       { id: 'e8-q4', q: 'Câu nào có mệnh đề quan hệ KHÔNG định nghĩa?', options: ['The girl who sits next to me is Ann.', 'My sister, who lives in Hanoi, is a nurse.', 'The book which you gave me is great.', 'I know a man who can help.'], answer: 1, why: 'Có dấu phẩy hai bên → mệnh đề không định nghĩa.' },
     ],
@@ -440,7 +440,7 @@ export const ENGLISH_STEPS = [
     ],
     formula: 'whose + noun · , who/which, · Ø (bỏ tân ngữ)',
     questions: [
-      { id: 'e26-q1', q: 'The woman ___ car was stolen called the police.', options: ['who', 'which', 'whose', 'where'], answer: 2, why: 'car thuộc về người phụ nữ → whose car.' },
+      { id: 'e26-q1', q: 'This is the house ___ we lived when I was small.', options: ['which', 'where', 'who', 'whose'], answer: 1, why: 'Chỉ nơi chốn và không có giới từ đứng trước → where. “which” cần giới từ (in which); “who”/“whose” dùng cho người.' },
       { id: 'e26-q2', q: 'The house ___ we visited is very old.', options: ['where', 'which', 'who', 'whose'], answer: 1, why: 'visited cần tân ngữ chỉ vật → which (có thể bỏ).' },
       { id: 'e26-q3', q: 'The boy, ___ won the prize, is my cousin.', options: ['that', 'which', 'who', 'whom'], answer: 2, why: 'Không định nghĩa, chỉ người làm chủ ngữ → who; không dùng that.' },
       { id: 'e26-q4', q: 'The man ___ spoke to you is our principal.', options: ['who', 'which', 'where', 'whose'], answer: 0, why: 'Chỉ người làm chủ ngữ → who.' },

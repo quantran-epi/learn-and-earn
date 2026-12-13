@@ -5,7 +5,7 @@
 // không bắt (nó chỉ bắt ĐỔI, không biết đúng/sai); test "4 phương án" cũng không bắt.
 // Ba test dưới đây nhắm đúng ba kiểu hỏng đó.
 import assert from 'node:assert/strict';
-import { STEPS } from '../js/content.js';
+import { STEPS, VISIBLE_STEPS } from '../js/content.js';
 
 const all = Object.entries(STEPS).flatMap(([sub, steps]) => steps.flatMap((st) => st.questions.map((q) => ({ sub, step: st.id, q }))));
 const fail = (msg) => { failures.push(msg); };
@@ -136,7 +136,40 @@ for (const { sub, q } of all) {
   }
 }
 
+// ── 6. Hai câu khác step dùng cùng một bộ 4 phương án ─────────────────────────
+// Vòng 11 có 4 cặp như vậy (e49/e59, e50/e60, e55/e38, e56/e40): học viên gặp lại
+// y hệt ở 2 bài. Máy bắt được vì chỉ cần so sánh giữa các câu.
+//
+// Hai mức, vì fail cứng sẽ chặn nhầm câu hợp lệ:
+//   - GIỐNG HỆT cả thứ tự + cùng đáp án ⇒ chắc chắn trùng câu ⇒ FAIL.
+//   - Cùng tập phương án nhưng khác thứ tự hoặc khác đáp án ⇒ CẢNH BÁO đọc tay
+//     (cặp đối chiếu because/because of ở e40/e56 là cố ý, cùng bộ nhưng khác đáp án).
+const visibleAll = Object.entries(VISIBLE_STEPS).flatMap(([sub, steps]) => steps.flatMap((st) => st.questions.map((q) => ({ sub, step: st.id, q }))));
+const exactSeen = new Map();  // chuỗi options theo đúng thứ tự + đáp án → câu đầu tiên
+const setSeen = new Map();    // tập options đã sắp xếp → câu đầu tiên
+const dupWarn = [];
+for (const { sub, q } of visibleAll) {
+  if (q.options.length !== 4) continue;
+  const exactKey = `${sub}|${q.options.join('\u0001')}|${q.answer}`;
+  const setKey = `${sub}|${[...q.options].sort().join('\u0001')}`;
+  // Bộ phương án NGẮN (trung bình < 10 ký tự như [since, for, from, during]) hay trùng
+  // tình cờ giữa các chủ đề ngữ pháp khác nhau ⇒ chỉ lọc bớt phần CẢNH BÁO.
+  // Nhánh FAIL thì không lọc: giống hệt cả thứ tự + cùng đáp án là trùng thật, kể cả
+  // bộ ngắn (ca thật: e8-q2 vs e63-q2 cả hai là who/whose/which/where).
+  const avgLen = q.options.reduce((a, o) => a + String(o).length, 0) / 4;
+  const exact = exactSeen.get(exactKey);
+  if (exact) {
+    fail(`${sub}/${q.id} trùng y hệt câu ${exact.id}: cùng thứ tự 4 phương án và cùng đáp án`);
+  } else exactSeen.set(exactKey, q);
+
+  const prev = setSeen.get(setKey);
+  if (prev && prev.id !== q.id && prev.answer !== q.answer && avgLen >= 10) {
+    dupWarn.push(`${sub}/${q.id} và ${prev.id} dùng cùng bộ phương án dài nhưng khác đáp án — đọc tay xem có cố ý không`);
+  } else if (!prev) setSeen.set(setKey, q);
+}
+
 for (const w of warnings) console.log('CẢNH BÁO ' + w);
+for (const w of dupWarn) console.log('CẢNH BÁO ' + w);
 const checked = all.filter(({ q }) => Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length).length;
 console.log(`Chặn đáp án/phương án: ${checked} câu · lỗi ${failures.length} · WHY-nghi-vấn ${warnings.length}`);
 for (const f of failures) console.log('LỖI ' + f);

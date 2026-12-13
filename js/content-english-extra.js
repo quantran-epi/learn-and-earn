@@ -324,7 +324,7 @@ export const ENGLISH_EXTRA_LESSONS = [
       { id: 'e46-q1', q: 'If I ___ you, I would apologise.', options: ['am', 'were', 'would be', 'will be'], answer: 1, why: 'Câu điều kiện loại 2 dùng were cho mọi ngôi: If I were you.' },
       { id: 'e46-q2', q: 'If she took the bus tomorrow, she ___ late.', options: ['isn’t', 'wouldn’t be', 'won’t be', 'wasn’t'], answer: 1, why: 'Có “tomorrow” nhưng mệnh đề if dùng V2 → điều kiện loại 2 (giả định): would + V → wouldn’t be. Loại “isn’t”, “won’t be” vì sai cấu trúc loại 2; loại “wasn’t” vì không dùng quá khứ đơn ở mệnh đề chính.' },
       { id: 'e46-q3', q: 'Unless it rains, we ___ the trip tomorrow.', options: ['will enjoy', 'enjoy', 'enjoyed', 'would enjoy'], answer: 0, why: 'Unless = if not; mệnh đề chính của loại 1 dùng will enjoy.' },
-      { id: 'e46-q4', q: 'I would help you if I ___ time now.', options: ['have', 'had', 'will have', 'had had'], answer: 1, why: 'now chỉ hiện tại giả định → điều kiện loại 2: had.' },
+      { id: 'e46-q4', q: 'If she ___ harder, she would pass the exam.', options: ['works', 'worked', 'will work', 'had worked'], answer: 1, why: 'Điều kiện loại 2 (trái hiện tại) dùng quá khứ đơn cho mệnh đề if: worked. Loại “works” vì đó là loại 1; “will work” không dùng sau if; “had worked” là loại 3 (trái quá khứ).' },
       { id: 'e46-q5', q: 'If they ___ early, they will get good seats.', options: ['arrive', 'arrives', 'will arrive', 'arrived'], answer: 0, why: 'Điều kiện loại 1: mệnh đề if dùng hiện tại đơn, chủ ngữ số nhiều "they" nên dùng arrive; không dùng will trong mệnh đề if.' },
     ],
   },
