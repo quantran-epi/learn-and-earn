@@ -215,18 +215,25 @@ assert.equal(jsonOf(get('/admin/api/state', auth)).backup.everyMin, 180);
 // --- Sổ cái điểm: từng lần cộng/trừ, số dư suy ngược cho dòng cũ, lọc user + thời gian ---
 {
   const now = Date.now();
+  // Mốc 0h GIỜ VN của ngày chứa ts. Test phải dùng mốc này chứ không dùng "now − N giờ":
+  // nếu chạy lúc 00:30 VN thì now−1h rơi sang HÔM QUA và test đỏ oan.
+  const vnDayStart = (ts = Date.now()) => {
+    const [y, m, d] = new Date(ts).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).split('-');
+    return Date.parse(`${y}-${m}-${d}T00:00:00+07:00`);
+  };
+  const todayEarly = vnDayStart(now) + 60e3;   // 1 phút sau 0h VN hôm nay
   data.users['u:ledger'] = { ...readState(data, 'u:ledger'), xp: 100 };
   data.xpLog = [
     { userId: 'u:ledger', type: 'visit', gained: 5, at: now - 3 * 864e5 },                 // dòng cũ: chưa có after
     { userId: 'u:ledger', type: 'admin', gained: 40, at: now - 2 * 864e5, after: 45, why: 'Admin cộng tay' },
-    { userId: 'u:ledger', type: 'buy', gained: -20, at: now - 3600e3, after: 25, why: 'Mua quà: Chuột' },
-    { userId: 'u:ledger', type: 'exam', gained: 75, at: now - 60e3, after: 100, why: 'Toán · 5/5 · Thử thách' },
+    { userId: 'u:ledger', type: 'buy', gained: -20, at: todayEarly, after: 25, why: 'Mua quà: Chuột' },
+    { userId: 'u:ledger', type: 'exam', gained: 75, at: now, after: 100, why: 'Toán · 5/5 · Thử thách' },
     { userId: 'u:other', type: 'visit', gained: 5, at: now - 30 * 864e5, after: 5 },        // ngoài cửa sổ
   ];
   const all = jsonOf(get('/admin/api/points?user=u%3Aledger&days=0', auth));
   assert.equal(all.ok, true);
   assert.equal(all.total, 4, 'chỉ dòng của user đang lọc');
-  assert.equal(all.rows[0].at, now - 60e3, 'mới nhất trước');
+  assert.equal(all.rows[0].at, now, 'mới nhất trước');
   assert.equal(all.rows[0].after, 100, 'dùng after đã ghi');
   assert.equal(all.rows[1].after, 25, 'phép trừ cũng ghi số dư sau');
   // Dòng cũ không có `after` thì KHÔNG bịa số dư — trả null (UI hiện —).
@@ -245,6 +252,33 @@ assert.equal(jsonOf(get('/admin/api/state', auth)).backup.everyMin, 180);
   assert.equal(week.total, 4, '7 ngày lấy đủ 4 dòng');
   const today = jsonOf(get('/admin/api/points?user=u%3Aledger&days=1', auth));
   assert.equal(today.total, 2, 'hôm nay chỉ 2 dòng');
+
+  // HỒI QUY bug 2026-12-13: "Hôm nay" từng dùng now − 864e5 (cửa sổ 24h trượt) nên lọt
+  // dòng HÔM QUA. Mốc đúng là 0h VN hôm nay. Kiểm ranh giới: 23:59:59 hôm qua phải bị loại,
+  // 00:00:00 hôm nay phải được tính.
+  {
+    const startOfToday = vnDayStart(now);
+    data.users['u:bufix'] = { ...readState(data, 'u:bufix'), xp: 0 };
+    data.xpLog = [
+      { userId: 'u:bufix', type: 'exam', gained: 10, at: startOfToday - 1, after: 10, why: '23:59:59 hôm qua' },
+      { userId: 'u:bufix', type: 'exam', gained: 10, at: startOfToday, after: 20, why: '00:00:00 hôm nay' },
+    ];
+    const t = jsonOf(get('/admin/api/points?user=u%3Abufix&days=1', auth));
+    assert.equal(t.total, 1, 'Hôm nay chỉ tính dòng từ 0h VN, không lọt 23:59:59 hôm qua');
+    assert.equal(t.rows[0].why, '00:00:00 hôm nay', 'dòng đúng ngày hôm nay vẫn giữ');
+    // 2 ngày: phải lấy cả 23:59:59 hôm qua.
+    const t2 = jsonOf(get('/admin/api/points?user=u%3Abufix&days=2', auth));
+    assert.equal(t2.total, 2, '2 ngày lấy trọn cả hôm qua');
+  }
+  // Trả data về trạng thái của các test phía sau.
+  data.users['u:ledger'] = { ...readState(data, 'u:ledger'), xp: 100 };
+  data.xpLog = [
+    { userId: 'u:ledger', type: 'visit', gained: 5, at: now - 3 * 864e5 },
+    { userId: 'u:ledger', type: 'admin', gained: 40, at: now - 2 * 864e5, after: 45, why: 'Admin cộng tay' },
+    { userId: 'u:ledger', type: 'buy', gained: -20, at: todayEarly, after: 25, why: 'Mua quà: Chuột' },
+    { userId: 'u:ledger', type: 'exam', gained: 75, at: now, after: 100, why: 'Toán · 5/5 · Thử thách' },
+    { userId: 'u:other', type: 'visit', gained: 5, at: now - 30 * 864e5, after: 5 },
+  ];
   const every = jsonOf(get('/admin/api/points?days=0', auth));
   assert.equal(every.balance, null, 'không lọc user thì không có số dư');
   assert.ok(every.total >= 5, 'không lọc user thì thấy cả user khác');

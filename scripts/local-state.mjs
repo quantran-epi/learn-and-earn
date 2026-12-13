@@ -185,6 +185,13 @@ const clean = (s, n = 80) => String(s ?? '').slice(0, n);
 const num = (v, max = 1e7) => Number.isFinite(v) && v >= 0 ? Math.min(v, max) : 0;
 export const day = (ts) => ts ? new Date(ts).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : '—';
 export const vnToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+// Mốc 0h GIỜ VN của ngày chứa ts, dạng epoch ms. Dùng để lọc "hôm nay / N ngày" theo
+// lịch VN. KHÔNG dùng `now - N×864e5`: đó là cửa sổ 24h trượt, lấn sang hôm qua vì
+// 0h VN = 17h UTC hôm trước (bug admin "Hôm nay" hiện cả dòng 12/12 khi đang là 13/12).
+export const vnDayStart = (ts = Date.now()) => {
+  const [y, m, d] = new Date(ts).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).split('-');
+  return Date.parse(`${y}-${m}-${d}T00:00:00+07:00`);
+};
 // Khung thời gian của một loại event, admin đặt trong config.eventWindows[type]
 // (ngày lịch VN 'YYYY-MM-DD', endAt TÍNH CẢ NGÀY). Không có khung = null = luôn mở.
 // So sánh chuỗi ISO an toàn vì cùng múi giờ với vnToday().

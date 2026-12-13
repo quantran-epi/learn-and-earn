@@ -13,7 +13,13 @@ if (!log.length) {
 
 const VN = 'Asia/Ho_Chi_Minh';
 const dayOf = (t) => new Date(t).toLocaleDateString('en-CA', { timeZone: VN });
-const cutoff = Date.now() - days * 864e5;
+// "N ngày gần nhất" tính theo LỊCH VN: từ 0h VN của ngày (hôm nay − (N−1)). Dùng
+// now − N×864e5 là cửa sổ 24h trượt, lấn sang hôm qua (0h VN = 17h UTC hôm trước).
+const vnDayStart = (ts = Date.now()) => {
+  const [y, m, d] = new Date(ts).toLocaleDateString('en-CA', { timeZone: VN }).split('-');
+  return Date.parse(`${y}-${m}-${d}T00:00:00+07:00`);
+};
+const cutoff = vnDayStart(Date.now() - (days - 1) * 864e5);
 
 // Gộp theo user → ngày. Chỉ tính user CÓ hoạt động thật (bỏ tài khoản bơm điểm /give).
 const byUser = new Map();

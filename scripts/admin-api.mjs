@@ -4,7 +4,7 @@
 import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyCheerEdit, applyRewardEdit, activeCheers, eventPhase, eventPhaseFor, eventPhaseOpen, givePoints, logCards, logPoints, newData, promotionsOf, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState, EVENT_TYPES, isEventType, REGION_PIECES, regionOf } from './local-state.mjs';
+import { applyCheerEdit, applyRewardEdit, activeCheers, eventPhase, eventPhaseFor, eventPhaseOpen, givePoints, logCards, logPoints, newData, promotionsOf, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState, EVENT_TYPES, isEventType, REGION_PIECES, regionOf, vnDayStart } from './local-state.mjs';
 import { summarize } from './lesson-log.mjs';
 import { chainOf, turnsLeft, MINIGAMES, scheduleLabel, scheduleOf as configSchedule } from './word-chain.mjs';
 import { giftCards } from './mini-games.mjs';
@@ -163,7 +163,11 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       const userId = String(url.searchParams.get('user') || '').trim().slice(0, 40);
       const days = Number(url.searchParams.get('days'));
       const limit = Math.min(500, Math.max(1, Number(url.searchParams.get('limit')) || 200));
-      const cutoff = Number.isFinite(days) && days > 0 ? now - days * 864e5 : 0;
+      // Mốc lọc tính theo LỊCH GIỜ VIỆT NAM, không phải "now − N×24h".
+      // BUG THẬT (2026-12-13): "Hôm nay" dùng now − 864e5 nên 22h ngày 13 vẫn lọt
+      // 15h ngày 12 (0h VN = 17h UTC hôm trước, nên cửa sổ 24h lấn sang hôm qua).
+      // N ngày gần nhất = từ 0h VN của ngày (hôm nay − (N−1)) tới giờ.
+      const cutoff = Number.isFinite(days) && days > 0 ? vnDayStart(now - (days - 1) * 864e5) : 0;
       const log = Array.isArray(data.xpLog) ? data.xpLog : [];
 
       // Số dư hiện tại của từng user (dùng để lấp `after` cho dòng cũ).
