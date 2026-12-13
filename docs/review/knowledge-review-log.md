@@ -105,7 +105,7 @@ Còn **m16, m18, m19, m42, m43 chưa có nhãn** — hoặc gắn nhãn, hoặc 
 
 ## UI live đo thật — 2026-12-12 18:13
 
-Trang LIVE: https://quans-mac-mini.tailcf66a2.ts.net/docs/math-algebra.html (qua funnel, không phải localhost).
+Trang LIVE: <host-tailnet> (qua funnel, không phải localhost).
 Chrome DevTools MCP, trạng thái đang chơi (v-play), dạng "Đỉnh & trục đối xứng".
 
 | breakpoint | scrollWidth | viewport | tràn | khung main | SVG | slider | nút | đồng hồ |

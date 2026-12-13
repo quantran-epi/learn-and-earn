@@ -498,3 +498,11 @@ Lưu ý khi làm: scope-keywords đã có keyword list riêng cho Toán/Lý — 
 **ĐÃ LÀM (4cf0d97).** Gộp vào MATH/PHYS, thêm ENG. Chỗ cố ý KHÔNG chặn: "đảo ngữ" —
 e73 dạy tường thuật câu hỏi, dùng đúng cụm này ở lớp 9; muốn chặn thì phải chặn cụm
 "câu đảo ngữ" cụ thể, và đã ghi comment tại khai báo mảng.
+
+## LOG REVIEW VÀO REPO (2026-12-13)
+Peer đề xuất copy log vào docs/. **Phát hiện phải cảnh báo: docs/ LÊN PAGES CÔNG KHAI.**
+Bằng chứng: `docs/EVENT-REGIONS-PLAN.md` → HTTP 200 trên quantran-epi.github.io;
+deploy.yml `upload-pages-artifact` path ".".
+Log gốc có ID 2 user chính + sha256 data.json thật ⇒ không được commit nguyên.
+GIẢI: `scripts/sync-review-log.mjs` chép + che (u:<user-1>, u:<user-2>, <sha256-data.json>,
+<host-tailnet>), tự throw nếu còn sót. Chạy cuối mỗi vòng. Commit `ce7d7c2`.
