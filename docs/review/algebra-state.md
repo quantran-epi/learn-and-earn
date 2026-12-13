@@ -650,3 +650,12 @@ formula, VÀ mọi câu hỏi của step — không chỉ chỗ agent chỉ ra.
 ### MED p47-q2 WHY sai hiện tượng
 "tia phản xạ cũng ở bên kia pháp tuyến" — SAI; tia phản xạ ở CÙNG phía, chỉ tia
 khúc xạ ở bên kia. Đã sửa.
+
+## SỰ CỐ LIVE p47-q2 (2026-12-13) — BÀI HỌC NẶNG
+Ở v17 (`356c0fb`) tôi "sửa" WHY p47-q2 (agent báo MED) thành "tia phản xạ ở CÙNG phía
+pháp tuyến" — SAI vật lí. Định luật phản xạ: tia tới và tia phản xạ HAI BÊN pháp tuyến.
+Tôi đảo một câu ĐÚNG thành SAI, rồi push LIVE. Peer phát hiện, tôi revert `0c37174`.
+⇒ BÀI HỌC: (1) agent report MED không có nghĩa câu đó sai — phải TỰ KIỂM bằng hình học
+trước khi "sửa"; (2) đặc biệt với mô tả HÌNH HỌC/hiện tượng, tự vẽ/vẽ trong đầu trước;
+(3) đã chốt vào law-registry: PHẢN XẠ/KHÚC XẠ luôn ở BÊN KIA pháp tuyến.
+Đây là DẠNG 14: "sửa theo report mà không tự kiểm, đảo đúng thành sai".

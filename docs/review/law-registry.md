@@ -33,7 +33,7 @@ Cột "Luật đúng là" là câu tự phát biểu, KHÔNG chép từ WHY. L�
 | physics/p23-q3 | Bỏ qua sức cản: cơ năng bảo toàn. Độ cao giảm ⇒ thế năng giảm, động năng tăng, tổng không đổi. |
 | physics/p46-q4 | Ảnh qua gương phẳng luôn đối xứng với vật qua mặt gương: vật dịch 10 cm lại gần thì ảnh cũng dịch 10 cm. |
 | physics/p47-q1 | Nước → không khí (đặc → loãng hơn): tia khúc xạ lệch XA pháp tuyến. |
-| physics/p47-q2 | Không khí → nước (loãng → đặc hơn): tia khúc xạ lệch VỀ phía pháp tuyến; tia khúc xạ nằm ở BÊN KIA pháp tuyến so với tia tới, trong mặt phẳng tới. |
+| physics/p47-q2 (CHỐT: PHẢN XẠ/KHÚC XẠ luôn Ở BÊN KIA pháp tuyến so với tia tới — không có tia ló nào cùng phía; tia phản xạ và tia khúc xạ đều ở bên kia) | Không khí → nước (loãng → đặc hơn): tia khúc xạ lệch VỀ phía pháp tuyến; tia khúc xạ nằm ở BÊN KIA pháp tuyến so với tia tới, trong mặt phẳng tới. |
 | physics/p53-q4 | `P = A/t`: công không đổi thì công suất tỉ lệ NGHỊCH với thời gian. |
 
 ## Anh (15)
