@@ -37,3 +37,17 @@ An toàn KHÔNG phải vĩnh viễn. `e44-q2` ("village ___ I was born" → wher
 "born" không nhận tân ngữ trực tiếp; đổi thành "the village ___ I visited" thì which/that
 đều đúng. Vậy: **mỗi lần sửa đề/options của câu Anh, grep lại cặp bẫy tương ứng trong
 bảng trên** — đừng chỉ sửa một chiều rồi coi là xong.
+
+## INDEX GREP (dùng file này như danh sách từ khoá để grep, không chỉ để đọc)
+Mỗi lần fix một ca nhiễu-cũng-đúng, THÊM TỪ KHOÁ cụ thể vào đây. Trước khi sửa nhiễu,
+grep các từ này trên toàn pool.
+
+| Từ khoá grep | Vì sao nguy hiểm | Ca đã gặp |
+|---|---|---|
+| `despite` | despite + cụm danh từ cũng đúng, y như because of | e40-q1 (v2), **e56-q4 (v16) — lặp lại** |
+| `whether` | whether dùng được cho câu hỏi yes/no y như if | e25-q2 (v15) |
+| `whom` | who làm tân ngữ vẫn đúng trong tiếng Anh hiện đại | e63-q1 (v13) |
+| `whose` | whose chỉ được cả người LẪN vật, không chỉ sở hữu trên người | e63-q5 (v16) |
+| `the` | "the + danh từ" đúng khi ngữ cảnh xác định | e14-q2 (v13) |
+| `already` | already đúng ở câu khẳng định; nghĩa "đã từng" cũng khớp | e30-q3 (v14) |
+| `what` / `which` | đọc được là tân ngữ của động từ phía sau | e25-q2 (v16) |
