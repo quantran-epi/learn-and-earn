@@ -1,0 +1,4 @@
+#!/bin/sh
+# Chặn lỗi "sửa 1 chỗ, sót bản copy" + "2 đáp án đúng" trước khi commit.
+# Bật: git config core.hooksPath .githooks
+node scripts/precommit-content-check.mjs || exit 1
