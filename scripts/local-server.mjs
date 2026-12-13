@@ -835,7 +835,7 @@ const presence = createPresence(join(here, 'presence.json'));
 const PRESENCE_EXCLUDE = new Set(['u:quantrandev']);
 // Báo Telegram mỗi lần u:zouk_ ĐƯỢC CỘNG ĐIỂM (sếp 2026-12-13). Chỉ user đó, chỉ delta>0,
 // gộp 5s để 1 action cộng nhiều nguồn ra 1 tin; fail-closed không làm hỏng request.
-const xpNotify = createXpNotifier({ send: (text) => send(text) });
+const xpNotify = createXpNotifier({ send: (text) => send(text) });   // send đã async: không await, không chặn luồng cộng điểm
 const noteXp = (userId, before, out, action) => {
   try {
     if (userId !== NOTIFY_USER || out?.duplicate) return;

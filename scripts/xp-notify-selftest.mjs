@@ -75,4 +75,16 @@ const run = () => {
   await new Promise((r) => setTimeout(r, 10));   // nuốt unhandled rejection
 }
 
-console.log('OK — xp-notify: 1 tin khi cộng điểm, im khi tiêu điểm/user khác, gộp liên tiếp, fail-closed');
+// (g) Telegram treo (send không bao giờ resolve) -> KHÔNG chặn luồng cộng điểm.
+// Sếp chốt: báo tele tuyệt đối không được làm ảnh hưởng việc cộng điểm.
+{
+  const n = createXpNotifier({ send: () => new Promise(() => {}), now: () => 1 });
+  const t0 = Date.now();
+  assert.equal(n.add({ userId: 'u:zouk_', delta: 5, total: 5, type: 'visit' }), true);
+  const text = n.flush();
+  assert.ok(Date.now() - t0 < 50, 'add/flush trả về ngay, không chờ Telegram');
+  assert.match(String(text), /\+5 ✦/, 'vẫn trả text để log nếu cần');
+  assert.equal(n.pending(), null, 'buffer đã xả dù send treo');
+}
+
+console.log('OK — xp-notify: 1 tin khi cộng điểm, im khi tiêu điểm/user khác, gộp liên tiếp, fail-closed, send treo không chặn');
