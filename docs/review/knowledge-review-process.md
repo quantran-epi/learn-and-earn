@@ -60,3 +60,14 @@ Mọi nỗ lực regex hoá việc kiểm luật văn xuôi sẽ tạo FP nhiề
 này là THẬT, không phải thiếu sót cần khắc phục.
 Biện pháp thay thế (đã có, đủ): prompt agent "câu có trong registry → đối chiếu luật
 registry với nội dung hiện tại".
+
+## DẠNG 14 (NẶNG NHẤT): sửa theo report mà không tự kiểm
+Ca live v17: agent báo MED p47-q2, tôi "sửa" thành "tia phản xạ ở CÙNG phía pháp tuyến"
+— SAI — rồi push live. Đây là ngược chiều mọi tiến bộ: mỗi vòng sửa là cơ hội PHÁ nội
+dung đúng.
+
+QUY TẮC (áp cho MỌI report, không chỉ hình học):
+1. Trước khi đụng file, viết 1 câu CHỨNG MINH ĐỘC LẬP rằng bản hiện tại sai. Không viết
+   được → KHÔNG sửa, chỉ ghi nhận.
+2. Agent report phải kèm: "đáp án/WHY hiện tại là X, tôi cho rằng sai vì Y" — buộc agent
+   tự phản biện thay vì chỉ nói "câu này sai".
