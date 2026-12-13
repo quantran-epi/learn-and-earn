@@ -36,3 +36,13 @@ trôi chảy, và tự người viết càng khó thấy vì họ đã tin luậ
 | `winter-content-selftest` | Trùng id/đề của content-winter |
 
 Vòng 15 trở đi dùng đúng chuỗi này. Muốn thêm công cụ phải có ca thật lọt qua cả chuỗi.
+
+## HAI BƯỚC CHẠY NGAY SAU MỖI LẦN SỬA NỘI DUNG (chốt 2026-12-13)
+Giai đoạn SỬA LỖI là lúc dễ sinh lỗi phạm vi nhất: 2 vòng liên tiếp (v14, v15) việc
+sửa đã định đưa kiến thức lớp 11 vào (I=Q/t, F_AB, phản xạ toàn phần, góc tới hạn).
+
+Sau MỖI lần sửa nội dung, chạy NGAY — không đợi vòng sau:
+1. `node scripts/scope-keywords-selftest.mjs` — chặn kiến thức ngoài phạm vi vừa lọt vào.
+2. Script quét trùng bộ phương án + cùng đáp án — vì "đã đổi X" trong log không có nghĩa
+   cặp trùng đã hết (v14 đổi m56-q3 nhưng m66-q4 vẫn trùng khít).
+Cả hai đều rẻ, cả hai đều đã bắt được lỗi thật.
