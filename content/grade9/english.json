@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "52ba3845b9",
+  "version": "e7d330bfad",
   "steps": [
     {
       "id": "e6",
@@ -130,7 +130,7 @@
         },
         {
           "id": "e1-q5",
-          "q": "He ___ TV now.",
+          "q": "He ___ TV at the moment.",
           "options": [
             "is watching",
             "watches",
@@ -138,7 +138,7 @@
             "watch"
           ],
           "answer": 0,
-          "why": "now → đang diễn ra → is watching."
+          "why": "“at the moment” → đang diễn ra ngay lúc nói → is watching. Loại “watch” vì sai chia; “watches” là thói quen; “watched” là quá khứ."
         }
       ]
     },
@@ -1756,15 +1756,15 @@
       "questions": [
         {
           "id": "e16-q1",
-          "q": "You ___ wear a helmet when riding a motorbike.",
+          "q": "By law, you ___ wear a helmet when riding a motorbike.",
           "options": [
             "must",
-            "can",
+            "could",
             "might",
             "would"
           ],
           "answer": 0,
-          "why": "Đội mũ bảo hiểm là bắt buộc → must."
+          "why": "“By law” + quy định bắt buộc → must. Loại “might”, “could”, “would” vì đều chỉ khả năng/điều kiện, không diễn tả bắt buộc."
         },
         {
           "id": "e16-q2",
@@ -4080,10 +4080,10 @@
             "are",
             "were",
             "was",
-            "will be"
+            "being"
           ],
           "answer": 2,
-          "why": "Có mốc quá khứ Yesterday và tường thuật lùi thì: is → was. Loại “were” vì sai chia với he; loại “will be” vì chưa lùi thì; loại “are” vì sai thì và sai chia."
+          "why": "Có mốc quá khứ Yesterday và tường thuật lùi thì: is → was. Loại “were” vì sai chia với he; loại “being” vì thiếu be; loại “are” vì sai thì và sai chia."
         },
         {
           "id": "e4-q4",
@@ -4155,11 +4155,11 @@
           "options": [
             "was",
             "were",
-            "will be",
-            "being"
+            "are",
+            "been"
           ],
           "answer": 0,
-          "why": "At that time là mốc quá khứ; tường thuật lùi thì am/is → was. Loại “were” vì sai chia với she; loại “being” vì thiếu be; loại “will be” vì chưa lùi thì."
+          "why": "At that time là mốc quá khứ; tường thuật lùi thì am/is → was. Loại “were” vì sai chia với she; loại “been” vì thiếu be; loại “are” vì sai thì và sai chia."
         },
         {
           "id": "e8-q4",

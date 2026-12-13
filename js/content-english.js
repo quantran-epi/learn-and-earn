@@ -32,7 +32,7 @@ export const ENGLISH_STEPS = [
       { id: 'e1-q2', q: 'Look! The dog ___ after the cat.', options: ['runs', 'is running', 'ran', 'run'], answer: 1, why: 'Look! báo hiệu hành động đang xảy ra → is running.' },
       { id: 'e1-q3', q: 'They ___ football on Sundays, but not on other days.', options: ['play', 'plays', 'are play', 'playing'], answer: 0, why: 'Thói quen lặp lại hằng tuần → hiện tại đơn; They số nhiều nên play. Loại “plays” vì sai chia; loại “are play” và “playing” vì thiếu/sai dạng tiếp diễn.' },
       { id: 'e1-q4', q: 'Which sentence is correct?', options: ['I am knowing him', 'I know him', 'I am know him', 'I knows him'], answer: 1, why: 'Know là động từ trạng thái: dùng I know him, bỏ am.' },
-      { id: 'e1-q5', q: 'He ___ TV now.', options: ['watch', 'watches', 'is watching', 'watched'], answer: 2, why: 'now → đang diễn ra → is watching.' },
+      { id: 'e1-q5', q: 'He ___ TV at the moment.', options: ['watch', 'watches', 'is watching', 'watched'], answer: 2, why: '“at the moment” → đang diễn ra ngay lúc nói → is watching. Loại “watch” vì sai chia; “watches” là thói quen; “watched” là quá khứ.' },
     ],
   },
   {
@@ -100,7 +100,7 @@ export const ENGLISH_STEPS = [
     questions: [
       { id: 'e4-q1', q: 'If it ___ tomorrow, we will stay home.', options: ['rain', 'rains', 'will rain', 'rained'], answer: 1, why: 'Loại 1: mệnh đề if dùng present simple → rains.' },
       { id: 'e4-q2', q: 'If I ___ rich, I would travel a lot.', options: ['am', 'is', 'were', 'will be'], answer: 2, why: 'Loại 2 dùng were cho mọi ngôi: If I were you.' },
-      { id: 'e4-q3', q: 'Yesterday he said that he ___ busy.', options: ['were', 'was', 'will be', 'are'], answer: 1, why: 'Có mốc quá khứ Yesterday và tường thuật lùi thì: is → was. Loại “were” vì sai chia với he; loại “will be” vì chưa lùi thì; loại “are” vì sai thì và sai chia.' },
+      { id: 'e4-q3', q: 'Yesterday he said that he ___ busy.', options: ['were', 'was', 'being', 'are'], answer: 1, why: 'Có mốc quá khứ Yesterday và tường thuật lùi thì: is → was. Loại “were” vì sai chia với he; loại “being” vì thiếu be; loại “are” vì sai thì và sai chia.' },
       { id: 'e4-q4', q: 'Do you know where ___?', options: ['is he', 'he is', 'he was is', 'was he'], answer: 1, why: 'Câu hỏi gián tiếp: chủ ngữ trước, động từ sau → he is.' },
       { id: 'e4-q5', q: 'If you study hard, I am sure you ___ the exam.', options: ['pass', 'will pass', 'passed', 'would pass'], answer: 1, why: 'Câu dự đoán (I am sure) nên mệnh đề chính dùng will → will pass; “pass” là hiện tại đơn, không dùng cho lời dự đoán.' },
     ],
@@ -118,7 +118,7 @@ export const ENGLISH_STEPS = [
     questions: [
       { id: 'e8-q1', q: 'The man ___ is talking to Mary is my teacher.', options: ['which', 'who', 'whose', 'where'], answer: 1, why: 'Chỉ người làm chủ ngữ → who.' },
       { id: 'e8-q2', q: 'The book ___ I bought yesterday is interesting.', options: ['who', 'whose', 'which', 'where'], answer: 2, why: 'Chỉ vật → which (hoặc that).' },
-      { id: 'e8-q3', q: 'At that time she said that she ___ tired.', options: ['were', 'was', 'being', 'will be'], answer: 1, why: 'At that time là mốc quá khứ; tường thuật lùi thì am/is → was. Loại “were” vì sai chia với she; loại “being” vì thiếu be; loại “will be” vì chưa lùi thì.' },
+      { id: 'e8-q3', q: 'At that time she said that she ___ tired.', options: ['were', 'was', 'been', 'are'], answer: 1, why: 'At that time là mốc quá khứ; tường thuật lùi thì am/is → was. Loại “were” vì sai chia với she; loại “been” vì thiếu be; loại “are” vì sai thì và sai chia.' },
       { id: 'e8-q4', q: 'Câu nào có mệnh đề quan hệ KHÔNG định nghĩa?', options: ['The girl who sits next to me is Ann.', 'My sister, who lives in Hanoi, is a nurse.', 'The book which you gave me is great.', 'I know a man who can help.'], answer: 1, why: 'Có dấu phẩy hai bên → mệnh đề không định nghĩa.' },
     ],
   },
@@ -270,7 +270,7 @@ export const ENGLISH_STEPS = [
     ],
     formula: 'modal + V(nguyên mẫu, không thêm to)',
     questions: [
-      { id: 'e16-q1', q: 'You ___ wear a helmet when riding a motorbike.', options: ['must', 'might', 'can', 'would'], answer: 0, why: 'Đội mũ bảo hiểm là bắt buộc → must.' },
+      { id: 'e16-q1', q: 'By law, you ___ wear a helmet when riding a motorbike.', options: ['must', 'might', 'could', 'would'], answer: 0, why: '“By law” + quy định bắt buộc → must. Loại “might”, “could”, “would” vì đều chỉ khả năng/điều kiện, không diễn tả bắt buộc.' },
       { id: 'e16-q2', q: '___ I come in, please?', options: ['Am', 'May', 'Will', 'Need'], answer: 1, why: 'Xin phép lịch sự → May I come in, please? Loại “Will” vì will I come in là hỏi về tương lai, không phải xin phép; loại “Need” vì need I come in là hỏi sự cần thiết; “Am” sai vì không có động từ chính đi kèm.' },
       { id: 'e16-q3', q: 'He ___ swim when he was five.', options: ['can', 'could', 'may', 'must'], answer: 1, why: 'Năng lực quá khứ → could.' },
       { id: 'e16-q4', q: 'You ___ see a doctor if the pain continues.', options: ['should', 'must not', 'need not', 'could not'], answer: 0, why: 'Đây là lời khuyên → should.' },
