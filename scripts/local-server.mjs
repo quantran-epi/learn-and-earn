@@ -825,6 +825,24 @@ async function aiPickWord(letter, used, history = new Set()) {
 const backup = createBackup({ data, save, sendDocument, dir: join(here, '..', 'backups') });
 // Presence: file riêng, ghi gộp 30s, KHÔNG vào data.json và KHÔNG vào backup Telegram.
 const presence = createPresence(join(here, 'presence.json'));
+// Báo admin qua Telegram khi có user MỚI ONLINE (mở phiên). Mỗi phiên báo 1 lần — không
+// phải mỗi ping 15s. Bỏ qua quantrandev (user chính của sếp, tự vào app liên tục thì báo
+// làm gì); VẪN báo zouk_ (sếp chốt nguyên văn 2026-12-13: "không tính quantrandev").
+// Muốn loại cả zouk_ thì thêm vào Set dưới — đó là thay đổi 1 dòng.
+const PRESENCE_EXCLUDE = new Set(['u:quantrandev']);
+const PRESENCE_SILENT_MS = 10 * 60_000;   // vừa báo thì im 10 phút, tránh báo dồn khi mạng chập
+const lastPresenceNotice = new Map();
+// Fail-closed: gọi từ touch() KHÔNG await — lỗi Telegram/đĩa không được làm hỏng luồng ping.
+const notePresence = (userId) => {
+  try {
+    if (!userId || PRESENCE_EXCLUDE.has(userId)) return;
+    const now = Date.now();
+    if (now - (lastPresenceNotice.get(userId) || 0) < PRESENCE_SILENT_MS) return;
+    lastPresenceNotice.set(userId, now);
+    send(`🟢 User online\n${userId}\nLúc: ${new Date(now).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}`)
+      .catch(() => {});
+  } catch { /* không để presence làm hỏng request */ }
+};
 // Lịch sử làm bài (đáp án từng câu) cho admin trace: JSONL riêng, nối thêm 1 dòng/lượt.
 // Không vào data.json (file đó backup lên Telegram, thêm vào là phình nhanh).
 const lessonLog = createLessonLog(process.env.LESSON_LOG || join(here, 'lessons.jsonl'));
@@ -1298,7 +1316,7 @@ createServer(async (req, res) => {
   if (!userId) return sendJson(res, { ok: false, error: 'Chưa đăng nhập' }, 401, origin);
   const config = data.config;
   if (type === 'state') {
-    presence.touch(userId);
+    if (presence.touch(userId)) notePresence(userId);
     const state = readState(data, userId);
     const visitGain = claimDailyVisit(state);   // 5 điểm/lần vào app đầu tiên trong ngày
     if (visitGain) {
@@ -1309,7 +1327,7 @@ createServer(async (req, res) => {
     const gifts = (state.gifts || []).filter((g) => g && !g.seen);
     return sendJson(res, { ok: true, state: stateForClient(state, userId), dailyVisit: visitGain, gifts, cheers: activeCheers(config), rewards: clientRewards(config, userId, state), rate: config.rate, eventWindows: eventWindowsFor(readState(data, userId), config), ...promoFields(state, config), configV: String(config.configV), ...shopFields(state, config) }, 200, origin);
   }
-  if (type === 'ping') { presence.touch(userId); return sendJson(res, { ok: true, cheers: activeCheers(config), rewards: clientRewards(config, userId, readState(data, userId)), rate: config.rate, eventWindows: eventWindowsFor(readState(data, userId), config), ...promoFields(readState(data, userId), config), configV: String(config.configV), ...shopFields(readState(data, userId), config) }, 200, origin); }
+  if (type === 'ping') { if (presence.touch(userId)) notePresence(userId); return sendJson(res, { ok: true, cheers: activeCheers(config), rewards: clientRewards(config, userId, readState(data, userId)), rate: config.rate, eventWindows: eventWindowsFor(readState(data, userId), config), ...promoFields(readState(data, userId), config), configV: String(config.configV), ...shopFields(readState(data, userId), config) }, 200, origin); }
   if (type === 'action') {
     try {
       const out = applyAction(data, userId, body.action, clean(body.actionId, 80));

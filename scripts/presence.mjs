@@ -35,15 +35,19 @@ export function createPresence(file) {
   if (typeof setInterval === 'function') timer = setInterval(flush, FLUSH_MS).unref();
 
   // Mỗi lần user ping. Chỉ sửa RAM; đĩa do flush() lo.
+  // Trả về true nếu vừa MỞ phiên mới (im quá SESSION_GAP_MS), false nếu chỉ nối phiên đang
+  // có — local-server dùng cờ này để báo admin đúng 1 lần/phiên, không báo mỗi ping 15s.
   function touch(userId, now = Date.now()) {
-    if (!userId) return;
+    if (!userId) return false;
     state.lastSeen[userId] = now;
     const open = state.sessions.find((s) => s.userId === userId && now - (s.lastPingAt || 0) <= SESSION_GAP_MS);
+    const fresh = !open;
     if (open) open.lastPingAt = now;
     else state.sessions.push({ userId, startAt: now, lastPingAt: now, endAt: 0 });
     // Đóng các phiên đã im quá lâu (endAt suy ra từ lần ping cuối).
     for (const s of state.sessions) if (s.userId === userId && !s.endAt && now - s.lastPingAt > SESSION_GAP_MS) s.endAt = s.lastPingAt;
     dirty = true;
+    return fresh;
   }
 
   // Online = ping trong 60 giây qua.
