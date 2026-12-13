@@ -635,3 +635,18 @@ Toán 3 LOW `ce4e689` · Lý 2 LOW `ed67423` · Anh 2 HIGH + 1 MED + 6 LOW `5c8c
 ## DẠNG LỖI 12: đã fix ở câu A nhưng câu B cùng dạng còn nguyên
 e40-q1 (vòng 2) sửa nhiễu "Despite" → "Though"; e56-q4 (vòng 16) vẫn còn "despite".
 ⇒ Khi sửa một nhiễu vì nó cũng đúng: grep TỪ ĐÓ trong toàn pool, không chỉ câu đang sửa.
+
+## VÒNG 17 CHỐT
+Anh 0 HIGH/0 MED/2 LOW `b90fcf0` · Toán 0 HIGH/0 MED/4 LOW `c44f3d1` (sửa 2, giữ 2)
+· Lý **1 HIGH + 1 MED** `356c0fb`.
+⇒ v17 CÓ LỖI (HIGH p19). **Chuỗi mới = v18 + v19.**
+
+### HIGH p19 = Newton III (lớp 10) — SỬA KHÔNG TRIỆT TỪ V10
+v10 từng flag "p19 formula định luật III" nhưng chỉ đổi câu chữ formula, facts + p19-q1
+vẫn phát biểu nguyên định luật III. Đây là DẠNG 13: "fix một phần, tưởng xong".
+⇒ QUY TẮC: khi gỡ một KIẾN THỨC khỏi step, phải rà CẢ 4 chỗ: title, idea, facts,
+formula, VÀ mọi câu hỏi của step — không chỉ chỗ agent chỉ ra.
+
+### MED p47-q2 WHY sai hiện tượng
+"tia phản xạ cũng ở bên kia pháp tuyến" — SAI; tia phản xạ ở CÙNG phía, chỉ tia
+khúc xạ ở bên kia. Đã sửa.
