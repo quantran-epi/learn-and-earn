@@ -39,6 +39,31 @@ try {
 } catch {
   diff = '';
 }
+
+// ── 0. Lộ dữ liệu riêng trong docs/ ───────────────────────────────────────────
+// docs/ được upload-pages-artifact đẩy NGUYÊN lên Pages công khai. Đã 2 lần lọt:
+// ce7d7c2 (hostname Funnel nhiều nhãn không khớp regex che) và EVENT-REGIONS-PLAN.md
+// (chứa ID user chính + số vàng, viết tay nên không qua sync-review-log).
+// Mọi file tracked đều public — kiểm TRƯỚC khi commit chứ không đợi deploy.
+const SECRET = /u:quantrandev|u:zouk_|[\w.-]+\.ts\.net|quans-mac-mini|tailcf66a2|\b[0-9a-f]{64}\b/;
+const docsFiles = (() => {
+  try {
+    return git(range ? `git diff --name-only ${range} -- docs` : 'git diff --cached --name-only -- docs')
+      .split('\n').filter((f) => f && existsSync(f));
+  } catch { return []; }
+})();
+const secretHits = [];
+for (const f of docsFiles) {
+  readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
+    if (SECRET.test(line)) secretHits.push(`${f}:${i + 1} — ${line.trim().slice(0, 100)}`);
+  });
+}
+if (secretHits.length) {
+  console.log('LỘ DỮ LIỆU RIÊNG trong docs/ (file này LÊN PAGES CÔNG KHAI):\n  ' + secretHits.join('\n  '));
+  console.log('\nChe lại rồi commit. Bỏ qua chỉ khi chắc: git commit --no-verify');
+  process.exit(1);
+}
+
 if (!diff.trim()) {
   console.log(`precommit: không có thay đổi nội dung${range ? ` trong ${range}` : ' đã stage'} — bỏ qua.`);
   process.exit(0);
