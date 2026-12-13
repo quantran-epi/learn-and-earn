@@ -790,3 +790,12 @@ Ngữ pháp: already ĐÚNG ở câu khẳng định. Nghĩa: "đã từng đế
 Khác bẫy ngữ pháp: không có luật nào sai, chỉ là đề KHÔNG LOẠI ĐƯỢC cách hiểu thứ hai.
 Cách chặn: đề phải có câu loại nghĩa (vd "her very first time there").
 ⇒ Đã thêm mục "tầng nghĩa" vào docs/review/english-distractor-traps.md.
+
+## LỖI DẠNG 10: né trùng bằng cách tạo 2 đáp án đúng (v15)
+e25-q2: v14 tôi đổi nhiễu `what/which` → `whether/when` để tránh trùng bộ với e45-q1.
+Kết quả: "asked me whether I could help" VÀ "asked me when I could help" đều đúng —
+tức công cụ chống trùng, dùng mù, lại sinh HIGH. WHY còn tự thừa nhận "whether cũng
+đúng nghĩa" mà không thấy mâu thuẫn.
+QUY TẮC: đổi nhiễu để tránh trùng ⇒ chạy `answer-integrity-selftest` NGAY trong cùng
+bước sửa, không đợi vòng sau. Và: WHY tự thừa nhận một nhiễu "cũng đúng" là dấu hiệu
+đỏ tuyệt đối — phải đổi nhiễu, không được viết WHY bào chữa.

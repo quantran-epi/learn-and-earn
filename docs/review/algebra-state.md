@@ -580,3 +580,14 @@ KHÁC 8 ca trước: không phải WHY sai luật, mà sửa câu này sinh trù
 Test hiện tại KHÔNG bắt được (chỉ quét trùng đề/cặp phương án, không quét "câu vừa
 sửa trùng Ý câu khác").
 ⇒ QUY TẮC: đổi câu sang chủ đề mới thì grep chủ đề đó trong TOÀN pool TRƯỚC khi commit.
+
+## V15 ĐANG CHẠY (spawn 2026-12-13)
+3 agent. Prompt có: đọc law-registry + viết "LUẬT ĐÚNG LÀ" trước khi so; từ khoá điểm
+nóng; agent Anh đọc thêm english-distractor-traps.md; grep chủ đề mới trong toàn pool
+trước khi đổi câu.
+BỔ SUNG quy tắc grep: grep cả TỪ KHOÁ VẬT LÝ/NGỮ PHÁP CỐT LÕI của câu mới ("biên độ",
+"vôn kế", "nước đá tan"), không chỉ câu chữ — trùng chủ đề thường chỉ trùng từ khoá.
+
+## CHẾ ĐỘ BÁO CÁO (peer đặt 2026-12-13)
+Chỉ báo peer khi: (a) có HIGH, (b) một vòng 0 lỗi mọi mức, (c) bị chặn thật.
+Vòng LOW-only: chạy tiếp im lặng, ghi state. Không báo từng vòng.
