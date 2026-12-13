@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "math",
-  "version": "5673a59d25",
+  "version": "b1729605d9",
   "steps": [
     {
       "id": "m1",
@@ -730,7 +730,7 @@
             "2 và 6"
           ],
           "answer": 2,
-          "why": "Δ = 64 − 60 = 4 nên x = (8 ± 2)/2 = 5 và 3. Loại −3 và −5 vì tổng bằng −8; loại 1 và 15 vì tích bằng 15 nhưng tổng bằng 16; loại 2 và 6 vì tích bằng 12."
+          "why": "Δ = 64 − 60 = 4 nên x = (8 ± 2)/2 = 5 và 3. Loại −3 và −5 vì tổng bằng −8, trong khi tổng nghiệm phải là 8; loại 1 và 15 vì tích bằng 15 nhưng tổng bằng 16; loại 2 và 6 vì tích bằng 12."
         },
         {
           "id": "m59-q2",
@@ -1368,7 +1368,7 @@
             "y = −2x + 1"
           ],
           "answer": 0,
-          "why": "Song song khi cùng hệ số góc và khác tung độ gốc: y = (1/2)x − 4 cùng hệ số góc 1/2. Ba phương án còn lại có hệ số góc khác 1/2 nên cắt đường đã cho."
+          "why": "Song song khi cùng hệ số góc và khác tung độ gốc: y = (1/2)x − 4 cùng hệ số góc 1/2. Ba đường còn lại có hệ số góc khác 1/2 nên cắt đường đã cho."
         }
       ]
     },
@@ -2074,7 +2074,7 @@
             "11"
           ],
           "answer": 0,
-          "why": "x₁² + x₂² = (x₁ + x₂)² − 2x₁x₂ = 6² − 2·5 = 26. Loại 16 vì trừ 20 (lấy 4x₁x₂) thay vì trừ 10; loại 36 vì quên trừ 2x₁x₂; loại 11 vì lấy 36 − 25."
+          "why": "x₁² + x₂² = (x₁ + x₂)² − 2x₁x₂ = 6² − 2·5 = 26. Loại 16 vì trừ 20 (lấy 4x₁x₂) thay vì trừ 10; loại 36 vì quên trừ 2x₁x₂; loại 11 vì lấy S² − P² = 36 − 25 thay vì S² − 2P."
         },
         {
           "id": "m60-q5",
@@ -2353,7 +2353,7 @@
             "10/√3 cm"
           ],
           "answer": 2,
-          "why": "AC là cạnh đối của góc B nên AC = BC·sin 30° = 10·0,5 = 5 cm. Loại 5√3 vì đó là AB = BC·cos 30°; loại 10/√3 vì lẫn tan; loại 10 vì lấy bằng cạnh huyền."
+          "why": "AC là cạnh đối của góc B nên AC = BC·sin 30° = 10·0,5 = 5 cm. Loại 5√3 vì đó là AB = BC·cos 30°; loại 10/√3 vì lấy BC·tan30° thay vì BC·sin30°; loại 10 vì lấy bằng cạnh huyền."
         },
         {
           "id": "m65-q3",
@@ -3229,7 +3229,7 @@
             "y = 2x − 5"
           ],
           "answer": 2,
-          "why": "Hai đường thẳng cắt nhau khi hệ số góc khác nhau: y = −x + 3 có hệ số góc −1 ≠ 2. Ba phương án còn lại đều có hệ số góc 2 nên song song với đường đã cho."
+          "why": "Hai đường thẳng cắt nhau khi hệ số góc khác nhau: y = −x + 3 có hệ số góc −1 ≠ 2. Ba đường còn lại đều có hệ số góc 2 nên song song với đường đã cho."
         }
       ]
     },
@@ -3681,7 +3681,7 @@
             "180°"
           ],
           "answer": 0,
-          "why": "Góc giữa tiếp tuyến và dây cung bằng nửa số đo cung bị chắn: 90°/2 = 45°. Loại 90 vì đó là số đo cung; loại 135 và 180 vì vượt quá nửa cung."
+          "why": "Góc giữa tiếp tuyến và dây cung bằng nửa số đo cung bị chắn: 90°/2 = 45°. Loại 90 vì đó là số đo cung; loại 135 và 180 vì góc tiếp tuyến–dây cung phải bằng ½·90° = 45°."
         }
       ]
     },
@@ -4529,7 +4529,7 @@
             "MA > MB"
           ],
           "answer": 0,
-          "why": "Hai tiếp tuyến kẻ từ một điểm ngoài đường tròn có độ dài bằng nhau: MA = MB. Ba phương án còn lại đều khẳng định hai tiếp tuyến khác độ dài, trái với tính chất này."
+          "why": "Hai tiếp tuyến kẻ từ một điểm ngoài đường tròn có độ dài bằng nhau: MA = MB. Ba khẳng định còn lại đều nói hai tiếp tuyến khác độ dài, trái với tính chất này."
         }
       ]
     },

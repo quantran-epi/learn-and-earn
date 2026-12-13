@@ -118,7 +118,7 @@ export const MATH_EXTRA_LESSONS = [
       { id: 'm36-q2', q: 'Đường thẳng y = 4x − 8 cắt trục Ox tại điểm nào?', options: ['(0; −8)', '(2; 0)', '(−2; 0)', '(0; 2)'], answer: 1, why: 'Đặt y = 0: 4x − 8 = 0 → x = 2.' },
       { id: 'm36-q3', q: 'Đường thẳng nào song song với y = −2x + 5?', options: ['y = 2x + 5', 'y = −2x − 1', 'y = (−1/2)x + 5', 'y = 5x − 2'], answer: 1, why: 'Song song thì cùng hệ số góc a = −2, khác b: chỉ y = −2x − 1 thoả. Loại y = 2x + 5 vì a = 2; loại y = (−1/2)x + 5 vì a = −1/2; loại y = 5x − 2 vì a = 5.' },
       { id: 'm36-q4', q: 'Hệ số góc của đường thẳng qua A(1; 2) và B(3; 8) là?', options: ['2', '3', '4', '6'], answer: 1, why: 'a = (8 − 2)/(3 − 1) = 6/2 = 3.' },
-      { id: 'm36-q5', q: 'Đường thẳng nào song song với y = (1/2)x + 3?', options: ['y = (1/2)x − 4', 'y = 2x + 3', 'y = −(1/2)x', 'y = −2x + 1'], answer: 0, why: 'Song song khi cùng hệ số góc và khác tung độ gốc: y = (1/2)x − 4 cùng hệ số góc 1/2. Ba phương án còn lại có hệ số góc khác 1/2 nên cắt đường đã cho.' },
+      { id: 'm36-q5', q: 'Đường thẳng nào song song với y = (1/2)x + 3?', options: ['y = (1/2)x − 4', 'y = 2x + 3', 'y = −(1/2)x', 'y = −2x + 1'], answer: 0, why: 'Song song khi cùng hệ số góc và khác tung độ gốc: y = (1/2)x − 4 cùng hệ số góc 1/2. Ba đường còn lại có hệ số góc khác 1/2 nên cắt đường đã cho.' },
     ],
   },
   {
