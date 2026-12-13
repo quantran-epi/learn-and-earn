@@ -252,7 +252,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     questions: [
       { id: 'e42-q1', q: 'She always ___ notes carefully during lectures.', options: ['takes', 'puts', 'does', 'gives'], answer: 0, why: 'take notes = ghi chép. Loại “puts”, “does”, “gives” vì không tạo cụm với notes.' },
       { id: 'e42-q2', q: 'You have ___ great progress this term.', options: ['made', 'done', 'taken', 'got'], answer: 0, why: 'make progress = tiến bộ; hiện tại hoàn thành → made.' },
-      { id: 'e42-q3', q: 'He works as a ___ in a large company.', options: ['employ', 'employee', 'employment', 'employer'], answer: 1, why: '“a” đứng trước nguyên âm nên không thể là “a employer”; “employ” là động từ, “employment” là danh từ chỉ việc làm, không phải người. “Employee” = người làm thuê.' },
+      { id: 'e42-q3', q: 'He is an ___ in a large company: the company pays him a monthly salary.', options: ['employ', 'employee', 'employment', 'employer'], answer: 1, why: 'Người được công ty trả lương để làm việc là người làm thuê → employee. “Employ” là động từ; “employment” là danh từ chỉ việc làm, không phải người; “employer” là người tuyển dụng và trả lương, không phải người nhận lương.' },
       { id: 'e42-q4', q: 'Please ___ your homework before the deadline.', options: ['hand in', 'hand out', 'put off', 'look after'], answer: 0, why: 'Nộp bài → hand in; hand out là phát bài.' },
       { id: 'e42-q5', q: 'The company will ___ a new product next month.', options: ['launch', 'lift', 'land', 'lend'], answer: 0, why: 'Ra mắt sản phẩm → launch a product.' },
     ],

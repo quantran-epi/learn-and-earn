@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "ffbfc4dbad",
+  "version": "abe5835c45",
   "steps": [
     {
       "id": "e6",
@@ -2848,7 +2848,7 @@
         },
         {
           "id": "e42-q3",
-          "q": "He works as a ___ in a large company.",
+          "q": "He is an ___ in a large company: the company pays him a monthly salary.",
           "options": [
             "employee",
             "employer",
@@ -2856,7 +2856,7 @@
             "employment"
           ],
           "answer": 0,
-          "why": "“a” đứng trước nguyên âm nên không thể là “a employer”; “employ” là động từ, “employment” là danh từ chỉ việc làm, không phải người. “Employee” = người làm thuê."
+          "why": "Người được công ty trả lương để làm việc là người làm thuê → employee. “Employ” là động từ; “employment” là danh từ chỉ việc làm, không phải người; “employer” là người tuyển dụng và trả lương, không phải người nhận lương."
         },
         {
           "id": "e42-q4",
