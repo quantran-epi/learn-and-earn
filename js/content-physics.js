@@ -184,7 +184,7 @@ export const PHYSICS_STEPS = [
       { id: 'p11-q1', q: 'Công thức nhiệt lượng nóng chảy là?', options: ['Q = m·c·Δt', 'Q = m·λ', 'Q = m·L', 'Q = P·t'], answer: 1, why: 'λ là nhiệt nóng chảy riêng; Q = m·λ.' },
       { id: 'p11-q2', q: 'Khi nước đang sôi, tiếp tục đun thì nhiệt độ của nước?', options: ['Tăng nhanh', 'Giữ nguyên', 'Giảm dần', 'Về 0 °C'], answer: 1, why: 'Nhiệt lượng lúc đó dùng để hóa hơi, không làm tăng nhiệt độ.' },
       { id: 'p11-q3', q: 'Quá trình nào nhả nhiệt cho môi trường?', options: ['Nóng chảy', 'Hóa hơi', 'Ngưng tụ', 'Đun nóng'], answer: 2, why: 'Hơi nước ngưng tụ thành nước lỏng thì nhả nhiệt.' },
-      { id: 'p11-q4', q: 'Nhiệt hoá hơi riêng của nước là 2,3·10⁶ J/kg. Hoá hơi hoàn toàn 0,1 kg nước ở 100 °C cần nhiệt lượng?', options: ['2,3·10⁵ J', '2,3·10⁴ J', '2,3·10⁶ J', '4,6·10⁵ J'], answer: 0, why: 'Q = m·L = 0,1·2,3·10⁶ = 2,3·10⁵ J. Loại 2,3·10⁴: nhân nhầm m = 0,01; loại 2,3·10⁶: quên nhân khối lượng; loại 4,6·10⁵: lấy m = 0,2.' },
+      { id: 'p11-q4', q: 'Nhiệt hoá hơi riêng của nước là 2,3·10⁶ J/kg. Hoá hơi hoàn toàn 0,1 kg nước ở 100 °C cần nhiệt lượng?', options: ['2,3·10⁵ J', '2,3·10⁴ J', '2,3·10⁶ J', '4,6·10⁵ J'], answer: 0, why: 'Theo hằng số đề cho L = 2,3·10⁶ J/kg: Q = m·L = 0,1·2,3·10⁶ = 2,3·10⁵ J. Loại 2,3·10⁴: nhân nhầm m = 0,01; loại 2,3·10⁶: quên nhân khối lượng; loại 4,6·10⁵: lấy m = 0,2.' },
     ],
   },
   {

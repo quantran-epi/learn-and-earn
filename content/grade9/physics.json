@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "physics",
-  "version": "3439484586",
+  "version": "9682b861d2",
   "steps": [
     {
       "id": "p1",
@@ -255,7 +255,7 @@
             "2,3·10⁴ J"
           ],
           "answer": 1,
-          "why": "Q = m·L = 0,1·2,3·10⁶ = 2,3·10⁵ J. Loại 2,3·10⁴: nhân nhầm m = 0,01; loại 2,3·10⁶: quên nhân khối lượng; loại 4,6·10⁵: lấy m = 0,2."
+          "why": "Theo hằng số đề cho L = 2,3·10⁶ J/kg: Q = m·L = 0,1·2,3·10⁶ = 2,3·10⁵ J. Loại 2,3·10⁴: nhân nhầm m = 0,01; loại 2,3·10⁶: quên nhân khối lượng; loại 4,6·10⁵: lấy m = 0,2."
         }
       ]
     },
@@ -869,7 +869,7 @@
             "2,26·10⁴ J"
           ],
           "answer": 0,
-          "why": "Q = m·L = 0,1·2,26·10⁶ = 2,26·10⁵ J."
+          "why": "Theo hằng số đề cho L = 2,26·10⁶ J/kg: Q = m·L = 0,1·2,26·10⁶ = 2,26·10⁵ J."
         },
         {
           "id": "p33-q4",

@@ -86,7 +86,7 @@ export const PHYSICS_EXTRA_LESSONS = [
     questions: [
       { id: 'p33-q1', q: 'Nóng chảy hoàn toàn 0,2 kg nước đá ở 0 °C cần bao nhiêu nhiệt lượng? (λ = 3,34·10⁵ J/kg)', options: ['6,68·10⁴ J', '3,34·10⁴ J', '6,68·10⁵ J', '1,67·10⁴ J'], answer: 0, why: 'Q = m·λ = 0,2·3,34·10⁵ = 6,68·10⁴ J.' },
       { id: 'p33-q2', q: 'Trong lúc nước đá đang nóng chảy, nhiệt độ của hỗn hợp?', options: ['Tăng dần', 'Giữ ở 0 °C', 'Giảm dần', 'Tăng vọt lên 100 °C'], answer: 1, why: 'Nhiệt lượng dùng để đổi trạng thái nên nhiệt độ giữ nguyên.' },
-      { id: 'p33-q3', q: '0,1 kg hơi nước ngưng tụ hoàn toàn nhả ra bao nhiêu nhiệt lượng? (L = 2,26·10⁶ J/kg)', options: ['2,26·10⁵ J', '2,26·10⁶ J', '2,26·10⁴ J', '22,6 J'], answer: 0, why: 'Q = m·L = 0,1·2,26·10⁶ = 2,26·10⁵ J.' },
+      { id: 'p33-q3', q: '0,1 kg hơi nước ngưng tụ hoàn toàn nhả ra bao nhiêu nhiệt lượng? (L = 2,26·10⁶ J/kg)', options: ['2,26·10⁵ J', '2,26·10⁶ J', '2,26·10⁴ J', '22,6 J'], answer: 0, why: 'Theo hằng số đề cho L = 2,26·10⁶ J/kg: Q = m·L = 0,1·2,26·10⁶ = 2,26·10⁵ J.' },
       { id: 'p33-q4', q: 'Hóa hơi là quá trình chuyển trạng thái nào?', options: ['Lỏng sang khí và thu nhiệt', 'Khí sang lỏng và nhả nhiệt', 'Rắn sang lỏng và nhả nhiệt', 'Lỏng sang rắn và thu nhiệt'], answer: 0, why: 'Chất lỏng cần nhận nhiệt để trở thành hơi.' },
       { id: 'p33-q5', q: 'Khi phơi quần áo, yếu tố nào làm nước bay hơi nhanh hơn?', options: ['Gió thổi và nắng sưởi ấm', 'Gió làm chậm bay hơi', 'Nắng làm nước đông lại', 'Gió làm nước sôi'], answer: 0, why: 'Gió mang hơi nước đi, nắng sưởi ấm làm nước bay hơi nhanh; loại gió làm chậm, nắng làm đông, gió làm sôi: đều trái hiện tượng.' },
     ],
