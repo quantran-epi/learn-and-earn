@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "f219eea3eb",
+  "version": "3fc384c238",
   "steps": [
     {
       "id": "e6",
@@ -2372,11 +2372,11 @@
           "options": [
             "a",
             "an",
-            "some",
-            "any"
+            "no article",
+            "the"
           ],
           "answer": 1,
-          "why": "“for the first time” là lần đầu nhắc tới, và eagle bắt đầu bằng âm /iː/ → an eagle. Loại “a”: sai mạo từ trước nguyên âm; loại “any”: không dùng ở câu khẳng định trơn; loại “some”: thường không dùng cho danh từ đếm được số ít ở nghĩa “một cái” tại đây số ít."
+          "why": "“for the first time” là lần đầu nhắc tới, và eagle bắt đầu bằng âm /iː/ → an eagle. Loại “a”: sai mạo từ trước nguyên âm; loại “the”: chưa xác định con nào nên không dùng; loại “no article”: danh từ đếm được số ít phải có mạo từ."
         },
         {
           "id": "e36-q2",
@@ -2409,10 +2409,10 @@
             "a",
             "any",
             "an",
-            "some"
+            "half"
           ],
           "answer": 2,
-          "why": "hour bắt đầu bằng nguyên âm /aʊ/ (h câm) → an. Loại “a”: sai âm; loại “some” và “any”: không dùng với danh từ đếm được số ít kiểu này."
+          "why": "hour bắt đầu bằng nguyên âm /aʊ/ (h câm) → an hour’s walk. Loại “a”: sai âm; loại “half”: “half hour’s walk” thiếu mạo từ a nên sai; loại “any”: không dùng với danh từ đếm được số ít kiểu này."
         },
         {
           "id": "e36-q5",
@@ -3434,7 +3434,7 @@
       "level": "Trung bình",
       "idea": "Loại 1 là điều kiện có thật ở hiện tại/tương lai; loại 2 là điều kiện giả định không có thật ở hiện tại.",
       "facts": [
-        "Loại 1: If + hiện tại đơn, sẽ + V nguyên mẫu.",
+        "Loại 1: If + hiện tại đơn, will + V nguyên mẫu.",
         "Loại 2: If + quá khứ đơn, would + V nguyên mẫu.",
         "Loại 2 dùng were cho mọi ngôi trong câu trang trọng: If I were you.",
         "unless = if not."
@@ -3791,7 +3791,7 @@
             "must"
           ],
           "answer": 1,
-          "why": "Dự đoán khả năng dùng might: might rain. Loại “must” vì must là bắt buộc hoặc suy luận chắc chắn; loại “shall” vì câu này dự đoán khả năng, không dùng shall; loại “need” vì need không đi với động từ nguyên mẫu trần theo cách này."
+          "why": "Dự đoán khả năng dùng might: might rain. Loại “must” vì must là bắt buộc hoặc suy luận chắc chắn; loại “shall” vì câu này dự đoán khả năng, không dùng shall; loại “need” vì need dạng modal chỉ dùng ở câu hỏi và câu phủ định, không dùng ở câu khẳng định trần thế này."
         },
         {
           "id": "e71-q5",
@@ -4860,10 +4860,10 @@
             "which",
             "whose",
             "whom",
-            "who"
+            "that"
           ],
           "answer": 0,
-          "why": "Mệnh đề quan hệ không hạn định, chỉ công ty làm tân ngữ của giới từ for → which."
+          "why": "Mệnh đề quan hệ không hạn định, chỉ công ty làm tân ngữ của giới từ for → which. Loại “whose”: chỉ sở hữu; loại “whom”: chỉ người; loại “that”: không dùng trong mệnh đề không hạn định có dấu phẩy."
         },
         {
           "id": "e44-q2",

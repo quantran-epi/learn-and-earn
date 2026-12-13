@@ -284,7 +284,7 @@ export const EXTRA_STEPS = {
       id: 'e64', title: 'Câu điều kiện loại 1 và loại 2', emoji: '🌦️', level: 'Trung bình',
       idea: 'Loại 1 là điều kiện có thật ở hiện tại/tương lai; loại 2 là điều kiện giả định không có thật ở hiện tại.',
       facts: [
-        'Loại 1: If + hiện tại đơn, sẽ + V nguyên mẫu.',
+        'Loại 1: If + hiện tại đơn, will + V nguyên mẫu.',
         'Loại 2: If + quá khứ đơn, would + V nguyên mẫu.',
         'Loại 2 dùng were cho mọi ngôi trong câu trang trọng: If I were you.',
         'unless = if not.',
@@ -420,7 +420,7 @@ export const EXTRA_STEPS = {
         { id: 'e71-q1', q: 'Choose the correct form: You ___ see a doctor if you feel sick.', options: ['should', 'shoulds', 'to should', 'shoulding'], answer: 0, why: 'should là modal, không chia và đi với động từ nguyên mẫu: should see. Loại shoulds, to should, shoulding: đều sai hình thức modal.' },
         { id: 'e71-q2', q: 'Choose the correct form: When I was small, I ___ ride a bike.', options: ['can', 'could', 'may', 'must'], answer: 1, why: 'Khả năng trong quá khứ dùng could: could ride. Loại “can” là hiện tại; loại “may” là xin phép/khả năng hiện tại; loại “must” là bắt buộc.' },
         { id: 'e71-q3', q: 'Choose the correct form: Students ___ wear uniforms at this school. It is a rule.', options: ['must', 'might', 'could', 'may'], answer: 0, why: 'Quy định bắt buộc dùng must. Loại “might” là có thể; loại “could” là khả năng quá khứ; loại “may” là xin phép hoặc có thể.' },
-        { id: 'e71-q4', q: 'Choose the correct form: It ___ rain later, so take an umbrella.', options: ['might', 'must', 'shall', 'need'], answer: 0, why: 'Dự đoán khả năng dùng might: might rain. Loại “must” vì must là bắt buộc hoặc suy luận chắc chắn; loại “shall” vì câu này dự đoán khả năng, không dùng shall; loại “need” vì need không đi với động từ nguyên mẫu trần theo cách này.' },
+        { id: 'e71-q4', q: 'Choose the correct form: It ___ rain later, so take an umbrella.', options: ['might', 'must', 'shall', 'need'], answer: 0, why: 'Dự đoán khả năng dùng might: might rain. Loại “must” vì must là bắt buộc hoặc suy luận chắc chắn; loại “shall” vì câu này dự đoán khả năng, không dùng shall; loại “need” vì need dạng modal chỉ dùng ở câu hỏi và câu phủ định, không dùng ở câu khẳng định trần thế này.' },
         { id: 'e71-q5', q: 'Which sentence uses the modal can correctly?', options: ['He can plays the guitar.', 'He can play the guitar.', 'He cans play the guitar.', 'He can to play the guitar.'], answer: 1, why: 'Sau modal can dùng động từ nguyên mẫu: can play. Loại “can plays” vì thêm -s; loại “cans” vì modal không chia; loại “can to play” vì thừa to.' },
       ],
     },

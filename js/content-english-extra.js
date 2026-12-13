@@ -142,10 +142,10 @@ export const ENGLISH_EXTRA_LESSONS = [
     ],
     formula: 'an + âm nguyên âm · the + đã xác định · Ø + cụm cố định',
     questions: [
-      { id: 'e36-q1', q: 'I saw ___ eagle flying over the lake for the first time.', options: ['a', 'an', 'any', 'some'], answer: 1, why: '“for the first time” là lần đầu nhắc tới, và eagle bắt đầu bằng âm /iː/ → an eagle. Loại “a”: sai mạo từ trước nguyên âm; loại “any”: không dùng ở câu khẳng định trơn; loại “some”: thường không dùng cho danh từ đếm được số ít ở nghĩa “một cái” tại đây số ít.' },
+      { id: 'e36-q1', q: 'I saw ___ eagle flying over the lake for the first time.', options: ['a', 'an', 'the', 'no article'], answer: 1, why: '“for the first time” là lần đầu nhắc tới, và eagle bắt đầu bằng âm /iː/ → an eagle. Loại “a”: sai mạo từ trước nguyên âm; loại “the”: chưa xác định con nào nên không dùng; loại “no article”: danh từ đếm được số ít phải có mạo từ.' },
       { id: 'e36-q2', q: '___ water in this bottle is cold.', options: ['A', 'An', 'The', 'Few'], answer: 2, why: 'Nước trong chai này đã xác định → The water. “A/An” sai vì water không đếm được; “Few” chỉ đi với danh từ đếm được số nhiều.' },
       { id: 'e36-q3', q: 'She goes to ___ bed at ten every night.', options: ['a', 'an', 'any', 'no article'], answer: 3, why: '“go to bed” là cụm cố định chỉ hoạt động đi ngủ, không dùng mạo từ. Loại “a” và “an” vì không nói “go to a bed” trong nghĩa này; loại “any” vì “go to any bed” đổi nghĩa sang “cái giường bất kỳ”, không phải đi ngủ.' },
-      { id: 'e36-q4', q: 'It is ___ hour’s walk to the station.', options: ['a', 'an', 'some', 'any'], answer: 1, why: 'hour bắt đầu bằng nguyên âm /aʊ/ (h câm) → an. Loại “a”: sai âm; loại “some” và “any”: không dùng với danh từ đếm được số ít kiểu này.' },
+      { id: 'e36-q4', q: 'It is ___ hour’s walk to the station.', options: ['a', 'an', 'half', 'any'], answer: 1, why: 'hour bắt đầu bằng nguyên âm /aʊ/ (h câm) → an hour’s walk. Loại “a”: sai âm; loại “half”: “half hour’s walk” thiếu mạo từ a nên sai; loại “any”: không dùng với danh từ đếm được số ít kiểu này.' },
       { id: 'e36-q5', q: 'Which noun is uncountable?', options: ['Advice', 'Suggestion', 'Applicant', 'Interview'], answer: 0, why: 'advice là danh từ không đếm được; không nói "an advice".' },
     ],
   },
@@ -286,7 +286,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     ],
     formula: 'whose + noun · , who/which, · where = nơi chốn',
     questions: [
-      { id: 'e44-q1', q: 'The company, ___ I work for, is expanding.', options: ['which', 'whose', 'whom', 'who'], answer: 0, why: 'Mệnh đề quan hệ không hạn định, chỉ công ty làm tân ngữ của giới từ for → which.' },
+      { id: 'e44-q1', q: 'The company, ___ I work for, is expanding.', options: ['which', 'whose', 'whom', 'that'], answer: 0, why: 'Mệnh đề quan hệ không hạn định, chỉ công ty làm tân ngữ của giới từ for → which. Loại “whose”: chỉ sở hữu; loại “whom”: chỉ người; loại “that”: không dùng trong mệnh đề không hạn định có dấu phẩy.' },
       { id: 'e44-q2', q: 'This is the village ___ I was born.', options: ['which', 'where', 'who', 'that'], answer: 1, why: 'Chỉ nơi sinh ra và không có giới từ → where.' },
       { id: 'e44-q3', q: 'The office, ___ windows face the park, is quiet.', options: ['who', 'whose', 'which', 'whom'], answer: 1, why: 'windows thuộc về văn phòng → whose windows.' },
       { id: 'e44-q4', q: 'The results ___ were announced yesterday surprised the whole class.', options: ['which', 'who', 'whom', 'whose'], answer: 0, why: 'Chỉ vật làm chủ ngữ trong mệnh đề quan hệ → which.' },
