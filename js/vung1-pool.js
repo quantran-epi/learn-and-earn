@@ -385,7 +385,7 @@ window.VUNG1_POOL = {
     qs: [
     {id:"e6-q3",q:"Câu hỏi ngữ âm thường kiểm tra điều gì?",a:["Từ vựng chuyên ngành","Ngữ pháp","Viết đoạn","Phát âm & trọng âm"],i:3,why:"Ngữ âm hỏi cách đọc và chỗ nhấn âm, không hỏi thì động từ."},
     {id:"e12-q1",q:"We will meet ___ 8 a.m. ___ Monday.",a:["on / at","in / on","at / on","at / in"],i:2,why:"at 8 a.m. (giờ), on Monday (ngày)."},
-    {id:"e31-q2",q:"This bag looks heavy. I ___ carry it for you.",a:["am","was","will","have"],i:2,why:"Quyết định ngay lúc nói → will carry."},
+    {id:"e31-q2",q:"The soup tastes a bit bland. I ___ add some salt.",a:["am","was","will","have"],i:2,why:"Quyết định ngay lúc nói (vừa nếm thử) → will add. “am” thiếu V-ing; “was” sai thì; “have” thiếu V3."},
     {id:"e50-q3",q:"___ you visit Hue last summer?",a:["Do","Are","Did","Have"],i:2,why:"Câu hỏi về thời điểm quá khứ dùng Did."},
     {id:"e59-q1",q:"Choose the correct form: My sister ___ the piano every evening.",a:["is play","playing","play","plays"],i:3,why:"“My sister” là ngôi thứ ba số ít, thì hiện tại đơn nên thêm -s: plays. Loại “play” vì thiếu -s; loại “playing” vì thiếu trợ động từ; loại “is play” vì sai cấu trúc."},
     {id:"e66-q1",q:"Choose the correct preposition: We have English ___ Monday.",a:["in","on","at","by"],i:1,why:"Trước thứ trong tuần dùng on: on Monday. Loại “in” vì in dùng cho khoảng rộng hơn; loại “at” vì at dùng cho giờ; loại “by” vì nghĩa là hạn chót."},
@@ -704,7 +704,7 @@ window.VUNG1_POOL = {
     qs: [
     {id:"e1-q2",q:"Look! The dog ___ after the cat.",a:["ran","run","runs","is running"],i:3,why:"Look! báo hiệu hành động đang xảy ra → is running."},
     {id:"e12-q3",q:"She has lived here ___ 2020.",a:["for","from","since","during"],i:2,why:"2020 là mốc → since."},
-    {id:"e31-q4",q:"The conference ___ at 9 a.m. tomorrow according to the programme.",a:["starts","has started","started","would start"],i:0,why:"Theo chương trình/lịch trình cố định dùng hiện tại đơn: starts."},
+    {id:"e31-q4",q:"We ___ dinner with our grandparents this Sunday; we have already booked the table.",a:["are having","has","had","would have"],i:0,why:"Việc đã sắp xếp cố định (đã đặt bàn) dùng hiện tại tiếp diễn cho kế hoạch tương lai: are having. “would have” là điều kiện; “had” là quá khứ; “has” sai chia với we."},
     {id:"e53-q1",q:"My new phone is ___ than my old one.",a:["most expensive","more expensive","the most expensive","expensive"],i:1,why:"So sánh hơn tính từ dài dùng more ... than."},
     {id:"e59-q3",q:"Which sentence is correct with the negative form?",a:["He doesn’t like coffee.","He doesn’t likes coffee.","He not like coffee.","He don’t like coffee."],i:0,why:"Sau doesn’t dùng động từ nguyên mẫu: doesn’t like. Loại “doesn’t likes” vì thừa -s; loại “don’t” vì sai trợ động từ với he; loại “not like” vì thiếu trợ động từ."},
     {id:"e66-q3",q:"Choose the correct preposition: My birthday is ___ March.",a:["by","at","on","in"],i:3,why:"Trước tên tháng dùng in: in March. Loại “on” vì on cần ngày cụ thể; loại “at” vì at dùng cho giờ; loại “by” mang nghĩa hạn chót."},
@@ -883,7 +883,7 @@ window.VUNG1_POOL = {
     {id:"e66-q4",q:"Choose the correct preposition: Finish the report ___ Friday; Saturday is too late.",a:["by","until","since","during"],i:0,why:"“by Friday” là hạn chót: xong trước hoặc muộn nhất thứ Sáu. Loại “until” vì until cần hành động kéo dài liên tục; loại “since” vì since cần mốc bắt đầu; loại “during” vì during đi với danh từ chỉ khoảng thời gian."},
     {id:"e7-q4",q:"Động từ phù hợp: We should ___ plastic bags several times.",a:["pollute","destroy","waste","reuse"],i:3,why:"reuse = dùng lại nhiều lần, hợp với ngữ cảnh bảo vệ môi trường."},
     {id:"e15-q2",q:"The problem has ___ by the team.",a:["solve","been solved","being solved","solved"],i:1,why:"Hiện tại hoàn thành bị động → has been solved."},
-    {id:"e19-q1",q:"I like tea, ___ my brother prefers coffee — we never agree.",a:["so","because","and","but"],i:3,why:"Hai ý đối lập, có “never agree” nhấn mạnh → but. Loại “and” vì nối hai ý cùng chiều; loại “so” vì chỉ kết quả; loại “because” vì chỉ nguyên nhân."},
+    {id:"e19-q1",q:"I like tea, ___ my brother prefers coffee; our tastes are opposite.",a:["so","because","and","but"],i:3,why:"“our tastes are opposite” cho thấy hai ý đối lập nên dùng but. Loại “and” vì and nối hai ý cùng chiều, không hợp với vế đối lập; loại “so” vì chỉ kết quả; loại “because” vì chỉ nguyên nhân."},
     {id:"e33-q4",q:"Which sentence is passive?",a:["The chef will cook dinner.","The chef is cooking dinner.","Dinner was cooked by the chef.","The chef cooked dinner."],i:2,why:"Câu bị động có dạng be + V3: dinner was cooked."},
     {id:"e36-q4",q:"It is ___ hour’s walk to the station.",a:["a","any","an","the"],i:2,why:"hour bắt đầu bằng nguyên âm /aʊ/ (h câm) → an. Loại “a” vì sai âm; “the” vì chưa xác định; “any” vô nghĩa ở đây."},
     {id:"e39-q4",q:"She is kind and helpful; ___, she is always on time.",a:["moreover","however","although","instead"],i:0,why:"Thêm một ý tốt cùng hướng → moreover."},

@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "ec876ebd70",
+  "version": "ccfcdcf1e4",
   "steps": [
     {
       "id": "e6",
@@ -350,7 +350,7 @@
       "questions": [
         {
           "id": "e29-q1",
-          "q": "My brother ___ to music every evening after dinner these days.",
+          "q": "My brother ___ to music every evening after dinner.",
           "options": [
             "listen",
             "listens",
@@ -358,7 +358,7 @@
             "is listened"
           ],
           "answer": 1,
-          "why": "“these days” + every evening là thói quen hiện tại; ngôi 3 số ít nên thêm -s: listens. Loại “listen” vì sai chia; loại “listening” vì thiếu be; loại “is listened” vì bị động, sai nghĩa."
+          "why": "“every evening” là thói quen hiện tại; ngôi 3 số ít nên thêm -s: listens. Loại “listen” vì sai chia; loại “listening” vì thiếu be; loại “is listened” vì bị động, sai nghĩa."
         },
         {
           "id": "e29-q2",
@@ -450,15 +450,15 @@
         },
         {
           "id": "e30-q3",
-          "q": "Have you ___ your homework yet?",
+          "q": "She has ___ been to Hue before, so she is excited.",
           "options": [
-            "doing",
-            "did",
-            "done",
-            "do"
+            "already",
+            "never",
+            "yet",
+            "ever"
           ],
-          "answer": 2,
-          "why": "Cấu trúc have + V3 → done; yet thường đứng cuối câu hỏi."
+          "answer": 1,
+          "why": "“so she is excited” cho thấy đây là lần đầu → never, phủ định trải nghiệm. “ever” dùng trong câu hỏi hoặc so sánh; “yet” đứng cuối câu phủ định; “already” là khẳng định."
         },
         {
           "id": "e30-q4",
@@ -514,7 +514,7 @@
         },
         {
           "id": "e31-q2",
-          "q": "This bag looks heavy. I ___ carry it for you.",
+          "q": "The soup tastes a bit bland. I ___ add some salt.",
           "options": [
             "am",
             "was",
@@ -522,7 +522,7 @@
             "have"
           ],
           "answer": 2,
-          "why": "Quyết định ngay lúc nói → will carry."
+          "why": "Quyết định ngay lúc nói (vừa nếm thử) → will add. “am” thiếu V-ing; “was” sai thì; “have” thiếu V3."
         },
         {
           "id": "e31-q3",
@@ -538,15 +538,15 @@
         },
         {
           "id": "e31-q4",
-          "q": "The conference ___ at 9 a.m. tomorrow according to the programme.",
+          "q": "We ___ dinner with our grandparents this Sunday; we have already booked the table.",
           "options": [
-            "starts",
-            "has started",
-            "started",
-            "would start"
+            "are having",
+            "has",
+            "had",
+            "would have"
           ],
           "answer": 0,
-          "why": "Theo chương trình/lịch trình cố định dùng hiện tại đơn: starts."
+          "why": "Việc đã sắp xếp cố định (đã đặt bàn) dùng hiện tại tiếp diễn cho kế hoạch tương lai: are having. “would have” là điều kiện; “had” là quá khứ; “has” sai chia với we."
         },
         {
           "id": "e31-q5",
@@ -614,15 +614,15 @@
         },
         {
           "id": "e32-q4",
-          "q": "He ___ ride a bike when he was six.",
+          "q": "We ___ go camping in the mountains last summer because it rained all week.",
           "options": [
-            "could",
-            "can",
-            "may",
-            "must"
+            "couldn’t",
+            "can’t",
+            "may not",
+            "mustn’t"
           ],
           "answer": 0,
-          "why": "Năng lực quá khứ → could, không dùng can."
+          "why": "“last summer” và “because it rained” là năng lực/điều kiện ở quá khứ bị cản → couldn’t. “can’t” sai thì; “may not” và “mustn’t” chỉ sự cho phép/cấm, không chỉ khả năng thực tế."
         },
         {
           "id": "e32-q5",
@@ -1948,7 +1948,7 @@
       "questions": [
         {
           "id": "e19-q1",
-          "q": "I like tea, ___ my brother prefers coffee — we never agree.",
+          "q": "I like tea, ___ my brother prefers coffee; our tastes are opposite.",
           "options": [
             "so",
             "because",
@@ -1956,7 +1956,7 @@
             "but"
           ],
           "answer": 3,
-          "why": "Hai ý đối lập, có “never agree” nhấn mạnh → but. Loại “and” vì nối hai ý cùng chiều; loại “so” vì chỉ kết quả; loại “because” vì chỉ nguyên nhân."
+          "why": "“our tastes are opposite” cho thấy hai ý đối lập nên dùng but. Loại “and” vì and nối hai ý cùng chiều, không hợp với vế đối lập; loại “so” vì chỉ kết quả; loại “because” vì chỉ nguyên nhân."
         },
         {
           "id": "e19-q2",
@@ -4279,15 +4279,15 @@
         },
         {
           "id": "e9-q2",
-          "q": "Từ However báo hiệu gì?",
+          "q": "Từ “therefore” trong bài đọc báo hiệu điều gì?",
           "options": [
             "Nguyên nhân",
             "Ví dụ",
-            "Sự đối lập",
-            "Thời gian"
+            "Kết quả",
+            "Đối lập"
           ],
           "answer": 2,
-          "why": "However tương tự but: ý sau quay sang hướng khác."
+          "why": "Therefore giống so: câu sau là kết quả suy ra từ câu trước."
         },
         {
           "id": "e9-q3",
@@ -4759,7 +4759,7 @@
             "People often walk there."
           ],
           "answer": 0,
-          "why": "Câu đầu nêu ý chính; các câu sau chỉ là chi tiết/supporting ideas."
+          "why": "“I live in a small town near the river” nêu ý khái quát và tự đứng một mình được. Ba câu kia mở bằng It/there hoặc chỉ nêu cảm xúc nên phải có câu trước làm tiền ngữ."
         }
       ]
     },

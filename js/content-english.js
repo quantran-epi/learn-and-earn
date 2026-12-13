@@ -152,7 +152,7 @@ export const ENGLISH_STEPS = [
     formula: 'Skim → Scan → Infer → Write → Check',
     questions: [
       { id: 'e9-q1', q: 'Cách đọc để tìm thông tin cụ thể (ngày, tên) là gì?', options: ['Skimming', 'Scanning', 'Listening', 'Drafting'], answer: 1, why: 'Scanning "quét" tìm chi tiết như mắt tìm số điện thoại.' },
-      { id: 'e9-q2', q: 'Từ However báo hiệu gì?', options: ['Nguyên nhân', 'Sự đối lập', 'Thời gian', 'Ví dụ'], answer: 1, why: 'However tương tự but: ý sau quay sang hướng khác.' },
+      { id: 'e9-q2', q: 'Từ “therefore” trong bài đọc báo hiệu điều gì?', options: ['Nguyên nhân', 'Kết quả', 'Đối lập', 'Ví dụ'], answer: 1, why: 'Therefore giống so: câu sau là kết quả suy ra từ câu trước.' },
       { id: 'e9-q3', q: 'Cấu trúc đoạn văn nên có gì?', options: ['Mở – thân – kết', 'Chỉ thân bài', 'Chỉ kết luận', 'Không cần cấu trúc'], answer: 0, why: 'Ba phần giúp đoạn văn có đầu có cuối, đọc mượt hơn.' },
       { id: 'e9-q4', q: 'Sau khi viết xong nên làm gì?', options: ['Nộp ngay', 'Kiểm tra thì/số nhiều/dấu câu', 'Xóa câu mở đầu', 'Thêm từ khó'], answer: 1, why: 'Một lần rà soát lỗi thường gặp cứu điểm nhiều hơn thêm từ khó.' },
     ],
@@ -321,7 +321,7 @@ export const ENGLISH_STEPS = [
     ],
     formula: 'but = đối lập · so = kết quả · because = lý do',
     questions: [
-      { id: 'e19-q1', q: 'I like tea, ___ my brother prefers coffee — we never agree.', options: ['and', 'but', 'so', 'because'], answer: 1, why: 'Hai ý đối lập, có “never agree” nhấn mạnh → but. Loại “and” vì nối hai ý cùng chiều; loại “so” vì chỉ kết quả; loại “because” vì chỉ nguyên nhân.' },
+      { id: 'e19-q1', q: 'I like tea, ___ my brother prefers coffee; our tastes are opposite.', options: ['and', 'but', 'so', 'because'], answer: 1, why: '“our tastes are opposite” cho thấy hai ý đối lập nên dùng but. Loại “and” vì and nối hai ý cùng chiều, không hợp với vế đối lập; loại “so” vì chỉ kết quả; loại “because” vì chỉ nguyên nhân.' },
       { id: 'e19-q2', q: 'He was tired, ___ he went to bed early.', options: ['so', 'but', 'although', 'however'], answer: 0, why: 'Mệt nên đi ngủ sớm → so chỉ kết quả.' },
       { id: 'e19-q3', q: '___ it rained, we enjoyed the trip.', options: ['Although', 'Because', 'However', 'Therefore'], answer: 0, why: 'Mưa nhưng vẫn vui → Although.' },
       { id: 'e19-q4', q: 'I stayed home ___ I felt sick.', options: ['because', 'so', 'although', 'but'], answer: 0, why: 'Ở nhà là kết quả, lý do là ốm → because.' },
@@ -477,7 +477,7 @@ export const ENGLISH_STEPS = [
       { id: 'e28-q1', q: 'Which opening suits a formal email?', options: ['Hi mate,', 'Dear Mr. Smith,', 'Yo!', 'Hey there,'], answer: 1, why: 'Dear + họ/tên là cách mở đầu trang trọng.' },
       { id: 'e28-q2', q: 'Which sentence closes a formal email best?', options: ['See ya!', 'Yours sincerely,', 'Bye now!', 'Take care!'], answer: 1, why: 'Yours sincerely, là lời kết trang trọng, các câu kia thân mật.' },
       { id: 'e28-q3', q: 'A good paragraph usually has...', options: ['topic sentence, supporting sentences, closing sentence', 'only examples', 'only a title', 'questions only'], answer: 0, why: 'Ba phần giúp đoạn văn mạch lạc, dễ đọc.' },
-      { id: 'e28-q4', q: 'Which sentence is a topic sentence?', options: ['I live in a small town near the river.', 'It has a market and a park.', 'People often walk there.', 'I love it very much.'], answer: 0, why: 'Câu đầu nêu ý chính; các câu sau chỉ là chi tiết/supporting ideas.' },
+      { id: 'e28-q4', q: 'Which sentence is a topic sentence?', options: ['I live in a small town near the river.', 'It has a market and a park.', 'People often walk there.', 'I love it very much.'], answer: 0, why: '“I live in a small town near the river” nêu ý khái quát và tự đứng một mình được. Ba câu kia mở bằng It/there hoặc chỉ nêu cảm xúc nên phải có câu trước làm tiền ngữ.' },
     ],
   },
 ];

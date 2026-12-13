@@ -16,7 +16,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     ],
     formula: 'every day → V(s/es) · yesterday → V2',
     questions: [
-      { id: 'e29-q1', q: 'My brother ___ to music every evening after dinner these days.', options: ['listen', 'listens', 'listening', 'is listened'], answer: 1, why: '“these days” + every evening là thói quen hiện tại; ngôi 3 số ít nên thêm -s: listens. Loại “listen” vì sai chia; loại “listening” vì thiếu be; loại “is listened” vì bị động, sai nghĩa.' },
+      { id: 'e29-q1', q: 'My brother ___ to music every evening after dinner.', options: ['listen', 'listens', 'listening', 'is listened'], answer: 1, why: '“every evening” là thói quen hiện tại; ngôi 3 số ít nên thêm -s: listens. Loại “listen” vì sai chia; loại “listening” vì thiếu be; loại “is listened” vì bị động, sai nghĩa.' },
       { id: 'e29-q2', q: 'We ___ our grandparents last weekend.', options: ['visit', 'visits', 'visited', 'have visited'], answer: 2, why: 'last weekend là mốc quá khứ cụ thể → visited, không dùng have visited.' },
       { id: 'e29-q3', q: 'Which word is a clear signal for the past simple?', options: ['Yesterday', 'Now', 'Tomorrow', 'Always'], answer: 0, why: 'Yesterday chỉ thời điểm đã xong; now là hiện tại tiếp diễn, always là thói quen.' },
       { id: 'e29-q4', q: 'He ___ up at six o’clock every morning, as a rule.', options: ['get', 'gets', 'getted', 'is get'], answer: 1, why: '“as a rule” + every morning là thói quen; He là ngôi 3 số ít → gets up. Loại “get” vì sai chia; loại “getted” vì không có dạng đó; loại “is get” vì sai cấu trúc.' },
@@ -36,7 +36,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     questions: [
       { id: 'e30-q1', q: 'I ___ this book three times so far.', options: ['read', 'have read', 'am reading', 'had read'], answer: 1, why: 'so far tính đến hiện tại → have read; đọc V3 của read vẫn viết read.' },
       { id: 'e30-q2', q: 'She ___ to London in 2019 and has lived there since.', options: ['moves', 'moved', 'has moved', 'is moving'], answer: 1, why: 'in 2019 là mốc cụ thể → moved; mệnh đề sau mới dùng has lived.' },
-      { id: 'e30-q3', q: 'Have you ___ your homework yet?', options: ['do', 'did', 'done', 'doing'], answer: 2, why: 'Cấu trúc have + V3 → done; yet thường đứng cuối câu hỏi.' },
+      { id: 'e30-q3', q: 'She has ___ been to Hue before, so she is excited.', options: ['ever', 'never', 'yet', 'already'], answer: 1, why: '“so she is excited” cho thấy đây là lần đầu → never, phủ định trải nghiệm. “ever” dùng trong câu hỏi hoặc so sánh; “yet” đứng cuối câu phủ định; “already” là khẳng định.' },
       { id: 'e30-q4', q: 'They have been friends ___ they were children.', options: ['for', 'since', 'from', 'during'], answer: 1, why: 'since + mệnh đề quá khứ chỉ điểm bắt đầu: since they were children.' },
       { id: 'e30-q5', q: 'The train has just ___.', options: ['arrive', 'arrived', 'arriving', 'arrives'], answer: 1, why: 'has just + V3 → arrived; just là dấu hiệu hiện tại hoàn thành.' },
     ],
@@ -53,9 +53,9 @@ export const ENGLISH_EXTRA_LESSONS = [
     formula: 'will V · be going to V · be + V-ing',
     questions: [
       { id: 'e31-q1', q: 'Everything is booked: we ___ to Hue on Friday.', options: ['are flying', 'would fly', 'flew', 'flies'], answer: 0, why: 'Everything is booked → lịch đã xếp cụ thể → are flying.' },
-      { id: 'e31-q2', q: 'This bag looks heavy. I ___ carry it for you.', options: ['will', 'am', 'was', 'have'], answer: 0, why: 'Quyết định ngay lúc nói → will carry.' },
+      { id: 'e31-q2', q: 'The soup tastes a bit bland. I ___ add some salt.', options: ['will', 'am', 'was', 'have'], answer: 0, why: 'Quyết định ngay lúc nói (vừa nếm thử) → will add. “am” thiếu V-ing; “was” sai thì; “have” thiếu V3.' },
       { id: 'e31-q3', q: 'The sky is full of grey clouds. It ___ snow soon.', options: ['snows', 'is going to', 'was going to', 'snowed'], answer: 1, why: 'Có bằng chứng nhìn thấy trước (mây xám) → dự đoán tương lai gần bằng is going to snow.' },
-      { id: 'e31-q4', q: 'The conference ___ at 9 a.m. tomorrow according to the programme.', options: ['starts', 'would start', 'started', 'has started'], answer: 0, why: 'Theo chương trình/lịch trình cố định dùng hiện tại đơn: starts.' },
+      { id: 'e31-q4', q: 'We ___ dinner with our grandparents this Sunday; we have already booked the table.', options: ['are having', 'would have', 'had', 'has'], answer: 0, why: 'Việc đã sắp xếp cố định (đã đặt bàn) dùng hiện tại tiếp diễn cho kế hoạch tương lai: are having. “would have” là điều kiện; “had” là quá khứ; “has” sai chia với we.' },
       { id: 'e31-q5', q: 'I think robots ___ more useful in the future.', options: ['become', 'became', 'will become', 'are becoming'], answer: 2, why: 'I think + in the future → dự đoán tương lai → will become.' },
     ],
   },
@@ -73,7 +73,7 @@ export const ENGLISH_EXTRA_LESSONS = [
       { id: 'e32-q1', q: 'Students ___ bring their ID cards to the exam; it is compulsory.', options: ['must', 'may', 'might', 'needn’t'], answer: 0, why: 'compulsory = bắt buộc → must.' },
       { id: 'e32-q2', q: 'You ___ smoke here. It is forbidden.', options: ['mustn’t', 'don’t have to', 'may', 'could'], answer: 0, why: 'forbidden = bị cấm → mustn’t; don’t have to chỉ là không cần.' },
       { id: 'e32-q3', q: '___ you pass me the salt, please?', options: ['Could', 'Must', 'Should', 'Need'], answer: 0, why: 'Could you...? là cách nhờ lịch sự; các modal kia không hợp ngữ cảnh này.' },
-      { id: 'e32-q4', q: 'He ___ ride a bike when he was six.', options: ['can', 'could', 'may', 'must'], answer: 1, why: 'Năng lực quá khứ → could, không dùng can.' },
+      { id: 'e32-q4', q: 'We ___ go camping in the mountains last summer because it rained all week.', options: ['can’t', 'couldn’t', 'may not', 'mustn’t'], answer: 1, why: '“last summer” và “because it rained” là năng lực/điều kiện ở quá khứ bị cản → couldn’t. “can’t” sai thì; “may not” và “mustn’t” chỉ sự cho phép/cấm, không chỉ khả năng thực tế.' },
       { id: 'e32-q5', q: 'You ___ worry about the test; we have prepared well.', options: ['needn’t', 'must', 'couldn’t', 'can’t'], answer: 0, why: 'Không cần lo vì đã chuẩn bị kỹ → needn’t worry. Loại “must” vì must mang nghĩa bắt buộc, trái hẳn ý câu.' },
     ],
   },
