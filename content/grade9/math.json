@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "math",
-  "version": "4f96408886",
+  "version": "7cd3722f75",
   "steps": [
     {
       "id": "m1",
@@ -451,7 +451,7 @@
       "facts": [
         "Nếu a > 0 thì ax > b cho nghiệm x > b/a.",
         "Nếu a < 0 thì ax > b cho nghiệm x < b/a.",
-        "Tập nghiệm được biểu diễn trên trục số bằng cách tô đậm các giá trị thỏa mãn (mũ tròn = không lấy, mũ vuông = lấy)."
+        "Tập nghiệm được biểu diễn trên trục số bằng cách tô đậm các giá trị thỏa mãn (ngoặc tròn = không lấy, ngoặc vuông = lấy)."
       ],
       "formula": "a < 0 ⟹ đổi chiều bất đẳng thức",
       "questions": [
@@ -507,13 +507,13 @@
           "id": "m33-q5",
           "q": "Trên trục số, biểu diễn tập nghiệm −1 < x ≤ 2 dùng dấu ngoặc thế nào ở hai đầu?",
           "options": [
-            "Mũ vuông ở cả hai đầu",
-            "Mũ tròn ở −1, mũ vuông ở 2",
-            "Mũ tròn ở cả hai đầu",
-            "Mũ vuông ở −1, mũ tròn ở 2"
+            "Ngoặc vuông ở cả hai đầu",
+            "Ngoặc tròn ở −1, ngoặc vuông ở 2",
+            "Ngoặc tròn ở cả hai đầu",
+            "Ngoặc vuông ở −1, ngoặc tròn ở 2"
           ],
           "answer": 1,
-          "why": "Bất đẳng thức có dấu “<” ở −1 nên không lấy −1 → mũ tròn; có dấu “≤” ở 2 nên lấy 2 → mũ vuông. Loại “vuông cả hai”: sai vì −1 không thuộc tập; loại “tròn cả hai”: sai vì 2 thuộc tập; loại “vuông ở −1, tròn ở 2”: đảo ngược cả hai đầu."
+          "why": "Bất đẳng thức có dấu “<” ở −1 nên không lấy −1 → ngoặc tròn; có dấu “≤” ở 2 nên lấy 2 → ngoặc vuông. Loại “vuông cả hai”: sai vì −1 không thuộc tập; loại “tròn cả hai”: sai vì 2 thuộc tập; loại “vuông ở −1, tròn ở 2”: đảo ngược cả hai đầu."
         }
       ]
     },

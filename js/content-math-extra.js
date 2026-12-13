@@ -59,7 +59,7 @@ export const MATH_EXTRA_LESSONS = [
     facts: [
       'Nếu a > 0 thì ax > b cho nghiệm x > b/a.',
       'Nếu a < 0 thì ax > b cho nghiệm x < b/a.',
-      'Tập nghiệm được biểu diễn trên trục số bằng cách tô đậm các giá trị thỏa mãn (mũ tròn = không lấy, mũ vuông = lấy).',
+      'Tập nghiệm được biểu diễn trên trục số bằng cách tô đậm các giá trị thỏa mãn (ngoặc tròn = không lấy, ngoặc vuông = lấy).',
     ],
     formula: 'a < 0 ⟹ đổi chiều bất đẳng thức',
     questions: [
@@ -67,7 +67,7 @@ export const MATH_EXTRA_LESSONS = [
       { id: 'm33-q2', q: 'Giải −3x < 9.', options: ['x < −3', 'x > −3', 'x < 3', 'x > 3'], answer: 1, why: 'Chia cho −3 < 0 nên đổi chiều: x > −3.' },
       { id: 'm33-q3', q: 'Tập nghiệm của 2x + 5 > 1 là?', options: ['x > −2', 'x < −2', 'x > 3', 'x < 3'], answer: 0, why: 'Trừ 5 hai vế: 2x > −4; chia cho 2 > 0 nên giữ chiều: x > −2.' },
       { id: 'm33-q4', q: 'Số nguyên nhỏ nhất thỏa mãn −x + 4 ≤ 7 là?', options: ['−4', '−3', '3', '4'], answer: 1, why: '−x ≤ 3 nên x ≥ −3; số nguyên nhỏ nhất là −3.' },
-      { id: 'm33-q5', q: 'Trên trục số, biểu diễn tập nghiệm −1 < x ≤ 2 dùng dấu ngoặc thế nào ở hai đầu?', options: ['Mũ vuông ở cả hai đầu', 'Mũ tròn ở cả hai đầu', 'Mũ tròn ở −1, mũ vuông ở 2', 'Mũ vuông ở −1, mũ tròn ở 2'], answer: 2, why: 'Bất đẳng thức có dấu “<” ở −1 nên không lấy −1 → mũ tròn; có dấu “≤” ở 2 nên lấy 2 → mũ vuông. Loại “vuông cả hai”: sai vì −1 không thuộc tập; loại “tròn cả hai”: sai vì 2 thuộc tập; loại “vuông ở −1, tròn ở 2”: đảo ngược cả hai đầu.' },
+      { id: 'm33-q5', q: 'Trên trục số, biểu diễn tập nghiệm −1 < x ≤ 2 dùng dấu ngoặc thế nào ở hai đầu?', options: ['Ngoặc vuông ở cả hai đầu', 'Ngoặc tròn ở cả hai đầu', 'Ngoặc tròn ở −1, ngoặc vuông ở 2', 'Ngoặc vuông ở −1, ngoặc tròn ở 2'], answer: 2, why: 'Bất đẳng thức có dấu “<” ở −1 nên không lấy −1 → ngoặc tròn; có dấu “≤” ở 2 nên lấy 2 → ngoặc vuông. Loại “vuông cả hai”: sai vì −1 không thuộc tập; loại “tròn cả hai”: sai vì 2 thuộc tập; loại “vuông ở −1, tròn ở 2”: đảo ngược cả hai đầu.' },
     ],
   },
   {
