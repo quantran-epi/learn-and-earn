@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "8a5b1ae3a5",
+  "version": "71ca5965a1",
   "steps": [
     {
       "id": "e6",
@@ -622,7 +622,7 @@
             "mustn’t"
           ],
           "answer": 0,
-          "why": "“last summer” và “because it rained” là năng lực/điều kiện ở quá khứ bị cản → couldn’t. “can’t” sai thì; “may not” và “mustn’t” chỉ sự cho phép/cấm, không chỉ khả năng thực tế."
+          "why": "“last summer” và “because it rained” là khả năng bị cản ở quá khứ → couldn’t. “can’t” sai thì (hiện tại); “may not” và “mustn’t” sai thì với “last summer” (không có dạng quá khứ phù hợp ở đây)."
         },
         {
           "id": "e32-q5",
@@ -2400,7 +2400,7 @@
             "no article"
           ],
           "answer": 3,
-          "why": "go to bed là cụm chỉ hoạt động đi ngủ, không dùng mạo từ. Loại “a” và “an” vì không nói “go to a bed” trong nghĩa này; loại “any” vì any không đứng trước danh từ số ít ở câu khẳng định."
+          "why": "“go to bed” là cụm cố định chỉ hoạt động đi ngủ, không dùng mạo từ. Loại “a” và “an” vì không nói “go to a bed” trong nghĩa này; loại “any” vì “go to any bed” đổi nghĩa sang “cái giường bất kỳ”, không phải đi ngủ."
         },
         {
           "id": "e36-q4",

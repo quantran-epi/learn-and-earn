@@ -710,7 +710,7 @@ export const VUNG1_POOL = {
     {id:"e15-q1",q:"The work must ___ before Friday.",a:["is finishing","be finished","finish","finished"],i:1,why:"Modal + bị động → must be finished."},
     {id:"e18-q4",q:"He spoke ___ during the meeting. (polite)",a:["polite","politeness","politely","impolite"],i:2,why:"Trạng từ sửa động từ spoke → politely."},
     {id:"e33-q3",q:"The classroom ___ every day.",a:["cleans","has cleaned","cleaned","is cleaned"],i:3,why:"Phòng học được dọn → bị động hiện tại → is cleaned."},
-    {id:"e36-q3",q:"She goes to ___ bed at ten every night.",a:["any","an","a","no article"],i:3,why:"go to bed là cụm chỉ hoạt động đi ngủ, không dùng mạo từ. Loại “a” và “an” vì không nói “go to a bed” trong nghĩa này; loại “any” vì any không đứng trước danh từ số ít ở câu khẳng định."},
+    {id:"e36-q3",q:"She goes to ___ bed at ten every night.",a:["any","an","a","no article"],i:3,why:"“go to bed” là cụm cố định chỉ hoạt động đi ngủ, không dùng mạo từ. Loại “a” và “an” vì không nói “go to a bed” trong nghĩa này; loại “any” vì “go to any bed” đổi nghĩa sang “cái giường bất kỳ”, không phải đi ngủ."},
     {id:"e39-q3",q:"He worked hard, ___ he passed the exam.",a:["although","so","but","however"],i:1,why:"Làm việc chăm chỉ nên đậu bài: kết quả → so."},
     {id:"e42-q3",q:"He is an ___ in a large company: the company pays him a monthly salary.",a:["employee","employer","employ","employment"],i:0,why:"Người được công ty trả lương để làm việc là người làm thuê → employee. “Employ” là động từ; “employment” là danh từ chỉ việc làm, không phải người; “employer” là người tuyển dụng và trả lương, không phải người nhận lương."},
     {id:"e54-q4",q:"V3 của \"write\" là?",a:["writing","written","writes","wrote"],i:1,why:"write – wrote – written."},

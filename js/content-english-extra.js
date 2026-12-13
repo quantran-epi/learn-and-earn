@@ -73,7 +73,7 @@ export const ENGLISH_EXTRA_LESSONS = [
       { id: 'e32-q1', q: 'Students ___ bring their ID cards to the exam; it is compulsory.', options: ['must', 'may', 'might', 'needn’t'], answer: 0, why: 'compulsory = bắt buộc → must.' },
       { id: 'e32-q2', q: 'You ___ smoke here. It is forbidden.', options: ['mustn’t', 'don’t have to', 'may', 'could'], answer: 0, why: 'forbidden = bị cấm → mustn’t; don’t have to chỉ là không cần.' },
       { id: 'e32-q3', q: '___ you pass me the salt, please?', options: ['Could', 'Must', 'Should', 'Need'], answer: 0, why: 'Could you...? là cách nhờ lịch sự; các modal kia không hợp ngữ cảnh này.' },
-      { id: 'e32-q4', q: 'We ___ go camping in the mountains last summer because it rained all week.', options: ['can’t', 'couldn’t', 'may not', 'mustn’t'], answer: 1, why: '“last summer” và “because it rained” là năng lực/điều kiện ở quá khứ bị cản → couldn’t. “can’t” sai thì; “may not” và “mustn’t” chỉ sự cho phép/cấm, không chỉ khả năng thực tế.' },
+      { id: 'e32-q4', q: 'We ___ go camping in the mountains last summer because it rained all week.', options: ['can’t', 'couldn’t', 'may not', 'mustn’t'], answer: 1, why: '“last summer” và “because it rained” là khả năng bị cản ở quá khứ → couldn’t. “can’t” sai thì (hiện tại); “may not” và “mustn’t” sai thì với “last summer” (không có dạng quá khứ phù hợp ở đây).' },
       { id: 'e32-q5', q: 'You ___ worry about the test; we have prepared well.', options: ['needn’t', 'must', 'couldn’t', 'can’t'], answer: 0, why: 'Không cần lo vì đã chuẩn bị kỹ → needn’t worry. Loại “must” vì must mang nghĩa bắt buộc, trái hẳn ý câu.' },
     ],
   },
@@ -144,7 +144,7 @@ export const ENGLISH_EXTRA_LESSONS = [
     questions: [
       { id: 'e36-q1', q: 'I saw ___ eagle flying over the lake for the first time.', options: ['a', 'an', 'the', 'some'], answer: 1, why: '“for the first time” là lần đầu nhắc tới, và eagle bắt đầu bằng âm /iː/ → an eagle. Loại “a” vì sai mạo từ trước nguyên âm; loại “the” vì chưa xác định; loại “some” vì không dùng với danh từ đếm được số ít.' },
       { id: 'e36-q2', q: '___ water in this bottle is cold.', options: ['A', 'An', 'The', 'Few'], answer: 2, why: 'Nước trong chai này đã xác định → The water. “A/An” sai vì water không đếm được; “Few” chỉ đi với danh từ đếm được số nhiều.' },
-      { id: 'e36-q3', q: 'She goes to ___ bed at ten every night.', options: ['a', 'an', 'any', 'no article'], answer: 3, why: 'go to bed là cụm chỉ hoạt động đi ngủ, không dùng mạo từ. Loại “a” và “an” vì không nói “go to a bed” trong nghĩa này; loại “any” vì any không đứng trước danh từ số ít ở câu khẳng định.' },
+      { id: 'e36-q3', q: 'She goes to ___ bed at ten every night.', options: ['a', 'an', 'any', 'no article'], answer: 3, why: '“go to bed” là cụm cố định chỉ hoạt động đi ngủ, không dùng mạo từ. Loại “a” và “an” vì không nói “go to a bed” trong nghĩa này; loại “any” vì “go to any bed” đổi nghĩa sang “cái giường bất kỳ”, không phải đi ngủ.' },
       { id: 'e36-q4', q: 'It is ___ hour’s walk to the station.', options: ['a', 'an', 'the', 'any'], answer: 1, why: 'hour bắt đầu bằng nguyên âm /aʊ/ (h câm) → an. Loại “a” vì sai âm; “the” vì chưa xác định; “any” vô nghĩa ở đây.' },
       { id: 'e36-q5', q: 'Which noun is uncountable?', options: ['Advice', 'Suggestion', 'Applicant', 'Interview'], answer: 0, why: 'advice là danh từ không đếm được; không nói "an advice".' },
     ],
