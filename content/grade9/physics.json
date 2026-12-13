@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "physics",
-  "version": "cc45e9fa78",
+  "version": "94d12444ca",
   "steps": [
     {
       "id": "p1",
@@ -1755,24 +1755,24 @@
       "level": "Trung bình",
       "idea": "Lực luôn xuất hiện từ tương tác giữa hai vật. Lực có độ lớn, hướng và điểm tác dụng.",
       "facts": [
-        "Hai vật tương tác: A tác dụng lực lên B thì B tác dụng lực ngược lại lên A, hai lực cùng độ lớn, ngược hướng.",
-        "Hai lực này tác dụng lên hai vật khác nhau nên không triệt tiêu.",
+        "Tác dụng lực có thể làm vật biến dạng hoặc thay đổi chuyển động.",
+        "Hai vật tương tác thì cùng đồng thời tác dụng lực lên nhau.",
         "Trọng lực là lực hút của Trái Đất, hướng thẳng đứng xuống.",
         "Lực đàn hồi xuất hiện khi vật bị biến dạng."
       ],
-      "formula": "A ↔ B: hai lực cùng độ lớn, ngược hướng",
+      "formula": "Lực: độ lớn · hướng · điểm tác dụng",
       "questions": [
         {
           "id": "p19-q1",
-          "q": "A đẩy B thì B tác dụng lực lên A thế nào?",
+          "q": "Một lực tác dụng lên vật có thể gây ra những kết quả nào?",
           "options": [
-            "Cùng vật, triệt tiêu",
-            "Ngược hướng, bằng nhau",
-            "Không liên quan",
-            "Cùng hướng, bằng nhau"
+            "Làm vật biến dạng hoặc đổi chuyển động",
+            "Chỉ làm vật đổi chuyển động",
+            "Không gây kết quả gì",
+            "Chỉ làm vật biến dạng"
           ],
-          "answer": 1,
-          "why": "Hai lực bằng nhau nhưng ngược hướng, tác dụng lên hai vật khác nhau."
+          "answer": 0,
+          "why": "Lực tác dụng có thể làm vật bị biến dạng, hoặc thay đổi tốc độ/hướng chuyển động, hoặc cả hai. Loại “chỉ biến dạng” và “chỉ đổi chuyển động”: thiếu một khả năng; loại “không gây kết quả gì”: trái định nghĩa lực."
         },
         {
           "id": "p19-q2",
@@ -3577,7 +3577,7 @@
             "Cùng phía pháp tuyến, gần pháp tuyến hơn"
           ],
           "answer": 2,
-          "why": "Tia khúc xạ nằm trong mặt phẳng tới và ở bên kia pháp tuyến so với tia tới; nước chiết quang hơn không khí nên tia khúc xạ gần pháp tuyến hơn tia tới. Loại “cùng phía pháp tuyến” vì không có tia ló nào cùng phía pháp tuyến với tia tới (tia phản xạ cũng ở bên kia); loại “xa pháp tuyến hơn” vì ngược chiều lệch; loại “trùng tia tới” vì ánh sáng xiên góc qua mặt phân cách luôn đổi hướng."
+          "why": "Tia khúc xạ nằm trong mặt phẳng tới và ở bên kia pháp tuyến so với tia tới; nước chiết quang hơn không khí nên tia khúc xạ gần pháp tuyến hơn tia tới. Loại “cùng phía pháp tuyến” vì tia phản xạ ở CÙNG phía pháp tuyến với tia tới, chỉ tia khúc xạ mới ở bên kia; loại “xa pháp tuyến hơn” vì ngược chiều lệch; loại “trùng tia tới” vì ánh sáng xiên góc qua mặt phân cách luôn đổi hướng."
         },
         {
           "id": "p47-q3",
