@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "3fc384c238",
+  "version": "a9af968b86",
   "steps": [
     {
       "id": "e6",
@@ -1792,7 +1792,7 @@
         },
         {
           "id": "e16-q4",
-          "q": "You ___ see a doctor if the pain continues.",
+          "q": "You look very ill, so I advise you: you ___ see a doctor.",
           "options": [
             "could not",
             "must not",
@@ -1800,7 +1800,7 @@
             "should"
           ],
           "answer": 3,
-          "why": "Đây là lời khuyên → should."
+          "why": "Đây là lời khuyên nên dùng should. Loại “must not” (cấm) và “need not” (không cần): đều trái hẳn ý khuyên khi người kia đang rất ốm; loại “could not”: chỉ không có khả năng trong quá khứ."
         }
       ]
     },

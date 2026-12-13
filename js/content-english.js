@@ -273,7 +273,7 @@ export const ENGLISH_STEPS = [
       { id: 'e16-q1', q: 'By law, you ___ wear a helmet when riding a motorbike.', options: ['must', 'might', 'could', 'would'], answer: 0, why: '“By law” + quy định bắt buộc → must. Loại “might”, “could”, “would” vì đều chỉ khả năng/điều kiện, không diễn tả bắt buộc.' },
       { id: 'e16-q2', q: '___ I come in, please?', options: ['Am', 'May', 'Will', 'Need'], answer: 1, why: 'Xin phép lịch sự → May I come in, please? Loại “Will” vì will I come in là hỏi về tương lai, không phải xin phép; loại “Need” vì need I come in là hỏi sự cần thiết; “Am” sai vì không có động từ chính đi kèm.' },
       { id: 'e16-q3', q: 'He ___ swim when he was five.', options: ['can', 'could', 'might', 'should'], answer: 1, why: 'Năng lực trong quá khứ dùng could. Loại can: hiện tại; loại might: khả năng phỏng đoán, không chỉ năng lực; loại should: lời khuyên.' },
-      { id: 'e16-q4', q: 'You ___ see a doctor if the pain continues.', options: ['should', 'must not', 'need not', 'could not'], answer: 0, why: 'Đây là lời khuyên → should.' },
+      { id: 'e16-q4', q: 'You look very ill, so I advise you: you ___ see a doctor.', options: ['should', 'must not', 'need not', 'could not'], answer: 0, why: 'Đây là lời khuyên nên dùng should. Loại “must not” (cấm) và “need not” (không cần): đều trái hẳn ý khuyên khi người kia đang rất ốm; loại “could not”: chỉ không có khả năng trong quá khứ.' },
     ],
   },
   {
