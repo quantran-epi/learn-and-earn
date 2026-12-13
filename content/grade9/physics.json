@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "physics",
-  "version": "94d12444ca",
+  "version": "bfb3f76134",
   "steps": [
     {
       "id": "p1",
@@ -3577,7 +3577,7 @@
             "Cùng phía pháp tuyến, gần pháp tuyến hơn"
           ],
           "answer": 2,
-          "why": "Tia khúc xạ nằm trong mặt phẳng tới và ở bên kia pháp tuyến so với tia tới; nước chiết quang hơn không khí nên tia khúc xạ gần pháp tuyến hơn tia tới. Loại “cùng phía pháp tuyến” vì tia phản xạ ở CÙNG phía pháp tuyến với tia tới, chỉ tia khúc xạ mới ở bên kia; loại “xa pháp tuyến hơn” vì ngược chiều lệch; loại “trùng tia tới” vì ánh sáng xiên góc qua mặt phân cách luôn đổi hướng."
+          "why": "Tia khúc xạ nằm trong mặt phẳng tới và ở bên kia pháp tuyến so với tia tới; nước chiết quang hơn không khí nên tia khúc xạ gần pháp tuyến hơn tia tới. Loại “cùng phía pháp tuyến” vì không có tia ló nào cùng phía pháp tuyến với tia tới (tia phản xạ cũng ở bên kia); loại “xa pháp tuyến hơn” vì ngược chiều lệch; loại “trùng tia tới” vì ánh sáng xiên góc qua mặt phân cách luôn đổi hướng."
         },
         {
           "id": "p47-q3",
