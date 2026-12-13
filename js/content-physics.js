@@ -31,7 +31,7 @@ export const PHYSICS_STEPS = [
     questions: [
       { id: 'p2-q1', q: 'Đơn vị đo cường độ dòng điện là?', options: ['Vôn', 'Ampe', 'Ôm', 'Oát'], answer: 1, why: 'Cường độ dòng điện đo bằng ampe (A).' },
       { id: 'p2-q2', q: 'Dụng cụ đo hiệu điện thế là?', options: ['Ampe kế', 'Vôn kế', 'Nhiệt kế', 'Cân'], answer: 1, why: 'Vôn kế mắc song song với đoạn mạch cần đo hiệu điện thế.' },
-      { id: 'p2-q3', q: 'Chiều dòng điện quy ước đi từ đâu đến đâu?', options: ['Âm sang dương', 'Dương sang âm', 'Dưới lên trên', 'Tùy chiều dây dẫn'], answer: 1, why: 'Quy ước chiều dòng điện là từ cực dương sang cực âm ngoài nguồn.' },
+      { id: 'p2-q3', q: 'Chiều dòng điện quy ước ngoài nguồn đi từ đâu đến đâu?', options: ['Âm sang dương', 'Dương sang âm', 'Dưới lên trên', 'Tùy chiều dây dẫn'], answer: 1, why: 'Quy ước chiều dòng điện là từ cực dương sang cực âm ngoài nguồn.' },
       { id: 'p2-q4', q: 'Cách mắc ampe kế vào mạch đúng là?', options: ['Song song', 'Nối tiếp', 'Mắc vào hai cực pin', 'Không cần mắc'], answer: 1, why: 'Ampe kế mắc nối tiếp để dòng cần đo chạy qua nó.' },
     ],
   },
@@ -351,7 +351,7 @@ export const PHYSICS_STEPS = [
     ],
     formula: 'Fđ = d·V',
     questions: [
-      { id: 'p22-q1', q: 'Lực đẩy Ác-si-mét phụ thuộc vào đại lượng nào?', options: ['Khối lượng vật', 'Thể tích phần nhúng', 'Chiều cao bình', 'Nhiệt độ nước'], answer: 1, why: 'Fđ = d·V, tỉ lệ với thể tích phần vật nằm trong chất lỏng.' },
+      { id: 'p22-q1', q: 'Với cùng một chất lỏng, lực đẩy Ác-si-mét phụ thuộc vào đại lượng nào?', options: ['Khối lượng vật', 'Thể tích phần nhúng', 'Chiều cao bình', 'Nhiệt độ nước'], answer: 1, why: 'Fđ = d·V; khi d không đổi (cùng chất lỏng) thì Fđ tỉ lệ với thể tích phần vật nằm trong chất lỏng.' },
       { id: 'p22-q2', q: 'Vật nhúng hoàn toàn thì thể tích dùng trong công thức là?', options: ['Thể tích toàn bộ vật', 'Một nửa thể tích', 'Thể tích bình', 'Bằng không'], answer: 0, why: 'Nhúng hoàn toàn thì V chính là thể tích toàn bộ vật.' },
       { id: 'p22-q3', q: 'Vật nổi cân bằng trên mặt nước khi?', options: ['P > Fđ', 'P = Fđ', 'P < Fđ', 'Fđ = 0'], answer: 1, why: 'Ở trạng thái nổi cân bằng, trọng lực bằng lực đẩy.' },
       { id: 'p22-q4', q: 'Đá chìm xuống đáy bể vì?', options: ['Không chịu lực đẩy', 'Trọng lượng lớn hơn lực đẩy', 'Nước không có áp suất', 'Thể tích quá lớn'], answer: 1, why: 'Với đá, trọng lượng lớn hơn lực đẩy Ác-si-mét.' },
@@ -402,7 +402,7 @@ export const PHYSICS_STEPS = [
     ],
     formula: 'f = 1/T; v = s/t',
     questions: [
-      { id: 'p25-q1', q: 'Âm thanh là loại sóng gì?', options: ['Sóng cơ', 'Sóng ánh sáng', 'Sóng nhiệt', 'Không phải sóng'], answer: 0, why: 'Âm thanh cần môi trường vật chất để truyền nên là sóng cơ. Sóng ánh sáng là loại sóng khác; “sóng nhiệt” không phải loại sóng trong chương trình; âm thanh đúng là sóng.' },
+      { id: 'p25-q1', q: 'Âm thanh là loại sóng gì?', options: ['Sóng cơ', 'Sóng ánh sáng', 'Sóng nhiệt', 'Không phải sóng'], answer: 0, why: 'Âm thanh cần môi trường vật chất để truyền nên là sóng cơ. Sóng ánh sáng không phải sóng cơ; “sóng nhiệt” không có trong chương trình.' },
       { id: 'p25-q2', q: 'Muốn âm to hơn cần tăng đại lượng nào?', options: ['Tần số', 'Chu kỳ', 'Biên độ', 'Vận tốc truyền'], answer: 2, why: 'Biên độ dao động càng lớn thì âm càng to.' },
       { id: 'p25-q3', q: 'Âm có tần số thấp thì cao độ của nó?', options: ['Cao hơn', 'Thấp hơn', 'To hơn', 'Không đổi'], answer: 1, why: 'Tần số thấp cho cao độ thấp, âm trầm.' },
       { id: 'p25-q4', q: 'Âm thanh truyền nhanh nhất trong môi trường nào?', options: ['Gỗ', 'Không khí', 'Nước', 'Thép'], answer: 3, why: 'Chất rắn như thép truyền âm nhanh hơn chất lỏng và chất khí.' },

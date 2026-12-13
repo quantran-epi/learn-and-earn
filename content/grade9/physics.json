@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "physics",
-  "version": "0c6f663d12",
+  "version": "37888d9db5",
   "steps": [
     {
       "id": "p1",
@@ -107,7 +107,7 @@
         },
         {
           "id": "p2-q3",
-          "q": "Chiều dòng điện quy ước đi từ đâu đến đâu?",
+          "q": "Chiều dòng điện quy ước ngoài nguồn đi từ đâu đến đâu?",
           "options": [
             "Âm sang dương",
             "Dưới lên trên",
@@ -1890,7 +1890,7 @@
       "questions": [
         {
           "id": "p22-q1",
-          "q": "Lực đẩy Ác-si-mét phụ thuộc vào đại lượng nào?",
+          "q": "Với cùng một chất lỏng, lực đẩy Ác-si-mét phụ thuộc vào đại lượng nào?",
           "options": [
             "Khối lượng vật",
             "Nhiệt độ nước",
@@ -1898,7 +1898,7 @@
             "Thể tích phần nhúng"
           ],
           "answer": 3,
-          "why": "Fđ = d·V, tỉ lệ với thể tích phần vật nằm trong chất lỏng."
+          "why": "Fđ = d·V; khi d không đổi (cùng chất lỏng) thì Fđ tỉ lệ với thể tích phần vật nằm trong chất lỏng."
         },
         {
           "id": "p22-q2",
@@ -2026,7 +2026,7 @@
             "Không phải sóng"
           ],
           "answer": 2,
-          "why": "Âm thanh cần môi trường vật chất để truyền nên là sóng cơ. Sóng ánh sáng là loại sóng khác; “sóng nhiệt” không phải loại sóng trong chương trình; âm thanh đúng là sóng."
+          "why": "Âm thanh cần môi trường vật chất để truyền nên là sóng cơ. Sóng ánh sáng không phải sóng cơ; “sóng nhiệt” không có trong chương trình."
         },
         {
           "id": "p25-q2",
@@ -2693,9 +2693,9 @@
           "q": "Vật đang đứng yên chịu hai lực cân bằng thì?",
           "options": [
             "Chuyển động nhanh dần",
-            "Lăn tròn",
+            "Lăn tròn mãi",
             "Tiếp tục đứng yên",
-            "Rơi tự do"
+            "Đổi hướng chuyển động"
           ],
           "answer": 2,
           "why": "Hai lực cân bằng triệt tiêu tác dụng nên vật đứng yên vẫn đứng yên."
