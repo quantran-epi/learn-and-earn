@@ -289,7 +289,7 @@ export const EXPANSION_STEPS = {
       ],
       formula: 'S + V(s/es) · Does + S + V?',
       questions: [
-        { id: 'e49-q1', q: 'My brother ___ football every weekend.', options: ['play', 'plays', 'playing', 'is play'], answer: 1, why: 'Ngôi thứ ba số ít hiện tại đơn thêm -s: plays.' },
+        { id: 'e49-q1', q: 'My brother ___ football every weekend.', options: ['play', 'plays', 'playing', 'has played'], answer: 1, why: 'Ngôi thứ ba số ít hiện tại đơn thêm -s: plays. “has played” là hiện tại hoàn thành, không hợp với “every weekend”.' },
         { id: 'e49-q2', q: '___ your sister work at the weekend?', options: ['Do', 'Does', 'Is', 'Are'], answer: 1, why: 'Câu hỏi ngôi thứ ba số ít dùng Does.' },
         { id: 'e49-q3', q: 'We don\'t ___ TV on school nights.', options: ['watches', 'watch', 'watching', 'watched'], answer: 1, why: 'Sau don\'t dùng động từ nguyên mẫu.' },
         { id: 'e49-q4', q: 'Which word signals a habit?', options: ['yesterday', 'every day', 'tomorrow', 'now'], answer: 1, why: 'every day chỉ thói quen lặp lại.' },
@@ -307,7 +307,7 @@ export const EXPANSION_STEPS = {
       questions: [
         { id: 'e50-q1', q: 'The team ___ the report last Friday.', options: ['finish', 'finished', 'finishes', 'are finishing'], answer: 1, why: 'last Friday là dấu hiệu quá khứ đơn.' },
         { id: 'e50-q2', q: 'He didn\'t ___ his homework yesterday.', options: ['do', 'did', 'does', 'doing'], answer: 0, why: 'Sau didn\'t dùng động từ nguyên mẫu.' },
-        { id: 'e50-q3', q: '___ you visit Hue last summer?', options: ['Do', 'Did', 'Are', 'Have'], answer: 1, why: 'Câu hỏi về thời điểm quá khứ dùng Did.' },
+        { id: 'e50-q3', q: '___ you visit Hue last summer?', options: ['Do', 'Did', 'Was', 'Have'], answer: 1, why: 'Câu hỏi về thời điểm quá khứ dùng Did. “Was” không đi với động từ thường; “Do” là hiện tại; “Have” là hiện tại hoàn thành.' },
         { id: 'e50-q4', q: 'Quá khứ của "eat" là?', options: ['eated', 'ate', 'eaten', 'eats'], answer: 1, why: 'Eat là động từ bất quy tắc: eat – ate – eaten.' },
       ],
     },
@@ -385,7 +385,7 @@ export const EXPANSION_STEPS = {
       ],
       formula: 'my + noun · mine',
       questions: [
-        { id: 'e55-q1', q: 'This bicycle is my sister\'s. It\'s ___.', options: ['her', 'hers', 'she', 'herself'], answer: 1, why: 'Đại từ sở hữu hers thay cho her bicycle.' },
+        { id: 'e55-q1', q: 'This bicycle is my sister\'s. It\'s ___.', options: ['mine', 'hers', 'she', 'herself'], answer: 1, why: 'Đại từ sở hữu hers thay cho her bicycle. “mine” là của tôi; “she” là đại từ nhân xưng; “herself” là đại từ phản thân.' },
         { id: 'e55-q2', q: 'This gift is from ___.', options: ['I', 'me', 'my', 'mine'], answer: 1, why: 'Sau giới từ from dùng đại từ tân ngữ me.' },
         { id: 'e55-q3', q: '___ name is Lan.', options: ['She', 'Her', 'Hers', 'Him'], answer: 1, why: 'Trước danh từ name dùng tính từ sở hữu Her.' },
         { id: 'e55-q4', q: 'The pen is ___. Give it to ___.', options: ['my; me', 'mine; me', 'mine; I', 'me; mine'], answer: 1, why: 'mine thay cho cây bút; sau to dùng me.' },
@@ -402,9 +402,9 @@ export const EXPANSION_STEPS = {
       formula: 'because + clause · although + clause',
       questions: [
         { id: 'e56-q1', q: 'The match was cancelled ___ the field was flooded.', options: ['because', 'because of', 'although', 'however'], answer: 0, why: 'Sau because là một mệnh đề có chủ ngữ và động từ.' },
-        { id: 'e56-q2', q: '___ he is tired, he keeps working.', options: ['Because', 'Although', 'However', 'Because of'], answer: 1, why: 'Câu mang nghĩa nhượng bộ: dù mệt nhưng vẫn làm việc.' },
+        { id: 'e56-q2', q: '___ he is tired, he still keeps working.', options: ['Although', 'Because of', 'However', 'So'], answer: 0, why: 'Hai vế tương phản (mệt nhưng vẫn làm) → Although. Loại “Because of” vì sau nó phải là danh từ, đề là mệnh đề; “However” là trạng từ nối, không đứng trước mệnh đề phụ; “So” chỉ kết quả.' },
         { id: 'e56-q3', q: 'The road was closed. ___, we arrived on time.', options: ['Because', 'Although', 'However', 'So'], answer: 2, why: 'However nêu sự đối lập giữa hai câu.' },
-        { id: 'e56-q4', q: 'The flight was cancelled ___ the storm.', options: ['because', 'because of', 'although', 'however'], answer: 1, why: 'Sau because of là cụm danh từ the storm.' },
+        { id: 'e56-q4', q: 'The outdoor concert was called off ___ the heavy storm.', options: ['because', 'because of', 'although', 'despite'], answer: 1, why: 'Sau because of là cụm danh từ “the heavy storm”. “Because” cần mệnh đề; “although” và “despite” chỉ sự nhượng bộ, sai nghĩa.' },
       ],
     },
     {

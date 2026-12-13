@@ -435,7 +435,7 @@ export const EXTRA_STEPS = {
       ],
       formula: 'wish + V2 (hiện tại) ; wish + had + V3 (quá khứ)',
       questions: [
-        { id: 'e72-q1', q: 'Choose the correct form: I wish I ___ taller.', options: ['am', 'be', 'were', 'will be'], answer: 2, why: 'Câu ước trái hiện tại dùng were cho mọi ngôi: I wish I were taller. Loại “am” và “will be” vì không lùi thì; loại “be” vì thiếu chia thì.' },
+        { id: 'e72-q1', q: 'Choose the correct form: I wish I ___ taller.', options: ['am', 'was being', 'were', 'will be'], answer: 2, why: 'Câu ước trái hiện tại dùng were cho mọi ngôi: I wish I were taller. Loại “am” và “will be” vì không lùi thì; loại “was being” vì sai dạng.' },
         { id: 'e72-q2', q: 'Choose the correct form: I wish I ___ the answer now.', options: ['know', 'knew', 'known', 'will know'], answer: 1, why: 'Ước trái hiện tại dùng quá khứ đơn: knew. Loại “know” vì không lùi thì; loại “known” là V3, thiếu have; loại “will know” vì wish không đi với will.' },
         { id: 'e72-q3', q: 'Choose the correct form: She wishes she ___ harder for the test last week.', options: ['studies', 'studied', 'had studied', 'will study'], answer: 2, why: 'Ước trái quá khứ dùng had + V3: had studied. Loại “studies” và “will study” vì sai thì; loại “studied” chỉ là quá khứ đơn, dùng cho ước trái hiện tại.' },
         { id: 'e72-q4', q: 'Choose the correct form: I wish it ___ raining yesterday so we could have gone out.', options: ['stops', 'stopped', 'had stopped', 'will stop'], answer: 2, why: 'Ước điều trái quá khứ dùng had + V3: had stopped. Loại “stops” và “will stop” vì sai thì; loại “stopped” là ước trái hiện tại, không khớp “yesterday”.' },
@@ -543,7 +543,7 @@ export const EXTRA_STEPS = {
       ],
       formula: 'since 2020 · for 3 years · much time · many books',
       questions: [
-        { id: 'e78-q1', q: 'Choose the correct word: She has worked here ___ three years.', options: ['since', 'for', 'from', 'during'], answer: 1, why: '“three years” là khoảng thời gian nên dùng for. Loại since vì cần mốc; loại from và during không dùng với khoảng thời gian trong thì này.' },
+        { id: 'e78-q1', q: 'Choose the correct word: She has worked here ___ three years.', options: ['since', 'for', 'at', 'during'], answer: 1, why: '“three years” là khoảng thời gian nên dùng for. Loại since vì since cần mốc; loại at và during không dùng với khoảng thời gian trong thì này.' },
         { id: 'e78-q2', q: 'Choose the correct word: There isn’t ___ time left.', options: ['many', 'much', 'a few', 'few'], answer: 1, why: 'time là danh từ không đếm được nên dùng much. Loại many vì chỉ dùng với danh từ đếm được; loại a few và few vì few cũng chỉ đi với danh từ đếm được.' },
         { id: 'e78-q3', q: 'Choose the correct verb: He ___ me he would come.', options: ['said', 'told', 'spoke', 'talked'], answer: 1, why: 'Cấu trúc tell + người: told me. Loại said vì say không nhận tân ngữ chỉ người trực tiếp; loại spoke và talked vì không đi với “me + mệnh đề” theo cấu trúc này.' },
         { id: 'e78-q4', q: 'Choose the correct word: She hurt ___ while cooking.', options: ['her', 'hers', 'herself', 'she'], answer: 2, why: 'Chủ ngữ và tân ngữ cùng một người nên dùng đại từ phản thân herself. Loại her vì tự làm đau chính mình; loại hers là đại từ sở hữu; loại she là chủ ngữ.' },

@@ -384,7 +384,7 @@ export const VUNG1_POOL = {
     {id:"e6-q3",q:"Câu hỏi ngữ âm thường kiểm tra điều gì?",a:["Từ vựng chuyên ngành","Ngữ pháp","Viết đoạn","Phát âm & trọng âm"],i:3,why:"Ngữ âm hỏi cách đọc và chỗ nhấn âm, không hỏi thì động từ."},
     {id:"e12-q1",q:"We will meet ___ 8 a.m. ___ Monday.",a:["on / at","in / on","at / on","at / in"],i:2,why:"at 8 a.m. (giờ), on Monday (ngày)."},
     {id:"e31-q2",q:"The soup tastes a bit bland. I ___ add some salt.",a:["am","was","will","have"],i:2,why:"Quyết định ngay lúc nói (vừa nếm thử) → will add. “am” thiếu V-ing; “was” sai thì; “have” thiếu V3."},
-    {id:"e50-q3",q:"___ you visit Hue last summer?",a:["Do","Are","Did","Have"],i:2,why:"Câu hỏi về thời điểm quá khứ dùng Did."},
+    {id:"e50-q3",q:"___ you visit Hue last summer?",a:["Do","Was","Did","Have"],i:2,why:"Câu hỏi về thời điểm quá khứ dùng Did. “Was” không đi với động từ thường; “Do” là hiện tại; “Have” là hiện tại hoàn thành."},
     {id:"e59-q1",q:"Choose the correct form: My sister ___ the piano every evening.",a:["is play","playing","play","plays"],i:3,why:"“My sister” là ngôi thứ ba số ít, thì hiện tại đơn nên thêm -s: plays. Loại “play” vì thiếu -s; loại “playing” vì thiếu trợ động từ; loại “is play” vì sai cấu trúc."},
     {id:"e66-q1",q:"Choose the correct preposition: We have English ___ Monday.",a:["in","on","at","by"],i:1,why:"Trước thứ trong tuần dùng on: on Monday. Loại “in” vì in dùng cho khoảng rộng hơn; loại “at” vì at dùng cho giờ; loại “by” vì nghĩa là hạn chót."},
     {id:"e7-q1",q:"Từ nào chỉ di sản?",a:["horizon","heritage","habit","harvest"],i:1,why:"heritage = di sản; đừng nhầm với habit = thói quen."},

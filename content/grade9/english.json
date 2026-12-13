@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "ccfcdcf1e4",
+  "version": "7848b31f32",
   "steps": [
     {
       "id": "e6",
@@ -656,12 +656,12 @@
           "q": "My brother ___ football every weekend.",
           "options": [
             "playing",
-            "is play",
+            "has played",
             "plays",
             "play"
           ],
           "answer": 2,
-          "why": "Ngôi thứ ba số ít hiện tại đơn thêm -s: plays."
+          "why": "Ngôi thứ ba số ít hiện tại đơn thêm -s: plays. “has played” là hiện tại hoàn thành, không hợp với “every weekend”."
         },
         {
           "id": "e49-q2",
@@ -743,12 +743,12 @@
           "q": "___ you visit Hue last summer?",
           "options": [
             "Do",
-            "Are",
+            "Was",
             "Did",
             "Have"
           ],
           "answer": 2,
-          "why": "Câu hỏi về thời điểm quá khứ dùng Did."
+          "why": "Câu hỏi về thời điểm quá khứ dùng Did. “Was” không đi với động từ thường; “Do” là hiện tại; “Have” là hiện tại hoàn thành."
         },
         {
           "id": "e50-q4",
@@ -847,10 +847,10 @@
             "she",
             "hers",
             "herself",
-            "her"
+            "mine"
           ],
           "answer": 1,
-          "why": "Đại từ sở hữu hers thay cho her bicycle."
+          "why": "Đại từ sở hữu hers thay cho her bicycle. “mine” là của tôi; “she” là đại từ nhân xưng; “herself” là đại từ phản thân."
         },
         {
           "id": "e55-q2",
@@ -3100,15 +3100,15 @@
         },
         {
           "id": "e56-q2",
-          "q": "___ he is tired, he keeps working.",
+          "q": "___ he is tired, he still keeps working.",
           "options": [
-            "Because of",
+            "So",
             "However",
-            "Because",
-            "Although"
+            "Although",
+            "Because of"
           ],
-          "answer": 3,
-          "why": "Câu mang nghĩa nhượng bộ: dù mệt nhưng vẫn làm việc."
+          "answer": 2,
+          "why": "Hai vế tương phản (mệt nhưng vẫn làm) → Although. Loại “Because of” vì sau nó phải là danh từ, đề là mệnh đề; “However” là trạng từ nối, không đứng trước mệnh đề phụ; “So” chỉ kết quả."
         },
         {
           "id": "e56-q3",
@@ -3124,15 +3124,15 @@
         },
         {
           "id": "e56-q4",
-          "q": "The flight was cancelled ___ the storm.",
+          "q": "The outdoor concert was called off ___ the heavy storm.",
           "options": [
             "although",
-            "however",
+            "despite",
             "because",
             "because of"
           ],
           "answer": 3,
-          "why": "Sau because of là cụm danh từ the storm."
+          "why": "Sau because of là cụm danh từ “the heavy storm”. “Because” cần mệnh đề; “although” và “despite” chỉ sự nhượng bộ, sai nghĩa."
         }
       ]
     },
@@ -5238,11 +5238,11 @@
           "options": [
             "am",
             "were",
-            "be",
+            "was being",
             "will be"
           ],
           "answer": 1,
-          "why": "Câu ước trái hiện tại dùng were cho mọi ngôi: I wish I were taller. Loại “am” và “will be” vì không lùi thì; loại “be” vì thiếu chia thì."
+          "why": "Câu ước trái hiện tại dùng were cho mọi ngôi: I wish I were taller. Loại “am” và “will be” vì không lùi thì; loại “was being” vì sai dạng."
         },
         {
           "id": "e72-q2",
@@ -5467,10 +5467,10 @@
             "for",
             "during",
             "since",
-            "from"
+            "at"
           ],
           "answer": 0,
-          "why": "“three years” là khoảng thời gian nên dùng for. Loại since vì cần mốc; loại from và during không dùng với khoảng thời gian trong thì này."
+          "why": "“three years” là khoảng thời gian nên dùng for. Loại since vì since cần mốc; loại at và during không dùng với khoảng thời gian trong thì này."
         },
         {
           "id": "e78-q2",
