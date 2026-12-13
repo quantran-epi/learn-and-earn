@@ -69,6 +69,26 @@ if (!diff.trim()) {
   process.exit(0);
 }
 
+// ── 0b. Bản public docs/review/ khớp log local .workspace/ ─────────────────────
+// .workspace/ nằm trong gitignore (chứa ID user thật) nên chỉ máy local mới có nguồn.
+// Trên CI (.workspace không tồn tại) bỏ qua. Chạy ĐỒNG BỘ rồi tự stage file vừa đổi
+// để commit này mang luôn bản đã che — không bao giờ fail commit vì file chưa sync.
+{
+  const src = existsSync('.workspace/knowledge-review-log.md');
+  if (src && !range) {
+    try {
+      execSync('node scripts/sync-review-log.mjs', { stdio: ['ignore', 'pipe', 'pipe'] });
+      const dirty = execSync('git status --porcelain -- docs/review', { encoding: 'utf8' }).trim();
+      if (dirty) {
+        execSync('git add docs/review', { stdio: 'ignore' });
+        console.log(`sync-review-log: đã cập nhật + stage ${dirty.split('\n').length} file docs/review/`);
+      }
+    } catch (e) {
+      console.log(`sync-review-log: BỎ QUA (${String(e.message).split('\n')[0].slice(0, 90)})`);
+    }
+  }
+}
+
 // ── 1. Đoạn nội dung bị xoá còn sót nguyên văn ở file khác ─────────────────────
 // Xét NGUYÊN ĐOẠN chứ không xét từng từ (xét từ cho 46 KB nhiễu: "sang", "trường").
 // Ngưỡng 40 ký tự + ≥6 từ: chuỗi phương án chung ("tăng gấp đôi", "giảm còn một nửa")
@@ -84,11 +104,16 @@ const pieces = (line) => {
 
 const removed = new Map(); // đoạn → file
 const added = [];
+// File SINH TỰ ĐỘNG: mọi dòng đều bắt nguồn từ content-*.js. Khi thêm câu, generator chọn
+// bộ câu khác cho từng địa danh nên dòng "bị xoá" ở đây luôn còn nguyên trong nguồn —
+// đó là bình thường, không phải copy sót. Bỏ chúng khỏi phía "đã xoá"; vẫn giữ trong
+// corpus để bắt ca thật (xoá câu ở content-*.js mà quên regen).
+const GENERATED = new Set(['js/vung1-pool.js', 'scripts/vung1-pool.mjs']);
 let cur = '';
 for (const line of diff.split('\n')) {
   if (line.startsWith('+++ b/')) { cur = line.slice(6); continue; }
   if (line.startsWith('---') || line.startsWith('+++') || line.startsWith('@@')) continue;
-  if (line.startsWith('-')) for (const p of pieces(line.slice(1))) removed.set(p, cur);
+  if (line.startsWith('-') && !GENERATED.has(cur)) for (const p of pieces(line.slice(1))) removed.set(p, cur);
   else if (line.startsWith('+')) added.push(...pieces(line.slice(1)));
 }
 const addedText = added.join('\n');

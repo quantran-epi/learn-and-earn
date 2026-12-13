@@ -40,6 +40,18 @@ const CASES = [
   ['m68-q3', () => 54, (o) => Number(o.replace(/[^\d]/g, ''))],
   ['m68-q4', () => 8, (o) => Number(o.replace(/[^\d]/g, ''))],
   ['m68-q5', () => 15, (o) => num(o)],
+  // v20 nợ nội dung: parabol (m69) + khối tròn xoay (m70). Đáp án kiểm bằng giá trị số.
+  // m69-q1: điểm thuộc y = 2x². Đọc cặp (x; y), kiểm y = 2x².
+  ['m69-q1', () => true, (o) => { const m = String(o).replace(/−/g, '-').match(/\(\s*(-?\d+)\s*;\s*(-?\d+)\s*\)/); return m ? Number(m[2]) === 2 * Number(m[1]) ** 2 : null; }],
+  ['m69-q2', () => [-2, 2], (o) => { const m = o.match(/-?\d+/g); return o === '−2 và 2' ? [-2, 2] : null; }],
+  ['m69-q3', () => 0, (o) => num(o)],
+  ['m69-q4', () => [4, 8], (o) => o === '(4; 8)' ? [4, 8] : null],
+  ['m69-q5', () => 2, (o) => num(o)],
+  ['m70-q1', () => 24, (o) => o === '24π' ? 24 : null],
+  ['m70-q2', () => 15, (o) => o === '15π' ? 15 : null],
+  ['m70-q3', () => 36, (o) => o === '36π' ? 36 : null],
+  ['m70-q4', () => 1570, (o) => Number(o.replace(/\D/g, ''))],
+  ['m70-q5', () => 28, (o) => o === '28π' ? 28 : null],
 ];
 
 let bad = 0;

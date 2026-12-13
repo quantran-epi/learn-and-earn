@@ -187,6 +187,42 @@ export const EXTRA_STEPS = {
         { id: 'm68-q5', q: 'Hai số có tổng 40 và hai lần số thứ nhất trừ số thứ hai bằng 5. Số thứ nhất là?', options: ['10', '15', '25', '30'], answer: 1, why: 'x + y = 40 và 2x − y = 5; cộng lại được 3x = 45 nên x = 15. Loại 25 là số thứ hai; loại 10 và 30 không thỏa 2x − y = 5.' },
       ],
     },
+    {
+      id: 'm69', title: 'Parabol y = ax² và giao điểm với đường thẳng', emoji: '📈', level: 'Khó',
+      idea: 'Đồ thị y = ax² (a ≠ 0) là parabol đỉnh O, trục đối xứng Oy. Tìm giao điểm với đường thẳng bằng cách giải phương trình hoành độ giao điểm.',
+      facts: [
+        'y = ax² có đỉnh O(0; 0), trục đối xứng là Oy.',
+        'a > 0: bề lõm hướng lên, giá trị nhỏ nhất bằng 0 tại x = 0; a < 0: bề lõm hướng xuống, giá trị lớn nhất bằng 0.',
+        'Giao điểm với đường thẳng y = m là nghiệm của ax² = m.',
+        'Biết parabol đi qua M(x₀; y₀) thì thay tọa độ vào y = ax² để tìm a.',
+      ],
+      formula: 'y = ax² ; ax² = m',
+      questions: [
+        { id: 'm69-q1', q: 'Điểm nào thuộc parabol y = 2x²?', options: ['(1; 2)', '(1; 4)', '(2; 4)', '(−2; −8)'], answer: 0, why: 'Thay x = 1 vào y = 2x² được 2·1 = 2 nên (1; 2) thuộc parabol. Loại (1; 4) vì 2·1 = 2 khác 4; loại (2; 4) vì 2·4 = 8 khác 4; loại (−2; −8) vì y = 2·4 = 8, không âm.' },
+        { id: 'm69-q2', q: 'Parabol y = x² cắt đường thẳng y = 4 tại hai điểm có hoành độ là?', options: ['−2 và 2', '−4 và 4', '−1 và 1', '0 và 4'], answer: 0, why: 'Hoành độ giao điểm là nghiệm của x² = 4, tức x = ±2. Loại −4 và 4 vì (−4)² = 16 khác 4; loại −1 và 1 vì 1² = 1 khác 4; loại 0 và 4 vì 0² = 0 khác 4.' },
+        { id: 'm69-q3', q: 'Giá trị lớn nhất của parabol y = −x² là?', options: ['0', '1', '−1', 'Không có giá trị lớn nhất'], answer: 0, why: 'Với mọi x, x² ≥ 0 nên −x² ≤ 0; giá trị lớn nhất bằng 0 tại x = 0. Loại 1 vì −x² không thể dương; loại −1 vì 0 lớn hơn −1; loại “không có” vì bề lõm hướng xuống nên đỉnh chính là điểm cao nhất.' },
+        { id: 'm69-q4', q: 'Đồ thị y = (1/2)x² cắt đường thẳng y = 2x tại điểm nào khác gốc tọa độ?', options: ['(2; 4)', '(4; 2)', '(4; 8)', '(8; 4)'], answer: 2, why: 'Giải (1/2)x² = 2x được x² = 4x nên x = 0 hoặc x = 4; x = 4 cho y = 8. Loại (2; 4) vì (1/2)·4 = 2 khác 4; loại (4; 2) và (8; 4) vì hoành độ 4 phải cho tung độ 8.' },
+        { id: 'm69-q5', q: 'Parabol y = ax² đi qua điểm A(2; 8). Hệ số a bằng?', options: ['1', '2', '4', '8'], answer: 1, why: 'Thay x = 2, y = 8 vào y = ax²: 8 = a·4 nên a = 2. Loại 1 vì 1·4 = 4 khác 8; loại 4 vì 4·4 = 16; loại 8 vì 8·4 = 32.' },
+      ],
+    },
+    {
+      id: 'm70', title: 'Diện tích và thể tích khối tròn xoay (ứng dụng)', emoji: '🥫', level: 'Khó',
+      idea: 'Hình trụ, hình nón, hình cầu quanh ta: lon nước, kem ốc quế, quả bóng. Nhớ công thức diện tích xung quanh, toàn phần, thể tích và đổi đơn vị.',
+      facts: [
+        'Hình trụ r, h: Sxq = 2πrh; Stp = 2πr² + Sxq; V = πr²h.',
+        'Hình nón r, đường sinh l: Sxq = πrl; V = (1/3)πr²h.',
+        'Hình cầu r: S = 4πr²; V = (4/3)πr³.',
+        '1 m³ = 1000 lít; 1 dm³ = 1 lít; 1 cm³ = 1 ml.',
+      ],
+      formula: 'Sxq_trụ = 2πrh ; Stp = 2πr² + 2πrh ; V_cầu = (4/3)πr³',
+      questions: [
+        { id: 'm70-q1', q: 'Diện tích xung quanh hình trụ r = 3, h = 4 là?', options: ['12π', '24π', '36π', '48π'], answer: 1, why: 'Sxq = 2πrh = 2π·3·4 = 24π. Loại 12π vì bỏ hệ số 2; loại 36π vì lấy πr²h (thể tích); loại 48π vì lấy 4πrh.' },
+        { id: 'm70-q2', q: 'Hình nón có bán kính đáy r = 3 và đường sinh l = 5. Diện tích xung quanh là?', options: ['8π', '15π', '24π', '30π'], answer: 1, why: 'Sxq = πrl = π·3·5 = 15π. Loại 8π vì lấy π(r + l); loại 24π vì lấy πrl với l = 8; loại 30π vì lấy 2πrl.' },
+        { id: 'm70-q3', q: 'Thể tích hình cầu bán kính 3 là?', options: ['9π', '12π', '36π', '108π'], answer: 2, why: 'V = (4/3)πr³ = (4/3)π·27 = 36π. Loại 9π vì lấy πr² (diện tích hình tròn lớn); loại 12π vì lấy (4/3)πr² (dùng r² thay vì r³); loại 108π vì lấy 4πr³ (quên chia 3).' },
+        { id: 'm70-q4', q: 'Bồn hình trụ bán kính 0,5 m, cao 2 m chứa được bao nhiêu lít nước? (π ≈ 3,14; 1 m³ = 1000 lít)', options: ['157 lít', '500 lít', '1 570 lít', '3 140 lít'], answer: 2, why: 'V = πr²h ≈ 3,14·0,25·2 = 1,57 m³ = 1 570 lít. Loại 157 lít vì đổi nhầm 1 m³ = 100 lít; loại 500 lít vì bỏ π, chỉ tính r²h; loại 3 140 lít vì dùng π·r·h (quên bình phương bán kính).' },
+        { id: 'm70-q5', q: 'Hình trụ r = 2, h = 5. Diện tích toàn phần là?', options: ['14π', '20π', '28π', '40π'], answer: 2, why: 'Stp = 2πr² + 2πrh = 2π·4 + 2π·2·5 = 8π + 20π = 28π. Loại 14π vì quên hệ số 2 ở cả hai số hạng (πr² + πrh); loại 20π vì chỉ tính Sxq; loại 40π vì lấy 4πrh.' },
+      ],
+    },
   ],
   physics: [],
   english: [

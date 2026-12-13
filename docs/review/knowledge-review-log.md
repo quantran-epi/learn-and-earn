@@ -874,3 +874,14 @@ p47-q2 + p54-q2 đối chiếu registry: đúng, không đụng.
 - LIVE cuối: math 7cd3722f75 · physics 9682b861d2 · english a9af968b86 (cả 3 khớp local).
 - Chuỗi "2 vòng liên tiếp 0 lỗi mọi mức": v19 có LOW, v20 có LOW ⇒ CHƯA đạt. Nhưng theo
   lệnh sếp: đã dọn sạch mọi HIGH/MED (kiến thức sai), LOW còn lại là hình thức ⇒ DỪNG.
+
+## NỢ NỘI DUNG ĐÃ TRẢ (2026-12-13, sau v20)
+Thêm 10 câu, 2 step mới nối cuối mảng Toán (level Khó ⇒ không xáo chương cũ,
+chunksize 6 vẫn giữ nguyên index các step trước):
+- m69 "Parabol y = ax² và giao điểm với đường thẳng": m69-q1 (điểm thuộc parabol),
+  q2 (cắt đường thẳng y=4), q3 (GTLN của −x²), q4 (giao với y=2x), q5 (tìm a qua điểm).
+- m70 "Diện tích và thể tích khối tròn xoay (ứng dụng)": q1 (Sxq trụ), q2 (Sxq nón
+  qua đường sinh), q3 (V cầu), q4 (bồn trụ đổi m³→lít), q5 (Stp trụ).
+Mọi câu: 1 đáp án đúng, đáp án trong 4, WHY nêu tên từng nhiễu, trong lớp 9, không
+trùng đề/bộ phương án câu có sẵn. verify-math-answers CASES +10 (máy tự tính 2 chiều).
+Hiển thị: Toán 274 / tổng 870. npm test exit 0.
