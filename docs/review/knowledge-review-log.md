@@ -851,3 +851,26 @@ p47-q2 + p54-q2 đối chiếu registry: đúng, không đụng.
   định cấm that); e71-q4 WHY "need modal chỉ ở câu hỏi/phủ định"; e64 fact sẽ→will.
   3fc384c238 live.
 ⇒ v19 CÓ lỗi (LOW). Cần v20. Nếu v20 cũng có lỗi ⇒ dừng theo lệnh sếp sau khi dọn HIGH.
+
+## Vòng 20 (VÒNG CUỐI theo lệnh sếp) — kết quả
+- Toán: 0 HIGH / 0 MED / 3 LOW. Sửa 1: m33-q5 "mũ tròn/vuông" → "ngoặc tròn/vuông"
+  (thuật ngữ SGK) — 7cd3722f75. Giữ: m39-q5 (độ khó, không ngoài chương trình),
+  m9-q4 (x≥0 là điều kiện đầy đủ, vẫn đáp án duy nhất đúng).
+- Lý: 0 HIGH / 0 MED / 0 LOW. Sạch hoàn toàn — 9682b861d2 (không đổi ở v20).
+- Anh: 0 HIGH / 0 MED / 2 LOW. Sửa 1: e16-q4 stem khoá nghĩa ("You look very ill,
+  so I advise you") vì nhiễu "need not" đọc thành câu có nghĩa — bẫy tầng nghĩa.
+  Giữ: e25-q2 = e45-q1 cùng bộ {that,if,what,which}+cùng đáp án if — trùng dạng ôn
+  tập khác đề, luật sếp GIỮ. a9af968b86.
+
+## TỔNG KẾT REVIEW (v12 → v20)
+- Lỗi HIGH đã phát hiện + sửa: v14 e25-q2 (2 đáp án đúng), v15 e25-q2 (lặp), v16 e63-q5
+  (whose cả người lẫn vật) + e56-q4 (despite cũng đúng), v17 p19 (Newton III sót) +
+  tự phá p47-q2 rồi revert, v18 e45-q3 (thiếu đáp án chuẩn had been).
+- Lỗi MED đã sửa: v13 nhiều, v14 m67-q3 truth lệch, v18 m33 ký hiệu khoảng Toán 10.
+- LOW đã sửa: hàng loạt (nhiễu tranh cãi, WHY sai diễn đạt, thuật ngữ).
+- LOW còn lại (ghi log, KHÔNG sửa — hình thức/độ khó, không phải kiến thức sai):
+  m30-q4 "b nhỏ nhất" (4 phương án 4 giá trị — an toàn), m39-q5 độ khó, m9-q4 (đáp
+  án duy nhất đúng), e25-q2/e45-q1 trùng bộ ôn tập.
+- LIVE cuối: math 7cd3722f75 · physics 9682b861d2 · english a9af968b86 (cả 3 khớp local).
+- Chuỗi "2 vòng liên tiếp 0 lỗi mọi mức": v19 có LOW, v20 có LOW ⇒ CHƯA đạt. Nhưng theo
+  lệnh sếp: đã dọn sạch mọi HIGH/MED (kiến thức sai), LOW còn lại là hình thức ⇒ DỪNG.
