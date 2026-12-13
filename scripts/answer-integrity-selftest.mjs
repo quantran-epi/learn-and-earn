@@ -168,6 +168,18 @@ for (const { sub, q } of visibleAll) {
   } else if (!prev) setSeen.set(setKey, q);
 }
 
+// WHY tự thừa nhận một nhiễu "cũng đúng" là dấu hiệu đỏ tuyệt đối: câu đó có 2 đáp án.
+// Ca thật v15: e25-q2 viết "(whether cũng đúng nghĩa, nhưng đề chọn if…)" — tôi đã đổi
+// nhiễu để né trùng mà không chạy lại check này, sinh HIGH. Từ giờ chặn tự động.
+const admit = [];
+for (const { sub, q } of all) {
+  const why = q.why || '';
+  // Chỉ bắt các cụm thừa nhận rõ ràng; "cũng đúng thì" kiểu điều kiện (vd 0x=0) là hợp lệ.
+  const m = /(cũng\s+đúng(?!\s*(?:thì|khi|với|nếu))|đều\s+đúng(?!\s*(?:thì|khi|với|nếu)))/u.exec(why);
+  if (m) admit.push(`${sub}/${q.id}: WHY thừa nhận "${why.slice(Math.max(0, m.index - 30), m.index + 40).trim()}"`);
+}
+if (admit.length) { console.log('LỖI WHY thừa nhận nhiễu cũng đúng:\n  ' + admit.join('\n  ')); failures.push(...admit); }
+
 for (const w of warnings) console.log('CẢNH BÁO ' + w);
 for (const w of dupWarn) console.log('CẢNH BÁO ' + w);
 const checked = all.filter(({ q }) => Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length).length;
