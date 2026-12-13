@@ -108,6 +108,7 @@
       var live = promo && (!promo.ids.length || promo.ids.indexOf(r.id) >= 0);
       var sub = r.minDays ? 'khoá ' + r.minDays + ' ngày' : '';
       if (r.tierOnly) sub += (sub ? ' · ' : '') + 'quà cao cấp';
+      if (r.limit != null) sub += (sub ? ' · ' : '') + 'tối đa ' + r.limit + '/người';
       return '<li><button class="item' + (live ? ' live' : '') + '" data-id="' + esc(r.id) + '">'
         + '<span class="item-ico">' + esc(r.icon) + '</span>'
         + '<span class="item-main"><span class="item-name">' + esc(r.name) + '</span>'
@@ -136,6 +137,8 @@
     $('d-icon').value = r.icon;
     $('d-name').value = r.name;
     $('d-cost').value = r.cost;
+    // Hiện giới hạn ĐANG có hiệu lực (kể cả mặc định 5 / 1 cho quà ≥2000✦). Ô trống = không giới hạn.
+    $('d-stock').value = r.limit == null ? '' : String(r.limit);
     $('d-msg').className = 'msg';
     $('d-msg').textContent = '';
     openDlg($('d-reward'));
@@ -148,6 +151,9 @@
     if ($('d-icon').value !== r.icon) jobs.push(['icon', $('d-icon').value]);
     if ($('d-name').value !== r.name) jobs.push(['name', $('d-name').value]);
     if (Number($('d-cost').value) !== r.cost) jobs.push(['cost', $('d-cost').value]);
+    // '' = không giới hạn (server xoá khoá) · '0' cũng = không giới hạn · N = N lượt/người.
+    var curLimit = r.limit == null ? '' : String(r.limit);
+    if ($('d-stock').value !== curLimit) jobs.push(['stock', $('d-stock').value === '' ? '0' : $('d-stock').value]);
     if (!jobs.length) { closeDlg($('d-reward')); return; }
     this.disabled = true;
     var self = this;

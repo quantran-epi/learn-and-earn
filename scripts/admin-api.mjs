@@ -4,7 +4,7 @@
 import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyCheerEdit, applyRewardEdit, activeCheers, eventPhase, eventPhaseFor, eventPhaseOpen, givePoints, logCards, logPoints, newData, promotionsOf, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState, EVENT_TYPES, isEventType, REGION_PIECES, regionOf, vnDayStart } from './local-state.mjs';
+import { applyCheerEdit, applyRewardEdit, activeCheers, eventPhase, eventPhaseFor, eventPhaseOpen, givePoints, logCards, logPoints, newData, promotionsOf, rewardLimit, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState, EVENT_TYPES, isEventType, REGION_PIECES, regionOf, vnDayStart } from './local-state.mjs';
 import { summarize } from './lesson-log.mjs';
 import { chainOf, turnsLeft, MINIGAMES, scheduleLabel, scheduleOf as configSchedule } from './word-chain.mjs';
 import { giftCards } from './mini-games.mjs';
@@ -225,7 +225,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
     }
     if (route === 'state') {
       const now = Date.now();
-      const rewards = (data.config.rewards || []).map((r) => ({ id: r.id, icon: r.icon, name: r.name, cost: r.cost, minDays: r.minDays || 0, tierOnly: !!r.tierOnly }));
+      const rewards = (data.config.rewards || []).map((r) => ({ id: r.id, icon: r.icon, name: r.name, cost: r.cost, minDays: r.minDays || 0, tierOnly: !!r.tierOnly, limit: rewardLimit(r), limitRaw: Object.prototype.hasOwnProperty.call(r, 'limitPerUser') ? r.limitPerUser : Object.prototype.hasOwnProperty.call(r, 'stock') ? r.stock : '' }));
       const users = Object.entries(data.users || {}).map(([id, u]) => {
         const st = u && typeof u === 'object' ? u : {};
         const orders = Array.isArray(st.redemptions) ? st.redemptions : [];

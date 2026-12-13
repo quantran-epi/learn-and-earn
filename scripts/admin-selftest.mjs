@@ -108,6 +108,24 @@ assert.deepEqual(logEntry.after.cost, before + 100);
 // Giá trị rác bị từ chối, không làm hỏng danh mục.
 assert.equal(jsonOf((await post('/admin/api/reward', { id: 'phone', field: 'cost', value: -5 }, { ...auth, 'x-admin-token': csrf }))).ok, false);
 
+// --- Giới hạn đổi/người qua API web: đặt N, xem payload admin, bỏ bằng '0', trống = mặc định ---
+data.config.rewards.find((r) => r.id === 'phone').limitPerUser = undefined;
+data.config.rewards.find((r) => r.id === 'phone').stock = undefined;
+const lim = (v) => post('/admin/api/reward', { id: 'phone', field: 'stock', value: v }, { ...auth, 'x-admin-token': csrf });
+assert.equal(jsonOf(await lim('7')).ok, true);
+assert.equal(data.config.rewards.find((r) => r.id === 'phone').limitPerUser, 7);
+const phoneRow = () => jsonOf(get('/admin/api/state', auth)).rewards.find((r) => r.id === 'phone');
+assert.equal(phoneRow().limit, 7, 'web admin thấy giới hạn 7');
+assert.equal(phoneRow().limitRaw, 7, 'ô nhập điền đúng số đã đặt');
+assert.equal(jsonOf(await lim('0')).ok, true);
+assert.equal(phoneRow().limit, null, "'0' = bỏ giới hạn");
+assert.equal(phoneRow().limitRaw, 0, "'0' hiện trong ô là 0 (khác trống)");
+assert.equal(jsonOf(await lim('')).ok, true);
+assert.equal(phoneRow().limitRaw, '', 'trống = không đặt → về mặc định');
+assert.ok(phoneRow().limit >= 1, 'mặc định vẫn có giới hạn (5, hoặc 1 cho quà ≥2000✦)');
+assert.equal(jsonOf(await lim('1001')).ok, false, 'quá 1000 bị chặn');
+assert.equal(jsonOf(await lim('-3')).ok, false, 'số âm bị chặn');
+
 // --- Chương trình khuyến mãi: danh sách, chạy song song, chặn chồng lấn, history ---
 const open = (b) => post('/admin/api/promo', b, { ...auth, 'x-admin-token': csrf });
 
