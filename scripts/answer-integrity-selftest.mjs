@@ -73,6 +73,29 @@ for (const { sub, q } of all) {
   }
 }
 
+// ── 4. Mạo từ "a/an" trước chỗ trống phải khớp đáp án ──────────────────────────
+// Bắt ca e42-q3: stem "He works as a ___", đáp án "employee" (nguyên âm) ⇒
+// "a employee" sai ngữ pháp, không ai chọn đáp án đúng được.
+const VOWEL_LETTER = /^[aeiou]/i;
+const VOWEL_SOUND = /^(hour|honest|honou?r|heir)/i;
+const CONSONANT_SOUND = /^(university|unit|union|unique|uniform|user|usual|useful|european|one|once)/i;
+const startsWithVowelSound = (w) => {
+  const first = String(w).replace(/^["'“(]/, '').split(/\s+/)[0];
+  if (VOWEL_SOUND.test(first)) return true;
+  if (CONSONANT_SOUND.test(first)) return false;
+  return VOWEL_LETTER.test(first);
+};
+for (const { sub, q } of all) {
+  const m = String(q.q).match(/\b(a|an)\s+_{2,}/i);
+  if (!m) continue;
+  const art = m[1].toLowerCase();
+  const ans = String(q.options[q.answer] ?? '');
+  if (!ans.trim()) continue;
+  const vowel = startsWithVowelSound(ans);
+  if (art === 'a' && vowel) fail(`${sub}/${q.id}: đề dùng "a" nhưng đáp án "${ans}" bắt đầu bằng nguyên âm ⇒ phải là "an"`);
+  if (art === 'an' && !vowel) fail(`${sub}/${q.id}: đề dùng "an" nhưng đáp án "${ans}" bắt đầu bằng phụ âm ⇒ phải là "a"`);
+}
+
 for (const w of warnings) console.log('CẢNH BÁO ' + w);
 const checked = all.filter(({ q }) => Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length).length;
 console.log(`Chặn đáp án/phương án: ${checked} câu · lỗi ${failures.length} · WHY-nghi-vấn ${warnings.length}`);

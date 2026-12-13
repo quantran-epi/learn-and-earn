@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "english",
-  "version": "abe5835c45",
+  "version": "ec876ebd70",
   "steps": [
     {
       "id": "e6",
@@ -1053,7 +1053,7 @@
             "seen"
           ],
           "answer": 1,
-          "why": "“last night” là mốc quá khứ nên dùng V2 của see là saw. Loại “see” vì chưa chia; loại “seen” là V3, chỉ dùng sau have/has; loại “seeing” vì thiếu trợ động từ."
+          "why": "“last night” là mốc quá khứ nên dùng V2 của see là saw. Loại “see” vì chưa chia; loại “seen” là V3, không làm động từ chính ở quá khứ đơn (V3 đứng sau have/has ở thì hoàn thành hoặc sau be ở bị động); loại “seeing” vì thiếu trợ động từ."
         },
         {
           "id": "e60-q2",
@@ -3251,15 +3251,15 @@
         },
         {
           "id": "e61-q4",
-          "q": "Which sentence about yesterday is correct?",
+          "q": "Which sentence about last summer is correct?",
           "options": [
-            "I saw him yesterday.",
-            "I am seeing him yesterday.",
-            "I have saw him yesterday.",
-            "I have seen him yesterday."
+            "We visited Hue last summer.",
+            "We are visiting Hue last summer.",
+            "We have visit Hue last summer.",
+            "We have visited Hue last summer."
           ],
           "answer": 0,
-          "why": "“yesterday” là mốc đã kết thúc nên dùng quá khứ đơn saw. Loại “have seen” và “have saw” vì hiện tại hoàn thành không đi với yesterday; loại “am seeing” vì sai thì."
+          "why": "“last summer” là mốc đã kết thúc nên dùng quá khứ đơn visited. Loại “have visited” vì thì hiện tại hoàn thành không đi với mốc quá khứ xác định; loại “have visit” sai dạng động từ; loại “are visiting” sai thì."
         },
         {
           "id": "e61-q5",
@@ -3291,7 +3291,7 @@
       "questions": [
         {
           "id": "e62-q1",
-          "q": "Choose the correct passive form: Rice ___ by farmers in the Mekong Delta.",
+          "q": "Choose the correct passive form: Coffee ___ in Brazil.",
           "options": [
             "grown",
             "grows",
@@ -3299,7 +3299,7 @@
             "is growing"
           ],
           "answer": 2,
-          "why": "Có “by farmers” nên chủ ngữ Rice nhận hành động: bị động hiện tại is grown. Loại “grows” và “is growing” là chủ động; loại “grown” vì thiếu be."
+          "why": "Cà phê được trồng ở Brazil nên chủ ngữ nhận hành động: bị động hiện tại is grown. Loại “grows” và “is growing” là chủ động; loại “grown” thiếu trợ động từ be."
         },
         {
           "id": "e62-q2",
@@ -3329,13 +3329,13 @@
           "id": "e62-q4",
           "q": "Which sentence has a passive verb?",
           "options": [
-            "The chef cooks dinner.",
-            "The chef is cooking dinner.",
-            "The chef has cooked dinner.",
-            "Dinner is cooked by the chef."
+            "The room was cleaned.",
+            "The room is cleaning.",
+            "The room has been clean.",
+            "The room cleans well."
           ],
-          "answer": 3,
-          "why": "“Dinner is cooked” có be + V3 nên là bị động. Ba câu còn lại đều chủ động vì chủ ngữ “the chef” tự thực hiện hành động."
+          "answer": 0,
+          "why": "“was cleaned” có be + V3 nên là bị động. Ba câu còn lại không có dạng be + V3: “cleans” chủ động, “is cleaning” chủ động tiếp diễn, “has been clean” là be + tính từ."
         },
         {
           "id": "e62-q5",
@@ -3835,7 +3835,7 @@
         },
         {
           "id": "e74-q2",
-          "q": "Choose the correct word: He stayed home ___ he was ill.",
+          "q": "Choose the correct word: She turned off the fan ___ she felt cold.",
           "options": [
             "so",
             "because",
@@ -3843,7 +3843,7 @@
             "however"
           ],
           "answer": 1,
-          "why": "“he was ill” là nguyên nhân nên dùng because. Loại “although” là tương phản; loại “so” là kết quả; loại “however” là trạng từ nối."
+          "why": "“she felt cold” là nguyên nhân nên dùng because. Loại “although” là tương phản; loại “so” là kết quả; loại “however” là trạng từ nối."
         },
         {
           "id": "e74-q3",

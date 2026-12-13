@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "physics",
-  "version": "289e717fa7",
+  "version": "c00d526b9f",
   "steps": [
     {
       "id": "p1",
@@ -1758,7 +1758,7 @@
         "Trọng lực là lực hút của Trái Đất, hướng thẳng đứng xuống.",
         "Lực đàn hồi xuất hiện khi vật bị biến dạng."
       ],
-      "formula": "F tác dụng = −F phản tác dụng",
+      "formula": "A tác dụng lực lên B thì B tác dụng lực cùng độ lớn, ngược chiều lên A",
       "questions": [
         {
           "id": "p19-q1",
@@ -3279,7 +3279,7 @@
       "idea": "Cơ năng là tổng động năng và thế năng. Khi bỏ qua ma sát, cơ năng không đổi trong quá trình chuyển hóa.",
       "facts": [
         "Cơ năng bằng tổng động năng và thế năng của vật.",
-        "Vật rơi tự do: thế năng giảm, động năng tăng, tổng không đổi.",
+        "Vật rơi từ trên cao xuống (bỏ qua sức cản không khí): thế năng giảm, động năng tăng, tổng không đổi.",
         "Có ma sát thì một phần cơ năng hóa nhiệt.",
         "Chọn mốc thế năng phù hợp để tính toán đơn giản."
       ],
@@ -3299,7 +3299,7 @@
         },
         {
           "id": "p23-q2",
-          "q": "Vật rơi tự do, bỏ qua ma sát. Động năng của vật?",
+          "q": "Vật rơi từ trên cao xuống, bỏ qua sức cản không khí. Động năng của vật?",
           "options": [
             "Giảm dần",
             "Bằng không",
@@ -3307,11 +3307,11 @@
             "Tăng dần"
           ],
           "answer": 3,
-          "why": "Vận tốc tăng dần nên động năng tăng dần."
+          "why": "Vận tốctăng dần nên động năng tăng dần."
         },
         {
           "id": "p23-q3",
-          "q": "Vật rơi tự do từ độ cao h xuống (bỏ qua ma sát). Khi độ cao giảm thì?",
+          "q": "Vật rơi từ trên cao xuống (bỏ qua sức cản không khí). Khi độ cao giảm thì?",
           "options": [
             "Động năng tăng, thế năng giảm",
             "Cả hai đều tăng",

@@ -298,7 +298,7 @@ export const PHYSICS_STEPS = [
       'Trọng lực là lực hút của Trái Đất, hướng thẳng đứng xuống.',
       'Lực đàn hồi xuất hiện khi vật bị biến dạng.',
     ],
-    formula: 'F tác dụng = −F phản tác dụng',
+    formula: 'A tác dụng lực lên B thì B tác dụng lực cùng độ lớn, ngược chiều lên A',
     questions: [
       { id: 'p19-q1', q: 'A đẩy B thì B tác dụng lực lên A thế nào?', options: ['Cùng hướng, bằng nhau', 'Ngược hướng, bằng nhau', 'Cùng vật, triệt tiêu', 'Không liên quan'], answer: 1, why: 'Hai lực bằng nhau nhưng ngược hướng, tác dụng lên hai vật khác nhau.' },
       { id: 'p19-q2', q: 'Trọng lực của vật hướng về đâu?', options: ['Thẳng đứng xuống', 'Thẳng đứng lên', 'Theo chiều chuyển động', 'Ngang'], answer: 0, why: 'Trọng lực là lực hút của Trái Đất, luôn hướng thẳng đứng xuống.' },
@@ -362,15 +362,15 @@ export const PHYSICS_STEPS = [
     idea: 'Cơ năng là tổng động năng và thế năng. Khi bỏ qua ma sát, cơ năng không đổi trong quá trình chuyển hóa.',
     facts: [
       'Cơ năng bằng tổng động năng và thế năng của vật.',
-      'Vật rơi tự do: thế năng giảm, động năng tăng, tổng không đổi.',
+      'Vật rơi từ trên cao xuống (bỏ qua sức cản không khí): thế năng giảm, động năng tăng, tổng không đổi.',
       'Có ma sát thì một phần cơ năng hóa nhiệt.',
       'Chọn mốc thế năng phù hợp để tính toán đơn giản.',
     ],
     formula: 'Cơ năng = động năng + thế năng',
     questions: [
       { id: 'p23-q1', q: 'Thành phần của cơ năng là gì?', options: ['Nhiệt năng và điện năng', 'Động năng và thế năng', 'Áp suất và thể tích', 'Công suất và thời gian'], answer: 1, why: 'Cơ năng gồm động năng và thế năng.' },
-      { id: 'p23-q2', q: 'Vật rơi tự do, bỏ qua ma sát. Động năng của vật?', options: ['Tăng dần', 'Giảm dần', 'Không đổi', 'Bằng không'], answer: 0, why: 'Vận tốc tăng dần nên động năng tăng dần.' },
-      { id: 'p23-q3', q: 'Vật rơi tự do từ độ cao h xuống (bỏ qua ma sát). Khi độ cao giảm thì?', options: ['Động năng giảm, thế năng tăng', 'Động năng tăng, thế năng giảm', 'Cả hai đều tăng', 'Cả hai đều giảm'], answer: 1, why: 'Vận tốc tăng nên động năng tăng; độ cao giảm nên thế năng giảm, tổng cơ năng không đổi.' },
+      { id: 'p23-q2', q: 'Vật rơi từ trên cao xuống, bỏ qua sức cản không khí. Động năng của vật?', options: ['Tăng dần', 'Giảm dần', 'Không đổi', 'Bằng không'], answer: 0, why: 'Vận tốctăng dần nên động năng tăng dần.' },
+      { id: 'p23-q3', q: 'Vật rơi từ trên cao xuống (bỏ qua sức cản không khí). Khi độ cao giảm thì?', options: ['Động năng giảm, thế năng tăng', 'Động năng tăng, thế năng giảm', 'Cả hai đều tăng', 'Cả hai đều giảm'], answer: 1, why: 'Vận tốc tăng nên động năng tăng; độ cao giảm nên thế năng giảm, tổng cơ năng không đổi.' },
       { id: 'p23-q4', q: 'Khi có ma sát, cơ năng của hệ?', options: ['Luôn tăng', 'Giảm vì cơ năng chuyển hoá thành nhiệt năng', 'Không đổi', 'Bằng động năng'], answer: 1, why: 'Ma sát biến một phần cơ năng thành nhiệt năng.' },
     ],
   },
