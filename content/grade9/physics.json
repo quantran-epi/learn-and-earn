@@ -1,7 +1,7 @@
 {
   "grade": "grade9",
   "subject": "physics",
-  "version": "c00d526b9f",
+  "version": "9ef5e4d39b",
   "steps": [
     {
       "id": "p1",
@@ -1786,7 +1786,7 @@
         },
         {
           "id": "p19-q3",
-          "q": "Vật 3 kg chịu trọng lực bao nhiêu? (g = 10 m/s²)",
+          "q": "Vật 3 kg chịu trọng lực bao nhiêu? (lấy g = 10 N/kg)",
           "options": [
             "10 N",
             "30 N",
@@ -2714,7 +2714,7 @@
         },
         {
           "id": "p43-q4",
-          "q": "Vật 5 kg nằm yên trên sàn ngang. Lực đỡ của sàn bằng bao nhiêu? (g = 10 m/s²)",
+          "q": "Vật 5 kg nằm yên trên sàn ngang. Lực đỡ của sàn bằng bao nhiêu? (lấy g = 10 N/kg)",
           "options": [
             "500 N",
             "10 N",

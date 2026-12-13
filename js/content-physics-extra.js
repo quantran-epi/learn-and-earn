@@ -267,7 +267,7 @@ export const PHYSICS_EXTRA_LESSONS = [
       { id: 'p43-q1', q: 'Vật đang chạy, lực tác dụng cùng chiều chuyển động thì vật?', options: ['Nhanh dần', 'Chậm dần', 'Đứng yên ngay', 'Đổi màu'], answer: 0, why: 'Lực cùng chiều chuyển động làm vận tốc tăng dần.' },
       { id: 'p43-q2', q: 'Vật đang đứng yên chịu hai lực cân bằng thì?', options: ['Chuyển động nhanh dần', 'Tiếp tục đứng yên', 'Lăn tròn', 'Rơi tự do'], answer: 1, why: 'Hai lực cân bằng triệt tiêu tác dụng nên vật đứng yên vẫn đứng yên.' },
       { id: 'p43-q3', q: 'Hai lực cân bằng có đặc điểm gì?', options: ['Cùng phương, ngược chiều, cùng độ lớn', 'Cùng phương, cùng chiều, cùng độ lớn', 'Khác phương, khác độ lớn', 'Cùng phương, ngược chiều, khác độ lớn'], answer: 0, why: 'Cân bằng nghĩa là cùng phương, ngược chiều và cùng độ lớn, cùng đặt lên một vật.' },
-      { id: 'p43-q4', q: 'Vật 5 kg nằm yên trên sàn ngang. Lực đỡ của sàn bằng bao nhiêu? (g = 10 m/s²)', options: ['5 N', '10 N', '50 N', '500 N'], answer: 2, why: 'Vật cân bằng nên lực đỡ bằng trọng lực mg = 5·10 = 50 N.' },
+      { id: 'p43-q4', q: 'Vật 5 kg nằm yên trên sàn ngang. Lực đỡ của sàn bằng bao nhiêu? (lấy g = 10 N/kg)', options: ['5 N', '10 N', '50 N', '500 N'], answer: 2, why: 'Vật cân bằng nên lực đỡ bằng trọng lực mg = 5·10 = 50 N.' },
       { id: 'p43-q5', q: 'Quả bóng đang lăn trên sân, lực ma sát làm bóng?', options: ['Chậm dần rồi dừng', 'Nhanh dần', 'Bay lên cao', 'Đổi hướng sang ngang'], answer: 0, why: 'Ma sát ngược chiều chuyển động nên làm bóng chậm dần rồi dừng.' },
     ],
   },

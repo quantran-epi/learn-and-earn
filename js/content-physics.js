@@ -302,7 +302,7 @@ export const PHYSICS_STEPS = [
     questions: [
       { id: 'p19-q1', q: 'A đẩy B thì B tác dụng lực lên A thế nào?', options: ['Cùng hướng, bằng nhau', 'Ngược hướng, bằng nhau', 'Cùng vật, triệt tiêu', 'Không liên quan'], answer: 1, why: 'Hai lực bằng nhau nhưng ngược hướng, tác dụng lên hai vật khác nhau.' },
       { id: 'p19-q2', q: 'Trọng lực của vật hướng về đâu?', options: ['Thẳng đứng xuống', 'Thẳng đứng lên', 'Theo chiều chuyển động', 'Ngang'], answer: 0, why: 'Trọng lực là lực hút của Trái Đất, luôn hướng thẳng đứng xuống.' },
-      { id: 'p19-q3', q: 'Vật 3 kg chịu trọng lực bao nhiêu? (g = 10 m/s²)', options: ['3 N', '10 N', '30 N', '300 N'], answer: 2, why: 'P = mg = 3·10 = 30 N.' },
+      { id: 'p19-q3', q: 'Vật 3 kg chịu trọng lực bao nhiêu? (lấy g = 10 N/kg)', options: ['3 N', '10 N', '30 N', '300 N'], answer: 2, why: 'P = mg = 3·10 = 30 N.' },
       { id: 'p19-q4', q: 'Lực đàn hồi xuất hiện khi nào?', options: ['Vật đứng yên', 'Vật bị biến dạng', 'Vật không có khối lượng', 'Vật ở chân không'], answer: 1, why: 'Lò xo, dây chun bị biến dạng thì sinh lực đàn hồi.' },
     ],
   },
