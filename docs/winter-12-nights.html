@@ -243,6 +243,7 @@ import { mountJourney } from '../js/winter-journey.js';
 import { mountScene } from '../js/winter-scene.js';
 import { mountEarthZoom } from '../js/winter-earth-zoom.js';
 import { nightUnlocked, testModeOn, finalNightLockReason } from '../js/winter-nights.js';
+import { traceStart, traceShown, traceAnswer, traceTimes } from '../js/answer-trace.js';
 
 /* ============================================================
    12 ĐÊM — bản chơi của sự kiện "12 Đêm Giáng Sinh".
@@ -442,7 +443,7 @@ $('scskip').addEventListener('click', () => {
 });
 
 function startNight(night) {
-  cur = { night, i: 0, right: 0, answered: false, answers: {} };
+  cur = { night, i: 0, right: 0, answered: false, answers: {}, trace: traceStart() };
   $('quiz').classList.add('open');
   $('qtitle').textContent = night.mark ? night.name : `Đêm ${night.n}`;
   drawQ();
@@ -452,6 +453,7 @@ function drawQ() {
   const { night, i } = cur;
   const q = night.qs[i];
   cur.answered = false;
+  if (cur.trace) traceShown(cur.trace, q.id);
   $('qcount').textContent = `${i + 1} / ${night.count}`;
   $('qbar').style.width = `${(i / night.count) * 100}%`;
   $('qtext').textContent = q.q;
@@ -469,6 +471,7 @@ function drawQ() {
       const ok = k === q.answer;
       if (ok) cur.right++;
       cur.answers[q.id] = k;   // gửi server chấm lại, không tin điểm client tự tính
+      if (cur.trace) traceAnswer(cur.trace, q.id);
       $('opts').querySelectorAll('.opt').forEach((b, j) => {
         b.disabled = true;
         if (j === q.answer) b.classList.add('right');
@@ -506,7 +509,7 @@ async function finishNight() {
   let note = '';
   let gainedNow = 0;   // điểm vừa được cộng thật (server) — để bắn hiệu ứng
   if (session) {
-    const res = await eventAction(session, { type: 'winter12', night: night.n, answers });
+    const res = await eventAction(session, { type: 'winter12', night: night.n, answers, times: traceTimes(cur.trace), startedAt: cur.trace && cur.trace.startedAt, source: 'api:winter-page' });
     if (res.ok) {
       pass = res.data.passed === true;
       pts = res.data.gained || 0;

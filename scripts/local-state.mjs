@@ -695,6 +695,56 @@ export function stateForClient(state, userId) {
 // Bản "danh mục quà" user đã được báo gần nhất — dedupe theo từng user.
 export const shopVersionOf = (state) => String(state?.rewardNewV || '');
 
+// Dựng bản ghi trace chi tiết cho 1 lượt sự kiện (câu hỏi). Mọi số thời gian đến từ CLIENT
+// chỉ được dùng để tham khảo (clamp 0..6h; nếu thiếu/sai thì để null) — không bao giờ làm
+// hỏng luồng chơi; server luôn ghi mốc giờ server (ms + ISO + giờ VN).
+const TRACE_MAX_MS = 6 * 3600 * 1000;
+const traceVn = (ts) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date(ts)).replace(' ', 'T');
+function buildTrace({ userId, event, setId, source, items, startedAt, meta = {}, gained = 0, passed = null, at = Date.now() }) {
+  const now = Date.now();
+  let srvStart = Number.isFinite(startedAt) && startedAt > 0 && startedAt <= now ? startedAt : null;
+  const norm = (it) => {
+    const shown = Number.isFinite(it.shownAt) && it.shownAt > 0 && it.shownAt <= now ? it.shownAt : null;
+    const ans = Number.isFinite(it.answeredAt) && it.answeredAt > 0 && it.answeredAt <= now ? it.answeredAt : null;
+    let dur = shown != null && ans != null ? ans - shown : null;
+    if (dur != null) dur = Math.max(0, Math.min(TRACE_MAX_MS, dur));
+    if (srvStart == null && shown != null && shown <= now) srvStart = shown;
+    return {
+      qid: it.qid, index: it.index,
+      shownAt: shown, shownAtIso: shown != null ? new Date(shown).toISOString() : null, shownAtVn: shown != null ? traceVn(shown) : null,
+      answeredAt: ans, answeredAtIso: ans != null ? new Date(ans).toISOString() : null, answeredAtVn: ans != null ? traceVn(ans) : null,
+      durationMs: dur,
+      picked: it.picked, answer: it.answer, pickedText: it.pickedText || '', answerText: it.answerText || '',
+      right: !!it.right,
+    };
+  };
+  const qs = items.map(norm);
+  const firstAns = qs.map((q) => q.answeredAt).filter((v) => v != null).sort((a, b) => a - b)[0] ?? null;
+  const lastAns = qs.map((q) => q.answeredAt).filter((v) => v != null).sort((a, b) => a - b).at(-1) ?? null;
+  const totalDur = srvStart != null && lastAns != null ? Math.max(0, Math.min(TRACE_MAX_MS, lastAns - srvStart)) : null;
+  return {
+    type: 'trace', at: now, atIso: new Date(now).toISOString(), atVn: traceVn(now),
+    userId, event, setId: String(setId), source: String(source || 'api').slice(0, 40),
+    startedAt: srvStart, startedAtIso: srvStart != null ? new Date(srvStart).toISOString() : null, startedAtVn: srvStart != null ? traceVn(srvStart) : null,
+    endedAt: now, endedAtIso: new Date(now).toISOString(), endedAtVn: traceVn(now),
+    totalMs: totalDur,
+    correct: qs.filter((q) => q.right).length, total: qs.length, passed, gained,
+    firstAnsweredAt: firstAns, lastAnsweredAt: lastAns,
+    meta, items: qs,
+  };
+}
+// Đọc meta thời gian client gửi kèm (tuỳ chọn): { source?, startedAt?, times: { qid: {shownAt, answeredAt} } }.
+const traceOpts = (a) => {
+  const tm = isObj(a && a.times) ? a.times : {};
+  const src = typeof (a && a.source) === 'string' ? a.source : (tm._source ? String(tm._source) : 'api');
+  const startedAt = Number(a && a.startedAt);
+  const timesOf = (qid) => {
+    const x = isObj(tm[qid]) ? tm[qid] : {};
+    return { shownAt: Number(x.shownAt), answeredAt: Number(x.answeredAt) };
+  };
+  return { source: src, startedAt: Number.isFinite(startedAt) ? startedAt : null, timesOf };
+};
+
 export function applyAction(data, userId, action, actionId) {
   const config = data.config;
   const rate = typeof config.rate === 'number' ? config.rate : 1;
@@ -734,6 +784,7 @@ export function applyAction(data, userId, action, actionId) {
   let bonus = 0;     // điểm chuyện đặc biệt (+200 / +1000) để client biết mở hiệu ứng
   let gift = null;   // event vùng đất: quà thật của địa danh vừa mở bức tranh
   let lixiOut = null; // Tết: kết quả mở bao lì xì (null = không phải lượt mở bao)
+  let trace = null;   // log trace chi tiết thời gian từng câu/từng bài (sự kiện) — trả riêng cho server
   if (a.type === 'complete' || a.type === 'exam' || a.type === 'boss') {
     const subject = clean(a.subject, 20);
     if (!SUBJECTS.includes(subject)) throw new Error('Môn không hợp lệ');
@@ -879,6 +930,14 @@ export function applyAction(data, userId, action, actionId) {
       stepTitle: a.type === 'boss' ? `Boss chương ${Number(a.chapterIdx) + 1}` : stepTitle,
       correct, total, maxStreak, gained, items,
     };
+    try {
+      const qTimes = traceOpts(a);
+      const aItems = items.map((it, idx) => {
+        const tm = qTimes.timesOf(it.id);
+        return { qid: it.id, index: idx, shownAt: tm.shownAt, answeredAt: tm.answeredAt, picked: it.picked, answer: it.answer, pickedText: it.pickedText, answerText: it.answerText, right: it.ok };
+      });
+      trace = buildTrace({ userId, event: a.type, setId: a.type === 'complete' ? clean(a.stepId, 60) : (a.type === 'boss' ? 'boss-' + clean(a.chapterIdx, 6) : subject), source: qTimes.source, items: aItems, startedAt: qTimes.startedAt, passed: null, meta: { subject, mode: a.type, stepTitle: attempt.stepTitle, maxStreak } });
+    } catch { trace = null; }
     why = `${SUBJECT_NAMES[subject] || subject} · ${correct}/${total}${attempt.stepTitle ? ` · ${attempt.stepTitle}` : ''}${gained ? '' : ' (không cộng)'}`.slice(0, 60);
   } else if (a.type === 'claimSet') {
     // Đổi thưởng bộ: tiêu 1 bản mỗi loại thẻ trong bộ. Bản trùng còn lại dùng cho lần sau.
@@ -1060,14 +1119,21 @@ export function applyAction(data, userId, action, actionId) {
         .map((t) => regionSet(userId, id, t))
         .find((s) => s.length === given.length && s.slice().sort().every((qid, i) => qid === given[i]));
       if (!set) throw new Error('Bộ câu trả lời không khớp lượt chơi này');
-      for (const qid of set) {
+      const rTimes = traceOpts(a);
+      const rItems = [];
+      set.forEach((qid, idx) => {
         const found = QUESTION_INDEX.get(String(qid));
         const v = picked[qid];
         if (!found || !Number.isInteger(v) || v < 0 || v >= found.q.options.length) throw new Error('Đáp án không hợp lệ');
         total++;
-        if (v === found.q.answer) correct++;
-      }
+        const ok = v === found.q.answer;
+        if (ok) correct++;
+        const tm = rTimes.timesOf(qid);
+        rItems.push({ qid: String(qid), index: idx, shownAt: tm.shownAt, answeredAt: tm.answeredAt, picked: v, answer: found.q.answer, pickedText: found.q.options[v], answerText: found.q.options[found.q.answer], right: ok });
+      });
       passed = correct >= passMark(total);
+      const rTrace = buildTrace({ userId, event: 'treasure_land', setId: id + ':try' + tries, source: rTimes.source, items: rItems, startedAt: rTimes.startedAt, passed, meta: { landmarkId: id, region, tries } });
+      trace = rTrace;
       if (passed) {
         rec.story = Date.now();
         gained = Math.round(REGION_STORY * rate);
@@ -1129,13 +1195,19 @@ export function applyAction(data, userId, action, actionId) {
     const given = Object.keys(picked).sort();
     const expected = night.qs.map((q) => q.id).sort();
     if (given.length !== expected.length || expected.some((id, i) => id !== given[i])) throw new Error('Đáp án không khớp đêm này');
-    for (const q of night.qs) {
+    const wTimes = traceOpts(a);
+    const wItems = [];
+    night.qs.forEach((q, idx) => {
       const v = picked[q.id];
       if (!Number.isInteger(v) || v < 0 || v >= q.options.length) throw new Error('Đáp án không hợp lệ');
       total++;
-      if (v === q.answer) correct++;
-    }
+      const ok = v === q.answer;
+      if (ok) correct++;
+      const tm = wTimes.timesOf(q.id);
+      wItems.push({ qid: q.id, index: idx, shownAt: tm.shownAt, answeredAt: tm.answeredAt, picked: v, answer: q.answer, pickedText: q.options[v], answerText: q.options[q.answer], right: ok });
+    });
     passed = correct >= winter12PassMark(night.count);
+    trace = buildTrace({ userId, event: 'winter12', setId: 'night-' + night.n, source: wTimes.source, items: wItems, startedAt: wTimes.startedAt, gained: 0, passed, meta: { night: night.n, count: night.count, passMark: winter12PassMark(night.count), alreadyDone: !!w.done[night.n] } });
     if (passed && !w.done[night.n]) {
       w.done[night.n] = { right: correct, total: night.count, at: Date.now() };
       touchDay(state);
@@ -1147,6 +1219,7 @@ export function applyAction(data, userId, action, actionId) {
     } else {
       gained = 0;   // trượt, hoặc đêm này đã xong → không cộng đôi
     }
+    if (trace) trace.gained = gained;
   } else if (a.type === 'fish') {
     // Cá Lớn Nuốt Cá Bé. Client gửi {vùng, {câuId: đáp án}}; server rút LẠI đúng bộ câu
     // của lượt đó (seed vùng+số lần thử, js/fish-data.js) rồi chấm. Vùng mở tuần
@@ -1176,15 +1249,23 @@ export function applyAction(data, userId, action, actionId) {
       .map((t) => fishSet(zone.n, t))
       .find(subsetOf);
     if (!set) throw new Error('Bộ câu trả lời không khớp lượt chơi này');
+    const fTimes = traceOpts(a);
+    const fItems = [];
+    let fIdx = 0;
     for (const q of set) {
-      if (!(q.id in picked)) continue;   // câu chưa kịp trả lời
+      if (!(q.id in picked)) { fIdx++; continue; }   // câu chưa kịp trả lời
       const v = picked[q.id];
       if (!Number.isInteger(v) || v < 0 || v >= q.options.length) throw new Error('Đáp án không hợp lệ');
       total++;
-      if (v === q.answer) correct++;
+      const ok = v === q.answer;
+      if (ok) correct++;
+      const tm = fTimes.timesOf(q.id);
+      fItems.push({ qid: q.id, index: fIdx, shownAt: tm.shownAt, answeredAt: tm.answeredAt, picked: v, answer: q.answer, pickedText: q.options[v], answerText: q.options[q.answer], right: ok });
+      fIdx++;
     }
     // Qua vùng = trả lời ĐỦ 10 câu và đúng >=7. Bỏ dở (hết tim/giờ) chỉ ghi lượt trượt.
     passed = total === FISH_QUESTIONS && correct >= FISH_PASS;
+    trace = buildTrace({ userId, event: 'fish', setId: 'zone-' + zone.n + ':try' + tries, source: fTimes.source, items: fItems, startedAt: fTimes.startedAt, passed, meta: { zone: zone.n, zoneName: zone.name, tries, answered: fItems.length, questions: set.length } });
     if (passed && !f.done[zone.n]) {
       f.done[zone.n] = { right: correct, total, at: Date.now() };
       touchDay(state);
@@ -1216,13 +1297,19 @@ export function applyAction(data, userId, action, actionId) {
     const given = Object.keys(answers).sort();
     const expected = set.map((q) => q.id).sort();
     if (given.length !== expected.length || expected.some((id, i) => id !== given[i])) throw new Error('Đáp án không khớp bài này');
-    for (const q of set) {
+    const sTimes = traceOpts(a);
+    const sItems = [];
+    set.forEach((q, idx) => {
       const v = answers[q.id];
       if (!Number.isInteger(v) || v < 0 || v >= q.options.length) throw new Error('Đáp án không hợp lệ');
       total++;
-      if (v === q.answer) correct++;
-    }
+      const ok = v === q.answer;
+      if (ok) correct++;
+      const tm = sTimes.timesOf(q.id);
+      sItems.push({ qid: q.id, index: idx, shownAt: tm.shownAt, answeredAt: tm.answeredAt, picked: v, answer: q.answer, pickedText: q.options[v], answerText: q.options[q.answer], right: ok });
+    });
     passed = correct >= SPONZA_PASS;
+    trace = buildTrace({ userId, event: 'sponza', setId: itemId, source: sTimes.source, items: sItems, startedAt: sTimes.startedAt, passed, meta: { itemId, passMark: SPONZA_PASS } });
     if (passed && !sp.found[itemId]) {
       sp.found[itemId] = { right: correct, total: set.length, at: Date.now() };
       touchDay(state);
@@ -1301,11 +1388,17 @@ export function applyAction(data, userId, action, actionId) {
       const expected = set.map((q) => q.id).sort();
       if (given.length !== expected.length || expected.some((id, i) => id !== given[i])) throw new Error('Đáp án không khớp bài này');
       let right = 0;
-      for (const q of set) {
+      const tTimes = traceOpts(a);
+      const tItems = [];
+      set.forEach((q, idx) => {
         const got = answers[q.id];
         if (!Number.isInteger(got) || got < 0 || got >= q.options.length) throw new Error('Đáp án không hợp lệ');
-        if (got === q.answer) right++;
-      }
+        const ok = got === q.answer;
+        if (ok) right++;
+        const tm = tTimes.timesOf(q.id);
+        tItems.push({ qid: q.id, index: idx, shownAt: tm.shownAt, answeredAt: tm.answeredAt, picked: got, answer: q.answer, pickedText: q.options[got], answerText: q.options[q.answer], right: ok });
+      });
+      trace = buildTrace({ userId, event: 'tet', setId: 'npc-' + npc.id, source: tTimes.source, items: tItems, startedAt: tTimes.startedAt, passed: right === set.length, meta: { npcId: npc.id, npcName: npc.name, firstTime: !isObj(tet.done[npc.id]) } });
       const firstTime = !isObj(tet.done[npc.id]);
       // Lần đầu cộng vàng (đúng × 5 + 15 thưởng hoàn thành, không phạt câu sai).
       // Làm lại chỉ ghi đè số câu đúng để UI hiện, KHÔNG cộng thêm.
@@ -1390,7 +1483,8 @@ export function applyAction(data, userId, action, actionId) {
   if (idemKey) data.idem[idemKey] = { at: Date.now(), gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, lixi: lixiOut, missions };
   // Sổ thẻ: nhiệm vụ thưởng thẻ ghi ở đây để admin tra (không đụng sổ điểm).
   if (cardGain) logCards(data, userId, cardGain, state.cards, why);
-  return { duplicate: false, gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, lixi: lixiOut, missions, cardGain, cards: state.cards, attempt, state: stateForClient(state, userId) };
+  if (trace) trace.gained = gained;
+  return { duplicate: false, gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, lixi: lixiOut, missions, cardGain, cards: state.cards, attempt, trace, state: stateForClient(state, userId) };
 }
 
 // Admin sửa quà qua bot: chỉ đổi tên/giá/icon, giữ nguyên id và lịch sử đơn.

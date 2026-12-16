@@ -98,12 +98,14 @@
     function startRound() {
       cur.s.qs = setFor(cur.L, cur.s.tries);
       cur.s.ans = {};
+      cur.s.trace = { startedAt: Date.now(), shown: {}, answered: {} };
       cur.s.i = 0;
       quest();
     }
 
     function quest() {
       var L = cur.L, q = cur.s.qs[cur.s.i], n = cur.s.qs.length;
+      if (cur.s.trace && cur.s.trace.shown[q.id] == null) cur.s.trace.shown[q.id] = Date.now();
       var html = '<div class="lite-head"><button class="btn ghost" id="v1l-back" type="button">← Danh sách</button>' +
         '<h2>' + esc(L.name) + '</h2><p class="muted">' + esc(L.subIcon) + ' ' + esc(L.subLabel) + ' · câu ' + (cur.s.i + 1) + '/' + n +
         ' · cần đúng ' + Math.ceil(n * PASS) + '</p></div>' +
@@ -132,6 +134,7 @@
       var q = cur.s.qs[cur.s.i];
       if (cur.s.ans[q.id] !== undefined) return;
       cur.s.ans[q.id] = k;
+      if (cur.s.trace) { if (cur.s.trace.shown[q.id] == null) cur.s.trace.shown[q.id] = Date.now(); if (cur.s.trace.answered[q.id] == null) cur.s.trace.answered[q.id] = Date.now(); }
       var ok = k === q.i;
       var btns = box.querySelectorAll('.lite-opt');
       for (var i = 0; i < btns.length; i++) btns[i].disabled = true;
@@ -159,7 +162,9 @@
     // Hết bộ: server chấm cả lượt; đạt → mở truyện, trượt → báo và cho chơi lại bộ mới.
     function finish() {
       var L = cur.L, s = cur.s;
-      award('story', L.id, s.ans).then(function (out) {
+      var times = {}, tr = s.trace;
+      if (tr) for (var tq in tr.answered) if (Object.prototype.hasOwnProperty.call(tr.answered, tq)) times[tq] = { shownAt: tr.shown[tq] || null, answeredAt: tr.answered[tq] };
+      award('story', L.id, s.ans, { times: times, startedAt: tr && tr.startedAt, source: 'api:vung-lite' }).then(function (out) {
         out = out || {};
         var total = Number(out.total) || s.qs.length, correct = Number(out.correct) || 0;
         if (out.passed || Number(out.gained) > 0) { s.story = true; story(); return; }

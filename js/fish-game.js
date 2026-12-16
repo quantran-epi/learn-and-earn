@@ -1,6 +1,7 @@
 // ---- Cá Lớn Nuốt Cá Bé — logic trang chơi (nhúng trong docs/fish-event.html) ----
 import { FISH_ZONES, fishZone, FISH_PASS, fishQuiz } from './fish-data.js';
 import { eventSession, eventAction, eventState } from './event-api.js';
+import { traceStart, traceShown, traceAnswer, traceTimes } from './answer-trace.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -52,6 +53,7 @@ let paused = false;   // modal luật đang mở
 let lastTs = 0;
 let questionLock = false;   // đã trả lời câu hiện tại, đang chuyển câu
 let answers = {};           // {câuId: đáp án} — gửi server chấm
+let trace = traceStart();
 let correctCount = 0;
 let turnEnded = false;   // chặn endTurn chạy 2 lần (hết giờ + hết tim cùng frame)
 let combo = 0;           // chuỗi ăn liên tiếp
@@ -257,6 +259,7 @@ function step(dt, t) {
       }
       const q = quiz[qi];
       questionLock = true;
+      traceAnswer(trace, q.id);
       target = null;
       if (f.idx === q.answer) {
         f.dead = true;
@@ -308,6 +311,7 @@ function renderHearts() {
 }
 
 function drawQuestion() {
+  if (quiz[qi]) traceShown(trace, quiz[qi].id);
   const q = quiz[qi];
   $('qcount').textContent = `Câu ${Math.min(qi + 1, quiz.length)} / ${quiz.length}`;
   $('qtext').textContent = q.q;
@@ -333,7 +337,7 @@ function startTurn() {
   const z = fishZone(zone);
   quiz = fishQuiz(zone, prog.try[zone] || 0);
   if (!quiz.length) { $('qtext').textContent = 'Không tải được bộ câu — thử lại sau.'; return; }
-  qi = 0; hearts = HEARTS; timeLeft = GAME_SECONDS; correctCount = 0; answers = {}; questionLock = false; turnEnded = false;
+  qi = 0; hearts = HEARTS; timeLeft = GAME_SECONDS; correctCount = 0; answers = {}; questionLock = false; turnEnded = false; trace = traceStart();
   fishes = []; player = null; target = null;   // xoá cá của lượt trước, tránh lẫn khi đếm ngược
   $('zoneName').innerHTML = `${esc(z.name)}<small>Đã xong ${Object.keys(prog.done).length}/4 vùng</small>`;
   $('timer').textContent = Math.ceil(timeLeft);
@@ -361,7 +365,7 @@ async function endTurn(finished) {
   const practice = !session;        // luyện không đăng ký: tiến trình chỉ trên máy này
   let serverOk = practice;
   if (session && Object.keys(answers).length) {
-    const res = await eventAction(session, { type: 'fish', zone, answers });
+    const res = await eventAction(session, { type: 'fish', zone, answers, times: traceTimes(trace), startedAt: trace.startedAt, source: 'api:fish-game' });
     if (res.ok) {
       serverOk = true;
       passed = res.data.passed === true;

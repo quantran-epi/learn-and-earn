@@ -13,6 +13,7 @@ import { createBackup } from './backup.mjs';
 import { createPresence } from './presence.mjs';
 import { createXpNotifier, NOTIFY_USER } from './xp-notify.mjs';
 import { createLessonLog } from './lesson-log.mjs';
+import { createTraceLog } from './trace-log.mjs';
 import { chainOf, chainForClient, startRun, userTurn, aiTurn, turnsLeft, endRun, expireRun, touchRun, MINIGAMES, scheduleOf, scheduleLabel, isOpenToday, nextOpenLabel } from './word-chain.mjs';
 import { LEVELS as ALG_LEVELS, publicRound as algPublicRound, startRun as algStart, submit as algSubmit, giveUp as algGiveUp, algebraOf, turnsLeftOf as algTurnsLeft, msLeft as algMsLeft, msFor as algMsFor, ALGEBRA_ID } from './math-algebra.mjs';
 import { GAMES, turnsLeftOf, startGame, submit, giveUp, useHint, msLeft, gameOf, cardsOf } from './mini-games.mjs';
@@ -861,6 +862,9 @@ const notePresence = (userId) => {
 // Lịch sử làm bài (đáp án từng câu) cho admin trace: JSONL riêng, nối thêm 1 dòng/lượt.
 // Không vào data.json (file đó backup lên Telegram, thêm vào là phình nhanh).
 const lessonLog = createLessonLog(process.env.LESSON_LOG || join(here, 'lessons.jsonl'));
+// Trace chi tiết thời gian từng câu/từng đêm (JSONL theo ngày VN, ngoài data.json).
+// Ghi lỗi không bao giờ làm fail luồng chơi (try/catch + add() tự nuốt).
+const traceLog = createTraceLog(process.env.TRACE_LOG_DIR || join(here, 'traces'));
 // Trang quản trị dùng chung send/readState/activePromo. Mã OTP gửi qua chính bot này.
 const admin = createAdmin({ data, save, send, readState, activePromo, adminDir: join(here, '..', 'admin'), backup, presence, lessonLog });
 
@@ -1357,6 +1361,7 @@ createServer(async (req, res) => {
       const out = applyAction(data, userId, body.action, clean(body.actionId, 80));
       noteXp(userId, xpBefore, out, body.action);
       if (out.attempt) lessonLog.add(out.attempt);
+      if (out.trace) { try { traceLog.add(out.trace); } catch { /* lỗi ghi trace không fail lượt chơi */ } }
       save();
       if (body.action?.type === 'buy' && !out.duplicate) {
         const order = out.state.redemptions.at(-1);
@@ -1366,7 +1371,7 @@ createServer(async (req, res) => {
         if (order) send(`🎁 Đổi quà mới\nUser: ${userId}\nQuà: ${order.icon || '🎁'} ${order.name}\nGiá: ${order.cost}✦${boxNote}\nMã đơn: ${order.rid}\nCòn lại: ${out.state.xp}✦`, orderButtons([{ ...order, userId }])).catch(() => {});
       }
       const fresh = readState(data, userId);
-      const { attempt: _logged, ...clientOut } = out;   // attempt chỉ dành cho nhật ký, không trả về app
+      const { attempt: _logged, trace: _traced, ...clientOut } = out;   // attempt/trace chỉ cho nhật ký, không trả về app
       return sendJson(res, { ok: true, ...clientOut, rewards: clientRewards(config, userId, fresh), rate: config.rate, eventWindows: eventWindowsFor(readState(data, userId), config), ...promoFields(fresh, config), ...shopFields(fresh, config) }, 200, origin);
     } catch (err) {
       // Ghi log khi bị CHẶN vì hết lượt đổi quà (sếp yêu cầu admin thấy được).

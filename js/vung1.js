@@ -3,6 +3,7 @@
 // Nạp lười từ js/app.js (case 'map').
 // hooks: { region, award(kind, landmarkId, answers) -> Promise<{gained, correct, total, passed}>, back(), uid, askAI(item) }
 // 'award' do app truyền vào; app gọi server để chấm + cộng điểm (server là nguồn thật).
+import { traceStart, traceShown, traceAnswer, traceTimes } from './answer-trace.js';
 export function mountVung1(root, hooks = {}){
   const __root = root;
   const award = typeof hooks.award === 'function' ? hooks.award : async () => ({ gained: 0 });
@@ -115,12 +116,13 @@ function goLandmark(L, s){
 // Một lượt chơi: rút bộ câu mới theo số lần đã trượt, xoá đáp án cũ.
 function startRound(L, s){
   s.qs = setFor(L, s.tries || 0);
-  s.ans = {}; s.i = 0; s.solved = 0;
+  s.ans = {}; s.i = 0; s.solved = 0; s.trace = traceStart();
   renderQuest();
 }
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 function renderQuest(){
   const {L, s} = CUR, q = s.qs[s.i];
+  if (s.trace) traceShown(s.trace, q.id);
   const n = s.qs.length;
   $('q-style').textContent = `${L.subIcon} ${L.subLabel}`;
   $('q-style').style.background = `linear-gradient(180deg,${L.accent}CC,${L.accent})`;
@@ -145,6 +147,7 @@ function answer(k, btn){
   const {L, s} = CUR, q = s.qs[s.i];
   if (s.ans[q.id] !== undefined) return;
   s.ans[q.id] = k;
+  if (s.trace) traceAnswer(s.trace, q.id);
   const ok = k === q.i;
   const btns = $('q-opts').querySelectorAll('.opt');
   btns.forEach(b=> b.disabled = true);
@@ -167,7 +170,7 @@ async function finishRound(){
   const {L, s} = CUR;
   $('quest').classList.remove('on');
   let out = { gained: 0, correct: 0, total: s.qs.length, passed: false };
-  try { out = await award('story', L.id, s.ans) || out; }
+  try { out = await award('story', L.id, s.ans, { times: traceTimes(s.trace), startedAt: s.trace && s.trace.startedAt, source: 'api:vung-map' }) || out; }
   catch (err){ tip(err.message || 'Không lưu được kết quả', 2600); return; }
   const correct = Number(out.correct) || 0, total = Number(out.total) || s.qs.length;
   if (out.passed || out.gained > 0){

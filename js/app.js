@@ -6,6 +6,7 @@ import { chaptersOf, chapterKey, missionsFor, missionProgress, rankOfLevel, coll
 import { startTour, tourSeen } from './tour.js';
 import { eventCountdown } from './event-countdown.js';
 import { quotaLeftDaily as quotaLeft } from './quota.js';
+import { traceStart, traceShown, traceAnswer, traceTimes, traceReset } from './answer-trace.js';
 
 
 // Gợi ý ngắn cho từng mức hộp, hiển thị dưới tên.
@@ -827,7 +828,7 @@ function quotaModal(mode, subject) {
 
 function launchQuiz(questions, mode, stepId, title, chapterIdx) {
   if (offlineNow()) toast('⚠ Mất kết nối server — làm xong sẽ không lưu được điểm');
-  view.quiz = { questions, mode, stepId, title, chapterIdx, randomExam: mode === 'exam' && title === 'Thử thách ngẫu nhiên', actionId: actionId(), index: 0, picked: null, answers: {}, correct: 0, combo: 0, total: questions.length, answered: false, done: false, gaining: false, saveError: false };
+  view.quiz = { questions, mode, stepId, title, chapterIdx, randomExam: mode === 'exam' && title === 'Thử thách ngẫu nhiên', actionId: actionId(), index: 0, picked: null, answers: {}, correct: 0, combo: 0, total: questions.length, answered: false, done: false, gaining: false, saveError: false, trace: traceStart() };
   show(mode === 'exam' ? 'exam' : 'practice');
 }
 
@@ -839,6 +840,7 @@ function renderQuiz() {
   if (q.done) return renderResult(target);
 
   const item = q.questions[q.index];
+  if (!q.answered && q.trace) traceShown(q.trace, item.id);
   const letters = ['A', 'B', 'C', 'D'];
   const modeLabel = q.mode === 'exam' ? 'THI THỬ' : q.mode === 'boss' ? 'BOSS CHƯƠNG' : 'LUYỆN TẬP';
   const bossHp = q.mode === 'boss' ? Math.max(0, 100 - Math.round((q.correct / q.questions.length) * 100)) : 0;
@@ -866,6 +868,7 @@ function renderQuiz() {
   document.querySelectorAll('[data-choice]').forEach((b) => { b.onclick = () => { q.picked = Number(b.dataset.choice); render(); }; });
   if ($('#check-answer')) $('#check-answer').onclick = () => {
     q.answered = true;
+    if (q.trace) traceAnswer(q.trace, item.id);
     q.answers[item.id] = q.picked;
     if (q.picked === item.answer) { q.correct++; q.combo++; } else q.combo = 0;
     render();
@@ -946,6 +949,9 @@ async function submitQuiz(q) {
     : q.mode === 'exam'
       ? { type: 'exam', subject: view.subject, answers: q.answers }
       : { type: 'complete', subject: view.subject, stepId: q.stepId, answers: q.answers };
+  action.times = traceTimes(q.trace);
+  if (q.trace) action.startedAt = q.trace.startedAt;
+  action.source = 'api:app';
   q.gaining = true;
   q.saveError = false;
   render();
@@ -2420,9 +2426,10 @@ function openVung1(region = 'v1') {
     askAI: (item) => askAI(item, item.subject),
     // Server là nguồn thật: app gửi đáp án đã chọn, server tự rút lại bộ câu của lượt này
     // rồi chấm (ngưỡng 70%). Client không gửi điểm và không quyết đúng/sai.
-    award: async (kind, landmarkId, answers) => {
+    award: async (kind, landmarkId, answers, traceMeta) => {
       const action = { type: 'region', kind, landmarkId };
       if (answers) action.answers = answers;
+      if (traceMeta) { action.times = traceMeta.times || {}; if (traceMeta.startedAt) action.startedAt = traceMeta.startedAt; action.source = traceMeta.source || 'api:vung'; }
       const res = await api('action', { action, actionId: actionId() });
       const piece = res.piece || null;   // mảnh ghép vừa rơi (null nếu không phải lượt mở truyện)
       applyServer(res);

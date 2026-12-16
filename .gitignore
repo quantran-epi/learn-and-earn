@@ -40,6 +40,7 @@ shots/
 .claude/skills/coordinator-tele
 scripts/lessons.jsonl
 scripts/lessons.jsonl.1
+scripts/traces/
 
 # Ảnh chụp tạm khi test UI — không commit
 .tmp-shots/
