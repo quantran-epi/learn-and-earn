@@ -38,8 +38,8 @@ for (const box of MYSTERY_BOXES) {
   assert.equal(over1000, 0, `${box.id}: ${over1000} lần rơi quà > 1000 điểm (LUẬT: tuyệt đối 0)`);
   assert.ok(max <= 1000, `${box.id}: max rơi ${max} > 1000`);
   const rareRate = over500 / N;
-  assert.ok(rareRate <= 0.03, `${box.id}: tỉ lệ >500 là ${(rareRate * 100).toFixed(2)}%, phải thật thấp (≤3%)`);
-  assert.ok(rareRate >= 0.002, `${box.id}: tỉ lệ >500 quá thấp (${(rareRate * 100).toFixed(2)}%) — kiểm nhánh hiếm còn chạy`);
+  assert.ok(rareRate <= 0.11, `${box.id}: tỉ lệ >=500 là ${(rareRate * 100).toFixed(2)}%, phải ~5–8% (≤11%)`);
+  assert.ok(rareRate >= 0.03, `${box.id}: tỉ lệ >=500 quá thấp (${(rareRate * 100).toFixed(2)}%) — cần nâng cao hơn (~5–8%)`);
   assert.ok(sum / N < box.cost, `${box.id}: EV ${(sum / N).toFixed(1)} phải < giá hộp ${box.cost}`);
   console.log(`  ${box.id.padEnd(17)} EV ${(sum / N).toFixed(1).padStart(6)} / ${box.cost}  >500 ${(rareRate * 100).toFixed(2)}%  >1000 0  max ${max}`);
 }
@@ -125,9 +125,9 @@ for (const maxCost of [300, 800, 1500, 2350, 5000, 16400, 20760]) {
   }
   const pct = (x) => (x / n * 100).toFixed(2) + '%';
   assert.equal(forbidden, 0, `mở tranh: ${forbidden} lần rơi quà >= 1000 (CẤM TUYỆT ĐỐI)`);
-  assert.ok(rare / n <= 0.025, `mở tranh: >=500 là ${pct(rare)}, phải rất thấp (≤2.5%)`);
-  assert.ok(mid / n <= 0.06, `mở tranh: 200–499 là ${pct(mid)}, phải thấp (≤6%)`);
-  assert.ok(cheap / n >= 0.9, `mở tranh: quà <200 chỉ ${pct(cheap)}, phải là phần lớn (≥90%)`);
+  assert.ok(rare / n <= 0.10 && rare / n >= 0.04, `mở tranh: >=500 là ${pct(rare)}, phải ~5–8%`);
+  assert.ok(mid / n <= 0.18 && mid / n >= 0.08, `mở tranh: 200–499 là ${pct(mid)}, phải ~13%`);
+  assert.ok(cheap / n >= 0.7, `mở tranh: quà <200 ${pct(cheap)}, phải phần lớn (≥70%)`);
   console.log(`  mo tranh ${n} luot: <200 ${pct(cheap)}  200-499 ${pct(mid)}  >=500 ${pct(rare)}  >=1000 0`);
 }
 
@@ -146,7 +146,7 @@ for (const box of MYSTERY_BOXES) {
     if (cost > 500) over500++;
   }
   assert.equal(over1000, 0, `${box.id}: applyAction rơi ${over1000} lần > 1000`);
-  assert.ok(over500 / n <= 0.04, `${box.id}: applyAction tỉ lệ >=500 ${(over500 / n * 100).toFixed(2)}% quá cao`);
+  assert.ok(over500 / n <= 0.14, `${box.id}: applyAction tỉ lệ >=500 ${(over500 / n * 100).toFixed(2)}% quá cao`);
 }
 
 // 6) Hộp đổi đời (claimLifeBox — dùng chung rollMysteryBox luxe): mô phỏng 2000 lượt
@@ -185,6 +185,37 @@ for (let i = 0; i < 2000; i++) {
 for (const r of DEFAULT_REWARDS) {
   if (r.mystery) continue;
   if (cap(r) > 1000) assert.equal(fromBox(r), false, `${r.id} (${r.cost}) vẫn lọt fromBox`);
+}
+
+// 9) Bán lại quà (sếp chốt 2026-12-16, 951667234): quà MIỄN PHÍ (cost 0, event/địa danh)
+//    bán được 30% giá niêm yết danh mục (không còn sàn 1 điểm); đơn thường giữ 60%.
+{
+  const byId = new Map(DEFAULT_REWARDS.map((r) => [r.id, r]));
+  const d = newData();
+  const u = 'u:selltest';
+  d.users[u] = readState(d, u);
+  d.users[u].xp = 100;
+  d.users[u].events = { treasure_land: { on: 1, data: { all: true } } };
+  const out = applyAction(d, u, { type: 'region', kind: 'painting', landmarkId: 'sondoong' }, 'sp-1');
+  const rid = out.gift.rid;
+  const catalogCost = byId.get(out.gift.rewardId).cost;
+  const sold = applyAction(d, u, { type: 'sell', rid }, 'sp-2');
+  const want = Math.max(1, Math.round(catalogCost * 0.3));
+  assert.equal(sold.gained, want, `quà event ${rid} (giá niêm yết ${catalogCost}) phải bán được 30% = ${want}, thực tế ${sold.gained}`);
+  assert.notEqual(sold.gained, 1 === want ? 0 : 1, 'không còn sàn 1 điểm cho quà miễn phí có giá');
+  const st = readState(d, u);
+  assert.equal(st.redemptions.find((o) => o.rid === rid).refund, want);
+  // Đơn thường (mua bằng điểm) vẫn hoàn 60%.
+  d.users[u].xp = 10000;
+  const buy = applyAction(d, u, { type: 'buy', rewardId: 'socks' }, 'sp-3');
+  const ord = buy.state.redemptions.at(-1);
+  const sold2 = applyAction(d, u, { type: 'sell', rid: ord.rid }, 'sp-4');
+  assert.equal(sold2.gained, Math.max(1, Math.round(ord.cost * 0.6)), 'đơn thường vẫn hoàn 60%');
+  // Món không có giá niêm yết (admin xoá khỏi danh mục) → báo lỗi, không hoàn 1 điểm bừa.
+  const st2 = readState(d, u);
+  st2.redemptions.push({ rid: 'gift-ghost', rewardId: 'khong-co', name: 'Ghost', icon: '👻', cost: 0, at: 1, fulfilled: false });
+  d.users[u] = st2;
+  assert.throws(() => applyAction(d, u, { type: 'sell', rid: 'gift-ghost' }, 'sp-5'), /không có giá niêm yết/, 'quà free không có giá danh mục bị chặn');
 }
 
 console.log(`event-drop-cap-selftest: OK (${N} lượt/hộp, 0 lần >1000 trên mọi đường rơi quà; vnToday=${vnToday()})`);

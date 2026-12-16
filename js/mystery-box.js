@@ -23,7 +23,8 @@ export function diligenceStage(activeDays = 0, streak = 0) {
 // LUẬT TOÀN CỤC (sếp chốt 2026-12-16):
 // - Mọi event/mở quà random TUYỆT ĐỐI KHÔNG BAO GIỜ ra vật phẩm > 1000 điểm.
 //   Quà > 1000 chỉ đạt được bằng cày điểm + streak (đổi trong shop/streak), không qua random.
-// - Quà 500 < giá ≤ 1000 chỉ rơi rất hiếm (rareChance mỗi hộp ~0.8–1.6%).
+// - Sếp chốt lại 2026-12-16 (951667234): nâng tỉ lệ quà >=500 cao hơn (5–8% mỗi hộp),
+//   nhóm 200–499 ~12%; quà >= 1000 vẫn TUYỆT ĐỐI không bao giờ rơi.
 export const DROP_HARD_CAP = 1000;   // CẤM TUYỆT ĐỐI: quà >= 1000 không event nào được rơi
 export const DROP_RARE_MIN = 500;    // quà >= 500 tính là hiếm (sếp chốt 951667224)
 export const DROP_MID_MIN = 200;     // quà 200–499: khó/thấp tỉ lệ (sếp chốt 951667223)
@@ -33,9 +34,9 @@ export const isDropAllowed = (r) => Number(r?.cost) > 0 && Number(r?.cost) < DRO
 // rareChance: xác suất rơi quà hiếm (500 < giá ≤ 1000), chọn đều trong nhóm hiếm
 // Tên hộp đặt kiểu "gacha" cho vui: háo hức, đoán được độ xịn — nhưng quà đắt chỉ ra rất hiếm.
 export const MYSTERY_BOXES = [
-  { id: 'mystery-box', icon: '🎁', name: 'Hộp Bất Ngờ', cost: 300, lo: 80, hi: 180, rareChance: 0.008, midChance: 0.02 },
-  { id: 'mystery-box-plus', icon: '🎊', name: 'Hộp Xịn Xò', cost: 800, lo: 120, hi: 190, rareChance: 0.012, midChance: 0.035 },
-  { id: 'mystery-box-luxe', icon: '💝', name: 'Hộp Đổi Đời', cost: 1700, lo: 150, hi: 199, rareChance: 0.016, midChance: 0.05 },
+  { id: 'mystery-box', icon: '🎁', name: 'Hộp Bất Ngờ', cost: 300, lo: 80, hi: 180, rareChance: 0.05, midChance: 0.12 },
+  { id: 'mystery-box-plus', icon: '🎊', name: 'Hộp Xịn Xò', cost: 800, lo: 120, hi: 190, rareChance: 0.06, midChance: 0.12 },
+  { id: 'mystery-box-luxe', icon: '💝', name: 'Hộp Đổi Đời', cost: 1700, lo: 150, hi: 199, rareChance: 0.08, midChance: 0.12 },
 ];
 
 // Quà tierOnly (top 3, cần mốc ngày) không bao giờ ra từ hộp — chỉ đổi trực tiếp bằng

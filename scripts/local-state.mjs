@@ -170,7 +170,7 @@ export const LANDMARK_GIFTS = {
   v6machu: 'sandals', v6giza: 'fried-chicken', v6eiffel: 'plush-mini',
 };
 // Bậc quà khi mở tranh (xác suất): 96% quà < 200; 3% quà 200–499; 1% quà 500–999; 0 >=1000.
-export const LANDMARK_GIFT_TIERS = { cheap: 0.96, mid: 0.03, rare: 0.01 };
+export const LANDMARK_GIFT_TIERS = { cheap: 0.80, mid: 0.13, rare: 0.07 }; // sếp chốt 2026-12-16: >=500 7%, 200–499 13%, <200 80%; >=1000 cấm
 // Tên hiển thị của địa danh — chỉ để sổ cái ghi lý do đọc được ("+30 · Hang Sơn Đoòng").
 // region-selftest so khớp với js/vung-data.js để không lệch.
 export const LANDMARK_NAMES = {
@@ -1060,7 +1060,17 @@ export function applyAction(data, userId, action, actionId) {
     if (order.boxCost) throw new Error('Quà mở từ hộp bí ẩn không bán lại được');
     if (order.fulfilled) throw new Error('Quà đã giao rồi, không bán lại được');
     if (order.sold) throw new Error('Đơn này đã bán lại rồi');
-    const refund = Math.max(1, Math.round(num(order.cost) * 0.6));
+    // Sếp chốt 2026-12-16 (951667234): quà MIỄN PHÍ (event/địa danh, cost 0) bán lại được
+    // 30% GIÁ NIÊM YẾT của món trong danh mục (không còn sàn 1 điểm); đơn thường giữ 60%.
+    let refund;
+    if (!num(order.cost)) {
+      const cat = effectiveRewards(config).find((r) => r && r.id === order.rewardId);
+      const base = num(cat?.cost);
+      refund = base > 0 ? Math.max(1, Math.round(base * 0.3)) : 0;
+      if (!refund) throw new Error('Quà này không có giá niêm yết để bán lại');
+    } else {
+      refund = Math.max(1, Math.round(num(order.cost) * 0.6));
+    }
     order.sold = true;
     order.soldAt = Date.now();
     order.refund = refund;

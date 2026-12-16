@@ -1128,7 +1128,13 @@ function renderGifts() {
   const pending = all.filter((r) => !r.fulfilled && !r.sold);
   const done = all.filter((r) => r.fulfilled);
   const sold = all.filter((r) => r.sold && !r.fulfilled);
-  const refundFor = (r) => Math.max(1, Math.round((Number(r.cost) || 0) * 0.6));
+  // Sếp chốt 2026-12-16: quà miễn phí (cost 0, từ event) bán lại 30% giá niêm yết danh mục; đơn thường 60%.
+  const refundFor = (r) => {
+    if (Number(r.cost) > 0) return Math.max(1, Math.round(Number(r.cost) * 0.6));
+    const cat = catalogReward(r.rewardId);
+    const base = Number(cat?.cost) || 0;
+    return base > 0 ? Math.max(1, Math.round(base * 0.3)) : 0;
+  };
   const card = (r) => {
     const canSell = !r.fulfilled && !r.sold && !r.boxCost;
     const tag = r.fulfilled ? '<span class="gift-tag is-done">✅ Đã nhận</span>'
