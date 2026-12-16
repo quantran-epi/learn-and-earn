@@ -242,7 +242,7 @@ import { floatGain } from '../js/event-fx.js';
 import { mountJourney } from '../js/winter-journey.js';
 import { mountScene } from '../js/winter-scene.js';
 import { mountEarthZoom } from '../js/winter-earth-zoom.js';
-import { nightUnlocked, testModeOn } from '../js/winter-nights.js';
+import { nightUnlocked, testModeOn, finalNightLockReason } from '../js/winter-nights.js';
 
 /* ============================================================
    12 ĐÊM — bản chơi của sự kiện "12 Đêm Giáng Sinh".
@@ -294,25 +294,31 @@ function nextOpenNight() {
   return null;
 }
 
+// Giờ hiện tại (ms) — hook window.__now để kiểm thử ranh giới ngày 24/12 mà không đổi đồng hồ máy.
+const nowMs = () => (typeof window.__now === 'function' ? window.__now() : Date.now());
+
 function renderList() {
   const next = nextOpenNight();
   const testMode = testModeOn(state);
+  const nowT = nowMs();
   $('score').textContent = state.score;
   $('doneCount').textContent = Object.keys(state.done).length;
   $('nextName').textContent = next ? (next.mark ? next.name : `Đêm ${next.n}`) : 'Đã xong';
   const doneN = Object.keys(state.done).length;
   const leftN = NIGHTS.filter(n => !state.done[n.n]).length;
+  const nextLock = next ? finalNightLockReason(state, next.n, nowT) : '';
   $('jnow').textContent = testMode
     ? `Chế độ test · còn ${leftN} đêm`
-    : next ? (next.mark ? next.name : `Đêm ${next.n}`) : 'Đã xong 12 đêm';
+    : next ? (next.mark ? next.name : `Đêm ${next.n}`) + (nextLock ? ` · ${nextLock}` : '') : 'Đã xong 12 đêm';
   $('jfill').style.width = `${Math.min(100, (doneN / 12) * 100)}%`;
   if (journey) journey.setNight(next ? next.n : 12);
 
   $('nights').innerHTML = NIGHTS.map(n => {
     const done = !!state.done[n.n];
-    const unlocked = nightUnlocked(state, n.n);
-    const now = testMode ? (unlocked && !done) : (next && next.n === n.n);
-    const meta = done ? ' · đã xong' : now ? (testMode ? ' · chọn được' : ' · làm ngay') : '';
+    const unlocked = nightUnlocked(state, n.n, nowT);
+    const lock = done ? '' : finalNightLockReason(state, n.n, nowT);
+    const now = testMode ? (unlocked && !done) : (next && next.n === n.n && unlocked);
+    const meta = done ? ' · đã xong' : now ? (testMode ? ' · chọn được' : ' · làm ngay') : lock ? ` · ${lock}` : '';
     return `<button type="button" class="night ${done ? 'done' : ''} ${now ? 'now' : ''}"
       data-n="${n.n}" ${(!unlocked || done) ? 'disabled' : ''}>
       <span class="n-no">${done ? '✓' : n.n}</span>
@@ -374,6 +380,7 @@ function missionPopup(night) {
   $('mobjs').innerHTML = [
     `<li><i>◆</i><span>Trả lời ${night.count} câu hỏi</span></li>`,
     `<li><i>◆</i><span>Đúng ít nhất ${pass}/${night.count} câu để mở đêm sau</span></li>`,
+    night.n === 12 ? '<li><i>◆</i><span>Chỉ mở đúng đêm Giáng sinh 24/12 (giờ Việt Nam)</span></li>' : '',
     NIGHT_REGION[night.n] ? '<li><i>◆</i><span>Cảnh địa danh: bay quanh trước khi vào bài</span></li>' : '',
   ].filter(Boolean).join('');
   $('mpts').innerHTML = `+${night.pts}<small>điểm</small>`;

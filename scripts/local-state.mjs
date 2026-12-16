@@ -10,6 +10,7 @@ import { chaptersOf, chapterKey, comboFactor, rankOfLevel, rollCard, cardsInRank
 import { VUNG1_POOL, regionSet, passMark, regionOf } from './vung1-pool.mjs';
 import { scoredOf, quotaLeftDaily as quotaLeft, quotaTakeDaily as quotaTake, QUOTA } from '../js/quota.js';
 import { winterNight, winter12PassMark, sponzaSet, SPONZA_ITEMS, SPONZA_PASS, SPONZA_PIECE, SPONZA_FINAL } from '../js/event-pools.js';
+import { FINAL_NIGHT, christmasEveOpen, vnDateOf } from '../js/winter-nights.js';
 import { tetTray, tetNpc, tetSet, tetCoinsFor, tetDish, tetDishInTray, TET_TRAY_TOTAL, TET_MAX_COINS } from '../js/tet-data.js';
 import { tetLixiRoll, tetLixiOffer, tetLixiIndexOk } from '../js/tet-lixi.js';
 import { fishSet, fishZone, FISH_ZONES, FISH_PASS, FISH_PIECE, FISH_FINAL, FISH_QUESTIONS } from '../js/fish-data.js';
@@ -1116,6 +1117,12 @@ export function applyAction(data, userId, action, actionId) {
     if (state.events.winter12.data?.test !== true) {
       for (let k = 1; k < night.n; k++) {
         if (!w.done[k]) throw new Error('Đêm trước chưa xong — làm lần lượt nhé');
+      }
+      // Luật sếp chốt 2026-12-16 (Telegram 951667213): đêm cuối CHỈ mở đúng đêm Giáng
+      // sinh 24/12 giờ VN (00:00 → hết 24/12). Trước/sau 24/12 đều khoá dù đã xong 11 đêm.
+      // Không có luật "mỗi ngày 1 đêm".
+      if (night.n === FINAL_NIGHT && !christmasEveOpen(Date.now())) {
+        throw new Error('Đêm cuối chỉ mở vào đêm Giáng sinh 24/12 (giờ Việt Nam) — hẹn bạn quay lại nhé');
       }
     }
     const picked = isObj(a.answers) ? a.answers : {};
