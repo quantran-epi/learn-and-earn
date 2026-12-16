@@ -1052,20 +1052,20 @@ export function applyAction(data, userId, action, actionId) {
       }].slice(-200);
     }
   } else if (a.type === 'sell') {
-    // Bán lại quà chưa giao: hoàn 60% giá đã trả. Không bán quà đã mở từ hộp bí ẩn
-    // (giá mua là giá hộp, bán theo giá món sẽ lỗ/lời bất thường).
+    // Bán lại quà chưa giao: đơn thường hoàn 60% giá đã trả.
     const rid = clean(a.rid, 60);
     const order = (state.redemptions || []).find((r) => isObj(r) && r.rid === rid);
     if (!order) throw new Error('Không tìm thấy đơn quà này');
-    if (order.boxCost) throw new Error('Quà mở từ hộp bí ẩn không bán lại được');
     if (order.fulfilled) throw new Error('Quà đã giao rồi, không bán lại được');
     if (order.sold) throw new Error('Đơn này đã bán lại rồi');
     // Sếp chốt 2026-12-16 (951667234): quà MIỄN PHÍ (event/địa danh, cost 0) bán lại được
     // 30% GIÁ NIÊM YẾT của món trong danh mục (không còn sàn 1 điểm); đơn thường giữ 60%.
+    // 951667237: quà mở từ hộp bí ẩn (boxCost) cũng 30% giá niêm yết món — cùng công thức
+    // quà 0 điểm; trần 30% × món (<1000) luôn <= giá hộp nên không lời hơn giá hộp.
     let refund;
-    if (!num(order.cost)) {
+    if (order.boxCost || !num(order.cost)) {
       const cat = effectiveRewards(config).find((r) => r && r.id === order.rewardId);
-      const base = num(cat?.cost);
+      const base = num(cat?.cost) || num(order.cost);
       refund = base > 0 ? Math.max(1, Math.round(base * 0.3)) : 0;
       if (!refund) throw new Error('Quà này không có giá niêm yết để bán lại');
     } else {

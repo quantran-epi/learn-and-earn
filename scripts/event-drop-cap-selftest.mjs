@@ -216,6 +216,27 @@ for (const r of DEFAULT_REWARDS) {
   st2.redemptions.push({ rid: 'gift-ghost', rewardId: 'khong-co', name: 'Ghost', icon: '👻', cost: 0, at: 1, fulfilled: false });
   d.users[u] = st2;
   assert.throws(() => applyAction(d, u, { type: 'sell', rid: 'gift-ghost' }, 'sp-5'), /không có giá niêm yết/, 'quà free không có giá danh mục bị chặn');
+  // Sếp chốt 951667237: quà mở từ hộp bí ẩn bán lại 30% giá niêm yết món, không lời hơn giá hộp.
+  const boxIds = [['mystery-box', 300], ['mystery-box-plus', 800], ['mystery-box-luxe', 1700]];
+  d.users[u].activeDays = 999;
+  const realNow = Date.now;
+  let fakeNow = realNow();
+  Date.now = () => fakeNow++; // rid duy nhất mỗi vòng (order-<ms>-<rand>)
+  try {
+  for (const [boxId, boxCost] of boxIds) {
+    for (let i = 0; i < 300; i++) {
+      d.users[u].xp = 5000;
+      const b = applyAction(d, u, { type: 'buy', rewardId: boxId }, `sb-${boxId}-${i}`);
+      const bo = b.state.redemptions.at(-1);
+      assert.ok(bo.boxCost === boxCost, `${boxId}: boxCost=${boxCost}`);
+      const itemCost = byId.get(bo.rewardId)?.cost || bo.cost;
+      const s = applyAction(d, u, { type: 'sell', rid: bo.rid }, `sb-${boxId}-${i}-sell`);
+      const wantBox = Math.max(1, Math.round(itemCost * 0.3));
+      assert.equal(s.gained, wantBox, `${boxId} ra ${bo.rewardId} (${itemCost}) phải bán 30% = ${wantBox}, thực tế ${s.gained}`);
+      assert.ok(s.gained < boxCost, `${boxId}: refund ${s.gained} không được >= giá hộp ${boxCost}`);
+    }
+  }
+  } finally { Date.now = realNow; }
 }
 
 console.log(`event-drop-cap-selftest: OK (${N} lượt/hộp, 0 lần >1000 trên mọi đường rơi quà; vnToday=${vnToday()})`);

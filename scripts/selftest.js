@@ -765,7 +765,12 @@ boxData.users.mysteryUser = { ...localRead(boxData, 'mysteryUser'), xp: 10_000 }
 const boxId = DEFAULT_REWARDS.find((r) => r.mystery).id;
 const boxBuy = localApply(boxData, 'mysteryUser', { type: 'buy', rewardId: boxId }, 'box-1');
 const boxRid = boxBuy.state.redemptions.at(-1).rid;
-assert.throws(() => localApply(boxData, 'mysteryUser', { type: 'sell', rid: boxRid }, 'box-sell'), /hộp bí ẩn/, 'mystery-box reward cannot be sold back');
+// Sếp chốt 951667237: quà mở từ hộp bán lại 30% giá niêm yết món, không lời hơn giá hộp.
+const boxOrd = boxBuy.state.redemptions.at(-1);
+const boxItem = boxData.config.rewards.find((r) => r.id === boxOrd.rewardId);
+const boxSold = localApply(boxData, 'mysteryUser', { type: 'sell', rid: boxRid }, 'box-sell');
+assert.equal(boxSold.gained, Math.max(1, Math.round((boxItem?.cost || boxOrd.cost) * 0.3)), 'mystery-box reward sells for 30% of item catalog price');
+assert.ok(boxSold.gained < boxOrd.boxCost, 'mystery-box refund never exceeds box price');
 
 // Khuyến mãi: giảm giá hiệu lực, tự hết hạn, giá gốc không bị ghi đè.
 const promoData = localNewData();

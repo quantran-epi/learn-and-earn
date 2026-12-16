@@ -1129,14 +1129,17 @@ function renderGifts() {
   const done = all.filter((r) => r.fulfilled);
   const sold = all.filter((r) => r.sold && !r.fulfilled);
   // Sếp chốt 2026-12-16: quà miễn phí (cost 0, từ event) bán lại 30% giá niêm yết danh mục; đơn thường 60%.
+  // Sếp chốt 951667237: quà mở từ hộp bí ẩn (boxCost) cũng 30% giá niêm yết món.
   const refundFor = (r) => {
-    if (Number(r.cost) > 0) return Math.max(1, Math.round(Number(r.cost) * 0.6));
-    const cat = catalogReward(r.rewardId);
-    const base = Number(cat?.cost) || 0;
-    return base > 0 ? Math.max(1, Math.round(base * 0.3)) : 0;
+    if (r.boxCost || !(Number(r.cost) > 0)) {
+      const cat = catalogReward(r.rewardId);
+      const base = Number(cat?.cost) || Number(r.cost) || 0;
+      return base > 0 ? Math.max(1, Math.round(base * 0.3)) : 0;
+    }
+    return Math.max(1, Math.round(Number(r.cost) * 0.6));
   };
   const card = (r) => {
-    const canSell = !r.fulfilled && !r.sold && !r.boxCost;
+    const canSell = !r.fulfilled && !r.sold;
     const tag = r.fulfilled ? '<span class="gift-tag is-done">✅ Đã nhận</span>'
       : r.sold ? '<span class="gift-tag is-sold">🔄 Đã bán</span>'
         : '<span class="gift-tag is-pending">🚚 Đang tới</span>';
@@ -1917,7 +1920,7 @@ function renderRewards() {
         icon: r?.mystery ? '🎁' : hidden ? '❓' : esc(r?.icon || '🎁'),
         title: r?.mystery ? `Mở ${esc(r.name)}?` : hidden ? 'Đổi món bí ẩn?' : `Đổi ${esc(r.name || 'quà')}?`,
         body: r?.mystery
-          ? `Trừ <b>${cost} ✦</b> và mở hộp ngay — bên trong là một món bất ngờ. Mở rồi không hoàn lại được nhé.`
+          ? `Trừ <b>${cost} ✦</b> và mở hộp ngay — bên trong là một món bất ngờ. Quà mở ra bán lại được 30% giá món.`
           : hidden
             ? `Trừ <b>${cost} ✦</b> khỏi ví (còn ${s.xp - cost} ✦). Món này chưa lộ diện — đổi xong mới biết là gì. Đổi nhầm có thể bán lại lấy 60%.`
             : `Trừ <b>${cost} ✦</b> khỏi ví (còn ${s.xp - cost} ✦). Quà sẽ vào giỏ và được giao tới bạn. Đổi nhầm có thể bán lại lấy 60%.`,
