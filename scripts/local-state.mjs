@@ -1,6 +1,6 @@
 // Logic thuần cho server local. Không dùng để hiển thị; dễ test bằng Node.
 import { DEFAULT_REWARDS, DEFAULT_CHEERS, rollMysteryBox } from '../js/rewards.js';
-import { fromBox, DROP_HARD_CAP } from '../js/mystery-box.js';
+import { fromBox, DROP_HARD_CAP, DROP_RARE_MIN, DROP_MID_MIN, isTierOnly } from '../js/mystery-box.js';
 import { levelFor, isRewardUnlocked, daysFor, rewardGate, maskedRewardIds } from '../js/levels.js';
 import { claimCardMission, cardMissionsForClient, cardsOf, awardLevelCards, addCards } from './mini-games.mjs';
 import { RECENT_MAX } from './math-algebra.mjs';
@@ -156,17 +156,21 @@ export { regionOf };
 // Quà thật của từng địa danh (id trong danh mục quà). Bản ghi hiển thị nằm ở
 // js/vung-data.js (`gift`), nhưng file đó là script trình duyệt nên server giữ bản sao;
 // region-selftest so khớp 2 bên để thêm/đổi quà không bị lệch.
+// Quà thật của từng địa danh (id trong danh mục quà). LUẬT TOÀN CỤC sếp chốt 2026-12-16:
+// quà địa danh là quà NHỎ < 200 điểm (phần lớn); nhóm 200–499 rơi thấp; >=500 rất hiếm;
+// >=1000 TUYỆT ĐỐI không bao giờ rơi. Bảng này giữ id cũ để region-selftest so khớp
+// js/vung-data.js; khi mở tranh, server quay quà theo bậc (LANDMARK_GIFT_TIERS) nên
+// mỗi địa danh có thể ra món khác trong nhóm rẻ, không còn chắc chắn món 200–800 như trước.
 export const LANDMARK_GIFTS = {
-  // LUẬT TOÀN CỤC 2026-12-16: quà địa danh phải ≤ 500 điểm (quà > 500 chỉ rơi cực hiếm qua hộp,
-  // > 1000 tuyệt đối không rơi). Trước đây sondoong/thanhho/bautrang 550, sapa 700, ghenh 800,
-  // babie 1600 — bug sếp báo 2026-12-16.
-  sondoong: 'calculator', sapa: 'headphones', thanhho: 'powerbank', ghenh: 'badminton', babie: 'comic-set-5', bautrang: 'backpack',
-  v2dongvan: 'shirt-premium', v2mapileng: 'backpack', v2lungcu: 'jewelry-set', v2vuong: 'comic-choose', v2saphin: 'flashcard-set',
-  v3cuchi: 'notebook-set', v3quangtri: 'comic-vietnamese', v3dongloc: 'bookmark-set', v3longbien: 'fountain-pen', v3pacbo: 'flashcard-set',
-  v4culaocham: 'jewelry-set', v4condao: 'shirt-basic', v4lyson: 'comic-choose', v4phuquoc: 'backpack', v4nhathang: 'headphones',
-  v5hue: 'book-study', v5hoian: 'photo-print', v5myson: 'novel-teen', v5baidinh: 'desk-lamp', v5ponagar: 'board-game',
-  v6wall: 'shoes-basic', v6colosseum: 'headphones', v6machu: 'puzzle-500', v6giza: 'trading-cards', v6eiffel: 'photo-print',
+  sondoong: 'snack-combo', sapa: 'banh-trang', thanhho: 'tra-chanh', ghenh: 'cash-5k', babie: 'soda-can', bautrang: 'icecream',
+  v2dongvan: 'banh-trang-nuong', v2mapileng: 'sticker-pack', v2lungcu: 'bookmark-set', v2vuong: 'socks', v2saphin: 'bubble-tea', v3cuchi: 'cash-10k',
+  v3quangtri: 'keychain-pair', v3dongloc: 'hair-clips', v3longbien: 'jump-rope', v3pacbo: 'pizza', v4culaocham: 'scrunchies',
+  v4condao: 'flashcard-set', v4lyson: 'comic-vietnamese', v4phuquoc: 'geometry-set', v4nhathang: 'notebook-set', v5hue: 'rubik',
+  v5hoian: 'color-pen', v5myson: 'cash-20k', v5baidinh: 'puzzle-500', v5ponagar: 'fountain-pen', v6wall: 'nail-kit', v6colosseum: 'cap',
+  v6machu: 'sandals', v6giza: 'fried-chicken', v6eiffel: 'plush-mini',
 };
+// Bậc quà khi mở tranh (xác suất): 96% quà < 200; 3% quà 200–499; 1% quà 500–999; 0 >=1000.
+export const LANDMARK_GIFT_TIERS = { cheap: 0.96, mid: 0.03, rare: 0.01 };
 // Tên hiển thị của địa danh — chỉ để sổ cái ghi lý do đọc được ("+30 · Hang Sơn Đoòng").
 // region-selftest so khớp với js/vung-data.js để không lệch.
 export const LANDMARK_NAMES = {
@@ -1092,10 +1096,22 @@ export function applyAction(data, userId, action, actionId) {
       // Idempotent theo (user, địa danh): rid cố định + mốc rec.giftRid; mở lại không
       // sinh đơn thứ 2. Nếu đơn cũ đã bị cắt khỏi giỏ (giữ 200 đơn gần nhất) thì tạo lại
       // cùng rid để admin vẫn thấy đúng một đơn.
-      const giftId = LANDMARK_GIFTS[id];
-      const giftItem = giftId ? (config.rewards || []).find((r) => r.id === giftId) : null;
-      // Chặn cứng toàn cục: quà địa danh không bao giờ > 1000 điểm (kể cả admin sửa giá).
-      const item = giftItem && Number(giftItem.cost) > 0 && Number(giftItem.cost) <= DROP_HARD_CAP ? giftItem : null;
+      // LUẬT TOÀN CỤC 2026-12-16: quà địa danh KHÔNG còn gán chắc món 200–800. Quay theo
+      // 3 bậc: 96% < 200 điểm, 3% 200–499, 1% 500–999 (hiếm), 0% >= 1000 (cấm tuyệt đối).
+      // RNG tất định theo (userId, mốc mở tranh, địa danh) để mở lại/refresh không đổi quà,
+      // và server là nơi quyết định (client không chọn được). Kho quà lấy từ config (admin
+      // sửa giá vẫn đúng luật vì lọc theo giá thật).
+      const pool = (config.rewards || []).filter((r) => !r.mystery && !isTierOnly(r) && Number(r.cost) > 0 && Number(r.cost) < DROP_HARD_CAP);
+      const tierRoll = (() => {
+        let h = 2166136261;
+        const seed = 'gift|' + userId + '|' + id + '|' + rec.painting;
+        for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return (h >>> 0) / 4294967296;
+      })();
+      const tier = tierRoll < LANDMARK_GIFT_TIERS.rare ? 'rare' : tierRoll < LANDMARK_GIFT_TIERS.rare + LANDMARK_GIFT_TIERS.mid ? 'mid' : 'cheap';
+      const tierPool = pool.filter((r) => tier === 'rare' ? Number(r.cost) >= DROP_RARE_MIN : tier === 'mid' ? Number(r.cost) >= DROP_MID_MIN && Number(r.cost) < DROP_RARE_MIN : Number(r.cost) < DROP_MID_MIN);
+      const src = tierPool.length ? tierPool : pool.filter((r) => Number(r.cost) < DROP_MID_MIN);
+      const item = src.length ? src[Math.floor(tierRoll * 1000000) % src.length] : null;
       if (item) {
         const rid = `gift-${id}`;
         if (!(state.redemptions || []).some((o) => isObj(o) && o.rid === rid)) {

@@ -24,17 +24,18 @@ export function diligenceStage(activeDays = 0, streak = 0) {
 // - Mọi event/mở quà random TUYỆT ĐỐI KHÔNG BAO GIỜ ra vật phẩm > 1000 điểm.
 //   Quà > 1000 chỉ đạt được bằng cày điểm + streak (đổi trong shop/streak), không qua random.
 // - Quà 500 < giá ≤ 1000 chỉ rơi rất hiếm (rareChance mỗi hộp ~0.8–1.6%).
-export const DROP_HARD_CAP = 1000;   // không event nào được random ra quà trên mức này
-export const DROP_RARE_ABOVE = 500;  // quà trên mức này tính là "hiếm"
-export const isDropAllowed = (r) => Number(r?.cost) > 0 && Number(r?.cost) <= DROP_HARD_CAP;
+export const DROP_HARD_CAP = 1000;   // CẤM TUYỆT ĐỐI: quà >= 1000 không event nào được rơi
+export const DROP_RARE_MIN = 500;    // quà >= 500 tính là hiếm (sếp chốt 951667224)
+export const DROP_MID_MIN = 200;     // quà 200–499: khó/thấp tỉ lệ (sếp chốt 951667223)
+export const isDropAllowed = (r) => Number(r?.cost) > 0 && Number(r?.cost) < DROP_HARD_CAP;
 
 // lo/hi    : dải giá quà thường (≤500) hộp hướng tới
 // rareChance: xác suất rơi quà hiếm (500 < giá ≤ 1000), chọn đều trong nhóm hiếm
 // Tên hộp đặt kiểu "gacha" cho vui: háo hức, đoán được độ xịn — nhưng quà đắt chỉ ra rất hiếm.
 export const MYSTERY_BOXES = [
-  { id: 'mystery-box', icon: '🎁', name: 'Hộp Bất Ngờ', cost: 300, lo: 80, hi: 230, rareChance: 0.008 },
-  { id: 'mystery-box-plus', icon: '🎊', name: 'Hộp Xịn Xò', cost: 800, lo: 180, hi: 380, rareChance: 0.012 },
-  { id: 'mystery-box-luxe', icon: '💝', name: 'Hộp Đổi Đời', cost: 1700, lo: 260, hi: 480, rareChance: 0.016 },
+  { id: 'mystery-box', icon: '🎁', name: 'Hộp Bất Ngờ', cost: 300, lo: 80, hi: 180, rareChance: 0.008, midChance: 0.02 },
+  { id: 'mystery-box-plus', icon: '🎊', name: 'Hộp Xịn Xò', cost: 800, lo: 120, hi: 190, rareChance: 0.012, midChance: 0.035 },
+  { id: 'mystery-box-luxe', icon: '💝', name: 'Hộp Đổi Đời', cost: 1700, lo: 150, hi: 199, rareChance: 0.016, midChance: 0.05 },
 ];
 
 // Quà tierOnly (top 3, cần mốc ngày) không bao giờ ra từ hộp — chỉ đổi trực tiếp bằng
@@ -42,7 +43,7 @@ export const MYSTERY_BOXES = [
 export const ELITE_MIN_COST = DROP_HARD_CAP;
 export const isTierOnly = (r) => !!r?.tierOnly;
 const baseCostOf = (r) => Number(r?.originalCost ?? r?.cost) || 0;
-export const fromBox = (r) => !isTierOnly(r) && baseCostOf(r) <= DROP_HARD_CAP;
+export const fromBox = (r) => !isTierOnly(r) && baseCostOf(r) < DROP_HARD_CAP;
 
 // Trọng số quanh giá mục tiêu, phạt nhẹ món đắt hơn mục tiêu để EV nằm dưới giá hộp.
 function pickWeighted(items, target, rng) {
@@ -66,21 +67,25 @@ export function rollMysteryBox(boxCost, pool, opts = {}) {
   const rng = typeof opts === 'function' ? opts : (opts.rng || Math.random);
   const boxId = typeof opts === 'function' ? '' : (opts.boxId || '');
   const maxCost = typeof opts === 'function' ? Infinity : (Number(opts.maxCost) || Infinity);
-  // Lọc cứng 3 lớp: không phải hộp, không tierOnly, giá > 0, ≤ trần cấp, và ≤ DROP_HARD_CAP (1000).
+  // Lọc cứng 4 lớp: không phải hộp, không tierOnly, giá > 0, < 1000 (CẤM >=1000), ≤ trần cấp.
   // Dù admin đặt maxCost cao bao nhiêu hay danh mục có món 20.000, random KHÔNG BAO GIỜ chạm.
-  const all = (pool || []).filter((r) => !r.mystery && fromBox(r) && Number(r.cost) > 0 && Number(r.cost) <= DROP_HARD_CAP && Number(r.cost) <= maxCost);
+  const all = (pool || []).filter((r) => !r.mystery && fromBox(r) && Number(r.cost) > 0 && Number(r.cost) < DROP_HARD_CAP && Number(r.cost) <= maxCost);
   if (!all.length) throw new Error('Danh mục quà trống');
 
   const box = MYSTERY_BOXES.find((b) => b.id === boxId) || MYSTERY_BOXES.find((b) => b.cost === boxCost) || MYSTERY_BOXES[0];
 
-  // Danh mục chia 2 nhóm theo LUẬT TOÀN CỤC: thường (≤500) và hiếm (500 < giá ≤ 1000).
-  const normalPool = all.filter((r) => Number(r.cost) <= DROP_RARE_ABOVE);
-  const rarePool = all.filter((r) => Number(r.cost) > DROP_RARE_ABOVE);
+  // Chia 3 nhóm theo LUẬT TOÀN CỤC: rẻ (<200), trung (200–499), hiếm (500–999).
+  const normalPool = all.filter((r) => Number(r.cost) < DROP_MID_MIN);
+  const midPool = all.filter((r) => Number(r.cost) >= DROP_MID_MIN && Number(r.cost) < DROP_RARE_MIN);
+  const rarePool = all.filter((r) => Number(r.cost) >= DROP_RARE_MIN);
 
-  // 1) Nhánh hiếm: xác suất rareChance cố định theo hộp (không nhân mốc chăm chỉ, để luôn
-  // thật thấp). Chọn đều trong nhóm hiếm — ai mở cũng chỉ ~1% gặp, và không bao giờ > 1000.
+  // 1) Nhánh hiếm (>=500): xác suất rareChance cố định theo hộp, luôn thật thấp. Không bao giờ >=1000.
   if (rarePool.length && rng() < box.rareChance) {
     return rarePool[Math.floor(rng() * rarePool.length) % rarePool.length];
+  }
+  // 1b) Nhánh trung (200–499): cũng thấp rõ rệt.
+  if (midPool.length && rng() < box.midChance) {
+    return midPool[Math.floor(rng() * midPool.length) % midPool.length];
   }
 
   // 2) Nhánh thường: luôn chỉ trong nhóm ≤ 500 (nếu danh mục chưa có quà ≤ 500 thì lùi về all).
