@@ -238,6 +238,12 @@ console.log('OK — vùng 4: chặn khi chưa mở, chấm +30/+20, pool khớp,
     assert.ok(catalog.has(g), `${id}: quà ${g} không có trong danh mục`);
   }
   assert.equal(Object.keys(LANDMARK_GIFTS).length, Object.keys(REGION_PIECES).length, 'mọi địa danh đều có quà');
+  // LUẬT TOÀN CỤC 2026-12-16: quà địa danh không bao giờ > 500 điểm (trước đây có 550/700/800/1600).
+  const { DEFAULT_REWARDS: giftCatalog } = await import('../js/rewards.js');
+  const costOf = new Map(giftCatalog.map((r) => [r.id, r.cost]));
+  for (const [id, gid] of Object.entries(LANDMARK_GIFTS)) {
+    assert.ok(costOf.get(gid) <= 500, `quà địa danh ${id} (${gid}) = ${costOf.get(gid)} điểm, vượt trần 500`);
+  }
   // js/vung-data.js (khai báo hiển thị) phải khớp bản sao server.
   const src = (await import('node:fs')).readFileSync(new URL('../js/vung-data.js', import.meta.url), 'utf8');
   const g = {}; new Function('window', src)(g);
@@ -254,11 +260,11 @@ console.log('OK — vùng 4: chặn khi chưa mở, chấm +30/+20, pool khớp,
 
   const r1 = open('sondoong', 'g1');
   assert.equal(r1.gained, 20, 'bức tranh vẫn cộng +20');
-  assert.equal(r1.gift?.rewardId, 'lego-set', 'trả quà về app để chạy hiệu ứng');
+  assert.equal(r1.gift?.rewardId, 'calculator', 'trả quà về app để chạy hiệu ứng');
   assert.equal(r1.gift?.rid, 'gift-sondoong');
   let orders = rd(d, u).redemptions.filter((o) => o.landmarkId === 'sondoong');
   assert.equal(orders.length, 1, 'mở bức tranh tạo đúng 1 đơn quà');
-  assert.equal(orders[0].rewardId, 'lego-set');
+  assert.equal(orders[0].rewardId, 'calculator');
   assert.equal(orders[0].cost, 0, 'quà đặc biệt không trừ điểm');
   assert.equal(orders[0].fulfilled, false, 'chờ admin gửi');
 

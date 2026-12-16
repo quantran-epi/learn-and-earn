@@ -1,0 +1,158 @@
+// LUẬT TOÀN CỤC (sếp chốt 2026-12-16): MỌI event/mở quà random TUYỆT ĐỐI KHÔNG BAO GIỜ
+// ra vật phẩm > 1000 điểm; quà > 500 điểm chỉ rơi rất hiếm. Quà > 1000 chỉ đạt qua
+// cày điểm/streak (đổi shop, tierOnly). Selftest mô phỏng lớn mọi đường rơi quà.
+// Chạy: node scripts/event-drop-cap-selftest.mjs
+import assert from 'node:assert/strict';
+import { DEFAULT_REWARDS, MYSTERY_BOXES, rollMysteryBox } from '../js/rewards.js';
+import { DROP_HARD_CAP, DROP_RARE_ABOVE, fromBox } from '../js/mystery-box.js';
+import { LANDMARK_GIFTS, REGION_PIECES, newData, applyAction, readState, vnToday } from './local-state.mjs';
+import { TET_LIXI_TABLE, tetLixiOffer, tetLixiRoll, TET_LIXI_COUNT } from '../js/tet-lixi.js';
+
+const N = 100000; // mỗi hộp 100k lượt
+const cap = (r) => Number(r?.originalCost ?? r?.cost) || 0;
+
+// 0) Hằng số luật toàn cục.
+assert.equal(DROP_HARD_CAP, 1000);
+assert.equal(DROP_RARE_ABOVE, 500);
+// fromBox chặn mọi món > 1000 kể cả khi admin đặt giá gốc cao.
+assert.equal(fromBox({ id: 'x', cost: 1001 }), false, 'fromBox phải chặn > 1000');
+assert.equal(fromBox({ id: 'x', cost: 1000 }), true, 'mức 1000 vẫn được (hiếm)');
+assert.equal(fromBox({ id: 'x', cost: 500, originalCost: 1600 }), false, 'originalCost > 1000 phải chặn');
+assert.equal(fromBox({ id: 'x', cost: 800, tierOnly: true }), false, 'tierOnly không bao giờ rơi');
+
+// 1) Mô phỏng 100k lượt mỗi hộp ở cấp cao nhất (maxCost 20760): 0 lần > 1000, > 500 rất thấp.
+for (const box of MYSTERY_BOXES) {
+  let over1000 = 0, over500 = 0, sum = 0, max = 0;
+  const seen = new Map();
+  for (let i = 0; i < N; i++) {
+    const r = rollMysteryBox(box.cost, DEFAULT_REWARDS, { boxId: box.id, activeDays: 300, streak: 300, maxCost: 20760 });
+    const c = Number(r.cost);
+    if (c > DROP_HARD_CAP) over1000++;
+    if (c > DROP_RARE_ABOVE) over500++;
+    if (c > max) max = c;
+    sum += c;
+    seen.set(r.id, (seen.get(r.id) || 0) + 1);
+  }
+  assert.equal(over1000, 0, `${box.id}: ${over1000} lần rơi quà > 1000 điểm (LUẬT: tuyệt đối 0)`);
+  assert.ok(max <= 1000, `${box.id}: max rơi ${max} > 1000`);
+  const rareRate = over500 / N;
+  assert.ok(rareRate <= 0.03, `${box.id}: tỉ lệ >500 là ${(rareRate * 100).toFixed(2)}%, phải thật thấp (≤3%)`);
+  assert.ok(rareRate >= 0.002, `${box.id}: tỉ lệ >500 quá thấp (${(rareRate * 100).toFixed(2)}%) — kiểm nhánh hiếm còn chạy`);
+  assert.ok(sum / N < box.cost, `${box.id}: EV ${(sum / N).toFixed(1)} phải < giá hộp ${box.cost}`);
+  console.log(`  ${box.id.padEnd(17)} EV ${(sum / N).toFixed(1).padStart(6)} / ${box.cost}  >500 ${(rareRate * 100).toFixed(2)}%  >1000 0  max ${max}`);
+}
+
+// 2) Mọi mức maxCost / activeDays khác nhau vẫn 0 lần > 1000.
+for (const maxCost of [300, 800, 1500, 2350, 5000, 16400, 20760]) {
+  for (const days of [0, 30, 90, 365]) {
+    for (const box of MYSTERY_BOXES) {
+      for (let i = 0; i < 2000; i++) {
+        const r = rollMysteryBox(box.cost, DEFAULT_REWARDS, { boxId: box.id, activeDays: days, streak: days, maxCost });
+        assert.ok(r.cost <= DROP_HARD_CAP, `${box.id} maxCost=${maxCost} days=${days}: rơi ${r.id} ${r.cost}`);
+        assert.ok(r.cost <= maxCost, `${box.id} maxCost=${maxCost}: rơi ${r.id} ${r.cost} vượt trần cấp`);
+      }
+    }
+  }
+}
+
+// 3) Danh mục cố tình toàn món đắt (>500 hoặc >1000): hộp vẫn không bao giờ trả >1000,
+//    chỉ có thể trả nhóm ≤1000; nếu toàn >1000 thì báo lỗi thay vì rơi quà cấm.
+{
+  const eliteOnly = [{ id: 'a', name: 'A', cost: 1600 }, { id: 'b', name: 'B', cost: 20760 }];
+  assert.throws(() => rollMysteryBox(300, eliteOnly, { boxId: 'mystery-box', activeDays: 300, streak: 300, maxCost: 20760 }), /Danh mục quà trống/, 'toàn >1000 phải từ chối, không rơi bừa');
+  const midOnly = [{ id: 'm', name: 'M', cost: 700 }, { id: 'n', name: 'N', cost: 800 }];
+  for (let i = 0; i < 5000; i++) {
+    const r = rollMysteryBox(300, midOnly, { boxId: 'mystery-box', activeDays: 300, streak: 300, maxCost: 20760 });
+    assert.ok(r.cost <= 1000, 'danh mục toàn 500–1000 vẫn không vượt 1000');
+  }
+}
+
+// 4) Vùng đất báu vật: MỌI quà địa danh (đường bức tranh, tất định) ≤ 500 điểm.
+{
+  const byId = new Map(DEFAULT_REWARDS.map((r) => [r.id, r]));
+  const ids = Object.keys(LANDMARK_GIFTS);
+  assert.equal(ids.length, Object.keys(REGION_PIECES).length, 'mọi địa danh đều có quà');
+  for (const id of ids) {
+    const it = byId.get(LANDMARK_GIFTS[id]);
+    assert.ok(it, `${id}: quà không có trong danh mục`);
+    assert.ok(it.cost <= DROP_RARE_ABOVE, `${id}: quà ${it.id} = ${it.cost} điểm, quà địa danh phải ≤ 500`);
+  }
+  // Mở bức tranh thật qua applyAction cho tất cả địa danh (user test): mọi đơn cost ≤ 500 và
+  // đơn cũ không bị xoá/xếp lại.
+  const d = newData();
+  const u = 'u:dropcap';
+  d.users[u] = readState(d, u);
+  d.users[u].events = { treasure_land: { on: Date.now(), data: { all: true } } };
+  d.users[u].redemptions = [{ rid: 'gift-sapa', rewardId: 'earbuds', name: 'Tai nghe nhét tai', icon: '🎵', cost: 0, landmarkId: 'sapa', at: 1, fulfilled: false, fulfilledAt: 0 }];
+  for (const id of ids) {
+    if (id === 'sapa') continue;
+    const out = applyAction(d, u, { type: 'region', kind: 'painting', landmarkId: id }, `p-${id}`);
+    assert.ok(!out.gift || byId.get(out.gift.rewardId).cost <= 500, `${id}: gift ${out.gift?.rewardId} > 500`);
+  }
+  const st = readState(d, u);
+  const legacy = st.redemptions.find((o) => o.rid === 'gift-sapa');
+  assert.ok(legacy && legacy.rewardId === 'earbuds', 'đơn cũ của user (earbuds 700) phải giữ nguyên, không thu hồi');
+  for (const o of st.redemptions) {
+    const c = byId.get(o.rewardId)?.cost ?? 0;
+    if (o.rid === 'gift-sapa') continue; // đơn cũ trước luật: giữ nguyên
+    assert.ok(c <= 500, `đơn mới ${o.rid} = ${o.rewardId} ${c} > 500`);
+  }
+}
+
+// 5) Hộp bí ẩn đi qua applyAction thật (mua hộp ở cấp cao nhất, 3000 lượt mỗi hộp):
+//    không có đơn nào > 1000, tỉ lệ > 500 thật thấp.
+for (const box of MYSTERY_BOXES) {
+  const d = newData();
+  const u = `u:box-${box.id}`;
+  d.users[u] = readState(d, u);
+  d.users[u].xp = 1e7; d.users[u].activeDays = 999; d.users[u].streak = 999;
+  let over500 = 0, over1000 = 0, n = 1500;
+  for (let i = 0; i < n; i++) {
+    const out = applyAction(d, u, { type: 'buy', rewardId: box.id }, `b-${i}`);
+    const cost = Number(out.state.redemptions.at(-1).cost);
+    if (cost > 1000) over1000++;
+    if (cost > 500) over500++;
+  }
+  assert.equal(over1000, 0, `${box.id}: applyAction rơi ${over1000} lần > 1000`);
+  assert.ok(over500 / n <= 0.05, `${box.id}: applyAction tỉ lệ >500 ${(over500 / n * 100).toFixed(2)}% quá cao`);
+}
+
+// 6) Hộp đổi đời (claimLifeBox — dùng chung rollMysteryBox luxe): mô phỏng 2000 lượt
+//    qua đúng hàm — 0 > 1000. (Đi đường mua luxe ở mục 5; ở đây kiểm thêm danh mục thật.)
+for (let i = 0; i < 2000; i++) {
+  const r = rollMysteryBox(1700, DEFAULT_REWARDS, { boxId: 'mystery-box-luxe', activeDays: 0, streak: 0, maxCost: 20760 });
+  assert.ok(r.cost <= 1000, `life box rơi ${r.id} ${r.cost} > 1000`);
+}
+
+// 7) Tết lì xì: mọi offer quà đều ≤ 500 điểm (hiện ≤ 160) — không bao giờ > 1000.
+{
+  const byId = new Map(DEFAULT_REWARDS.map((r) => [r.id, r]));
+  const offered = new Set(TET_LIXI_TABLE.filter((o) => o.kind === 'gift').map((o) => o.offer));
+  assert.ok(offered.size > 0, 'phải có ít nhất 1 offer quà lì xì');
+  for (const id of offered) {
+    const it = byId.get(id);
+    assert.ok(tetLixiOffer(id), `offer ${id} thiếu khai báo`);
+    assert.ok(it && it.cost <= 500, `lì xì offer ${id} = ${it?.cost} > 500`);
+  }
+  // Quét toàn bộ seed thật (user giả × mốc × 12 bao): 0 gift > 500.
+  let gifts = 0;
+  for (let u = 0; u < 200; u++) {
+    for (let idx = 0; idx < TET_LIXI_COUNT; idx++) {
+      const roll = tetLixiRoll(`u:sim${u}|on1|${idx}`);
+      if (roll.kind === 'gift') {
+        gifts++;
+        const it = byId.get(roll.offer);
+        assert.ok(it && it.cost <= 500, `lì xì rơi ${roll.offer} ${it?.cost}`);
+      }
+    }
+  }
+  assert.ok(gifts > 20, 'mô phỏng phải có gift để kiểm');
+}
+
+// 8) Catalog: không món nào > 1000 được lọt vào từ box (fromBox false cho mọi món > 1000).
+for (const r of DEFAULT_REWARDS) {
+  if (r.mystery) continue;
+  if (cap(r) > 1000) assert.equal(fromBox(r), false, `${r.id} (${r.cost}) vẫn lọt fromBox`);
+}
+
+console.log(`event-drop-cap-selftest: OK (${N} lượt/hộp, 0 lần >1000 trên mọi đường rơi quà; vnToday=${vnToday()})`);

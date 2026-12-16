@@ -20,23 +20,29 @@ export function diligenceStage(activeDays = 0, streak = 0) {
   return DILIGENCE_STAGES.find((s) => days >= s.days) || DILIGENCE_STAGES.at(-1);
 }
 
-// floorRatio   : sàn = giá hộp × floorRatio
-// capRatio     : trần thường = giá hộp × capRatio
-// maxRatio     : trần tuyệt đối
-// bigChance    : xác suất nhánh quà lớn (giữa capRatio và maxRatio)
-// Tên hộp đặt kiểu "gacha" cho vui: háo hức, đoán được độ xịn.
+// LUẬT TOÀN CỤC (sếp chốt 2026-12-16):
+// - Mọi event/mở quà random TUYỆT ĐỐI KHÔNG BAO GIỜ ra vật phẩm > 1000 điểm.
+//   Quà > 1000 chỉ đạt được bằng cày điểm + streak (đổi trong shop/streak), không qua random.
+// - Quà 500 < giá ≤ 1000 chỉ rơi rất hiếm (rareChance mỗi hộp ~0.8–1.6%).
+export const DROP_HARD_CAP = 1000;   // không event nào được random ra quà trên mức này
+export const DROP_RARE_ABOVE = 500;  // quà trên mức này tính là "hiếm"
+export const isDropAllowed = (r) => Number(r?.cost) > 0 && Number(r?.cost) <= DROP_HARD_CAP;
+
+// lo/hi    : dải giá quà thường (≤500) hộp hướng tới
+// rareChance: xác suất rơi quà hiếm (500 < giá ≤ 1000), chọn đều trong nhóm hiếm
+// Tên hộp đặt kiểu "gacha" cho vui: háo hức, đoán được độ xịn — nhưng quà đắt chỉ ra rất hiếm.
 export const MYSTERY_BOXES = [
-  { id: 'mystery-box', icon: '🎁', name: 'Hộp Bất Ngờ', cost: 300, floorRatio: 0.55, capRatio: 1.6, maxRatio: 2.7, bigChance: 0.02 },
-  { id: 'mystery-box-plus', icon: '🎊', name: 'Hộp Xịn Xò', cost: 800, floorRatio: 0.6, capRatio: 1.35, maxRatio: 6, bigChance: 0.01 },
-  { id: 'mystery-box-luxe', icon: '💝', name: 'Hộp Đổi Đời', cost: 1700, floorRatio: 0.68, capRatio: 1.32, maxRatio: 4.5, bigChance: 0.012 },
+  { id: 'mystery-box', icon: '🎁', name: 'Hộp Bất Ngờ', cost: 300, lo: 80, hi: 230, rareChance: 0.008 },
+  { id: 'mystery-box-plus', icon: '🎊', name: 'Hộp Xịn Xò', cost: 800, lo: 180, hi: 380, rareChance: 0.012 },
+  { id: 'mystery-box-luxe', icon: '💝', name: 'Hộp Đổi Đời', cost: 1700, lo: 260, hi: 480, rareChance: 0.016 },
 ];
 
-// Quà cao cấp (>= ngưỡng) không bao giờ ra từ hộp — chỉ đổi trực tiếp bằng điểm thật.
-// Quà "tierOnly" còn cần thêm mốc ngày (xem levels.js). Hộp không phải vé số trúng quà lớn.
-export const ELITE_MIN_COST = 4000;
+// Quà tierOnly (top 3, cần mốc ngày) không bao giờ ra từ hộp — chỉ đổi trực tiếp bằng
+// điểm thật + đủ ngày. fromBox giờ chặn luôn mọi món > DROP_HARD_CAP (1000).
+export const ELITE_MIN_COST = DROP_HARD_CAP;
 export const isTierOnly = (r) => !!r?.tierOnly;
 const baseCostOf = (r) => Number(r?.originalCost ?? r?.cost) || 0;
-export const fromBox = (r) => !isTierOnly(r) && baseCostOf(r) < ELITE_MIN_COST;
+export const fromBox = (r) => !isTierOnly(r) && baseCostOf(r) <= DROP_HARD_CAP;
 
 // Trọng số quanh giá mục tiêu, phạt nhẹ món đắt hơn mục tiêu để EV nằm dưới giá hộp.
 function pickWeighted(items, target, rng) {
@@ -58,39 +64,29 @@ function pickWeighted(items, target, rng) {
 // maxCost = trần giá quà theo cấp chăm chỉ: quà trên trần không bao giờ rơi ra.
 export function rollMysteryBox(boxCost, pool, opts = {}) {
   const rng = typeof opts === 'function' ? opts : (opts.rng || Math.random);
-  const activeDays = typeof opts === 'function' ? 0 : (opts.activeDays || 0);
-  const streak = typeof opts === 'function' ? 0 : (opts.streak || 0);
   const boxId = typeof opts === 'function' ? '' : (opts.boxId || '');
   const maxCost = typeof opts === 'function' ? Infinity : (Number(opts.maxCost) || Infinity);
-  const all = (pool || []).filter((r) => !r.mystery && fromBox(r) && Number(r.cost) > 0 && Number(r.cost) <= maxCost);
+  // Lọc cứng 3 lớp: không phải hộp, không tierOnly, giá > 0, ≤ trần cấp, và ≤ DROP_HARD_CAP (1000).
+  // Dù admin đặt maxCost cao bao nhiêu hay danh mục có món 20.000, random KHÔNG BAO GIỜ chạm.
+  const all = (pool || []).filter((r) => !r.mystery && fromBox(r) && Number(r.cost) > 0 && Number(r.cost) <= DROP_HARD_CAP && Number(r.cost) <= maxCost);
   if (!all.length) throw new Error('Danh mục quà trống');
 
   const box = MYSTERY_BOXES.find((b) => b.id === boxId) || MYSTERY_BOXES.find((b) => b.cost === boxCost) || MYSTERY_BOXES[0];
-  const stage = diligenceStage(activeDays, streak);
 
-  const floor = boxCost * box.floorRatio;
-  const normalCap = boxCost * box.capRatio;
-  const hardCap = boxCost * box.maxRatio;
+  // Danh mục chia 2 nhóm theo LUẬT TOÀN CỤC: thường (≤500) và hiếm (500 < giá ≤ 1000).
+  const normalPool = all.filter((r) => Number(r.cost) <= DROP_RARE_ABOVE);
+  const rarePool = all.filter((r) => Number(r.cost) > DROP_RARE_ABOVE);
 
-  // Cửa sổ hợp lệ, chặn cứng hai đầu. ponytail: hộp đắt hơn trần cấp (đã bị chặn mua)
-  // thì lùi về toàn bộ quà trong trần thay vì nổ; nâng cấp khi cần phân bậc quà theo cấp.
-  const inWindow = all.filter((r) => r.cost >= floor && r.cost <= hardCap);
-  if (!inWindow.length) inWindow.push(...all);
-
-  // 1) Nhánh quà lớn: chọn trong khoảng (trần thường, trần tuyệt đối]; thiếu thì lùi về gần nhất.
-  const bigPool = inWindow.filter((r) => r.cost > normalCap);
-  if (bigPool.length && rng() < Math.min(0.4, box.bigChance * stage.bigMult)) {
-    const hiRatio = Math.log(Math.min(box.maxRatio, bigPool.at(-1).cost / boxCost));
-    const target = boxCost * Math.exp(hiRatio * (0.6 + 0.4 * Math.sqrt(rng())));
-    return pickWeighted(bigPool, target, rng);
+  // 1) Nhánh hiếm: xác suất rareChance cố định theo hộp (không nhân mốc chăm chỉ, để luôn
+  // thật thấp). Chọn đều trong nhóm hiếm — ai mở cũng chỉ ~1% gặp, và không bao giờ > 1000.
+  if (rarePool.length && rng() < box.rareChance) {
+    return rarePool[Math.floor(rng() * rarePool.length) % rarePool.length];
   }
 
-  // 2) Nhánh thường: phủ đều từ sàn tới trần thường (log-uniform),
-  // để danh mục thưa giá vẫn không dồn hết vào một món.
-  const normalPool = inWindow.filter((r) => r.cost <= Math.max(normalCap, floor));
-  const source = normalPool.length ? normalPool : inWindow;
-  const lo = Math.log(Math.max(1, Math.min(...source.map((r) => r.cost))));
-  const hi = Math.log(Math.max(normalCap, floor * 1.01));
-  const target = Math.exp(lo + (hi - lo) * rng());
+  // 2) Nhánh thường: luôn chỉ trong nhóm ≤ 500 (nếu danh mục chưa có quà ≤ 500 thì lùi về all).
+  const source = normalPool.length ? normalPool : all;
+  const lo = Math.max(1, Math.min(box.lo, ...source.map((r) => r.cost)));
+  const hi = Math.max(lo * 1.01, Math.min(box.hi, Math.max(...source.map((r) => r.cost))));
+  const target = lo + (hi - lo) * rng();
   return pickWeighted(source, target, rng);
 }

@@ -208,13 +208,9 @@ function showStory(L, s, already){
 }
 
 /* ---------- bức tranh + quà đặc biệt ---------- */
-/* Quà đặc biệt cuối mỗi địa danh: vật phẩm shop < 2000 điểm (không cộng XP) */
-const SPECIAL = {
-  v1: ['Bộ xếp hình Lego (550đ)','Tai nghe nhét tai (700đ)','Máy ảnh in ảnh mini (550đ)',
-       'Bàn phím cơ mini (800đ)','Bộ màu nước chuyên nghiệp (1600đ)','Loa bluetooth mini (550đ)'],
-  v2: ['Áo khoác tuỳ chọn (320đ)','Balo đi học (240đ)','Set vòng tay dễ thương (170đ)',
-       'Bộ 3 cuốn truyện tranh (210đ)','Bộ flashcard tự làm (80đ)'],
-};
+/* Quà đặc biệt cuối mỗi địa danh: lấy từ js/vung-data.js (L.reward), mọi quà ≤ 500 điểm
+   theo luật toàn cục 2026-12-16 (quà > 500 chỉ rơi cực hiếm, > 1000 tuyệt đối không). */
+const shopRewardText = (L) => L.reward || 'quà trong shop';
 /* Điểm khi hoàn thành bức tranh của mỗi địa danh */
 const PAINT_XP = 20;
 let paintSeq = 0;  // đánh số lần mở khung tranh: ảnh về muộn của lần trước bị bỏ
@@ -243,13 +239,13 @@ function openPaint(L, already){
     $('p-ok').textContent = 'Đóng';
     $('p-ok').onclick = ()=> $('paint').classList.remove('on');
   } else {
-    $('p-trea').innerHTML = `<b>+${PAINT_XP} điểm</b> · Quà đặc biệt: <b>${L.reward || (SPECIAL[REGION.id] || SPECIAL.v1)[0]}</b>`;
+    $('p-trea').innerHTML = `<b>+${PAINT_XP} điểm</b> · Quà đặc biệt: <b>${shopRewardText(L)}</b>`;
     $('p-ok').textContent = 'Nhận quà đặc biệt';
     $('p-ok').onclick = ()=>{
       ST[L.id].assembled = true;
       renderBar();
       $('paint').classList.remove('on');
-      toastReward(L.reward || (SPECIAL[REGION.id] || SPECIAL.v1)[0]);
+      toastReward(shopRewardText(L));
       claim('painting', L);
       if (LANDMARKS.every(x=>ST[x.id].assembled)) setTimeout(regionDone, 700);
     };
@@ -564,7 +560,6 @@ function drawPainting(cv, L){
   vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,.55)');
   c.fillStyle=vg; c.fillRect(0,0,W,H);
 }
-LANDMARKS.forEach((L,k)=>{ L.reward = (SPECIAL[REGION.id] || SPECIAL.v1)[k % (SPECIAL[REGION.id] || SPECIAL.v1).length]; });
 // paintingNote nằm trong js/vung-data.js theo từng địa danh (vùng 1 và vùng 2 khác nhau).
 
 renderBar();

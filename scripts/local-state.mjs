@@ -1,6 +1,6 @@
 // Logic thuần cho server local. Không dùng để hiển thị; dễ test bằng Node.
 import { DEFAULT_REWARDS, DEFAULT_CHEERS, rollMysteryBox } from '../js/rewards.js';
-import { fromBox } from '../js/mystery-box.js';
+import { fromBox, DROP_HARD_CAP } from '../js/mystery-box.js';
 import { levelFor, isRewardUnlocked, daysFor, rewardGate, maskedRewardIds } from '../js/levels.js';
 import { claimCardMission, cardMissionsForClient, cardsOf, awardLevelCards, addCards } from './mini-games.mjs';
 import { RECENT_MAX } from './math-algebra.mjs';
@@ -156,12 +156,15 @@ export { regionOf };
 // js/vung-data.js (`gift`), nhưng file đó là script trình duyệt nên server giữ bản sao;
 // region-selftest so khớp 2 bên để thêm/đổi quà không bị lệch.
 export const LANDMARK_GIFTS = {
-  sondoong: 'lego-set', sapa: 'earbuds', thanhho: 'mini-camera', ghenh: 'keyboard-mini', babie: 'art-pro-set', bautrang: 'speaker-mini',
+  // LUẬT TOÀN CỤC 2026-12-16: quà địa danh phải ≤ 500 điểm (quà > 500 chỉ rơi cực hiếm qua hộp,
+  // > 1000 tuyệt đối không rơi). Trước đây sondoong/thanhho/bautrang 550, sapa 700, ghenh 800,
+  // babie 1600 — bug sếp báo 2026-12-16.
+  sondoong: 'calculator', sapa: 'headphones', thanhho: 'powerbank', ghenh: 'badminton', babie: 'comic-set-5', bautrang: 'backpack',
   v2dongvan: 'shirt-premium', v2mapileng: 'backpack', v2lungcu: 'jewelry-set', v2vuong: 'comic-choose', v2saphin: 'flashcard-set',
   v3cuchi: 'notebook-set', v3quangtri: 'comic-vietnamese', v3dongloc: 'bookmark-set', v3longbien: 'fountain-pen', v3pacbo: 'flashcard-set',
   v4culaocham: 'jewelry-set', v4condao: 'shirt-basic', v4lyson: 'comic-choose', v4phuquoc: 'backpack', v4nhathang: 'headphones',
   v5hue: 'book-study', v5hoian: 'photo-print', v5myson: 'novel-teen', v5baidinh: 'desk-lamp', v5ponagar: 'board-game',
-  v6wall: 'lego-set', v6colosseum: 'headphones', v6machu: 'puzzle-500', v6giza: 'trading-cards', v6eiffel: 'photo-print',
+  v6wall: 'shoes-basic', v6colosseum: 'headphones', v6machu: 'puzzle-500', v6giza: 'trading-cards', v6eiffel: 'photo-print',
 };
 // Tên hiển thị của địa danh — chỉ để sổ cái ghi lý do đọc được ("+30 · Hang Sơn Đoòng").
 // region-selftest so khớp với js/vung-data.js để không lệch.
@@ -1030,7 +1033,9 @@ export function applyAction(data, userId, action, actionId) {
       // sinh đơn thứ 2. Nếu đơn cũ đã bị cắt khỏi giỏ (giữ 200 đơn gần nhất) thì tạo lại
       // cùng rid để admin vẫn thấy đúng một đơn.
       const giftId = LANDMARK_GIFTS[id];
-      const item = giftId ? (config.rewards || []).find((r) => r.id === giftId) : null;
+      const giftItem = giftId ? (config.rewards || []).find((r) => r.id === giftId) : null;
+      // Chặn cứng toàn cục: quà địa danh không bao giờ > 1000 điểm (kể cả admin sửa giá).
+      const item = giftItem && Number(giftItem.cost) > 0 && Number(giftItem.cost) <= DROP_HARD_CAP ? giftItem : null;
       if (item) {
         const rid = `gift-${id}`;
         if (!(state.redemptions || []).some((o) => isObj(o) && o.rid === rid)) {
