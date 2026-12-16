@@ -1643,6 +1643,34 @@ async function checkCardNotice(tries = 0) {
   } finally { cardNoticeBusy = false; }
 }
 
+// Thông báo hệ thống realtime (hàng đợi per-user). Hiện popup 1 lần, ack SAU khi hiện
+// để lỡ tắt app giữa chừng thì lần mở sau vẫn còn. Online: ping 15s mang về ngay.
+let noticeBusy = false;
+async function checkSystemNotice(tries = 0) {
+  if (noticeBusy) return;
+  const list = Array.isArray(getState().notices) ? getState().notices : [];
+  const n = list.find((x) => x && !x.seen && x.text);
+  if (!n) return;
+  // Đợi mọi dialog/modal khác (quà, điểm danh, khúc mắc...) đóng rồi mới hiện để không chồng.
+  if ((document.querySelector('dialog[open]') || document.querySelector('.reward-modal.is-open')) && tries < 40) { setTimeout(() => checkSystemNotice(tries + 1).catch(() => {}), 1500); return; }
+  noticeBusy = true;
+  try {
+    await confirmDialog({
+      icon: '📢',
+      title: 'Thông báo từ hệ thống',
+      body: esc(n.text),
+      confirm: 'Đã hiểu',
+      cancel: 'Đóng',
+      tone: 'muted',
+    });
+    // Ack rồi mới xoá khỏi RAM; ack lỗi mạng thì giữ lại cho lần sau.
+    await api('action', { action: { type: 'ackNotice', noticeId: n.id }, actionId: actionId() }).catch(() => {});
+    getState().notices = (getState().notices || []).filter((x) => x && x.id !== n.id);
+    await saveState();
+  } finally { noticeBusy = false; }
+  if ((getState().notices || []).some((x) => x && !x.seen && x.text)) setTimeout(() => checkSystemNotice().catch(() => {}), 500);
+}
+
 // Chương trình mới: mỗi chương trình 1 lần/user (server giữ promoSeenIds).
 async function checkPromoNews() {
   const s = getState();
@@ -2679,8 +2707,9 @@ async function hydrate() {
     const showEvent = () => checkEventNews().catch(() => {});
     const showInvite = () => checkMiniInvite().catch(() => {});
     const showCards = () => checkCardNotice().catch(() => {});
-    if (data.dailyVisit || (data.gifts || []).length) setTimeout(() => { showNews(); setTimeout(() => { showPromo(); showEvent(); showInvite(); showCards(); }, 600); }, 1200);
-    else { showNews(); setTimeout(() => { showPromo(); showEvent(); showInvite(); showCards(); }, 600); }
+    const showNotice = () => checkSystemNotice().catch(() => {});
+    if (data.dailyVisit || (data.gifts || []).length) setTimeout(() => { showNews(); setTimeout(() => { showPromo(); showEvent(); showInvite(); showCards(); showNotice(); }, 600); }, 1200);
+    else { showNews(); setTimeout(() => { showPromo(); showEvent(); showInvite(); showCards(); showNotice(); }, 600); }
   } finally { busy = false; }
 }
 
@@ -2773,6 +2802,11 @@ async function pollConn() {
   polling = true;
   try {
     const ping = await api('ping');
+    // Thông báo hệ thống realtime: ping 15s mang về → hiện popup ngay, không cần reload.
+    if (Array.isArray(ping.notices)) {
+      getState().notices = ping.notices;
+      if (ping.notices.length) checkSystemNotice().catch(() => {});
+    }
     // shopV đổi (admin sửa/thêm/xoá quà, hoặc sửa code rồi restart server) -> nạp lại
     // danh mục quà + bật thông báo "quà mới". Không đụng configV: chỉ thay đổi SỐ ĐIỂM mới
     // cần nạp lại ngay, còn sửa quà thì hydrate chạy sau mỗi 5 phút là đủ, đỡ giật UI.

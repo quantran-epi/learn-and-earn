@@ -6,7 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync, openSync, fsyncSync, closeSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, clientRewards, day, DEFAULT_REWARDS, effectiveRewards, expiredPromotions, formatUserReport, giftPoints, logCards, logPoints, makeExam, EMPTY_STATE, newData, promoConflict, promotionsOf, readState, runningPromotions, seedUser, stateForClient, writeState, eventWindowsFor, rewardLimit } from './local-state.mjs';
+import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, clientRewards, day, DEFAULT_REWARDS, effectiveRewards, expiredPromotions, formatUserReport, giftPoints, logCards, logPoints, makeExam, EMPTY_STATE, newData, promoConflict, promotionsOf, readState, runningPromotions, seedUser, stateForClient, writeState, eventWindowsFor, rewardLimit, pushNotice, unseenNotices } from './local-state.mjs';
 import { REWARD_PRESETS } from '../js/rewards.js';
 import { createAdmin } from './admin-api.mjs';
 import { createBackup } from './backup.mjs';
@@ -607,6 +607,19 @@ async function adminCommand(text) {
     writeState(data, id, state);
     save();
     return send(`${amount > 0 ? '➕' : '➖'} Đã ${amount > 0 ? 'cộng' : 'trừ'} ${Math.abs(amount)}✦ cho ${id}.\nSố dư mới: ${next}✦${giftNote}`, kb([[btn(`👤 ${id}`, `user:${id}`)], [btn('👥 Users', 'menu:users')]]));
+  }
+  if (cmd === '/notice' || cmd === '/thongbao') {
+    // /notice <userId> <nội dung> — gửi thông báo hệ thống realtime tới 1 user (hàng đợi per-user).
+    const id = clean(args[0], 20);
+    const text = args.slice(1).join(' ').trim();
+    if (!USER_ID_RE.test(id) || !text) return send('Dùng: /notice <userId> <nội dung>\nVí dụ: /notice u:quantrandev Hệ thống bồi hoàn 373 điểm nhé!', kb([[btn('👥 Users', 'menu:users')]]));
+    if (!data.users[id]) return send(`Chưa có user ${id} trong hệ thống.`);
+    const state = readState(data, id);
+    let n;
+    try { n = pushNotice(state, text); } catch (err) { return send(`Chưa gửi được: ${err.message}`); }
+    writeState(data, id, state);
+    save();
+    return send(`📣 Đã xếp thông báo cho ${id} (${n.id}):\n“${n.text}”\nUser đang online sẽ thấy trong ~15s, offline thì lần mở sau.`, kb([[btn(`👤 ${id}`, `user:${id}`)]]));
   }
   if (cmd === '/users') {
     const users = Object.entries(data.users).map(([id, s]) => ({ id, ...readState(data, id) })).sort((a, b) => b.xp - a.xp);
@@ -1352,9 +1365,13 @@ createServer(async (req, res) => {
       save();
     }
     const gifts = (state.gifts || []).filter((g) => g && !g.seen);
-    return sendJson(res, { ok: true, state: stateForClient(state, userId), dailyVisit: visitGain, gifts, cheers: activeCheers(config), rewards: clientRewards(config, userId, state), rate: config.rate, eventWindows: eventWindowsFor(readState(data, userId), config), ...promoFields(state, config), configV: String(config.configV), ...shopFields(state, config) }, 200, origin);
+    return sendJson(res, { ok: true, state: stateForClient(state, userId), dailyVisit: visitGain, gifts, notices: unseenNotices(state), cheers: activeCheers(config), rewards: clientRewards(config, userId, state), rate: config.rate, eventWindows: eventWindowsFor(readState(data, userId), config), ...promoFields(state, config), configV: String(config.configV), ...shopFields(state, config) }, 200, origin);
   }
-  if (type === 'ping') { if (presence.touch(userId)) notePresence(userId); return sendJson(res, { ok: true, cheers: activeCheers(config), rewards: clientRewards(config, userId, readState(data, userId)), rate: config.rate, eventWindows: eventWindowsFor(readState(data, userId), config), ...promoFields(readState(data, userId), config), configV: String(config.configV), ...shopFields(readState(data, userId), config) }, 200, origin); }
+  if (type === 'ping') {
+    if (presence.touch(userId)) notePresence(userId);
+    const stPing = readState(data, userId);
+    return sendJson(res, { ok: true, notices: unseenNotices(stPing), cheers: activeCheers(config), rewards: clientRewards(config, userId, stPing), rate: config.rate, eventWindows: eventWindowsFor(stPing, config), ...promoFields(stPing, config), configV: String(config.configV), ...shopFields(stPing, config) }, 200, origin);
+  }
   if (type === 'action') {
     try {
       const xpBefore = Number(readState(data, userId).xp) || 0;

@@ -361,7 +361,7 @@ assert.deepEqual(await get('auth:v1'), { userId: '555123456' }, 'IndexedDB get m
 assert.equal(await get('missing'), undefined);
 
 // Server local: tự chấm từ nội dung thật, giới hạn 2 lượt/môn/ngày, không tin điểm client.
-const { activePromo, applyAction: localApply, DEFAULT_REWARDS, effectiveRewards, makeExam, newData: localNewData, readState: localRead } = await import(new URL('../scripts/local-state.mjs', import.meta.url));
+const { activePromo, applyAction: localApply, DEFAULT_REWARDS, effectiveRewards, makeExam, newData: localNewData, readState: localRead, pushNotice, unseenNotices } = await import(new URL('../scripts/local-state.mjs', import.meta.url));
 const { comboFactor, missionsFor, missionProgress, chaptersOf, chapterKey, rankOfLevel, rollCard, collectionOf, setStatus, cardsInRank, SET_THEMES, LIFE_BOX, periodMissions, weekKey, monthKey, WEEKLY_POOL, MONTHLY_POOL, MISSION_POOL } = await import(new URL('../js/progress.js', import.meta.url));
 const allCorrect = (list) => Object.fromEntries(list.map((q) => [q.id, q.answer]));
 // Combo: bài toàn đúng (>=4 câu) được x1.25; các test dưới đều làm đúng hết.
@@ -821,5 +821,29 @@ assert.equal(promoBuy.state.redemptions[0].cost, 80, 'order records promo price'
 promoData.config.promo = { percent: 20, endsAt: Date.now() - 1 };
 assert.equal(activePromo(promoData.config), null, 'expired promo inactive');
 assert.equal(effectiveRewards(promoData.config).at(0).cost, 100, 'expired promo restores cost');
+
+// Thông báo hệ thống per-user (951667238): hàng đợi, hiện 1 lần, offline vẫn còn, ack đúng user.
+{
+  const nd = localNewData();
+  const u1 = 'u:noticetest1', u2 = 'u:noticetest2';
+  nd.users[u1] = localRead(nd, u1);
+  nd.users[u2] = localRead(nd, u2);
+  const st = localRead(nd, u1);
+  const n = pushNotice(st, 'Hệ thống bồi hoàn 373 điểm. Chúc bạn vui học!');
+  assert.equal(unseenNotices(st).length, 1);
+  nd.users[u1] = st;
+  assert.equal(unseenNotices(localRead(nd, u1)).length, 1, 'offline: lần mở sau vẫn còn thông báo');
+  assert.equal(unseenNotices(localRead(nd, u2)).length, 0, 'thông báo chỉ của đúng user');
+  assert.throws(() => localApply(nd, u2, { type: 'ackNotice', noticeId: n.id }, 'nt-wrong'), /Không tồn tại|không tồn tại/, 'user khác không ack được');
+  assert.equal(unseenNotices(localRead(nd, u1)).length, 1, 'ack sai user không làm mất thông báo');
+  localApply(nd, u1, { type: 'ackNotice', noticeId: n.id }, 'nt-ack');
+  assert.equal(unseenNotices(localRead(nd, u1)).length, 0, 'ack xong không hiện lại');
+  assert.equal(localApply(nd, u1, { type: 'ackNotice', noticeId: n.id }, 'nt-ack').duplicate, true, 'ack lặp idempotent');
+  const st2 = localRead(nd, u1);
+  for (let i = 0; i < 25; i++) pushNotice(st2, `tb ${i}`);
+  assert.ok(st2.notices.length <= 20, 'hàng đợi tối đa 20');
+  assert.throws(() => pushNotice(st2, '   '), /trống/);
+  assert.equal(unseenNotices({ notices: undefined }).length, 0, 'dữ liệu cũ không có notices vẫn chạy');
+}
 
 console.log(`OK — ${Object.keys(STEPS).length} môn, ${lessons} bài, ${questions} câu, đề thi ngẫu nhiên (bỏ đề fix cứng), worker login/server-state/admin/inline-button/AI-bridge checks passed`);

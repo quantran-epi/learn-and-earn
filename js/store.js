@@ -33,6 +33,7 @@ const defaultState = () => ({
   cards: 0,         // thẻ bài: lượt chơi minigame đổi bằng thẻ
   cardMissions: [], // nhiệm vụ thưởng thẻ (server tính tiến độ)
   cardNotice: null, // admin tặng thẻ chưa đọc: { n, at } — server gộp số
+  notices: [],      // thông báo hệ thống chưa đọc: [{ id, text, at }] — hàng đợi per-user
   shopV: '',        // bản danh mục quà trên server
   shopSeenV: '',    // bản user đã báo (máy này) — chặn popup lặp
   shopNew: null,    // { version, ids } server trả khi user CHƯA xem bản này
@@ -71,6 +72,7 @@ export function applyServer(data) {
   if (typeof server.streak === 'number') state.streak = server.streak;
   if (typeof server.activeDays === 'number') state.activeDays = server.activeDays;
   if (Array.isArray(server.gifts)) state.gifts = server.gifts;
+  if (Array.isArray(server.notices)) state.notices = server.notices.filter((n) => n && !n.seen);
   if (Array.isArray(data.cheers) && data.cheers.length) state.cheers = data.cheers;
   if (server.daily) state.daily = { ...state.daily, ...server.daily };
   if (Array.isArray(server.missions)) state.missions = server.missions;

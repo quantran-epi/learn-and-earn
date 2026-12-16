@@ -73,6 +73,9 @@ function gradeAnswers(subject, answers, expectedIds = null) {
 const setKey = (ids) => [...ids].sort().join(',');
 export const EMPTY_STATE = () => ({
   xp: 0, streak: 0, activeDays: 0, lastActiveDay: '', lastVisitDay: '', gifts: [],
+  // Thông báo hệ thống per-user (hàng đợi): [{id, text, at, seen}]. Hiện popup 1 lần,
+  // offline thì lần mở sau vẫn thấy. Tối đa 20 cái/user (cũ nhất bị đẩy ra).
+  notices: [],
   daily: { date: '', done: 0, goal: 3, scored: {}, counters: emptyCounters(), claimed: [] },
   progress: {}, chapters: {}, cardCopies: {}, spentCards: {}, lifeBoxClaimed: false, lastExamIds: {}, issuedExams: {},
   regions: {},
@@ -525,6 +528,10 @@ export function readState(data, userId) {
   delete state.usedExamSets;
   delete state.examDays;
   for (const key of ['rewards', 'redemptions', 'history', 'gifts']) if (!Array.isArray(state[key])) state[key] = [];
+  state.notices = (Array.isArray(saved.notices) ? saved.notices : [])
+    .filter((n) => isObj(n) && typeof n.text === 'string' && n.text)
+    .map((n) => ({ id: String(n.id || ''), text: clean(n.text, 300), at: Number(n.at) || 0, seen: n.seen === true }))
+    .slice(-20);
   // Kỳ tuần/tháng: sang kỳ mới thì bộ đếm và danh sách đã nhận tự reset.
   const wk = weekKey();
   const mo = monthKey();
@@ -590,6 +597,19 @@ export function giftPoints(state, amount, note = '') {
   const g = { id: `g-${Date.now()}-${Math.floor(Math.random() * 1000)}`, amount: Math.round(amount), note: clean(note, 120), at: Date.now(), seen: false };
   state.gifts = [...(state.gifts || []), g].slice(-50);
   return g;
+}
+
+// Thông báo hệ thống cho 1 user (hàng đợi, xem 1 lần). Trả về bản ghi vừa tạo.
+export function unseenNotices(state) {
+  return (Array.isArray(state?.notices) ? state.notices : []).filter((n) => isObj(n) && n.text && !n.seen).map((n) => ({ id: n.id, text: n.text, at: n.at }));
+}
+
+export function pushNotice(state, text, now = Date.now()) {
+  const t = clean(text, 300).trim();
+  if (!t) throw new Error('Nội dung thông báo không được để trống');
+  const n = { id: `n-${now}-${Math.floor(Math.random() * 1000)}`, text: t, at: now, seen: false };
+  state.notices = [...(state.notices || []), n].slice(-20);
+  return n;
 }
 
 export function touchDay(state) {
@@ -693,7 +713,7 @@ export function stateForClient(state, userId) {
   });
   const collection = collectionOf(state.cardCopies, state.spentCards);
   const cardMissions = cardMissionsForClient(state, daily.counters);
-  return { ...state, streak: streakForClient(state), daily, missions, cardMissions, cards: cardsOf(state), cardNotice: isObj(state.cardNotice) ? { ...state.cardNotice } : null, periodMissions: periods, collection, allSetsReady: allSetsReady(state.cardCopies, state.spentCards), lifeBox: LIFE_BOX, shopV: shopVersionOf(state) };
+  return { ...state, notices: unseenNotices(state), streak: streakForClient(state), daily, missions, cardMissions, cards: cardsOf(state), cardNotice: isObj(state.cardNotice) ? { ...state.cardNotice } : null, periodMissions: periods, collection, allSetsReady: allSetsReady(state.cardCopies, state.spentCards), lifeBox: LIFE_BOX, shopV: shopVersionOf(state) };
 }
 
 // Bản "danh mục quà" user đã được báo gần nhất — dedupe theo từng user.
@@ -1463,6 +1483,12 @@ export function applyAction(data, userId, action, actionId) {
     const hit = (state.gifts || []).filter((x) => isObj(x) && (gid === '*' || x.id === gid));
     if (!hit.length) throw new Error('Quà không tồn tại');
     hit.forEach((g) => { g.seen = true; });
+  } else if (a.type === 'ackNotice') {
+    // Đã đọc thông báo hệ thống — chỉ đánh dấu của CHÍNH user này.
+    const nid = clean(a.noticeId, 60);
+    const hit = (state.notices || []).find((x) => isObj(x) && x.id === nid);
+    if (!hit) throw new Error('Thông báo không tồn tại');
+    hit.seen = true;
   } else if (a.type === 'ackPromo') {
     // Đã xem popup chương trình này. Ghi id chương trình (không phải "đã tắt"), để
     // chương trình mới vẫn được báo. Giữ mảng, không ghi đè lẫn nhau khi chạy song song.
