@@ -404,6 +404,27 @@
       load();
     }, function () { btn.disabled = false; note('Lỗi mạng', true); });
   }
+  // Hạn sự kiện đang áp cho 1 user: khung riêng của user, không có thì khung chung của loại.
+  // Trạng thái theo ngày VN (endAt tính cả ngày; hết hạn từ 00:00 hôm sau, giờ VN).
+  function evWindowOf(u) {
+    var w = (u && u.windows && u.windows[evType]) || (state.eventWindows || {})[evType] || null;
+    var startAt = w && /^\d{4}-\d{2}-\d{2}$/.test(w.startAt || '') ? w.startAt : '';
+    var endAt = w && /^\d{4}-\d{2}-\d{2}$/.test(w.endAt || '') ? w.endAt : '';
+    if (!startAt && !endAt) return null;
+    return { startAt: startAt, endAt: endAt, own: !!(u && u.windows && u.windows[evType]) };
+  }
+  function evWindowText(u) {
+    var w = evWindowOf(u);
+    if (!w) return 'không giới hạn thời gian';
+    var today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+    var range = (w.startAt || '…') + ' → ' + (w.endAt || '…');
+    var phase;
+    if (w.startAt && today < w.startAt) phase = 'sắp mở';
+    else if (w.endAt && today > w.endAt) phase = 'ĐÃ HẾT HẠN';
+    else if (w.endAt && today === w.endAt) phase = 'hết hạn HÔM NAY';
+    else phase = 'đang trong hạn';
+    return phase + ' · ' + range + (w.own ? ' (riêng)' : ' (chung)');
+  }
   function renderEvents() {
     renderEventType();
     var us = state.users || [];
@@ -412,7 +433,7 @@
       var isTest = (u.testTypes || []).indexOf(evType) >= 0;
       return '<li class="item ev-row">'
         + '<span class="item-main"><span class="item-name">' + esc(u.id) + (u.all ? ' 🧪' : '') + '</span>'
-        + '<span class="item-sub">' + u.xp + '\u2726 · ' + (on ? 'đang bật' : 'chưa bật') + '</span></span>'
+        + '<span class="item-sub">' + u.xp + '\u2726 · ' + (on ? 'đang bật' : 'chưa bật') + ' · hạn: ' + esc(evWindowText(u)) + '</span></span>'
         + (on
           ? '<label class="ev-test-lb"><input type="checkbox" data-ev-test="' + esc(u.id) + '"' + (isTest ? ' checked' : '') + '> Chế độ test loại này</label>'
             + '<button class="btn-sm btn-ghost danger" type="button" data-ev-rm="' + esc(u.id) + '">Gỡ</button>'
