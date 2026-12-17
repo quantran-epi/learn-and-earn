@@ -160,8 +160,8 @@ export { regionOf };
 // js/vung-data.js (`gift`), nhưng file đó là script trình duyệt nên server giữ bản sao;
 // region-selftest so khớp 2 bên để thêm/đổi quà không bị lệch.
 // Quà thật của từng địa danh (id trong danh mục quà). LUẬT TOÀN CỤC sếp chốt 2026-12-16:
-// quà địa danh là quà NHỎ < 200 điểm (phần lớn); nhóm 200–499 rơi thấp; >=500 rất hiếm;
-// >=1000 TUYỆT ĐỐI không bao giờ rơi. Bảng này giữ id cũ để region-selftest so khớp
+// quà địa danh là quà NHỎ < 200 điểm (phần lớn); nhóm 200–499 rơi rất thấp; 500–799 cực hiếm;
+// >=800 TUYỆT ĐỐI không bao giờ rơi (sếp chốt 2026-12-16, 951667256). Bảng này giữ id cũ để region-selftest so khớp
 // js/vung-data.js; khi mở tranh, server quay quà theo bậc (LANDMARK_GIFT_TIERS) nên
 // mỗi địa danh có thể ra món khác trong nhóm rẻ, không còn chắc chắn món 200–800 như trước.
 export const LANDMARK_GIFTS = {
@@ -172,8 +172,8 @@ export const LANDMARK_GIFTS = {
   v5hoian: 'color-pen', v5myson: 'cash-20k', v5baidinh: 'puzzle-500', v5ponagar: 'fountain-pen', v6wall: 'nail-kit', v6colosseum: 'cap',
   v6machu: 'sandals', v6giza: 'fried-chicken', v6eiffel: 'plush-mini',
 };
-// Bậc quà khi mở tranh (xác suất): 96% quà < 200; 3% quà 200–499; 1% quà 500–999; 0 >=1000.
-export const LANDMARK_GIFT_TIERS = { cheap: 0.80, mid: 0.13, rare: 0.07 }; // sếp chốt 2026-12-16: >=500 7%, 200–499 13%, <200 80%; >=1000 cấm
+// Bậc quà khi mở tranh (xác suất): 97% quà < 200; 2.5% quà 200–499; 0.5% quà 500–799; 0 >=800.
+export const LANDMARK_GIFT_TIERS = { cheap: 0.97, mid: 0.025, rare: 0.005 }; // sếp chốt 2026-12-16 (951667255/256): 200–499 ~2.5%, >=500 ~0.5%; >=800 cấm tuyệt đối
 // Tên hiển thị của địa danh — chỉ để sổ cái ghi lý do đọc được ("+30 · Hang Sơn Đoòng").
 // region-selftest so khớp với js/vung-data.js để không lệch.
 export const LANDMARK_NAMES = {
@@ -1126,8 +1126,8 @@ export function applyAction(data, userId, action, actionId) {
       // Idempotent theo (user, địa danh): rid cố định + mốc rec.giftRid; mở lại không
       // sinh đơn thứ 2. Nếu đơn cũ đã bị cắt khỏi giỏ (giữ 200 đơn gần nhất) thì tạo lại
       // cùng rid để admin vẫn thấy đúng một đơn.
-      // LUẬT TOÀN CỤC 2026-12-16: quà địa danh KHÔNG còn gán chắc món 200–800. Quay theo
-      // 3 bậc: 96% < 200 điểm, 3% 200–499, 1% 500–999 (hiếm), 0% >= 1000 (cấm tuyệt đối).
+      // LUẬT TOÀN CỤC 2026-12-16 (951667255/256): quà địa danh KHÔNG gán chắc món 200+. Quay
+      // theo 3 bậc: 97% < 200 điểm, 2.5% 200–499, 0.5% 500–799; 0% >= 800 (cấm tuyệt đối).
       // RNG tất định theo (userId, mốc mở tranh, địa danh) để mở lại/refresh không đổi quà,
       // và server là nơi quyết định (client không chọn được). Kho quà lấy từ config (admin
       // sửa giá vẫn đúng luật vì lọc theo giá thật).

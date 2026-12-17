@@ -211,8 +211,8 @@ function showStory(L, s, already){
 }
 
 /* ---------- bức tranh + quà đặc biệt ---------- */
-/* Quà đặc biệt cuối mỗi địa danh: lấy từ js/vung-data.js (L.reward), mọi quà ≤ 500 điểm
-   theo luật toàn cục 2026-12-16 (quà > 500 chỉ rơi cực hiếm, > 1000 tuyệt đối không). */
+/* Quà đặc biệt cuối mỗi địa danh: lấy từ js/vung-data.js (L.reward), mọi quà < 200 điểm
+   theo luật toàn cục 2026-12-16 (quà >= 200 rơi rất thấp, >= 800 tuyệt đối không). */
 const shopRewardText = (L) => L.reward || 'quà trong shop';
 /* Điểm khi hoàn thành bức tranh của mỗi địa danh */
 const PAINT_XP = 20;
