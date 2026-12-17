@@ -758,12 +758,26 @@
   // ---------- Cấu hình ----------
   function renderConfig() {
     $('c-rate').value = state.rate;
+    $('c-secret').checked = state.secretRewards !== false;
     $('c-cheers').innerHTML = (state.cheers || []).map(function (t, i) {
       return '<li class="item item-static"><span class="item-main"><span class="item-name">' + (i + 1) + '. ' + esc(t) + '</span></span>'
         + '<button class="btn btn-ghost btn-sm" data-cheer-edit="' + i + '">Sửa</button>'
         + '<button class="btn btn-ghost btn-sm danger" data-cheer-del="' + i + '" aria-label="Xoá câu ' + (i + 1) + '">Xoá</button></li>';
     }).join('') || '<li><p class="muted">Chưa có câu nào.</p></li>';
   }
+
+  $('c-secret').onchange = function () {
+    var box = this;
+    var on = box.checked;
+    box.disabled = true;
+    api('secret-rewards', { on: on }).then(function (res) {
+      box.disabled = false;
+      if (!res.body.ok) { box.checked = !on; return note(res.body.error || 'Chưa lưu được', true); }
+      state.secretRewards = res.body.secretRewards !== false;
+      box.checked = state.secretRewards;
+      note(state.secretRewards ? 'Đã bật quà bí mật' : 'Đã tắt quà bí mật — user sẽ thấy tên thật');
+    });
+  };
 
   $('c-rate-save').onclick = function () {
     var btn = this;

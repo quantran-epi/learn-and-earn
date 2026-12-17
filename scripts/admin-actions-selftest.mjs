@@ -161,10 +161,38 @@ data.users['u:ev2'].eventSeen = ['winter12', 'sponza'];
 J(await post('/admin/api/event', { type: 'winter12', userIds: ['u:ev2'], push: true }, auth));
 assert.deepEqual(readState(data, 'u:ev2').eventSeen, ['sponza'], 'chỉ xoá loại vừa push');
 
+// --- Quà bí mật: mặc định bật, tắt/bật qua admin, bump configV, audit log, state admin thấy cờ ---
+{
+  const st0 = J(get('/admin/api/state', { ...XFF, cookie: csrf }));
+  assert.equal(st0.secretRewards, true, 'mặc định bật');
+  assert.equal(data.config.secretRewards, true, 'config mặc định bật');
+  const v0 = data.config.configV;
+  let r = J(await post('/admin/api/secret-rewards', { on: false }, auth));
+  assert.equal(r.ok, true);
+  assert.equal(r.secretRewards, false);
+  assert.equal(data.config.secretRewards, false, 'lưu vào config');
+  assert.ok(data.config.configV > v0, 'bump configV để app nạp lại');
+  assert.equal(J(get('/admin/api/state', { ...XFF, cookie: csrf })).secretRewards, false, 'admin state thấy cờ');
+  const last = data.admin.log[data.admin.log.length - 1];
+  assert.equal(last.action, 'secret-rewards', 'có audit log');
+  assert.deepEqual(last.before, { secretRewards: true });
+  assert.deepEqual(last.after, { secretRewards: false });
+  const v1 = data.config.configV;
+  r = J(await post('/admin/api/secret-rewards', { on: false }, auth));
+  assert.equal(r.ok, true);
+  assert.equal(data.config.configV, v1, 'bấm lại cùng trạng thái: không bump, không ghi log thêm');
+  r = J(await post('/admin/api/secret-rewards', { on: true }, auth));
+  assert.equal(r.secretRewards, true, 'bật lại được');
+  assert.ok(data.config.configV > v1);
+  assert.equal((await post('/admin/api/secret-rewards', { on: false })).o.status, 404, 'chưa đăng nhập bị chặn');
+  assert.equal(data.config.secretRewards, true, 'không đổi khi chưa đăng nhập');
+}
+
 // --- Reset: chỉ config, user còn nguyên ---
 const xpBefore = readState(data, 'u:aaa').xp;
 assert.equal(J(await post('/admin/api/reset', {}, auth)).ok, true);
 assert.equal(data.config.rate, 1);
+assert.equal(data.config.secretRewards, true, 'reset -> quà bí mật về mặc định bật');
 assert.equal(readState(data, 'u:aaa').xp, xpBefore, 'reset không đụng điểm user');
 
 // --- version.json: stamp idempotent, cùng hash cho sw.js và version.json ---

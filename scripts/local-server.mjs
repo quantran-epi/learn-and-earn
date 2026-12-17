@@ -50,6 +50,7 @@ catch (err) {
   data = newData();
 }
 data.config ||= newData().config;
+if (typeof data.config.secretRewards !== 'boolean') data.config.secretRewards = true;  // mặc định giữ hiện trạng: bật quà bí mật
 // Migration 1 lần: config.promo (1 object) -> config.promotions (danh sách chương trình).
 // Chỉ chuyển khi còn hạn; hết hạn rồi thì bỏ, không mang rác sang mô hình mới.
 if (!Array.isArray(data.config.promotions)) {
@@ -260,6 +261,8 @@ const shopNewsFor = (state, config) => {
   return { version, ids: config.shopNewIds || [] };
 };
 const shopFields = (state, config) => ({ shopV: String(config.shopV || 1), shopNew: shopNewsFor(state, config) });
+// Chế độ quà bí mật: admin bật/tắt. App cần biết để không tự ẩn tên khi server đã tắt.
+const secretFields = (config) => ({ secretRewards: config?.secretRewards !== false });
 // Khuyến mãi: gửi cả danh sách chương trình đang chạy (mô hình mới) LẪN `promo` dẫn xuất
 // (hình dạng cũ) — app đang cài còn cache SW vẫn đọc s.promo, không được vỡ.
 // promoSeenIds: mảng id user đã xem popup, để mỗi chương trình chỉ báo 1 lần.
@@ -1331,7 +1334,7 @@ createServer(async (req, res) => {
     return sendJson(res, {
       ok: true, userId, username: name, isNew, usernameTaken: !isNew, token,
       rewards: clientRewards(data.config, userId, data.users[userId] || {}), rate: data.config.rate, ...promoFields(data.users[userId] || {}, data.config),
-      ...shopFields(data.users[userId] || {}, data.config),
+      ...shopFields(data.users[userId] || {}, data.config), ...secretFields(data.config),
     }, 200, origin);
   }
   if (type === 'login') {
@@ -1348,7 +1351,7 @@ createServer(async (req, res) => {
     const token = randomBytes(24).toString('hex');
     data.sessions[token] = { user: entry.user, at: Date.now() };
     save();
-    return sendJson(res, { ok: true, userId: entry.user, token, rewards: clientRewards(data.config, entry.user, data.users[entry.user] || {}), rate: data.config.rate, ...promoFields(data.users[entry.user] || {}, data.config), ...shopFields(data.users[entry.user] || {}, data.config) }, 200, origin);
+    return sendJson(res, { ok: true, userId: entry.user, token, rewards: clientRewards(data.config, entry.user, data.users[entry.user] || {}), rate: data.config.rate, ...promoFields(data.users[entry.user] || {}, data.config), ...shopFields(data.users[entry.user] || {}, data.config), ...secretFields(data.config) }, 200, origin);
   }
   const userId = sessionUser();
   if (!userId) return sendJson(res, { ok: false, error: 'Chưa đăng nhập' }, 401, origin);
@@ -1365,12 +1368,12 @@ createServer(async (req, res) => {
       save();
     }
     const gifts = (state.gifts || []).filter((g) => g && !g.seen);
-    return sendJson(res, { ok: true, state: stateForClient(state, userId), dailyVisit: visitGain, gifts, notices: unseenNotices(state), cheers: activeCheers(config), rewards: clientRewards(config, userId, state), rate: config.rate, eventWindows: eventWindowsFor(readState(data, userId), config), ...promoFields(state, config), configV: String(config.configV), ...shopFields(state, config) }, 200, origin);
+    return sendJson(res, { ok: true, state: stateForClient(state, userId), dailyVisit: visitGain, gifts, notices: unseenNotices(state), cheers: activeCheers(config), rewards: clientRewards(config, userId, state), rate: config.rate, eventWindows: eventWindowsFor(readState(data, userId), config), ...promoFields(state, config), configV: String(config.configV), ...shopFields(state, config), ...secretFields(config) }, 200, origin);
   }
   if (type === 'ping') {
     if (presence.touch(userId)) notePresence(userId);
     const stPing = readState(data, userId);
-    return sendJson(res, { ok: true, notices: unseenNotices(stPing), cheers: activeCheers(config), rewards: clientRewards(config, userId, stPing), rate: config.rate, eventWindows: eventWindowsFor(stPing, config), ...promoFields(stPing, config), configV: String(config.configV), ...shopFields(stPing, config) }, 200, origin);
+    return sendJson(res, { ok: true, notices: unseenNotices(stPing), cheers: activeCheers(config), rewards: clientRewards(config, userId, stPing), rate: config.rate, eventWindows: eventWindowsFor(stPing, config), ...promoFields(stPing, config), configV: String(config.configV), ...shopFields(stPing, config), ...secretFields(config) }, 200, origin);
   }
   if (type === 'action') {
     try {
@@ -1389,7 +1392,7 @@ createServer(async (req, res) => {
       }
       const fresh = readState(data, userId);
       const { attempt: _logged, trace: _traced, ...clientOut } = out;   // attempt/trace chỉ cho nhật ký, không trả về app
-      return sendJson(res, { ok: true, ...clientOut, rewards: clientRewards(config, userId, fresh), rate: config.rate, eventWindows: eventWindowsFor(readState(data, userId), config), ...promoFields(fresh, config), ...shopFields(fresh, config) }, 200, origin);
+      return sendJson(res, { ok: true, ...clientOut, rewards: clientRewards(config, userId, fresh), rate: config.rate, eventWindows: eventWindowsFor(readState(data, userId), config), ...promoFields(fresh, config), ...shopFields(fresh, config), ...secretFields(config) }, 200, origin);
     } catch (err) {
       // Ghi log khi bị CHẶN vì hết lượt đổi quà (sếp yêu cầu admin thấy được).
       if (err.code === 'REWARD_LIMIT') {

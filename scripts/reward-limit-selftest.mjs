@@ -105,4 +105,26 @@ const count = (d, item) => (d.users["u:rltest"].redemptions || []).filter((r) =>
   assert.deepEqual({ limit: cw.limit, bought: cw.bought, soldOut: cw.soldOut }, { limit: 1, bought: 1, soldOut: true }, 'hết lượt -> soldOut');
 }
 
-console.log('OK — giới hạn quà: mặc định theo bậc 10/5/3/2/1, hộp bí ẩn vô hạn, override thắng, dưới/đúng/vượt, admin sửa & mở khoá, per-user, API trực tiếp bị chặn');
+// Chế độ quà bí mật: mặc định bật (ẩn), admin tắt -> clientRewards trả tên/icon thật,
+// món tierOnly đã mở khoá vẫn lộ như cũ, id/giá/minDays giữ nguyên.
+{
+  const { d } = setup();
+  const uid = 'u:rltest';
+  // User cấp thấp (chưa mở tierOnly) để thấy đủ 6–7 món bị ẩn.
+  const low = { activeDays: 0, streak: 0, rewards: [], redemptions: [] };
+  const on = clientRewards(d.config, uid, low);
+  const onMasked = on.filter((r) => r.masked);
+  assert.ok(onMasked.length >= 6, 'mặc định bật: có món bị ẩn');
+  assert.ok(onMasked.every((r) => r.name === 'Quà bí mật' && r.icon === '❓'), 'bật: tên/icon bị thay');
+  d.config.secretRewards = false;
+  const off = clientRewards(d.config, uid, low);
+  const allDefs = new Map(d.config.rewards.map((r) => [r.id, r]));
+  assert.equal(off.filter((r) => r.masked).length, 0, 'tắt: không còn cờ masked');
+  assert.ok(off.every((r) => r.name === (allDefs.get(r.id)?.name || r.name) && r.icon !== '❓'), 'tắt: trả tên/icon thật');
+  assert.equal(off.length, on.length, 'tắt: vẫn đủ danh mục');
+  d.config.secretRewards = true;
+  const again = clientRewards(d.config, uid, low);
+  assert.equal(again.filter((r) => r.masked).length, onMasked.length, 'bật lại: ẩn như cũ');
+}
+
+console.log('OK — giới hạn quà: mặc định theo bậc 10/5/3/2/1, hộp bí ẩn vô hạn, override thắng, dưới/đúng/vượt, admin sửa & mở khoá, per-user, API trực tiếp bị chặn; quà bí mật bật/tắt');

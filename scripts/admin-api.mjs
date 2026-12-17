@@ -261,7 +261,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
         state: p.endsAt <= now ? 'expired' : 'running',
         rewardNames: p.scope === 'all' ? [] : p.ids.slice(0, 4).map((id) => (data.config.rewards || []).find((r) => r.id === id)?.name || id),
       })).sort((a, b) => b.endsAt - a.endsAt);
-      return json(res, { ok: true, rewards, users, eventTypes, regions, rate: data.config.rate, cheers: activeCheers(data.config), promo: activePromo(data.config), promotions, configV: data.config.configV, shopV: data.config.shopV, eventWindows: data.config.eventWindows || {}, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null }, minigames: MINIGAMES.map((g) => ({ id: g.id, name: g.name, daily: g.daily, days: configSchedule(data.config, g.id) })), cardLog: (data.cardLog || []).slice(-200).reverse() });
+      return json(res, { ok: true, rewards, users, eventTypes, regions, rate: data.config.rate, cheers: activeCheers(data.config), promo: activePromo(data.config), promotions, secretRewards: data.config.secretRewards !== false, configV: data.config.configV, shopV: data.config.shopV, eventWindows: data.config.eventWindows || {}, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null }, minigames: MINIGAMES.map((g) => ({ id: g.id, name: g.name, daily: g.daily, days: configSchedule(data.config, g.id) })), cardLog: (data.cardLog || []).slice(-200).reverse() });
     }
     return denied(res);
   }
@@ -754,6 +754,17 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       catch (err) { return json(res, { ok: false, error: err.message }, 400); }
       save();
       return json(res, { ok: true, cheers: activeCheers(data.config) });
+    }
+
+    if (route === 'secret-rewards') {
+      // Bật/tắt chế độ quà bí mật (ẩn tên/icon thành "Quà bí mật ❓"). Tắt -> app trả tên thật.
+      const on = body?.on === true || body?.on === 'true' || body?.on === 1 || body?.on === '1';
+      const before = data.config.secretRewards !== false;
+      if (on === before) return json(res, { ok: true, secretRewards: on, unchanged: true });
+      data.config.secretRewards = on;
+      data.config.configV = (Number(data.config.configV) || 0) + 1;
+      log('secret-rewards', { secretRewards: before }, { secretRewards: on }, { ip });
+      return json(res, { ok: true, secretRewards: on });
     }
 
     if (route === 'rate') {

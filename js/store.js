@@ -38,6 +38,7 @@ const defaultState = () => ({
   shopSeenV: '',    // bản user đã báo (máy này) — chặn popup lặp
   shopNew: null,    // { version, ids } server trả khi user CHƯA xem bản này
   promoNew: null,   // { id, percent, endsAt } đợt khuyến mãi user chưa xem popup
+  secretRewards: true, // admin bật/tắt chế độ quà bí mật (mặc định bật)
 });
 
 let state = defaultState();
@@ -108,6 +109,7 @@ export function applyServer(data) {
     : [];
   state.promoNew = data.promoNew && data.promoNew.endsAt > Date.now() ? data.promoNew : null;
   if (typeof data.rate === 'number') state.rate = data.rate;
+  if (typeof data.secretRewards === 'boolean') state.secretRewards = data.secretRewards;
   if (typeof data.configV === 'string' && data.configV) state.configV = data.configV;
   // Thông báo quà mới: server tự dedupe theo user, chỉ trả `shopNew` khi user chưa xem.
   if (typeof data.shopV === 'string' && data.shopV) state.shopV = data.shopV;
