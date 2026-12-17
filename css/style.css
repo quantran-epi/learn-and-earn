@@ -164,6 +164,8 @@ button.pill-coin:focus:not(:focus-visible) { outline: none; }
 /* Modal giải thích chuỗi ngày. Header là flex để X không bao giờ đè tiêu đề
    ở màn hẹp, không phải đặt absolute. */
 .streak-help { text-align: left; }
+/* Nội dung dài hơn màn hình thì cuộn trong modal, không tràn ra ngoài (modal mặc định overflow: visible). */
+dialog.confirm-modal.streak-help { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
 .streak-help-head { display: flex; align-items: flex-start; gap: 8px; }
 .streak-help-head .confirm-title { flex: 1; text-align: center; font-size: calc(17px * var(--fsc, 1)); padding-top: 6px; }
 .streak-help-x { flex: 0 0 auto; }
@@ -174,9 +176,9 @@ button.pill-coin:focus:not(:focus-visible) { outline: none; }
 }
 .streak-help-table th:last-child, .streak-help-table th:nth-child(2) { text-align: left; }
 .streak-help-table th:last-child { text-align: right; }
-.streak-help-table td { padding: 6px 4px; border-bottom: 1px solid rgba(108, 92, 231, .12); color: var(--ink-soft); }
-.streak-help-table td:first-child { font-weight: 700; color: var(--ink); white-space: nowrap; }
-.streak-help-table td:nth-child(3) { white-space: nowrap; }
+/* Không nowrap: bảng 4 cột ở màn 360px sẽ rộng hơn modal và tràn ngang. */
+.streak-help-table td { padding: 6px 4px; border-bottom: 1px solid rgba(108, 92, 231, .12); color: var(--ink-soft); overflow-wrap: anywhere; }
+.streak-help-table td:first-child { font-weight: 700; color: var(--ink); }
 .streak-help-table td:last-child { text-align: right; white-space: nowrap; }
 .streak-help-head .confirm-title:focus { outline: none; }
 .streak-help-table tr.is-reached td { color: #16794A; }
