@@ -53,14 +53,14 @@ assert.equal(readState(data, uid).winter12.done[4], undefined);
 assert.throws(() => applyAction(data, uid, { type: 'winter12', night: 4, answers: { 'x-y': 0 } }, 'w5'), /không khớp/);
 assert.throws(() => applyAction(data, uid, { type: 'winter12', night: 99, answers: {} }, 'w6'), /Đêm không hợp lệ/);
 
-// 7) Ngôi Đền: mỗi vật 5 câu, đúng 3/5 là mở, +7/mảnh, +50 khi đủ 4 (sếp chốt 2026-12-10, hạ 2026-12-17).
+// 7) Ngôi Đền: mỗi vật 5 câu, đúng 3/5 là mở, +15/mảnh, +100 khi đủ 4 (sếp chốt 2026-12-10, hạ ~50% 2026-12-17).
 const xpBeforeSponza = readState(data, uid).xp;
 const sp0 = sponzaSet('lantern');
 assert.equal(sp0.length, 5);
 assert.equal(sponzaSet('khongcovatchay').length, 0);
 r = applyAction(data, uid, { type: 'sponza', itemId: 'lantern', answers: answersFor(sp0, 0) }, 's1');
 assert.equal(r.passed, true);
-assert.equal(r.gained, SPONZA_PIECE, 'mỗi mảnh +7');
+assert.equal(r.gained, SPONZA_PIECE, 'mỗi mảnh +15');
 assert.ok(readState(data, uid).sponza.found.lantern);
 // Đúng đúng ngưỡng (SPONZA_PASS câu đúng) vẫn qua; thiếu 1 câu thì trượt.
 r = applyAction(data, uid, { type: 'sponza', itemId: 'bell', answers: answersFor(sponzaSet('bell'), 5 - SPONZA_PASS) }, 's2');
@@ -77,10 +77,10 @@ for (const id of ['brass', 'ledger']) {
   r = applyAction(data, uid, { type: 'sponza', itemId: id, answers: answersFor(sponzaSet(id), 0) }, `sf-${id}`);
 }
 assert.ok(readState(data, uid).sponza.finalAt > 0, 'đủ 4 vật thì mở bí mật cuối');
-// Mảnh cuối cộng 7 + 50 = 57; tổng cả event 4×7 + 50 = 78.
-assert.equal(r.gained, SPONZA_PIECE + SPONZA_FINAL, 'mảnh cuối = 7 + 50');
+// Mảnh cuối cộng 15 + 100 = 115; tổng cả event 4×15 + 100 = 160.
+assert.equal(r.gained, SPONZA_PIECE + SPONZA_FINAL, 'mảnh cuối = 15 + 100');
 const total = readState(data, uid).xp - xpBeforeSponza;
-assert.equal(total, 4 * SPONZA_PIECE + SPONZA_FINAL, 'tổng Ngôi Đền = 4×7 + 50');
+assert.equal(total, 4 * SPONZA_PIECE + SPONZA_FINAL, 'tổng Ngôi Đền = 4×15 + 100');
 assert.deepEqual(SPONZA_ITEMS, ['lantern', 'bell', 'brass', 'ledger']);
 
 // 8) Quiz Ngôi Đền CHỈ Toán + Tiếng Anh (không Vật lý).
@@ -92,4 +92,4 @@ for (const id of SPONZA_ITEMS) {
 data.users[uid].events = { winter12: { on: Date.now() } };
 assert.throws(() => applyAction(data, uid, { type: 'sponza', itemId: 'ledger', answers: {} }, 's9'), /chưa mở/);
 
-console.log('event-selftest: OK — 12 Đêm 100 câu/750đ; Ngôi Đền 4×7+50=78, quiz Toán+Anh; guard fail-closed, chống cộng đôi');
+console.log('event-selftest: OK — 12 Đêm 100 câu/750đ; Ngôi Đền 4×15+100=160, quiz Toán+Anh; guard fail-closed, chống cộng đôi');

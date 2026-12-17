@@ -15,8 +15,8 @@ import { tetTray, tetNpc, tetSet, tetCoinsFor, tetDish, tetDishInTray, TET_TRAY_
 import { tetLixiRoll, tetLixiOffer, tetLixiIndexOk } from '../js/tet-lixi.js';
 import { fishSet, fishZone, FISH_ZONES, FISH_PASS, FISH_PIECE, FISH_FINAL, FISH_QUESTIONS } from '../js/fish-data.js';
 
-// Đủ mâm cỗ → +80 điểm game, MỘT lần/sự kiện (độc lập quota ngày). Sếp hạ 2026-12-17.
-export const TET_TRAY_REWARD = 80;
+// Đủ mâm cỗ → +150 điểm game, MỘT lần/sự kiện (độc lập quota ngày). Sếp hạ ~50% 2026-12-17.
+export const TET_TRAY_REWARD = 150;
 const CORS = {};
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 export { DEFAULT_REWARDS };
@@ -137,13 +137,13 @@ export const EVENT_TYPES = [
   {
     id: 'tet',
     name: 'Phiên chợ Tết',
-    desc: 'Chợ quê đêm 30 Tết: giải đố các gánh hàng để kiếm vàng, chọn một mâm cỗ. Đủ mâm thưởng 80 điểm.',
+    desc: 'Chợ quê đêm 30 Tết: giải đố các gánh hàng để kiếm vàng, chọn một mâm cỗ. Đủ mâm thưởng 150 điểm.',
     status: 'new',
   },
   {
     id: 'fish',
     name: 'Cá Lớn Nuốt Cá Bé',
-    desc: 'Bốn vùng biển, mỗi vùng mười câu tiếng Anh. Nuốt cá mang đáp án đúng để lớn lên. Đủ bốn vùng thưởng 50 điểm.',
+    desc: 'Bốn vùng biển, mỗi vùng mười câu tiếng Anh. Nuốt cá mang đáp án đúng để lớn lên. Đủ bốn vùng thưởng 100 điểm.',
     status: 'new',
   },
 ];
@@ -1453,8 +1453,8 @@ export function applyAction(data, userId, action, actionId) {
     if (passed && !sp.found[itemId]) {
       sp.found[itemId] = { right: correct, total: set.length, at: Date.now() };
       touchDay(state);
-      // +7 mỗi mảnh, +50 khi đủ 4 mảnh (sếp chốt 2026-12-10, hạ 2026-12-17). Khoá bằng sp.found/sp.finalAt
-      // nên mở lại không cộng đôi. Tối đa 4×7 + 50 = 78.
+      // +15 mỗi mảnh, +100 khi đủ 4 mảnh (sếp chốt 2026-12-10, hạ ~50% 2026-12-17). Khoá bằng sp.found/sp.finalAt
+      // nên mở lại không cộng đôi. Tối đa 4×15 + 100 = 160.
       gained = Math.round(SPONZA_PIECE * rate);
       state.xp = num(state.xp) + gained;
       why = `Ngôi Đền Không Tên — mở mảnh ${itemId}`;
@@ -1471,7 +1471,7 @@ export function applyAction(data, userId, action, actionId) {
        scripts/testflag-selftest.mjs. Tóm tắt:
        - op 'tray': chọn 1 trong 3 mâm, 1 lần. Cờ test thì đổi được nhiều lần + cộng sẵn 200 vàng.
        - op 'npc': 4 câu Toán/Anh do SERVER rút (tetSet), lần đầu 4×5 + 15 thưởng, làm lại 0.
-       - op 'buy': chỉ mua món thuộc mâm đã chọn, trừ đúng giá; mua đủ mâm +80 điểm MỘT lần/event.
+       - op 'buy': chỉ mua món thuộc mâm đã chọn, trừ đúng giá; mua đủ mâm +150 điểm MỘT lần/event.
        Mâm là thưởng một lần, ĐỘC LẬP quota ngày (sếp chốt 2026-12-11). */
     const op = clean(a.op, 10);
     if (!isObj(state.events?.tet) || !state.events.tet.on || !eventLive('tet')) throw new Error('Sự kiện chưa mở cho tài khoản này');
@@ -1557,7 +1557,7 @@ export function applyAction(data, userId, action, actionId) {
       if (tet.coins < dish.cost) throw new Error(`Còn thiếu ${dish.cost - tet.coins} vàng`);
       tet.coins -= dish.cost;
       tet.bought.push(dish.id);
-      // Đủ cả mâm → +80 điểm, đúng MỘT lần cho cả sự kiện (không theo quota ngày).
+      // Đủ cả mâm → +150 điểm, đúng MỘT lần cho cả sự kiện (không theo quota ngày).
       const tray = tetTray(tet.tray);
       if (tray && !tet.rewardAt && tray.dishes.every((d) => tet.bought.includes(d.id))) {
         tet.rewardAt = Date.now();

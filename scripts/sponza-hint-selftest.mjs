@@ -66,7 +66,7 @@ data2.users[uid2] = st2;
 const answers = Object.fromEntries(sponzaSet('lantern').map((q) => [q.id, q.answer]));
 const r = applyAction(data2, uid2, { type: 'sponza', itemId: 'lantern', answers }, 'sp-hint-1');
 assert.equal(r.passed, true);
-assert.equal(r.gained, SPONZA_PIECE, 'mở 1 mảnh phải được +7');
+assert.equal(r.gained, SPONZA_PIECE, 'mở 1 mảnh phải được +15');
 assert.ok(readState(data2, uid2).sponza.found.lantern, 'mảnh phải được ghi vào state');
 
 console.log('sponza-hint-selftest: OK');

@@ -1,4 +1,4 @@
-// Kiểm sự kiện Tết: 3 mâm 200 vàng, chọn mâm 1 lần, vàng tính server, mua món chỉ trong mâm, +80 một lần.
+// Kiểm sự kiện Tết: 3 mâm 200 vàng, chọn mâm 1 lần, vàng tính server, mua món chỉ trong mâm, +150 một lần.
 // Chạy: node scripts/tet-selftest.mjs   (KHÔNG đụng scripts/data.json — chỉ dùng object trong RAM)
 import assert from 'node:assert/strict';
 import { newData, applyAction, readState, EVENT_TYPES, isEventType, TET_TRAY_REWARD } from './local-state.mjs';
@@ -13,7 +13,7 @@ for (const t of TET_TRAYS) {
 }
 assert.equal(TET_TRAYS.length, 3);
 assert.equal(TET_MAX_COINS, 240, 'thu tối đa 240 vàng (sai 8 câu vẫn đủ mâm 200)');
-assert.equal(TET_TRAY_REWARD, 80, 'đủ mâm +80 điểm');
+assert.equal(TET_TRAY_REWARD, 150, 'đủ mâm +150 điểm');
 
 const answersFor = (set) => Object.fromEntries(set.map((q) => [q.id, q.answer]));
 const wrongFor = (set) => Object.fromEntries(set.map((q) => [q.id, (q.answer + 1) % q.options.length]));
@@ -77,11 +77,11 @@ for (const d of tray1.dishes) {
   const r = applyAction(data, uid, { type: 'tet', op: 'buy', dishId: d.id }, 'b-' + d.id);
   if (r.gained === TET_TRAY_REWARD) { rewards++; assert.equal(r.piece.tray, 'tray-1'); }
 }
-assert.equal(rewards, 1, 'thưởng 80 đúng một lần');
+assert.equal(rewards, 1, 'thưởng 150 đúng một lần');
 const end = readState(data, uid);
 assert.equal(end.tet.bought.length, tray1.dishes.length);
 assert.equal(end.tet.coins, 40, 'mua hết mâm 200 → dư 40 vàng');
-assert.equal(end.xp - xpBefore, TET_TRAY_REWARD, 'cộng đúng 80 điểm game');
+assert.equal(end.xp - xpBefore, TET_TRAY_REWARD, 'cộng đúng 150 điểm game');
 assert.ok(end.tet.rewardAt > 0);
 assert.throws(() => applyAction(data, uid, { type: 'tet', op: 'buy', dishId: tray1.dishes[0].id }, 'b-dup'), /đã mua rồi/);
 assert.throws(() => applyAction(data, uid, { type: 'tet', op: 'buy', dishId: 'ga-luoc' }, 'b-other'), /đã mua rồi|không thuộc mâm/);
@@ -90,4 +90,4 @@ assert.throws(() => applyAction(data, uid, { type: 'tet', op: 'buy', dishId: 'ga
 data.users[uid].events = {};
 assert.throws(() => applyAction(data, uid, { type: 'tet', op: 'npc', npcId: 'ba-tu', answers: {} }, 'z1'), /chưa mở/);
 
-console.log('tet-selftest: OK — 3 mâm × 200, chọn 1 lần, thu 240 vàng, mua chéo mâm bị chặn, đủ mâm +80 một lần, guard fail-closed');
+console.log('tet-selftest: OK — 3 mâm × 200, chọn 1 lần, thu 240 vàng, mua chéo mâm bị chặn, đủ mâm +150 một lần, guard fail-closed');

@@ -1,15 +1,15 @@
 // Sự kiện "Cá Lớn Nuốt Cá Bé" — bộ câu dùng CHUNG cho server chấm và trang chơi
 // (cùng mẫu js/event-pools.js: server rút câu từ file này, client không chọn được câu dễ).
 //
-// Luật: 4 vùng, mỗi vùng 10 câu, đúng >=7/10 là qua. Qua lần đầu +7/vùng; đủ 4 vùng +50
+// Luật: 4 vùng, mỗi vùng 10 câu, đúng >=7/10 là qua. Qua lần đầu +15/vùng; đủ 4 vùng +100
 // một lần. Câu hỏi XOAY VÒNG từ 1 pool chung (sếp chốt 2026-12-11): mỗi vùng lấy 10 câu
 // kế tiếp, làm lại xoay tiếp nên không gặp lại bộ cũ; độ khó tăng bằng cá mập + tốc độ.
 import { STEPS } from './content.js';
 
 export const FISH_PASS = 7;          // đúng >= 7/10 là qua vùng
 export const FISH_QUESTIONS = 10;    // số câu mỗi vùng
-export const FISH_PIECE = 7;         // thưởng mỗi vùng (lần đầu)
-export const FISH_FINAL = 50;        // đủ 4 vùng, một lần
+export const FISH_PIECE = 15;        // thưởng mỗi vùng (lần đầu)
+export const FISH_FINAL = 100;       // đủ 4 vùng, một lần
 
 // Thứ tự mảng là thứ tự vùng và cũng là chỉ số xoay câu — đừng đổi thứ tự.
 export const FISH_ZONES = [

@@ -1,7 +1,7 @@
 // Bao lì xì trong Phiên Chợ Cuối Năm. Server và trang chơi dùng CHUNG file này
 // (cùng kiểu với js/tet-data.js): bảng quà và cách quay nằm ở đây, client chỉ hiện.
 //
-// Sếp chốt 2026-12-11, hạ 2026-12-17: mỗi bao một lần/sự kiện, phần thưởng < 80 điểm, càng cao càng hiếm,
+// Sếp chốt 2026-12-11, hạ ~50% 2026-12-17: mỗi bao một lần/sự kiện, phần thưởng < 80 điểm, càng cao càng hiếm,
 // có thể ra tiền mặt, ra điểm game, hoặc rỗng. Bao đặt trên quầy / cây đào / trong thúng,
 // KHÔNG rải dưới đất.
 //
@@ -21,19 +21,19 @@ export const TET_LIXI_OFFERS = {
 
 // Trọng số (không cần cộng đủ 100): xác suất = w / tổng.
 // Xếp thấp → cao; quà tiền mặt hiếm nhất, mệnh giá càng lớn càng hiếm.
-// EV ≈ 2,0 điểm/bao ⇒ cả 12 bao ~24 điểm, vẫn dưới thưởng đủ mâm (+80) nên không lạm phát.
+// EV ≈ 3,2 điểm/bao ⇒ cả 12 bao ~38 điểm, vẫn dưới thưởng đủ mâm (+150) nên không lạm phát.
 export const TET_LIXI_TABLE = [
   { w: 2000, kind: 'empty' },                 // ~31% bao rỗng
-  { w: 2600, kind: 'xp', amount: 2 },
-  { w: 1000, kind: 'xp', amount: 3 },
-  { w: 400, kind: 'xp', amount: 5 },
-  { w: 180, kind: 'xp', amount: 6 },
-  { w: 90, kind: 'xp', amount: 8 },
-  { w: 35, kind: 'xp', amount: 10 },
-  { w: 14, kind: 'xp', amount: 12 },
-  { w: 6, kind: 'xp', amount: 15 },
-  { w: 2, kind: 'xp', amount: 20 },
-  { w: 1, kind: 'xp', amount: 30 },
+  { w: 2600, kind: 'xp', amount: 3 },
+  { w: 1000, kind: 'xp', amount: 5 },
+  { w: 400, kind: 'xp', amount: 8 },
+  { w: 180, kind: 'xp', amount: 10 },
+  { w: 90, kind: 'xp', amount: 15 },
+  { w: 35, kind: 'xp', amount: 20 },
+  { w: 14, kind: 'xp', amount: 25 },
+  { w: 6, kind: 'xp', amount: 35 },
+  { w: 2, kind: 'xp', amount: 50 },
+  { w: 1, kind: 'xp', amount: 75 },
   { w: 60, kind: 'gift', offer: 'cash-5k' },
   { w: 30, kind: 'gift', offer: 'cash-10k' },
   { w: 12, kind: 'gift', offer: 'cash-20k' },

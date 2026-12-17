@@ -1616,7 +1616,7 @@ const EVENT_NEWS = {
   tet: {
     icon: '🧧',
     title: 'Sự kiện mới: Phiên chợ Tết',
-    body: 'Chợ quê đêm 30 Tết: giải đố các gánh hàng để kiếm vàng, rồi chọn một mâm cỗ. Đủ mâm thưởng 80 điểm.',
+    body: 'Chợ quê đêm 30 Tết: giải đố các gánh hàng để kiếm vàng, rồi chọn một mâm cỗ. Đủ mâm thưởng 150 điểm.',
     page: './docs/tet-market-ui.html',
   },
   fish: {
