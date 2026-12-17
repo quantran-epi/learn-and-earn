@@ -64,8 +64,8 @@ for (const d of tray3.dishes) {
 }
 assert.equal(rewards, 1);
 const end = readState(data, uid2);
-assert.equal(end.xp - xpBefore, TET_TRAY_REWARD, 'cộng đúng 300 điểm');
-assert.equal(end.tet.rewardTest, true, 'đánh dấu lần +300 khi test');
+assert.equal(end.xp - xpBefore, TET_TRAY_REWARD, 'cộng đúng 80 điểm');
+assert.equal(end.tet.rewardTest, true, 'đánh dấu lần +80 khi test');
 
 // 8) Tắt cờ test → chặn đổi mâm như cũ.
 delete data.users[uid2].events.tet.data.test;

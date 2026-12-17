@@ -2,7 +2,7 @@
 // Chạy: node scripts/event-selftest.mjs
 import assert from 'node:assert/strict';
 import { newData, applyAction, readState, EVENT_TYPES, isEventType } from './local-state.mjs';
-import { winterNight, WINTER12_NIGHTS, sponzaSet, SPONZA_ITEMS, SPONZA_PASS } from '../js/event-pools.js';
+import { winterNight, WINTER12_NIGHTS, sponzaSet, SPONZA_ITEMS, SPONZA_PASS, SPONZA_PIECE, SPONZA_FINAL } from '../js/event-pools.js';
 
 // 0) Khai báo loại event.
 assert.ok(isEventType('winter12') && isEventType('sponza'), 'phải có 2 loại event mới');
@@ -53,19 +53,19 @@ assert.equal(readState(data, uid).winter12.done[4], undefined);
 assert.throws(() => applyAction(data, uid, { type: 'winter12', night: 4, answers: { 'x-y': 0 } }, 'w5'), /không khớp/);
 assert.throws(() => applyAction(data, uid, { type: 'winter12', night: 99, answers: {} }, 'w6'), /Đêm không hợp lệ/);
 
-// 7) Ngôi Đền: mỗi vật 5 câu, đúng 3/5 là mở, +30/mảnh, +200 khi đủ 4 (sếp chốt 2026-12-10).
+// 7) Ngôi Đền: mỗi vật 5 câu, đúng 3/5 là mở, +7/mảnh, +50 khi đủ 4 (sếp chốt 2026-12-10, hạ 2026-12-17).
 const xpBeforeSponza = readState(data, uid).xp;
 const sp0 = sponzaSet('lantern');
 assert.equal(sp0.length, 5);
 assert.equal(sponzaSet('khongcovatchay').length, 0);
 r = applyAction(data, uid, { type: 'sponza', itemId: 'lantern', answers: answersFor(sp0, 0) }, 's1');
 assert.equal(r.passed, true);
-assert.equal(r.gained, 30, 'mỗi mảnh +30');
+assert.equal(r.gained, SPONZA_PIECE, 'mỗi mảnh +7');
 assert.ok(readState(data, uid).sponza.found.lantern);
 // Đúng đúng ngưỡng (SPONZA_PASS câu đúng) vẫn qua; thiếu 1 câu thì trượt.
 r = applyAction(data, uid, { type: 'sponza', itemId: 'bell', answers: answersFor(sponzaSet('bell'), 5 - SPONZA_PASS) }, 's2');
 assert.equal(r.passed, true);
-assert.equal(r.gained, 30);
+assert.equal(r.gained, SPONZA_PIECE);
 r = applyAction(data, uid, { type: 'sponza', itemId: 'brass', answers: answersFor(sponzaSet('brass'), 5 - SPONZA_PASS + 1) }, 's3');
 assert.equal(r.passed, false);
 assert.equal(readState(data, uid).sponza.found.brass, undefined);
@@ -77,10 +77,10 @@ for (const id of ['brass', 'ledger']) {
   r = applyAction(data, uid, { type: 'sponza', itemId: id, answers: answersFor(sponzaSet(id), 0) }, `sf-${id}`);
 }
 assert.ok(readState(data, uid).sponza.finalAt > 0, 'đủ 4 vật thì mở bí mật cuối');
-// Mảnh cuối cộng 30 + 200 = 230; tổng cả event 4×30 + 200 = 320.
-assert.equal(r.gained, 230, 'mảnh cuối = 30 + 200');
+// Mảnh cuối cộng 7 + 50 = 57; tổng cả event 4×7 + 50 = 78.
+assert.equal(r.gained, SPONZA_PIECE + SPONZA_FINAL, 'mảnh cuối = 7 + 50');
 const total = readState(data, uid).xp - xpBeforeSponza;
-assert.equal(total, 320, 'tổng Ngôi Đền = 4×30 + 200');
+assert.equal(total, 4 * SPONZA_PIECE + SPONZA_FINAL, 'tổng Ngôi Đền = 4×7 + 50');
 assert.deepEqual(SPONZA_ITEMS, ['lantern', 'bell', 'brass', 'ledger']);
 
 // 8) Quiz Ngôi Đền CHỈ Toán + Tiếng Anh (không Vật lý).
@@ -92,4 +92,4 @@ for (const id of SPONZA_ITEMS) {
 data.users[uid].events = { winter12: { on: Date.now() } };
 assert.throws(() => applyAction(data, uid, { type: 'sponza', itemId: 'ledger', answers: {} }, 's9'), /chưa mở/);
 
-console.log('event-selftest: OK — 12 Đêm 100 câu/750đ; Ngôi Đền 4×30+200=320, quiz Toán+Anh; guard fail-closed, chống cộng đôi');
+console.log('event-selftest: OK — 12 Đêm 100 câu/750đ; Ngôi Đền 4×7+50=78, quiz Toán+Anh; guard fail-closed, chống cộng đôi');

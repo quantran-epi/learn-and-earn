@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createTraceLog } from './trace-log.mjs';
 import { newData, applyAction, readState } from './local-state.mjs';
-import { winterNight, sponzaSet } from '../js/event-pools.js';
+import { winterNight, sponzaSet, SPONZA_PIECE } from '../js/event-pools.js';
 import { fishSet } from '../js/fish-data.js';
 import { tetNpc, tetSet, TET_NPCS } from '../js/tet-data.js';
 import { traceStart, traceShown, traceAnswer, traceTimes, traceReset } from '../js/answer-trace.js';
@@ -194,7 +194,7 @@ const assertTrace = (tr, { event, setId, source, total, right, passed, gained })
   assert.equal(out.trace.event, 'sponza');
   assert.equal(out.trace.setId, 'lantern');
   assert.equal(out.trace.total, sset.length);
-  assert.equal(out.trace.gained, 30);
+  assert.equal(out.trace.gained, SPONZA_PIECE);
 
   // tet npc (4 câu hiện cùng lúc → shownAt giống nhau)
   const npc = TET_NPCS[0];

@@ -1,5 +1,5 @@
-// Kiểm sự kiện "Cá Lớn Nuốt Cá Bé": 4 vùng tuần tự, 10 câu/vùng, qua 7/10, +30/vùng,
-// đủ 4 vùng +200 (=320), xoay câu khi làm lại, chấm server, fail-closed.
+// Kiểm sự kiện "Cá Lớn Nuốt Cá Bé": 4 vùng tuần tự, 10 câu/vùng, qua 7/10, +7/vùng,
+// đủ 4 vùng +50 (=78), xoay câu khi làm lại, chấm server, fail-closed.
 // Chạy: node scripts/fish-selftest.mjs   (chỉ dùng object trong RAM — KHÔNG đụng scripts/data.json)
 import assert from 'node:assert/strict';
 import { newData, applyAction, readState, EVENT_TYPES, isEventType } from './local-state.mjs';
@@ -10,7 +10,7 @@ assert.ok(isEventType('fish'), 'phải có loại event fish');
 assert.ok(EVENT_TYPES.every((t) => isEventType(t.id)));
 assert.equal(FISH_ZONES.length, 4, 'đúng 4 vùng');
 const TOTAL = FISH_ZONES.reduce((s, z) => s + z.pts, 0) + FISH_FINAL;
-assert.equal(TOTAL, 320, 'tổng phải 320');
+assert.equal(TOTAL, 4 * 7 + 50, 'tổng phải 78');
 assert.equal(FISH_QUESTIONS, 10, '10 câu/vùng');
 assert.equal(FISH_PASS, 7, 'qua 7/10');
 assert.ok(fishPoolSize() >= 100, `pool phải đủ lớn, đang ${fishPoolSize()}`);
@@ -67,10 +67,10 @@ assert.equal(readState(data, uid).fish.done[1], undefined, 'trượt không ghi 
 const zone1t1 = fishSet(1, 1);
 assert.equal(zone1t0.filter((q) => zone1t1.some((x) => x.id === q.id)).length, 0, 'làm lại phải ra bộ câu khác');
 
-// 6) Đúng đúng ngưỡng 7/10 → qua, +30.
+// 6) Đúng đúng ngưỡng 7/10 → qua, +7.
 const passRes = applyAction(data, uid, { type: 'fish', zone: 1, answers: nearPass(zone1t1) }, 'f5');
 assert.equal(passRes.passed, true, 'đúng 7/10 phải qua');
-assert.equal(passRes.gained, FISH_PIECE, 'qua vùng +30');
+assert.equal(passRes.gained, FISH_PIECE, 'qua vùng +7');
 assert.equal(readState(data, uid).fish.done[1].right, FISH_PASS);
 
 // 7) Làm lại vùng đã xong → 0 điểm, done không đổi.
@@ -78,22 +78,22 @@ const t1 = triesOf()[1] || 0;
 const replay = applyAction(data, uid, { type: 'fish', zone: 1, answers: answersFor(fishSet(1, 1)) }, 'f6');
 assert.equal(replay.gained, 0, 'làm lại vùng đã xong không cộng');
 
-// 8) Qua vùng 2, 3 → mỗi vùng +30; chưa đủ 4 nên chưa có +200.
+// 8) Qua vùng 2, 3 → mỗi vùng +7; chưa đủ 4 nên chưa có +50.
 for (const z of [2, 3]) {
   const set = fishSet(z, 0);
   const r = applyAction(data, uid, { type: 'fish', zone: z, answers: answersFor(set) }, 'f7-' + z);
-  assert.equal(r.gained, FISH_PIECE, `vùng ${z} +30`);
+  assert.equal(r.gained, FISH_PIECE, `vùng ${z} +7`);
   assert.equal(r.bonus, 0, `vùng ${z} chưa đủ 4 → chưa thưởng cuối`);
 }
 
-// 9) Vùng 4 → +30 +200 = 230 trong một lần; rewardAt ghi.
+// 9) Vùng 4 → +7 +50 = 57 trong một lần; rewardAt ghi.
 const set4 = fishSet(4, 0);
 const r4 = applyAction(data, uid, { type: 'fish', zone: 4, answers: answersFor(set4) }, 'f8');
-assert.equal(r4.gained, FISH_PIECE + FISH_FINAL, 'vùng 4 = 30 + 200');
-assert.equal(r4.bonus, FISH_FINAL, 'bonus cuối 200');
+assert.equal(r4.gained, FISH_PIECE + FISH_FINAL, 'vùng 4 = 7 + 50');
+assert.equal(r4.bonus, FISH_FINAL, 'bonus cuối 50');
 assert.ok(readState(data, uid).fish.rewardAt > 0, 'phải ghi rewardAt');
 
-// Tổng điểm event = 320 đúng.
+// Tổng điểm event = 78 đúng.
 const state = readState(data, uid);
 const evGain = 4 * FISH_PIECE + FISH_FINAL;
 assert.equal(state.xp >= evGain, true, `ví phải >= ${evGain}`);
@@ -188,7 +188,7 @@ assert.throws(() => applyAction(data, uidT, { type: 'fish', zone: 1, answers: ba
     type: 'fish', zone: 1, answers: answersFor(fishSet(1, 0)),
     gained: 999999, xp: 999999, passed: true, pts: 999999,
   }, 'cheat-1');
-  assert.equal(r.gained, FISH_PIECE, 'chỉ cộng đúng 30, không nhận điểm client khai');
+  assert.equal(r.gained, FISH_PIECE, 'chỉ cộng đúng 7, không nhận điểm client khai');
   assert.equal(readState(data, uidC).xp, FISH_PIECE);
 }
 

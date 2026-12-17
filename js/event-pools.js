@@ -58,8 +58,8 @@ export const winter12Next = (done) => {
 // Thứ tự id là thứ tự vật, cũng là chỉ số chọn bài trong kho câu — đừng đổi.
 export const SPONZA_ITEMS = ['lantern', 'bell', 'brass', 'ledger'];
 export const SPONZA_PASS = 3;     // đúng 3/5 là mở mảnh
-export const SPONZA_PIECE = 30;   // mỗi mảnh
-export const SPONZA_FINAL = 200;  // đủ 4 mảnh
+export const SPONZA_PIECE = 7;    // mỗi mảnh
+export const SPONZA_FINAL = 50;   // đủ 4 mảnh
 // CHỈ Toán + Tiếng Anh (sếp chốt 2026-12-10). Không thêm STEPS.physics vào đây.
 const SPONZA_POOL = STEPS.math.concat(STEPS.english);
 

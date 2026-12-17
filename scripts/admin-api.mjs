@@ -62,7 +62,7 @@ const cookieOf = (req, name) => {
   return '';
 };
 
-// Tắt cờ test: bỏ dấu lần +300 phát sinh khi test, không đụng điểm/vàng/món đã mua.
+// Tắt cờ test: bỏ dấu lần thưởng đủ mâm phát sinh khi test, không đụng điểm/vàng/món đã mua.
 export function clearTestMark(state) {
   const tt = state && state.tet;
   if (tt && typeof tt === 'object') delete tt.rewardTest;
@@ -631,7 +631,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
           if (on) cur.data.test = true;
           else {
             delete cur.data.test;
-            // Tắt cờ test = bỏ dấu lần +300 phát sinh khi test. Chỉ xoá cờ dấu,
+            // Tắt cờ test = bỏ dấu lần thưởng đủ mâm phát sinh khi test. Chỉ xoá cờ dấu,
             // KHÔNG đụng điểm/vàng/món đã mua.
             clearTestMark(st);
           }

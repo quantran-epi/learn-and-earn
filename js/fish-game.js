@@ -360,8 +360,8 @@ async function endTurn(finished) {
   const total = Object.keys(answers).length;
   let passed = finished && total === quiz.length && correctCount >= FISH_PASS;
   let gained = 0, note = '';
-  // Server trả lỗi → KHÔNG tin kết quả client: không đánh dấu vùng xong, không hiện +30.
-  // (Lỗi cũ: vẫn set prog.done và hiện "+30" dù server từ chối — người chơi tưởng đã qua.)
+  // Server trả lỗi → KHÔNG tin kết quả client: không đánh dấu vùng xong, không hiện điểm.
+  // (Lỗi cũ: vẫn set prog.done và hiện điểm dù server từ chối — người chơi tưởng đã qua.)
   const practice = !session;        // luyện không đăng ký: tiến trình chỉ trên máy này
   let serverOk = practice;
   if (session && Object.keys(answers).length) {
