@@ -188,6 +188,29 @@ assert.deepEqual(readState(data, 'u:ev2').eventSeen, ['sponza'], 'chỉ xoá lo�
   assert.equal(data.config.secretRewards, true, 'không đổi khi chưa đăng nhập');
 }
 
+// --- Streak gate per-item: sửa minStreak qua admin, log, state admin, reset về mặc định ---
+{
+  const st1 = J(get('/admin/api/state', { ...XFF, cookie: csrf })).rewards.find((x) => x.id === 'camera-mini-pro');
+  assert.equal(st1.minStreak, 21, 'camera-mini-pro 9900 mặc định streak 21');
+  assert.equal(st1.minStreakDefault, 21);
+  assert.equal(st1.minStreakOverride, false);
+  let r = J(await post('/admin/api/reward', { id: 'camera-mini-pro', field: 'minStreak', value: '12' }, auth));
+  assert.equal(r.ok, true);
+  assert.equal(r.reward.minStreak, 12);
+  assert.equal(data.config.rewards.find((x) => x.id === 'camera-mini-pro').minStreak, 12);
+  const lg = data.admin.log[data.admin.log.length - 1];
+  assert.equal(lg.action, 'reward-edit'); assert.equal(lg.before.minStreak, 21); assert.equal(lg.after.minStreak, 12);
+  r = J(await post('/admin/api/reward', { id: 'camera-mini-pro', field: 'minStreak', value: 'default' }, auth));
+  assert.equal(r.ok, true); assert.equal(r.reward.minStreak, 21); assert.equal(r.reward.minStreakOverride, false);
+  assert.equal(data.config.rewards.find((x) => x.id === 'camera-mini-pro').minStreak, undefined, 'bỏ đặt riêng');
+  r = J(await post('/admin/api/reward', { id: 'camera-mini-pro', field: 'minStreak', value: '999' }, auth));
+  assert.equal(r.ok, false, 'chặn giá trị rác');
+  const st2 = J(get('/admin/api/state', { ...XFF, cookie: csrf })).rewards.find((x) => x.id === 'camera-mini-pro');
+  assert.equal(st2.minStreak, 21);
+  const stPhone = J(get('/admin/api/state', { ...XFF, cookie: csrf })).rewards.find((x) => x.id === 'phone');
+  assert.equal(stPhone.minStreak, 70, 'phone 20760 mặc định 70');
+}
+
 // --- Reset: chỉ config, user còn nguyên ---
 const xpBefore = readState(data, 'u:aaa').xp;
 assert.equal(J(await post('/admin/api/reset', {}, auth)).ok, true);

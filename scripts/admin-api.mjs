@@ -8,7 +8,7 @@ import { applyCheerEdit, applyRewardEdit, activeCheers, eventPhase, eventPhaseFo
 import { summarize } from './lesson-log.mjs';
 import { chainOf, turnsLeft, MINIGAMES, scheduleLabel, scheduleOf as configSchedule } from './word-chain.mjs';
 import { giftCards } from './mini-games.mjs';
-import { levelFor } from '../js/levels.js';
+import { levelFor, defaultMinStreak, rewardMinStreak, STREAK_GATE_MIN_COST } from '../js/levels.js';
 
 // Cùng quy ước id user với app: số Telegram hoặc "u:<tên>".
 const USER_RE = /^(\d{5,20}|u:[a-z0-9_]{3,20})$/;
@@ -225,7 +225,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
     }
     if (route === 'state') {
       const now = Date.now();
-      const rewards = (data.config.rewards || []).map((r) => ({ id: r.id, icon: r.icon, name: r.name, cost: r.cost, minDays: r.minDays || 0, tierOnly: !!r.tierOnly, limit: rewardLimit(r), limitRaw: Object.prototype.hasOwnProperty.call(r, 'limitPerUser') ? r.limitPerUser : Object.prototype.hasOwnProperty.call(r, 'stock') ? r.stock : '' }));
+      const rewards = (data.config.rewards || []).map((r) => ({ id: r.id, icon: r.icon, name: r.name, cost: r.cost, minDays: r.minDays || 0, tierOnly: !!r.tierOnly, limit: rewardLimit(r), limitRaw: Object.prototype.hasOwnProperty.call(r, 'limitPerUser') ? r.limitPerUser : Object.prototype.hasOwnProperty.call(r, 'stock') ? r.stock : '', minStreak: rewardMinStreak(r), minStreakDefault: defaultMinStreak(Number(r.originalCost ?? r.cost) || 0), minStreakOverride: r.minStreak !== undefined && r.minStreak !== null && r.minStreak !== '', streakGateMinCost: STREAK_GATE_MIN_COST }));
       const users = Object.entries(data.users || {}).map(([id, u]) => {
         const st = u && typeof u === 'object' ? u : {};
         const orders = Array.isArray(st.redemptions) ? st.redemptions : [];
@@ -330,7 +330,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       const id = String(body?.id || '');
       const before = (data.config.rewards || []).find((x) => x.id === id);
       if (!before) return json(res, { ok: false, error: 'Quà không tồn tại' }, 400);
-      const snap = { name: before.name, cost: before.cost, icon: before.icon };
+      const snap = { name: before.name, cost: before.cost, icon: before.icon, minStreak: rewardMinStreak(before) };
       try {
         data.config.rewardSrc ||= {};
         data.config.rewardSrc[id] = { ...snap };   // baseline: lần khởi động sau giữ chỉnh tay
@@ -343,8 +343,8 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       data.config.shopNewIds = [...(data.config.shopNewIds || []), id].slice(-40);
       data.config.rewards.sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
       const after = (data.config.rewards || []).find((x) => x.id === id);
-      log('reward-edit', snap, { name: after.name, cost: after.cost, icon: after.icon }, { id, ip });
-      return json(res, { ok: true, reward: { id, icon: after.icon, name: after.name, cost: after.cost } });
+      log('reward-edit', snap, { name: after.name, cost: after.cost, icon: after.icon, minStreak: rewardMinStreak(after) }, { id, ip });
+      return json(res, { ok: true, reward: { id, icon: after.icon, name: after.name, cost: after.cost, minStreak: rewardMinStreak(after), minStreakOverride: after.minStreak !== undefined && after.minStreak !== null && after.minStreak !== '' } });
     }
 
     if (route === 'promo') {
@@ -447,6 +447,11 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       if (!Number.isFinite(cost) || cost < 1 || cost > 50000) return json(res, { ok: false, error: 'Giá phải từ 1 đến 50000 ✦' }, 400);
       if ((data.config.rewards || []).some((r) => r.name.toLowerCase() === name.toLowerCase())) return json(res, { ok: false, error: `Đã có quà tên "${name}"` }, 400);
       const item = { id: `bot-${Date.now()}`, icon, name, cost };
+      if (body?.minStreak !== undefined && body?.minStreak !== '' && body?.minStreak !== null) {
+        const ms = Math.round(Number(body.minStreak));
+        if (!Number.isFinite(ms) || ms < 0 || ms > 365) return json(res, { ok: false, error: 'Streak tối thiểu phải là số từ 0 đến 365' }, 400);
+        item.minStreak = ms;
+      }
       data.config.rewards.push(item);
       data.config.rewards.sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
       data.config.configV = (Number(data.config.configV) || 0) + 1;

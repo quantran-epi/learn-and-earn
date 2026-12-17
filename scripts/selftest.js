@@ -434,7 +434,7 @@ const bigReward = DEFAULT_REWARDS.find((r) => r.cost === 5000) ?? DEFAULT_REWARD
 gateData.config.rewards = [{ ...bigReward }];
 gateData.users[gateUser] = { ...localRead(gateData, gateUser), xp: 99999 };
 assert.throws(() => localApply(gateData, gateUser, { type: 'buy', rewardId: bigReward.id }, 'gate-1'), /Cấp \d+/, 'level 1 must not buy an over-cap reward');
-gateData.users[gateUser] = { ...localRead(gateData, gateUser), activeDays: 90 };
+gateData.users[gateUser] = { ...localRead(gateData, gateUser), activeDays: 90, streak: 10, lastActiveDay: new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }), streakDate: new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }) };
 const gateOk = localApply(gateData, gateUser, { type: 'buy', rewardId: bigReward.id }, 'gate-2');
 assert.equal(gateOk.state.redemptions.length, 1, 'level 6 unlocks the top reward');
 
@@ -446,7 +446,7 @@ secretData.config.rewards = [{ ...secretReward }];
 const secretUser = '555123000';
 secretData.users[secretUser] = { ...localRead(secretData, secretUser), xp: 10_000_000, activeDays: Math.max(0, secretReward.minDays - 1) };
 assert.throws(() => localApply(secretData, secretUser, { type: 'buy', rewardId: secretReward.id }, 'secret-1'), /ngày/, 'tierOnly reward needs minDays of real study');
-secretData.users[secretUser] = { ...localRead(secretData, secretUser), xp: 10_000_000, activeDays: secretReward.minDays, streak: secretReward.minDays };
+secretData.users[secretUser] = { ...localRead(secretData, secretUser), xp: 10_000_000, activeDays: secretReward.minDays, streak: secretReward.minDays, streakDate: new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }), lastActiveDay: new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }) };
 const secretOk = localApply(secretData, secretUser, { type: 'buy', rewardId: secretReward.id }, 'secret-2');
 assert.equal(secretOk.state.redemptions.length, 1, 'tierOnly reward unlocks after minDays');
 // Hộp bí ẩn không bao giờ ra quà tierOnly, kể cả hộp đắt nhất mở ở cấp cuối.

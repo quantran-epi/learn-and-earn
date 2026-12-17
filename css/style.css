@@ -175,12 +175,18 @@ button.pill-coin:focus:not(:focus-visible) { outline: none; }
 .streak-help-table th:last-child, .streak-help-table th:nth-child(2) { text-align: left; }
 .streak-help-table th:last-child { text-align: right; }
 .streak-help-table td { padding: 6px 4px; border-bottom: 1px solid rgba(108, 92, 231, .12); color: var(--ink-soft); }
-.streak-help-table td:first-child { font-weight: 700; color: var(--ink); }
+.streak-help-table td:first-child { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.streak-help-table td:nth-child(3) { white-space: nowrap; }
 .streak-help-table td:last-child { text-align: right; white-space: nowrap; }
 .streak-help-head .confirm-title:focus { outline: none; }
 .streak-help-table tr.is-reached td { color: #16794A; }
 .streak-help-table tr.is-reached td:first-child { color: #16794A; }
 .streak-help-note { margin-bottom: 16px; }
+.streak-today { display: block; margin-top: 6px; font-weight: 700; color: #A76E05; }
+.reward-gate-miss { font-weight: 600; }
+.reward-card.is-locked .reward-gate-miss { color: #6B5F8A; }
+.reward-card.is-secret .reward-gate-miss { color: #C9C1F0; }
+dialog.confirm-modal.streak-popup .confirm-ico { background: linear-gradient(150deg, #FFE9C2, #FFC96B); box-shadow: 0 10px 24px rgba(255,160,40,.28), inset 0 -4px 0 rgba(0,0,0,.05); }
 .streak-help .confirm-actions { grid-template-columns: 1fr; }
 .conn-warn { margin: 8px 0 0; padding: 9px 12px; border-radius: 12px; background: #FFE9E7; color: #B4261F; font-size: calc(13px * var(--fsc, 1)); font-weight: 600; }
 main { padding: 8px 16px 24px; outline: none; }
@@ -416,6 +422,10 @@ input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px soli
 .nav-item.is-active { color: var(--purple); }
 .nav-item.is-active span { filter: none; transform: translateY(-1px); }
 .toast { position: fixed; z-index: 50; left: 50%; bottom: calc(96px + var(--safe-bottom)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: calc(13px * var(--fsc, 1)); box-shadow: var(--shadow); max-width: 90vw; text-align: center; }
+.toast-queue { bottom: calc(152px + var(--safe-bottom)); max-width: min(90vw, 460px); text-align: left; display: grid; gap: 6px; pointer-events: none; }
+.toast-queue > span { background: var(--ink); color: #fff; padding: 8px 12px; border-radius: 10px; box-shadow: var(--shadow); }
+.toast-queue:empty { display: none; }
+.toast-queue[hidden] { display: none; }
 
 .install-banner {
   position: fixed; z-index: 45; left: 50%; transform: translateX(-50%); bottom: calc(82px + var(--safe-bottom));

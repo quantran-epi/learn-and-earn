@@ -108,6 +108,7 @@
       var live = promo && (!promo.ids.length || promo.ids.indexOf(r.id) >= 0);
       var sub = r.minDays ? 'khoá ' + r.minDays + ' ngày' : '';
       if (r.tierOnly) sub += (sub ? ' · ' : '') + 'quà cao cấp';
+      if (r.minStreak > 0) sub += (sub ? ' · ' : '') + 'streak ' + r.minStreak + ' ngày';
       if (r.limit != null) sub += (sub ? ' · ' : '') + 'tối đa ' + r.limit + '/người';
       return '<li><button class="item' + (live ? ' live' : '') + '" data-id="' + esc(r.id) + '">'
         + '<span class="item-ico">' + esc(r.icon) + '</span>'
@@ -139,6 +140,11 @@
     $('d-cost').value = r.cost;
     // Hiện giới hạn ĐANG có hiệu lực (kể cả mặc định theo bậc giá). Ô trống = không giới hạn.
     $('d-stock').value = r.limit == null ? '' : String(r.limit);
+    // Streak gate chỉ có hiệu lực với quà từ 5000✦.
+    var streakable = Number(r.cost) >= 5000;
+    $('d-streak-wrap').hidden = !streakable;
+    $('d-streak').value = r.minStreakOverride ? String(r.minStreak) : '';
+    $('d-streak').placeholder = streakable ? 'mặc định ' + r.minStreakDefault : '';
     $('d-msg').className = 'msg';
     $('d-msg').textContent = '';
     openDlg($('d-reward'));
@@ -154,6 +160,11 @@
     // '' = không giới hạn (server xoá khoá) · '0' cũng = không giới hạn · N = N lượt/người.
     var curLimit = r.limit == null ? '' : String(r.limit);
     if ($('d-stock').value !== curLimit) jobs.push(['stock', $('d-stock').value === '' ? '0' : $('d-stock').value]);
+    if (Number(r.cost) >= 5000) {
+      var curStreak = r.minStreakOverride ? String(r.minStreak) : '';
+      var nextStreak = $('d-streak').value.trim();
+      if (nextStreak !== curStreak) jobs.push(['minStreak', nextStreak === '' ? 'default' : nextStreak]);
+    }
     if (!jobs.length) { closeDlg($('d-reward')); return; }
     this.disabled = true;
     var self = this;

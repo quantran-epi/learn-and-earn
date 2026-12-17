@@ -92,7 +92,8 @@ if (Array.isArray(data.config.rewards)) {
       if (def.tierOnly) { merged.tierOnly = true; merged.minDays = def.minDays; }
       kept.push(merged);
     } else {
-      kept.push({ ...def });
+      // Giữ minStreak admin đặt riêng (nếu có) khi đồng bộ lại định nghĩa từ code.
+      kept.push(cur.minStreak !== undefined ? { ...def, minStreak: cur.minStreak } : { ...def });
       if (cur.name !== def.name || cur.cost !== def.cost || cur.icon !== def.icon) { changed = true; newIds.push(def.id); }
     }
   }

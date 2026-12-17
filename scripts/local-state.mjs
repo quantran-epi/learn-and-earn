@@ -1,7 +1,7 @@
 // Logic thuần cho server local. Không dùng để hiển thị; dễ test bằng Node.
 import { DEFAULT_REWARDS, DEFAULT_CHEERS, rollMysteryBox } from '../js/rewards.js';
 import { fromBox, DROP_HARD_CAP, DROP_RARE_MIN, DROP_MID_MIN, isTierOnly } from '../js/mystery-box.js';
-import { levelFor, isRewardUnlocked, daysFor, rewardGate, maskedRewardIds } from '../js/levels.js';
+import { levelFor, isRewardUnlocked, daysFor, rewardGate, maskedRewardIds, streakRequirement, rewardMinStreak } from '../js/levels.js';
 import { claimCardMission, cardMissionsForClient, cardsOf, awardLevelCards, addCards } from './mini-games.mjs';
 import { RECENT_MAX } from './math-algebra.mjs';
 import { STEPS, VISIBLE_STEPS, RETIRED_QUESTIONS } from '../js/content.js';
@@ -73,6 +73,10 @@ function gradeAnswers(subject, answers, expectedIds = null) {
 const setKey = (ids) => [...ids].sort().join(',');
 export const EMPTY_STATE = () => ({
   xp: 0, streak: 0, activeDays: 0, lastActiveDay: '', lastVisitDay: '', gifts: [],
+  // Streak theo cấp: streak tăng khi ngày đó đủ số đề hợp lệ (đúng ≥90%) theo cấp.
+  // streakDate = ngày streak được chốt gần nhất · streakDay/streakValid/streakValidKeys = đang đếm hôm nay.
+  streakDate: '', streakDay: '', streakValid: 0, streakValidKeys: [], streakReq: 0, streakAwardedDay: '',
+  streakPopupDay: '',   // ngày đã hiện popup điều kiện streak đầu ngày (1 lần/ngày)
   // Thông báo hệ thống per-user (hàng đợi): [{id, text, at, seen}]. Hiện popup 1 lần,
   // offline thì lần mở sau vẫn thấy. Tối đa 20 cái/user (cũ nhất bị đẩy ra).
   notices: [],
@@ -392,8 +396,9 @@ export function clientRewards(config, userId = '', state = {}, now = Date.now())
   const maskOn = config?.secretRewards !== false;
   const masked = maskOn ? maskedRewardIds(list, userId) : new Set();
   const owned = new Set([...(state.rewards || []), ...(state.redemptions || []).map((r) => r && r.rewardId)]);
-  const days = daysFor(state.activeDays || 0, state.streak || 0);
-  const level = levelFor(state.activeDays || 0, state.streak || 0);
+  const liveStreak = streakForClient(state);
+  const days = daysFor(state.activeDays || 0, liveStreak);
+  const level = levelFor(state.activeDays || 0, liveStreak);
   // Đếm số lần đã đổi mỗi món để UI hiện "Còn lại: N/M" và disable nút.
   const bought = {};
   for (const r of state.redemptions || []) {
@@ -403,9 +408,10 @@ export function clientRewards(config, userId = '', state = {}, now = Date.now())
   }
   return list.map((r) => {
     const limit = rewardLimit(r);
-    const extra = limit == null ? {} : { limit, bought: bought[r.id] || 0, soldOut: (bought[r.id] || 0) >= limit };
+    const minStreak = rewardMinStreak(r);
+    const extra = { ...(limit == null ? {} : { limit, bought: bought[r.id] || 0, soldOut: (bought[r.id] || 0) >= limit }), ...(minStreak > 0 ? { minStreak } : {}) };
     if (!masked.has(r.id) || owned.has(r.id)) return { ...r, ...extra };
-    if (r.tierOnly && isRewardUnlocked(r, level, state.activeDays || 0, state.streak || 0)) return { ...r, ...extra };
+    if (r.tierOnly && isRewardUnlocked({ ...r, minStreak }, level, state.activeDays || 0, liveStreak)) return { ...r, ...extra };
     return { ...r, ...extra, name: 'Quà bí mật', icon: '❓', masked: true };
   });
 }
@@ -451,6 +457,13 @@ export function readState(data, userId) {
   state.spentCards = isObj(state.spentCards) ? state.spentCards : {};
   state.cardCopies = isObj(state.cardCopies) ? state.cardCopies : {};
   state.lifeBoxClaimed = !!state.lifeBoxClaimed;
+  state.streakDate = typeof state.streakDate === 'string' ? state.streakDate : '';
+  state.streakDay = typeof state.streakDay === 'string' ? state.streakDay : '';
+  state.streakValid = num(state.streakValid);
+  state.streakValidKeys = Array.isArray(state.streakValidKeys) ? state.streakValidKeys.filter((k) => typeof k === 'string').slice(-50) : [];
+  state.streakReq = num(state.streakReq);
+  state.streakAwardedDay = typeof state.streakAwardedDay === 'string' ? state.streakAwardedDay : '';
+  state.streakPopupDay = typeof state.streakPopupDay === 'string' ? state.streakPopupDay : '';
   state.regions = isObj(state.regions) ? state.regions : {};
   state.regionTry = isObj(state.regionTry) ? state.regionTry : {};
   state.winter12 = isObj(state.winter12) ? state.winter12 : { done: {} };
@@ -614,15 +627,78 @@ export function pushNotice(state, text, now = Date.now()) {
   return n;
 }
 
+// Mở ngày mới: chỉ cập nhật NGÀY HOẠT ĐỘNG (activeDays, lastActiveDay) + bộ đếm ngày.
+// Streak KHÔNG tăng ở đây nữa — chỉ tăng khi ngày đó đủ "đề hợp lệ" (đúng ≥90%) theo cấp,
+// xem recordValidExam(). Ngày mới chụp luôn mức cần cho hôm nay (streakReq) theo cấp hiện tại.
 export function touchDay(state) {
   const d = vnToday();
+  // Lần đầu chạm dữ liệu cũ chưa có streakDate: giữ streak hiện có coi như đã chốt ở lastActiveDay
+  // (kể cả khi lastActiveDay đã là hôm nay — trước khi cập nhật — để không reset oan streak).
+  if (!state.streakDate) state.streakDate = state.lastActiveDay || '';
   if (state.lastActiveDay !== d) {
-    const yesterday = new Date(Date.now() - 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
-    state.streak = state.lastActiveDay === yesterday ? state.streak + 1 : 1;
     state.lastActiveDay = d;
     state.activeDays = num(state.activeDays) + 1; // tổng số ngày có học, dùng cho mốc chăm chỉ
   }
   if (state.daily.date !== d) state.daily = { date: d, done: 0, goal: 3, scored: {}, counters: emptyCounters(), claimed: [] };
+  if (state.streakDay !== d) {
+    state.streakDay = d;
+    state.streakValid = 0;
+    state.streakValidKeys = [];
+    state.streakReq = streakRequirement(levelFor(state.activeDays || 0, streakAlive(state)));
+  }
+}
+
+const yesterdayStr = () => new Date(Date.now() - 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+
+// Streak còn "sống" = ngày chốt streak (hoặc lastActiveDay với dữ liệu cũ) là hôm nay/hôm qua.
+function streakAlive(state) {
+  const last = String(state?.streakDate || state?.lastActiveDay || '');
+  if (!last) return 0;
+  const d = vnToday();
+  return last === d || last === yesterdayStr() ? num(state?.streak) : 0;
+}
+
+// Ghi nhận 1 lượt "đề hợp lệ" (bài học / đề thử thách / boss đạt ≥90%). Mỗi bài/đề chỉ tính
+// 1 lần/ngày (chặn cày lại cùng một bài). Đủ số theo cấp thì chốt streak hôm nay.
+export function recordValidExam(state, key) {
+  const d = vnToday();
+  if (state.streakDay !== d) {
+    state.streakDay = d;
+    state.streakValid = 0;
+    state.streakValidKeys = [];
+    state.streakReq = streakRequirement(levelFor(state.activeDays || 0, streakAlive(state)));
+  }
+  const k = String(key || '').slice(0, 80);
+  if (!Array.isArray(state.streakValidKeys)) state.streakValidKeys = [];
+  if (k && state.streakValidKeys.includes(k)) return { valid: num(state.streakValid), req: num(state.streakReq) || 1, awarded: false, duplicate: true };
+  if (k) state.streakValidKeys = [...state.streakValidKeys, k].slice(-50);
+  state.streakValid = num(state.streakValid) + 1;
+  const req = Math.max(1, num(state.streakReq) || 1);
+  let awarded = false;
+  if (state.streakValid >= req && state.streakAwardedDay !== d) {
+    // Dữ liệu cũ chưa có streakDate: coi streak hiện có đã chốt ở lastActiveDay (hôm nay = đã tính,
+    // hôm qua = nối tiếp +1) thay vì reset về 1.
+    if (!state.streakDate) state.streakDate = String(state.lastActiveDay || '');
+    const prev = String(state.streakDate || '');
+    if (prev === d) state.streak = Math.max(1, num(state.streak));
+    else state.streak = prev === yesterdayStr() ? num(state.streak) + 1 : 1;
+    state.streakDate = d;
+    state.streakAwardedDay = d;
+    awarded = true;
+  }
+  return { valid: state.streakValid, req, awarded };
+}
+
+// Thông tin streak cho client: streak còn sống, hôm nay cần gì / đã làm mấy đề hợp lệ.
+export function streakInfoForClient(state, now = new Date()) {
+  const d = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+  const streak = streakForClient(state, now);
+  const lv = levelFor(state?.activeDays || 0, streak);
+  const today = state?.streakDay === d;
+  const req = today && num(state?.streakReq) > 0 ? num(state.streakReq) : streakRequirement(lv);
+  const valid = today ? num(state?.streakValid) : 0;
+  const awarded = state?.streakAwardedDay === d || (String(state?.streakDate || '') === d && valid >= req);
+  return { streak, req, valid, awarded, met: valid >= req || awarded, lv: lv.lv, levelName: lv.name, levelEmoji: lv.emoji, popupDay: String(state?.streakPopupDay || '') };
 }
 
 // Bản daily gửi cho app: nếu state còn của hôm qua thì trả bản rỗng của hôm nay,
@@ -698,7 +774,7 @@ export function seedUser(data, userId, level = 2, opts = {}) {
 // trước thì chuỗi đã đứt; trả 0 cho client để topbar không khoe "🔥96" của tuần trước.
 // Chỉ đổi bản gửi client — dữ liệu gốc giữ nguyên, học lại thì touchDay tự tính tiếp.
 export const streakForClient = (state, now = new Date()) => {
-  const last = String(state?.lastActiveDay || '');
+  const last = String(state?.streakDate || state?.lastActiveDay || '');
   if (!last) return 0;
   const today = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
   const yesterday = new Date(now.getTime() - 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
@@ -715,7 +791,7 @@ export function stateForClient(state, userId) {
   });
   const collection = collectionOf(state.cardCopies, state.spentCards);
   const cardMissions = cardMissionsForClient(state, daily.counters);
-  return { ...state, notices: unseenNotices(state), streak: streakForClient(state), daily, missions, cardMissions, cards: cardsOf(state), cardNotice: isObj(state.cardNotice) ? { ...state.cardNotice } : null, periodMissions: periods, collection, allSetsReady: allSetsReady(state.cardCopies, state.spentCards), lifeBox: LIFE_BOX, shopV: shopVersionOf(state) };
+  return { ...state, notices: unseenNotices(state), streak: streakForClient(state), streakInfo: streakInfoForClient(state), daily, missions, cardMissions, cards: cardsOf(state), cardNotice: isObj(state.cardNotice) ? { ...state.cardNotice } : null, periodMissions: periods, collection, allSetsReady: allSetsReady(state.cardCopies, state.spentCards), lifeBox: LIFE_BOX, shopV: shopVersionOf(state) };
 }
 
 // Bản "danh mục quà" user đã được báo gần nhất — dedupe theo từng user.
@@ -779,7 +855,7 @@ export function applyAction(data, userId, action, actionId) {
     const prev = data.idem[idemKey];
     // Trả lại correct/total đã lưu để client không hiện 0% khi mạng đứt sau khi ghi thành công.
     // gained = 0: lần này không cộng thêm điểm.
-    return { duplicate: true, gained: 0, limited: !!prev.limited, limitReason: prev.limitReason || '', correct: prev.correct ?? 0, total: prev.total ?? 0, maxStreak: prev.maxStreak ?? 0, combo: prev.combo ?? 1, opened: prev.opened ?? null, boss: prev.boss ?? null, card: prev.card ?? null, lifeBox: prev.lifeBox ?? null, passed: prev.passed ?? null, piece: prev.piece ?? null, bonus: prev.bonus ?? 0, gift: prev.gift ?? null, lixi: prev.lixi ?? null, missions: prev.missions, state: stateForClient(readState(data, userId), userId) };
+    return { duplicate: true, gained: 0, limited: !!prev.limited, limitReason: prev.limitReason || '', correct: prev.correct ?? 0, total: prev.total ?? 0, maxStreak: prev.maxStreak ?? 0, combo: prev.combo ?? 1, opened: prev.opened ?? null, boss: prev.boss ?? null, card: prev.card ?? null, lifeBox: prev.lifeBox ?? null, passed: prev.passed ?? null, piece: prev.piece ?? null, bonus: prev.bonus ?? 0, gift: prev.gift ?? null, lixi: prev.lixi ?? null, streakGain: prev.streakGain ?? null, missions: prev.missions, state: stateForClient(readState(data, userId), userId) };
   }
   const state = readState(data, userId);
   const a = action || {};
@@ -806,6 +882,7 @@ export function applyAction(data, userId, action, actionId) {
   let boss = null;
   let lifeBox = null;
   let passed = null; // event vùng đất: lượt chơi này có đạt ngưỡng không (null = không phải lượt đố)
+  let streakGain = null; // streak theo cấp: { valid, req, awarded } nếu lượt này là đề hợp lệ
   let piece = null;  // event vùng đất: mảnh ghép vừa rơi + đã mở chuyện vùng / đủ 6 vùng chưa
   let bonus = 0;     // điểm chuyện đặc biệt (+200 / +1000) để client biết mở hiệu ứng
   let gift = null;   // event vùng đất: quà thật của địa danh vừa mở bức tranh
@@ -847,6 +924,16 @@ export function applyAction(data, userId, action, actionId) {
     const stars = pct >= 90 ? 3 : pct >= 60 ? 2 : pct > 0 ? 1 : 0;
     touchDay(state);
     state.daily.date = state.lastActiveDay;
+    // "Đề hợp lệ" cho streak: đúng ≥90% và đủ câu (≥4). Mỗi bài/đề/boss chỉ tính 1 lần/ngày.
+    // Bài học 4–5 câu nên ≥90% thực tế = đúng hết; đề 10 câu = 9–10 câu; boss cũng tính.
+    if (total >= 4 && pct >= 90) {
+      const examKey = a.type === 'exam'
+        ? `${subject}:exam:${issuedKey || setKey(expectedIds || [])}`
+        : a.type === 'boss'
+          ? `${subject}:boss:${clean(a.chapterIdx, 6)}`
+          : `${subject}:lesson:${clean(a.stepId, 60)}`;
+      streakGain = recordValidExam(state, examKey);
+    }
     state.daily.done = num(state.daily.done) + 1;
     // Bộ đếm nhiệm vụ ngày. Boss không cộng "correct/bestStreak" (đánh lại vô hạn sẽ cày
     // nhiệm vụ quá nhanh) nhưng được tính riêng cho nhiệm vụ "hạ boss".
@@ -984,9 +1071,10 @@ export function applyAction(data, userId, action, actionId) {
     // Đổi đời: đủ cả 6 bộ thẻ → mở MỘT MÓN QUÀ THẬT (quay như hộp bí ẩn), không cộng điểm.
     if (state.lifeBoxClaimed) throw new Error('Bạn đã mở hộp đổi đời rồi');
     if (!allSetsReady(state.cardCopies, state.spentCards)) throw new Error('Chưa đủ cả 6 bộ thẻ — sưu tầm tiếp nhé');
-    const level = levelFor(state.activeDays || 0, state.streak || 0);
+    const liveStreak = streakForClient(state);
+    const level = levelFor(state.activeDays || 0, liveStreak);
     const item = rollMysteryBox(LIFE_BOX.cost, effectiveRewards(config), {
-      boxId: LIFE_BOX.boxId, activeDays: state.activeDays || 0, streak: state.streak || 0, maxCost: level.maxCost,
+      boxId: LIFE_BOX.boxId, activeDays: state.activeDays || 0, streak: liveStreak, maxCost: level.maxCost,
     });
     if (!state.rewards.includes(item.id)) state.rewards = [...state.rewards, item.id].slice(-200);
     state.redemptions = [...state.redemptions, {
@@ -1028,12 +1116,16 @@ export function applyAction(data, userId, action, actionId) {
     if (!item) throw new Error('Quà không tồn tại');
     // Khoá theo cấp chăm chỉ + mốc ngày của quà top: server tự tính, không tin app.
     // Giá tính theo giá đang bán nên khuyến mãi không vô tình mở khoá món cao.
-    const days = daysFor(state.activeDays || 0, state.streak || 0);
-    const level = levelFor(state.activeDays || 0, state.streak || 0);
+    const liveStreak = streakForClient(state);
+    const days = daysFor(state.activeDays || 0, liveStreak);
+    const level = levelFor(state.activeDays || 0, liveStreak);
     const cost = num(item.cost);
-    if (!isRewardUnlocked(item, level, state.activeDays || 0, state.streak || 0)) {
+    if (!isRewardUnlocked(item, level, state.activeDays || 0, liveStreak)) {
       const gate = rewardGate(item);
+      const needLv = level.lv < gate.level.lv && level.lv < 8 && cost > level.maxCost;
+      if (needLv) throw new Error(`Món này mở ở Cấp ${gate.level.lv} ${gate.level.emoji} — học thêm ${Math.max(0, gate.level.days - days)} ngày nữa nhé`);
       if (gate.minDays > days) throw new Error(`Quà này chỉ mở sau ${gate.minDays} ngày học chăm — bạn đang có ${days} ngày. Cố lên!`);
+      if (gate.minStreak > 0 && gate.minStreak > liveStreak) throw new Error(`Quà này cần chuỗi streak tối thiểu ${gate.minStreak} ngày — bạn đang có ${liveStreak} ngày liên tiếp. Cố lên!`);
       throw new Error(`Món này mở ở Cấp ${gate.level.lv} ${gate.level.emoji} — học thêm ${Math.max(0, gate.level.days - days)} ngày nữa nhé`);
     }
     // Giới hạn số lần đổi MỖI USER (sếp 2026-12-13): chặn 1 người mua tích trữ để trục lợi.
@@ -1058,7 +1150,7 @@ export function applyAction(data, userId, action, actionId) {
       // Hộp bí ẩn: quay ngay ở server, không tin kết quả từ app.
       // Tính cửa sổ trên cùng đơn vị với pool (giá đang bán): promo giảm cả giá mua
       // lẫn giá trị quà theo cùng tỉ lệ nên EV không đổi, không tạo lỗ hổng lời hơn.
-      opened = rollMysteryBox(cost, effectiveRewards(config), { boxId: item.id, activeDays: state.activeDays || 0, streak: state.streak || 0, maxCost: level.maxCost });
+      opened = rollMysteryBox(cost, effectiveRewards(config), { boxId: item.id, activeDays: state.activeDays || 0, streak: liveStreak, maxCost: level.maxCost });
       if (!state.rewards.includes(opened.id)) state.rewards = [...state.rewards, opened.id].slice(-200);
       state.redemptions = [...state.redemptions, {
         rid: `order-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
@@ -1518,6 +1610,10 @@ export function applyAction(data, userId, action, actionId) {
   } else if (a.type === 'ackCardNotice') {
     // Đã xem thông báo "admin tặng thẻ" — tắt để không hiện lại. Chỉ của CHÍNH user này.
     state.cardNotice = null;
+  } else if (a.type === 'ackStreakPopup') {
+    // Đã xem popup điều kiện streak đầu ngày — mỗi ngày 1 lần.
+    const dayKey = clean(a.day, 12);
+    state.streakPopupDay = /^\d{4}-\d{2}-\d{2}$/.test(dayKey) ? dayKey : vnToday();
   } else if (a.type === 'ackShop') {    // Đã xem thông báo "danh mục quà vừa cập nhật" — chỉ tắt popup, không đụng điểm.
     // Ghi bản user ĐÃ XEM (do client khai) chứ không phải bản hiện tại: nếu admin đổi quà
     // lần nữa trong lúc user đang mở app, lần đổi đó vẫn còn chờ báo.
@@ -1526,7 +1622,7 @@ export function applyAction(data, userId, action, actionId) {
   } else throw new Error('Hành động không hợp lệ');
   // Lên cấp -> +1 thẻ/cấp, MỘT lần đời/user (state.cardAwardLv). Nguồn riêng, không tính
   // trần 2 thẻ/ngày. Tính SAU hành động vì ngày hoạt động/streak vừa có thể đổi.
-  const lvGain = awardLevelCards(state, levelFor(state.activeDays || 0, state.streak || 0).lv);
+  const lvGain = awardLevelCards(state, levelFor(state.activeDays || 0, streakForClient(state)).lv);
   writeState(data, userId, state);
   if (lvGain) logCards(data, userId, lvGain, state.cards, 'Lên cấp');
   // Sổ cái điểm: mỗi lần số dư đổi đều ghi 1 dòng (cộng và tiêu), kèm số dư sau cùng.
@@ -1534,11 +1630,11 @@ export function applyAction(data, userId, action, actionId) {
   const missions = missionsFor(state.daily.date, userId).map((m) => ({ ...m, progress: missionProgress(m, state.daily.counters), claimed: state.daily.claimed.includes(m.id) }));
   // Lưu cả kết quả phụ trong idem: nếu client gửi lại (mất mạng) thì vẫn hiện đúng
   // boss/card/hộp thay vì "boss thua" oan.
-  if (idemKey) data.idem[idemKey] = { at: Date.now(), gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, lixi: lixiOut, missions };
+  if (idemKey) data.idem[idemKey] = { at: Date.now(), gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, lixi: lixiOut, streakGain, missions };
   // Sổ thẻ: nhiệm vụ thưởng thẻ ghi ở đây để admin tra (không đụng sổ điểm).
   if (cardGain) logCards(data, userId, cardGain, state.cards, why);
   if (trace) trace.gained = gained;
-  return { duplicate: false, gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, lixi: lixiOut, missions, cardGain, cards: state.cards, attempt, trace, state: stateForClient(state, userId) };
+  return { duplicate: false, gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, lixi: lixiOut, missions, cardGain, cards: state.cards, streakGain, attempt, trace, state: stateForClient(state, userId) };
 }
 
 // Admin sửa quà qua bot: chỉ đổi tên/giá/icon, giữ nguyên id và lịch sử đơn.
@@ -1570,7 +1666,14 @@ export function applyRewardEdit(config, id, field, rawValue) {
     if (!Number.isFinite(n) || n < 1 || n > 1000) throw new Error('Giới hạn phải là số từ 1 đến 1000 (hoặc 0 = bỏ giới hạn)');
     r.stock = n;
     r.limitPerUser = n;
-  } else throw new Error('Chỉ sửa được name, cost, icon hoặc stock');
+  } else if (field === 'minStreak' || field === 'streak') {
+    // Streak tối thiểu để đổi quà (chỉ có hiệu lực với quà giá ≥5000). '' / 'default' = bỏ đặt riêng (dùng bảng mặc định theo tầng giá).
+    const raw = String(value).toLowerCase().trim();
+    if (!raw || raw === 'default' || raw === 'mac-dinh' || raw === 'auto') { delete r.minStreak; return r; }
+    const n = Math.round(Number(raw));
+    if (!Number.isFinite(n) || n < 0 || n > 365) throw new Error('Streak tối thiểu phải là số từ 0 đến 365 (0 = không cần)');
+    r.minStreak = n;
+  } else throw new Error('Chỉ sửa được name, cost, icon, stock hoặc minStreak');
   return r;
 }
 

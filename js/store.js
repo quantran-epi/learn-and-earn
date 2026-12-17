@@ -16,6 +16,7 @@ const defaultState = () => ({
   rate: 1,
   xp: 0,            // mirror từ server, không phải nguồn thật
   streak: 0,
+  streakInfo: null, // { streak, req, valid, awarded, met, lv, levelName, levelEmoji, popupDay }
   activeDays: 0,
   daily: { date: '', done: 0, goal: 3, scored: {}, counters: {}, claimed: [] },
   chapters: {},     // boss chương đã qua
@@ -71,6 +72,7 @@ export function applyServer(data) {
   if (data.token) state.token = String(data.token).slice(0, 64);
   if (typeof server.xp === 'number') state.xp = server.xp;
   if (typeof server.streak === 'number') state.streak = server.streak;
+  if (server.streakInfo && typeof server.streakInfo === 'object') state.streakInfo = server.streakInfo;
   if (typeof server.activeDays === 'number') state.activeDays = server.activeDays;
   if (Array.isArray(server.gifts)) state.gifts = server.gifts;
   if (Array.isArray(server.notices)) state.notices = server.notices.filter((n) => n && !n.seen);

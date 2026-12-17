@@ -148,8 +148,8 @@ console.log('OK — bài làm nhiều lần: gom theo stepId, bỏ exam/1-lần,
   const inTouchDay = src.indexOf('export function touchDay');
   const before = strip(src.slice(0, inTouchDay));
   assert.equal((before.match(/touchDay\(/g) || []).length, 0, 'touchDay là nguồn duy nhất tăng streak');
-  assert.match(src, /state\.streak = state\.lastActiveDay === yesterday \? state\.streak \+ 1 : 1/,
-    'streak +1 chỉ khi lần học cuối đúng HÔM QUA, ngược lại reset 1');
+  assert.match(src, /state\.streak = prev === yesterdayStr\(\) \? num\(state\.streak\) \+ 1 : 1/,
+    'streak +1 chỉ khi ngày chốt streak đúng HÔM QUA, ngược lại reset 1 (trong recordValidExam)');
   const sites = (src.match(/touchDay\(state\)/g) || []).length;
   assert.ok(sites >= 6, `touchDay được gọi ở ${sites} đường hoạt động thật (làm bài, mission, event, đêm, cá, đền, lì xì)`);
   // Đường chỉ cộng điểm thì KHÔNG được đụng streak — nối từ/mini game/đại số nằm ở
@@ -157,4 +157,15 @@ console.log('OK — bài làm nhiều lần: gom theo stepId, bỏ exam/1-lần,
   const srv = strip(readFileSync(new URL('../scripts/local-server.mjs', import.meta.url), 'utf8'));
   assert.equal((srv.match(/touchDay/g) || []).length, 0, 'nối từ / mini game / đại số không tính streak');
 }
-console.log('OK — streak chỉ tăng ở touchDay, +1 khi lần cuối đúng hôm qua, reset khi nghỉ');
+// Streak giờ tăng ở recordValidExam (đề hợp lệ ≥90% đủ số theo cấp), KHÔNG còn tăng ở touchDay.
+{
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../scripts/local-state.mjs', import.meta.url), 'utf8');
+  const td = src.slice(src.indexOf('export function touchDay'), src.indexOf('function streakAlive'));
+  assert.ok(!/state\.streak\s*[+]?=/.test(td.replace(/state\.streakReq/g, '')), 'touchDay không tự tăng streak');
+  assert.match(td, /streakReq = streakRequirement\(/, 'touchDay chụp mức streak cần cho ngày mới');
+  const rv = src.slice(src.indexOf('export function recordValidExam'), src.indexOf('export function streakInfoForClient'));
+  assert.match(rv, /state\.streakValid >= req/, 'chốt streak khi đủ số đề hợp lệ theo cấp');
+  assert.match(rv, /state\.streakAwardedDay !== d/, 'mỗi ngày chỉ chốt streak 1 lần');
+}
+console.log('OK — streak chỉ tăng ở touchDay/recordValidExam đúng luật: đủ đề hợp lệ ≥90% theo cấp mới +1, hôm qua nối tiếp, nghỉ reset 1');

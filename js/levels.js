@@ -23,6 +23,40 @@ export function nextLevel(level) {
   return LEVELS.find((l) => l.lv === level.lv + 1) || null;
 }
 
+// Số "đề hợp lệ" (đúng ≥90%) tối thiểu mỗi ngày để giữ streak, theo cấp hiện tại.
+// Cấp 1–3: 1 đề · cấp 4–6: 2 đề · cấp 7–8: 3 đề.
+export const STREAK_REQ = [1, 1, 1, 2, 2, 2, 3, 3];
+export function streakRequirement(levelOrLv = 1) {
+  const lv = typeof levelOrLv === 'number' ? levelOrLv : Number(levelOrLv?.lv) || 1;
+  return STREAK_REQ[Math.max(0, Math.min(STREAK_REQ.length - 1, lv - 1))];
+}
+
+// Quà từ mốc này trở lên phải đủ streak tối thiểu (ngoài cấp + minDays).
+export const STREAK_GATE_MIN_COST = 5000;
+// Bảng streak tối thiểu MẶC ĐỊNH theo tầng giá: [từ giá, streak].
+// 5000→7 · 8350→14 · 9900→21 · 16400→45 · 19100→60 · 20760→70.
+export const STREAK_GATE_TIERS = [
+  [5000, 7], [8350, 14], [9900, 21], [16400, 45], [19100, 60], [20760, 70],
+];
+export function defaultMinStreak(cost = 0) {
+  const c = Number(cost) || 0;
+  if (c < STREAK_GATE_MIN_COST) return 0;
+  let out = 0;
+  for (const [minCost, streak] of STREAK_GATE_TIERS) if (c >= minCost) out = streak;
+  return out;
+}
+// Streak tối thiểu của một món: admin đặt minStreak (0 = không cần) thắng bảng mặc định.
+// Dùng giá gốc để khuyến mãi không vô tình hạ cổng.
+export function rewardMinStreak(reward) {
+  const cost = Number(reward?.originalCost ?? reward?.cost) || 0;
+  if (cost < STREAK_GATE_MIN_COST) return 0;
+  if (reward && reward.minStreak !== undefined && reward.minStreak !== null && reward.minStreak !== '') {
+    const n = Math.round(Number(reward.minStreak));
+    if (Number.isFinite(n) && n >= 0) return n;
+  }
+  return defaultMinStreak(cost);
+}
+
 // Cấp cần đạt để mở một món giá `cost`; quà admin đặt giá trên mọi trần vẫn về cấp cuối.
 export function levelForCost(cost = 0) {
   return LEVELS.find((l) => l.maxCost >= (Number(cost) || 0)) || LEVELS.at(-1);
@@ -37,12 +71,13 @@ export function daysFor(activeDays = 0, streak = 0) {
 export function isRewardUnlocked(reward, level, activeDays = 0, streak = 0) {
   const minDays = Number(reward?.minDays) || 0;
   if (minDays > daysFor(activeDays, streak)) return false;
+  if (rewardMinStreak(reward) > (Number(streak) || 0)) return false;
   return level.lv >= LEVELS.length || (Number(reward?.cost) || 0) <= level.maxCost;
 }
 
-// Món tierOnly luôn gắn cấp cao nhất; trả về mốc ngày còn thiếu.
+// Món tierOnly luôn gắn cấp cao nhất; trả về mốc ngày + streak tối thiểu còn thiếu.
 export function rewardGate(reward) {
-  return { minDays: Number(reward?.minDays) || 0, level: levelForCost(reward?.cost) };
+  return { minDays: Number(reward?.minDays) || 0, level: levelForCost(reward?.cost), minStreak: rewardMinStreak(reward) };
 }
 
 // Ẩn danh quà: 3 món giá trị nhất + 3–4 món ngẫu nhiên ở các cấp khác nhau.

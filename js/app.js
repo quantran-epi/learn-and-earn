@@ -1,7 +1,7 @@
 import { SUBJECTS, REWARDS } from './content.js';
 import { loadContentCache, syncContent, getSteps, getGrades } from './content-source.js';
 import { getState, loadState, saveState, subscribe, applyServer } from './store.js';
-import { levelFor, nextLevel, isRewardUnlocked, rewardGate, daysFor, LEVELS, maskedRewardIds } from './levels.js';
+import { levelFor, nextLevel, isRewardUnlocked, rewardGate, daysFor, LEVELS, maskedRewardIds, streakRequirement, rewardMinStreak, STREAK_GATE_MIN_COST } from './levels.js';
 import { chaptersOf, chapterKey, missionsFor, missionProgress, rankOfLevel, collectionOf, CARD_RANKS, CARD_RANK_ORDER, SET_THEMES, LIFE_BOX, periodMissions } from './progress.js';
 import { startTour, tourSeen } from './tour.js';
 import { eventCountdown } from './event-countdown.js';
@@ -132,12 +132,36 @@ function splashText(text) {
   if (el) el.textContent = text;
 }
 
+// Toast: 1 dòng chính (#toast) + chồng phụ (#toast-queue) để nhiều thông báo liền nhau
+// (điểm + streak + thẻ) cùng hiện, không cái sau đè mất cái trước.
+const TOAST_STACK_MAX = 3;
+const toastStack = [];
+let toastTick = null;
+function renderToast() {
+  const main = $('#toast');
+  const stack = $('#toast-queue');
+  if (!main) return;
+  const now = Date.now();
+  while (toastStack.length && toastStack[0].until <= now) toastStack.shift();
+  if (!toastStack.length) { main.hidden = true; if (stack) stack.hidden = true; clearInterval(toastTick); toastTick = null; return; }
+  main.textContent = toastStack[toastStack.length - 1].text;
+  main.hidden = false;
+  if (stack) {
+    const older = toastStack.slice(0, -1).slice(-TOAST_STACK_MAX);
+    stack.innerHTML = older.map((t) => `<span>${esc(t.text)}</span>`).join('');
+    stack.hidden = !older.length;
+  }
+}
 function toast(msg) {
-  const el = $('#toast');
-  el.textContent = msg;
-  el.hidden = false;
-  clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => { el.hidden = true; }, 3200);
+  const text = String(msg ?? '');
+  if (!text) return;
+  const now = Date.now();
+  const last = toastStack.find((t) => t.text === text && t.until > now);
+  if (last) last.until = now + 3200;
+  else toastStack.push({ text, until: now + 3200 });
+  while (toastStack.length > TOAST_STACK_MAX + 1) toastStack.shift();
+  renderToast();
+  if (!toastTick) toastTick = setInterval(renderToast, 250);
 }
 
 // Modal xác nhận nhỏ, dùng cho các thao tác tiêu điểm / bán quà để tránh ấn nhầm.
@@ -240,9 +264,10 @@ const catalogReward = (id) => (id ? (getState().rewards || []).find((r) => r && 
 function renderStats() {
   const s = getState();
   $('#stat-xp').textContent = s.xp;
+  const si = s.streakInfo;
   $('#stat-streak').textContent = s.streak;
   // Screen reader đọc đủ nghĩa thay vì "ngọn lửa 12".
-  $('#streak-pill')?.setAttribute('aria-label', `Chuỗi ngày học ${s.streak}. Bấm để xem giải thích`);
+  $('#streak-pill')?.setAttribute('aria-label', `Chuỗi ngày học ${s.streak}.${si ? ` Hôm nay cần ${si.req} đề đúng ≥90%, đã làm ${si.valid}/${si.req}.` : ''} Bấm để xem giải thích`);
   $('#xp-pill')?.setAttribute('aria-label', `Điểm tích lũy ${s.xp}. Bấm để xem cách kiếm điểm`);
   const sub = SUBJECTS[view.subject] || SUBJECTS.math;
   const emoji = $('#stat-subject-emoji');
@@ -322,21 +347,60 @@ function helpDialog({ id, title, body, opener }) {
 function streakHelpDialog() {
   const s = getState();
   const lv = levelFor(s.activeDays || 0, s.streak || 0);
-  const rows = LEVELS.map((l) => `<tr class="${l.lv <= lv.lv ? 'is-reached' : ''}"><td>${l.emoji} Cấp ${l.lv}</td><td>${l.days > 0 ? `${l.days} ngày` : 'từ đầu'}</td><td>quà tới ${l.maxCost}✦</td></tr>`).join('');
+  const si = s.streakInfo || { req: streakRequirement(lv), valid: 0, met: false };
+  const rows = LEVELS.map((l) => `<tr class="${l.lv <= lv.lv ? 'is-reached' : ''}"><td>${l.emoji} Cấp ${l.lv}</td><td>${l.days > 0 ? `${l.days} ngày` : 'từ đầu'}</td><td>${streakRequirement(l)} đề/ngày</td><td>quà tới ${l.maxCost}✦</td></tr>`).join('');
   helpDialog({
     id: 'streak-help-title',
     title: '🔥 Lửa và 📅 tổng ngày',
     opener: $('#streak-pill'),
     body: `
-    <p class="confirm-body"><b>🔥 Lửa</b> là số ngày bạn học liền nhau. Học 3 hôm liền thì lửa bằng 3. Nghỉ một hôm là mất chuỗi, hôm sau bắt đầu lại từ 1.</p>
+    <p class="confirm-body"><b>🔥 Lửa</b> là số ngày bạn học liền nhau. Mỗi ngày cần đủ số <b>đề hợp lệ</b> theo cấp (bài học, đề thử thách hoặc boss đúng từ <b>90%</b> trở lên) thì hôm đó mới được tính. Nghỉ một hôm hoặc chưa đủ đề là mất chuỗi, hôm sau bắt đầu lại từ 1.</p>
+    <p class="confirm-body">Hôm nay (Cấp ${lv.lv} ${lv.emoji}): cần <b>${si.req} đề hợp lệ</b> — bạn đã làm <b>${si.valid}/${si.req}</b>${si.met ? ' ✓ giữ được lửa hôm nay' : ''}.</p>
     <p class="confirm-body"><b>📅 Tổng ngày</b> là tất cả những ngày bạn đã học. Con số này chỉ tăng, không bao giờ bị trừ.</p>
     <p class="confirm-body">Mốc ngày tính theo con số cao hơn — chuỗi dài hay tổng ngày nhiều đều được tính. Chỉ cần một trong hai đủ mốc là lên cấp.</p>
     <table class="streak-help-table">
-      <thead><tr><th scope="col">Cấp</th><th scope="col">Cần</th><th scope="col">Quà mở tới</th></tr></thead>
+      <thead><tr><th scope="col">Cấp</th><th scope="col">Cần</th><th scope="col">Lửa/ngày</th><th scope="col">Quà tới</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
     <p class="confirm-body streak-help-note">Nghỉ học chỉ mất lửa, không mất cấp hay quà đã mở.</p>`,
   });
+}
+
+// Popup đầu ngày: nhắc ngắn gọn điều kiện streak theo cấp hiện tại, 1 lần/ngày/user.
+let streakPopupBusy = false;
+async function checkStreakPopup(tries = 0) {
+  if (streakPopupBusy) return;
+  const s = getState();
+  const si = s.streakInfo;
+  if (!si || !s.token) return;
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+  if (si.popupDay === today) return;
+  // 2 tab cùng lúc: tab mở sau thấy localStorage đã đánh dấu hôm nay thì không bật lại popup.
+  const lockKey = `streakPopupShown:${s.userId || ''}:${today}`;
+  try { if (localStorage.getItem(lockKey) === '1') return; } catch {}
+  if ((document.querySelector('dialog[open]') || document.querySelector('.reward-modal.is-open')) && tries < 40) {
+    setTimeout(() => checkStreakPopup(tries + 1).catch(() => {}), 1500);
+    return;
+  }
+  streakPopupBusy = true;
+  try {
+    try { localStorage.setItem(lockKey, '1'); } catch {}
+    const metLine = si.met
+      ? `Hôm nay bạn đã đủ ${si.valid}/${si.req} đề hợp lệ — lửa được giữ! 🔥`
+      : `Hôm nay cần <b>${si.req} đề hợp lệ</b> (đúng từ 90%) để giữ lửa — đã làm <b>${si.valid}/${si.req}</b>.`;
+    await confirmDialog({
+      icon: '🔥',
+      title: `Cấp ${si.lv} ${si.levelEmoji} · giữ lửa hôm nay`,
+      body: `Cấp ${si.lv} ${esc(si.levelName)}: ${metLine}`,
+      confirm: 'Đã hiểu',
+      cancel: 'Đóng',
+      tone: 'streak-popup',
+    });
+    await api('action', { action: { type: 'ackStreakPopup', day: today }, actionId: actionId() }).catch(() => {});
+    if (getState().streakInfo) getState().streakInfo.popupDay = today;
+    await saveState();
+  } catch { /* lỗi mạng: lần hydrate sau thử lại */ }
+  finally { streakPopupBusy = false; }
 }
 
 // Bấm pill ✦ -> giải thích điểm kiếm từ đâu.
@@ -981,6 +1045,11 @@ async function submitQuiz(q) {
       bossSlots: 'Hôm nay đã tính điểm 1 lượt boss rồi. Vẫn lưu tiến trình nhé',
     }[res.limitReason] || 'Đã hết lượt tính điểm hôm nay. Vẫn lưu tiến trình nhé';
     toast(res.duplicate ? 'Điểm đã được lưu trước đó ✓' : res.limited ? limitText : `+${res.gained} điểm ✦${comboMsg}`);
+    if (res.streakGain) {
+      const sg = res.streakGain;
+      if (sg.awarded) toast(`🔥 Giữ được chuỗi ngày học! Đủ ${sg.req}/${sg.req} đề hợp lệ hôm nay ✓`);
+      else if (!sg.duplicate && sg.valid <= sg.req) toast(`✅ Đề hợp lệ cho streak: ${sg.valid}/${sg.req}${sg.valid < sg.req ? ` — cần thêm ${sg.req - sg.valid} đề đúng ≥90% nữa` : ''}`);
+    }
   } catch (err) {
     q.saveError = true;
     toast(`Chưa lưu được: ${err.message}. Bấm “Lưu lại điểm” khi có mạng.`);
@@ -1866,7 +1935,9 @@ function renderRewards() {
   const pendingCount = (s.redemptions || []).filter((r) => !r.fulfilled && !r.sold).reduce((m, r) => { m[r.rewardId] = (m[r.rewardId] || 0) + 1; return m; }, {});
   const days = daysFor(s.activeDays || 0, s.streak || 0);
   const level = levelFor(s.activeDays || 0, s.streak || 0);
+  const liveStreak = Number(s.streak) || 0;
   const next = nextLevel(level);
+  const si = s.streakInfo || { req: streakRequirement(level), valid: 0, met: false };
   $('#screen-rewards').innerHTML = `
     <div class="hero-quest" style="padding:18px"><div class="eyebrow">VÍ ĐIỂM CỦA BẠN</div><h1>${s.xp} ✦</h1><p>Học chăm mỗi ngày, điểm cứ thế đầy lên. Đủ là đổi quà ngay!</p></div>
     ${myGifts(s)}
@@ -1877,12 +1948,13 @@ function renderRewards() {
         <div class="level-head"><span class="level-badge">${level.emoji}</span><div><b>Cấp ${level.lv} · ${esc(level.name)}</b><small class="muted">🔥 Đã học ${days} ngày</small></div></div>
         <div class="track level-track"><div class="fill" style="width:${pct}%"></div></div>
         <small class="muted">${next ? `Còn ${next.days - days} ngày nữa lên Cấp ${next.lv} ${next.emoji} ${esc(next.name)} — mở khoá quà tới ${next.maxCost} ✦` : 'Đã đạt cấp cao nhất — mọi món quà đều mở khoá!'}</small>
+        <small class="muted streak-today">🔥 Hôm nay: ${si.valid}/${si.req} đề hợp lệ (đúng ≥90%) ${si.met ? '✓ giữ được lửa' : `— cần ${Math.max(0, si.req - si.valid)} đề nữa để giữ lửa`}</small>
         <div class="level-tiers">${LEVELS.map((l) => `<span class="level-pip ${l.lv <= level.lv ? 'is-on' : ''}" title="Cấp ${l.lv} ${esc(l.name)} · từ ${l.days} ngày">${l.emoji}</span>`).join('')}</div>
         <details class="tier-info" open>
           <summary class="tiny"><b>Xem các cấp &amp; quà được mở</b></summary>
           <div class="tier-table">${LEVELS.map((l) => {
             const state = l.lv === level.lv ? 'is-now' : l.lv < level.lv ? '' : 'is-future';
-            return `<div class="tier-row ${state}"><span class="tier-emoji">${l.emoji}</span><span><span class="tier-name">Cấp ${l.lv} · ${esc(l.name)}</span><br><span class="tiny muted">từ ${l.days} ngày</span></span><span class="tier-cap">tới ${l.maxCost} ✦</span></div>`;
+            return `<div class="tier-row ${state}"><span class="tier-emoji">${l.emoji}</span><span><span class="tier-name">Cấp ${l.lv} · ${esc(l.name)}</span><br><span class="tiny muted">từ ${l.days} ngày · ${streakRequirement(l)} đề hợp lệ/ngày</span></span><span class="tier-cap">tới ${l.maxCost} ✦</span></div>`;
           }).join('')}
           ${masked.size ? `<div class="tier-row is-secret-row"><span class="tier-emoji">🔒</span><span><span class="tier-name">Quà bí mật</span><br><span class="tiny muted">Có những món cày đủ ngày mới mở, không bao giờ rơi từ hộp — danh sách thật chỉ hiện khi bạn mở khoá</span></span><span class="tier-cap">siêu khó</span></div>` : ''}
           </div>
@@ -1895,7 +1967,11 @@ function renderRewards() {
       const pending = pendingCount[r.id] || 0;
       const cost = Number(r.cost) || 0;
       const gate = rewardGate(r);
-      const unlocked = isRewardUnlocked(r, level, s.activeDays || 0, s.streak || 0);
+      const minStreak = gate.minStreak || rewardMinStreak(r) || 0;
+      const unlocked = isRewardUnlocked(r, level, s.activeDays || 0, liveStreak);
+      const needLv = level.lv < gate.level.lv;
+      const needDays = gate.minDays > days;
+      const needStreak = minStreak > liveStreak;
       const secret = maskOn && !!r.tierOnly && !r.mystery;
       // Ẩn danh: 3 món đắt nhất + 3–4 món ngẫu nhiên khác cấp. Quà tierOnly lộ khi đủ ngày;
       // món ẩn thường lộ sau khi user đã đổi (lúc đó xem lại đơn là thấy).
@@ -1910,8 +1986,10 @@ function renderRewards() {
       // của cả trang. Trước đây `unlocked &&` làm hộp tụt về cỡ quà thường khi khoá.
       const special = !!r.mystery || (unlocked && hot);
       const soldOut = !!r.soldOut;
+      // Nút "còn thiếu" ưu tiên phần còn thiếu rõ nhất: cấp → ngày → streak.
+      const missing = needLv ? `Còn ${lvLeft} ngày` : needDays ? `Còn ${gate.minDays - days} ngày` : needStreak ? `Thiếu ${minStreak - liveStreak} ngày 🔥` : 'Chưa mở khoá';
       const btn = !unlocked
-        ? `<button class="btn" type="button" data-locked="${esc(r.id)}" disabled>🔒 ${secret ? `Bí mật · ${gate.minDays} ngày` : `Còn ${lvLeft} ngày`}</button>`
+        ? `<button class="btn" type="button" data-locked="${esc(r.id)}" aria-disabled="true" style="opacity:.5">🔒 ${secret ? `Bí mật · ${gate.minDays} ngày` : missing}</button>`
         : soldOut
           ? `<button class="btn" type="button" disabled>✅ Đã hết lượt đổi</button>`
           : `<button class="btn" type="button" data-reward="${esc(r.id)}" ${cost <= 0 || s.xp < cost ? 'disabled' : ''}>${s.xp < cost ? `Còn ${cost - s.xp} ✦ nữa` : label}</button>`;
@@ -1921,9 +1999,18 @@ function renderRewards() {
       // Quà bí mật: vẫn hiện thẻ, VẪN hiện giá điểm và tier cần — chỉ giấu món là gì.
       const icon = hidden ? '❓' : esc(r.icon || '🎁');
       const name = hidden ? 'Quà bí mật' : esc(r.name || 'Quà');
+      // Khoá quà: hiện rõ còn thiếu cấp / ngày / streak nào.
+      const gateParts = [];
+      if (needLv) gateParts.push(`Cấp ${gate.level.lv} ${gate.level.emoji} (còn ${lvLeft} ngày)`);
+      if (needDays) gateParts.push(`từ ${gate.minDays} ngày (bạn có ${days})`);
+      if (needStreak) gateParts.push(`streak ${minStreak} ngày (bạn có ${liveStreak})`);
+      const gateHint = gateParts.length
+        ? `<span class="tiny muted reward-gate-miss">🔒 Còn thiếu: ${gateParts.join(' · ')}</span>`
+        : '';
       const hint = hidden
-        ? `<span class="tiny muted">🔒 Mở ở Cấp ${gate.level.lv} ${gate.level.emoji} · từ ${gate.minDays || gate.level.days} ngày học chăm${(gate.minDays || gate.level.days) > days ? ` (bạn có ${days})` : ''}</span>`
+        ? (gateHint || `<span class="tiny muted">🔒 Mở ở Cấp ${gate.level.lv} ${gate.level.emoji} · từ ${gate.minDays || gate.level.days} ngày học chăm${minStreak > 0 ? ` · streak ${minStreak} ngày` : ''}</span>`)
         : r.mystery ? `<span class="tiny muted">${esc(MYSTERY_HINTS[r.id] || 'Mở ra là biết — có thể trúng quà xịn!')}</span>`
+        : gateHint ? gateHint
         : r.limit != null ? `<span class="tiny muted">${r.soldOut ? `✅ Đã đổi đủ ${r.bought}/${r.limit} lượt` : `Còn lại: ${r.limit - r.bought}/${r.limit}`}</span>` : '';
       return `<div class="reward-card ${pending ? 'is-owned' : ''} ${!unlocked ? 'is-locked' : ''} ${r.mystery ? 'is-mystery' : ''} ${hot ? 'is-hot' : ''} ${special ? 'is-special' : ''} ${hidden ? 'is-secret' : ''} ${soldOut ? 'is-soldout' : ''}"${r.mystery ? ` data-box="${esc(r.id)}"` : ''} data-reward-id="${esc(r.id)}">${ribbon}<span class="reward-icon">${icon}</span><b>${name}</b><span class="cost">${cost} ✦</span>${hint}${r.originalCost ? `<span class="tiny muted"><s>${r.originalCost} ✦</s></span>` : ''}${pending ? `<span class="tiny muted">⏳ Đang trên đường tới</span>` : ''}${btn}</div>`;
     }).join('')}</div>` : '<div class="card muted">Quà đang được chuẩn bị. Ghé lại xíu nữa nhé!</div>'}`;
@@ -1932,8 +2019,10 @@ function renderRewards() {
   document.querySelectorAll('[data-locked]').forEach((b) => { b.onclick = () => {
     const r = s.rewards.find((x) => x.id === b.dataset.locked);
     const gate = rewardGate(r || {});
-    if (r?.tierOnly) toast(maskOn ? `🔒 Quà bí mật — chỉ mở sau ${gate.minDays} ngày học chăm (bạn có ${days}). Chăm đều rồi sẽ biết là gì!` : `🔒 Món này chỉ mở sau ${gate.minDays} ngày học chăm (bạn có ${days}). Cố lên!`);
-    else toast(`🔒 Món này mở ở Cấp ${gate.level.lv} ${gate.level.emoji} — cần ${gate.level.days} ngày học. Cố lên!`);
+    const ms = gate.minStreak || 0;
+    if (ms > 0 && ms > liveStreak && level.lv >= gate.level.lv && gate.minDays <= days) toast(`🔒 Món này cần chuỗi streak tối thiểu ${ms} ngày — bạn đang có ${liveStreak} ngày liên tiếp. Cần thêm ${ms - liveStreak} ngày nữa!`);
+    else if (r?.tierOnly) toast(maskOn ? `🔒 Quà bí mật — chỉ mở sau ${gate.minDays} ngày học chăm (bạn có ${days})${ms > 0 ? ` và streak ${ms} ngày` : ''}. Chăm đều rồi sẽ biết là gì!` : `🔒 Món này chỉ mở sau ${gate.minDays} ngày học chăm (bạn có ${days})${ms > 0 ? ` và streak ${ms} ngày` : ''}. Cố lên!`);
+    else toast(`🔒 Món này mở ở Cấp ${gate.level.lv} ${gate.level.emoji} — cần ${gate.level.days} ngày học${ms > 0 ? ` và streak ${ms} ngày` : ''}. Cố lên!`);
   }; });
   wireSellButtons(s);
   document.querySelectorAll('[data-reward]').forEach((b) => { b.onclick = async () => {
@@ -2297,6 +2386,7 @@ function renderProfile() {
     <div class="card">
       <div class="settings-row"><span>Tài khoản</span><b>${s.token ? '✓ ' + esc(s.username || s.userId.replace(/^u:/, '')) : 'Chưa đăng ký'}</b></div>
       <div class="settings-row"><span>🔥 Chuỗi ngày học</span><b>${s.streak} ngày</b></div>
+      <div class="settings-row"><span>🎯 Đề hợp lệ hôm nay (đúng ≥90%)</span><b>${(s.streakInfo?.valid ?? 0)}/${(s.streakInfo?.req ?? streakRequirement(lv))}</b></div>
       <div class="settings-row"><span>📅 Tổng ngày có học</span><b>${s.activeDays || 0} ngày</b></div>
       <div class="settings-row"><span>🎯 Lượt được cộng điểm hôm nay</span><b>${['math', 'physics', 'english'].map((k) => `${SUBJECTS[k].name} ${Math.min(2, Number(s.daily?.scored?.[k] || 0))}/2`).join(' · ')}</b></div>
       <div class="settings-row"><span>✦ Điểm hiện có</span><b>${s.xp}</b></div>
@@ -2710,8 +2800,9 @@ async function hydrate() {
     const showInvite = () => checkMiniInvite().catch(() => {});
     const showCards = () => checkCardNotice().catch(() => {});
     const showNotice = () => checkSystemNotice().catch(() => {});
-    if (data.dailyVisit || (data.gifts || []).length) setTimeout(() => { showNews(); setTimeout(() => { showPromo(); showEvent(); showInvite(); showCards(); showNotice(); }, 600); }, 1200);
-    else { showNews(); setTimeout(() => { showPromo(); showEvent(); showInvite(); showCards(); showNotice(); }, 600); }
+    const showStreak = () => checkStreakPopup().catch(() => {});
+    if (data.dailyVisit || (data.gifts || []).length) setTimeout(() => { showNews(); setTimeout(() => { showPromo(); showEvent(); showInvite(); showCards(); showNotice(); showStreak(); }, 600); }, 1200);
+    else { showNews(); setTimeout(() => { showPromo(); showEvent(); showInvite(); showCards(); showNotice(); showStreak(); }, 600); }
   } finally { busy = false; }
 }
 
