@@ -10,7 +10,7 @@ import { chaptersOf, chapterKey, comboFactor, rankOfLevel, rollCard, cardsInRank
 import { VUNG1_POOL, regionSet, passMark, regionOf } from './vung1-pool.mjs';
 import { scoredOf, quotaLeftDaily as quotaLeft, quotaTakeDaily as quotaTake, QUOTA } from '../js/quota.js';
 import { winterNight, winter12PassMark, sponzaSet, SPONZA_ITEMS, SPONZA_PASS, SPONZA_PIECE, SPONZA_FINAL } from '../js/event-pools.js';
-import { FINAL_NIGHT, christmasEveOpen, vnDateOf } from '../js/winter-nights.js';
+import { FINAL_NIGHT, christmasEveOpen, christmasCreditOpen, christmasCreditAtMs, vnDateOf, creditPending, finalNightClaimed, FINAL_NIGHT_DONE_TEXT, FINAL_NIGHT_REJECT_TEXT, CHRISTMAS_CREDIT_NOTICE, WINTER12_CREDIT_POINTS } from '../js/winter-nights.js';
 import { tetTray, tetNpc, tetSet, tetCoinsFor, tetDish, tetDishInTray, TET_TRAY_TOTAL, TET_MAX_COINS } from '../js/tet-data.js';
 import { tetLixiRoll, tetLixiOffer, tetLixiIndexOk } from '../js/tet-lixi.js';
 import { fishSet, fishZone, FISH_ZONES, FISH_PASS, FISH_PIECE, FISH_FINAL, FISH_QUESTIONS } from '../js/fish-data.js';
@@ -468,6 +468,10 @@ export function readState(data, userId) {
   state.regionTry = isObj(state.regionTry) ? state.regionTry : {};
   state.winter12 = isObj(state.winter12) ? state.winter12 : { done: {} };
   if (!isObj(state.winter12.done)) state.winter12.done = {};
+  // creditNight12: chơi đêm 12 trước khi khoá (client cũ) — chờ tới 21:00 24/12 VN tự cộng.
+  // Copy object để sửa không đụng tham chiếu trong data.users.
+  if (isObj(state.winter12.creditNight12)) state.winter12.creditNight12 = { ...state.winter12.creditNight12 };
+  else delete state.winter12.creditNight12;
   state.fish = isObj(state.fish) ? state.fish : { done: {}, try: {}, rewardAt: 0 };
   if (!isObj(state.fish.done)) state.fish.done = {};
   if (!isObj(state.fish.try)) state.fish.try = {};
@@ -625,6 +629,48 @@ export function pushNotice(state, text, now = Date.now()) {
   const n = { id: `n-${now}-${Math.floor(Math.random() * 1000)}`, text: t, at: now, seen: false };
   state.notices = [...(state.notices || []), n].slice(-20);
   return n;
+}
+
+// ===== 12 Đêm: credit đêm 12 cho user chơi trước khi khoá (sếp chốt 951667297/298/300) =====
+// u:zouk_ đã chơi xong đêm 12 bằng client cũ trước khi server chặn. Không bắt chơi lại:
+//   - Từ lúc gắn credit: bấm đêm 12 → báo "Bạn đã hoàn thành đêm 12 rồi", chặn chơi lại.
+//   - Đúng 21:00:00 ngày 24/12 VN: +300, done[12], xpLog, 1 thông báo chúc mừng Giáng sinh.
+// Lazy-check mỗi lần đọc/ghi state (state/ping/action) + timer server → idempotent nhờ
+// pending=false sau lần cộng; nếu done[12] đã có thật thì bỏ credit, không cộng đôi.
+export function settleWinterCredit(data, userId, state, now = Date.now()) {
+  const c = state?.winter12?.creditNight12;
+  if (!isObj(c)) return { gained: 0, changed: false };
+  let changed = false;
+  // Notice chúc mừng: chỉ gửi khi câu chữ đã được sếp duyệt (CHRISTMAS_CREDIT_NOTICE khác rỗng).
+  // Credit đã chốt trước đó mà chưa có chữ (noticePending) → gửi bù 1 lần ngay khi có chữ.
+  if (c.noticePending === true && CHRISTMAS_CREDIT_NOTICE) {
+    pushNotice(state, CHRISTMAS_CREDIT_NOTICE, now);
+    c.noticePending = false;
+    c.noticeSentAt = now;
+    changed = true;
+  }
+  if (c.pending !== true || now < christmasCreditAtMs()) return { gained: 0, changed };
+  if (state.winter12.done && state.winter12.done[FINAL_NIGHT]) { c.pending = false; return { gained: 0, changed: true }; }  // tự chơi đêm 12 rồi → không cộng lần 2
+  const rate = typeof data?.config?.rate === 'number' ? data.config.rate : 1;
+  const pts = Math.round(WINTER12_CREDIT_POINTS * rate);
+  state.winter12.done = isObj(state.winter12.done) ? state.winter12.done : {};
+  state.winter12.done[FINAL_NIGHT] = { right: 0, total: 0, at: now, credit: true };
+  state.xp = Math.min(1e7, num(state.xp) + pts);
+  c.pending = false;
+  c.settledAt = now;
+  c.points = pts;
+  if (CHRISTMAS_CREDIT_NOTICE) { pushNotice(state, CHRISTMAS_CREDIT_NOTICE, now); c.noticeSentAt = now; }
+  else c.noticePending = true;   // chờ sếp duyệt chữ
+  if (data) logPoints(data, userId, 'winter12', pts, state.xp, '12 Đêm Giáng Sinh — đêm 12 (chúc mừng Giáng sinh)');
+  return { gained: pts, changed: true };
+}
+
+// Mốc credit sắp tới (ms) của user có credit đang chờ — để server đặt timer đúng 21:00 24/12.
+// Trả 0 nếu không có credit / đã xử lý.
+export function winterCreditDueAt(state, now = Date.now()) {
+  const c = state?.winter12?.creditNight12;
+  if (!isObj(c) || c.pending !== true) return 0;
+  return now < christmasCreditAtMs() ? christmasCreditAtMs() : 0;
 }
 
 // Mở ngày mới: chỉ cập nhật NGÀY HOẠT ĐỘNG (activeDays, lastActiveDay) + bộ đếm ngày.
@@ -850,6 +896,13 @@ const traceOpts = (a) => {
 export function applyAction(data, userId, action, actionId) {
   const config = data.config;
   const rate = typeof config.rate === 'number' ? config.rate : 1;
+  // Credit đêm 12 (nếu đã tới 21:00 24/12 VN) phải chốt trước khi xử lý hành động, để:
+  // - user không chơi lại được đêm 12; - thông báo chúc mừng nằm trong state trả về;
+  // - xpLog ghi đúng thứ tự. Không tác dụng trước 21:00 24/12 (settle trả 0).
+  {
+    const pre = readState(data, userId);
+    if (settleWinterCredit(data, userId, pre).changed) writeState(data, userId, pre);
+  }
   const idemKey = actionId ? `${userId}:${actionId}` : '';
   if (idemKey && data.idem[idemKey]) {
     const prev = data.idem[idemKey];
@@ -1318,6 +1371,11 @@ export function applyAction(data, userId, action, actionId) {
     if (!isObj(state.events?.winter12) || !state.events.winter12.on || !eventLive('winter12')) throw new Error('Sự kiện chưa mở cho tài khoản này');
     const w = isObj(state.winter12) ? state.winter12 : (state.winter12 = { done: {} });
     w.done = isObj(w.done) ? w.done : {};
+    // Sếp chốt 951667298/300: đã hoàn thành đêm 12 (hoặc có credit chờ cộng) thì CHẶN
+    // chơi lại, báo đúng câu — áp cả trước 21:00 24/12 và cả khi cờ test.
+    if (night.n === FINAL_NIGHT && (w.done[FINAL_NIGHT] || creditPending(state))) {
+      throw new Error(FINAL_NIGHT_DONE_TEXT);
+    }
     // Cờ test: admin bật cho tài khoản test để làm đêm bất kỳ, không phải tuần tự.
     // Vẫn chấm đúng bộ câu của đêm và vẫn không cộng đôi một đêm.
     if (state.events.winter12.data?.test !== true) {
@@ -1328,7 +1386,7 @@ export function applyAction(data, userId, action, actionId) {
       // sinh 24/12 giờ VN (00:00 → hết 24/12). Trước/sau 24/12 đều khoá dù đã xong 11 đêm.
       // Không có luật "mỗi ngày 1 đêm".
       if (night.n === FINAL_NIGHT && !christmasEveOpen(Date.now())) {
-        throw new Error('Đêm cuối chỉ mở vào đêm Giáng sinh 24/12 (giờ Việt Nam) — hẹn bạn quay lại nhé');
+        throw new Error(FINAL_NIGHT_REJECT_TEXT);
       }
     }
     const picked = isObj(a.answers) ? a.answers : {};

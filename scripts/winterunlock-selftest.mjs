@@ -104,5 +104,144 @@ const answersFor = (n) => Object.fromEntries(winterNight(n).qs.map((q) => [q.id,
     assert.equal(r.passed, true, 'cờ test mở đêm 12 ngoài 24/12');
   });
 }
+// 10) CREDIT đêm 12 (sếp chốt 2026-12-17, 951667297/298/300): u:zouk_ chơi đêm 12 trước
+// khi khoá; từ giờ bấm đêm 12 báo "Bạn đã hoàn thành đêm 12 rồi" + chặn chơi lại; đúng
+// 21:00:00 24/12 VN mới cộng +300, ghi done[12], gửi 1 notice chúc mừng. Trước 21:00 chưa gì.
+{
+  const { settleWinterCredit, stateForClient, unseenNotices, writeState } = await import('./local-state.mjs');
+  const { nightUnlocked, finalNightLockReason, finalNightClaimed, creditPending, FINAL_NIGHT_DONE_TEXT, christmasCreditOpen, setChristmasCreditNotice } = await import('../js/winter-nights.js');
+  // Chữ A/B chưa được sếp duyệt: test cho phép bật câu chữ giả để kiểm nhánh notice; sau khi có chữ duyệt sẽ đặt hằng số thật.
+  setChristmasCreditNotice('🎄 Thử nghiệm chúc mừng Giáng sinh');
+  const T21 = Date.parse('2026-12-24T21:00:00+07:00');
+  const pre = Date.parse('2026-12-24T20:59:59+07:00');
+  const T21Late = Date.parse('2026-12-24T21:00:01+07:00');
+  const d = newData();
+  const z = 'u:zouk_', q = 'u:quantrandev';
+  const mkUser = (uid) => {
+    const st = readState(d, uid);
+    st.events = { winter12: { on: 1, data: { window: { startAt: '2026-12-11', endAt: '2026-12-25' } } } };
+    st.winter12 = { done: {} };
+    for (let i = 1; i <= 11; i++) st.winter12.done[i] = { right: 5, total: 5, at: 1 };
+    st.xp = 6248;
+    st.notices = [];
+    d.users[uid] = st;
+  };
+  mkUser(z); mkUser(q);
+  d.users[z].winter12.creditNight12 = { pending: true, reason: 'Chơi đêm 12 trước khi khoá bằng client cũ', at: 1 };
+
+  // (a) Trước 21:00 24/12: chưa cộng, chưa notice, done[12] chưa có; bấm đêm 12 vẫn bị chặn + báo đã hoàn thành.
+  const stPre = readState(d, z);
+  assert.deepEqual(settleWinterCredit(d, z, stPre, pre), { gained: 0, changed: false }, '20:59:59 chưa cộng');
+  assert.equal(readState(d, z).xp, 6248, 'trước 21:00 xp không đổi');
+  assert.equal(unseenNotices(readState(d, z)).length, 0, 'trước 21:00 chưa gửi notice');
+  assert.equal(readState(d, z).winter12.done[12], undefined, 'trước 21:00 chưa ghi done[12]');
+  assert.equal(readState(d, z).winter12.creditNight12.pending, true, 'credit còn chờ');
+  // Client thấy đêm 12 đã hoàn thành (khoá + báo), không phải "mở vào 24/12".
+  const cliState = { done: readState(d, z).winter12.done, events: readState(d, z).events, creditNight12: readState(d, z).winter12.creditNight12 };
+  assert.equal(finalNightClaimed(cliState), true, 'client: đêm 12 coi như đã hoàn thành');
+  assert.equal(creditPending(cliState), true);
+  assert.equal(nightUnlocked(cliState, 12, pre), true, 'đêm 12 hiện ✓ (không khoá ngày)');
+  assert.equal(finalNightLockReason(cliState, 12, pre), '', 'không còn báo "Mở vào đêm Giáng sinh 24/12"');
+  // Server chặn chơi lại đêm 12 TRƯỚC 21:00 với đúng câu sếp chốt.
+  withNow(pre, () => assert.throws(() => applyAction(d, z, { type: 'winter12', night: 12, answers: answersFor(12) }, 'cred-pre'), (e) => e.message === FINAL_NIGHT_DONE_TEXT, 'trước 21:00 bấm đêm 12 báo đã hoàn thành'));
+  assert.equal(readState(d, z).xp, 6248, 'bấm bị chặn không cộng điểm');
+
+  // (b) Đúng 21:00:00 24/12: cộng đúng 300 MỘT lần, done[12], xpLog, 1 notice đúng chữ.
+  const xpLogBefore = (d.xpLog || []).length;
+  withNow(T21, () => {
+    const r = applyAction(d, z, { type: 'ackShop', version: '1' }, 'cred-21');
+    assert.ok(r.state, 'action trả state');
+  });
+  const st21 = readState(d, z);
+  assert.equal(st21.xp, 6248 + 300, '21:00:00 cộng đúng +300');
+  assert.ok(st21.winter12.done[12], 'done[12] được ghi');
+  assert.equal(st21.winter12.done[12].credit, true, 'done[12] đánh dấu credit');
+  assert.equal(st21.winter12.creditNight12.pending, false, 'credit đã chốt');
+  const logs = (d.xpLog || []).slice(xpLogBefore).filter((e) => e.userId === z && e.type === 'winter12');
+  assert.equal(logs.length, 1, '1 dòng xpLog');
+  assert.equal(logs[0].gained, 300);
+  assert.equal(logs[0].why, '12 Đêm Giáng Sinh — đêm 12 (chúc mừng Giáng sinh)');
+  assert.equal(logs[0].after, 6548);
+  const ns = unseenNotices(st21);
+  assert.equal(ns.length, 1, 'đúng 1 notice chúc mừng');
+  assert.equal(ns[0].text, '🎄 Thử nghiệm chúc mừng Giáng sinh', 'đúng chữ chúc mừng (đã duyệt)');
+  assert.match(ns[0].text, /Giáng sinh/);
+
+  // (c) Mở lại nhiều lần (state/ping/action) không cộng đôi, không gửi thêm notice.
+  for (const k of ['c1', 'c2', 'c3']) withNow(T21Late, () => applyAction(d, z, { type: 'ackShop', version: '1' }, k));
+  const stAgain = readState(d, z);
+  assert.equal(stAgain.xp, 6548, 'không cộng đôi');
+  assert.equal((d.xpLog || []).filter((e) => e.userId === z && e.type === 'winter12').length, 1, 'vẫn 1 dòng xpLog');
+  assert.equal(unseenNotices(stAgain).length, 1, 'vẫn 1 notice');
+  // Bấm đêm 12 sau 21:00 vẫn bị chặn, báo đã hoàn thành, không cộng thêm.
+  withNow(T21Late, () => assert.throws(() => applyAction(d, z, { type: 'winter12', night: 12, answers: answersFor(12) }, 'cred-after'), (e) => e.message === FINAL_NIGHT_DONE_TEXT, 'sau 21:00 vẫn chặn'));
+  assert.equal(readState(d, z).xp, 6548, 'không cộng thêm');
+  // ackNotice xoá khỏi unseen.
+  withNow(T21Late, () => applyAction(d, z, { type: 'ackNotice', noticeId: ns[0].id }, 'cred-ack'));
+  assert.equal(unseenNotices(readState(d, z)).length, 0, 'ack xong thì hết notice');
+
+  // (d) Nếu user đã tự chơi xong đêm 12 thật (done[12] có sẵn) thì credit bị bỏ, không cộng lần 2.
+  const d2 = newData();
+  const z2 = 'u:zouk_';
+  const s2 = readState(d2, z2);
+  s2.events = { winter12: { on: 1, data: { window: { startAt: '2026-12-11', endAt: '2026-12-25' } } } };
+  s2.winter12 = { done: { 12: { right: 15, total: 15, at: 1 } }, creditNight12: { pending: true, at: 1 } };
+  s2.xp = 1000; s2.notices = [];
+  d2.users[z2] = s2;
+  const r2 = settleWinterCredit(d2, z2, readState(d2, z2), T21Late);
+  assert.equal(r2.gained, 0, 'đã có done[12] thật thì không cộng credit');
+  assert.equal(readState(d2, z2).xp, 1000, 'xp không đổi');
+  assert.equal(readState(d2, z2).winter12.creditNight12.pending, false, 'credit bị bỏ');
+  withNow(T21Late, () => assert.throws(() => applyAction(d2, z2, { type: 'winter12', night: 12, answers: answersFor(12) }, 'done-real'), (e) => e.message === FINAL_NIGHT_DONE_TEXT, 'đã xong thật vẫn chặn chơi lại'));
+
+  // (e) quantrandev không có credit: không bị cộng, không notice, vẫn theo luật cũ (20:59:59 24/12 mở, trước 24/12 khoá).
+  withNow(pre, () => {
+    const stQ = readState(d, q);
+    assert.deepEqual(settleWinterCredit(d, q, stQ, pre), { gained: 0, changed: false });
+  });
+  withNow(T21, () => {
+    const stQ = readState(d, q);
+    assert.equal(settleWinterCredit(d, q, stQ, T21).gained, 0, 'quantrandev không có credit → không cộng');
+    assert.equal(readState(d, q).xp, 6248, 'quantrandev xp không đổi');
+    assert.equal(unseenNotices(readState(d, q)).length, 0, 'quantrandev không nhận notice');
+  });
+  // quantrandev trước 24/12: đêm 12 vẫn khoá như cũ (không bị ảnh hưởng credit).
+  assert.equal(finalNightLockReason({ done: d.users[q].winter12.done, events: d.users[q].events }, 12, T.before), 'Mở vào đêm Giáng sinh 24/12');
+  assert.equal(christmasCreditOpen(T21 - 1000), false, '20:59:59.999 chưa mở credit');
+  assert.equal(christmasCreditOpen(T21), true, '21:00:00 mở credit');
+  // (f) stateForClient giữ creditNight12 cho client; quantrandev không có.
+  const sc = stateForClient(readState(d, z), z);
+  assert.equal(sc.winter12.creditNight12.pending, false);
+
+  // (g) Chữ chưa duyệt (rỗng): 21:00 vẫn cộng +300 + done[12] nhưng KHÔNG gửi notice;
+  // notice để pending, khi có chữ duyệt thì gửi đúng 1 lần, không gửi lại.
+  setChristmasCreditNotice('');
+  {
+    const d3 = newData();
+    const z3 = 'u:zouk_';
+    const s3 = readState(d3, z3);
+    s3.events = { winter12: { on: 1, data: { window: { startAt: '2026-12-11', endAt: '2026-12-25' } } } };
+    s3.winter12 = { done: {}, creditNight12: { pending: true, at: 1 } };
+    s3.xp = 1000; s3.notices = [];
+    d3.users[z3] = s3;
+    const st3a = readState(d3, z3);
+    const r3 = settleWinterCredit(d3, z3, st3a, T21);
+    writeState(d3, z3, st3a);
+    assert.equal(r3.gained, 300, 'chưa duyệt chữ vẫn cộng 300 đúng giờ');
+    assert.equal(readState(d3, z3).xp, 1300, 'xp cộng 300');
+    assert.equal(unseenNotices(readState(d3, z3)).length, 0, 'chưa duyệt chữ: không gửi notice');
+    assert.equal(readState(d3, z3).winter12.creditNight12.noticePending, true, 'đánh dấu chờ gửi notice');
+    assert.deepEqual(settleWinterCredit(d3, z3, readState(d3, z3), T21Late), { gained: 0, changed: false }, 'chưa duyệt chữ: không làm gì thêm');
+    setChristmasCreditNotice('🎄 Chữ đã duyệt');
+    const st3b = readState(d3, z3);
+    const r3b = settleWinterCredit(d3, z3, st3b, T21Late);
+    writeState(d3, z3, st3b);
+    assert.deepEqual(r3b, { gained: 0, changed: true }, 'có chữ: gửi bù notice');
+    assert.equal(unseenNotices(readState(d3, z3)).length, 1, '1 notice gửi đúng lúc có chữ');
+    assert.equal(unseenNotices(readState(d3, z3))[0].text, '🎄 Chữ đã duyệt');
+    assert.equal(settleWinterCredit(d3, z3, readState(d3, z3), T21Late).changed, false, 'không gửi lại');
+    assert.equal(readState(d3, z3).xp, 1300, 'không cộng thêm');
+  }
+}
 console.log('winterunlock-selftest: OK');
 export { T, withNow, d11, seq };

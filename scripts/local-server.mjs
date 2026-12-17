@@ -6,7 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync, openSync, fsyncSync, closeSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, clientRewards, day, DEFAULT_REWARDS, effectiveRewards, expiredPromotions, formatUserReport, giftPoints, logCards, logPoints, makeExam, EMPTY_STATE, newData, promoConflict, promotionsOf, readState, runningPromotions, seedUser, stateForClient, writeState, eventWindowsFor, rewardLimit, pushNotice, unseenNotices } from './local-state.mjs';
+import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, clientRewards, day, DEFAULT_REWARDS, effectiveRewards, expiredPromotions, formatUserReport, giftPoints, logCards, logPoints, makeExam, EMPTY_STATE, newData, promoConflict, promotionsOf, readState, runningPromotions, seedUser, stateForClient, writeState, eventWindowsFor, rewardLimit, pushNotice, unseenNotices, settleWinterCredit, winterCreditDueAt } from './local-state.mjs';
 import { REWARD_PRESETS } from '../js/rewards.js';
 import { createAdmin } from './admin-api.mjs';
 import { createBackup } from './backup.mjs';
@@ -863,7 +863,36 @@ const noteXp = (userId, before, out, action) => {
     if (delta <= 0) return;
     xpNotify.add({ userId, delta, total: after, type: String(action?.type || ''), stepId: String(action?.stepId || '') });
   } catch { /* fail-closed */ }
-};const PRESENCE_SILENT_MS = 10 * 60_000;   // vừa báo thì im 10 phút, tránh báo dồn khi mạng chập
+};
+// 12 Đêm: chốt credit đêm 12 khi tới 21:00 24/12 VN (sếp chốt 951667298). Lazy-check ở
+// state/ping/action + timer đặt đúng mốc → user offline lúc 21:00 vẫn được cộng khi mở
+// app sau (hoặc bởi timer nếu server đang chạy). Idempotent: pending=false sau lần cộng.
+const settleWinter12 = (userId) => {
+  try {
+    const st = readState(data, userId);
+    const before = Number(st.xp) || 0;
+    const r = settleWinterCredit(data, userId, st);
+    if (r.changed) {
+      writeState(data, userId, st);
+      if (r.gained > 0) noteXp(userId, before, { state: st }, { type: 'winter12' });
+      save();
+    }
+  } catch { /* credit lỗi không được làm hỏng request user */ }
+};
+const scheduleWinterCredit = (userId, at) => {
+  const delay = at - Date.now();
+  if (delay <= 0) { settleWinter12(userId); return; }
+  const t = setTimeout(() => {
+    settleWinter12(userId);
+    const due = winterCreditDueAt(readState(data, userId));
+    if (due) scheduleWinterCredit(userId, due);   // bắn sớm do jitter thì hẹn lại
+  }, Math.min(delay, 2147483000));
+  if (t && typeof t.unref === 'function') t.unref();
+};
+for (const uid of Object.keys(data.users || {})) {
+  try { const due = winterCreditDueAt(readState(data, uid)); if (due) scheduleWinterCredit(uid, due); } catch { /* bỏ qua */ }
+}
+const PRESENCE_SILENT_MS = 10 * 60_000;   // vừa báo thì im 10 phút, tránh báo dồn khi mạng chập
 const lastPresenceNotice = new Map();
 // Fail-closed: gọi từ touch() KHÔNG await — lỗi Telegram/đĩa không được làm hỏng luồng ping.
 const notePresence = (userId) => {
@@ -1359,6 +1388,7 @@ createServer(async (req, res) => {
   const config = data.config;
   if (type === 'state') {
     if (presence.touch(userId)) notePresence(userId);
+    settleWinter12(userId);
     const state = readState(data, userId);
     const xpBefore = Number(state.xp) || 0;
     const visitGain = claimDailyVisit(state);   // 5 điểm/lần vào app đầu tiên trong ngày
@@ -1373,11 +1403,13 @@ createServer(async (req, res) => {
   }
   if (type === 'ping') {
     if (presence.touch(userId)) notePresence(userId);
+    settleWinter12(userId);
     const stPing = readState(data, userId);
     return sendJson(res, { ok: true, notices: unseenNotices(stPing), cheers: activeCheers(config), rewards: clientRewards(config, userId, stPing), rate: config.rate, eventWindows: eventWindowsFor(stPing, config), ...promoFields(stPing, config), configV: String(config.configV), ...shopFields(stPing, config), ...secretFields(config) }, 200, origin);
   }
   if (type === 'action') {
     try {
+      settleWinter12(userId);
       const xpBefore = Number(readState(data, userId).xp) || 0;
       const out = applyAction(data, userId, body.action, clean(body.actionId, 80));
       noteXp(userId, xpBefore, out, body.action);
