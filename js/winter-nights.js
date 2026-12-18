@@ -24,10 +24,10 @@ export const WINTER12_CREDIT_POINTS = 300;
 // Chữ gửi user (sếp duyệt). Đổi ở đây là đổi cả thông báo server lẫn lỗi.
 // 951667300: câu chặn chơi lại đêm 12 (sếp chốt sẵn).
 export const FINAL_NIGHT_DONE_TEXT = 'Bạn đã hoàn thành đêm 12 rồi';
-// 951667297: thông báo chúc mừng Giáng sinh lúc 21:00 24/12 — CHƯA được sếp duyệt chữ.
-// Để rỗng: vẫn cộng +300 + done[12] đúng 21:00, notice chờ (noticePending) tới khi duyệt
-// thì chỉ cần đặt câu chữ vào đây rồi push (server sẽ gửi notice cho ai đang noticePending).
-export let CHRISTMAS_CREDIT_NOTICE = '';
+// 951667297/301: thông báo chúc mừng Giáng sinh lúc 21:00 24/12 — sếp duyệt PA A nguyên văn.
+// Nếu câu chữ rỗng: vẫn cộng +300 + done[12] đúng 21:00, notice chờ (noticePending) tới khi
+// có chữ thì server gửi bù đúng 1 lần.
+export let CHRISTMAS_CREDIT_NOTICE = '🎄 Chúc mừng Giáng sinh! Bạn đã hoàn thành 12 Đêm Giáng Sinh và nhận +300 điểm. Chúc bạn một Giáng sinh ấm áp, nhiều niềm vui và học giỏi nhé!';
 export function setChristmasCreditNotice(t) { CHRISTMAS_CREDIT_NOTICE = String(t || ''); }
 // Chữ cũ của server (giữ nguyên tới khi sếp duyệt câu mới): ngoài 24/12 bị từ chối.
 export const FINAL_NIGHT_REJECT_TEXT = 'Đêm cuối chỉ mở vào đêm Giáng sinh 24/12 (giờ Việt Nam) — hẹn bạn quay lại nhé';

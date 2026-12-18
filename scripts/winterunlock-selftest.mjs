@@ -110,7 +110,13 @@ const answersFor = (n) => Object.fromEntries(winterNight(n).qs.map((q) => [q.id,
 {
   const { settleWinterCredit, stateForClient, unseenNotices, writeState } = await import('./local-state.mjs');
   const { nightUnlocked, finalNightLockReason, finalNightClaimed, creditPending, FINAL_NIGHT_DONE_TEXT, christmasCreditOpen, setChristmasCreditNotice } = await import('../js/winter-nights.js');
-  // Chữ A/B chưa được sếp duyệt: test cho phép bật câu chữ giả để kiểm nhánh notice; sau khi có chữ duyệt sẽ đặt hằng số thật.
+  // Chữ chúc mừng: sếp duyệt PA A (Telegram 951667301) — khoá nguyên văn byte-for-byte.
+  {
+    const { CHRISTMAS_CREDIT_NOTICE: approved } = await import('../js/winter-nights.js');
+    const want = '🎄 Chúc mừng Giáng sinh! Bạn đã hoàn thành 12 Đêm Giáng Sinh và nhận +300 điểm. Chúc bạn một Giáng sinh ấm áp, nhiều niềm vui và học giỏi nhé!';
+    assert.ok(Buffer.from(approved).equals(Buffer.from(want)), 'CHRISTMAS_CREDIT_NOTICE khớp nguyên văn PA A đã duyệt');
+  }
+  // Đổi sang câu giả để kiểm nhánh notice độc lập với chữ thật.
   setChristmasCreditNotice('🎄 Thử nghiệm chúc mừng Giáng sinh');
   const T21 = Date.parse('2026-12-24T21:00:00+07:00');
   const pre = Date.parse('2026-12-24T20:59:59+07:00');
@@ -237,6 +243,8 @@ const answersFor = (n) => Object.fromEntries(winterNight(n).qs.map((q) => [q.id,
     const r3b = settleWinterCredit(d3, z3, st3b, T21Late);
     writeState(d3, z3, st3b);
     assert.deepEqual(r3b, { gained: 0, changed: true }, 'có chữ: gửi bù notice');
+    assert.equal(readState(d3, z3).xp, 1300, 'gửi bù notice không cộng thêm điểm');
+    assert.equal(readState(d3, z3).winter12.creditNight12.noticePending, false, 'hết chờ notice');
     assert.equal(unseenNotices(readState(d3, z3)).length, 1, '1 notice gửi đúng lúc có chữ');
     assert.equal(unseenNotices(readState(d3, z3))[0].text, '🎄 Chữ đã duyệt');
     assert.equal(settleWinterCredit(d3, z3, readState(d3, z3), T21Late).changed, false, 'không gửi lại');
