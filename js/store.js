@@ -19,6 +19,7 @@ const defaultState = () => ({
   streakInfo: null, // { streak, req, valid, awarded, met, lv, levelName, levelEmoji, popupDay }
   activeDays: 0,
   daily: { date: '', done: 0, goal: 3, scored: {}, counters: {}, claimed: [] },
+  lessonQuota: { month: '', used: {} }, // quota 5 lượt / đề luyện / tháng (server giữ)
   chapters: {},     // boss chương đã qua
   progress: {},
   regions: {},      // tiến trình event vùng đất: { [landmarkId]: { story, painting } }
@@ -78,6 +79,7 @@ export function applyServer(data) {
   if (Array.isArray(server.notices)) state.notices = server.notices.filter((n) => n && !n.seen);
   if (Array.isArray(data.cheers) && data.cheers.length) state.cheers = data.cheers;
   if (server.daily) state.daily = { ...state.daily, ...server.daily };
+  if (server.lessonQuota && typeof server.lessonQuota === 'object') state.lessonQuota = server.lessonQuota;
   if (Array.isArray(server.missions)) state.missions = server.missions;
   if (server.chapters && typeof server.chapters === 'object') state.chapters = server.chapters;
   if (Array.isArray(server.collection)) state.collection = server.collection;

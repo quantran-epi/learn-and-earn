@@ -360,7 +360,7 @@ await set('auth:v1', { userId: '555123456' });
 assert.deepEqual(await get('auth:v1'), { userId: '555123456' }, 'IndexedDB get must resolve the stored value');
 assert.equal(await get('missing'), undefined);
 
-// Server local: tự chấm từ nội dung thật, giới hạn 2 lượt/môn/ngày, không tin điểm client.
+// Server local: tự chấm từ nội dung thật, quota 5 lượt/đề luyện/tháng (reset đầu tháng VN), không tin điểm client.
 const { activePromo, applyAction: localApply, DEFAULT_REWARDS, effectiveRewards, makeExam, newData: localNewData, readState: localRead, pushNotice, unseenNotices } = await import(new URL('../scripts/local-state.mjs', import.meta.url));
 const { comboFactor, missionsFor, missionProgress, chaptersOf, chapterKey, rankOfLevel, rollCard, collectionOf, setStatus, cardsInRank, SET_THEMES, LIFE_BOX, periodMissions, weekKey, monthKey, WEEKLY_POOL, MONTHLY_POOL, MISSION_POOL } = await import(new URL('../js/progress.js', import.meta.url));
 const allCorrect = (list) => Object.fromEntries(list.map((q) => [q.id, q.answer]));
@@ -380,25 +380,34 @@ assert.equal(localDup.gained, 0);
 const localRetry = localApply(localData, localUserId, { type: 'complete', subject: 'math', stepId: 'm1', answers: allCorrect(mathLesson.questions) }, 'local-retry');
 assert.equal(localRetry.gained, 15, 'replaying a lesson still earns practice points (stars x5)');
 assert.equal(localRead(localData, localUserId).progress['math:m1'].perfect, true, 'replay keeps the card, no second drop');
-// Chơi lại vẫn tính là 1 lượt trong trần 2 lượt/môn/ngày — không cày điểm vô hạn.
+// Luật cuối 2026-12-18 (951667308/309/316/317): bài luyện 5 lượt/đề/tháng VÀ tối đa
+// 3 lượt/môn/ngày. localUserId đã dùng 3 lượt Toán hôm nay (m1, m1 làm lại, m2) → đề m3
+// (mới) bị chặn trần ngày; môn Vật lý vẫn có điểm.
 const allWrong = Object.fromEntries(mathLesson2.questions.map((q) => [q.id, (q.answer + 1) % 4]));
 const wrongTry = localApply(localData, '555111222', { type: 'complete', subject: 'math', stepId: 'm2', answers: allWrong }, 'local-wrong');
 assert.equal(wrongTry.gained, 0, 'all-wrong lesson earns no points');
 assert.equal(wrongTry.combo, 1, 'wrong answers break combo');
 const localSecond = localApply(localData, localUserId, { type: 'complete', subject: 'math', stepId: 'm2', answers: allCorrect(mathLesson2.questions) }, 'local-2');
-assert.equal(localSecond.gained, 0, 'replay already used the second scored slot');
-assert.equal(localSecond.limited, true, 'over-cap replay is marked limited');
+assert.equal(localSecond.gained, 25, 'another lesson in the same subject still earns points under per-lesson quota');
+assert.equal(localSecond.limited, false);
 const localThird = localApply(localData, localUserId, { type: 'complete', subject: 'math', stepId: 'm3', answers: allCorrect(mathLesson3.questions) }, 'local-3');
-assert.equal(localThird.gained, 0, 'third practice slot earns nothing');
+assert.equal(localThird.gained, 0, 'fourth scored math lesson of the day earns nothing');
 assert.equal(localThird.limited, true);
-assert.ok(localThird.state.progress['math:m3'], 'progress still saved when point limit reached');
+assert.equal(localThird.limitReason, 'lessonDaily');
+assert.ok(localRead(localData, localUserId).progress['math:m3'], 'over-cap lesson still saves progress/stars');
 const physicsLesson = STEPS.physics[0];
 const otherSubject = localApply(localData, localUserId, { type: 'complete', subject: 'physics', stepId: physicsLesson.id, answers: allCorrect(physicsLesson.questions) }, 'local-4');
-assert.equal(otherSubject.gained, 25, 'limit is per subject');
+assert.equal(otherSubject.gained, 25, 'physics lesson earns points independently');
+// Hôm nay Toán đã đủ 3 lượt tính điểm → làm lại m1 cũng 0 điểm, lý do trần ngày.
+const m1Over = localApply(localData, localUserId, { type: 'complete', subject: 'math', stepId: 'm1', answers: allCorrect(mathLesson.questions) }, 'local-m1-over');
+assert.equal(m1Over.gained, 0, 'over daily lesson cap earns nothing');
+assert.equal(m1Over.limited, true);
+assert.equal(m1Over.limitReason, 'lessonDaily');
 const randomExam = makeExam(localData, localUserId, 'english');
 const randomPoints = localApply(localData, localUserId, { type: 'exam', subject: 'english', answers: allCorrect(randomExam) }, 'local-5');
 assert.equal(randomPoints.gained, Math.round(randomExam.length * 2 * comboFactor(randomExam.length, randomExam.length, randomExam.length)), 'random exam pays 2 points per correct answer + combo');
-// Đề đã phát: làm lại trong ngày vẫn tính đủ điểm, chỉ bị quota 3 đề/môn chặn.
+// Đề đã phát: làm lại trong ngày vẫn tính đủ điểm, chỉ bị quota 2 đề/môn chặn.
+// (Đề english đã dùng 2/2 lượt hôm nay nên đề math kiểm tra dưới dùng user khác.)
 // (Luật khoá 10 ngày + ×0.5 đã bỏ 2026-12-11: đề luôn random nên gần như không chạy.)
 const randomReplay = localApply(localData, localUserId, { type: 'exam', subject: 'english', answers: allCorrect(randomExam) }, 'local-replay');
 assert.equal(randomReplay.gained, Math.round(randomExam.length * 2 * comboFactor(randomExam.length, randomExam.length, randomExam.length)), 'same-day replay of the same exam pays full while quota lasts');
@@ -547,7 +556,7 @@ const ehExam = makeExam(ehData, ehUser, 'math');
 const ehExamRes = localApply(ehData, ehUser, { type: 'exam', subject: 'math', answers: allCorrect(ehExam) }, 'eh-2');
 assert.ok(ehExamRes.state.daily.counters.examHigh >= 1, 'a 100% exam does satisfy it');
 
-// Hồi quy: boss không tiêu lượt điểm — sau khi hạ boss vẫn còn 2 lượt tính điểm môn đó.
+// Hồi quy: boss không tiêu lượt điểm đề thi — sau khi hạ boss vẫn còn lượt đề thi.
 const blUser = '555000222';
 const blData = localNewData();
 const blCh = chaptersOf(STEPS.math)[0];
@@ -558,7 +567,7 @@ const blExam = makeExam(blData, blUser, 'math');
 const blBossQ = blCh.steps.flatMap((s) => s.questions).slice(0, 8);
 localApply(blData, blUser, { type: 'boss', subject: 'math', chapterIdx: 0, answers: Object.fromEntries(blBossQ.map((q) => [q.id, q.answer])) }, 'bl-boss');
 const blAfter = localRead(blData, blUser);
-assert.equal(blAfter.daily.scored.math || 0, 0, 'boss run does not consume a scored slot');
+assert.equal(blAfter.daily.scored.exam?.math || 0, 0, 'boss run does not consume an exam scored slot');
 // Lượt điểm vẫn dùng được cho đề thi sau khi hạ boss.
 const blExamRes = localApply(blData, blUser, { type: 'exam', subject: 'math', answers: allCorrect(blExam) }, 'bl-exam');
 assert.ok(blExamRes.gained > 0, 'points still available after a boss run');

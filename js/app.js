@@ -2,10 +2,10 @@ import { SUBJECTS, REWARDS } from './content.js';
 import { loadContentCache, syncContent, getSteps, getGrades } from './content-source.js';
 import { getState, loadState, saveState, subscribe, applyServer } from './store.js';
 import { levelFor, nextLevel, isRewardUnlocked, rewardGate, daysFor, LEVELS, maskedRewardIds, streakRequirement, rewardMinStreak, STREAK_GATE_MIN_COST } from './levels.js';
-import { chaptersOf, chapterKey, missionsFor, missionProgress, rankOfLevel, collectionOf, CARD_RANKS, CARD_RANK_ORDER, SET_THEMES, LIFE_BOX, periodMissions } from './progress.js';
+import { chaptersOf, chapterKey, missionsFor, missionProgress, rankOfLevel, collectionOf, CARD_RANKS, CARD_RANK_ORDER, SET_THEMES, LIFE_BOX, periodMissions, monthKey } from './progress.js';
 import { startTour, tourSeen } from './tour.js';
 import { eventCountdown } from './event-countdown.js';
-import { quotaLeftDaily as quotaLeft } from './quota.js';
+import { quotaLeftDaily as quotaLeft, lessonQuotaLeft } from './quota.js';
 import { traceStart, traceShown, traceAnswer, traceTimes, traceReset } from './answer-trace.js';
 
 
@@ -424,8 +424,8 @@ function pointsHelpDialog() {
       </tbody>
     </table>
     <p class="confirm-body">Làm đề mà đúng liền một mạch thì được thưởng thêm — càng liền càng cao, tối đa ×1.25.</p>
-    <p class="confirm-body">Mỗi môn chỉ tính điểm <b>2 lượt mỗi ngày</b>. Làm thêm vẫn lưu tiến trình, chỉ là không cộng điểm nữa — mai lại có lượt mới.</p>
-    <p class="confirm-body">Một đề đã luyện <b>2 ngày liền nhau</b> thì <b>10 ngày sau mới lại được cộng điểm</b> cho đề đó (vẫn làm được, chỉ không cộng). Làm lại cùng một đề ngay trong ngày chỉ được nửa điểm.</p>
+    <p class="confirm-body">Mỗi đề luyện được cộng điểm <b>5 lượt mỗi tháng</b>, đầu tháng tự thêm lượt cho mọi đề; mỗi môn tối đa <b>3 lượt luyện mỗi ngày</b>. Làm thêm vẫn lưu tiến trình, chỉ là không cộng điểm nữa.</p>
+    <p class="confirm-body">Đề thử thách được cộng điểm <b>2 đề mỗi môn mỗi ngày</b>. Làm quá vẫn lưu kết quả, chỉ không cộng điểm.</p>
     <p class="confirm-body streak-help-note">Điểm đã kiếm thì không mất, chỉ trừ khi bạn đổi quà.</p>`,
   });
 }
@@ -800,7 +800,7 @@ function renderHome() {
         </button>`;
       }).join('')}
     </div>
-    <div class="card" style="margin-top:16px"><small class="muted">Bài học theo đúng chương trình lớp 9, cập nhật năm 2026. Không có mạng vẫn đọc bài bình thường. Mỗi môn được cộng điểm hai lượt mỗi ngày.</small></div>`;
+    <div class="card" style="margin-top:16px"><small class="muted">Bài học theo đúng chương trình lớp 9, cập nhật năm 2026. Không có mạng vẫn đọc bài bình thường. Mỗi đề luyện được cộng điểm 5 lượt mỗi tháng (mỗi môn tối đa 3 lượt mỗi ngày); đề thử thách 2 đề mỗi môn mỗi ngày.</small></div>`;
   $('#hero-cta').onclick = () => openStep(subject, next.id);
   if ($('#event-open')) $('#event-open').onclick = () => show('map');
   document.querySelectorAll('#screen-home [data-event]').forEach((b) => {
@@ -863,31 +863,45 @@ function startQuiz(questions, mode, stepId = null, title = '', chapterIdx = null
   // Hết quota tính điểm hôm nay → báo trước, KHÔNG chặn cứng. Server vẫn là nơi quyết
   // (lượt vượt quota vẫn lưu tiến trình nhưng 0 điểm); modal này chỉ để user khỏi bất ngờ.
   const quotaMode = mode === 'exam' ? 'exam' : mode === 'boss' ? 'boss' : 'lesson';
-  if (quotaLeft(getState().daily, quotaMode, view.subject) <= 0) {
-    quotaModal(quotaMode, view.subject).then((go) => { if (go) launchQuiz(questions, mode, stepId, title, chapterIdx); });
+  const st = getState();
+  const monthLeft = quotaMode === 'lesson' ? lessonQuotaLeft(st.lessonQuota, `${view.subject}:${stepId}`, monthKey()) : null;
+  const outOfQuota = quotaMode === 'lesson'
+    ? monthLeft <= 0 || quotaLeft(st.daily, 'lesson', view.subject) <= 0
+    : quotaLeft(st.daily, quotaMode, view.subject) <= 0;
+  if (outOfQuota) {
+    const key = quotaMode === 'lesson' ? (monthLeft <= 0 ? 'lessonQuota' : 'lessonDaily') : quotaMode;
+    quotaModal(key, view.subject).then((go) => { if (go) launchQuiz(questions, mode, stepId, title, chapterIdx); });
     return;
   }
   launchQuiz(questions, mode, stepId, title, chapterIdx);
 }
 
-// Nội dung 3 biến thể quota. Chữ do sếp duyệt 2026-12-11.
-function quotaModal(mode, subject) {
+// Nội dung 4 biến thể quota. Chữ do sếp duyệt 2026-12-18 (Telegram 951667308/309/316/317).
+function quotaModal(key, subject) {
   const sname = SUBJECTS[subject]?.name || 'này';
   const cfg = {
-    lesson: {
-      title: 'Hết lượt tính điểm hôm nay',
-      body: `Hôm nay bạn đã dùng hết 2 lượt tính điểm môn ${sname}. Vẫn làm được để ôn tập — điểm và nhiệm vụ sẽ không cộng, mai lại có lượt mới.`,
+    lessonQuota: {
+      title: 'Hết lượt tính điểm của bài này',
+      body: `Tháng này bạn đã dùng hết 5 lượt tính điểm của bài này. Vẫn làm được để ôn tập — điểm và nhiệm vụ sẽ không cộng, sang tháng mới (ngày 1) lại có 5 lượt.`,
+      cancel: 'Thôi, để sau',
+    },
+    lessonDaily: {
+      title: 'Hết lượt tính điểm hôm nay của môn này',
+      body: `Hôm nay bạn đã được tính điểm 3 lượt luyện môn ${sname}. Vẫn làm được để ôn tập — điểm và nhiệm vụ sẽ không cộng, mai lại có 3 lượt mới.`,
+      cancel: 'Thôi, để mai',
     },
     exam: {
       title: 'Hết lượt tính điểm hôm nay',
-      body: `Hôm nay bạn đã làm hết 3 đề ${sname} được tính điểm. Vẫn làm được để ôn luyện — điểm sẽ không cộng, mai lại có lượt mới.`,
+      body: `Hôm nay bạn đã làm hết 2 đề ${sname} được tính điểm. Vẫn làm được để ôn luyện — điểm sẽ không cộng, mai lại có lượt mới.`,
+      cancel: 'Thôi, để mai',
     },
     boss: {
       title: 'Hết lượt tính điểm boss hôm nay',
       body: 'Hôm nay bạn đã được tính điểm 1 lượt boss. Vẫn chơi được để luyện — điểm sẽ không cộng, mai lại có lượt mới.',
+      cancel: 'Thôi, để mai',
     },
-  }[mode];
-  return confirmDialog({ icon: '⏳', title: cfg.title, body: cfg.body, confirm: 'Vẫn ôn tập', cancel: 'Thôi, để mai' });
+  }[key];
+  return confirmDialog({ icon: '⏳', title: cfg.title, body: cfg.body, confirm: 'Vẫn ôn tập', cancel: cfg.cancel });
 }
 
 function launchQuiz(questions, mode, stepId, title, chapterIdx) {
@@ -1040,10 +1054,11 @@ async function submitQuiz(q) {
     q.cheer = gained > 0 ? nextCheerGained() : nextCheerPlain();
     q.cheerKind = gained > 0 ? 'big' : 'soft';
     const limitText = {
-      lessonSlots: 'Môn này đã đủ 2 lượt tính điểm hôm nay. Vẫn lưu tiến trình nhé',
-      examSlots: 'Môn này đã đủ 3 đề tính điểm hôm nay. Vẫn lưu tiến trình nhé',
+      lessonQuota: 'Bài này đã đủ 5 lượt tính điểm tháng này. Vẫn lưu tiến trình nhé',
+      lessonDaily: 'Môn này đã đủ 3 lượt luyện tính điểm hôm nay. Vẫn lưu tiến trình nhé',
+      examSlots: 'Môn này đã đủ 2 đề tính điểm hôm nay. Vẫn lưu tiến trình nhé',
       bossSlots: 'Hôm nay đã tính điểm 1 lượt boss rồi. Vẫn lưu tiến trình nhé',
-    }[res.limitReason] || 'Đã hết lượt tính điểm hôm nay. Vẫn lưu tiến trình nhé';
+    }[res.limitReason] || 'Đã hết lượt tính điểm. Vẫn lưu tiến trình nhé';
     toast(res.duplicate ? 'Điểm đã được lưu trước đó ✓' : res.limited ? limitText : `+${res.gained} điểm ✦${comboMsg}`);
     if (res.streakGain) {
       const sg = res.streakGain;
@@ -1076,8 +1091,9 @@ function renderResult(target) {
   const rankMeta = drawn ? RANK_META[drawn.rank] : null;
   $(target).innerHTML = `
     <div class="card result-hero ${q.mode === 'boss' ? 'is-boss' : ''}"><div class="star">${hero}</div><div class="big-score">${pct}%</div><p class="muted">${q.correct}/${q.total} câu đúng · ${q.saveError ? '<b style="color:#B4261F">chưa lưu điểm</b>' : `+${q.gained || 0} điểm ✦`}${q.limited ? ` · ${{
-        lessonSlots: 'hết 2 lượt tính điểm môn này',
-        examSlots: 'hết 3 đề tính điểm môn này',
+        lessonQuota: 'hết 5 lượt tính điểm tháng này',
+        lessonDaily: 'hết 3 lượt luyện tính điểm hôm nay',
+        examSlots: 'hết 2 đề tính điểm môn này',
         bossSlots: 'hết lượt tính điểm boss hôm nay',
       }[q.limitReason] || 'hết lượt tính điểm'}` : ''}</p>
       ${q.maxStreak >= 3 ? `<p class="combo-line">🔥 Chuỗi đúng dài nhất: ${q.maxStreak} câu${q.combo > 1 ? ` · thưởng combo x${q.combo}` : ''}</p>` : ''}
@@ -1129,7 +1145,7 @@ function renderExam() {
   // Quota tính điểm: hiện ngay cạnh nút để user biết trước, không bấm xong mới biết.
   const exLeft = quotaLeft(s.daily, 'exam', examSubject);
   const exQuotaLine = exLeft > 0
-    ? `Còn ${exLeft}/3 lượt tính điểm môn ${esc(SUBJECTS[examSubject].name)} hôm nay`
+    ? `Còn ${exLeft}/2 lượt tính điểm môn ${esc(SUBJECTS[examSubject].name)} hôm nay`
     : `Hết lượt tính điểm môn ${esc(SUBJECTS[examSubject].name)} hôm nay — vẫn làm được, không cộng điểm`;
   $('#screen-exam').innerHTML = `
     <div class="section-head"><div><h2>Thử thách</h2><p>Thử sức với đề 10 câu ngẫu nhiên · mỗi câu đúng được 2 ✦. Làm nhiều cho quen tay, đây là đề luyện chứ không phải thi thật đâu nhé.</p></div></div>
@@ -1961,7 +1977,7 @@ function renderRewards() {
         </details>
       </div>`;
     })()}
-    <div class="card" style="margin-bottom:12px"><small class="muted"><b>Cách kiếm điểm:</b> học xong một bài là có điểm ngay, làm đề thử thách thì mỗi câu đúng cũng có điểm. Mỗi môn được cộng điểm hai lượt mỗi ngày, ngày nào cũng học thì điểm cứ tăng đều.<br><b>Chọn quà:</b> ví có bao nhiêu điểm thì đổi được món tương ứng. Món nhỏ chỉ 50 ✦, học vài buổi là chạm tay. Quà càng xịn càng cần chăm chỉ — quà đắt sẽ mở khoá dần khi bạn lên cấp. Phần thưởng xứng đáng cho người kiên trì.</small></div>
+    <div class="card" style="margin-bottom:12px"><small class="muted"><b>Cách kiếm điểm:</b> học xong một bài là có điểm ngay, làm đề thử thách thì mỗi câu đúng cũng có điểm. Mỗi đề luyện được cộng điểm 5 lượt mỗi tháng (mỗi môn tối đa 3 lượt mỗi ngày), đề thử thách 2 đề mỗi môn mỗi ngày, ngày nào cũng học thì điểm cứ tăng đều.<br><b>Chọn quà:</b> ví có bao nhiêu điểm thì đổi được món tương ứng. Món nhỏ chỉ 50 ✦, học vài buổi là chạm tay. Quà càng xịn càng cần chăm chỉ — quà đắt sẽ mở khoá dần khi bạn lên cấp. Phần thưởng xứng đáng cho người kiên trì.</small></div>
     ${promoStrip()}
     ${list.length ? `<div class="reward-grid">${list.map((r) => {
       const pending = pendingCount[r.id] || 0;
@@ -2388,7 +2404,8 @@ function renderProfile() {
       <div class="settings-row"><span>🔥 Chuỗi ngày học</span><b>${s.streak} ngày</b></div>
       <div class="settings-row"><span>🎯 Đề hợp lệ hôm nay (đúng ≥90%)</span><b>${(s.streakInfo?.valid ?? 0)}/${(s.streakInfo?.req ?? streakRequirement(lv))}</b></div>
       <div class="settings-row"><span>📅 Tổng ngày có học</span><b>${s.activeDays || 0} ngày</b></div>
-      <div class="settings-row"><span>🎯 Lượt được cộng điểm hôm nay</span><b>${['math', 'physics', 'english'].map((k) => `${SUBJECTS[k].name} ${Math.min(2, Number(s.daily?.scored?.[k] || 0))}/2`).join(' · ')}</b></div>
+      <div class="settings-row"><span>📚 Lượt luyện tính điểm hôm nay</span><b>${['math', 'physics', 'english'].map((k) => `${SUBJECTS[k].name} ${quotaLeft(s.daily, 'lesson', k)}/3`).join(' · ')}</b></div>
+      <div class="settings-row"><span>🎯 Lượt đề thi tính điểm hôm nay</span><b>${['math', 'physics', 'english'].map((k) => `${SUBJECTS[k].name} ${quotaLeft(s.daily, 'exam', k)}/2`).join(' · ')}</b></div>
       <div class="settings-row"><span>✦ Điểm hiện có</span><b>${s.xp}</b></div>
       <div class="settings-row"><span>📚 Bài đã học xong</span><b>${Object.values(s.progress).length}</b></div>
       <div class="settings-row"><span>🎁 Số lần đổi quà</span><b>${(s.redemptions || []).length}</b></div>
@@ -2790,7 +2807,7 @@ async function hydrate() {
     getState().shopHash = `${getState().shopV}|${getState().shopSeenV}`;
     await saveState();
     renderStats();
-    if (['rewards', 'gifts', 'profile', 'home', 'missions', 'collection'].includes(view.name)) render();
+    if (['rewards', 'gifts', 'profile', 'home', 'missions', 'collection', 'exam'].includes(view.name)) render();
     // Chờ modal quà điểm danh đóng rồi mới bật popup "quà mới" để không chồng 2 modal.
     const showNews = () => checkShopNews().catch(() => {});
     // Nút nổi khuyến mãi vẽ ngay; popup khuyến mãi xếp sau popup quà mới để không chồng.

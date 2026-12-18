@@ -8,7 +8,7 @@ import { STEPS, VISIBLE_STEPS, RETIRED_QUESTIONS } from '../js/content.js';
 import { buildExam } from '../js/exam.js';
 import { chaptersOf, chapterKey, comboFactor, rankOfLevel, rollCard, cardsInRank, missionsFor, missionProgress, emptyCounters, collectionOf, setStatus, themeById, allSetsReady, LIFE_BOX, periodMissions, weekKey, monthKey } from '../js/progress.js';
 import { VUNG1_POOL, regionSet, passMark, regionOf } from './vung1-pool.mjs';
-import { scoredOf, quotaLeftDaily as quotaLeft, quotaTakeDaily as quotaTake, QUOTA } from '../js/quota.js';
+import { scoredOf, quotaLeftDaily as quotaLeft, quotaTakeDaily as quotaTake, QUOTA, lessonQuotaOf, lessonQuotaLeft, lessonQuotaTake } from '../js/quota.js';
 import { winterNight, winter12PassMark, sponzaSet, SPONZA_ITEMS, SPONZA_PASS, SPONZA_PIECE, SPONZA_FINAL } from '../js/event-pools.js';
 import { FINAL_NIGHT, christmasEveOpen, christmasCreditOpen, christmasCreditAtMs, vnDateOf, creditPending, finalNightClaimed, FINAL_NIGHT_DONE_TEXT, FINAL_NIGHT_REJECT_TEXT, CHRISTMAS_CREDIT_NOTICE, WINTER12_CREDIT_POINTS } from '../js/winter-nights.js';
 import { tetTray, tetNpc, tetSet, tetCoinsFor, tetDish, tetDishInTray, TET_TRAY_TOTAL, TET_MAX_COINS } from '../js/tet-data.js';
@@ -110,6 +110,8 @@ export const EMPTY_STATE = () => ({
   rewards: [], redemptions: [], history: [],
   // Bộ đếm nhiệm vụ tuần/tháng: KHÔNG reset theo ngày, reset khi sang kỳ mới.
   periods: { weekKey: '', monthKey: '', week: emptyCounters(), month: emptyCounters(), claimedWeek: [], claimedMonth: [] },
+  // Quota bài luyện: 5 lượt tính điểm / đề / tháng dương lịch (giờ VN). Thiếu field = chưa dùng lượt nào.
+  lessonQuota: { month: '', used: {} },
 });
 export const DAILY_VISIT_XP = 5;
 // ---- LOẠI SỰ KIỆN ----
@@ -266,7 +268,7 @@ export const isoAddDays = (iso, days) => {
 // ===== Quota tính điểm trong ngày =====
 // Luật nằm ở js/quota.js để client và server dùng CHUNG một nguồn (client vẽ modal
 // "hết lượt" bằng đúng hàm server chấm). Ở đây chỉ re-export cho tiện import.
-export { QUOTA, scoredOf, quotaLeft, quotaTake };
+export { QUOTA, scoredOf, quotaLeft, quotaTake, lessonQuotaOf, lessonQuotaLeft, lessonQuotaTake };
 
 export function newData() {
   return { config: { rewards: DEFAULT_REWARDS.map((r) => ({ ...r })), rate: 1, promotions: [], cheers: [...DEFAULT_CHEERS], secretRewards: true, configV: 1, shopV: 1 }, users: {}, logins: {}, sessions: {}, idem: {} };
@@ -569,6 +571,9 @@ export function readState(data, userId) {
     claimedWeek: prev.weekKey === wk && Array.isArray(prev.claimedWeek) ? prev.claimedWeek : [],
     claimedMonth: prev.monthKey === mo && Array.isArray(prev.claimedMonth) ? prev.claimedMonth : [],
   };
+  // Quota bài luyện theo tháng: sang tháng mới chore sạch (mọi đề còn 5 lượt). Chưa có field
+  // (user cũ) cũng như chưa dùng → KHÔNG trừ hồi tố.
+  state.lessonQuota = lessonQuotaOf(state.lessonQuota, mo);
   return state;
 }
 
@@ -923,7 +928,7 @@ export function applyAction(data, userId, action, actionId) {
   let extra = 0;      // điểm cộng ngoài `gained` (thưởng boss lần đầu) — chỉ để ghi sổ cái
   let why = '';       // lý do ghi kèm sổ cái điểm (admin đọc)
   let cardGain = 0;   // thẻ bài vừa nhận từ nhiệm vụ (ghi sổ thẻ, không phải điểm)
-  let limitReason = '';  // '' | 'lessonSlots' | 'examSlots' | 'bossSlots' (hết quota tính điểm)
+  let limitReason = '';  // '' | 'lessonQuota' | 'lessonDaily' | 'examSlots' | 'bossSlots' (hết quota tính điểm)
   let limited = false;
   let correct = 0;
   let total = 0;
@@ -1015,26 +1020,45 @@ export function applyAction(data, userId, action, actionId) {
     const firstOfStep = a.type === 'complete' && (state.progress[stepKey]?.stars || 0) === 0 && stars > 0;
     // ---- Tính điểm TRƯỚC khi ghi tiến trình: quyết định lượt này có "tính" hay không,
     // rồi mới cộng bộ đếm nhiệm vụ cho đúng lượt tính điểm (sếp chốt 2026-12-11, phương án B).
-    state.daily.scored ||= {};
-    // Quota riêng theo loại (sếp chốt 2026-12-11): bài luyện 2/môn, đề 3/môn,
-    // boss 1/ngày TỔNG. Vượt quota = vẫn lưu tiến trình, 0 điểm, không bơm nhiệm vụ.
+    // Quota (sếp chốt 2026-12-18, Telegram 951667308/309/316/317):
+    //   bài luyện phải thoả CẢ HAI: 5 lượt / ĐỀ / tháng dương lịch VN (reset 00:00 ngày 1)
+    //   VÀ 3 lượt / MÔN / ngày (reset 00:00 VN). Đề thi 2/môn/ngày. Boss 1/ngày TỔNG.
+    // Vượt quota = vẫn lưu tiến trình, 0 điểm, không bơm nhiệm vụ. Lượt 0 điểm (sai hết)
+    // không tiêu quota.
     const quotaMode = a.type === 'exam' ? 'exam' : a.type === 'boss' ? 'boss' : 'lesson';
-    const used = QUOTA[quotaMode] - quotaLeft(state.daily, quotaMode, subject);
     // Combo chỉ nhân cho đề thi: bài học đã thưởng theo sao (cố định), boss thưởng cố định.
     combo = a.type === 'exam' ? comboFactor(maxStreak, total, correct) : 1;
     let base = a.type === 'complete'
       ? (firstOfStep ? 10 + stars * 5 : stars * 5)
       : a.type === 'boss' ? 0 : correct * 2;
     const candidate = Math.round(base * combo * rate);
-    const counted = candidate > 0 && used < QUOTA[quotaMode];
+    let counted = false;
+    if (candidate > 0) {
+      if (quotaMode === 'lesson') {
+        const mo = monthKey();
+        if (lessonQuotaLeft(state.lessonQuota, stepKey, mo) <= 0) {
+          limited = true;
+          limitReason = 'lessonQuota';
+        } else if (quotaLeft(state.daily, 'lesson', subject) <= 0) {
+          limited = true;
+          limitReason = 'lessonDaily';
+        } else {
+          state.lessonQuota = lessonQuotaTake(state.lessonQuota, stepKey, mo);
+          state.daily.scored = quotaTake(state.daily, 'lesson', subject);
+          counted = true;
+        }
+      } else if (quotaLeft(state.daily, quotaMode, subject) > 0) {
+        state.daily.scored = quotaTake(state.daily, quotaMode, subject);
+        counted = true;
+      } else {
+        limited = true;
+        limitReason = quotaMode === 'exam' ? 'examSlots' : 'bossSlots';
+      }
+    }
     if (counted) {
-      state.daily.scored = quotaTake(state.daily, quotaMode, subject);
       gained = candidate;
       state.xp = num(state.xp) + gained;
       bumpTurnCounters();
-    } else if (candidate > 0) {
-      limited = true;
-      limitReason = quotaMode === 'exam' ? 'examSlots' : quotaMode === 'boss' ? 'bossSlots' : 'lessonSlots';
     }
     // ---- Cập nhật tiến trình (luôn lưu, kể cả lượt không tính điểm).
     if (a.type === 'complete') {
@@ -1046,8 +1070,8 @@ export function applyAction(data, userId, action, actionId) {
       if (firstOfStep && counted) bump('lessons');
       if (cardReady && !prev.perfect) {
         state.progress[key].perfect = true;
-        // Lần đúng 100% đầu tiên: mở ngẫu nhiên 1 thẻ của rank bài (Dễ/Trung bình/Khó),
-        // ưu tiên thẻ chưa sở hữu để đỡ trùng.
+        // Lần đúng 100% đầu tiên: mở ngẫu nhiên thuần 1 thẻ của rank bài (Dễ/Trung bình/Khó)
+        // — mọi thẻ cùng rank đồng xác suất, không ưu tiên thẻ chưa sở hữu (sếp chốt 951667310).
         const step = STEPS[subject].find((s) => s.id === clean(a.stepId, 60));
         const rank = rankOfLevel(step?.level);
         const pick = rollCard(rank, state.cardCopies);
