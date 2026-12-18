@@ -626,14 +626,31 @@ assert.equal(rankOfLevel('Dễ'), 'easy');
 assert.equal(rankOfLevel('Trung bình'), 'mid');
 assert.equal(rankOfLevel('Khó'), 'hard');
 
-// Ưu tiên thẻ chưa có: đã sở hữu gần hết pool thì gần như luôn ra thẻ mới.
+// Random thuần (sếp chốt 951667310): tỉ lệ không phụ thuộc bộ sưu tập — owned gần đủ
+// hay đủ cả pool đều ra cùng phân phối trên pool rank (Monte Carlo 100k, sai số ~5σ).
 const easyPool = cardsInRank('easy');
 const nearlyFull = Object.fromEntries(easyPool.slice(0, -1).map((c) => [c.key, 1]));
-let newCount = 0;
-for (let i = 0; i < 500; i++) if (rollCard('easy', nearlyFull).key === easyPool.at(-1).key) newCount++;
-assert.ok(newCount / 500 > 0.9, `unowned card is strongly favoured, got ${newCount}/500`);
-// Khi đã đủ cả pool thì rơi thẻ trùng (không trả về null).
 const full = Object.fromEntries(easyPool.map((c) => [c.key, 1]));
+const N = 100000, expectKey = N / easyPool.length, tol = 6 * Math.sqrt(expectKey);
+const tally = (owned) => {
+  const m = new Map(easyPool.map((c) => [c.key, 0]));
+  for (let i = 0; i < N; i++) { const k = rollCard('easy', owned).key; m.set(k, m.get(k) + 1); }
+  return m;
+};
+// Cùng một số rand phải ra cùng một thẻ, bất kể bộ sưu tập (không lọc/trọng số theo owned).
+for (let i = 0; i < 50; i++) {
+  const r = i / 50;
+  const a = rollCard('easy', {}, () => r).key;
+  assert.equal(rollCard('easy', nearlyFull, () => r).key, a, 'owned không đổi kết quả với cùng rand');
+  assert.equal(rollCard('easy', full, () => r).key, a, 'đủ pool vẫn cùng kết quả với cùng rand');
+}
+for (const [label, owned] of [['0 thẻ', {}], ['gần đủ', nearlyFull], ['đủ pool', full]]) {
+  const m = tally(owned);
+  assert.equal([...m.values()].reduce((a, b) => a + b, 0), N, `${label}: đủ lượt`);
+  for (const [k, v] of m) assert.ok(Math.abs(v - expectKey) <= tol, `${label}: ${k} lệch ${v}/${N} so với kỳ vọng ${expectKey} (không ưu tiên thẻ chưa có)`);
+  assert.ok([...m.keys()].every((k) => easyPool.some((c) => c.key === k)), `${label}: chỉ ra thẻ trong pool`);
+}
+// Khi đã đủ cả pool thì rơi thẻ trùng (không trả về null).
 assert.ok(rollCard('easy', full), 'full pool still returns a card (duplicate)');
 
 // Bộ thẻ: đủ 12 thẻ mới đổi được, đổi tiêu 1 bản mỗi loại, bản trùng giữ lại.

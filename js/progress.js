@@ -125,15 +125,14 @@ export function cardsInRank(rank) {
   return out;
 }
 
-// Bốc ngẫu nhiên 1 thẻ trong rank. Còn thẻ chưa sở hữu thì CHỈ bốc trong số đó,
-// nên gần như không bị trùng; đủ pool rank rồi mới rơi thẻ trùng.
+// Bốc ngẫu nhiên thuần 1 thẻ trong rank — mọi thẻ cùng rank xác suất bằng nhau,
+// KHÔNG ưu tiên thẻ chưa sở hữu (sếp chốt 951667310: random cho công bằng).
+// `owned` giữ tham số cho tương thích chữ ký cũ, không dùng để lọc/trọng số.
 // rand: hàm 0..1 (mặc định Math.random) — truyền vào để test được.
 export function rollCard(rank, owned = {}, rand = Math.random) {
   const pool = cardsInRank(rank);
   if (!pool.length) return null;
-  const fresh = pool.filter((c) => (Number(owned[c.key]) || 0) === 0);
-  const from = fresh.length ? fresh : pool;
-  return from[Math.min(from.length - 1, Math.floor(rand() * from.length))];
+  return pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))];
 }
 
 // Trạng thái 1 bộ. owned: { 'theme:slot': số bản đã từng mở }.
