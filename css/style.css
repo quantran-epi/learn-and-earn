@@ -411,6 +411,7 @@ main { padding: 8px 16px 24px; outline: none; }
 .switch.on { background: var(--mint); }
 .switch.on::after { left: 22px; }
 input.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+select.field { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font: inherit; color: inherit; }
 
 .bottom-nav {
   position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: 0;

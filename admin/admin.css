@@ -123,6 +123,8 @@ body.drawer-lock { overflow: hidden; }
 .card { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
 .card label { display: grid; gap: var(--sp-1); font-size: 13px; font-weight: 700; color: var(--ink-soft); }
 .card label.row, .row { display: flex; align-items: center; gap: var(--sp-2); font-weight: 600; color: var(--ink); }
+.card label.row.theme-opt { min-height: 44px; }  /* tap target ≥44px cho chọn theme (điện thoại) */
+#c-pv { width: 100%; min-height: 44px; }
 .card label span.row { color: var(--ink); }
 .card label span.row select { flex: 1; }
 fieldset { border: 1px solid var(--line); border-radius: 14px; padding: var(--sp-3); margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); min-width: 0; }

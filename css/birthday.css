@@ -1,0 +1,523 @@
+/* Theme Happy Birthday "Bánh Kem Pastel" — CHỈ đổi màu/hiệu ứng, không đổi bố cục.
+   Bật bằng <html data-season="birthday"> (js/seasons.js: ngày VN BIRTHDAY_FROM..BIRTHDAY_END + cờ
+   server themeOn.birthday — cửa sổ ngày đang chờ sếp chốt). Thiếu cờ / tắt / ngoài ngày = thường.
+   Nạp SAU style.css. Tránh `inset` (WebView cũ), tránh :has(), tránh color-mix không fallback. */
+
+html[data-season="birthday"] {
+  --purple: #C2357F;         /* nút chính: hồng mâm xôi, chữ trắng 5.4:1 */
+  --purple-dark: #9A2563;
+  --mint: #1E9A82;
+  --pink: #E0508F;
+  --gold: #E8A93A;
+  --bg: #FFF6FA;             /* hồng kem rất nhạt */
+  --ink: #3A1E33;
+  --ink-soft: #7E5B72;
+  --line: #F6DCE9;
+  --shadow: 0 8px 24px rgba(190, 70, 130, .12);
+}
+
+/* Nền trang: quầng vàng-hồng phía trên + đốm confetti pastel rất nhạt */
+html[data-season="birthday"] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(900px 380px at 50% -120px, #FFE7C4 0%, rgba(255, 231, 196, 0) 70%),
+    radial-gradient(circle, rgba(214, 85, 148, .10) 1.6px, rgba(214, 85, 148, 0) 2.4px),
+    radial-gradient(circle, rgba(160, 140, 220, .10) 1.3px, rgba(160, 140, 220, 0) 2.2px);
+  background-size: auto, 150px 150px, 110px 110px;
+  background-repeat: no-repeat, repeat, repeat;
+}
+
+/* Confetti pastel (chấm hồng/tím/bạc hà/vàng) rơi nhẹ toàn trang, SAU nội dung (z-index 0). */
+html[data-season="birthday"] body::before,
+html[data-season="birthday"] body::after {
+  content: ""; position: fixed; top: -300px; right: -120px; bottom: 0; left: -120px;
+  pointer-events: none; z-index: 0;
+  will-change: transform;
+  animation: bd-conf-drift 28s linear infinite;
+}
+html[data-season="birthday"] .app-shell { position: relative; z-index: 1; }
+html[data-season="birthday"] body::before {
+  background-image:
+    radial-gradient(circle, rgba(240, 120, 170, .55) 1.9px, rgba(240, 120, 170, .16) 2.9px, rgba(240, 120, 170, 0) 3.8px),
+    radial-gradient(circle, rgba(150, 200, 220, .46) 1.3px, rgba(150, 200, 220, .12) 2.1px, rgba(150, 200, 220, 0) 2.8px);
+  background-size: 240px 300px, 120px 300px;
+  background-position: 30px 0, 110px 150px;
+  animation-duration: 50s;
+}
+html[data-season="birthday"] body::after {
+  background-image:
+    radial-gradient(circle, rgba(178, 150, 228, .48) 1.4px, rgba(178, 150, 228, .12) 2.2px, rgba(178, 150, 228, 0) 2.9px),
+    radial-gradient(circle, rgba(232, 176, 80, .44) 1.1px, rgba(232, 176, 80, .1) 1.7px, rgba(232, 176, 80, 0) 2.4px);
+  background-size: 120px 300px, 60px 300px;
+  background-position: 170px 60px, 20px 180px;
+  animation-duration: 64s;
+  animation-delay: -20s;
+}
+html[data-season="birthday"] body.is-quizzing::before { opacity: .5; animation-duration: 70s; }
+html[data-season="birthday"] body.is-quizzing::after { opacity: .35; animation-duration: 88s; }
+@keyframes bd-conf-drift {
+  from { transform: translate3d(120px, 0, 0); }
+  to { transform: translate3d(-120px, 300px, 0); }
+}
+
+/* Topbar / thương hiệu: chấm bi pastel phía trên */
+html[data-season="birthday"] .topbar {
+  background: rgba(255, 246, 250, .94);
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+}
+html[data-season="birthday"] .topbar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 8px;
+  pointer-events: none; z-index: 1; opacity: .95;
+  background-image:
+    radial-gradient(circle at 8px 4px, #FF9BC0 3px, rgba(255, 155, 192, 0) 3.6px),
+    radial-gradient(circle at 32px 4px, #C4B0FF 2.6px, rgba(196, 176, 255, 0) 3.2px);
+  background-size: 48px 8px; background-repeat: repeat-x; background-position: 0 0;
+}
+html[data-season="birthday"] .brand {
+  background: linear-gradient(140deg, #D6458E, #A831C8);
+  box-shadow: 0 3px 10px rgba(168, 49, 200, .28);
+}
+html[data-season="birthday"] .pill-subject { border-color: #F1D3E4; box-shadow: 0 2px 8px rgba(194, 53, 127, .12); }
+html[data-season="birthday"] .pill-subject[aria-expanded="true"] { background: #FFEAF4; border-color: var(--purple); }
+html[data-season="birthday"] .subject-menu-item[aria-checked="true"] { background: #FFEAF4; }
+
+/* Hero: pastel hồng-tím-kem sáng rực rỡ (chữ tối để đọc rõ) + bóng bay, bánh kem, nến, cờ ruy băng */
+html[data-season="birthday"] .hero-quest {
+  isolation: isolate;
+  padding-bottom: 150px !important;
+  background: linear-gradient(155deg, #FFE3F0 0%, #F3D9FF 42%, #DDD4FF 74%, #FFE8C8 100%);
+  box-shadow: 0 14px 30px rgba(170, 70, 150, .22);
+  color: #3A1E33;
+}
+html[data-season="birthday"] .hero-quest h1 { color: #3A1E33; }
+html[data-season="birthday"] .hero-quest::after {
+  width: 260px; height: 260px; right: -80px; top: -110px; transform-origin: 50% 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .8) 0%, rgba(255, 230, 180, .35) 34%, rgba(255, 200, 230, .08) 58%, rgba(255, 200, 230, 0) 74%);
+  animation: bd-hero-glow 5.5s ease-in-out infinite alternate;
+}
+@keyframes bd-hero-glow {
+  from { transform: scale(.9); opacity: .7; }
+  to   { transform: scale(1.14); opacity: 1; }
+}
+html[data-season="birthday"] .hero-quest .eyebrow { color: #9A2563; opacity: 1; letter-spacing: .04em; }
+html[data-season="birthday"] .hero-quest p { opacity: .96; color: #52304A; }
+/* Confetti li ti rơi trong banner (z-index -1) */
+html[data-season="birthday"] .hero-quest::before {
+  content: ""; position: absolute; z-index: -1; left: -60px; right: -60px; top: -360px; bottom: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(240, 110, 165, .62) 1.7px, transparent 2.8px),
+    radial-gradient(circle, rgba(150, 140, 230, .55) 1.2px, transparent 2.2px);
+  background-size: 60px 180px, 60px 120px;
+  background-position: 10px 0, 30px 40px;
+  animation: bd-fall-hero 34s linear infinite;
+}
+@keyframes bd-fall-hero {
+  from { transform: translate3d(60px, 0, 0); }
+  to   { transform: translate3d(-60px, 360px, 0); }
+}
+html[data-season="birthday"] .hero-quest .btn-light {
+  background: #FFFFFF; color: #9A2563; box-shadow: 0 4px 12px rgba(160, 60, 130, .18);
+}
+html[data-season="birthday"] .hero-quest .track { background: rgba(120, 60, 110, .16); }
+html[data-season="birthday"] .hero-quest .fill { background: linear-gradient(90deg, #FF9BC0, #C4B0FF); }
+html[data-season="birthday"] .hero-quest b { color: #3A1E33; }
+
+/* Bức SVG sinh nhật ở đáy hero */
+.birthday-hero-art {
+  display: none; position: absolute; left: 0; right: 0; bottom: 0; height: 150px;
+  z-index: -1; pointer-events: none; overflow: hidden;
+}
+html[data-season="birthday"] .birthday-hero-art { display: block; }
+.birthday-hero-art svg { display: block; width: 100%; height: 100%; }
+
+/* Trang chủ: confetti chấm màu lấp lánh nhẹ phía sau nội dung */
+html[data-season="birthday"] #screen-home { position: relative; isolation: isolate; }
+html[data-season="birthday"] #screen-home::before {
+  content: ""; position: absolute; z-index: -1; top: 0; left: 0; right: 0; height: 420px;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(224, 110, 160, .8) 1.7px, transparent 2.7px),
+    radial-gradient(circle, rgba(160, 140, 224, .42) 2.2px, transparent 3.6px),
+    radial-gradient(circle, rgba(224, 170, 70, .6) 1.2px, transparent 2.1px);
+  background-size: 240px 150px, 310px 190px, 190px 120px;
+  background-position: 30px 20px, 120px 70px, 90px 50px;
+  animation: bd-twinkle 3.8s ease-in-out infinite alternate;
+}
+@keyframes bd-twinkle {
+  from { opacity: .42; }
+  to { opacity: 1; }
+}
+
+/* Nút, thẻ, lộ trình: viền hồng pastel + mép kem chảy như bánh */
+html[data-season="birthday"] .step.is-current .step-dot { box-shadow: 0 0 0 4px rgba(194, 53, 127, .16); }
+html[data-season="birthday"] .missions-card,
+html[data-season="birthday"] .collection-card,
+html[data-season="birthday"] .step-card,
+html[data-season="birthday"] .mission {
+  background-image: linear-gradient(180deg, rgba(255, 236, 246, .6), rgba(255, 236, 246, 0));
+}
+html[data-season="birthday"] .mission { background-color: #FFFCFE; }
+html[data-season="birthday"] .mission-bar { background: #F7E2EE; }
+html[data-season="birthday"] .mission-bar .fill { background: linear-gradient(90deg, #FF9BC0, #C4B0FF); }
+html[data-season="birthday"] .card {
+  position: relative;
+  border-color: #F4D9E8;
+  box-shadow: 0 8px 24px rgba(190, 70, 130, .10), 0 0 0 1px rgba(194, 53, 127, .07);
+}
+/* Mép kem chảy đầu card */
+html[data-season="birthday"] .card::before {
+  content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 7px; pointer-events: none; opacity: .95;
+  background-image:
+    radial-gradient(circle at 10px 0, #FFD3E6 6px, rgba(255, 211, 230, 0) 6.6px),
+    radial-gradient(circle at 32px 0, #FFE9D0 5px, rgba(255, 233, 208, 0) 5.6px);
+  background-size: 44px 8px; background-repeat: repeat-x; background-position: 0 0;
+}
+html[data-season="birthday"] .badge-level,
+html[data-season="birthday"] .copy-btn,
+html[data-season="birthday"] .choice .letter,
+html[data-season="birthday"] .missions-badge { background: #FFEAF4; color: var(--purple-dark); }
+html[data-season="birthday"] .missions-badge.is-hot { background: linear-gradient(135deg, #FF7FB0, #D6458E); color: #fff; }
+html[data-season="birthday"] .chapter-badge { background: #FFEAF4; color: var(--purple-dark); }
+html[data-season="birthday"] .chapter-badge.is-clear { background: linear-gradient(145deg, #FFF3D6, #FFC94D); color: #7A3A00; }
+html[data-season="birthday"] .set-claim.is-ready {
+  background: linear-gradient(135deg, #D6458E, #9A2563);
+  box-shadow: 0 8px 20px rgba(154, 37, 99, .30);
+}
+html[data-season="birthday"] .promo-hero {
+  background: linear-gradient(135deg, #E06A9E, #A831C8);
+  box-shadow: 0 12px 28px rgba(154, 37, 99, .32), inset 0 1px 0 rgba(255, 255, 255, .4);
+}
+
+/* Các màn khác */
+html[data-season="birthday"] .section-head h2,
+html[data-season="birthday"] .section-head h3,
+html[data-season="birthday"] .lesson-header h2,
+html[data-season="birthday"] .missions-title { color: #9A2563; }
+html[data-season="birthday"] .subject-tab[aria-pressed="true"] {
+  background: linear-gradient(135deg, #D6458E, #9A2563); border-color: #9A2563; color: #fff;
+}
+html[data-season="birthday"] .card.missions-card {
+  border: 1.5px solid #F0A8CC;
+  box-shadow: 0 8px 24px rgba(190, 70, 130, .10), inset 0 0 0 4px #FFFCFE, inset 0 0 0 5px rgba(194, 53, 127, .22);
+}
+html[data-season="birthday"] .mission { border: 1.5px solid #F5BBD6; box-shadow: inset 0 0 0 3px #FFFCFE, inset 0 0 0 4px rgba(194, 53, 127, .18); }
+html[data-season="birthday"] .card.subject-echo { border-color: #F5BBD6; }
+html[data-season="birthday"] .feedback { background: #FBEFF6; }
+html[data-season="birthday"] .step.is-collected .step-card { background: linear-gradient(160deg, #FFFCFF, #FFE9F4); border-color: #F3BBD8; }
+
+/* Thanh điều hướng */
+html[data-season="birthday"] .bottom-nav { background: rgba(255, 250, 252, .96); border-top-color: var(--line); }
+html[data-season="birthday"] .nav-item.is-active { color: var(--purple); }
+html[data-season="birthday"] .nav-item span { font-size: 0; filter: none; }
+html[data-season="birthday"] .nav-item span::before { font-size: calc(20px * var(--fsc, 1)); line-height: 1.2; }
+html[data-season="birthday"] .nav-item[data-nav="home"] span::before { content: "🎂"; }
+html[data-season="birthday"] .nav-item[data-nav="practice"] span::before { content: "🎈"; }
+html[data-season="birthday"] .nav-item[data-nav="exam"] span::before { content: "🍰"; }
+html[data-season="birthday"] .nav-item[data-nav="missions"] span::before { content: "🎀"; }
+html[data-season="birthday"] .nav-item[data-nav="rewards"] span::before { content: "🎁"; }
+html[data-season="birthday"] .nav-item[data-nav="profile"] span::before { content: "🧁"; }
+@media (min-width: 900px) {
+  html[data-season="birthday"] .bottom-nav { background: var(--card); border-color: var(--line); }
+  html[data-season="birthday"] .nav-item.is-active { background: #FFEAF4; }
+}
+
+/* ===== Splash Sinh nhật ===== */
+.splash-birthday { display: none; }
+html[data-season="birthday"] .splash {
+  --sp-ink: #4A2540;
+  --sp-ink-soft: #8A5A7A;
+  --sp-accent: #C2357F;
+  --sp-accent-2: #A855D8;
+  --sp-line: rgba(160, 70, 130, .20);
+  color: var(--sp-ink);
+  background:
+    radial-gradient(70% 46% at 20% 10%, rgba(255, 255, 255, .75) 0%, rgba(255, 255, 255, 0) 64%),
+    radial-gradient(60% 40% at 84% 16%, rgba(255, 214, 150, .5) 0%, rgba(255, 214, 150, 0) 64%),
+    linear-gradient(180deg, #FFE1EE 0%, #F3D6FF 40%, #DCD2FF 70%, #FFE9D2 100%);
+}
+html[data-season="birthday"] .splash.is-failed { background: #FBE4F2; }
+html[data-season="birthday"] .splash.is-failed #splash-text { color: #9A2563; }
+html[data-season="birthday"] .splash-birthday {
+  display: block; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 0;
+  pointer-events: none; overflow: hidden;
+}
+html[data-season="birthday"] .splash-cloud.cl1 { background: radial-gradient(closest-side, rgba(255, 160, 200, .40), transparent 72%); }
+html[data-season="birthday"] .splash-cloud.cl2 { background: radial-gradient(closest-side, rgba(190, 165, 255, .38), transparent 72%); }
+html[data-season="birthday"] .splash-cloud.cl3 { background: radial-gradient(closest-side, rgba(255, 220, 160, .38), transparent 74%); }
+html[data-season="birthday"] .splash-sheen {
+  background: linear-gradient(104deg, transparent 38%, rgba(255, 255, 255, .5) 47%, rgba(255, 255, 255, .18) 52%, transparent 62%);
+}
+html[data-season="birthday"] .splash-title { color: #4A2540; text-shadow: 0 2px 0 rgba(255, 255, 255, .7), 0 10px 24px rgba(190, 110, 160, .28); }
+html[data-season="birthday"] .splash-title-accent {
+  background: linear-gradient(100deg, #D6458E 0%, #FF7FB0 26%, #B268E0 48%, #E0508F 66%, #F08A6A 86%, #D6458E 100%);
+  background-size: 260% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  text-shadow: none;
+}
+html[data-season="birthday"] .splash-tag { color: #9A2563; }
+html[data-season="birthday"] .splash-bar { background: rgba(160, 90, 140, .18); box-shadow: inset 0 1px 2px rgba(120, 50, 100, .18); }
+html[data-season="birthday"] .splash-bar span { background: linear-gradient(90deg, #FF9BC0, #C4B0FF 55%, #FFD98A); box-shadow: 0 0 12px rgba(255, 170, 210, .65); }
+html[data-season="birthday"] .splash-text { color: #5A3050; }
+html[data-season="birthday"] .splash-foot { color: #9A2563; opacity: .85; bottom: calc(10px + var(--safe-bottom)); }
+html[data-season="birthday"] .splash-halo {
+  background: radial-gradient(closest-side, rgba(255, 180, 214, .62), rgba(200, 170, 255, .24) 46%, transparent 74%);
+}
+html[data-season="birthday"] .splash-floor { background: radial-gradient(ellipse at center, rgba(150, 80, 130, .26), transparent 70%); }
+html[data-season="birthday"] .splash-spark.s2 { background: #FFFFFF; }
+html[data-season="birthday"] .splash-spark.s3 { background: #FF9BC0; }
+html[data-season="birthday"] .splash-spark.s4 { background: #C4B0FF; }
+html[data-season="birthday"] .splash-spark.s5 { background: #FFD98A; }
+/* Hộp quà sinh nhật: pastel hồng-tím, nơ kem */
+html[data-season="birthday"] .gift3d {
+  --paper-hi: #FFB0D0; --paper-mid: #E86CA8; --paper-lo: #B44482;
+  --ribbon-hi: #FFF4D6; --ribbon-lo: #E8B45A;
+  --bow-1: #FFF0C8; --bow-2: #FFD98A; --bow-3: #D99A3A;
+}
+html[data-season="birthday"] .splash-motes i {
+  top: -8px; bottom: auto; width: 5px; height: 7px; border-radius: 1.5px; background: var(--mc, #FF9BC0);
+  animation-name: bd-splash-confetti;
+}
+@keyframes bd-splash-confetti {
+  0%   { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
+  12%  { opacity: var(--mo, .7); }
+  80%  { opacity: calc(var(--mo, .7) * .5); }
+  100% { opacity: 0; transform: translate3d(18px, 108vh, 0) rotate(260deg); }
+}
+html[data-season="birthday"] .sbd-sky { position: absolute; left: 0; right: 0; top: 0; height: 100%; width: 100%; opacity: .96; }
+
+/* ===== HOẠT ẢNH theme Birthday ===== */
+html[data-season="birthday"] .birthday-hero-art .bh-bob { transform-box: fill-box; transform-origin: center; animation: bd-bob 3.2s ease-in-out infinite alternate; }
+html[data-season="birthday"] .birthday-hero-art .bh-b1 { animation-duration: 3.2s; animation-delay: 0s; }
+html[data-season="birthday"] .birthday-hero-art .bh-b2 { animation-duration: 2.8s; animation-delay: -.9s; }
+html[data-season="birthday"] .birthday-hero-art .bh-b3 { animation-duration: 3.6s; animation-delay: -1.7s; }
+@keyframes bd-bob {
+  from { transform: translateY(0) rotate(-2.5deg); }
+  to   { transform: translateY(-6px) rotate(2.5deg); }
+}
+html[data-season="birthday"] .birthday-hero-art .bh-flame {
+  transform-box: fill-box; transform-origin: 50% 100%;
+  animation: bd-flame 1.1s ease-in-out infinite alternate;
+}
+html[data-season="birthday"] .birthday-hero-art .bh-f1 { animation-duration: 1s; animation-delay: 0s; }
+html[data-season="birthday"] .birthday-hero-art .bh-f2 { animation-duration: 1.25s; animation-delay: -.3s; }
+html[data-season="birthday"] .birthday-hero-art .bh-f3 { animation-duration: 1.05s; animation-delay: -.6s; }
+@keyframes bd-flame {
+  from { transform: scaleY(.86) scaleX(1.04) rotate(-3deg); opacity: .85; }
+  to   { transform: scaleY(1.12) scaleX(.94) rotate(3deg); opacity: 1; }
+}
+html[data-season="birthday"] .birthday-hero-art .bh-flags { transform-box: fill-box; transform-origin: 50% 0%; animation: bd-flags 4.4s ease-in-out infinite alternate; }
+@keyframes bd-flags {
+  from { transform: translateY(1.5px) rotate(-1.6deg); }
+  to   { transform: translateY(-1.5px) rotate(1.6deg); }
+}
+/* Bánh kem lấp lánh: các ngôi sao quanh bánh + nến tỏa sáng */
+html[data-season="birthday"] .birthday-hero-art .bh-spark { transform-box: fill-box; transform-origin: center; animation: bd-spark 1.8s ease-in-out infinite; }
+html[data-season="birthday"] .birthday-hero-art .bh-sk1 { transform: translate(0 -50px); animation-delay: 0s; }
+html[data-season="birthday"] .birthday-hero-art .bh-sk2 { transform: translate(-44px -22px); animation-delay: -.6s; }
+html[data-season="birthday"] .birthday-hero-art .bh-sk3 { transform: translate(44px -16px); animation-delay: -1.1s; }
+html[data-season="birthday"] .birthday-hero-art .bh-sk4 { transform: translate(10px -58px); animation-delay: -.35s; }
+html[data-season="birthday"] .birthday-hero-art .bh-sk5 { transform: translate(-14px -62px); animation-delay: -.9s; }
+@keyframes bd-spark {
+  0%, 100% { opacity: .25; }
+  50%      { opacity: 1; }
+}
+html[data-season="birthday"] .birthday-hero-art .bh-conf { animation: bd-conf-float 3.8s ease-in-out infinite alternate; }
+@keyframes bd-conf-float {
+  from { transform: translateY(3px); opacity: .65; }
+  to   { transform: translateY(-5px); opacity: 1; }
+}
+
+/* Brand + nút bấm phản hồi */
+html[data-season="birthday"] .brand { position: relative; overflow: hidden; }
+html[data-season="birthday"] .brand::after {
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none;
+  background-image:
+    radial-gradient(circle at 90% 24%, #FFF4C8 1.6px, transparent 2.8px),
+    radial-gradient(circle at 74% 78%, #FFE0F0 1.1px, transparent 2.2px),
+    radial-gradient(circle at 10% 26%, rgba(255, 255, 255, .95) 1px, transparent 2px);
+  animation: bd-twinkle 2.6s ease-in-out infinite alternate;
+}
+html[data-season="birthday"] .btn,
+html[data-season="birthday"] .subject-tab,
+html[data-season="birthday"] .choice,
+html[data-season="birthday"] .icon-btn,
+html[data-season="birthday"] .step-card { transition: transform .12s ease, filter .12s ease, box-shadow .12s ease; }
+html[data-season="birthday"] .btn:active { transform: translateY(1px) scale(.95); filter: brightness(.95); box-shadow: 0 2px 8px rgba(154, 37, 99, .28); }
+html[data-season="birthday"] .subject-tab:active,
+html[data-season="birthday"] .choice:active,
+html[data-season="birthday"] .icon-btn:active { transform: scale(.96); filter: brightness(.97); }
+html[data-season="birthday"] .step:active .step-card { transform: scale(.985); filter: brightness(.97); }
+
+/* Chuyển màn */
+html[data-season="birthday"] .screen:not([hidden]):not(#screen-map) { animation: bd-screen-in .3s ease-out both; }
+@keyframes bd-screen-in {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Heading: gradient hồng-tím chạy nhẹ */
+html[data-season="birthday"] .section-head h2,
+html[data-season="birthday"] .section-head h3,
+html[data-season="birthday"] .lesson-header h2 {
+  background-image: linear-gradient(100deg, #9A2563 0%, #D6458E 26%, #A855D8 46%, #D6458E 62%, #9A2563 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+  animation: bd-head-shimmer 6s linear infinite;
+}
+@keyframes bd-head-shimmer {
+  from { background-position: 0% 50%; }
+  to   { background-position: 220% 50%; }
+}
+
+/* Nav: emoji nhún nhẹ, mục đang chọn nảy lên */
+html[data-season="birthday"] .nav-item span::before { display: inline-block; animation: bd-nav-bounce 2.8s ease-in-out infinite; }
+html[data-season="birthday"] .nav-item[data-nav="home"] span::before { animation-delay: 0s; }
+html[data-season="birthday"] .nav-item[data-nav="practice"] span::before { animation-delay: .35s; }
+html[data-season="birthday"] .nav-item[data-nav="exam"] span::before { animation-delay: .7s; }
+html[data-season="birthday"] .nav-item[data-nav="missions"] span::before { animation-delay: 1.05s; }
+html[data-season="birthday"] .nav-item[data-nav="rewards"] span::before { animation-delay: 1.4s; }
+html[data-season="birthday"] .nav-item[data-nav="profile"] span::before { animation-delay: 1.75s; }
+html[data-season="birthday"] .nav-item.is-active span::before { animation-name: bd-nav-hop; animation-duration: 1.5s; animation-delay: 0s; }
+@keyframes bd-nav-bounce {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-2.5px); }
+}
+@keyframes bd-nav-hop {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40%      { transform: translateY(-4px) scale(1.12); }
+  60%      { transform: translateY(0) scale(.98); }
+}
+
+/* Splash: bóng bay nhấp nhô, nến cháy lung linh, cờ ruy băng vẫy, confetti rơi, hộp quà nhún */
+html[data-season="birthday"] .sbd-bob { transform-box: fill-box; transform-origin: center; animation: bd-bob 3.4s ease-in-out infinite alternate; }
+html[data-season="birthday"] .sbd-b1 { animation-duration: 3.4s; animation-delay: 0s; }
+html[data-season="birthday"] .sbd-b2 { animation-duration: 2.9s; animation-delay: -.9s; }
+html[data-season="birthday"] .sbd-b3 { animation-duration: 3.8s; animation-delay: -1.8s; }
+html[data-season="birthday"] .sbd-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: bd-flame 1.1s ease-in-out infinite alternate; }
+html[data-season="birthday"] .sbd-f1 { animation-duration: 1s; animation-delay: 0s; }
+html[data-season="birthday"] .sbd-f2 { animation-duration: 1.25s; animation-delay: -.3s; }
+html[data-season="birthday"] .sbd-f3 { animation-duration: 1.05s; animation-delay: -.6s; }
+html[data-season="birthday"] .sbd-flags { transform-box: fill-box; transform-origin: 50% 0%; animation: bd-flags 4.2s ease-in-out infinite alternate; }
+html[data-season="birthday"] .sbd-sprinkles { animation: bd-conf-float 3s ease-in-out infinite alternate; }
+html[data-season="birthday"] .sbd-spark { transform-box: fill-box; transform-origin: center; animation: bd-spark 1.9s ease-in-out infinite; }
+html[data-season="birthday"] .sbd-sk2 { animation-delay: -.7s; }
+html[data-season="birthday"] .sbd-sk3 { animation-delay: -1.2s; }
+html[data-season="birthday"] .sbd-conf i {
+  position: absolute; top: -10px; left: var(--cx, 50%); width: 5px; height: 8px; border-radius: 1.5px;
+  background: var(--cc, #FF9BC0); opacity: 0;
+  animation: bd-conf-fall var(--cd, 8s) linear var(--cl, 0s) infinite;
+}
+@keyframes bd-conf-fall {
+  0%   { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
+  10%  { opacity: .85; }
+  50%  { transform: translate3d(18px, 52vh, 0) rotate(190deg); }
+  100% { opacity: 0; transform: translate3d(-14px, 106vh, 0) rotate(400deg); }
+}
+html[data-season="birthday"] .splash-gift { transform-origin: 50% 100%; animation: bd-gift 3.6s ease-in-out infinite; }
+@keyframes bd-gift {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50%      { transform: translateY(-9px) rotate(2deg); }
+}
+
+/* ===== Confetti nhẹ trên các màn có nền riêng ===== */
+@keyframes bd-fall {
+  from { transform: translate3d(60px, 0, 0); }
+  to   { transform: translate3d(-60px, 300px, 0); }
+}
+html[data-season="birthday"] .vung1-root:not([hidden])::before,
+html[data-season="birthday"] .vung1-root .v1-lite::before {
+  content: ""; position: fixed; top: -300px; right: -60px; bottom: 0; left: -60px;
+  pointer-events: none; z-index: 1;
+  background-image:
+    radial-gradient(circle, rgba(255, 170, 208, .62) 1.6px, rgba(255, 170, 208, .15) 2.4px, rgba(255, 170, 208, 0) 3.1px),
+    radial-gradient(circle, rgba(200, 180, 255, .52) 1.05px, rgba(200, 180, 255, .12) 1.7px, rgba(200, 180, 255, 0) 2.3px);
+  background-size: 120px 300px, 60px 300px;
+  background-position: 30px 0, 90px 130px;
+  animation: bd-fall 48s linear infinite;
+}
+html[data-season="birthday"] .vung1-root[data-lite]::before { content: none; }
+html[data-season="birthday"] .vung1-root .v1-lite::before { position: fixed; z-index: 0; }
+html[data-season="birthday"] .vung1-root .v1-lite > * { position: relative; z-index: 1; }
+html[data-season="birthday"] .vung1-root .ui,
+html[data-season="birthday"] .vung1-root .zoomhint { z-index: 3; }
+html[data-season="birthday"] .reward-modal.is-open::before {
+  content: ""; position: absolute; top: -300px; right: -60px; bottom: 0; left: -60px;
+  pointer-events: none; z-index: 0;
+  background-image:
+    radial-gradient(circle, rgba(255, 180, 214, .66) 1.6px, rgba(255, 180, 214, .18) 2.5px, rgba(255, 180, 214, 0) 3.3px),
+    radial-gradient(circle, rgba(210, 190, 255, .52) 1.1px, rgba(210, 190, 255, .14) 1.8px, rgba(210, 190, 255, 0) 2.5px);
+  background-size: 120px 300px, 60px 300px;
+  background-position: 20px 0, 80px 120px;
+  animation: bd-fall 44s linear infinite;
+}
+html[data-season="birthday"] .ai-modal::before {
+  content: ""; position: absolute; top: -300px; right: -60px; bottom: 0; left: -60px;
+  pointer-events: none; z-index: -1;
+  background-image: radial-gradient(circle, rgba(255, 180, 214, .55) 1.5px, rgba(210, 190, 255, .14) 2.3px, rgba(210, 190, 255, 0) 3px);
+  background-size: 120px 300px; background-position: 30px 0;
+  animation: bd-fall 46s linear infinite;
+}
+html[data-season="birthday"] dialog.confirm-modal::backdrop {
+  background-color: rgba(70, 26, 58, .5);
+  background-image:
+    radial-gradient(circle, rgba(255, 190, 220, .5) 1.5px, transparent 2.4px),
+    radial-gradient(circle, rgba(210, 190, 255, .42) 1.1px, transparent 1.9px);
+  background-size: 120px 300px, 60px 300px; background-repeat: repeat;
+  animation: bd-backdrop-fall 46s linear infinite;
+}
+@keyframes bd-backdrop-fall {
+  from { background-position: 0 0, 30px 60px; }
+  to   { background-position: 120px 300px, 150px 360px; }
+}
+
+/* Giảm chuyển động: tắt HẲN animation/transition của theme, giữ dáng tĩnh. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-season="birthday"] .sbd-bob, .sbd-flame, .sbd-flags, .sbd-sprinkles, .sbd-conf i, .splash-motes i { animation: none !important; }
+  html[data-season="birthday"] .topbar::after,
+  html[data-season="birthday"] .card::before,
+  html[data-season="birthday"] .hero-quest::before,
+  html[data-season="birthday"] .hero-quest::after,
+  html[data-season="birthday"] #screen-home::before,
+  html[data-season="birthday"] body::before,
+  html[data-season="birthday"] body::after,
+  html[data-season="birthday"] .vung1-root:not([hidden])::before,
+  html[data-season="birthday"] .vung1-root .v1-lite::before,
+  html[data-season="birthday"] .reward-modal.is-open::before,
+  html[data-season="birthday"] .ai-modal::before,
+  html[data-season="birthday"] dialog.confirm-modal::backdrop,
+  html[data-season="birthday"] .birthday-hero-art .bh-bob,
+  html[data-season="birthday"] .birthday-hero-art .bh-flame,
+  html[data-season="birthday"] .birthday-hero-art .bh-flags,
+  html[data-season="birthday"] .birthday-hero-art .bh-conf,
+  html[data-season="birthday"] .birthday-hero-art .bh-spark,
+  html[data-season="birthday"] .sbd-spark,
+  html[data-season="birthday"] .brand::after,
+  html[data-season="birthday"] .screen,
+  html[data-season="birthday"] .section-head h2,
+  html[data-season="birthday"] .section-head h3,
+  html[data-season="birthday"] .lesson-header h2,
+  html[data-season="birthday"] .nav-item span::before,
+  html[data-season="birthday"] .splash-gift { animation: none !important; }
+  html[data-season="birthday"] .btn,
+  html[data-season="birthday"] .subject-tab,
+  html[data-season="birthday"] .choice,
+  html[data-season="birthday"] .icon-btn,
+  html[data-season="birthday"] .step-card { transition: none !important; }
+  html[data-season="birthday"] #screen-home::before { opacity: .7; }
+  html[data-season="birthday"] body::before { opacity: .6; }
+  html[data-season="birthday"] body::after { opacity: .55; }
+  html[data-season="birthday"] body.is-quizzing::before,
+  html[data-season="birthday"] body.is-quizzing::after { opacity: .45; }
+  html[data-season="birthday"] .birthday-hero-art .bh-bob { transform: none; }
+  html[data-season="birthday"] .birthday-hero-art .bh-spark,
+  html[data-season="birthday"] .sbd-spark { opacity: .9; }
+  html[data-season="birthday"] .birthday-hero-art .bh-flame { opacity: 1; }
+  html[data-season="birthday"] .birthday-hero-art .bh-conf { opacity: .9; }
+  html[data-season="birthday"] .section-head h2,
+  html[data-season="birthday"] .section-head h3,
+  html[data-season="birthday"] .lesson-header h2 { background-position: 0% 50%; -webkit-text-fill-color: #9A2563; color: #9A2563; }
+  html[data-season="birthday"] .splash-motes { display: none; }
+}

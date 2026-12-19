@@ -1,0 +1,381 @@
+// 3 theme mùa mới (Tết Dương lịch, Tết Nguyên đán VN, Happy Birthday): cửa sổ ngày VN + ưu tiên
+// Tết > New Year > Noel > Sinh nhật, cờ admin fail-safe + route theme-on (bump configV + audit log),
+// splash inline, CSS reduced-motion/no-inset/pointer-events, sw.js SHELL.
+// Chạy: node scripts/seasons-selftest.mjs  (KHÔNG đụng scripts/data.json)
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { activeSeason, birthdayOn, newyearOn, newYearCountdown, newYearYear, setThemeKey, soleTheme, tetOn, themeFlagsOf, previewOf, PREVIEW_USER, THEME_KEYS } from '../js/seasons.js';
+import { xmasOn } from '../js/xmas.js';
+import { createAdmin } from './admin-api.mjs';
+import { activePromo, newData, readState } from './local-state.mjs';
+
+const at = (iso) => Date.parse(iso);
+// --- 1) Tết Dương lịch: 30/12 -> 02/01 hằng năm (giờ VN) ---
+assert.equal(newyearOn(at('2026-12-29T16:59:59Z'), true), false, '23:59:59 29/12 VN chưa bật');
+assert.equal(newyearOn(at('2026-12-29T17:00:00Z'), true), true, '00:00 30/12 VN bật');
+assert.equal(newyearOn(at('2026-12-31T16:59:59Z'), true), true, '23:59:59 31/12 VN bật');
+assert.equal(newyearOn(at('2027-01-02T16:59:59Z'), true), true, '23:59:59 02/01 VN bật');
+assert.equal(newyearOn(at('2027-01-02T17:00:00Z'), true), false, '00:00 03/01 VN tắt');
+assert.equal(newyearOn(at('2027-12-31T12:00:00Z'), true), true, 'năm sau vẫn bật đúng cửa sổ');
+assert.equal(newyearOn(at('2026-12-31T12:00:00Z'), false), false, 'admin tắt -> tắt');
+assert.equal(newyearOn(at('2026-12-31T12:00:00Z'), undefined), false, 'thiếu cờ -> tắt');
+// --- 2) Tết Nguyên đán 2027: 28 Tết 04/02 -> mùng 4 Tết 09/02 (mùng 1 = 06/02/2027) ---
+assert.equal(tetOn(at('2027-02-03T16:59:59Z'), true), false, '23:59:59 03/02 VN chưa bật');
+assert.equal(tetOn(at('2027-02-03T17:00:00Z'), true), true, '00:00 04/02 VN (28 Tết) bật');
+assert.equal(tetOn(at('2027-02-09T16:59:59Z'), true), true, '23:59:59 09/02 VN (mùng 4) bật');
+assert.equal(tetOn(at('2027-02-09T17:00:00Z'), true), false, '00:00 10/02 VN tắt');
+assert.equal(tetOn(at('2027-02-06T03:00:00Z'), true), true, 'mùng 1 06/02/2027 bật');
+assert.equal(tetOn(at('2027-02-06T03:00:00Z'), false), false, 'admin tắt -> tắt');
+// --- 3) Happy Birthday: đúng ngày 28/12 hằng năm (giờ VN, sếp chốt 951667330) + cờ fail-safe ---
+assert.equal(birthdayOn(at('2026-12-27T16:59:59Z'), true), false, '23:59:59 27/12 VN chưa bật');
+assert.equal(birthdayOn(at('2026-12-27T17:00:00Z'), true), true, '00:00 28/12 VN bật');
+assert.equal(birthdayOn(at('2026-12-28T16:59:59Z'), true), true, '23:59:59 28/12 VN vẫn bật');
+assert.equal(birthdayOn(at('2026-12-28T17:00:00Z'), true), false, '00:00 29/12 VN tắt');
+assert.equal(birthdayOn(at('2027-12-28T03:00:00Z'), true), true, 'năm sau cũng đúng ngày 28/12');
+assert.equal(birthdayOn(at('2027-06-01T03:00:00Z'), true), false, 'giữa năm tắt (bỏ cửa sổ tạm cũ)');
+assert.equal(birthdayOn(at('2026-12-28T03:00:00Z'), false), false, 'admin tắt -> tắt');
+assert.equal(birthdayOn(at('2026-12-28T03:00:00Z'), undefined), false, 'thiếu cờ -> tắt');
+// --- 4) Ưu tiên khi chồng cửa sổ: Tết > New Year > Noel > Sinh nhật; chỉ 1 theme ---
+const all = { xmas: true, newyear: true, tet: true, birthday: true };
+const xmasAlways = () => true;
+assert.equal(activeSeason(at('2027-02-06T03:00:00Z'), all, xmasAlways), 'tet', 'Tết thắng tất cả');
+assert.equal(activeSeason(at('2026-12-31T12:00:00Z'), all, xmasAlways), 'newyear', 'New Year thắng Noel khi 31/12');
+assert.equal(activeSeason(at('2026-12-25T05:00:00Z'), all, xmasAlways), 'xmas', 'Noel khi chỉ Noel trong cửa sổ');
+assert.equal(activeSeason(at('2026-12-28T03:00:00Z'), { xmas: true, newyear: true, tet: true, birthday: true }, xmasOn), 'birthday', '28/12: ngoài cửa sổ Noel/New Year/Tết -> Sinh nhật hiện');
+assert.equal(activeSeason(at('2027-12-28T03:00:00Z'), { xmas: true, newyear: true, tet: true, birthday: true }, xmasOn), 'birthday', '28/12 năm sau vẫn Sinh nhật');
+assert.equal(activeSeason(at('2026-12-25T03:00:00Z'), { xmas: true, birthday: true }, xmasOn), 'xmas', '25/12: Noel hiện, Sinh nhật ngoài 28/12');
+assert.equal(activeSeason(at('2026-12-31T03:00:00Z'), { newyear: true, birthday: true }, xmasOn), 'newyear', '31/12: New Year hiện, Sinh nhật ngoài 28/12');
+assert.equal(activeSeason(at('2026-12-31T12:00:00Z'), { }, () => false), null, 'không cờ -> theme thường');
+assert.equal(activeSeason(at('2026-12-31T12:00:00Z'), { newyear: true }, xmasOn), 'newyear', 'dùng xmasOn thật của xmas.js');
+// --- 5) Năm mới + đếm ngược ---
+assert.equal(newYearYear(at('2026-12-31T16:59:59Z')), 2027, '31/12 VN -> năm 2027');
+assert.equal(newYearYear(at('2027-01-01T03:00:00Z')), 2027, '01/01 VN -> 2027');
+assert.equal(newYearYear(at('2026-06-01T03:00:00Z')), 2026, 'giữa năm -> năm hiện tại');
+assert.ok(newYearCountdown(at('2026-12-31T16:59:59Z')).includes('Còn 00:00:01 tới năm 2027'), 'đếm ngược 1 giây trước giao thừa');
+assert.ok(newYearCountdown(at('2026-12-30T17:00:00Z')).includes('Còn 1 ngày 00:00:00 tới năm 2027'), '30/12 00:00 VN còn 1 ngày 0h');
+assert.ok(newYearCountdown(at('2027-01-01T03:00:00Z')).includes('Đã bước sang năm 2027'), 'sau giao thừa chúc năm mới');
+// --- 6) Cờ theme LOẠI TRỪ NHAU: đúng 1 theme bật, dữ liệu nhiều cờ -> giữ theo ưu tiên, tắt hết -> thường ---
+assert.equal(soleTheme({ xmas: true, newyear: true, tet: true, birthday: true }), 'tet', 'ưu tiên Tết Nguyên đán');
+assert.equal(soleTheme({ xmas: true, newyear: true, tet: false, birthday: true }), 'newyear', 'ưu tiên Tết Dương lịch hơn Noel/Sinh nhật');
+assert.equal(soleTheme({ xmas: true, birthday: true }), 'xmas', 'Noel hơn Sinh nhật');
+assert.equal(soleTheme({}), null, 'không cờ -> thường');
+const data = newData();
+assert.deepEqual(data.config.themeOn, { newyear: false, tet: false, birthday: false }, 'mặc định mới: chỉ Noel bật');
+assert.equal(data.config.xmasTheme, true, 'mặc định chỉ 1 cờ bật (Noel)');
+const sent = [];
+const admin = createAdmin({
+  data, save: () => {}, send: async (t) => { sent.push(t); }, readState, activePromo,
+  adminDir: new URL('../admin', import.meta.url).pathname, backup: null, presence: null, lessonLog: null,
+});
+const mkRes = () => { const o = { status: 0, headers: {}, body: '' }; return { o, writeHead(s, h) { o.status = s; Object.assign(o.headers, h || {}); return this; }, end(c) { o.body = c == null ? '' : String(c); } }; };
+const XFF = { 'x-forwarded-for': '203.0.113.12', 'x-forwarded-proto': 'https' };
+const post = async (url, body, headers = XFF) => { const res = mkRes(); await admin.post({ method: 'POST', url, headers, socket: {}, on() {}, destroy() {} }, res, new URL(url, 'http://x'), body); return res; };
+const get = (url, headers) => { const res = mkRes(); admin.get({ method: 'GET', url, headers, socket: {}, on() {}, destroy() {} }, res, new URL(url, 'http://x')); return res; };
+const J = (r) => { try { return JSON.parse(r.o.body); } catch { return null; } };
+const adminState = () => J(get('/admin/api/state', { ...XFF, cookie: csrf }));
+const only = (key) => ({ xmas: key === 'xmas', newyear: key === 'newyear', tet: key === 'tet', birthday: key === 'birthday' });
+const flags = () => themeFlagsOf(data.config);
+await post('/admin/api/otp', {});
+const code = sent[0].match(/(\d{6})/)[1];
+const ok = await post('/admin/api/login', { code });
+const csrf = ok.o.headers['Set-Cookie'].split(';')[0];
+const auth = { ...XFF, cookie: csrf, 'x-admin-token': JSON.parse(ok.o.body).csrf };
+let st = adminState();
+assert.deepEqual(st.themeOn, only('xmas'), 'state admin: ban đầu chỉ Noel bật');
+assert.equal(st.xmasTheme, true);
+// Bật lần lượt từng theme -> 3 theme kia false (cả config lẫn state admin).
+for (const key of ['tet', 'newyear', 'birthday', 'xmas']) {
+  const v0 = data.config.configV;
+  const r = J(await post('/admin/api/theme-on', { key, on: true }, auth));
+  assert.equal(r.ok, true, 'bật ' + key);
+  assert.deepEqual(r.themeOn, only(key), 'response chỉ ' + key + ' true');
+  assert.deepEqual(flags(), only(key), 'config chỉ ' + key + ' true');
+  assert.equal(r.xmasTheme, key === 'xmas', 'xmasTheme tương thích cũ = ' + (key === 'xmas'));
+  assert.ok(data.config.configV > v0, 'bump configV khi đổi');
+  assert.deepEqual(adminState().themeOn, only(key), 'state admin chỉ ' + key + ' true');
+  const last = data.admin.log[data.admin.log.length - 1];
+  assert.equal(last.action, 'theme-on'); assert.equal(last.key, key); assert.equal(last.on, true);
+  assert.ok(last.before[key] !== true, 'audit log before: ' + key + ' đang tắt');
+  assert.deepEqual(last.after, only(key), 'audit log after: chỉ ' + key);
+  // Bật lại đúng theme đang bật: unchanged, không bump configV.
+  const v1 = data.config.configV;
+  const r2 = J(await post('/admin/api/theme-on', { key, on: true }, auth));
+  assert.equal(r2.unchanged, true); assert.equal(data.config.configV, v1, 'bật lại cùng theme: không bump');
+  // Tắt chính theme đang bật -> không theme nào bật (theme thường).
+  const r3 = J(await post('/admin/api/theme-on', { key, on: false }, auth));
+  assert.deepEqual(r3.themeOn, only(null), 'tắt ' + key + ' -> tắt hết');
+  assert.deepEqual(flags(), only(null), 'config: tắt hết');
+  assert.ok(data.config.configV > v1, 'bump configV khi tắt');
+  assert.deepEqual(adminState().themeOn, only(null), 'state admin: tắt hết');
+  assert.equal(adminState().xmasTheme, false);
+}
+// Nút "Tắt theme": key: null -> tắt hết; bấm lại khi đã tắt -> unchanged.
+await post('/admin/api/theme-on', { key: 'tet', on: true }, auth);
+let off = J(await post('/admin/api/theme-on', { key: null, on: true }, auth));
+assert.equal(off.ok, true); assert.deepEqual(off.themeOn, only(null), 'Tắt theme -> tất cả false');
+assert.equal(flags().tet, false);
+const v2 = data.config.configV;
+off = J(await post('/admin/api/theme-on', { key: null, on: false }, auth));
+assert.equal(off.unchanged, true); assert.equal(data.config.configV, v2, 'đã tắt hết: không bump');
+// Dữ liệu bị sửa tay: 2+ cờ true -> bật 1 theme khác tắt hết phần còn lại, không để 2 cờ cùng true.
+data.config.xmasTheme = true; data.config.themeOn = { newyear: true, tet: true, birthday: true };
+let r = J(await post('/admin/api/theme-on', { key: 'birthday', on: true }, auth));
+assert.deepEqual(r.themeOn, only('birthday'), 'dữ liệu rác nhiều cờ: bật Sinh nhật -> chỉ Sinh nhật');
+assert.deepEqual(flags(), only('birthday'));
+data.config.xmasTheme = true; data.config.themeOn = { newyear: true, tet: true, birthday: true };
+r = J(await post('/admin/api/theme-on', { key: 'birthday', on: false }, auth));
+assert.deepEqual(r.themeOn, only(null), 'dữ liệu rác nhiều cờ: tắt Sinh nhật -> tắt hết (không để cờ khác tự bật lại)');
+// key lạ + chưa đăng nhập
+assert.equal((await post('/admin/api/theme-on', { key: 'hacker', on: true }, auth)).o.status, 400, 'key lạ bị từ chối');
+await post('/admin/api/theme-on', { key: 'tet', on: true }, auth);
+assert.equal((await post('/admin/api/theme-on', { key: 'newyear', on: true })).o.status, 404, 'chưa đăng nhập bị chặn');
+assert.deepEqual(flags(), only('tet'), 'chưa đăng nhập: không đổi cờ');
+// Thiếu cờ (dữ liệu cũ) = admin state báo false (fail-safe); tắt hết vẫn giữ tắt hết.
+await post('/admin/api/theme-on', { key: null, on: true }, auth);
+delete data.config.themeOn.tet;
+assert.equal(adminState().themeOn.tet, false);
+// Route cũ xmas-theme: bật Noel = tắt hết theme khác; tắt Noel = không bật lại theme khác.
+data.config.xmasTheme = false; data.config.themeOn = { newyear: false, tet: true, birthday: false };
+r = J(await post('/admin/api/xmas-theme', { on: true }, auth));
+assert.equal(r.xmasTheme, true); assert.deepEqual(flags(), only('xmas'), 'xmas-theme bật -> chỉ Noel');
+r = J(await post('/admin/api/xmas-theme', { on: false }, auth));
+assert.equal(r.xmasTheme, false); assert.deepEqual(flags(), only(null), 'xmas-theme tắt -> tắt hết');
+// setThemeKey: ghi đủ 4 cờ loại trừ nhau.
+const c2 = {};
+setThemeKey(c2, 'tet');
+assert.deepEqual(themeFlagsOf(c2), only('tet')); assert.equal(c2.themeOn.newyear, false);
+setThemeKey(c2, null); assert.deepEqual(themeFlagsOf(c2), only(null));
+// --- 6a) Bật thử nghiệm theme: CHỈ quantrandev (sếp 951667331/333) ---
+assert.equal(PREVIEW_USER, 'u:quantrandev', 'đúng user quantrandev');
+assert.equal(previewOf({ themePreview: 'tet' }, 'u:quantrandev'), 'tet', 'quantrandev nhận preview hợp lệ');
+assert.equal(previewOf({ themePreview: 'tet' }, 'u:zouk_'), null, 'zouk_ không bao giờ nhận preview');
+assert.equal(previewOf({ themePreview: 'tet' }, ''), null, 'chưa đăng nhập: không preview');
+assert.equal(previewOf({ themePreview: 'hacker' }, 'u:quantrandev'), null, 'key lạ -> null');
+// Preview thắng cửa sổ ngày (xem thử ngoài ngày), mọi key hợp lệ.
+for (const k of THEME_KEYS) {
+  assert.equal(activeSeason(at('2027-06-15T03:00:00Z'), { xmas: false, newyear: false, tet: false, birthday: false }, xmasOn, k), k, 'preview ' + k + ' ngoài cửa sổ ngày vẫn hiện');
+  assert.equal(activeSeason(at('2026-12-31T12:00:00Z'), all, xmasOn, k), k, 'preview ' + k + ' thắng theme theo mùa');
+}
+assert.equal(activeSeason(at('2027-06-15T03:00:00Z'), all, xmasOn, null), null, 'không preview -> theme thường ngoài cửa sổ');
+assert.equal(activeSeason(at('2027-06-15T03:00:00Z'), all, xmasOn, 'hacker'), null, 'preview key lạ -> bỏ qua');
+// Admin route theme-preview: cần đăng nhập + CSRF, bump configV, audit log, đổi/tắt, key lạ 400.
+{
+  const v0 = data.config.configV;
+  let rp = J(await post('/admin/api/theme-preview', { key: 'tet' }, auth));
+  assert.equal(rp.ok, true); assert.equal(rp.themePreview, 'tet');
+  assert.equal(data.config.themePreview, 'tet', 'config.themePreview = tet');
+  assert.ok(data.config.configV > v0, 'bump configV');
+  assert.deepEqual(flags(), themeFlagsOf(data.config), 'không đụng cờ theme chung');
+  const last = data.admin.log[data.admin.log.length - 1];
+  assert.equal(last.action, 'theme-preview'); assert.equal(last.key, 'tet'); assert.equal(last.user, 'u:quantrandev');
+  assert.equal(last.before.themePreview, null); assert.equal(last.after.themePreview, 'tet');
+  assert.equal(adminState().themePreview, 'tet', 'state admin trả themePreview');
+  const v1 = data.config.configV;
+  rp = J(await post('/admin/api/theme-preview', { key: 'tet' }, auth));
+  assert.equal(rp.unchanged, true); assert.equal(data.config.configV, v1, 'cùng key: không bump');
+  assert.equal((await post('/admin/api/theme-preview', { key: 'hacker' }, auth)).o.status, 400, 'key lạ 400');
+  assert.equal((await post('/admin/api/theme-preview', { key: 'birthday' })).o.status, 404, 'chưa đăng nhập bị chặn');
+  assert.equal(data.config.themePreview, 'tet', 'chưa đăng nhập: không đổi preview');
+  rp = J(await post('/admin/api/theme-preview', { key: null }, auth));
+  assert.equal(rp.ok, true); assert.equal(rp.themePreview, null);
+  assert.equal(data.config.themePreview, undefined, 'tắt preview: xoá field khỏi config');
+  assert.equal(adminState().themePreview, null, 'state admin null khi tắt');
+  rp = J(await post('/admin/api/theme-preview', { key: 'birthday' }, auth));
+  assert.equal(rp.themePreview, 'birthday');
+}
+
+// --- 6b) Server thật spawn trên bản sao data tạm: boot ép 1 cờ, route admin trả đúng 1 cờ ---
+{
+  const dir = mkdtempSync(join(tmpdir(), 'seasons-selftest-'));
+  const file = join(dir, 'data.json');
+  writeFileSync(file, JSON.stringify({ config: { rewards: [], rate: 1, promotions: [], cheers: [], secretRewards: true, xmasTheme: true, themeOn: { newyear: true, tet: true, birthday: true }, configV: 1, shopV: 1 }, users: { 'u:quantrandev': { xp: 123 }, 'u:zouk_': { xp: 456 } }, logins: {}, sessions: {}, idem: {} }));
+  const port = 18800 + Math.floor(Math.random() * 400);
+  const base = 'http://127.0.0.1:' + port;
+  const env = { ...process.env, DATA_FILE: file, BOT_POLL: '0', BOT_TOKEN: 'dummy', ADMIN_CHAT_ID: '1', PORT: String(port), LESSON_LOG: join(dir, 'lessons.jsonl'), TRACE_LOG_DIR: join(dir, 'traces') };
+  let child = null;
+  const start = async () => {
+    child = spawn(process.execPath, [new URL('./local-server.mjs', import.meta.url).pathname], { env, stdio: 'ignore' });
+    let up = false;
+    for (let i = 0; i < 80 && !up; i++) { await new Promise((r) => setTimeout(r, 100)); up = await fetch(base + '/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'state' }) }).then((r) => r.status === 401, () => false); }
+    assert.ok(up, 'server test đã lên');
+  };
+  const stop = async () => { if (child) child.kill('SIGKILL'); child = null; await new Promise((r) => setTimeout(r, 250)); };
+  try {
+    // Boot 1: dữ liệu có 4 cờ true -> giữ đúng 1 theo ưu tiên (Tết Nguyên đán), tắt phần còn lại.
+    await start();
+    const onDisk = JSON.parse(readFileSync(file, 'utf8'));
+    assert.deepEqual(themeFlagsOf(onDisk.config), only('tet'), 'boot: 4 cờ true -> chỉ giữ Tết Nguyên đán, tắt phần còn lại');
+    assert.equal(onDisk.users['u:quantrandev'].xp, 123, 'boot không mất dữ liệu user quantrandev');
+    assert.equal(onDisk.users['u:zouk_'].xp, 456, 'boot không mất dữ liệu user zouk_');
+    const reg = await fetch(base + '/', { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.20' }, body: JSON.stringify({ type: 'register', username: 'themecheck' }) }).then((r) => r.json());
+    assert.equal(reg.ok, true, 'đăng ký user test'); assert.equal(reg.xmasTheme, false); assert.deepEqual(reg.themeOn, only('tet'), 'API trả đúng 1 cờ (Tết)');
+    const ping = await fetch(base + '/', { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.20' }, body: JSON.stringify({ type: 'ping', token: reg.token }) }).then((r) => r.json());
+    assert.equal(ping.ok, true, 'ping ok'); assert.deepEqual(ping.themeOn, only('tet'), 'ping cũng chỉ 1 cờ');
+    await stop();
+    // Boot 2: sửa tay dữ liệu thành 2 cờ true (Noel + Sinh nhật, Tết tắt) -> server ép còn Noel; API chỉ 1 cờ.
+    const cur = JSON.parse(readFileSync(file, 'utf8'));
+    cur.config.xmasTheme = true; cur.config.themeOn = { newyear: false, tet: false, birthday: true };
+    writeFileSync(file, JSON.stringify(cur));
+    await start();
+    const p2 = await fetch(base + '/', { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.20' }, body: JSON.stringify({ type: 'ping', token: reg.token }) }).then((r) => r.json());
+    assert.deepEqual(p2.themeOn, only('xmas'), 'dữ liệu sửa tay 2 cờ (Noel + Sinh nhật) -> chỉ Noel');
+    const after2 = JSON.parse(readFileSync(file, 'utf8'));
+    assert.deepEqual(themeFlagsOf(after2.config), only('xmas'), 'đã ghi đĩa đúng 1 cờ');
+    assert.equal(after2.users['u:quantrandev'].xp, 123, 'user quantrandev còn nguyên sau boot 2');
+    assert.equal(after2.users['u:zouk_'].xp, 456, 'user zouk_ còn nguyên sau boot 2');
+    await stop();
+    // Boot 3: tắt hết (0 cờ) -> giữ 0 cờ (không tự bật lại Noel).
+    const cur3 = JSON.parse(readFileSync(file, 'utf8'));
+    cur3.config.xmasTheme = false; cur3.config.themeOn = { newyear: false, tet: false, birthday: false };
+    writeFileSync(file, JSON.stringify(cur3));
+    await start();
+    const p3 = await fetch(base + '/', { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.20' }, body: JSON.stringify({ type: 'ping', token: reg.token }) }).then((r) => r.json());
+    assert.deepEqual(p3.themeOn, only(null), 'tắt hết -> API trả 0 cờ (theme thường)');
+    assert.deepEqual(themeFlagsOf(JSON.parse(readFileSync(file, 'utf8')).config), only(null), 'boot không tự bật lại theme khi admin đã tắt hết');
+  } finally {
+    await stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+// --- 6c) Server thật: preview CHỈ quantrandev (zouk_ + user mới không nhận, gọi action bị 403) ---
+{
+  const dir = mkdtempSync(join(tmpdir(), 'preview-selftest-'));
+  const file = join(dir, 'data.json');
+  writeFileSync(file, JSON.stringify({ config: { rewards: [], rate: 1, promotions: [], cheers: [], secretRewards: true, xmasTheme: true, themeOn: { newyear: false, tet: true, birthday: false }, configV: 1, shopV: 1 }, users: { 'u:quantrandev': { xp: 123 }, 'u:zouk_': { xp: 456 } }, admins: [], logins: {}, sessions: {}, idem: {} }));
+  const port = 18900 + Math.floor(Math.random() * 400);
+  const base = 'http://127.0.0.1:' + port;
+  const env = { ...process.env, DATA_FILE: file, BOT_POLL: '0', BOT_TOKEN: 'dummy', ADMIN_CHAT_ID: '1', PORT: String(port), LESSON_LOG: join(dir, 'lessons.jsonl'), TRACE_LOG_DIR: join(dir, 'traces') };
+  const child = spawn(process.execPath, [new URL('./local-server.mjs', import.meta.url).pathname], { env, stdio: 'ignore' });
+  const call = async (payload, ip = '203.0.113.30') => fetch(base + '/', { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': ip }, body: JSON.stringify(payload) }).then(async (r) => ({ status: r.status, body: await r.json().catch(() => ({})) }));
+  try {
+    let up = false;
+    for (let i = 0; i < 80 && !up; i++) { await new Promise((r) => setTimeout(r, 100)); up = await call({ type: 'state' }).then((r) => r.status === 401, () => false); }
+    assert.ok(up, 'server preview test đã lên');
+    const reg = async (name) => (await call({ type: 'register', username: name })).body;
+    const q = await reg('quantrandev'), z = await reg('zouk_'), n = await reg('hocsinh_moi');
+    assert.equal(q.userId, 'u:quantrandev'); assert.equal(z.userId, 'u:zouk_'); assert.equal(n.userId, 'u:hocsinh_moi');
+    // Ban đầu: không ai nhận preview.
+    for (const u of [q, z, n]) {
+      const p = await call({ type: 'ping', token: u.token });
+      assert.equal(p.body.themePreview, null, u.userId + ': ping chưa bật -> null');
+      const st = await call({ type: 'state', token: u.token });
+      assert.equal(st.body.themePreview, null, u.userId + ': state chưa bật -> null');
+    }
+    // Điểm danh ngày (+5, lần state đầu) xong mới chụp mốc; preview không được cộng thêm gì.
+    const baseXp = Object.fromEntries(Object.entries(JSON.parse(readFileSync(file, 'utf8')).users).map(([k, v]) => [k, v.xp]));
+    // quantrandev bật thử lần lượt cả 4 theme: ping/state/action đều trả đúng key.
+    for (const key of ['xmas', 'newyear', 'tet', 'birthday']) {
+      const r = await call({ type: 'action', token: q.token, action: { type: 'theme-preview', key }, actionId: 'pv-' + key });
+      assert.equal(r.status, 200, 'quantrandev bật preview ' + key); assert.equal(r.body.ok, true);
+      assert.equal(r.body.themePreview, key, 'action trả themePreview=' + key);
+      assert.equal((await call({ type: 'ping', token: q.token })).body.themePreview, key, 'ping quantrandev: ' + key);
+      assert.equal((await call({ type: 'state', token: q.token })).body.themePreview, key, 'state quantrandev: ' + key);
+      // zouk_ + user mới: ping/state KHÔNG có preview (null), không đổi theme.
+      for (const u of [z, n]) {
+        assert.equal((await call({ type: 'ping', token: u.token })).body.themePreview, null, u.userId + ': ping không nhận preview');
+        assert.equal((await call({ type: 'state', token: u.token })).body.themePreview, null, u.userId + ': state không nhận preview');
+      }
+    }
+    const disk1 = JSON.parse(readFileSync(file, 'utf8'));
+    assert.equal(disk1.config.themePreview, 'birthday', 'config lưu preview hiện tại');
+    // zouk_ + user mới gọi action theme-preview: 403, config/theme không đổi, điểm không đổi.
+    for (const [u, key] of [[z, 'tet'], [n, 'xmas'], [z, null]]) {
+      const r = await call({ type: 'action', token: u.token, action: { type: 'theme-preview', key }, actionId: 'hack-' + u.userId + '-' + key });
+      assert.equal(r.status, 403, u.userId + ' gọi theme-preview bị chặn 403');
+      assert.equal(r.body.ok, false);
+      assert.equal(JSON.parse(readFileSync(file, 'utf8')).config.themePreview, 'birthday', u.userId + ': không đổi config');
+    }
+    // Chưa đăng nhập / token rác: 401, key lạ của quantrandev: 400.
+    assert.equal((await call({ type: 'action', action: { type: 'theme-preview', key: 'tet' }, actionId: 'anon' })).status, 401, 'không token -> 401');
+    assert.equal((await call({ type: 'action', token: 'deadbeef', action: { type: 'theme-preview', key: 'tet' }, actionId: 'bad' })).status, 401, 'token rác -> 401');
+    assert.equal((await call({ type: 'action', token: q.token, action: { type: 'theme-preview', key: 'hacker' }, actionId: 'qbad' })).status, 400, 'key lạ -> 400');
+    // Tắt thử nghiệm: quantrandev về null; cờ theme chung giữ nguyên (Tết đang bật).
+    const off = await call({ type: 'action', token: q.token, action: { type: 'theme-preview', key: null }, actionId: 'pv-off' });
+    assert.equal(off.status, 200); assert.equal(off.body.themePreview, null);
+    assert.deepEqual(off.body.themeOn, only('tet'), 'tắt preview không đụng cờ theme chung');
+    assert.equal((await call({ type: 'ping', token: q.token })).body.themePreview, null, 'ping sau khi tắt -> null');
+    // Không đụng điểm/tiến trình user (chỉ điểm danh ngày của state, preview không cộng gì thêm).
+    const disk2 = JSON.parse(readFileSync(file, 'utf8'));
+    assert.equal(disk2.users['u:quantrandev'].xp, baseXp['u:quantrandev'], 'preview không cộng/trừ xp quantrandev');
+    assert.equal(disk2.users['u:zouk_'].xp, baseXp['u:zouk_'], 'preview không cộng/trừ xp zouk_');
+    assert.deepEqual(Object.keys(disk2.users['u:quantrandev']).sort(), Object.keys(disk1.users['u:quantrandev']).sort(), 'không thêm field lạ vào user quantrandev');
+    assert.deepEqual(Object.keys(disk2.users['u:zouk_']).sort(), Object.keys(disk1.users['u:zouk_']).sort(), 'không thêm field lạ vào user zouk_');
+  } finally {
+    child.kill('SIGKILL');
+    await new Promise((r) => setTimeout(r, 250));
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// --- 7) Chống hồi quy server / admin / splash / CSS / sw ---
+const srv = readFileSync(new URL('./local-server.mjs', import.meta.url), 'utf8');
+assert.ok((srv.match(/\.\.\.themeFields\(/g) || []).length >= 5, 'mọi response kèm themeOn');
+const idx = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+const store = readFileSync(new URL('../js/store.js', import.meta.url), 'utf8');
+for (const [season, cssFile, emoji] of [['newyear', 'newyear', '🎆'], ['tet', 'tet', '🧧'], ['birthday', 'birthday', '🎂']]) {
+  const css = readFileSync(new URL('../css/' + cssFile + '.css', import.meta.url), 'utf8');
+  assert.ok(idx.includes('./css/' + cssFile + '.css'), 'index.html nạp css/' + cssFile + '.css');
+  assert.ok(sw.includes("'./css/" + cssFile + ".css'"), 'sw.js SHELL khai css/' + cssFile + '.css');
+  assert.ok(css.includes('prefers-reduced-motion'), cssFile + ': tắt hiệu ứng khi giảm chuyển động');
+  assert.ok(!/(^|[;{\s])inset\s*:/.test(css), cssFile + ': không dùng shorthand inset (WebView cũ)');
+  assert.ok(!css.replace(/\/\*[\s\S]*?\*\//g, '').includes(':has('), cssFile + ': không dùng :has() (WebView cũ)');
+  assert.ok(css.includes('pointer-events: none'), cssFile + ': lớp trang trí không bắt tap');
+  assert.ok(css.includes('html[data-season="' + season + '"] body::before') && css.includes('z-index: 0'), cssFile + ': hiệu ứng nền sau nội dung');
+  assert.ok(css.includes('.app-shell { position: relative; z-index: 1; }'), cssFile + ': nội dung nổi trên lớp nền');
+  assert.ok(css.includes('body.is-quizzing::before'), cssFile + ': giảm hiệu ứng khi đang làm bài');
+  assert.ok(css.includes('.splash-' + season) && css.includes('html[data-season="' + season + '"] .' + cssFile + '-hero-art'), cssFile + ': splash + hero art');
+  assert.ok(css.includes('.vung1-root:not([hidden])::before') && css.includes('.reward-modal.is-open::before') && css.includes('.ai-modal::before') && css.includes('dialog.confirm-modal::backdrop'), cssFile + ': lớp hiệu ứng nền opaque');
+  assert.ok(idx.includes('class="splash-' + season + '"'), 'index.html có khối splash-' + season);
+  assert.ok(app.includes('class="' + cssFile + '-hero-art"'), 'app.js có hero art ' + cssFile);
+  const rm = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+  for (const k of ['body::before', 'body::after', '.hero-quest::before', '.screen', '.section-head h2', '.nav-item span::before', '.splash-gift', '.vph-always']) {
+    if (k === '.vph-always') continue;
+    assert.ok(rm.includes(k), cssFile + ': reduced-motion tắt ' + k);
+  }
+  assert.ok(rm.includes('.splash-motes { display: none; }'), cssFile + ': reduced-motion ẩn hạt splash');
+}
+assert.ok(sw.includes("'./js/seasons.js'"), 'sw.js SHELL khai js/seasons.js');
+assert.ok(idx.includes('theme-flags:v1') && idx.includes("day >= '2027-02-04' && day <= '2027-02-09'") && idx.includes("md >= '12-30' || md <= '01-02'") && idx.includes("md === '12-28'"), 'splash inline đọc cache cờ + đúng cửa sổ ngày VN');
+// Thứ tự ưu tiên trong inline script: tet trước newyear trước birthday
+assert.ok(idx.indexOf("s = 'tet'") < idx.indexOf("s = 'newyear'") && idx.indexOf("s = 'newyear'") < idx.indexOf("s = 'birthday'") && idx.includes("&& !d.documentElement.getAttribute('data-season')"), 'ưu tiên Tết > New Year > Sinh nhật và không đè Noel đã gắn');
+assert.ok(store.includes('cacheThemeFlags') && store.includes('cachedThemeFlags'), 'store cache cờ theme mới');
+assert.ok(app.includes("if (season === 'tet') return { eyebrow: '🧧 XUÂN ĐINH MÙI 2027'") && app.includes("title: 'Happy New Year!'") && app.includes("title: 'Chúc Mừng Năm Mới!'") && app.includes("title: 'Chúc mừng sinh nhật!'"), 'copy hero từng theme');
+assert.ok(app.includes('newYearCountdown(Date.now())') && app.includes('id="ny-count"'), 'đồng hồ đếm ngược New Year trên hero');
+// Không lẫn nội dung Tết vào theme New Year / sinh nhật
+const nyCss = readFileSync(new URL('../css/newyear.css', import.meta.url), 'utf8');
+assert.ok(!/bánh chưng|hoa mai|lì xì/i.test(nyCss) && !/bánh chưng|hoa mai|lì xì/i.test(app.slice(app.indexOf('const NEWYEAR_HERO_ART'), app.indexOf('const TET_HERO_ART'))), 'New Year không có bánh chưng/hoa mai/lì xì');
+// Admin UI: radio loại trừ + nút Tắt theme.
+const adminHtml = readFileSync(new URL('../admin/index.html', import.meta.url), 'utf8');
+const adminJs = readFileSync(new URL('../admin/admin.js', import.meta.url), 'utf8');
+assert.equal((adminHtml.match(/type="radio" name="theme-pick"/g) || []).length, 4, '4 radio theme cùng nhóm');
+assert.ok(adminHtml.includes('id="c-theme-off"') && adminHtml.includes('Tắt theme'), 'có nút Tắt theme');
+assert.ok(adminHtml.includes('Chỉ hiện đúng ngày 28/12 hằng năm (giờ VN).'), 'chữ admin theme Birthday đúng 28/12');
+assert.ok(adminJs.includes("api('theme-on', { key: key, on: key !== null })") && adminJs.includes('saveTheme(null)'), 'admin gọi theme-on loại trừ + tắt hết');
+// Server boot ép 1 cờ theo ưu tiên (không phụ thuộc dữ liệu cũ/sửa tay).
+assert.ok(srv.includes('setThemeKey(data.config, had ? soleTheme(raw) : \'xmas\')') && srv.includes("import { setThemeKey, soleTheme, themeFlagsOf, previewOf, THEME_KEYS, PREVIEW_USER } from '../js/seasons.js'"), 'boot server ép cờ loại trừ nhau, ưu tiên Tết > New Year > Noel > Sinh nhật');
+// Preview chỉ quantrandev: server kiểm userId (session) trước khi đổi; client chỉ vẽ nút khi đúng user.
+assert.ok(srv.includes("if (userId !== PREVIEW_USER) return sendJson(res, { ok: false, code: 'forbidden'") && srv.includes('themePreview: previewOf(config, userId)'), 'server chỉ quantrandev được bật preview + chỉ trả preview cho đúng user');
+assert.ok(app.includes("const previewEligible = () => { const s = getState(); return s.userId === PREVIEW_USER && !!s.token; }") && app.includes("if (!previewEligible()) { if (exist) exist.remove(); return; }"), 'nút thử nghiệm chỉ chèn khi đúng quantrandev, user khác bị gỡ');
+assert.ok(store.includes("else if (state.userId !== PREVIEW_USER) state.themePreview = null;") && store.includes("state.themePreview = state.userId === PREVIEW_USER && data.themePreview ? data.themePreview : null;"), 'store chặn preview cho user không phải quantrandev');
+assert.ok(idx.includes("localStorage.getItem('theme-preview-owner:v1') === 'u:quantrandev' ? localStorage.getItem('theme-preview:v1') : null"), 'splash chỉ đọc preview cache cho quantrandev');
+assert.ok(adminHtml.includes('id="c-pv"') && adminJs.includes("api('theme-preview', { key: key })"), 'admin có chọn theme thử nghiệm cho quantrandev');
+// Animation đủ danh sách sếp (951667332): câu đối shimmer, bánh kem sparkle, ruy băng xoay, làm bài nhẹ hơn.
+const tetCss = readFileSync(new URL('../css/tet.css', import.meta.url), 'utf8');
+const bdCss = readFileSync(new URL('../css/birthday.css', import.meta.url), 'utf8');
+assert.ok(app.includes('class="th-cd th-cd1"') && app.includes('class="th-cd th-cd2"') && tetCss.includes('@keyframes tet-cd') && tetCss.includes('.th-cd { animation: tet-cd'), 'câu đối Tết shimmer');
+assert.ok(app.includes('class="bh-spark bh-sk1"') && bdCss.includes('@keyframes bd-spark') && bdCss.includes('.bh-spark {'), 'bánh kem hero sinh nhật sparkle');
+assert.ok(idx.includes('class="sbd-spark sbd-sk1"') && bdCss.includes('.sbd-spark { transform-box: fill-box'), 'bánh kem splash sinh nhật sparkle');
+assert.ok(bdCss.includes('rotate(-1.6deg)') && bdCss.includes('rotate(1.6deg)') && bdCss.includes('.sbd-flags { transform-box: fill-box; transform-origin: 50% 0%; animation: bd-flags'), 'ruy băng sinh nhật xoay nhẹ (hero + splash)');
+assert.ok(tetCss.includes('body.is-quizzing::before { opacity: .5; animation-duration: 70s; }') && bdCss.includes('body.is-quizzing::before { opacity: .5; animation-duration: 70s; }') && nyCss.includes('body.is-quizzing::before { opacity: .5; animation-duration: 70s; }'), 'đang làm bài: lớp nền nhạt + chậm hơn');
+for (const [name, css, sels] of [['tet', tetCss, ['.tet-hero-art .th-cd', '.topbar::after']], ['birthday', bdCss, ['.birthday-hero-art .bh-spark', '.sbd-spark']]]) {
+  const rm = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+  for (const sel of sels) assert.ok(rm.includes(sel), name + ': reduced-motion tắt ' + sel);
+  assert.ok(!/@keyframes[^{]*\{[^}]*box-shadow/.test(css), name + ': không animate box-shadow trong keyframes');
+}
+assert.ok((srv.match(/\.\.\.themeFields\(/g) || []).length >= 5, 'mọi response kèm themeOn (chỉ 1 cờ true)');
+console.log('seasons-selftest OK');

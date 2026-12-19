@@ -8,6 +8,7 @@ import { applyCheerEdit, applyRewardEdit, activeCheers, eventPhase, eventPhaseFo
 import { summarize } from './lesson-log.mjs';
 import { chainOf, turnsLeft, MINIGAMES, scheduleLabel, scheduleOf as configSchedule } from './word-chain.mjs';
 import { giftCards } from './mini-games.mjs';
+import { setThemeKey, PREVIEW_USER, THEME_KEYS } from '../js/seasons.js';
 import { levelFor, defaultMinStreak, rewardMinStreak, STREAK_GATE_MIN_COST } from '../js/levels.js';
 
 // Cùng quy ước id user với app: số Telegram hoặc "u:<tên>".
@@ -224,6 +225,8 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       return json(res, { ok: true, orders, now: Date.now() });
     }
     if (route === 'state') {
+      // Ép dữ liệu bị sửa tay nhiều cờ theme về đúng 1 cờ (ưu tiên Tết > New Year > Noel > Sinh nhật).
+      
       const now = Date.now();
       const rewards = (data.config.rewards || []).map((r) => ({ id: r.id, icon: r.icon, name: r.name, cost: r.cost, minDays: r.minDays || 0, tierOnly: !!r.tierOnly, limit: rewardLimit(r), limitRaw: Object.prototype.hasOwnProperty.call(r, 'limitPerUser') ? r.limitPerUser : Object.prototype.hasOwnProperty.call(r, 'stock') ? r.stock : '', minStreak: rewardMinStreak(r), minStreakDefault: defaultMinStreak(Number(r.originalCost ?? r.cost) || 0), minStreakOverride: r.minStreak !== undefined && r.minStreak !== null && r.minStreak !== '', streakGateMinCost: STREAK_GATE_MIN_COST }));
       const users = Object.entries(data.users || {}).map(([id, u]) => {
@@ -261,7 +264,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
         state: p.endsAt <= now ? 'expired' : 'running',
         rewardNames: p.scope === 'all' ? [] : p.ids.slice(0, 4).map((id) => (data.config.rewards || []).find((r) => r.id === id)?.name || id),
       })).sort((a, b) => b.endsAt - a.endsAt);
-      return json(res, { ok: true, rewards, users, eventTypes, regions, rate: data.config.rate, cheers: activeCheers(data.config), promo: activePromo(data.config), promotions, secretRewards: data.config.secretRewards !== false, xmasTheme: data.config.xmasTheme === true, configV: data.config.configV, shopV: data.config.shopV, eventWindows: data.config.eventWindows || {}, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null }, minigames: MINIGAMES.map((g) => ({ id: g.id, name: g.name, daily: g.daily, days: configSchedule(data.config, g.id) })), cardLog: (data.cardLog || []).slice(-200).reverse() });
+      return json(res, { ok: true, rewards, users, eventTypes, regions, rate: data.config.rate, cheers: activeCheers(data.config), promo: activePromo(data.config), promotions, secretRewards: data.config.secretRewards !== false, xmasTheme: data.config.xmasTheme === true, themeOn: { xmas: data.config.xmasTheme === true, newyear: data.config.themeOn?.newyear === true, tet: data.config.themeOn?.tet === true, birthday: data.config.themeOn?.birthday === true }, themePreview: THEME_KEYS.includes(data.config.themePreview) ? data.config.themePreview : null, configV: data.config.configV, shopV: data.config.shopV, eventWindows: data.config.eventWindows || {}, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null }, minigames: MINIGAMES.map((g) => ({ id: g.id, name: g.name, daily: g.daily, days: configSchedule(data.config, g.id) })), cardLog: (data.cardLog || []).slice(-200).reverse() });
     }
     return denied(res);
   }
@@ -773,14 +776,48 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
     }
 
     if (route === 'xmas-theme') {
-      // Bật/tắt theme Giáng Sinh (vẫn chỉ hiện trong cửa sổ ngày VN 01–26/12 ở phía app).
+      // Tương thích cũ: bật Noel = tắt 3 theme kia; tắt Noel = không đụng theme khác đang bật.
       const on = body?.on === true || body?.on === 'true' || body?.on === 1 || body?.on === '1';
       const before = data.config.xmasTheme === true;
       if (on === before) return json(res, { ok: true, xmasTheme: on, unchanged: true });
-      data.config.xmasTheme = on;
+      if (on) setThemeKey(data.config, 'xmas'); else data.config.xmasTheme = false;
       data.config.configV = (Number(data.config.configV) || 0) + 1;
       log('xmas-theme', { xmasTheme: before }, { xmasTheme: on }, { ip });
       return json(res, { ok: true, xmasTheme: on });
+    }
+
+    if (route === 'theme-on') {
+      // Bật/tắt theme mùa — LOẠI TRỪ NHAU: chỉ đúng 1 theme bật tại một thời điểm.
+      // key = xmas | newyear | tet | birthday; bật key -> tắt 3 theme còn lại; tắt key ->
+      // không theme nào bật (theme thường). key: null = "Tắt theme" (tắt hết).
+      // xmas ghi config.xmasTheme (tương thích cũ); còn lại ghi config.themeOn[key].
+      const THEME_KEYS = ['xmas', 'newyear', 'tet', 'birthday'];
+      const key = body?.key == null ? null : String(body.key);
+      if (key !== null && !THEME_KEYS.includes(key)) return json(res, { ok: false, error: 'Theme không hợp lệ' }, 400);
+      if (typeof data.config.themeOn !== 'object' || !data.config.themeOn) data.config.themeOn = {};
+      const on = body?.on === true || body?.on === 'true' || body?.on === 1 || body?.on === '1';
+      const flagsBefore = { xmas: data.config.xmasTheme === true, newyear: data.config.themeOn.newyear === true, tet: data.config.themeOn.tet === true, birthday: data.config.themeOn.birthday === true };
+      const win = key === null || !on ? null : key;
+      const changed = THEME_KEYS.some((k) => flagsBefore[k] !== (k === win));
+      if (!changed) return json(res, { ok: true, themeOn: flagsBefore, xmasTheme: flagsBefore.xmas, unchanged: true });
+      setThemeKey(data.config, win);
+      data.config.configV = (Number(data.config.configV) || 0) + 1;
+      log('theme-on', flagsBefore, { xmas: win === 'xmas', newyear: win === 'newyear', tet: win === 'tet', birthday: win === 'birthday' }, { ip, key, on });
+      return json(res, { ok: true, xmasTheme: data.config.xmasTheme === true, themeOn: { xmas: data.config.xmasTheme === true, newyear: data.config.themeOn.newyear === true, tet: data.config.themeOn.tet === true, birthday: data.config.themeOn.birthday === true } });
+    }
+
+    if (route === 'theme-preview') {
+      // Bật thử nghiệm theme cho ĐÚNG user u:quantrandev (xem được ngoài cửa sổ ngày).
+      // key = xmas | newyear | tet | birthday; null = tắt. Không đụng cờ theme chung hay
+      // dữ liệu user (chỉ config.themePreview).
+      const key = body?.key == null ? null : String(body.key);
+      if (key !== null && !THEME_KEYS.includes(key)) return json(res, { ok: false, error: 'Theme không hợp lệ' }, 400);
+      const before = THEME_KEYS.includes(data.config.themePreview) ? data.config.themePreview : null;
+      if (key === before) return json(res, { ok: true, themePreview: before, unchanged: true });
+      if (key) data.config.themePreview = key; else delete data.config.themePreview;
+      data.config.configV = (Number(data.config.configV) || 0) + 1;
+      log('theme-preview', { themePreview: before }, { themePreview: key }, { ip, key, user: PREVIEW_USER });
+      return json(res, { ok: true, themePreview: key });
     }
 
     if (route === 'rate') {

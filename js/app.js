@@ -8,6 +8,7 @@ import { eventCountdown } from './event-countdown.js';
 import { quotaLeftDaily as quotaLeft, lessonQuotaLeft } from './quota.js';
 import { traceStart, traceShown, traceAnswer, traceTimes, traceReset } from './answer-trace.js';
 import { xmasOn, cacheXmasFlag } from './xmas.js';
+import { activeSeason, cacheThemeFlags, newYearCountdown, newYearYear, PREVIEW_USER, THEME_KEYS, cachePreview, previewOf } from './seasons.js';
 
 
 // Gợi ý ngắn cho từng mức hộp, hiển thị dưới tên.
@@ -752,8 +753,9 @@ function renderHome() {
     .filter((ch) => ch.steps.length);
   $('#screen-home').innerHTML = `
     <div class="hero-quest">
-      <div class="eyebrow">${seasonOn() ? '🎄 GIÁNG SINH 2026' : 'NHIỆM VỤ HÔM NAY'}</div>
-      <h1>${seasonOn() ? 'Chúc Giáng Sinh ấm áp!' : 'Hôm nay học gì nào?'}</h1>
+      <div class="eyebrow">${heroCopy().eyebrow}</div>
+      <h1>${heroCopy().title}</h1>
+      ${seasonOn() === 'newyear' ? `<div class="ny-count" id="ny-count">⏳ ${newYearCountdown(Date.now())}</div>` : ''}
       <p>Chỉ cần một bài đọc, một lượt luyện và một lượt thử thách. Ngày nào cũng vậy, không mấy chốc mà giỏi.</p>
       <div class="hero-progress"><div class="track"><div class="fill" style="width:${Math.min(100, (done / goal) * 100)}%"></div></div><b>${Math.min(done, goal)}/${goal}</b></div>
       <button class="btn btn-light" id="hero-cta" type="button">${done >= goal ? '⚡ Học thêm cho đã' : `▶ Vào bài: ${esc(next.title)}`}</button>
@@ -2449,6 +2451,53 @@ function renderProfile() {
     try { await hydrate(); toast('Đã cập nhật điểm mới nhất ✓'); render(); }
     catch (err) { toast(`Chưa cập nhật được: ${err.message}`); }
   };
+  paintPreview();
+  wirePreview();
+}
+
+// ===== Bật thử nghiệm theme (CHỈ user quantrandev) =====
+// Nút + selector chỉ được CHÈN vào DOM khi đúng userId === u:quantrandev (và đã đăng nhập);
+// user khác không có phần tử nào. Tác dụng thật vẫn do server kiểm session (403 cho user khác).
+const PREVIEW_NAMES = { xmas: 'Giáng Sinh', newyear: 'Tết Dương lịch', tet: 'Tết Nguyên đán', birthday: 'Happy Birthday' };
+const previewEligible = () => { const s = getState(); return s.userId === PREVIEW_USER && !!s.token; };
+function previewCardHtml() {
+  const cur = previewOn() || '';
+  const opts = [['', 'Tắt thử nghiệm'], ...THEME_KEYS.map((k) => [k, PREVIEW_NAMES[k]])]
+    .map(([v, label]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${label}</option>`).join('');
+  return `<div class="card" id="pv-card" style="margin-top:12px">
+      <h3>🧪 Bật thử nghiệm theme</h3>
+      <p class="muted tiny" style="margin:6px 0 10px">Chỉ tài khoản <b>quantrandev</b> có nút này. Chọn theme để xem thử ngay cả ngoài cửa sổ ngày; không ảnh hưởng điểm hay tiến trình.</p>
+      <label class="tiny muted" for="pv-select">Theme thử nghiệm</label>
+      <select class="field" id="pv-select">${opts}</select>
+      <p class="tiny muted" id="pv-cur" style="margin-top:8px">${cur ? 'Đang xem thử: <b>' + PREVIEW_NAMES[cur] + '</b>' : 'Đang tắt thử nghiệm — dùng theme theo mùa.'}</p>
+    </div>`;
+}
+function paintPreview() {
+  const host = $('#screen-profile');
+  if (!host) return;
+  const exist = $('#pv-card');
+  if (!previewEligible()) { if (exist) exist.remove(); return; }
+  if (!exist) {
+    // Chèn ngay dưới tiêu đề màn (trên cùng) để nút nổi #mini-fab bên phải không che khi cuộn.
+    const head = [...host.children].filter((el) => el.classList && el.classList.contains('section-head'))[0];
+    if (head) head.insertAdjacentHTML('afterend', previewCardHtml()); else host.insertAdjacentHTML('afterbegin', previewCardHtml());
+  }
+}
+function wirePreview() {
+  const sel = $('#pv-select');
+  if (!sel) return;
+  sel.onchange = async () => {
+    const key = sel.value || null;
+    sel.disabled = true;
+    try {
+      const res = await api('action', { action: { type: 'theme-preview', key }, actionId: actionId() });
+      applyServer(res);
+      await saveState();
+      applySeason();
+      toast(key ? `Đang xem thử theme ${PREVIEW_NAMES[key]} 🧪` : 'Đã tắt thử nghiệm theme');
+      render();
+    } catch (err) { toast(`Chưa đổi được: ${err.message}`); render(); }
+  };
 }
 
 // ---- Bản đồ vùng đất (event) ----
@@ -2824,18 +2873,42 @@ async function hydrate() {
   } finally { busy = false; }
 }
 
-// Theme Giáng Sinh: bật/tắt thuần theo ngày VN (01–26/12) + cờ server, không lưu DB.
-function seasonOn() {
-  return xmasOn(Date.now(), getState().xmasTheme);
+// Theme mùa: cửa sổ ngày VN + cờ server (xmas dùng xmasTheme; 3 theme mới dùng themeOn).
+// Chỉ 1 theme tại một thời điểm (server ép cờ loại trừ nhau). Nếu cache cũ lẫn nhiều cờ true thì
+// ưu tiên Tết Nguyên đán > Tết Dương lịch > Noel > Sinh nhật — applySeason() chỉ gắn 1 data-season.
+// Bật thử nghiệm: CHỈ user quantrandev và chỉ khi server đã trả themePreview cho đúng user này
+// (server kiểm session; client còn kiểm lại userId để không lỡ cache của máy khác).
+function previewOn() {
+  const s = getState();
+  if (s.userId !== PREVIEW_USER) return null;
+  return previewOf({ themePreview: s.themePreview }, s.userId);
 }
+function seasonOn() {
+  const th = getState().themeOn || {};
+  return activeSeason(Date.now(), {
+    xmas: getState().xmasTheme,
+    newyear: th.newyear === true,
+    tet: th.tet === true,
+    birthday: th.birthday === true,
+  }, xmasOn, previewOn());
+}
+function heroCopy() {
+  const season = seasonOn();
+  if (season === 'xmas') return { eyebrow: '🎄 GIÁNG SINH 2026', title: 'Chúc Giáng Sinh ấm áp!' };
+  if (season === 'newyear') return { eyebrow: `🎆 NĂM MỚI ${newYearYear()}`, title: 'Happy New Year!' };
+  if (season === 'tet') return { eyebrow: '🧧 XUÂN ĐINH MÙI 2027', title: 'Chúc Mừng Năm Mới!' };
+  if (season === 'birthday') return { eyebrow: '🎂 HAPPY BIRTHDAY', title: 'Chúc mừng sinh nhật!' };
+  return { eyebrow: 'NHIỆM VỤ HÔM NAY', title: 'Hôm nay học gì nào?' };
+}
+const SEASON_THEME_COLOR = { xmas: '#0B1F3C', newyear: '#140B2E', tet: '#7A1612', birthday: '#F7E8EE' };
 function applySeason() {
-  const on = seasonOn();
+  const season = seasonOn();
   const root = document.documentElement;
-  if (on) { if (root.dataset.season !== 'xmas') root.dataset.season = 'xmas'; }
+  if (season) { if (root.dataset.season !== season) root.dataset.season = season; }
   else if ('season' in root.dataset) delete root.dataset.season;
   paintHeroArt();
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', on ? '#0B1F3C' : '#F7F6FB');
+  if (meta) meta.setAttribute('content', SEASON_THEME_COLOR[season] || '#F7F6FB');
 }
 // Bức SVG Giáng Sinh ở đáy mọi .hero-quest (trời sao, trăng, cây thông tuyết, ông già Noel +
 // tuần lộc, quả cầu/chuông đèn nhấp nháy). Chèn 1 lần cho mọi .hero-quest; CSS chỉ hiện khi
@@ -3031,10 +3104,208 @@ const XMAS_HERO_ART = `<div class="xmas-hero-art" aria-hidden="true">
   </svg>
 </div>`;
 
+// Ba theme mùa mới: bức SVG ở đáy mọi .hero-quest (JS chèn kèm XMAS_HERO_ART). Ẩn sẵn; CSS chỉ
+// hiện khi html[data-season="newyear"|"tet"|"birthday"]. Nằm dưới chữ/nút, pointer-events none.
+const NEWYEAR_HERO_ART = `<div class="newyear-hero-art" aria-hidden="true">
+  <svg viewBox="0 0 900 170" preserveAspectRatio="xMidYMax slice" focusable="false">
+    <defs>
+      <radialGradient id="nyh-glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FFC857" stop-opacity=".55"/><stop offset="100%" stop-color="#FFC857" stop-opacity="0"/></radialGradient>
+      <linearGradient id="nyh-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF2B8"/><stop offset="100%" stop-color="#FFC857"/></linearGradient>
+    </defs>
+    <ellipse cx="450" cy="164" rx="380" ry="46" fill="url(#nyh-glow)"/>
+    <g fill="#2B1C66" opacity=".85">
+      <rect x="20" y="112" width="54" height="58"/><rect x="86" y="98" width="40" height="72"/><rect x="140" y="120" width="58" height="50"/>
+      <rect x="210" y="104" width="44" height="66"/><rect x="270" y="128" width="52" height="42"/><rect x="336" y="118" width="40" height="52"/>
+      <rect x="392" y="132" width="56" height="38"/><rect x="464" y="124" width="44" height="46"/><rect x="524" y="112" width="50" height="58"/>
+      <rect x="590" y="128" width="48" height="42"/><rect x="654" y="106" width="42" height="64"/><rect x="712" y="120" width="56" height="50"/>
+      <rect x="784" y="96" width="42" height="74"/><rect x="840" y="114" width="44" height="56"/>
+    </g>
+    <g fill="#FFD86B">
+      <rect class="nyh-win nyh-w1" x="34" y="122" width="5" height="6"/><rect class="nyh-win nyh-w2" x="48" y="136" width="5" height="6"/><rect class="nyh-win nyh-w3" x="98" y="108" width="5" height="6"/><rect class="nyh-win nyh-w1" x="110" y="124" width="5" height="6"/>
+      <rect class="nyh-win nyh-w2" x="152" y="130" width="5" height="6"/><rect class="nyh-win nyh-w3" x="168" y="142" width="5" height="6"/><rect class="nyh-win nyh-w1" x="222" y="114" width="5" height="6"/><rect class="nyh-win nyh-w2" x="236" y="130" width="5" height="6"/>
+      <rect class="nyh-win nyh-w3" x="282" y="138" width="5" height="6"/><rect class="nyh-win nyh-w1" x="300" y="148" width="5" height="6"/><rect class="nyh-win nyh-w2" x="348" y="128" width="5" height="6"/><rect class="nyh-win nyh-w3" x="362" y="142" width="5" height="6"/>
+      <rect class="nyh-win nyh-w1" x="404" y="142" width="5" height="6"/><rect class="nyh-win nyh-w2" x="424" y="150" width="5" height="6"/><rect class="nyh-win nyh-w3" x="476" y="134" width="5" height="6"/><rect class="nyh-win nyh-w1" x="490" y="148" width="5" height="6"/>
+      <rect class="nyh-win nyh-w2" x="538" y="122" width="5" height="6"/><rect class="nyh-win nyh-w3" x="552" y="138" width="5" height="6"/><rect class="nyh-win nyh-w1" x="602" y="138" width="5" height="6"/><rect class="nyh-win nyh-w2" x="620" y="150" width="5" height="6"/>
+      <rect class="nyh-win nyh-w3" x="666" y="116" width="5" height="6"/><rect class="nyh-win nyh-w1" x="680" y="132" width="5" height="6"/><rect class="nyh-win nyh-w2" x="726" y="130" width="5" height="6"/><rect class="nyh-win nyh-w3" x="744" y="144" width="5" height="6"/>
+      <rect class="nyh-win nyh-w1" x="796" y="106" width="5" height="6"/><rect class="nyh-win nyh-w2" x="810" y="124" width="5" height="6"/><rect class="nyh-win nyh-w3" x="852" y="124" width="5" height="6"/><rect class="nyh-win nyh-w1" x="866" y="140" width="5" height="6"/>
+    </g>
+    <g transform="translate(318 52)"><g class="nyh-fw nyh-fw1" stroke="#FFD45E" stroke-width="2.4" stroke-linecap="round" fill="none">
+      <path d="M0 -10 L0 -34 M7 -7 L24 -24 M10 0 L34 0 M7 7 L24 24 M0 10 L0 34 M-7 7 L-24 24 M-10 0 L-34 0 M-7 -7 L-24 -24"/>
+      <circle cx="0" cy="-38" r="2.2" fill="#FFD45E" stroke="none"/><circle cx="38" cy="0" r="2.2" fill="#FFD45E" stroke="none"/><circle cx="-38" cy="0" r="2.2" fill="#FFD45E" stroke="none"/><circle cx="0" cy="38" r="2.2" fill="#FFD45E" stroke="none"/>
+    </g></g>
+    <g transform="translate(456 30)"><g class="nyh-fw nyh-fw2" stroke="#FF8FD0" stroke-width="2.2" stroke-linecap="round" fill="none">
+      <path d="M0 -9 L0 -30 M6 -6 L20 -20 M9 0 L30 0 M6 6 L20 20 M0 9 L0 30 M-6 6 L-20 20 M-9 0 L-30 0 M-6 -6 L-20 -20"/>
+      <circle cx="0" cy="-34" r="2" fill="#FF8FD0" stroke="none"/><circle cx="34" cy="0" r="2" fill="#FF8FD0" stroke="none"/><circle cx="-34" cy="0" r="2" fill="#FF8FD0" stroke="none"/><circle cx="0" cy="34" r="2" fill="#FF8FD0" stroke="none"/>
+    </g></g>
+    <g transform="translate(596 54)"><g class="nyh-fw nyh-fw3" stroke="#7FD4FF" stroke-width="2.4" stroke-linecap="round" fill="none">
+      <path d="M0 -10 L0 -32 M7 -7 L22 -22 M10 0 L32 0 M7 7 L22 22 M0 10 L0 32 M-7 7 L-22 22 M-10 0 L-32 0 M-7 -7 L-22 -22"/>
+      <circle cx="0" cy="-36" r="2.1" fill="#7FD4FF" stroke="none"/><circle cx="36" cy="0" r="2.1" fill="#7FD4FF" stroke="none"/><circle cx="-36" cy="0" r="2.1" fill="#7FD4FF" stroke="none"/><circle cx="0" cy="36" r="2.1" fill="#7FD4FF" stroke="none"/>
+    </g></g>
+    <g transform="translate(96 48)"><g class="nyh-fw nyh-fw2" stroke="#B993FF" stroke-width="2" stroke-linecap="round" fill="none"><path d="M0 -8 L0 -24 M6 -6 L16 -16 M8 0 L24 0 M6 6 L16 16 M0 8 L0 24 M-6 6 L-16 16 M-8 0 L-24 0 M-6 -6 L-16 -16"/></g></g>
+    <g transform="translate(812 52)"><g class="nyh-fw nyh-fw1" stroke="#FFD45E" stroke-width="2" stroke-linecap="round" fill="none"><path d="M0 -8 L0 -24 M6 -6 L16 -16 M8 0 L24 0 M6 6 L16 16 M0 8 L0 24 M-6 6 L-16 16 M-8 0 L-24 0 M-6 -6 L-16 -16"/></g></g>
+    <g transform="translate(262 138)">
+      <g class="nyh-bob">
+        <path d="M-8 -4 L-8 18 Q-8 24 0 24 Q8 24 8 18 L8 -4 Q8 -14 4 -24 L4 -36 L-4 -36 L-4 -24 Q-8 -14 -8 -4 Z" fill="#1E8A5A"/>
+        <rect x="-2" y="-42" width="4" height="10" fill="#FFD45E"/><rect x="-3.5" y="-46" width="7" height="5" rx="1.5" fill="#FFC857"/>
+        <path d="M-8 2 Q0 8 8 2 L8 10 Q0 15 -8 10 Z" fill="#FFD45E"/>
+        <circle cx="-3" cy="-12" r="1.4" fill="#FFFFFF" opacity=".7"/>
+      </g>
+    </g>
+    <g transform="translate(616 132)">
+      <g class="nyh-clink nyh-clink-l">
+        <path d="M-14 -22 L14 -22 Q13 -4 0 2 Q-13 -4 -14 -22 Z" fill="url(#nyh-glass)"/>
+        <path d="M-13 -17 L13 -17 Q12 -8 0 -3 Q-12 -8 -13 -17 Z" fill="#FFE9A8" opacity=".85"/>
+        <line x1="0" y1="2" x2="0" y2="16" stroke="#FFD45E" stroke-width="2"/>
+        <line x1="-10" y1="17" x2="10" y2="17" stroke="#FFD45E" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <g transform="translate(30 -2)">
+        <g class="nyh-clink nyh-clink-r">
+          <path d="M-14 -22 L14 -22 Q13 -4 0 2 Q-13 -4 -14 -22 Z" fill="url(#nyh-glass)"/>
+          <path d="M-13 -17 L13 -17 Q12 -8 0 -3 Q-12 -8 -13 -17 Z" fill="#FFE9A8" opacity=".85"/>
+          <line x1="0" y1="2" x2="0" y2="16" stroke="#FFD45E" stroke-width="2"/>
+          <line x1="-10" y1="17" x2="10" y2="17" stroke="#FFD45E" stroke-width="2" stroke-linecap="round"/>
+        </g>
+      </g>
+      <circle class="nyh-spark" cx="15" cy="-30" r="2.4" fill="#FFF2B8"/>
+      <circle class="nyh-spark nyh-sp2" cx="6" cy="-38" r="1.8" fill="#FFD45E"/>
+    </g>
+    <g class="nyh-conf">
+      <circle cx="360" cy="96" r="2.2" fill="#FFD45E"/><circle cx="410" cy="118" r="2" fill="#FF8FD0"/><circle cx="500" cy="100" r="2.2" fill="#7FD4FF"/>
+      <circle cx="540" cy="120" r="1.8" fill="#FFD45E"/><circle cx="378" cy="140" r="1.8" fill="#B993FF"/><circle cx="470" cy="142" r="2" fill="#FFD45E"/>
+      <circle cx="660" cy="92" r="2" fill="#B993FF"/><circle cx="700" cy="124" r="1.8" fill="#FF8FD0"/><circle cx="180" cy="96" r="2" fill="#7FD4FF"/>
+    </g>
+  </svg>
+</div>`;
+
+const TET_HERO_ART = `<div class="tet-hero-art" aria-hidden="true">
+  <svg viewBox="0 0 900 170" preserveAspectRatio="xMidYMax slice" focusable="false">
+    <defs>
+      <linearGradient id="th-ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFD45E"/><stop offset="100%" stop-color="#E9A61F"/></linearGradient>
+      <radialGradient id="th-glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FFE08A" stop-opacity=".6"/><stop offset="100%" stop-color="#FFE08A" stop-opacity="0"/></radialGradient>
+      <linearGradient id="th-lan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF6A4A"/><stop offset="100%" stop-color="#C81E1E"/></linearGradient>
+      <clipPath id="th-cdc"><rect x="-17" y="0" width="34" height="92" rx="5"/></clipPath>
+      <linearGradient id="th-cdgl" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF6C8" stop-opacity="0"/><stop offset="50%" stop-color="#FFF6C8" stop-opacity=".8"/><stop offset="100%" stop-color="#FFF6C8" stop-opacity="0"/></linearGradient>
+    </defs>
+    <ellipse cx="450" cy="166" rx="230" ry="34" fill="url(#th-glow)"/>
+    <g transform="translate(278 44)">
+      <rect x="-17" y="0" width="34" height="92" rx="5" fill="#B81616" stroke="#FFD45E" stroke-width="2"/>
+      <g fill="#FFD45E" opacity=".9">
+        <rect x="-8" y="10" width="16" height="5" rx="2.5"/><rect x="-8" y="22" width="16" height="3.4" rx="1.6"/><rect x="-4" y="29" width="8" height="10" rx="2"/>
+        <rect x="-8" y="46" width="16" height="3.4" rx="1.6"/><rect x="-7" y="53" width="14" height="5" rx="2.5"/><rect x="-8" y="64" width="16" height="3.4" rx="1.6"/><rect x="-3" y="71" width="6" height="9" rx="1.6"/>
+      </g>
+      <g clip-path="url(#th-cdc)"><rect class="th-cd th-cd1" x="-17" y="-30" width="34" height="26" fill="url(#th-cdgl)"/></g>
+    </g>
+    <g transform="translate(622 44)">
+      <rect x="-17" y="0" width="34" height="92" rx="5" fill="#B81616" stroke="#FFD45E" stroke-width="2"/>
+      <g fill="#FFD45E" opacity=".9">
+        <rect x="-8" y="10" width="16" height="3.4" rx="1.6"/><rect x="-4" y="17" width="8" height="10" rx="2"/><rect x="-8" y="33" width="16" height="5" rx="2.5"/>
+        <rect x="-8" y="46" width="16" height="3.4" rx="1.6"/><rect x="-7" y="53" width="14" height="5" rx="2.5"/><rect x="-8" y="64" width="16" height="3.4" rx="1.6"/><rect x="-3" y="71" width="6" height="9" rx="1.6"/>
+      </g>
+      <g clip-path="url(#th-cdc)"><rect class="th-cd th-cd2" x="-17" y="-30" width="34" height="26" fill="url(#th-cdgl)"/></g>
+    </g>
+    <path d="M296 18 Q450 44 604 18" fill="none" stroke="#FFE08A" stroke-width="1.5" opacity=".55"/>
+    <g transform="translate(342 26)"><g class="th-swing th-s2"><line x1="0" y1="0" x2="0" y2="7" stroke="#FFD45E" stroke-width="1.2"/><ellipse cx="0" cy="19" rx="9" ry="11" fill="url(#th-lan)"/><rect x="-5" y="6" width="10" height="3" rx="1.2" fill="#FFD45E"/><rect x="-5" y="29" width="10" height="2.6" rx="1.2" fill="#FFD45E"/><line x1="0" y1="32" x2="0" y2="40" stroke="#FFD45E" stroke-width="1.2"/></g></g>
+    <g transform="translate(558 26)"><g class="th-swing th-s2"><line x1="0" y1="0" x2="0" y2="7" stroke="#FFD45E" stroke-width="1.2"/><ellipse cx="0" cy="19" rx="9" ry="11" fill="url(#th-lan)"/><rect x="-5" y="6" width="10" height="3" rx="1.2" fill="#FFD45E"/><rect x="-5" y="29" width="10" height="2.6" rx="1.2" fill="#FFD45E"/><line x1="0" y1="32" x2="0" y2="40" stroke="#FFD45E" stroke-width="1.2"/></g></g>
+    <g transform="translate(450 30)"><g class="th-swing"><line x1="0" y1="0" x2="0" y2="7" stroke="#FFD45E" stroke-width="1.2"/><ellipse cx="0" cy="22" rx="12" ry="14" fill="url(#th-lan)"/><rect x="-6" y="7" width="12" height="3.4" rx="1.2" fill="#FFD45E"/><rect x="-6" y="34" width="12" height="3" rx="1.2" fill="#FFD45E"/><line x1="0" y1="37" x2="0" y2="47" stroke="#FFD45E" stroke-width="1.4"/></g></g>
+    <g transform="translate(330 104)"><g class="th-fw th-fw2" stroke="#FFB86B" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M0 -7 L0 -20 M5 -5 L14 -14 M7 0 L20 0 M5 5 L14 14 M0 7 L0 20 M-5 5 L-14 14 M-7 0 L-20 0 M-5 -5 L-14 -14"/></g></g>
+    <g transform="translate(570 104)"><g class="th-fw th-fw2" stroke="#FFB86B" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M0 -7 L0 -20 M5 -5 L14 -14 M7 0 L20 0 M5 5 L14 14 M0 7 L0 20 M-5 5 L-14 14 M-7 0 L-20 0 M-5 -5 L-14 -14"/></g></g>
+    <g transform="translate(450 104)"><g class="th-fw th-fw1" stroke="#FFE08A" stroke-width="2" stroke-linecap="round" fill="none"><path d="M0 -6 L0 -18 M5 -4 L13 -12 M6 0 L18 0 M5 4 L13 12 M0 6 L0 18 M-5 4 L-13 12 M-6 0 L-18 0 M-5 -4 L-13 -12"/></g></g>
+    <path d="M250 152 Q330 140 410 150 Q470 160 540 150 Q590 142 650 152 L650 170 L250 170 Z" fill="url(#th-ground)" opacity=".55"/>
+    <g transform="translate(398 137) rotate(-4)">
+      <rect x="-21" y="-18" width="42" height="36" rx="6" fill="#2F7D3B"/>
+      <rect x="-21" y="-18" width="42" height="36" rx="6" fill="none" stroke="#1F5C2A" stroke-width="2"/>
+      <path d="M-21 -6 L21 -6 M-21 6 L21 6 M-7 -18 L-7 18 M7 -18 L7 18" stroke="#66B36A" stroke-width="1.3" opacity=".55" fill="none"/>
+      <path d="M0 -18 L0 18 M-21 0 L21 0" stroke="#FFD45E" stroke-width="2.8"/>
+      <path d="M0 -18 Q7 -25 11 -17 M0 18 Q7 25 11 17" stroke="#FFD45E" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(452 138)">
+      <g class="th-env th-e1"><rect x="-10" y="-16" width="20" height="30" rx="3" fill="#D92626"/><rect x="-10" y="-16" width="20" height="30" rx="3" fill="none" stroke="#FFD45E" stroke-width="1.5"/><circle cx="0" cy="-2" r="6" fill="#FFD45E"/><rect x="-2.4" y="-5.2" width="4.8" height="6.6" rx="1" fill="#C81E1E"/></g>
+      <g transform="translate(22 3)"><g class="th-env th-e2"><rect x="-10" y="-16" width="20" height="30" rx="3" fill="#E83232"/><rect x="-10" y="-16" width="20" height="30" rx="3" fill="none" stroke="#FFD45E" stroke-width="1.5"/><circle cx="0" cy="-2" r="6" fill="#FFD45E"/><rect x="-2.4" y="-5.2" width="4.8" height="6.6" rx="2" fill="#C81E1E"/></g></g>
+    </g>
+    <g transform="translate(510 146)" class="th-gold">
+      <ellipse cx="0" cy="0" rx="14" ry="7" fill="#FFD45E"/><ellipse cx="0" cy="-4" rx="10.5" ry="5.4" fill="#FFE38A"/><rect x="-2.6" y="-9" width="5.2" height="6.4" rx="2" fill="#FFD45E"/>
+    </g>
+    <g transform="translate(640 148) scale(-1 1)" class="th-bl th-br">
+      <path d="M0 0 Q36 -24 78 -42 M40 -18 Q56 -34 84 -30 M52 -27 Q58 -46 72 -52" fill="none" stroke="#7A4A22" stroke-width="3" stroke-linecap="round"/>
+      <g><circle cx="22" cy="-14" r="6" fill="#FFD84A"/><circle cx="22" cy="-14" r="2.2" fill="#E9A61F"/></g>
+      <g><circle cx="44" cy="-28" r="7" fill="#FFE066"/><circle cx="44" cy="-28" r="2.4" fill="#E9A61F"/></g>
+      <g><circle cx="66" cy="-40" r="6" fill="#FFD84A"/><circle cx="72" cy="-52" r="4.6" fill="#FFE066"/></g>
+      <g><circle cx="84" cy="-30" r="5.6" fill="#FFD84A"/><circle cx="84" cy="-30" r="2" fill="#E9A61F"/></g>
+      <g><circle cx="58" cy="-12" r="4.8" fill="#FFE066"/><circle cx="96" cy="-46" r="4.4" fill="#FFD84A"/></g>
+      <g><circle cx="34" cy="-48" r="4.2" fill="#FFE066"/><circle cx="12" cy="-6" r="4" fill="#FFD84A"/></g>
+    </g>
+    <g transform="translate(282 150)" class="th-bl th-blw">
+      <path d="M0 0 Q30 -22 66 -40 M34 -18 Q48 -34 70 -32 M44 -27 Q52 -46 64 -52" fill="none" stroke="#7A4A22" stroke-width="3" stroke-linecap="round"/>
+      <g><circle cx="18" cy="-13" r="5.6" fill="#FF9BC0"/><circle cx="18" cy="-13" r="2" fill="#E0507F"/></g>
+      <g><circle cx="38" cy="-27" r="6.4" fill="#FFB3D0"/><circle cx="38" cy="-27" r="2.2" fill="#E0507F"/></g>
+      <g><circle cx="56" cy="-38" r="5.6" fill="#FF9BC0"/><circle cx="62" cy="-50" r="4.4" fill="#FFB3D0"/></g>
+      <g><circle cx="70" cy="-32" r="5" fill="#FF9BC0"/><circle cx="50" cy="-10" r="4.4" fill="#FFB3D0"/></g>
+      <g><circle cx="84" cy="-44" r="4" fill="#FF9BC0"/><circle cx="30" cy="-46" r="4" fill="#FFB3D0"/></g>
+    </g>
+  </svg>
+</div>`;
+
+const BIRTHDAY_HERO_ART = `<div class="birthday-hero-art" aria-hidden="true">
+  <svg viewBox="0 0 900 170" preserveAspectRatio="xMidYMax slice" focusable="false">
+    <defs>
+      <linearGradient id="bh-cake" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFE9C4"/><stop offset="100%" stop-color="#F4C27E"/></linearGradient>
+    </defs>
+    <path d="M20 10 Q450 64 880 10" fill="none" stroke="#B98CC9" stroke-width="1.6" opacity=".65"/>
+    <g class="bh-flags">
+      <polygon points="120,22 140,24 126,46" fill="#FF9BC0"/><polygon points="176,28 196,29 183,52" fill="#9FE3D4"/><polygon points="232,33 252,34 239,56" fill="#C4B0FF"/>
+      <polygon points="288,37 308,37 297,60" fill="#FFD98A"/><polygon points="344,40 364,39 354,62" fill="#FF9BC0"/><polygon points="400,41 420,40 411,63" fill="#9FE3D4"/>
+      <polygon points="456,41 476,41 467,64" fill="#C4B0FF"/><polygon points="512,40 532,39 522,62" fill="#FFD98A"/><polygon points="568,38 588,37 577,60" fill="#FF9BC0"/>
+      <polygon points="624,35 644,34 632,57" fill="#9FE3D4"/><polygon points="680,31 700,29 688,52" fill="#C4B0FF"/><polygon points="736,26 756,24 743,47" fill="#FFD98A"/>
+      <polygon points="790,20 810,17 798,41" fill="#FF9BC0"/>
+    </g>
+    <g transform="translate(282 96)">
+      <path d="M0 66 Q-6 40 -22 14 M10 66 Q6 34 22 6 M4 66 Q2 44 0 22" fill="none" stroke="#B98CC9" stroke-width="1.4" opacity=".7"/>
+      <g class="bh-bob bh-b1"><ellipse cx="-22" cy="0" rx="17" ry="21" fill="#FF9BC0"/><path d="M-30 -12 Q-26 -18 -18 -18" stroke="#FFFFFF" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/><polygon points="-22,21 -17,28 -27,28" fill="#FF9BC0"/></g>
+      <g class="bh-bob bh-b2"><ellipse cx="4" cy="-16" rx="18" ry="22" fill="#C4B0FF"/><path d="M-4 -28 Q0 -34 8 -34" stroke="#FFFFFF" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/><polygon points="4,6 9,13 -1,13" fill="#C4B0FF"/></g>
+      <g class="bh-bob bh-b3"><ellipse cx="28" cy="-6" rx="16" ry="20" fill="#FFD98A"/><path d="M20 -18 Q24 -24 32 -24" stroke="#FFFFFF" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/><polygon points="28,14 33,21 23,21" fill="#FFD98A"/></g>
+    </g>
+    <g transform="translate(616 96)">
+      <path d="M-10 66 Q-6 38 -22 8 M0 66 Q-2 36 8 -4 M10 66 Q8 44 24 16" fill="none" stroke="#B98CC9" stroke-width="1.4" opacity=".7"/>
+      <g class="bh-bob bh-b2"><ellipse cx="-22" cy="-4" rx="17" ry="21" fill="#9FE3D4"/><path d="M-30 -16 Q-26 -22 -18 -22" stroke="#FFFFFF" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/><polygon points="-22,17 -17,24 -27,24" fill="#9FE3D4"/></g>
+      <g class="bh-bob bh-b3"><ellipse cx="6" cy="-16" rx="18" ry="22" fill="#FF9BC0"/><path d="M-2 -28 Q2 -34 10 -34" stroke="#FFFFFF" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/><polygon points="6,6 11,13 1,13" fill="#FF9BC0"/></g>
+      <g class="bh-bob bh-b1"><ellipse cx="26" cy="0" rx="16" ry="20" fill="#C4B0FF"/><path d="M18 -12 Q22 -18 30 -18" stroke="#FFFFFF" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/><polygon points="26,20 31,27 21,27" fill="#C4B0FF"/></g>
+    </g>
+    <g transform="translate(450 130)">
+      <ellipse cx="0" cy="32" rx="64" ry="10" fill="#C77FA8" opacity=".28"/>
+      <rect x="-40" y="2" width="80" height="28" rx="6" fill="url(#bh-cake)"/>
+      <path d="M-40 4 Q-30 14 -20 4 Q-10 14 0 4 Q10 14 20 4 Q30 14 40 4 L40 10 Q30 18 20 10 Q10 18 0 10 Q-10 18 -20 10 Q-30 18 -40 10 Z" fill="#FF9BC0"/>
+      <rect x="-28" y="-18" width="56" height="22" rx="5" fill="url(#bh-cake)"/>
+      <path d="M-28 -16 Q-20 -8 -12 -16 Q-4 -8 4 -16 Q12 -8 20 -16 Q24 -11 28 -15 L28 -11 Q20 -4 12 -11 Q4 -4 -4 -11 Q-12 -4 -20 -11 Q-24 -7 -28 -11 Z" fill="#FFF0F6"/>
+      <circle cx="-22" cy="-2" r="3" fill="#FF6FA5"/><circle cx="22" cy="-2" r="3" fill="#FF6FA5"/><circle cx="0" cy="-2" r="3" fill="#FFD45E"/>
+      <rect x="-20" y="-30" width="5" height="13" rx="2" fill="#FF9BC0"/>
+      <rect x="-2.5" y="-32" width="5" height="15" rx="2" fill="#9FE3D4"/>
+      <rect x="15" y="-30" width="5" height="13" rx="2" fill="#C4B0FF"/>
+      <ellipse class="bh-flame bh-f1" cx="-17.5" cy="-36" rx="3.4" ry="5.6" fill="#FFD45E"/>
+      <ellipse class="bh-flame bh-f2" cx="0" cy="-38" rx="3.6" ry="6" fill="#FFB347"/>
+      <ellipse class="bh-flame bh-f3" cx="17.5" cy="-36" rx="3.4" ry="5.6" fill="#FFD45E"/>
+      <g class="bh-spark bh-sk1"><path d="M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3 Z" fill="#FFF4C8"/></g>
+      <g class="bh-spark bh-sk2" transform="translate(-44 -22)"><path d="M0 -4 L1 -1 L4 0 L1 1 L0 4 L-1 1 L-4 0 L-1 -1 Z" fill="#FFE08A"/></g>
+      <g class="bh-spark bh-sk3" transform="translate(44 -16)"><path d="M0 -4.2 L1.1 -1.1 L4.2 0 L1.1 1.1 L0 4.2 L-1.1 1.1 L-4.2 0 L-1.1 -1.1 Z" fill="#FFF4C8"/></g>
+      <g class="bh-spark bh-sk4" transform="translate(10 -58)"><circle r="1.8" fill="#FFF4C8"/></g>
+      <g class="bh-spark bh-sk5" transform="translate(-14 -62)"><circle r="1.5" fill="#FFE08A"/></g>
+    </g>
+    <g transform="translate(368 152)"><rect x="-15" y="-18" width="30" height="24" rx="4" fill="#C4B0FF"/><rect x="-3" y="-18" width="6" height="24" fill="#FFF0F6"/><rect x="-15" y="-8" width="30" height="5" fill="#FFF0F6"/><path d="M0 -18 Q-9 -28 -12 -19 M0 -18 Q9 -28 12 -19" stroke="#FFF0F6" stroke-width="3" fill="none"/></g>
+    <g transform="translate(534 152)"><rect x="-14" y="-16" width="28" height="22" rx="4" fill="#9FE3D4"/><rect x="-3" y="-16" width="6" height="22" fill="#FFF0F6"/><rect x="-14" y="-7" width="28" height="5" fill="#FFF0F6"/><path d="M0 -16 Q-8 -25 -11 -17 M0 -16 Q8 -25 11 -17" stroke="#FFF0F6" stroke-width="3" fill="none"/></g>
+    <g class="bh-conf">
+      <circle cx="330" cy="60" r="2.4" fill="#FF9BC0"/><circle cx="396" cy="76" r="2" fill="#9FE3D4"/><circle cx="486" cy="62" r="2.4" fill="#FFD98A"/>
+      <circle cx="548" cy="84" r="2.2" fill="#C4B0FF"/><circle cx="412" cy="100" r="1.8" fill="#FFD98A"/><circle cx="500" cy="104" r="2" fill="#FF9BC0"/>
+      <circle cx="168" cy="120" r="2.2" fill="#C4B0FF"/><circle cx="728" cy="112" r="2.2" fill="#9FE3D4"/><circle cx="110" cy="70" r="2" fill="#FF9BC0"/><circle cx="790" cy="74" r="2" fill="#FFD98A"/>
+    </g>
+  </svg>
+</div>`;
+
 function paintHeroArt() {
+  // Chèn đủ 4 khối (ẩn/hiện bằng CSS theo data-season); thiếu khối nào thì chèn bù.
   document.querySelectorAll('.hero-quest').forEach((el) => {
-    if (el.querySelector('.xmas-hero-art')) return;
-    el.insertAdjacentHTML('afterbegin', XMAS_HERO_ART);
+    if (!el.querySelector('.xmas-hero-art')) el.insertAdjacentHTML('afterbegin', XMAS_HERO_ART);
+    if (!el.querySelector('.newyear-hero-art')) el.insertAdjacentHTML('afterbegin', NEWYEAR_HERO_ART);
+    if (!el.querySelector('.tet-hero-art')) el.insertAdjacentHTML('afterbegin', TET_HERO_ART);
+    if (!el.querySelector('.birthday-hero-art')) el.insertAdjacentHTML('afterbegin', BIRTHDAY_HERO_ART);
   });
 }
 
@@ -3044,6 +3315,7 @@ function render() {
   document.body.classList.toggle('is-quizzing', !!(view.quiz && !view.quiz.done));
   renderStats();
   ({ home: renderHome, lesson: renderLesson, practice: renderPractice, exam: renderExam, missions: renderMissions, rewards: renderRewards, promos: renderPromos, gifts: renderGifts, collection: renderCollection, profile: renderProfile, map: renderMap, minigames: renderMinigames }[view.name] || renderHome)();
+  paintPreview();
   paintPromoFab();
   paintHeroArt();
   paintMiniFab();
@@ -3082,6 +3354,12 @@ if ($('#install-btn')) $('#install-btn').onclick = async () => {
 if ($('#install-close')) $('#install-close').onclick = () => hideInstallBanner(true);
 initInstallBanner();
 
+// Đồng hồ đếm ngược Tết Dương lịch: cập nhật mỗi giây khi hero có #ny-count.
+setInterval(() => {
+  const el = document.getElementById('ny-count');
+  if (el && seasonOn() === 'newyear') el.textContent = '⏳ ' + newYearCountdown(Date.now());
+}, 1000);
+
 const initialScreen = location.hash.slice(1);
 if (screens.includes(initialScreen)) view.name = initialScreen;
 setTimeout(hideSplash, 6000); // chốt an toàn: mạng chậm cũng không treo splash
@@ -3117,6 +3395,8 @@ async function refreshShop() {
       if (data.promoNew) getState().promoNew = data.promoNew;
       if (typeof data.secretRewards === 'boolean') getState().secretRewards = data.secretRewards;
       if (typeof data.xmasTheme === 'boolean') { getState().xmasTheme = data.xmasTheme; cacheXmasFlag(data.xmasTheme); }
+      if (data.themeOn && typeof data.themeOn === 'object') { getState().themeOn = data.themeOn; cacheThemeFlags(data.themeOn); }
+      if (data.themePreview !== undefined) { getState().themePreview = getState().userId === PREVIEW_USER && data.themePreview ? data.themePreview : null; cachePreview(getState().themePreview, getState().userId); }
       shopFetchedAt = Date.now();
       await saveState();
       if (['rewards', 'home', 'promos', 'gifts'].includes(view.name)) render();
@@ -3160,6 +3440,12 @@ async function pollConn() {
     if (secretChanged) { getState().secretRewards = ping.secretRewards; rewardsChanged = true; }
     const xmasChanged = typeof ping.xmasTheme === 'boolean' && ping.xmasTheme !== getState().xmasTheme;
     if (xmasChanged) { getState().xmasTheme = ping.xmasTheme; cacheXmasFlag(ping.xmasTheme); applySeason(); if (view.name === 'home') render(); }
+    const themeChanged = !!(ping.themeOn && typeof ping.themeOn === 'object' && JSON.stringify(ping.themeOn) !== JSON.stringify(getState().themeOn || {}));
+    if (themeChanged) { getState().themeOn = ping.themeOn; cacheThemeFlags(ping.themeOn); applySeason(); if (view.name === 'home') render(); }
+    // Thử nghiệm theme (chỉ quantrandev): server trả themePreview; giá trị đổi -> áp ngay.
+    if (previewEligible() && ping.themePreview !== undefined && (ping.themePreview || null) !== (getState().themePreview || null)) {
+      getState().themePreview = ping.themePreview || null; cachePreview(getState().themePreview, getState().userId); applySeason(); render();
+    }
     if (Array.isArray(ping.rewards)) {
       const before = JSON.stringify((getState().rewards || []).map((r) => [r.id, r.cost]));
       const after = JSON.stringify(ping.rewards.map((r) => [r.id, r.cost]));

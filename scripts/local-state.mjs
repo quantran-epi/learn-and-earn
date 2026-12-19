@@ -271,7 +271,7 @@ export const isoAddDays = (iso, days) => {
 export { QUOTA, scoredOf, quotaLeft, quotaTake, lessonQuotaOf, lessonQuotaLeft, lessonQuotaTake };
 
 export function newData() {
-  return { config: { rewards: DEFAULT_REWARDS.map((r) => ({ ...r })), rate: 1, promotions: [], cheers: [...DEFAULT_CHEERS], secretRewards: true, xmasTheme: true, configV: 1, shopV: 1 }, users: {}, logins: {}, sessions: {}, idem: {} };
+  return { config: { rewards: DEFAULT_REWARDS.map((r) => ({ ...r })), rate: 1, promotions: [], cheers: [...DEFAULT_CHEERS], secretRewards: true, xmasTheme: true, themeOn: { newyear: false, tet: false, birthday: false }, themePreview: null, configV: 1, shopV: 1 }, users: {}, logins: {}, sessions: {}, idem: {} };
 }
 
 // ===== Chương trình khuyến mãi =====

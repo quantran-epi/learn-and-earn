@@ -1,5 +1,6 @@
 import { get, set } from './db.js';
 import { cacheXmasFlag, cachedXmasFlag } from './xmas.js';
+import { cacheThemeFlags, cachedThemeFlags, cachePreview, cachedPreview, PREVIEW_USER } from './seasons.js';
 
 const KEY = 'auth:v1';
 // Server công khai qua Tailscale Funnel — mặc định sẵn, user cài app không cần điền.
@@ -43,6 +44,8 @@ const defaultState = () => ({
   promoNew: null,   // { id, percent, endsAt } đợt khuyến mãi user chưa xem popup
   secretRewards: true, // admin bật/tắt chế độ quà bí mật (mặc định bật)
   xmasTheme: false,    // cờ server theme Giáng Sinh; thiếu = theme thường (fail-safe)
+  themeOn: {},         // cờ server 3 theme mùa mới { newyear, tet, birthday }; thiếu = tắt (fail-safe)
+  themePreview: null,  // bật thử nghiệm theme (chỉ user quantrandev; server chỉ trả cho đúng user này)
 });
 
 let state = defaultState();
@@ -57,6 +60,9 @@ export async function loadState() {
   if (!state.endpoint) state.endpoint = DEFAULT_ENDPOINT;
   // Máy mới/cache trống: tin cache localStorage như splash, tránh rời splash vẫn thường rồi mới bật xmas.
   if (!saved || typeof saved.xmasTheme !== 'boolean') state.xmasTheme = cachedXmasFlag();
+  if (!saved || !saved.themeOn || typeof saved.themeOn !== 'object') state.themeOn = cachedThemeFlags();
+  if (!saved || !('themePreview' in saved)) state.themePreview = cachedPreview(state.userId);
+  else if (state.userId !== PREVIEW_USER) state.themePreview = null;
   return state;
 }
 
@@ -64,7 +70,7 @@ export function getState() { return state; }
 
 export async function saveState() {
   // Chỉ giữ kết nối locally. Điểm/tiến trình/quà là dữ liệu server, nạp lại khi mở app.
-  const persistent = { userId: state.userId, username: state.username, token: state.token, endpoint: state.endpoint, configV: state.configV, shopSeenV: state.shopSeenV, regPrompted: state.regPrompted, xmasTheme: state.xmasTheme };
+  const persistent = { userId: state.userId, username: state.username, token: state.token, endpoint: state.endpoint, configV: state.configV, shopSeenV: state.shopSeenV, regPrompted: state.regPrompted, xmasTheme: state.xmasTheme, themeOn: state.themeOn, themePreview: state.themePreview };
   try { await set(KEY, persistent); } catch { /* storage blocked */ }
   listeners.forEach((fn) => fn(state));
 }
@@ -120,6 +126,8 @@ export function applyServer(data) {
   if (typeof data.rate === 'number') state.rate = data.rate;
   if (typeof data.secretRewards === 'boolean') state.secretRewards = data.secretRewards;
   if (typeof data.xmasTheme === 'boolean') { state.xmasTheme = data.xmasTheme; cacheXmasFlag(data.xmasTheme); }
+  if (data.themeOn && typeof data.themeOn === 'object') { state.themeOn = data.themeOn; cacheThemeFlags(data.themeOn); }
+  if (data.themePreview !== undefined) { state.themePreview = state.userId === PREVIEW_USER && data.themePreview ? data.themePreview : null; cachePreview(state.themePreview, state.userId); }
   if (typeof data.configV === 'string' && data.configV) state.configV = data.configV;
   // Thông báo quà mới: server tự dedupe theo user, chỉ trả `shopNew` khi user chưa xem.
   if (typeof data.shopV === 'string' && data.shopV) state.shopV = data.shopV;

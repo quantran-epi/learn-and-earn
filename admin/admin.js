@@ -791,7 +791,9 @@
   function renderConfig() {
     $('c-rate').value = state.rate;
     $('c-secret').checked = state.secretRewards !== false;
-    $('c-xmas').checked = state.xmasTheme === true;
+    renderThemes();
+    var pv = $('c-pv');
+    if (pv) pv.value = ['xmas', 'newyear', 'tet', 'birthday'].indexOf(state.themePreview) >= 0 ? state.themePreview : '';
     $('c-cheers').innerHTML = (state.cheers || []).map(function (t, i) {
       return '<li class="item item-static"><span class="item-main"><span class="item-name">' + (i + 1) + '. ' + esc(t) + '</span></span>'
         + '<button class="btn btn-ghost btn-sm" data-cheer-edit="' + i + '">Sửa</button>'
@@ -812,17 +814,59 @@
     });
   };
 
-  $('c-xmas').onchange = function () {
-    var box = this;
-    var on = box.checked;
-    box.disabled = true;
-    api('xmas-theme', { on: on }).then(function (res) {
-      box.disabled = false;
-      if (!res.body.ok) { box.checked = !on; return note(res.body.error || 'Chưa lưu được', true); }
-      state.xmasTheme = res.body.xmasTheme === true;
-      box.checked = state.xmasTheme;
-      note(state.xmasTheme ? 'Đã bật theme Giáng Sinh' : 'Đã tắt theme Giáng Sinh');
-    });
+  var THEME_COPY = {
+    xmas: ['theme Giáng Sinh', 'c-theme-xmas'],
+    tet: ['theme Tết Nguyên đán', 'c-theme-tet'],
+    newyear: ['theme Tết Dương lịch', 'c-theme-newyear'],
+    birthday: ['theme Happy Birthday', 'c-theme-birthday'],
+  };
+  // Theme loại trừ nhau: radio chỉ để hiện theme đang bật (bấm 1 cái là bật theme đó, server tự tắt
+  // các theme khác); nút "Tắt theme" tắt hết. Bấm lại radio đang chọn thì giữ nguyên (không tắt).
+  function themeOnOf(body) {
+    var th = (body && body.themeOn) || {};
+    if (body && typeof body.xmasTheme === 'boolean') th = Object.assign({}, th, { xmas: body.xmasTheme });
+    return { xmas: th.xmas === true, tet: th.tet === true, newyear: th.newyear === true, birthday: th.birthday === true };
+  }
+  function applyThemes(th) {
+    state.themeOn = th;
+    state.xmasTheme = th.xmas === true;
+    renderThemes();
+  }
+  function renderThemes() {
+    var th = themeOnOf({ themeOn: state.themeOn, xmasTheme: state.xmasTheme });
+    Object.keys(THEME_COPY).forEach(function (key) { var el = $(THEME_COPY[key][1]); if (el) el.checked = th[key] === true; });
+    var on = Object.keys(THEME_COPY).filter(function (k) { return th[k] === true; });
+    var cur = $('c-theme-cur');
+    if (cur) cur.textContent = on.length === 1 ? 'Đang bật: ' + THEME_COPY[on[0]][0] + '.' : 'Chưa bật theme nào (theme thường).';
+    var offBtn = $('c-theme-off');
+    if (offBtn) offBtn.disabled = on.length === 0;
+  }
+  function saveTheme(key) {
+    api('theme-on', { key: key, on: key !== null }).then(function (res) {
+      if (!res.body.ok) { renderThemes(); return note(res.body.error || 'Chưa lưu được', true); }
+      applyThemes(themeOnOf(res.body));
+      note(key === null ? 'Đã tắt theme — về theme thường' : 'Đã bật ' + THEME_COPY[key][0] + ' (các theme khác tự tắt)');
+    }, function () { renderThemes(); note('Mất kết nối', true); });
+  }
+  Object.keys(THEME_COPY).forEach(function (key) {
+    var el = $(THEME_COPY[key][1]);
+    if (!el) return;
+    el.onchange = function () {
+      if (!this.checked) { renderThemes(); return; }   // bấm lại radio đang chọn: không tắt
+      saveTheme(key);
+    };
+  });
+  if ($('c-theme-off')) $('c-theme-off').onclick = function () { saveTheme(null); };
+  if ($('c-pv')) $('c-pv').onchange = function () {
+    var sel = this, key = sel.value || null;
+    sel.disabled = true;
+    api('theme-preview', { key: key }).then(function (res) {
+      sel.disabled = false;
+      if (!res.body.ok) { sel.value = state.themePreview || ''; return note(res.body.error || 'Chưa lưu được', true); }
+      state.themePreview = res.body.themePreview || null;
+      sel.value = state.themePreview || '';
+      note(state.themePreview ? 'Đã bật thử nghiệm ' + THEME_COPY[state.themePreview][0] + ' cho quantrandev' : 'Đã tắt thử nghiệm theme');
+    }, function () { sel.disabled = false; sel.value = state.themePreview || ''; note('Mất kết nối', true); });
   };
 
   $('c-rate-save').onclick = function () {

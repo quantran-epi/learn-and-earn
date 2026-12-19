@@ -90,9 +90,30 @@
         <p class="muted sm">Bật: các món ẩn hiện là “Quà bí mật ❓” (3 món đắt nhất + 3–4 món ngẫu nhiên theo user). Tắt: mọi user thấy tên và icon thật của tất cả quà.</p>
       </div>
       <div class="card">
-        <h3>Theme Giáng Sinh</h3>
-        <label class="row"><input id="c-xmas" type="checkbox"> <span>Bật theme Giáng Sinh</span></label>
-        <p class="muted sm">Chỉ hiện từ 01/12 đến hết 26/12 giờ VN (ẩn từ 00:00 ngày 27/12 giờ VN, tự về theme thường). Tắt ở đây để ẩn ngay lập tức.</p>
+        <h3>Theme theo mùa</h3>
+        <p class="muted sm">Chỉ bật <b>1 theme</b> tại một thời điểm: bật theme nào thì các theme khác tự tắt. Theme chỉ hiện trong cửa sổ ngày của nó (giờ VN), ngoài cửa sổ tự về theme thường.</p>
+        <label class="row theme-opt"><input id="c-theme-xmas" type="radio" name="theme-pick"> <span>Theme Giáng Sinh (Noel)</span></label>
+        <p class="muted sm">01/12 đến hết 26/12 giờ VN (tự về theme thường từ 00:00 27/12 VN).</p>
+        <label class="row theme-opt"><input id="c-theme-tet" type="radio" name="theme-pick"> <span>Theme Tết Nguyên đán</span></label>
+        <p class="muted sm">28 Tết đến mùng 4 Tết giờ VN (Tết 2027 Đinh Mùi: 04/02–09/02/2027).</p>
+        <label class="row theme-opt"><input id="c-theme-newyear" type="radio" name="theme-pick"> <span>Theme Tết Dương lịch (New Year)</span></label>
+        <p class="muted sm">30/12 đến hết 02/01 giờ VN hằng năm.</p>
+        <label class="row theme-opt"><input id="c-theme-birthday" type="radio" name="theme-pick"> <span>Theme Happy Birthday</span></label>
+        <p class="muted sm">Chỉ hiện đúng ngày 28/12 hằng năm (giờ VN).</p>
+        <p class="muted sm" id="c-theme-cur">Chưa bật theme nào.</p>
+        <button id="c-theme-off" class="btn btn-ghost btn-block" type="button">Tắt theme</button>
+      </div>
+      <div class="card">
+        <h3>Bật thử nghiệm theme (chỉ quantrandev)</h3>
+        <p class="muted sm">Chỉ tài khoản <b>quantrandev</b> thấy nút chọn theme thử nghiệm. Theme thử nghiệm hiện ngay cả ngoài cửa sổ ngày; user khác không thấy và không đổi được.</p>
+        <label class="row" for="c-pv"><span>Theme thử nghiệm</span></label>
+        <select id="c-pv" class="field" aria-label="Theme thử nghiệm cho quantrandev">
+          <option value="">Tắt (dùng theme theo mùa)</option>
+          <option value="xmas">Theme Giáng Sinh (Noel)</option>
+          <option value="newyear">Theme Tết Dương lịch (New Year)</option>
+          <option value="tet">Theme Tết Nguyên đán</option>
+          <option value="birthday">Theme Happy Birthday</option>
+        </select>
       </div>
       <div class="card">
         <h3>Câu khích lệ</h3>
