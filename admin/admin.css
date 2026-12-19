@@ -156,8 +156,9 @@ input[type=radio], input[type=checkbox] { width: 20px; height: 20px; min-height:
 
 /* Nút dưới danh sách: một nhịp 12px thay cho inline margin-top rải rác. */
 #rw-add { margin-top: var(--sp-3); }
-.bl-wrap { margin-top: var(--sp-3); display: grid; gap: var(--sp-2); }
-.bl-wrap h3 { margin: 0; }
+#scr-backlog .btn { margin-top: var(--sp-2); }
+.nav-badge { display: inline-block; min-width: 20px; padding: 1px 6px; margin-left: 4px; border-radius: 999px; background: var(--purple); color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; vertical-align: 1px; }
+.nav-badge[hidden] { display: none; }
 .bl-row { display: flex; align-items: center; gap: var(--sp-2); }
 .bl-row .item { flex: 1; min-width: 0; }
 .bl-row .btn-sm { flex: 0 0 auto; white-space: nowrap; min-height: 44px; }

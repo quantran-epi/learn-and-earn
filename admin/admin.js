@@ -137,7 +137,10 @@
   var blTimer = 0;
   function renderBacklog() {
     var bl = state.backlog || [];
-    $('bl-count').textContent = bl.length ? '(' + bl.length + ' món)' : '';
+    $('bl-count').textContent = bl.length ? 'Hàng chờ quà · ' + bl.length + ' món' : 'Hàng chờ quà · trống';
+    var badge = $('bl-badge');
+    badge.textContent = bl.length ? String(bl.length) : '';
+    badge.hidden = !bl.length;
     $('bl-push-all').hidden = !bl.length;
     $('bl-list').innerHTML = bl.map(function (r) {
       var sub = 'thêm ' + fmtTime(r.addedAt);
@@ -1048,6 +1051,8 @@
   };
 
   // ---------- Quà: thêm món (như bot /addreward) ----------
+  $('bl-go-add').onclick = function () { $('rw-add').onclick(); };
+
   $('rw-add').onclick = function () {
     $('a-icon').value = '🎁';
     $('a-name').value = '';
@@ -1324,7 +1329,7 @@
   navBtns.forEach(function (b) {
     b.onclick = function () {
       navBtns.forEach(function (x) { x.className = x === b ? 'on' : ''; });
-      ['rewards', 'promo', 'orders', 'minigames', 'cards', 'users', 'events', 'backup', 'activity', 'lessons', 'points', 'config']
+      ['rewards', 'backlog', 'promo', 'orders', 'minigames', 'cards', 'users', 'events', 'backup', 'activity', 'lessons', 'points', 'config']
         .forEach(function (t) { $('scr-' + t).hidden = t !== b.dataset.nav; });
       setDrawer(false);
       window.scrollTo(0, 0);

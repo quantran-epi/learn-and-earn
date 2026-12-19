@@ -39,6 +39,7 @@
       <nav class="drawer-nav">
         <p class="nav-group">Nội dung</p>
         <button data-nav="rewards" class="on" type="button"><span aria-hidden="true">🎁</span> Quà</button>
+        <button data-nav="backlog" type="button"><span aria-hidden="true">⏳</span> Hàng chờ <span id="bl-badge" class="nav-badge" hidden></span></button>
         <button data-nav="promo" type="button"><span aria-hidden="true">🏷</span> Giảm giá</button>
         <button data-nav="orders" type="button"><span aria-hidden="true">📦</span> Đơn quà</button>
         <p class="nav-group">Người dùng</p>
@@ -65,13 +66,15 @@
       </div>
       <p id="rw-sum" class="muted sm"></p>
       <ul id="rw-list" class="list"></ul>
-      <div class="card bl-wrap">
-        <h3>Hàng chờ quà (backlog) <span id="bl-count" class="muted sm"></span></h3>
-        <p class="muted sm">Quà thêm mới nằm đây, user chưa thấy. Bấm Push để đưa vào danh mục và báo "quà mới" cho mọi user.</p>
-        <ul id="bl-list" class="list"></ul>
-        <button id="bl-push-all" class="btn btn-ghost btn-block" type="button">Push tất cả</button>
-      </div>
       <button id="rw-add" class="btn btn-block">+ Thêm quà</button>
+    </div>
+
+    <div id="scr-backlog" hidden>
+      <p id="bl-count" class="muted sm"></p>
+      <p class="muted sm">Quà mới thêm nằm ở đây, user chưa thấy. Bấm Push để đưa vào danh mục và báo "quà mới" cho mọi user.</p>
+      <ul id="bl-list" class="list"></ul>
+      <button id="bl-push-all" class="btn btn-ghost btn-block" type="button">Push tất cả</button>
+      <button id="bl-go-add" class="btn btn-block" type="button">+ Thêm quà vào hàng chờ</button>
     </div>
 
     <div id="scr-orders" hidden>
