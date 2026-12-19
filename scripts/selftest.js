@@ -362,7 +362,7 @@ assert.equal(await get('missing'), undefined);
 
 // Server local: tự chấm từ nội dung thật, quota 5 lượt/đề luyện/tháng (reset đầu tháng VN), không tin điểm client.
 const { activePromo, applyAction: localApply, DEFAULT_REWARDS, effectiveRewards, makeExam, newData: localNewData, readState: localRead, pushNotice, unseenNotices, stateForClient: localStateForClient } = await import(new URL('../scripts/local-state.mjs', import.meta.url));
-const { comboFactor, missionsFor, missionProgress, chaptersOf, chapterKey, rankOfLevel, rollCard, collectionOf, setStatus, cardsInRank, SET_THEMES, LIFE_BOX, periodMissions, weekKey, monthKey, WEEKLY_POOL, MONTHLY_POOL, MONTHLY_POOL_V1, MONTHLY_POOL_V2, MONTHLY_ACTIVE_FROM, monthlyPoolFor, MISSION_POOL } = await import(new URL('../js/progress.js', import.meta.url));
+const { comboFactor, missionsFor, missionProgress, chaptersOf, chapterKey, rankOfLevel, rollCard, collectionOf, setStatus, cardsInRank, SET_THEMES, LIFE_BOX, periodMissions, weekKey, monthKey, WEEKLY_POOL, WEEKLY_POOL_V1, WEEKLY_POOL_V2, WEEKLY_ACTIVE_FROM, weeklyPoolFor, MONTHLY_POOL, MONTHLY_POOL_V1, MONTHLY_POOL_V2, MONTHLY_ACTIVE_FROM, monthlyPoolFor, MISSION_POOL } = await import(new URL('../js/progress.js', import.meta.url));
 const allCorrect = (list) => Object.fromEntries(list.map((q) => [q.id, q.answer]));
 // Combo: bài toàn đúng (>=4 câu) được x1.25; các test dưới đều làm đúng hết.
 const expectCombo = (base, list) => Math.round(base * comboFactor(list.length, list.length, list.length));
@@ -801,6 +801,63 @@ for (const u of ['u:quantrandev', 'u:zouk_', 'u1', 'pUser']) {
   assert.equal(clJ.state.xp, 50 + pJan.reward);
   // ID bộ cũ không claim được ở tháng 1/2027 (đã đổi bộ).
   assert.throws(() => localApply(dj, uj, { type: 'claimMission', missionId: 'mo-exams15', period: 'month' }, 't01-old', janNow), /không hợp lệ/, 'id bộ cũ không còn hợp lệ từ 2027-01');
+}
+// Nhiệm vụ tuần 2 bộ (sếp 951667338/340): tuần 14–20/12/2026 giữ NGUYÊN bộ cũ; từ 00:00 thứ Hai 21/12/2026 VN dùng bộ mới (giữ tên + mục tiêu, thưởng giảm ~15–20%).
+assert.equal(WEEKLY_ACTIVE_FROM, '2026-12-21');
+assert.deepEqual(WEEKLY_POOL_V1, [
+  { id: 'w-lessons10', metric: 'lessons', target: 10, reward: 120, icon: '📚', text: 'Hoàn thành 10 bài học mới trong tuần' },
+  { id: 'w-exams5', metric: 'exams', target: 5, reward: 120, icon: '📝', text: 'Làm 5 đề thi thử trong tuần' },
+  { id: 'w-correct100', metric: 'correct', target: 100, reward: 130, icon: '✅', text: 'Trả lời đúng 100 câu trong tuần' },
+  { id: 'w-boss2', metric: 'bosses', target: 2, reward: 140, icon: '🐲', text: 'Hạ 2 boss chương trong tuần' },
+  { id: 'w-cards6', metric: 'cards', target: 6, reward: 140, icon: '🎴', text: 'Mở 6 thẻ mới trong tuần' },
+  { id: 'w-minutes120', metric: 'minutes', target: 120, reward: 130, icon: '⏱️', text: 'Học đủ 120 phút trong tuần' },
+  { id: 'w-subjects3', metric: 'subjects', target: 3, reward: 110, icon: '🌈', text: 'Học đủ cả 3 môn trong tuần' },
+], 'snapshot bộ tuần 14–20/12/2026 y hệt hiện tại');
+assert.deepEqual(WEEKLY_POOL_V2.map((m) => [m.id, m.metric, m.target, m.reward]), [
+  ['w-lessons10', 'lessons', 10, 100], ['w-exams5', 'exams', 5, 100], ['w-correct100', 'correct', 100, 105],
+  ['w-boss2', 'bosses', 2, 115], ['w-cards6', 'cards', 6, 115], ['w-minutes120', 'minutes', 120, 105], ['w-subjects3', 'subjects', 3, 90],
+], 'bộ tuần mới: giữ tên + mục tiêu, thưởng giảm 100/100/105/115/115/105/90');
+for (const m2 of WEEKLY_POOL_V2) {
+  const m1 = WEEKLY_POOL_V1.find((x) => x.id === m2.id);
+  assert.ok(m1 && m1.text === m2.text && m1.icon === m2.icon && m1.metric === m2.metric && m1.target === m2.target, 'giữ nguyên tên/icon/mục tiêu tuần ' + m2.id);
+  assert.ok(m2.reward < m1.reward && m2.reward >= Math.round(m1.reward * 0.8) && m2.reward <= Math.round(m1.reward * 0.85), 'thưởng tuần giảm 15–20% ' + m2.id);
+}
+const sunNow = Date.parse('2026-12-20T16:59:59Z'); // 23:59:59 CN 20/12/2026 VN
+const monNow = Date.parse('2026-12-20T17:00:00Z'); // 00:00 thứ Hai 21/12/2026 VN
+assert.equal(weekKey(sunNow), '2026-12-14'); assert.equal(weekKey(monNow), '2026-12-21');
+assert.equal(weeklyPoolFor('2026-12-14'), WEEKLY_POOL_V1); assert.equal(weeklyPoolFor('2026-12-21'), WEEKLY_POOL_V2); assert.equal(weeklyPoolFor('2027-03-01'), WEEKLY_POOL_V2);
+for (const u of ['u:quantrandev', 'u:zouk_', 'u1', 'pUser', '555999111']) {
+  const wOld = periodMissions(u, sunNow).find((m) => m.period === 'week');
+  const wNew = periodMissions(u, monNow).find((m) => m.period === 'week');
+  assert.ok(WEEKLY_POOL_V1.some((x) => x.id === wOld.id && x.reward === wOld.reward), 'tuần 14/12 dùng bộ cũ cho ' + u);
+  assert.ok(WEEKLY_POOL_V2.some((x) => x.id === wNew.id && x.reward === wNew.reward), 'tuần 21/12 dùng bộ mới cho ' + u);
+  assert.ok(wNew.reward < WEEKLY_POOL_V1.find((x) => x.id === wNew.id).reward, 'tuần 21/12 thưởng thấp hơn bộ cũ cùng nhiệm vụ cho ' + u);
+}
+{
+  // Tuần này (14/12) đang dở: claim vẫn trả thưởng cũ; state tuần cũ hiển thị bộ cũ dù now sang tuần mới; sang 21/12 reset bộ đếm/đã nhận; claim tuần mới trả thưởng mới.
+  const wOld = periodMissions('555999111', sunNow).find((m) => m.period === 'week');
+  const wNew = periodMissions('555999111', monNow).find((m) => m.period === 'week');
+  const dw = localNewData();
+  const uw = '555999111';
+  const b0 = localRead(dw, uw, sunNow);
+  dw.users[uw] = { ...b0, xp: 70, periods: { ...b0.periods, weekKey: '2026-12-14', week: { ...b0.periods.week, lessons: 99, correct: 999, bosses: 99, cards: 99, minutes: 9999, subjects: ['math', 'physics', 'english'], exams: 99 }, claimedWeek: [] } };
+  const cOld = localApply(dw, uw, { type: 'claimMission', missionId: wOld.id, period: 'week' }, 'w14-claim', sunNow);
+  assert.equal(cOld.gained, wOld.reward, 'tuần 14–20/12 nhận thưởng bộ cũ');
+  assert.equal(cOld.state.xp, 70 + wOld.reward);
+  const svcW = localStateForClient(dw.users[uw], uw, monNow);
+  assert.equal(svcW.periods.weekKey, '2026-12-14');
+  const svcWm = svcW.periodMissions.find((m) => m.period === 'week');
+  assert.ok(WEEKLY_POOL_V1.some((x) => x.id === svcWm.id && x.reward === svcWm.reward), 'state tuần 14/12 vẫn hiện bộ cũ tới khi sang kỳ');
+  // Qua 00:00 thứ Hai 21/12: readState roll tuần, reset bộ đếm + claimed, nhiệm vụ bộ mới.
+  const stMon = localRead(dw, uw, monNow);
+  assert.equal(stMon.periods.weekKey, '2026-12-21');
+  assert.equal(stMon.periods.week.lessons, 0, 'sang tuần 21/12 reset bộ đếm tuần');
+  assert.deepEqual(stMon.periods.claimedWeek, [], 'sang tuần 21/12 reset đã nhận tuần');
+  dw.users[uw] = { ...stMon, xp: 80, periods: { ...stMon.periods, week: { ...stMon.periods.week, lessons: 99, correct: 999, bosses: 99, cards: 99, minutes: 9999, subjects: ['math', 'physics', 'english'], exams: 99 } } };
+  const cNew = localApply(dw, uw, { type: 'claimMission', missionId: wNew.id, period: 'week' }, 'w21-claim', monNow);
+  assert.equal(cNew.gained, wNew.reward, 'tuần 21/12 nhận thưởng bộ mới');
+  assert.equal(cNew.state.xp, 80 + wNew.reward);
+  assert.ok(cNew.state.periods.claimedWeek.includes(wNew.id));
 }
 // Nhiệm vụ tuần không thể nhận nhầm qua kênh ngày.
 assert.throws(() => localApply(pData, pUser, { type: 'claimMission', missionId: pMissions[0].id }, 'pm-wrong'), /không hợp lệ/, 'weekly mission not claimable as daily');

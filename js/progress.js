@@ -187,7 +187,8 @@ export const MISSION_POOL = [
 ];
 
 // Nhiệm vụ tuần: tính trên bộ đếm riêng, reset mỗi tuần (thứ 2, giờ VN).
-export const WEEKLY_POOL = [
+// Bộ cũ — giữ NGUYÊN cho tuần 14–20/12/2026 đang hiển thị (sếp 951667340: không sửa nhiệm vụ đang hiển thị).
+export const WEEKLY_POOL_V1 = [
   { id: 'w-lessons10', metric: 'lessons', target: 10, reward: 120, icon: '📚', text: 'Hoàn thành 10 bài học mới trong tuần' },
   { id: 'w-exams5', metric: 'exams', target: 5, reward: 120, icon: '📝', text: 'Làm 5 đề thi thử trong tuần' },
   { id: 'w-correct100', metric: 'correct', target: 100, reward: 130, icon: '✅', text: 'Trả lời đúng 100 câu trong tuần' },
@@ -196,6 +197,24 @@ export const WEEKLY_POOL = [
   { id: 'w-minutes120', metric: 'minutes', target: 120, reward: 130, icon: '⏱️', text: 'Học đủ 120 phút trong tuần' },
   { id: 'w-subjects3', metric: 'subjects', target: 3, reward: 110, icon: '🌈', text: 'Học đủ cả 3 môn trong tuần' },
 ];
+// Alias tương thích: bộ đang live tuần 14–20/12/2026.
+export const WEEKLY_POOL = WEEKLY_POOL_V1;
+// Bộ mới từ thứ Hai 21/12/2026 00:00 VN: giữ mục tiêu + tên, thưởng giảm ~15–20% (sếp 951667338/340).
+// Giữ nguyên id để hash chọn nhiệm vụ (periodKey|userId|list.length) không đổi món giữa các tuần.
+export const WEEKLY_ACTIVE_FROM = '2026-12-21';
+export const WEEKLY_POOL_V2 = [
+  { id: 'w-lessons10', metric: 'lessons', target: 10, reward: 100, icon: '📚', text: 'Hoàn thành 10 bài học mới trong tuần' },
+  { id: 'w-exams5', metric: 'exams', target: 5, reward: 100, icon: '📝', text: 'Làm 5 đề thi thử trong tuần' },
+  { id: 'w-correct100', metric: 'correct', target: 100, reward: 105, icon: '✅', text: 'Trả lời đúng 100 câu trong tuần' },
+  { id: 'w-boss2', metric: 'bosses', target: 2, reward: 115, icon: '🐲', text: 'Hạ 2 boss chương trong tuần' },
+  { id: 'w-cards6', metric: 'cards', target: 6, reward: 115, icon: '🎴', text: 'Mở 6 thẻ mới trong tuần' },
+  { id: 'w-minutes120', metric: 'minutes', target: 120, reward: 105, icon: '⏱️', text: 'Học đủ 120 phút trong tuần' },
+  { id: 'w-subjects3', metric: 'subjects', target: 3, reward: 90, icon: '🌈', text: 'Học đủ cả 3 môn trong tuần' },
+];
+// Chọn bộ tuần theo tuần VN (thứ Hai 'YYYY-MM-DD'): trước 21/12/2026 dùng bộ cũ y hệt, từ 00:00 21/12 dùng bộ mới.
+export function weeklyPoolFor(week = weekKey()) {
+  return String(week) >= WEEKLY_ACTIVE_FROM ? WEEKLY_POOL_V2 : WEEKLY_POOL_V1;
+}
 
 // Nhiệm vụ tháng: mục tiêu lớn, thưởng lớn.
 // Bộ cũ — giữ NGUYÊN cho tháng 12/2026 đang hiển thị (sếp 951667334: không sửa nhiệm vụ đang hiển thị).
@@ -268,7 +287,7 @@ export function missionsFor(dateKey = '', userId = '') {
 }
 export function periodMissions(userId = '', now = Date.now()) {
   return [
-    { ...pickFor(WEEKLY_POOL, weekKey(now), userId), period: 'week', label: 'Tuần này' },
+    { ...pickFor(weeklyPoolFor(weekKey(now)), weekKey(now), userId), period: 'week', label: 'Tuần này' },
     { ...pickFor(monthlyPoolFor(monthKey(now)), monthKey(now), userId), period: 'month', label: 'Tháng này' },
   ];
 }

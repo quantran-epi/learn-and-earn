@@ -831,10 +831,20 @@ export const streakForClient = (state, now = new Date()) => {
   return last === today || last === yesterday ? num(state?.streak) : 0;
 };
 
-// Mốc thời gian để chọn bộ nhiệm vụ tuần/tháng khớp với kỳ đang ghi trong state (tháng VN).
+// Mốc thời gian để chọn bộ nhiệm vụ tuần/tháng khớp với kỳ đang ghi trong state (tuần/tháng VN).
 export const periodNowOf = (state, now = Date.now()) => {
-  const mk = state?.periods?.monthKey;
-  return mk && mk !== monthKey(now) ? Date.parse(mk + '-15T12:00:00+07:00') : now;
+  const p = state?.periods || {};
+  const wk = p.weekKey, mk = p.monthKey;
+  const wOk = !wk || wk === weekKey(now);
+  const mOk = !mk || mk === monthKey(now);
+  if (wOk && mOk) return now;
+  // State còn ghi tuần cũ (chưa readState lại): dùng mốc giữa tuần cũ (thứ Hai 12:00 VN).
+  if (wk && !wOk) {
+    const t = Date.parse(wk + 'T12:00:00+07:00');
+    if (mOk || mk === monthKey(t)) return t;
+  }
+  if (mk && !mOk) return Date.parse(mk + '-15T12:00:00+07:00');
+  return now;
 };
 export function stateForClient(state, userId, now = Date.now()) {
   const daily = dailyForClient(state);

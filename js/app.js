@@ -2,7 +2,7 @@ import { SUBJECTS, REWARDS } from './content.js';
 import { loadContentCache, syncContent, getSteps, getGrades } from './content-source.js';
 import { getState, loadState, saveState, subscribe, applyServer } from './store.js';
 import { levelFor, nextLevel, isRewardUnlocked, rewardGate, daysFor, LEVELS, maskedRewardIds, streakRequirement, rewardMinStreak, STREAK_GATE_MIN_COST } from './levels.js';
-import { chaptersOf, chapterKey, missionsFor, missionProgress, rankOfLevel, collectionOf, CARD_RANKS, CARD_RANK_ORDER, SET_THEMES, LIFE_BOX, periodMissions, monthKey } from './progress.js';
+import { chaptersOf, chapterKey, missionsFor, missionProgress, rankOfLevel, collectionOf, CARD_RANKS, CARD_RANK_ORDER, SET_THEMES, LIFE_BOX, periodMissions, weekKey, monthKey } from './progress.js';
 import { startTour, tourSeen } from './tour.js';
 import { eventCountdown } from './event-countdown.js';
 import { quotaLeftDaily as quotaLeft, lessonQuotaLeft } from './quota.js';
@@ -461,9 +461,11 @@ function currentMissions(s) {
 // Nhiệm vụ kỳ (tuần/tháng): lấy từ server, hoặc tự tính nếu chưa có.
 function currentPeriodMissions(s) {
   if (Array.isArray(s.periodMissions) && s.periodMissions.length) return s.periodMissions;
-  // Chưa có state server: tính theo kỳ đang lưu trong state (tháng VN), khớp bộ nhiệm vụ tháng đúng kỳ.
-  const mk = s.periods?.monthKey;
-  const now = mk && mk !== monthKey() ? Date.parse(mk + '-15T12:00:00+07:00') : Date.now();
+  // Chưa có state server: tính theo kỳ đang lưu trong state (tuần/tháng VN), khớp bộ nhiệm vụ đúng kỳ.
+  let now = Date.now();
+  const wk = s.periods?.weekKey, mk = s.periods?.monthKey;
+  if (wk && wk !== weekKey(now)) now = Date.parse(wk + 'T12:00:00+07:00');
+  else if (mk && mk !== monthKey(now)) now = Date.parse(mk + '-15T12:00:00+07:00');
   return periodMissions(s.userId || 'khach', now).map((m) => {
     const counters = m.period === 'week' ? s.periods?.week : s.periods?.month || {};
     return { ...m, progress: missionProgress(m, counters), claimed: false };
