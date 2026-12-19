@@ -65,6 +65,12 @@
       </div>
       <p id="rw-sum" class="muted sm"></p>
       <ul id="rw-list" class="list"></ul>
+      <div class="card bl-wrap">
+        <h3>Hàng chờ quà (backlog) <span id="bl-count" class="muted sm"></span></h3>
+        <p class="muted sm">Quà thêm mới nằm đây, user chưa thấy. Bấm Push để đưa vào danh mục và báo "quà mới" cho mọi user.</p>
+        <ul id="bl-list" class="list"></ul>
+        <button id="bl-push-all" class="btn btn-ghost btn-block" type="button">Push tất cả</button>
+      </div>
       <button id="rw-add" class="btn btn-block">+ Thêm quà</button>
     </div>
 
@@ -270,17 +276,32 @@
   </div>
 </dialog>
 
-<!-- Thêm quà (như bot /addreward) -->
+<!-- Thêm quà (như bot /addreward) — vào hàng chờ backlog -->
 <dialog id="d-add" class="sheet">
   <form method="dialog" class="sheet-head">
-    <h3>Thêm quà</h3>
+    <h3>Thêm quà vào hàng chờ</h3>
     <button class="icon-btn" value="close" aria-label="Đóng">✕</button>
   </form>
+  <p class="muted sm">Quà mới vào hàng chờ (backlog), user chưa thấy cho tới khi bấm Push.</p>
   <div class="field"><span>Icon (1 emoji)</span><input id="a-icon" maxlength="8" value="🎁"></div>
   <div class="field"><span>Tên quà</span><input id="a-name" maxlength="40" placeholder="vd: Ly trà sữa"></div>
   <div class="field"><span>Giá (✦)</span><input id="a-cost" type="number" min="1" max="50000" step="50" value="150" inputmode="numeric"></div>
   <p id="a-msg" class="msg" role="status"></p>
-  <button id="a-save" class="btn btn-block">Thêm quà</button>
+  <button id="a-save" class="btn btn-block">Thêm vào hàng chờ</button>
+</dialog>
+
+<!-- Sửa 1 món trong backlog -->
+<dialog id="d-bl" class="sheet">
+  <form method="dialog" class="sheet-head">
+    <h3 id="bl-title">Sửa quà chờ</h3>
+    <button class="icon-btn" value="close" aria-label="Đóng">✕</button>
+  </form>
+  <div class="field"><span>Icon (1 emoji)</span><input id="bl-icon" maxlength="8"></div>
+  <div class="field"><span>Tên quà</span><input id="bl-name" maxlength="40"></div>
+  <div class="field"><span>Giá (✦)</span><input id="bl-cost" type="number" min="1" max="50000" step="50" inputmode="numeric"></div>
+  <p id="bl-msg" class="msg" role="status"></p>
+  <button id="bl-save" class="btn btn-block" type="button">Lưu</button>
+  <button id="bl-del" class="btn btn-ghost btn-block danger" type="button">Xoá khỏi hàng chờ</button>
 </dialog>
 
 <!-- Tặng / trừ điểm (như bot /give, /gift) -->

@@ -131,6 +131,116 @@
     renderRewards();
   };
 
+  // ---------- Hàng chờ quà (backlog): quà mới chưa live ----------
+  var blEditing = null;
+  var blDelArmed = false;
+  var blTimer = 0;
+  function renderBacklog() {
+    var bl = state.backlog || [];
+    $('bl-count').textContent = bl.length ? '(' + bl.length + ' món)' : '';
+    $('bl-push-all').hidden = !bl.length;
+    $('bl-list').innerHTML = bl.map(function (r) {
+      var sub = 'thêm ' + fmtTime(r.addedAt);
+      if (r.minStreakOverride) sub += ' · streak ' + r.minStreak + ' ngày';
+      return '<li class="bl-row">'
+        + '<button class="item item-static" data-edit="' + esc(r.id) + '">'
+        + '<span class="item-ico">' + esc(r.icon) + '</span>'
+        + '<span class="item-main"><span class="item-name">' + esc(r.name) + '</span>'
+        + '<span class="item-sub">' + esc(sub) + '</span></span>'
+        + '<span class="item-cost">' + r.cost + '✦</span></button>'
+        + '<button class="btn btn-sm" type="button" data-push="' + esc(r.id) + '">Push</button></li>';
+    }).join('') || '<li><p class="muted sm">Hàng chờ trống.</p></li>';
+  }
+
+  $('bl-list').onclick = function (e) {
+    var push = e.target.closest('[data-push]');
+    if (push) {
+      var id = push.getAttribute('data-push');
+      push.disabled = true;
+      api('backlog-push', { id: id }).then(function (res) {
+        push.disabled = false;
+        if (!res.body.ok) { note(res.body.error || 'Chưa push được', true); return; }
+        note('Đã push ' + res.body.pushed.length + ' quà — đã báo "quà mới" cho user');
+        load();
+      });
+      return;
+    }
+    var ed = e.target.closest('[data-edit]');
+    if (!ed) return;
+    var r = (state.backlog || []).find(function (x) { return x.id === ed.getAttribute('data-edit'); });
+    if (r) openBacklog(r);
+  };
+
+  $('bl-push-all').onclick = function () {
+    var n = (state.backlog || []).length;
+    if (!n) return;
+    var btn = this;
+    btn.disabled = true;
+    api('backlog-push', { all: true }).then(function (res) {
+      btn.disabled = false;
+      if (!res.body.ok) { note(res.body.error || 'Chưa push được', true); return; }
+      note('Đã push ' + res.body.pushed.length + ' quà — đã báo "quà mới" cho user');
+      load();
+    });
+  };
+
+  function openBacklog(r) {
+    blEditing = r;
+    blDelArmed = false;
+    $('bl-title').textContent = r.name;
+    $('bl-icon').value = r.icon;
+    $('bl-name').value = r.name;
+    $('bl-cost').value = r.cost;
+    $('bl-msg').className = 'msg';
+    $('bl-msg').textContent = '';
+    $('bl-del').textContent = 'Xoá khỏi hàng chờ';
+    openDlg($('d-bl'));
+  }
+
+  $('bl-save').onclick = function () {
+    if (!blEditing) return;
+    var r = blEditing;
+    var jobs = [];
+    if ($('bl-icon').value !== r.icon) jobs.push(['icon', $('bl-icon').value]);
+    if ($('bl-name').value !== r.name) jobs.push(['name', $('bl-name').value]);
+    if (Number($('bl-cost').value) !== r.cost) jobs.push(['cost', $('bl-cost').value]);
+    if (!jobs.length) { closeDlg($('d-bl')); return; }
+    var btn = this;
+    btn.disabled = true;
+    var fail = null;
+    var chain = Promise.resolve();
+    jobs.forEach(function (job) {
+      chain = chain.then(function () {
+        if (fail) return;
+        return api('backlog-edit', { id: r.id, field: job[0], value: job[1] }).then(function (res) {
+          if (!res.body.ok) fail = res.body.error || 'Chưa lưu được';
+        });
+      });
+    });
+    chain.then(function () {
+      btn.disabled = false;
+      if (fail) { $('bl-msg').className = 'msg bad'; $('bl-msg').textContent = fail; return; }
+      closeDlg($('d-bl'));
+      note('Đã lưu');
+      load();
+    });
+  };
+
+  $('bl-del').onclick = function () {
+    if (!blEditing) return;
+    if (!blDelArmed) { blDelArmed = true; this.textContent = 'Bấm lần nữa để xoá hẳn'; return; }
+    var r = blEditing;
+    var btn = this;
+    btn.disabled = true;
+    api('backlog-delete', { id: r.id }).then(function (res) {
+      btn.disabled = false;
+      if (!res.body.ok) { $('bl-msg').className = 'msg bad'; $('bl-msg').textContent = res.body.error || 'Chưa xoá được'; return; }
+      closeDlg($('d-bl'));
+      note('Đã xoá ' + r.name + ' khỏi hàng chờ');
+      load();
+    });
+  };
+
   function openReward(r) {
     editing = r;
     $('d-title').textContent = r.name;
@@ -954,7 +1064,7 @@
       btn.disabled = false;
       if (!res.body.ok) { $('a-msg').className = 'msg bad'; $('a-msg').textContent = res.body.error || 'Chưa thêm được'; return; }
       closeDlg($('d-add'));
-      note('Đã thêm ' + res.body.reward.icon + ' ' + res.body.reward.name);
+      note('Đã thêm ' + res.body.reward.icon + ' ' + res.body.reward.name + ' vào hàng chờ — bấm Push để đưa vào danh mục');
       load();
     });
   };
@@ -1243,6 +1353,7 @@
       if (!r.body.ok) return show(false);
       state = r.body;
       renderRewards();
+      renderBacklog();
       renderPromo();
       renderUsers();
       renderEvents();

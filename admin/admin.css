@@ -156,6 +156,13 @@ input[type=radio], input[type=checkbox] { width: 20px; height: 20px; min-height:
 
 /* Nút dưới danh sách: một nhịp 12px thay cho inline margin-top rải rác. */
 #rw-add { margin-top: var(--sp-3); }
+.bl-wrap { margin-top: var(--sp-3); display: grid; gap: var(--sp-2); }
+.bl-wrap h3 { margin: 0; }
+.bl-row { display: flex; align-items: center; gap: var(--sp-2); }
+.bl-row .item { flex: 1; min-width: 0; }
+.bl-row .btn-sm { flex: 0 0 auto; white-space: nowrap; min-height: 44px; }
+.bl-row .item-name { white-space: normal; overflow-wrap: anywhere; }
+#bl-push-all { margin-top: var(--sp-1); }
 #c-reset { margin-top: var(--sp-3); }
 
 /* Sheet chi tiết: dính đáy trên điện thoại, giữa màn trên desktop. */

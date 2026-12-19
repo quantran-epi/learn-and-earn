@@ -271,7 +271,81 @@ export const isoAddDays = (iso, days) => {
 export { QUOTA, scoredOf, quotaLeft, quotaTake, lessonQuotaOf, lessonQuotaLeft, lessonQuotaTake };
 
 export function newData() {
-  return { config: { rewards: DEFAULT_REWARDS.map((r) => ({ ...r })), rate: 1, promotions: [], cheers: [...DEFAULT_CHEERS], xmasTheme: true, themeOn: { newyear: false, tet: false, birthday: false }, themePreview: null, configV: 1, shopV: 1 }, users: {}, logins: {}, sessions: {}, idem: {} };
+  return { config: { rewards: DEFAULT_REWARDS.map((r) => ({ ...r })), rewardBacklog: [], rate: 1, promotions: [], cheers: [...DEFAULT_CHEERS], xmasTheme: true, themeOn: { newyear: false, tet: false, birthday: false }, themePreview: null, configV: 1, shopV: 1 }, users: {}, logins: {}, sessions: {}, idem: {} };
+}
+
+// ===== Backlog quà admin =====
+// Quà thêm mới (admin web hoặc bot /addreward) nằm ở config.rewardBacklog, KHÔNG vào
+// config.rewards -> user không thấy, không vào hộp bí ẩn, không ảnh hưởng gì. Admin bấm
+// "Push" mới chuyển sang config.rewards + bump shopV/shopNewIds (noti "quà mới" cũ).
+// Idempotent theo id: push lần 2 không thêm lại, không bump shopV, không bắn noti 2 lần.
+export function backlogPush(config, ids, now = Date.now()) {
+  const want = [...new Set((Array.isArray(ids) ? ids : [ids]).map(String).filter(Boolean))];
+  if (!want.length) throw new Error('Chưa chọn quà nào để push');
+  config.rewardBacklog = Array.isArray(config.rewardBacklog) ? config.rewardBacklog : [];
+  config.rewards = Array.isArray(config.rewards) ? config.rewards : [];
+  const moved = [];
+  const skipped = [];
+  for (const id of want) {
+    const idx = config.rewardBacklog.findIndex((r) => r && r.id === id);
+    if (idx < 0) {
+      if (config.rewards.some((r) => r && r.id === id)) { skipped.push(id); continue; }
+      throw new Error(`Không tìm thấy quà "${id}" trong backlog`);
+    }
+    const item = config.rewardBacklog[idx];
+    if (config.rewards.some((r) => r && r.id === id)) { skipped.push(id); config.rewardBacklog.splice(idx, 1); continue; }
+    if (config.rewards.some((r) => r && String(r.name).toLowerCase() === String(item.name).toLowerCase())) {
+      throw new Error(`Đã có quà tên "${item.name}" trong danh mục`);
+    }
+    const { addedAt, ...live } = item;
+    config.rewardBacklog.splice(idx, 1);
+    config.rewards.push(live);
+    moved.push(live);
+  }
+  if (moved.length) {
+    config.rewards.sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
+    config.configV = (Number(config.configV) || 0) + 1;
+    config.shopV = (Number(config.shopV) || 1) + 1;
+    config.shopNewIds = [...(Array.isArray(config.shopNewIds) ? config.shopNewIds : []), ...moved.map((r) => r.id)].slice(-40);
+    config.lastPushAt = now;
+  }
+  return { moved, skipped };
+}
+
+// Sửa/xoá một món trong backlog (chưa live). Không đụng config.rewards, không bump shopV.
+export function applyBacklogEdit(config, op, id, field, rawValue) {
+  config.rewardBacklog = Array.isArray(config.rewardBacklog) ? config.rewardBacklog : [];
+  const idx = config.rewardBacklog.findIndex((r) => r && r.id === id);
+  if (op === 'del') {
+    if (idx < 0) throw new Error('Quà không có trong backlog');
+    if (config.rewards.some((r) => r && r.id === id)) throw new Error('Quà đã push — xoá ở danh mục');
+    const [gone] = config.rewardBacklog.splice(idx, 1);
+    return gone;
+  }
+  if (idx < 0) throw new Error('Quà không có trong backlog');
+  const r = config.rewardBacklog[idx];
+  const value = String(rawValue ?? '').trim();
+  if (field === 'name') {
+    const name = value.slice(0, 40);
+    if (!name) throw new Error('Tên không được để trống');
+    const clash = [...(config.rewards || []), ...config.rewardBacklog].some((x) => x && x.id !== id && String(x.name).toLowerCase() === name.toLowerCase());
+    if (clash) throw new Error(`Đã có quà tên "${name}" rồi`);
+    r.name = name;
+  } else if (field === 'cost') {
+    const cost = Math.round(Number(value));
+    if (!Number.isFinite(cost) || cost < 1 || cost > 50000) throw new Error('Giá phải là số từ 1 đến 50000 ✦');
+    r.cost = cost;
+  } else if (field === 'icon') {
+    const seg = Array.from(value)[0];
+    if (!seg) throw new Error('Cần một emoji');
+    r.icon = seg;
+  } else if (field === 'minStreak') {
+    if (!value || value === 'default') { delete r.minStreak; return r; }
+    const n = Math.round(Number(value));
+    if (!Number.isFinite(n) || n < 0 || n > 365) throw new Error('Streak tối thiểu phải là số từ 0 đến 365');
+    r.minStreak = n;
+  } else throw new Error('Chỉ sửa được name, cost, icon hoặc minStreak');
+  return r;
 }
 
 // ===== Chương trình khuyến mãi =====

@@ -122,6 +122,8 @@ if (Array.isArray(data.config.rewards)) {
   data.config.shopV = Number(data.config.shopV) || 1;
   if (!Array.isArray(data.config.shopNewIds)) data.config.shopNewIds = [];
 }
+// Backlog quà admin: dữ liệu cũ chưa có mảng -> khởi tạo rỗng, KHÔNG đụng danh mục/điểm user.
+if (!Array.isArray(data.config.rewardBacklog)) data.config.rewardBacklog = [];
 // shopSeenV của mỗi user là chuỗi; lần đầu thấy shopV số cũ -> coi như đã xem bản hiện tại,
 // để user cũ không bị popup "quà mới" oan.
 for (const u of Object.values(data.users || {})) {
@@ -530,16 +532,17 @@ async function adminCommand(text) {
   if (cmd === '/addreward') {
     const [costRaw, icon, ...rest] = args;
     const cost = Number(costRaw), name = rest.join(' ').trim();
-    if (!Number.isFinite(cost) || cost <= 0 || !icon || !name) return send('Dùng: /addreward 150 🌿 Theme Bạc hà');
-    const dup = data.config.rewards.find((r) => r.name.toLowerCase() === name.toLowerCase());
+    if (!Number.isFinite(cost) || cost <= 0 || !cost || cost > 50000 || !icon || !name) return send('Dùng: /addreward 150 🌿 Theme Bạc hà');
+    data.config.rewardBacklog = Array.isArray(data.config.rewardBacklog) ? data.config.rewardBacklog : [];
+    const dup = [...(data.config.rewards || []), ...data.config.rewardBacklog].find((r) => r && r.name.toLowerCase() === name.toLowerCase());
     if (dup) return send(`Đã có quà tên "${name}" rồi${dup.cost === Math.round(cost) ? ' (đúng giá này)' : ` — giá đang là ${dup.cost}✦`}.`, kb([[btn('🎁 Xem quà', 'menu:rewards')]]));
-    const item = { id: `bot-${Date.now()}`, icon, name, cost: Math.round(cost) };
-    data.config.rewards.push(item);
-    data.config.configV++;
-    data.config.shopV = (Number(data.config.shopV) || 1) + 1;
-    data.config.shopNewIds = upsertNewIds(data.config.shopNewIds, [item.id]);
+    const base = `bot-${Date.now()}`;
+    let n = 1, bid = base;
+    while ((data.config.rewards || []).some((r) => r && r.id === bid) || data.config.rewardBacklog.some((r) => r && r.id === bid)) bid = `${base}-${n++}`;
+    const item = { id: bid, icon, name, cost: Math.round(cost), addedAt: Date.now() };
+    data.config.rewardBacklog.push(item);   // vào backlog, CHƯA live — admin bấm Push mới vào danh mục
     save();
-    return send(`Đã thêm ${icon} ${name} (${Math.round(cost)}✦)`, kb([[btn('🎁 Xem quà', 'menu:rewards')]]));
+    return send(`Đã thêm ${icon} ${name} (${Math.round(cost)}✦) vào hàng chờ quà. Bấm Push trên trang quản trị để đưa vào danh mục.`, kb([[btn('🎁 Xem quà', 'menu:rewards')]]));
   }
   if (cmd === '/delreward') {
     const confirm = args.includes('!');

@@ -4,7 +4,7 @@
 import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyCheerEdit, applyRewardEdit, activeCheers, eventPhase, eventPhaseFor, eventPhaseOpen, givePoints, logCards, logPoints, newData, promotionsOf, rewardLimit, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState, EVENT_TYPES, isEventType, REGION_PIECES, regionOf, vnDayStart } from './local-state.mjs';
+import { applyCheerEdit, applyRewardEdit, applyBacklogEdit, backlogPush, activeCheers, eventPhase, eventPhaseFor, eventPhaseOpen, givePoints, logCards, logPoints, newData, promotionsOf, rewardLimit, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState, EVENT_TYPES, isEventType, REGION_PIECES, regionOf, vnDayStart } from './local-state.mjs';
 import { summarize } from './lesson-log.mjs';
 import { chainOf, turnsLeft, MINIGAMES, scheduleLabel, scheduleOf as configSchedule } from './word-chain.mjs';
 import { giftCards } from './mini-games.mjs';
@@ -229,6 +229,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       
       const now = Date.now();
       const rewards = (data.config.rewards || []).map((r) => ({ id: r.id, icon: r.icon, name: r.name, cost: r.cost, minDays: r.minDays || 0, tierOnly: !!r.tierOnly, limit: rewardLimit(r), limitRaw: Object.prototype.hasOwnProperty.call(r, 'limitPerUser') ? r.limitPerUser : Object.prototype.hasOwnProperty.call(r, 'stock') ? r.stock : '', minStreak: rewardMinStreak(r), minStreakDefault: defaultMinStreak(Number(r.originalCost ?? r.cost) || 0), minStreakOverride: r.minStreak !== undefined && r.minStreak !== null && r.minStreak !== '', streakGateMinCost: STREAK_GATE_MIN_COST }));
+      const backlog = (data.config.rewardBacklog || []).map((r) => ({ id: r.id, icon: r.icon, name: r.name, cost: r.cost, addedAt: r.addedAt || 0, minStreak: r.minStreak, minStreakDefault: defaultMinStreak(Number(r.cost) || 0), minStreakOverride: r.minStreak !== undefined && r.minStreak !== null && r.minStreak !== '', streakGateMinCost: STREAK_GATE_MIN_COST }));
       const users = Object.entries(data.users || {}).map(([id, u]) => {
         const st = u && typeof u === 'object' ? u : {};
         const orders = Array.isArray(st.redemptions) ? st.redemptions : [];
@@ -264,7 +265,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
         state: p.endsAt <= now ? 'expired' : 'running',
         rewardNames: p.scope === 'all' ? [] : p.ids.slice(0, 4).map((id) => (data.config.rewards || []).find((r) => r.id === id)?.name || id),
       })).sort((a, b) => b.endsAt - a.endsAt);
-      return json(res, { ok: true, rewards, users, eventTypes, regions, rate: data.config.rate, cheers: activeCheers(data.config), promo: activePromo(data.config), promotions, xmasTheme: data.config.xmasTheme === true, themeOn: { xmas: data.config.xmasTheme === true, newyear: data.config.themeOn?.newyear === true, tet: data.config.themeOn?.tet === true, birthday: data.config.themeOn?.birthday === true }, themePreview: THEME_KEYS.includes(data.config.themePreview) ? data.config.themePreview : null, configV: data.config.configV, shopV: data.config.shopV, eventWindows: data.config.eventWindows || {}, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null }, minigames: MINIGAMES.map((g) => ({ id: g.id, name: g.name, daily: g.daily, days: configSchedule(data.config, g.id) })), cardLog: (data.cardLog || []).slice(-200).reverse() });
+      return json(res, { ok: true, rewards, backlog, users, eventTypes, regions, rate: data.config.rate, cheers: activeCheers(data.config), promo: activePromo(data.config), promotions, xmasTheme: data.config.xmasTheme === true, themeOn: { xmas: data.config.xmasTheme === true, newyear: data.config.themeOn?.newyear === true, tet: data.config.themeOn?.tet === true, birthday: data.config.themeOn?.birthday === true }, themePreview: THEME_KEYS.includes(data.config.themePreview) ? data.config.themePreview : null, configV: data.config.configV, shopV: data.config.shopV, eventWindows: data.config.eventWindows || {}, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null }, minigames: MINIGAMES.map((g) => ({ id: g.id, name: g.name, daily: g.daily, days: configSchedule(data.config, g.id) })), cardLog: (data.cardLog || []).slice(-200).reverse() });
     }
     return denied(res);
   }
@@ -443,25 +444,69 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
 
     if (route === 'reward-add') {
       // Thêm quà mới — cùng luật với bot /addreward: không trùng tên, giá 1–50000.
+      // Từ giờ quà mới nằm ở BACKLOG (config.rewardBacklog), KHÔNG vào danh mục live:
+      // chưa bump configV/shopV, user không thấy tới khi admin bấm Push.
+      data.config.rewardBacklog = Array.isArray(data.config.rewardBacklog) ? data.config.rewardBacklog : [];
       const icon = String(body?.icon || '').trim() || '🎁';
       const name = String(body?.name || '').trim().slice(0, 40);
       const cost = Math.round(Number(body?.cost));
       if (!name) return json(res, { ok: false, error: 'Tên quà không được để trống' }, 400);
       if (!Number.isFinite(cost) || cost < 1 || cost > 50000) return json(res, { ok: false, error: 'Giá phải từ 1 đến 50000 ✦' }, 400);
-      if ((data.config.rewards || []).some((r) => r.name.toLowerCase() === name.toLowerCase())) return json(res, { ok: false, error: `Đã có quà tên "${name}"` }, 400);
-      const item = { id: `bot-${Date.now()}`, icon, name, cost };
+      const dupOf = [...(data.config.rewards || []), ...data.config.rewardBacklog].find((r) => r && String(r.name).toLowerCase() === name.toLowerCase());
+      if (dupOf) return json(res, { ok: false, error: `Đã có quà tên "${name}"${data.config.rewardBacklog.includes(dupOf) ? ' trong backlog' : ''}` }, 400);
+      const base = `bot-${Date.now()}`;
+      let n = 1, id = base;
+      while (data.config.rewards.some((r) => r && r.id === id) || data.config.rewardBacklog.some((r) => r && r.id === id)) id = `${base}-${n++}`;
+      const item = { id, icon, name, cost, addedAt: Date.now() };
       if (body?.minStreak !== undefined && body?.minStreak !== '' && body?.minStreak !== null) {
         const ms = Math.round(Number(body.minStreak));
         if (!Number.isFinite(ms) || ms < 0 || ms > 365) return json(res, { ok: false, error: 'Streak tối thiểu phải là số từ 0 đến 365' }, 400);
         item.minStreak = ms;
       }
-      data.config.rewards.push(item);
-      data.config.rewards.sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
-      data.config.configV = (Number(data.config.configV) || 0) + 1;
-      data.config.shopV = (Number(data.config.shopV) || 1) + 1;
-      data.config.shopNewIds = [...(data.config.shopNewIds || []), item.id].slice(-40);
-      log('reward-add', null, { id: item.id, name, cost }, { ip });
-      return json(res, { ok: true, reward: item });
+      data.config.rewardBacklog.push(item);
+      data.admin.log.push({ at: Date.now(), action: 'reward-add', id: item.id, name, cost, backlog: true, ip });
+      if (data.admin.log.length > LOG_MAX) data.admin.log = data.admin.log.slice(-LOG_MAX);
+      save();
+      return json(res, { ok: true, reward: item, backlog: true });
+    }
+
+    if (route === 'backlog-push') {
+      // Push quà từ backlog -> danh mục live + bump shopV/shopNewIds (noti "quà mới" cũ).
+      // Idempotent: push lại id đã live -> skipped, không bump shopV, không bắn noti lần 2.
+      // all:true = push toàn bộ backlog hiện có.
+      const backlogIds = (data.config.rewardBacklog || []).map((r) => r && r.id).filter(Boolean);
+      let ids;
+      if (body?.all === true) ids = backlogIds;
+      else if (Array.isArray(body?.ids)) ids = body.ids.map(String);
+      else if (body?.id != null) ids = [String(body.id)];
+      else ids = [];
+      if (!ids.length) return json(res, { ok: false, error: 'Chưa chọn quà nào để push' }, 400);
+      let out;
+      try { out = backlogPush(data.config, ids); }
+      catch (err) { return json(res, { ok: false, error: err.message }, 400); }
+      if (!out.moved.length && out.skipped.length === ids.length) return json(res, { ok: true, pushed: [], skipped: out.skipped, already: true, shopV: data.config.shopV });
+      data.admin.log.push({ at: Date.now(), action: 'backlog-push', ids: out.moved.map((r) => r.id), names: out.moved.map((r) => r.name), skipped: out.skipped, shopV: data.config.shopV, ip });
+      if (data.admin.log.length > LOG_MAX) data.admin.log = data.admin.log.slice(-LOG_MAX);
+      save();
+      return json(res, { ok: true, pushed: out.moved, skipped: out.skipped, shopV: data.config.shopV });
+    }
+
+    if (route === 'backlog-edit') {
+      const id = String(body?.id || '');
+      let after;
+      try { after = applyBacklogEdit(data.config, 'edit', id, String(body?.field || ''), body?.value); }
+      catch (err) { return json(res, { ok: false, error: err.message }, 400); }
+      log('backlog-edit', null, { id, name: after.name, cost: after.cost, icon: after.icon, minStreak: after.minStreak ?? null }, { ip });
+      return json(res, { ok: true, reward: { id, icon: after.icon, name: after.name, cost: after.cost, addedAt: after.addedAt || 0, minStreak: rewardMinStreak(after), minStreakOverride: after.minStreak !== undefined && after.minStreak !== null && after.minStreak !== '' } });
+    }
+
+    if (route === 'backlog-delete') {
+      const id = String(body?.id || '');
+      let gone;
+      try { gone = applyBacklogEdit(data.config, 'del', id); }
+      catch (err) { return json(res, { ok: false, error: err.message }, 400); }
+      log('backlog-delete', null, { id, name: gone.name, cost: gone.cost }, { ip });
+      return json(res, { ok: true });
     }
 
     if (route === 'orders') {
