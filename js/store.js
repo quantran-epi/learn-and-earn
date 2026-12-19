@@ -1,4 +1,5 @@
 import { get, set } from './db.js';
+import { cacheXmasFlag, cachedXmasFlag } from './xmas.js';
 
 const KEY = 'auth:v1';
 // Server công khai qua Tailscale Funnel — mặc định sẵn, user cài app không cần điền.
@@ -41,17 +42,21 @@ const defaultState = () => ({
   shopNew: null,    // { version, ids } server trả khi user CHƯA xem bản này
   promoNew: null,   // { id, percent, endsAt } đợt khuyến mãi user chưa xem popup
   secretRewards: true, // admin bật/tắt chế độ quà bí mật (mặc định bật)
+  xmasTheme: false,    // cờ server theme Giáng Sinh; thiếu = theme thường (fail-safe)
 });
 
 let state = defaultState();
 const listeners = new Set();
 
 export async function loadState() {
+  let saved = null;
   try {
-    const saved = await get(KEY);
+    saved = await get(KEY);
     if (saved && typeof saved === 'object') state = { ...state, ...saved };
   } catch { /* private mode: chạy trong bộ nhớ */ }
   if (!state.endpoint) state.endpoint = DEFAULT_ENDPOINT;
+  // Máy mới/cache trống: tin cache localStorage như splash, tránh rời splash vẫn thường rồi mới bật xmas.
+  if (!saved || typeof saved.xmasTheme !== 'boolean') state.xmasTheme = cachedXmasFlag();
   return state;
 }
 
@@ -59,7 +64,7 @@ export function getState() { return state; }
 
 export async function saveState() {
   // Chỉ giữ kết nối locally. Điểm/tiến trình/quà là dữ liệu server, nạp lại khi mở app.
-  const persistent = { userId: state.userId, username: state.username, token: state.token, endpoint: state.endpoint, configV: state.configV, shopSeenV: state.shopSeenV, regPrompted: state.regPrompted };
+  const persistent = { userId: state.userId, username: state.username, token: state.token, endpoint: state.endpoint, configV: state.configV, shopSeenV: state.shopSeenV, regPrompted: state.regPrompted, xmasTheme: state.xmasTheme };
   try { await set(KEY, persistent); } catch { /* storage blocked */ }
   listeners.forEach((fn) => fn(state));
 }
@@ -114,6 +119,7 @@ export function applyServer(data) {
   state.promoNew = data.promoNew && data.promoNew.endsAt > Date.now() ? data.promoNew : null;
   if (typeof data.rate === 'number') state.rate = data.rate;
   if (typeof data.secretRewards === 'boolean') state.secretRewards = data.secretRewards;
+  if (typeof data.xmasTheme === 'boolean') { state.xmasTheme = data.xmasTheme; cacheXmasFlag(data.xmasTheme); }
   if (typeof data.configV === 'string' && data.configV) state.configV = data.configV;
   // Thông báo quà mới: server tự dedupe theo user, chỉ trả `shopNew` khi user chưa xem.
   if (typeof data.shopV === 'string' && data.shopV) state.shopV = data.shopV;

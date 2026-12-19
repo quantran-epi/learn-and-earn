@@ -26,6 +26,23 @@
   <link rel="stylesheet" href="./css/gap-fallback.css">
   <link rel="stylesheet" href="./css/legacy-fixes.css">
   <link rel="stylesheet" href="./css/vung1.css">
+  <link rel="stylesheet" href="./css/xmas.css">
+  <!-- Theme Giáng Sinh cho splash: đọc cờ server đã cache (localStorage, đồng bộ) + ngày VN.
+       Chưa từng biết cờ / storage lỗi / ngoài 01–26/12 = theme thường (fail-safe, không nháy
+       sai theme). app.js applySeason() ghi lại cache mỗi khi cờ server đổi. -->
+  <script>
+    (function (d) {
+      try {
+        if (localStorage.getItem('xmas-theme:v1') !== '1') return;
+        // Ngày VN = UTC+7 (cùng công thức với js/xmas.js; WebView cũ không có timeZone).
+        var day = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+        if (day < '2026-12-01' || day > '2026-12-26') return;
+        d.documentElement.setAttribute('data-season', 'xmas');
+        var m = d.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', '#0B1F3C');
+      } catch (e) { /* storage bị khoá: theme thường */ }
+    })(document);
+  </script>
   <!-- Đo hệ số phóng chữ của máy (Android Settings -> Font size). Chrome nhân hệ số đó
        vào MỌI font-size kể cả px, và CSS không tắt được (text-size-adjust chỉ lo
        font-boosting). Đặt --fsc = 1/hệ số: mọi font-size trong app viết dạng
@@ -64,6 +81,131 @@
         <i style="--mx:68%;--md:9.5s;--mdl:3.3s;--mo:.55"></i>
         <i style="--mx:79%;--md:14s;--mdl:0.7s;--mo:.75;--mc:#FFD98A"></i>
         <i style="--mx:91%;--md:10.5s;--mdl:6.2s;--mo:.5"></i>
+      </div>
+    </div>
+    <!-- Trang trí Giáng Sinh cho splash: ẩn mặc định, chỉ hiện khi html[data-season="xmas"].
+         Nhẹ: SVG inline + CSS gradient, pointer-events none, không canvas/JS. -->
+    <div class="splash-xmas" aria-hidden="true">
+      <svg class="sx-moon" viewBox="0 0 120 120" focusable="false">
+        <defs>
+          <radialGradient id="sx-moonglow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFE9A8" stop-opacity=".55"/>
+            <stop offset="45%" stop-color="#FFD98A" stop-opacity=".22"/>
+            <stop offset="100%" stop-color="#FFD98A" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="sx-moonface" cx="38%" cy="34%" r="70%">
+            <stop offset="0%" stop-color="#FFFBE8"/>
+            <stop offset="65%" stop-color="#FFE9A8"/>
+            <stop offset="100%" stop-color="#FFD166"/>
+          </radialGradient>
+        </defs>
+        <circle cx="60" cy="60" r="58" fill="url(#sx-moonglow)"/>
+        <circle cx="60" cy="60" r="30" fill="url(#sx-moonface)"/>
+        <circle cx="50" cy="52" r="4" fill="#F2CE7E" opacity=".55"/>
+        <circle cx="68" cy="66" r="5.5" fill="#F2CE7E" opacity=".45"/>
+        <circle cx="57" cy="72" r="2.6" fill="#F2CE7E" opacity=".5"/>
+      </svg>
+      <svg class="sx-santa" viewBox="0 0 260 70" focusable="false">
+        <g class="sx-santa-bob">
+        <!-- tuần lộc 1 -->
+        <g transform="translate(108 18)">
+          <path d="M-8 16 L-10 30 M-2 16 L-2 30 M6 16 L8 30" stroke="#C79A6B" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+          <path d="M-15 12 Q-21 8 -19 3" stroke="#A9744A" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <ellipse cx="0" cy="10" rx="15" ry="6.5" fill="#B07C50"/>
+          <path d="M10 8 L16 0" stroke="#B07C50" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="18" cy="-2" rx="6" ry="4.2" fill="#B07C50"/>
+          <circle cx="23" cy="-1" r="2" fill="#FF5C50"/>
+          <path d="M15 -7 Q13 -14 9 -15 M17 -7 Q19 -14 23 -15" stroke="#E0BC8E" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- tuần lộc 2 -->
+        <g transform="translate(164 10)">
+          <path d="M-8 16 L-10 30 M-2 16 L-2 30 M6 16 L8 30" stroke="#C79A6B" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+          <path d="M-15 12 Q-21 8 -19 3" stroke="#A9744A" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <ellipse cx="0" cy="10" rx="15" ry="6.5" fill="#B07C50"/>
+          <path d="M10 8 L16 0" stroke="#B07C50" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="18" cy="-2" rx="6" ry="4.2" fill="#B07C50"/>
+          <circle cx="23" cy="-1" r="2" fill="#FF5C50"/>
+          <path d="M15 -7 Q13 -14 9 -15 M17 -7 Q19 -14 23 -15" stroke="#E0BC8E" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- dây cương -->
+        <path d="M80 30 Q106 26 120 26 M130 24 Q144 20 166 16" stroke="#FFD45E" stroke-width="1.4" fill="none" opacity=".8"/>
+        <!-- xe trượt tuyết -->
+        <path d="M-14 24 Q-6 42 16 42 L52 42 Q68 42 74 30 L64 30 Q60 36 50 36 L6 36 Z" fill="#C2352F"/>
+        <path d="M-18 50 L60 50 Q68 50 70 42" stroke="#FFD45E" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <ellipse cx="4" cy="30" rx="8" ry="9" fill="#FFD45E"/>
+        <!-- ông già Noel -->
+        <path d="M10 24 Q16 40 38 38 L42 26 Z" fill="#C2352F"/>
+        <ellipse cx="28" cy="22" rx="8" ry="6" fill="#FFFFFF"/>
+        <circle cx="28" cy="15" r="9.5" fill="#FFD9B8"/>
+        <path d="M18 12 L38 12 L33 0 Z" fill="#C2352F"/>
+        <rect x="17" y="11" width="22" height="4" rx="2" fill="#FFFFFF"/>
+        <circle cx="33" cy="-1" r="3" fill="#FFFFFF"/>
+        </g>
+      </svg>
+      <div class="sx-pines">
+        <svg viewBox="0 0 1200 220" preserveAspectRatio="xMidYMax slice" focusable="false">
+          <defs>
+            <linearGradient id="sx-ground" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#EAF3FF"/>
+              <stop offset="100%" stop-color="#B9D2EE"/>
+            </linearGradient>
+            <linearGradient id="sx-pine" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1E7F54"/>
+              <stop offset="100%" stop-color="#0F4C36"/>
+            </linearGradient>
+          </defs>
+          <path d="M0 176 Q160 150 340 168 Q520 184 660 172 Q820 160 980 170 Q1100 176 1200 164 L1200 220 L0 220 Z" fill="url(#sx-ground)"/>
+          <!-- cây thông trái -->
+          <g transform="translate(366 196)">
+            <rect x="-5" y="-18" width="10" height="20" rx="3" fill="#6B4A2E"/>
+            <polygon points="0,-128 -32,-78 32,-78" fill="url(#sx-pine)"/>
+            <polygon points="0,-98 -42,-44 42,-44" fill="#1B7048"/>
+            <polygon points="0,-64 -52,-6 52,-6" fill="#166140"/>
+            <path d="M0,-128 L-13,-102 Q-5,-107 0,-98 Q6,-107 13,-102 Z" fill="#FFFFFF" opacity=".95"/>
+            <path d="M0,-98 L-17,-72 Q-7,-77 0,-67 Q7,-77 17,-72 Z" fill="#FFFFFF" opacity=".9"/>
+            <polygon class="sx-star" points="0,-146 4,-137 13,-136 6,-130 8,-121 0,-126 -8,-121 -6,-130 -13,-136 -4,-137" fill="#FFD45E"/>
+          </g>
+          <g transform="translate(430 202) scale(.66)">
+            <rect x="-5" y="-16" width="10" height="18" rx="3" fill="#6B4A2E"/>
+            <polygon points="0,-122 -32,-76 32,-76" fill="url(#sx-pine)"/>
+            <polygon points="0,-92 -42,-42 42,-42" fill="#1B7048"/>
+            <polygon points="0,-60 -50,-6 50,-6" fill="#166140"/>
+            <path d="M0,-122 L-13,-98 Q-5,-103 0,-94 Q6,-103 13,-98 Z" fill="#FFFFFF" opacity=".92"/>
+          </g>
+          <g transform="translate(320 206) scale(.5)">
+            <rect x="-5" y="-14" width="10" height="16" rx="3" fill="#6B4A2E"/>
+            <polygon points="0,-112 -32,-70 32,-70" fill="#1B7048"/>
+            <polygon points="0,-78 -46,-8 46,-8" fill="#15583B"/>
+            <path d="M0,-112 L-13,-90 Q-5,-95 0,-86 Q6,-95 13,-90 Z" fill="#FFFFFF" opacity=".9"/>
+          </g>
+          <!-- cây thông phải -->
+          <g transform="translate(838 196)">
+            <rect x="-5" y="-18" width="10" height="20" rx="3" fill="#6B4A2E"/>
+            <polygon points="0,-124 -32,-76 32,-76" fill="url(#sx-pine)"/>
+            <polygon points="0,-94 -42,-42 42,-42" fill="#1B7048"/>
+            <polygon points="0,-60 -52,-6 52,-6" fill="#166140"/>
+            <path d="M0,-124 L-13,-98 Q-5,-103 0,-94 Q6,-103 13,-98 Z" fill="#FFFFFF" opacity=".95"/>
+            <path d="M0,-94 L-17,-68 Q-7,-73 0,-63 Q7,-73 17,-68 Z" fill="#FFFFFF" opacity=".9"/>
+          </g>
+          <g transform="translate(776 202) scale(.62)">
+            <rect x="-5" y="-16" width="10" height="18" rx="3" fill="#6B4A2E"/>
+            <polygon points="0,-118 -32,-74 32,-74" fill="url(#sx-pine)"/>
+            <polygon points="0,-88 -42,-40 42,-40" fill="#1B7048"/>
+            <polygon points="0,-58 -48,-6 48,-6" fill="#166140"/>
+            <path d="M0,-118 L-13,-94 Q-5,-99 0,-90 Q6,-99 13,-94 Z" fill="#FFFFFF" opacity=".92"/>
+          </g>
+          <g transform="translate(892 206) scale(.5)">
+            <rect x="-5" y="-14" width="10" height="16" rx="3" fill="#6B4A2E"/>
+            <polygon points="0,-108 -32,-68 32,-68" fill="#1B7048"/>
+            <polygon points="0,-74 -44,-8 44,-8" fill="#15583B"/>
+            <path d="M0,-108 L-13,-86 Q-5,-91 0,-82 Q6,-91 13,-86 Z" fill="#FFFFFF" opacity=".9"/>
+          </g>
+          <!-- hoa tuyết lấp lánh -->
+          <g class="sx-flk" fill="#FFFFFF" opacity=".9">
+            <circle cx="300" cy="84" r="2.4"/><circle cx="482" cy="96" r="2"/><circle cx="556" cy="60" r="2.6"/>
+            <circle cx="690" cy="88" r="2.2"/><circle cx="922" cy="80" r="2.6"/><circle cx="610" cy="118" r="1.8"/>
+          </g>
+        </svg>
       </div>
     </div>
     <div class="splash-inner">

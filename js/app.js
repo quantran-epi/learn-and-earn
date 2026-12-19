@@ -7,6 +7,7 @@ import { startTour, tourSeen } from './tour.js';
 import { eventCountdown } from './event-countdown.js';
 import { quotaLeftDaily as quotaLeft, lessonQuotaLeft } from './quota.js';
 import { traceStart, traceShown, traceAnswer, traceTimes, traceReset } from './answer-trace.js';
+import { xmasOn, cacheXmasFlag } from './xmas.js';
 
 
 // Gợi ý ngắn cho từng mức hộp, hiển thị dưới tên.
@@ -751,8 +752,8 @@ function renderHome() {
     .filter((ch) => ch.steps.length);
   $('#screen-home').innerHTML = `
     <div class="hero-quest">
-      <div class="eyebrow">NHIỆM VỤ HÔM NAY</div>
-      <h1>Hôm nay học gì nào?</h1>
+      <div class="eyebrow">${seasonOn() ? '🎄 GIÁNG SINH 2026' : 'NHIỆM VỤ HÔM NAY'}</div>
+      <h1>${seasonOn() ? 'Chúc Giáng Sinh ấm áp!' : 'Hôm nay học gì nào?'}</h1>
       <p>Chỉ cần một bài đọc, một lượt luyện và một lượt thử thách. Ngày nào cũng vậy, không mấy chốc mà giỏi.</p>
       <div class="hero-progress"><div class="track"><div class="fill" style="width:${Math.min(100, (done / goal) * 100)}%"></div></div><b>${Math.min(done, goal)}/${goal}</b></div>
       <button class="btn btn-light" id="hero-cta" type="button">${done >= goal ? '⚡ Học thêm cho đã' : `▶ Vào bài: ${esc(next.title)}`}</button>
@@ -2823,10 +2824,228 @@ async function hydrate() {
   } finally { busy = false; }
 }
 
+// Theme Giáng Sinh: bật/tắt thuần theo ngày VN (01–26/12) + cờ server, không lưu DB.
+function seasonOn() {
+  return xmasOn(Date.now(), getState().xmasTheme);
+}
+function applySeason() {
+  const on = seasonOn();
+  const root = document.documentElement;
+  if (on) { if (root.dataset.season !== 'xmas') root.dataset.season = 'xmas'; }
+  else if ('season' in root.dataset) delete root.dataset.season;
+  paintHeroArt();
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', on ? '#0B1F3C' : '#F7F6FB');
+}
+// Bức SVG Giáng Sinh ở đáy mọi .hero-quest (trời sao, trăng, cây thông tuyết, ông già Noel +
+// tuần lộc, quả cầu/chuông đèn nhấp nháy). Chèn 1 lần cho mọi .hero-quest; CSS chỉ hiện khi
+// html[data-season="xmas"], ẩn sẵn & pointer-events none nên không đụng theme thường.
+const XMAS_HERO_ART = `<div class="xmas-hero-art" aria-hidden="true">
+  <svg viewBox="0 0 900 170" preserveAspectRatio="xMidYMax slice" focusable="false">
+    <defs>
+      <linearGradient id="xh-hill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#F2F7FF"/>
+        <stop offset="100%" stop-color="#BFD6F0"/>
+      </linearGradient>
+      <linearGradient id="xh-tree" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#2C9A6A"/>
+        <stop offset="100%" stop-color="#0E4631"/>
+      </linearGradient>
+      <radialGradient id="xh-moon" cx="42%" cy="38%" r="64%">
+        <stop offset="0%" stop-color="#FFFBE6"/>
+        <stop offset="70%" stop-color="#FFE39A"/>
+        <stop offset="100%" stop-color="#FFCF6E"/>
+      </radialGradient>
+    </defs>
+    <!-- sao trời lấp lánh -->
+    <g fill="#FFFFFF" opacity=".9">
+      <circle class="xh-st xh-st1" cx="30" cy="34" r="1.5"/><circle class="xh-st xh-st2" cx="96" cy="62" r="1.1"/><circle class="xh-st xh-st3" cx="160" cy="30" r="1.4"/>
+      <circle class="xh-st xh-st4" cx="226" cy="54" r="1.1"/><circle class="xh-st xh-st1" cx="286" cy="34" r="1.4"/><circle class="xh-st xh-st2" cx="348" cy="60" r="1.1"/>
+      <circle class="xh-st xh-st3" cx="474" cy="32" r="1.5"/><circle class="xh-st xh-st4" cx="540" cy="56" r="1.1"/><circle class="xh-st xh-st1" cx="606" cy="34" r="1.4"/>
+      <circle class="xh-st xh-st2" cx="668" cy="62" r="1.1"/><circle class="xh-st xh-st3" cx="736" cy="30" r="1.4"/><circle class="xh-st xh-st4" cx="800" cy="54" r="1.2"/>
+      <circle class="xh-st xh-st1" cx="862" cy="38" r="1.5"/><circle class="xh-st xh-st2" cx="120" cy="82" r="1"/><circle class="xh-st xh-st3" cx="700" cy="80" r="1"/>
+    </g>
+    <!-- vài ngôi sao 4 cánh nhấp nháy quanh cảnh chính -->
+    <g transform="translate(306 26)"><g class="xh-glint xh-gl1"><path d="M0 -6 L1.5 -1.5 L6 0 L1.5 1.5 L0 6 L-1.5 1.5 L-6 0 L-1.5 -1.5 Z" fill="#FFF7DC"/></g></g>
+    <g transform="translate(512 22)"><g class="xh-glint xh-gl2"><path d="M0 -4.5 L1.2 -1.2 L4.5 0 L1.2 1.2 L0 4.5 L-1.2 1.2 L-4.5 0 L-1.2 -1.2 Z" fill="#FFF7DC"/></g></g>
+    <g transform="translate(656 70)"><g class="xh-glint xh-gl3"><path d="M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3 Z" fill="#FFE9A8"/></g></g>
+    <!-- đồi tuyết full bề ngang -->
+    <path d="M0 150 Q110 128 230 146 Q350 162 460 148 Q580 134 700 148 Q810 160 900 144 L900 170 L0 170 Z" fill="url(#xh-hill)"/>
+    <!-- ===== cảnh chính (giữa khung: hiện đủ trên điện thoại) ===== -->
+    <g transform="translate(241 33) scale(.85)">
+      <!-- trăng: quầng toả nhẹ + mặt trăng phập phồng sáng -->
+      <g transform="translate(122 72)">
+        <circle class="xh-moonglow" cx="0" cy="0" r="42" fill="#FFD98A" opacity=".18"/>
+        <g class="xh-moon-pulse"><circle cx="0" cy="0" r="20" fill="url(#xh-moon)"/></g>
+      </g>
+      <!-- chuỗi đèn nhấp nháy theo nhịp treo cong -->
+      <path d="M20 46 Q140 82 250 58 Q360 36 470 66" fill="none" stroke="#FFD45E" stroke-opacity=".35" stroke-width="1.2"/>
+      <g class="xh-bulb xh-b1" fill="#FFD45E"><circle cx="62" cy="55" r="7" opacity=".45"/><circle cx="62" cy="55" r="3.2"/></g>
+      <g class="xh-bulb xh-b2" fill="#FF6B5E"><circle cx="134" cy="64" r="7" opacity=".45"/><circle cx="134" cy="64" r="3"/></g>
+      <g class="xh-bulb xh-b3" fill="#7FE3B0"><circle cx="206" cy="63" r="7" opacity=".45"/><circle cx="206" cy="63" r="3.2"/></g>
+      <g class="xh-bulb xh-b4" fill="#7FC8FF"><circle cx="288" cy="52" r="7" opacity=".45"/><circle cx="288" cy="52" r="3"/></g>
+      <g class="xh-bulb xh-b5" fill="#FFD45E"><circle cx="364" cy="49" r="7" opacity=".45"/><circle cx="364" cy="49" r="3.2"/></g>
+      <!-- quả cầu treo đung đưa quanh điểm buộc -->
+      <g transform="translate(440 34)">
+        <g class="xh-swing">
+          <line x1="0" y1="0" x2="0" y2="18" stroke="#FFD45E" stroke-width="1" opacity=".7"/>
+          <rect x="-3" y="15" width="6" height="3.4" rx="1.2" fill="#FFD45E"/>
+          <circle cx="0" cy="26" r="8" fill="#E2503F"/>
+          <path d="M-5 24 Q-3 22 -1 24" stroke="#FFB4A6" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        </g>
+      </g>
+      <!-- cây thông trái -->
+      <g transform="translate(52 156)">
+        <rect x="-4" y="-14" width="8" height="16" rx="2.5" fill="#6B4A2E"/>
+        <polygon points="0,-96 -24,-58 24,-58" fill="url(#xh-tree)"/>
+        <polygon points="0,-72 -32,-30 32,-30" fill="#1B7048"/>
+        <polygon points="0,-46 -40,-2 40,-2" fill="#166140"/>
+        <path d="M0,-96 L-10,-76 Q-4,-80 0,-73 Q4,-80 10,-76 Z" fill="#FFFFFF" opacity=".95"/>
+        <path d="M0,-72 L-13,-52 Q-5,-56 0,-49 Q5,-56 13,-52 Z" fill="#FFFFFF" opacity=".9"/>
+        <polygon points="0,-112 3,-105 10,-104 5,-99 6,-92 0,-96 -6,-92 -5,-99 -10,-104 -3,-105" fill="#FFD45E"/>
+      </g>
+      <g transform="translate(96 160) scale(.66)">
+        <rect x="-4" y="-12" width="8" height="14" rx="2.5" fill="#6B4A2E"/>
+        <polygon points="0,-92 -24,-56 24,-56" fill="url(#xh-tree)"/>
+        <polygon points="0,-68 -32,-28 32,-28" fill="#1B7048"/>
+        <polygon points="0,-42 -38,-2 38,-2" fill="#166140"/>
+        <path d="M0,-92 L-10,-72 Q-4,-76 0,-69 Q4,-76 10,-72 Z" fill="#FFFFFF" opacity=".92"/>
+      </g>
+      <!-- túp lều ánh sáng ấm: khói bay lên (3 bụi khói lệch nhịp) + cửa sổ ấm thở nhẹ -->
+      <g transform="translate(250 142)">
+        <g fill="#F4F8FF" opacity=".75">
+          <circle class="xh-smoke xh-sm1" cx="14" cy="-46" r="4"/>
+          <circle class="xh-smoke xh-sm2" cx="17" cy="-52" r="5"/>
+          <circle class="xh-smoke xh-sm3" cx="13" cy="-49" r="3.4"/>
+        </g>
+        <rect x="-22" y="-18" width="44" height="24" rx="4" fill="#5B3A2A"/>
+        <polygon points="-28,-16 0,-36 28,-16" fill="#F7F1E6"/>
+        <polygon points="0,-36 28,-16 10,-16" fill="#DCE7F5"/>
+        <circle class="xh-winglow" cx="0" cy="-4" r="15" fill="#FFD45E" opacity=".22"/>
+        <rect class="xh-window" x="-8" y="-10" width="16" height="12" rx="2" fill="#FFD45E"/>
+      </g>
+      <!-- cây thông phải -->
+      <g transform="translate(432 158)">
+        <rect x="-4" y="-14" width="8" height="16" rx="2.5" fill="#6B4A2E"/>
+        <polygon points="0,-94 -24,-56 24,-56" fill="url(#xh-tree)"/>
+        <polygon points="0,-70 -32,-28 32,-28" fill="#1B7048"/>
+        <polygon points="0,-44 -40,-2 40,-2" fill="#166140"/>
+        <path d="M0,-94 L-10,-74 Q-4,-78 0,-71 Q4,-78 10,-74 Z" fill="#FFFFFF" opacity=".95"/>
+        <path d="M0,-70 L-13,-50 Q-5,-54 0,-47 Q5,-54 13,-50 Z" fill="#FFFFFF" opacity=".9"/>
+      </g>
+      <g transform="translate(390 162) scale(.62)">
+        <rect x="-4" y="-12" width="8" height="14" rx="2.5" fill="#6B4A2E"/>
+        <polygon points="0,-88 -24,-54 24,-54" fill="url(#xh-tree)"/>
+        <polygon points="0,-64 -32,-26 32,-26" fill="#1B7048"/>
+        <polygon points="0,-40 -38,-2 38,-2" fill="#166140"/>
+        <path d="M0,-88 L-10,-70 Q-4,-74 0,-67 Q4,-74 10,-70 Z" fill="#FFFFFF" opacity=".92"/>
+      </g>
+      <g fill="#FFFFFF" opacity=".92">
+        <circle cx="170" cy="112" r="2"/><circle cx="224" cy="94" r="1.7"/><circle cx="300" cy="106" r="2.1"/>
+        <circle cx="366" cy="86" r="1.7"/><circle cx="34" cy="116" r="1.8"/><circle cx="462" cy="110" r="2"/>
+      </g>
+    </g>
+    <!-- ===== ông già Noel + tuần lộc bay ngang chậm (nhấp nhô nhẹ) =====
+         Lớp ngoài chạy translate ngang 50s; lớp trong .xh-bob nhấp nhô lên xuống 2.6s. -->
+    <g class="xh-fly">
+      <g class="xh-bob">
+        <g transform="translate(0 44) scale(.62)">
+          <!-- dây cương nối xe với 2 tuần lộc -->
+          <path d="M100 22 Q126 17 140 17 M150 15 Q166 11 188 8" stroke="#FFD45E" stroke-width="2.4" fill="none" opacity=".8"/>
+          <g transform="translate(128 20)">
+            <path d="M-8 16 L-10 30" stroke="#C79A6B" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+            <path d="M-2 16 L-2 30" stroke="#C79A6B" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+            <path d="M6 16 L8 30" stroke="#C79A6B" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+            <ellipse cx="0" cy="10" rx="15" ry="6.5" fill="#B07C50"/>
+            <path d="M10 8 L16 0" stroke="#B07C50" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="18" cy="-2" rx="6" ry="4.2" fill="#B07C50"/><circle cx="23" cy="-1" r="2" fill="#FF5C50"/>
+            <path d="M15 -7 Q13 -14 9 -15 M17 -7 Q19 -14 23 -15" stroke="#E0BC8E" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(184 12)">
+            <path d="M-8 16 L-10 30" stroke="#C79A6B" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+            <path d="M-2 16 L-2 30" stroke="#C79A6B" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+            <path d="M6 16 L8 30" stroke="#C79A6B" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+            <ellipse cx="0" cy="10" rx="15" ry="6.5" fill="#B07C50"/>
+            <path d="M10 8 L16 0" stroke="#B07C50" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="18" cy="-2" rx="6" ry="4.2" fill="#B07C50"/><circle cx="23" cy="-1" r="2" fill="#FF5C50"/>
+            <path d="M15 -7 Q13 -14 9 -15 M17 -7 Q19 -14 23 -15" stroke="#E0BC8E" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          </g>
+          <path d="M-14 24 Q-6 42 16 42 L52 42 Q68 42 74 30 L64 30 Q60 36 50 36 L6 36 Z" fill="#C2352F"/>
+          <path d="M-18 50 L60 50 Q68 50 70 42" stroke="#FFD45E" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <path d="M10 24 Q16 40 38 38 L42 26 Z" fill="#C2352F"/>
+          <ellipse cx="28" cy="22" rx="8" ry="6" fill="#FFFFFF"/>
+          <circle cx="28" cy="15" r="9.5" fill="#FFD9B8"/>
+          <path d="M18 12 L38 12 L33 0 Z" fill="#C2352F"/>
+          <rect x="17" y="11" width="22" height="4" rx="2" fill="#FFFFFF"/>
+          <circle cx="33" cy="-1" r="3" fill="#FFFFFF"/>
+        </g>
+      </g>
+    </g>
+    <!-- ===== cây thông hai bên cho màn rộng (điện thoại cắt mất) ===== -->
+    <g transform="translate(46 158) scale(.62)">
+      <rect x="-4" y="-12" width="8" height="14" rx="2.5" fill="#6B4A2E"/>
+      <polygon points="0,-90 -24,-56 24,-56" fill="url(#xh-tree)"/>
+      <polygon points="0,-66 -32,-28 32,-28" fill="#1B7048"/>
+      <polygon points="0,-42 -38,-2 38,-2" fill="#166140"/>
+      <path d="M0,-90 L-10,-72 Q-4,-76 0,-69 Q4,-76 10,-72 Z" fill="#FFFFFF" opacity=".92"/>
+    </g>
+    <g transform="translate(108 160) scale(.7)">
+      <rect x="-4" y="-12" width="8" height="14" rx="2.5" fill="#6B4A2E"/>
+      <polygon points="0,-92 -24,-56 24,-56" fill="url(#xh-tree)"/>
+      <polygon points="0,-68 -32,-28 32,-28" fill="#1B7048"/>
+      <polygon points="0,-42 -38,-2 38,-2" fill="#166140"/>
+      <path d="M0,-92 L-10,-74 Q-4,-78 0,-71 Q4,-78 10,-74 Z" fill="#FFFFFF" opacity=".92"/>
+    </g>
+    <g transform="translate(160 156) scale(.5)">
+      <rect x="-4" y="-12" width="8" height="14" rx="2.5" fill="#6B4A2E"/>
+      <polygon points="0,-88 -24,-54 24,-54" fill="url(#xh-tree)"/>
+      <polygon points="0,-64 -32,-26 32,-26" fill="#1B7048"/>
+      <polygon points="0,-40 -38,-2 38,-2" fill="#166140"/>
+      <path d="M0,-88 L-10,-70 Q-4,-74 0,-67 Q4,-74 10,-70 Z" fill="#FFFFFF" opacity=".9"/>
+    </g>
+    <g transform="translate(854 158) scale(.62)">
+      <rect x="-4" y="-12" width="8" height="14" rx="2.5" fill="#6B4A2E"/>
+      <polygon points="0,-90 -24,-56 24,-56" fill="url(#xh-tree)"/>
+      <polygon points="0,-66 -32,-28 32,-28" fill="#1B7048"/>
+      <polygon points="0,-42 -38,-2 38,-2" fill="#166140"/>
+      <path d="M0,-90 L-10,-72 Q-4,-76 0,-69 Q4,-76 10,-72 Z" fill="#FFFFFF" opacity=".92"/>
+    </g>
+    <g transform="translate(792 160) scale(.7)">
+      <rect x="-4" y="-12" width="8" height="14" rx="2.5" fill="#6B4A2E"/>
+      <polygon points="0,-92 -24,-56 24,-56" fill="url(#xh-tree)"/>
+      <polygon points="0,-68 -32,-28 32,-28" fill="#1B7048"/>
+      <polygon points="0,-42 -38,-2 38,-2" fill="#166140"/>
+      <path d="M0,-92 L-10,-74 Q-4,-78 0,-71 Q4,-78 10,-74 Z" fill="#FFFFFF" opacity=".92"/>
+    </g>
+    <g transform="translate(740 156) scale(.5)">
+      <rect x="-4" y="-12" width="8" height="14" rx="2.5" fill="#6B4A2E"/>
+      <polygon points="0,-88 -24,-54 24,-54" fill="url(#xh-tree)"/>
+      <polygon points="0,-64 -32,-26 32,-26" fill="#1B7048"/>
+      <polygon points="0,-40 -38,-2 38,-2" fill="#166140"/>
+      <path d="M0,-88 L-10,-70 Q-4,-74 0,-67 Q4,-74 10,-70 Z" fill="#FFFFFF" opacity=".9"/>
+    </g>
+    <g fill="#FFFFFF" opacity=".9">
+      <circle cx="28" cy="104" r="2"/><circle cx="200" cy="124" r="1.8"/><circle cx="680" cy="118" r="1.9"/>
+      <circle cx="872" cy="100" r="2"/><circle cx="640" cy="92" r="1.6"/><circle cx="240" cy="96" r="1.6"/>
+    </g>
+  </svg>
+</div>`;
+
+function paintHeroArt() {
+  document.querySelectorAll('.hero-quest').forEach((el) => {
+    if (el.querySelector('.xmas-hero-art')) return;
+    el.insertAdjacentHTML('afterbegin', XMAS_HERO_ART);
+  });
+}
+
 function render() {
+  applySeason();
+  // Đang làm bài/thi (chưa tới kết quả): tuyết nhẹ hơn nữa, không xao nhãng không gian học.
+  document.body.classList.toggle('is-quizzing', !!(view.quiz && !view.quiz.done));
   renderStats();
   ({ home: renderHome, lesson: renderLesson, practice: renderPractice, exam: renderExam, missions: renderMissions, rewards: renderRewards, promos: renderPromos, gifts: renderGifts, collection: renderCollection, profile: renderProfile, map: renderMap, minigames: renderMinigames }[view.name] || renderHome)();
   paintPromoFab();
+  paintHeroArt();
   paintMiniFab();
   checkPromoExpiry();
 }
@@ -2897,6 +3116,7 @@ async function refreshShop() {
       if (data.promo !== undefined) getState().promo = data.promo && data.promo.endsAt > Date.now() ? data.promo : null;
       if (data.promoNew) getState().promoNew = data.promoNew;
       if (typeof data.secretRewards === 'boolean') getState().secretRewards = data.secretRewards;
+      if (typeof data.xmasTheme === 'boolean') { getState().xmasTheme = data.xmasTheme; cacheXmasFlag(data.xmasTheme); }
       shopFetchedAt = Date.now();
       await saveState();
       if (['rewards', 'home', 'promos', 'gifts'].includes(view.name)) render();
@@ -2938,6 +3158,8 @@ async function pollConn() {
     // Cờ quà bí mật đổi: gán lại danh mục để tên/icon thật (hoặc ẩn) hiện ngay.
     const secretChanged = typeof ping.secretRewards === 'boolean' && ping.secretRewards !== getState().secretRewards;
     if (secretChanged) { getState().secretRewards = ping.secretRewards; rewardsChanged = true; }
+    const xmasChanged = typeof ping.xmasTheme === 'boolean' && ping.xmasTheme !== getState().xmasTheme;
+    if (xmasChanged) { getState().xmasTheme = ping.xmasTheme; cacheXmasFlag(ping.xmasTheme); applySeason(); if (view.name === 'home') render(); }
     if (Array.isArray(ping.rewards)) {
       const before = JSON.stringify((getState().rewards || []).map((r) => [r.id, r.cost]));
       const after = JSON.stringify(ping.rewards.map((r) => [r.id, r.cost]));

@@ -791,6 +791,7 @@
   function renderConfig() {
     $('c-rate').value = state.rate;
     $('c-secret').checked = state.secretRewards !== false;
+    $('c-xmas').checked = state.xmasTheme === true;
     $('c-cheers').innerHTML = (state.cheers || []).map(function (t, i) {
       return '<li class="item item-static"><span class="item-main"><span class="item-name">' + (i + 1) + '. ' + esc(t) + '</span></span>'
         + '<button class="btn btn-ghost btn-sm" data-cheer-edit="' + i + '">Sửa</button>'
@@ -808,6 +809,19 @@
       state.secretRewards = res.body.secretRewards !== false;
       box.checked = state.secretRewards;
       note(state.secretRewards ? 'Đã bật quà bí mật' : 'Đã tắt quà bí mật — user sẽ thấy tên thật');
+    });
+  };
+
+  $('c-xmas').onchange = function () {
+    var box = this;
+    var on = box.checked;
+    box.disabled = true;
+    api('xmas-theme', { on: on }).then(function (res) {
+      box.disabled = false;
+      if (!res.body.ok) { box.checked = !on; return note(res.body.error || 'Chưa lưu được', true); }
+      state.xmasTheme = res.body.xmasTheme === true;
+      box.checked = state.xmasTheme;
+      note(state.xmasTheme ? 'Đã bật theme Giáng Sinh' : 'Đã tắt theme Giáng Sinh');
     });
   };
 

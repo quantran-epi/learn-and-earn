@@ -1,0 +1,645 @@
+/* Theme Giáng Sinh "Đêm Giáng Sinh Ấm" — CHỈ đổi màu/hiệu ứng, không đổi bố cục.
+   Bật bằng <html data-season="xmas"> (js/app.js applySeason: ngày VN 01–26/12 + cờ server
+   xmasTheme === true). Thiếu cờ / tắt cờ / ngoài ngày = không có attribute = theme thường.
+   Nạp SAU style.css. Tránh `inset` (WebView cũ không hiểu), tránh color-mix không fallback. */
+
+html[data-season="xmas"] {
+  --purple: #1E7F54;        /* nút chính: xanh thông, chữ trắng 4.98:1 */
+  --purple-dark: #145C3E;    /* chữ trên nền nhạt 7.9:1 */
+  --mint: #1B8A5E;
+  --pink: #C2352F;           /* viền focus đỏ ấm */
+  --gold: #FFC95C;
+  --bg: #FBF5EC;             /* kem ấm */
+  --ink: #232A26;
+  --ink-soft: #5E6A62;       /* 5.2:1 trên kem */
+  --line: #EFE3D2;
+  --shadow: 0 8px 24px rgba(120, 72, 30, .10);
+}
+
+/* Nền trang: quầng ấm phía trên + hoạ tiết đốm sao/tuyết đỏ-xanh rất nhạt */
+html[data-season="xmas"] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(900px 380px at 50% -120px, #FFE9C7 0%, rgba(255, 233, 199, 0) 70%),
+    radial-gradient(circle, rgba(181, 54, 54, .10) 1.6px, rgba(181, 54, 54, 0) 2.4px),
+    radial-gradient(circle, rgba(30, 127, 84, .10) 1.3px, rgba(30, 127, 84, 0) 2.2px);
+  background-size: auto, 150px 150px, 110px 110px;
+  background-repeat: no-repeat, repeat, repeat;
+}
+
+/* Tuyết rơi nhẹ toàn trang (sếp 951667323/324): vài bông nhỏ, chậm, mờ nằm SAU nội dung
+   (z-index: 0 còn .app-shell position:relative z-index:1) -> không bao giờ đè chữ/nút/đáp án,
+   không bắt tap. Lưới 240x300/120x300, quãng trôi 120px ngang 300px dọc khớp vòng lặp.
+   Chỉ transform; prefers-reduced-motion dừng hẳn (tuyết tĩnh mờ). */
+html[data-season="xmas"] body::before,
+html[data-season="xmas"] body::after {
+  content: ""; position: fixed; top: -300px; right: -120px; bottom: 0; left: -120px;
+  pointer-events: none; z-index: 0;
+  will-change: transform;
+  animation: xmas-snow-drift 24s linear infinite;
+}
+html[data-season="xmas"] .app-shell { position: relative; z-index: 1; }
+/* Khi đang làm bài/thi: lớp nền trang nhạt hơn nữa để yên tĩnh. */
+html[data-season="xmas"] body.is-quizzing::before { opacity: .5; }
+html[data-season="xmas"] body.is-quizzing::after { opacity: .4; }
+html[data-season="xmas"] body::before {
+  background-image:
+    radial-gradient(circle, rgba(126, 158, 210, .62) 1.7px, rgba(126, 158, 210, .2) 2.6px, rgba(126, 158, 210, 0) 3.4px),
+    radial-gradient(circle, rgba(126, 158, 210, .46) 1.2px, rgba(126, 158, 210, .14) 1.9px, rgba(126, 158, 210, 0) 2.6px);
+  background-size: 240px 300px, 120px 300px;
+  background-position: 30px 0, 110px 150px;
+  animation-duration: 42s;
+}
+html[data-season="xmas"] body.is-quizzing::before {
+  background-size: 240px 300px, 120px 300px;
+  animation-duration: 60s;
+}
+html[data-season="xmas"] body::after {
+  background-image:
+    radial-gradient(circle, rgba(222, 168, 76, .55) 1.1px, rgba(222, 168, 76, .14) 1.8px, rgba(222, 168, 76, 0) 2.5px),
+    radial-gradient(circle, rgba(126, 158, 210, .42) 1px, rgba(126, 158, 210, .1) 1.6px, rgba(126, 158, 210, 0) 2.2px);
+  background-size: 120px 300px, 60px 300px;
+  background-position: 170px 60px, 20px 180px;
+  animation-duration: 58s;
+  animation-delay: -14s;
+}
+html[data-season="xmas"] body.is-quizzing::after { opacity: .35; }
+@keyframes xmas-snow-drift {
+  from { transform: translate3d(120px, 0, 0); }
+  to { transform: translate3d(-120px, 300px, 0); }
+}
+
+/* Topbar / thương hiệu */
+html[data-season="xmas"] .topbar {
+  background: rgba(251, 245, 236, .92);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+}
+/* Mép tuyết phủ dưới header */
+html[data-season="xmas"] .topbar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 12px;
+  pointer-events: none; z-index: 1; opacity: .95;
+  background-image:
+    radial-gradient(circle at 10px 0, #FFFFFF 7px, rgba(255, 255, 255, 0) 7.6px),
+    radial-gradient(circle at 34px 0, #FFF8EC 6px, rgba(255, 248, 236, 0) 6.6px);
+  background-size: 48px 12px; background-repeat: repeat-x; background-position: 0 0;
+}
+html[data-season="xmas"] .brand {
+  background: linear-gradient(140deg, #B53636, #8F2430);
+  box-shadow: 0 3px 10px rgba(143, 36, 48, .30);
+}
+html[data-season="xmas"] .pill-subject {
+  border-color: #EAD6BC;
+  box-shadow: 0 2px 8px rgba(181, 54, 54, .12);
+}
+html[data-season="xmas"] .pill-subject[aria-expanded="true"] { background: #EAF4EE; border-color: var(--purple); }
+html[data-season="xmas"] .subject-menu-item[aria-checked="true"] { background: #EAF4EE; }
+
+/* Hero nhiệm vụ: trời đêm xanh đậm + sao + tuyết + hàng thông/ông già Noel (SVG chèn qua JS).
+   Padding đáy chừa chỗ cho bức SVG ở đáy banner (inline padding ở màn khác nên cần !important). */
+html[data-season="xmas"] .hero-quest {
+  isolation: isolate;
+  padding-bottom: 150px !important;
+  background: linear-gradient(150deg, #0B1F3C 0%, #123A63 48%, #1B4B5A 78%, #5A2A35 100%);
+  box-shadow: 0 14px 30px rgba(14, 44, 78, .32);
+}
+/* ánh trăng vàng ấm góc trên phải (toả dần, không có viền tròn) — toả nhẹ theo nhịp thở */
+html[data-season="xmas"] .hero-quest::after {
+  width: 260px; height: 260px; right: -70px; top: -110px; transform-origin: 50% 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 219, 122, .58) 0%, rgba(255, 196, 110, .22) 30%, rgba(255, 170, 110, .05) 55%, rgba(255, 170, 110, 0) 72%);
+  animation: xmas-moon-breathe 5.5s ease-in-out infinite alternate;
+}
+@keyframes xmas-moon-breathe {
+  from { transform: scale(.9); opacity: .72; }
+  to { transform: scale(1.14); opacity: 1; }
+}
+html[data-season="xmas"] .hero-quest .eyebrow { color: #FFE39A; opacity: 1; }
+html[data-season="xmas"] .hero-quest p { opacity: .95; color: #EEF4FF; }
+/* Tuyết rơi nhẹ trong banner (2 lớp hạt nhỏ, mờ): quãng dịch 60px ngang, 360px dọc là bội
+   chung của mọi ô lưới (rộng 120/60, cao 180/120) -> lặp khít, hạt không "nhảy" chỗ.
+   top:-360px chừa đủ quãng rơi; .hero-quest overflow:hidden cắt phần ngoài banner.
+   z-index:-1 + isolation trên .hero-quest -> nằm dưới chữ/nút, không che nội dung. */
+html[data-season="xmas"] .hero-quest::before {
+  content: ""; position: absolute; z-index: -1; left: -60px; right: -60px; top: -360px; bottom: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, .72) 1.6px, transparent 2.7px),
+    radial-gradient(circle, rgba(255, 240, 190, .62) 1.1px, transparent 2.1px);
+  background-size: 60px 180px, 60px 120px;
+  background-position: 10px 0, 30px 40px;
+  animation: xmas-fall 30s linear infinite;
+}
+@keyframes xmas-fall {
+  from { transform: translate3d(60px, 0, 0); }
+  to { transform: translate3d(-60px, 360px, 0); }
+}
+
+/* Bức SVG Giáng Sinh ở đáy hero (JS chèn .xmas-hero-art vào mọi .hero-quest khi bật mùa).
+   Mặc định ẩn; chỉ hiện nhờ attribute trên <html>. Nằm dưới chữ/nút, không bắt tap. */
+.xmas-hero-art {
+  display: none; position: absolute; left: 0; right: 0; bottom: 0; height: 150px;
+  z-index: -1; pointer-events: none; overflow: hidden;
+}
+html[data-season="xmas"] .xmas-hero-art { display: block; }
+.xmas-hero-art svg { display: block; width: 100%; height: 100%; }
+html[data-season="xmas"] .xmas-hero-art .xh-bulb { animation: xmas-bulb 2.4s ease-in-out infinite alternate; opacity: 1; }
+html[data-season="xmas"] .xmas-hero-art .xh-b1 { animation-delay: 0s; }
+html[data-season="xmas"] .xmas-hero-art .xh-b2 { animation-delay: .5s; }
+html[data-season="xmas"] .xmas-hero-art .xh-b3 { animation-delay: 1s; }
+html[data-season="xmas"] .xmas-hero-art .xh-b4 { animation-delay: 1.4s; }
+html[data-season="xmas"] .xmas-hero-art .xh-b5 { animation-delay: .8s; }
+@keyframes xmas-bulb {
+  from { opacity: .35; }
+  to { opacity: 1; }
+}
+
+/* Trang chủ: đốm sao vàng lấp lánh nhẹ phía sau nội dung (không che chữ, không bắt tap) */
+html[data-season="xmas"] #screen-home { position: relative; isolation: isolate; }
+html[data-season="xmas"] #screen-home::before {
+  content: ""; position: absolute; z-index: -1; top: 0; left: 0; right: 0; height: 420px;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(226, 176, 74, .85) 1.6px, transparent 2.6px),
+    radial-gradient(circle, rgba(30, 127, 84, .26) 2.2px, transparent 3.6px),
+    radial-gradient(circle, rgba(226, 176, 74, .6) 1.2px, transparent 2.1px);
+  background-size: 240px 150px, 310px 190px, 190px 120px;
+  background-position: 30px 20px, 120px 70px, 90px 50px;
+  animation: xmas-twinkle 3.6s ease-in-out infinite alternate;
+}
+@keyframes xmas-twinkle {
+  from { opacity: .45; }
+  to { opacity: 1; }
+}
+
+/* Nút, nhãn, lộ trình, thẻ: đổi theo biến hoặc nền nhạt xanh thông */
+html[data-season="xmas"] .step.is-current .step-dot { box-shadow: 0 0 0 4px rgba(30, 127, 84, .16); }
+/* vệt sáng nhạt và thanh tiến độ: ngả kem/xanh cho ấm đồng bộ, không còn tím */
+html[data-season="xmas"] .missions-card,
+html[data-season="xmas"] .collection-card,
+html[data-season="xmas"] .step-card,
+html[data-season="xmas"] .mission {
+  background-image: linear-gradient(180deg, rgba(255, 246, 230, .55), rgba(255, 246, 230, 0));
+}
+html[data-season="xmas"] .mission { background-color: #FFFDF8; }
+html[data-season="xmas"] .mission-bar { background: #F1E6D4; }
+html[data-season="xmas"] .mission-bar .fill { background: linear-gradient(90deg, #E6B24A, #C2352F); }
+html[data-season="xmas"] .hero-quest .track { background: rgba(255, 255, 255, .22); }
+html[data-season="xmas"] .hero-quest .fill { background: linear-gradient(90deg, #FFD45E, #FF9B6A); }
+html[data-season="xmas"] .card {
+  position: relative;
+  border-color: #F0E2CE;
+  box-shadow: 0 8px 24px rgba(120, 72, 30, .09), 0 0 0 1px rgba(30, 127, 84, .07);
+}
+/* Mép tuyết phủ trên đầu mỗi card */
+html[data-season="xmas"] .card::before {
+  content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 6px; pointer-events: none; opacity: .95;
+  background-image:
+    radial-gradient(circle at 9px 0, #FFFFFF 5px, rgba(255, 255, 255, 0) 5.6px),
+    radial-gradient(circle at 29px 0, #FFFBEF 4px, rgba(255, 251, 239, 0) 4.6px);
+  background-size: 40px 7px; background-repeat: repeat-x; background-position: 0 0;
+}
+html[data-season="xmas"] .badge-level,
+html[data-season="xmas"] .copy-btn,
+html[data-season="xmas"] .choice .letter,
+html[data-season="xmas"] .missions-badge { background: #EAF4EE; color: var(--purple-dark); }
+html[data-season="xmas"] .missions-badge.is-hot { background: linear-gradient(135deg, #E06A4A, #B53636); color: #fff; }
+html[data-season="xmas"] .chapter-badge { background: #EAF4EE; color: var(--purple-dark); }
+html[data-season="xmas"] .chapter-badge.is-clear { background: linear-gradient(145deg, #FFF3D6, #FFC94D); color: #7A4A00; }
+html[data-season="xmas"] .set-claim.is-ready {
+  background: linear-gradient(135deg, #1E7F54, #145C3E);
+  box-shadow: 0 8px 20px rgba(20, 92, 62, .30);
+}
+html[data-season="xmas"] .promo-hero {
+  background: linear-gradient(135deg, #C9463E, #8F2430);
+  box-shadow: 0 12px 28px rgba(143, 36, 48, .36), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+
+/* Các màn khác: tiêu đề đỏ ấm, tab môn xanh thông, nhiệm vụ viền "ô cửa sổ" ren kem-đỏ */
+html[data-season="xmas"] .section-head h2,
+html[data-season="xmas"] .section-head h3,
+html[data-season="xmas"] .lesson-header h2,
+html[data-season="xmas"] .missions-title { color: #962B2B; }
+html[data-season="xmas"] .subject-tab[aria-pressed="true"] {
+  background: linear-gradient(135deg, #1E7F54, #145C3E); border-color: #145C3E; color: #fff;
+}
+html[data-season="xmas"] .card.missions-card {
+  border: 1.5px solid #D9A66B;
+  box-shadow: 0 8px 24px rgba(120, 72, 30, .10), inset 0 0 0 4px #FFFDF8, inset 0 0 0 5px rgba(181, 54, 54, .30);
+}
+html[data-season="xmas"] .mission {
+  border: 1.5px solid #E3C08F;
+  box-shadow: inset 0 0 0 3px #FFFDF8, inset 0 0 0 4px rgba(181, 54, 54, .22);
+}
+html[data-season="xmas"] .card.subject-echo { border-color: #E3C08F; }
+html[data-season="xmas"] .feedback { background: #F7F1E6; }
+html[data-season="xmas"] .step.is-collected .step-card { background: linear-gradient(160deg, #FFFBF0, #FFF2D8); border-color: #F2CE7E; }
+
+/* Thanh điều hướng */
+html[data-season="xmas"] .bottom-nav {
+  background: rgba(255, 252, 246, .95);
+  border-top-color: var(--line);
+}
+html[data-season="xmas"] .nav-item.is-active { color: var(--purple); }
+/* Icon Giáng Sinh nhỏ trong nav (đổi emoji qua ::before; span vốn aria-hidden, nhãn chữ giữ nguyên) */
+html[data-season="xmas"] .nav-item span { font-size: 0; filter: none; }
+html[data-season="xmas"] .nav-item span::before { font-size: calc(20px * var(--fsc, 1)); line-height: 1.2; }
+html[data-season="xmas"] .nav-item[data-nav="home"] span::before { content: "🎄"; }
+html[data-season="xmas"] .nav-item[data-nav="practice"] span::before { content: "🔔"; }
+html[data-season="xmas"] .nav-item[data-nav="exam"] span::before { content: "⛄"; }
+html[data-season="xmas"] .nav-item[data-nav="missions"] span::before { content: "🎅"; }
+html[data-season="xmas"] .nav-item[data-nav="rewards"] span::before { content: "🎁"; }
+html[data-season="xmas"] .nav-item[data-nav="profile"] span::before { content: "🦌"; }
+@media (min-width: 900px) {
+  html[data-season="xmas"] .bottom-nav { background: var(--card); border-color: var(--line); }
+  html[data-season="xmas"] .nav-item.is-active { background: #EAF4EE; }
+}
+
+/* ===== Splash Giáng Sinh ("Đêm Giáng Sinh") =====
+   HTML có sẵn .splash-xmas (SVG trăng, ông già Noel + tuần lộc, rừng thông tuyết). Chỉ hiện
+   khi <html data-season="xmas"> — set sớm bởi script inline trong index.html từ cache cờ
+   server (localStorage 'xmas-theme:v1') + ngày VN; thiếu cache / tắt cờ / ngoài ngày = theme
+   thường ngay từ khung đầu, không nháy sai theme. */
+.splash-xmas { display: none; }
+html[data-season="xmas"] .splash {
+  --sp-ink: #FFF7E6;
+  --sp-ink-soft: #CFE0F5;
+  --sp-accent: #FFC95C;
+  --sp-accent-2: #FF8A7C;
+  --sp-line: rgba(255, 255, 255, .20);
+  color: var(--sp-ink);
+  background:
+    radial-gradient(70% 46% at 80% 12%, rgba(255, 214, 120, .26) 0%, rgba(255, 214, 120, 0) 64%),
+    linear-gradient(180deg, #091A33 0%, #10315A 44%, #1A4462 72%, #15413C 100%);
+}
+html[data-season="xmas"] .splash.is-failed { background: #0D2440; }
+html[data-season="xmas"] .splash.is-failed #splash-text { color: #FFE29A; }
+html[data-season="xmas"] .splash-xmas {
+  display: block; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 0;
+  pointer-events: none; overflow: hidden;
+}
+html[data-season="xmas"] .splash-cloud.cl1 { background: radial-gradient(closest-side, rgba(255, 214, 120, .20), transparent 72%); }
+html[data-season="xmas"] .splash-cloud.cl2 { background: radial-gradient(closest-side, rgba(120, 190, 255, .22), transparent 72%); }
+html[data-season="xmas"] .splash-cloud.cl3 { background: radial-gradient(closest-side, rgba(110, 220, 170, .18), transparent 74%); }
+html[data-season="xmas"] .splash-sheen {
+  background: linear-gradient(104deg, transparent 38%, rgba(255, 244, 214, .16) 47%, rgba(255, 244, 214, .05) 52%, transparent 62%);
+}
+html[data-season="xmas"] .splash-title { color: #FFF8E8; text-shadow: 0 2px 0 rgba(4, 16, 34, .45), 0 10px 26px rgba(0, 0, 0, .40); }
+html[data-season="xmas"] .splash-title-accent {
+  background: linear-gradient(100deg, #FFE7A6 0%, #FFC95C 26%, #FF9B6A 48%, #FFE08A 66%, #FFD45E 86%, #FFE7A6 100%);
+  background-size: 260% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  text-shadow: 0 2px 0 rgba(4, 16, 34, .35), 0 8px 22px rgba(255, 140, 90, .28);
+}
+html[data-season="xmas"] .splash-tag { color: #FFE3AE; }
+html[data-season="xmas"] .splash-bar { background: rgba(255, 255, 255, .18); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .30); }
+html[data-season="xmas"] .splash-bar span { background: linear-gradient(90deg, #FFD45E, #FF9B6A 55%, #6FE3A0); box-shadow: 0 0 12px rgba(255, 196, 100, .55); }
+html[data-season="xmas"] .splash-text { color: #E4EEFA; }
+html[data-season="xmas"] .splash-foot { color: #1E3A56; opacity: .85; bottom: calc(10px + var(--safe-bottom)); }
+html[data-season="xmas"] .splash-halo {
+  background: radial-gradient(closest-side, rgba(255, 214, 120, .50), rgba(255, 150, 120, .18) 46%, transparent 74%);
+}
+html[data-season="xmas"] .splash-floor {
+  background: radial-gradient(ellipse at center, rgba(4, 18, 38, .42), transparent 70%);
+}
+html[data-season="xmas"] .splash-spark.s2 { background: #FFFFFF; }
+html[data-season="xmas"] .splash-spark.s3 { background: #FFD45E; }
+html[data-season="xmas"] .splash-spark.s4 { background: #9BE7FF; }
+html[data-season="xmas"] .splash-spark.s5 { background: #FF9B8A; }
+/* Hạt sáng bay lên của bản gốc -> bông tuyết rơi xuống nhẹ */
+html[data-season="xmas"] .splash-motes i {
+  top: -8px; bottom: auto; width: 4px; height: 4px; background: #FFFFFF;
+  animation-name: xmas-splash-snow;
+}
+@keyframes xmas-splash-snow {
+  0%   { opacity: 0; transform: translate3d(0, 0, 0) scale(.7); }
+  12%  { opacity: var(--mo, .7); }
+  80%  { opacity: calc(var(--mo, .7) * .5); }
+  100% { opacity: 0; transform: translate3d(12px, 108vh, 0) scale(1); }
+}
+/* Trăng, ông già Noel + tuần lộc bay ngang, rừng thông tuyết dưới chân */
+html[data-season="xmas"] .sx-moon {
+  position: absolute; top: calc(30px + env(safe-area-inset-top, 0px)); right: 18px;
+  width: 108px; height: 108px; opacity: .96;
+}
+html[data-season="xmas"] .sx-santa {
+  position: absolute; top: calc(58px + env(safe-area-inset-top, 0px)); left: 0; width: 210px; height: auto;
+  opacity: .96; animation: xmas-santa-fly 24s linear infinite;
+}
+@keyframes xmas-santa-fly {
+  from { transform: translate3d(-230px, 0, 0); }
+  50%  { transform: translate3d(50vw, -10px, 0); }
+  to   { transform: translate3d(calc(100vw + 20px), 0, 0); }
+}
+html[data-season="xmas"] .sx-pines {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 150px;
+}
+html[data-season="xmas"] .sx-pines svg {
+  position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+  display: block; width: 100%; min-width: 720px; height: 100%;
+}
+@media (min-width: 900px) {
+  html[data-season="xmas"] .sx-moon { top: 46px; right: 7%; width: 150px; height: 150px; }
+  html[data-season="xmas"] .sx-santa { top: 84px; width: 260px; }
+  html[data-season="xmas"] .sx-pines { height: 230px; }
+}
+
+/* ===== HOẠT ẢNH (chỉ transform + opacity; lớp trang trí pointer-events:none) ===== */
+
+/* --- Hero: sao lấp lánh (4 nhịp), sao 4 cánh xoay-nhấp nháy, trăng thở, quả cầu đung đưa,
+       khói lều bay lên, cửa sổ ấm thở, ông già Noel + tuần lộc bay ngang (44s) + nhấp nhô (2.6s) --- */
+html[data-season="xmas"] .xmas-hero-art .xh-st { transform-box: fill-box; transform-origin: center; animation: xmas-star 2.8s ease-in-out infinite alternate; }
+html[data-season="xmas"] .xmas-hero-art .xh-st1 { animation-duration: 2.6s; animation-delay: 0s; }
+html[data-season="xmas"] .xmas-hero-art .xh-st2 { animation-duration: 3.3s; animation-delay: .7s; }
+html[data-season="xmas"] .xmas-hero-art .xh-st3 { animation-duration: 2.2s; animation-delay: 1.3s; }
+html[data-season="xmas"] .xmas-hero-art .xh-st4 { animation-duration: 3.9s; animation-delay: .4s; }
+@keyframes xmas-star {
+  from { opacity: .25; transform: scale(.7); }
+  to   { opacity: 1; transform: scale(1.25); }
+}
+html[data-season="xmas"] .xmas-hero-art .xh-glint { transform-box: fill-box; transform-origin: center; animation: xmas-glint 3s ease-in-out infinite; }
+html[data-season="xmas"] .xmas-hero-art .xh-gl1 { animation-duration: 3.2s; animation-delay: .2s; }
+html[data-season="xmas"] .xmas-hero-art .xh-gl2 { animation-duration: 2.6s; animation-delay: 1.1s; }
+html[data-season="xmas"] .xmas-hero-art .xh-gl3 { animation-duration: 3.8s; animation-delay: 1.8s; }
+@keyframes xmas-glint {
+  0%, 100% { opacity: .15; transform: scale(.35) rotate(0deg); }
+  50%      { opacity: 1; transform: scale(1.15) rotate(45deg); }
+}
+html[data-season="xmas"] .xmas-hero-art .xh-moonglow { transform-box: fill-box; transform-origin: center; animation: xmas-hero-glow 5.5s ease-in-out infinite alternate; }
+@keyframes xmas-hero-glow {
+  from { opacity: .12; transform: scale(.9); }
+  to   { opacity: .36; transform: scale(1.16); }
+}
+html[data-season="xmas"] .xmas-hero-art .xh-moon-pulse { transform-box: fill-box; transform-origin: center; animation: xmas-moon-face 5.5s ease-in-out infinite alternate; }
+@keyframes xmas-moon-face {
+  from { transform: scale(.96); }
+  to   { transform: scale(1.05); }
+}
+html[data-season="xmas"] .xmas-hero-art .xh-swing { transform-box: fill-box; transform-origin: 50% 0%; animation: xmas-swing 3.4s ease-in-out infinite alternate; }
+@keyframes xmas-swing {
+  from { transform: rotate(-8deg); }
+  to   { transform: rotate(8deg); }
+}
+html[data-season="xmas"] .xmas-hero-art .xh-smoke { transform-box: fill-box; transform-origin: center; animation: xmas-smoke 3.2s ease-out infinite; }
+html[data-season="xmas"] .xmas-hero-art .xh-sm1 { animation-delay: 0s; }
+html[data-season="xmas"] .xmas-hero-art .xh-sm2 { animation-delay: -1.1s; }
+html[data-season="xmas"] .xmas-hero-art .xh-sm3 { animation-delay: -2.2s; }
+@keyframes xmas-smoke {
+  0%   { opacity: 0; transform: translate3d(0, 4px, 0) scale(.55); }
+  25%  { opacity: .8; }
+  100% { opacity: 0; transform: translate3d(-10px, -24px, 0) scale(1.6); }
+}
+html[data-season="xmas"] .xmas-hero-art .xh-window { animation: xmas-window 2.8s ease-in-out infinite alternate; }
+@keyframes xmas-window {
+  from { opacity: .72; }
+  to   { opacity: 1; }
+}
+html[data-season="xmas"] .xmas-hero-art .xh-winglow { transform-box: fill-box; transform-origin: center; animation: xmas-hero-glow 2.8s ease-in-out infinite alternate; }
+html[data-season="xmas"] .xmas-hero-art .xh-fly { animation: xmas-hero-fly 44s linear infinite; }
+html[data-season="xmas"] .xmas-hero-art .xh-bob { animation: xmas-hero-bob 2.6s ease-in-out infinite alternate; }
+@keyframes xmas-hero-fly {
+  from { transform: translateX(-180px); }
+  to   { transform: translateX(940px); }
+}
+@keyframes xmas-hero-bob {
+  from { transform: translateY(-3px); }
+  to   { transform: translateY(3px); }
+}
+
+/* --- Header/brand: sao lấp lánh nhẹ trên nền đỏ; nút/CTA phản hồi khi tap --- */
+html[data-season="xmas"] .brand { position: relative; overflow: hidden; }
+html[data-season="xmas"] .brand::after {
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none;
+  background-image:
+    radial-gradient(circle at 90% 22%, #FFF7DC 1.4px, transparent 2.6px),
+    radial-gradient(circle at 74% 78%, #FFE7A6 1.1px, transparent 2.2px),
+    radial-gradient(circle at 8% 24%, rgba(255, 255, 255, .95) 1px, transparent 2px),
+    radial-gradient(circle at 97% 82%, rgba(255, 244, 210, .9) 1px, transparent 2px);
+  animation: xmas-brand-twinkle 2.6s ease-in-out infinite alternate;
+}
+@keyframes xmas-brand-twinkle {
+  from { opacity: .25; }
+  to   { opacity: 1; }
+}
+html[data-season="xmas"] .btn,
+html[data-season="xmas"] .subject-tab,
+html[data-season="xmas"] .choice,
+html[data-season="xmas"] .icon-btn,
+html[data-season="xmas"] .step-card { transition: transform .12s ease, filter .12s ease, box-shadow .12s ease; }
+html[data-season="xmas"] .btn:active { transform: translateY(1px) scale(.95); filter: brightness(.93); box-shadow: 0 2px 8px rgba(20, 92, 62, .28); }
+html[data-season="xmas"] .btn-light:active { box-shadow: 0 2px 8px rgba(120, 72, 30, .20); }
+html[data-season="xmas"] .subject-tab:active,
+html[data-season="xmas"] .choice:active,
+html[data-season="xmas"] .icon-btn:active { transform: scale(.96); filter: brightness(.96); }
+html[data-season="xmas"] .step:active .step-card { transform: scale(.985); filter: brightness(.97); }
+
+/* --- Chuyển màn: fade + trượt lên nhẹ (bỏ qua #screen-map vì canvas fixed bên trong) --- */
+html[data-season="xmas"] .screen:not([hidden]):not(#screen-map) { animation: xmas-screen-in .3s ease-out both; }
+@keyframes xmas-screen-in {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* --- Heading: gradient đỏ-vàng chạy nhẹ (không áp .missions-title vì có emoji) --- */
+html[data-season="xmas"] .section-head h2,
+html[data-season="xmas"] .section-head h3,
+html[data-season="xmas"] .lesson-header h2 {
+  background-image: linear-gradient(100deg, #962B2B 0%, #B5382F 26%, #D9952F 46%, #B5382F 62%, #962B2B 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+  animation: xmas-head-shimmer 6s linear infinite;
+}
+@keyframes xmas-head-shimmer {
+  from { background-position: 0% 50%; }
+  to   { background-position: 220% 50%; }
+}
+
+/* --- Viền ren card nhiệm vụ: lớp phủ vàng nhấp nháy qua opacity (không animate box-shadow) --- */
+html[data-season="xmas"] .mission { position: relative; }
+html[data-season="xmas"] .card.missions-card::after,
+html[data-season="xmas"] .mission::after {
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none;
+  border-radius: inherit; opacity: 0;
+  animation: xmas-lace 3.6s ease-in-out infinite alternate;
+}
+html[data-season="xmas"] .card.missions-card::after { box-shadow: inset 0 0 0 5px rgba(226, 164, 60, .82), inset 0 0 14px rgba(255, 201, 92, .42); }
+html[data-season="xmas"] .mission::after { box-shadow: inset 0 0 0 4px rgba(226, 164, 60, .78), inset 0 0 10px rgba(255, 201, 92, .38); }
+html[data-season="xmas"] .mission:nth-child(2n)::after { animation-delay: 1.2s; }
+@keyframes xmas-lace {
+  from { opacity: 0; }
+  to   { opacity: .85; }
+}
+
+/* --- Nav: emoji Giáng Sinh nhún nhẹ, mục đang chọn nhảy rõ hơn --- */
+html[data-season="xmas"] .nav-item span::before { display: inline-block; animation: xmas-nav-bounce 2.8s ease-in-out infinite; }
+html[data-season="xmas"] .nav-item[data-nav="home"] span::before { animation-delay: 0s; }
+html[data-season="xmas"] .nav-item[data-nav="practice"] span::before { animation-delay: .35s; }
+html[data-season="xmas"] .nav-item[data-nav="exam"] span::before { animation-delay: .7s; }
+html[data-season="xmas"] .nav-item[data-nav="missions"] span::before { animation-delay: 1.05s; }
+html[data-season="xmas"] .nav-item[data-nav="rewards"] span::before { animation-delay: 1.4s; }
+html[data-season="xmas"] .nav-item[data-nav="profile"] span::before { animation-delay: 1.75s; }
+html[data-season="xmas"] .nav-item.is-active span::before { animation-name: xmas-nav-hop; animation-duration: 1.5s; animation-delay: 0s; }
+@keyframes xmas-nav-bounce {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-2.5px); }
+}
+@keyframes xmas-nav-hop {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40%      { transform: translateY(-4px) scale(1.12); }
+  60%      { transform: translateY(0) scale(.98); }
+}
+
+/* --- Splash: ông già Noel nhấp nhô, sao thông nhấp nháy, hoa tuyết lấp lánh, hộp quà nghiêng-nảy.
+       (Bay ngang 24s, tuyết bay, progress bar, shimmer "and Earn", hộp xoay 16s/mở nắp lấy từ style.css) --- */
+html[data-season="xmas"] .sx-santa-bob { animation: xmas-santa-bob 2.8s ease-in-out infinite; }
+@keyframes xmas-santa-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+html[data-season="xmas"] .sx-star { transform-box: fill-box; transform-origin: center; animation: xmas-star 2.2s ease-in-out infinite alternate; }
+html[data-season="xmas"] .sx-flk { animation: xmas-flake 2.8s ease-in-out infinite alternate; }
+@keyframes xmas-flake {
+  from { opacity: .35; }
+  to   { opacity: 1; }
+}
+html[data-season="xmas"] .splash-gift { transform-origin: 50% 100%; animation: xmas-gift-rock 3.6s ease-in-out infinite; }
+@keyframes xmas-gift-rock {
+  0%, 100% { transform: translateY(0) rotate(-2.5deg); }
+  50%      { transform: translateY(-9px) rotate(2.5deg); }
+}
+
+/* ===== Tuyết rơi nhẹ trên các màn có lớp nền riêng che tuyết trang (sếp 951667324) =====
+   Tuyết trang nằm sau .app-shell (z-index 0). Màn nào có lớp phủ riêng / nằm ngoài .app-shell
+   (dialog top-layer, modal tối, bản đồ 3D nền #0a0d1c, bản nhẹ, splash) thì tự có tuyết mờ:
+   ::before phía sau nội dung của lớp đó (hoặc phần trong suốt), pointer-events:none, chỉ transform.
+   Cùng quãng dịch 60px ngang / 300px dọc, lưới đều là ước của 60 và 300 -> lặp khít. */
+
+/* Chỉ cần 1 bộ keyframes cho các lớp tuyết nhẹ trên nền tối (màn làm bài/thi dùng lại
+   tuyết trang đã giảm hạt cho gọn). */
+@keyframes xmas-snow-fall {
+  from { transform: translate3d(60px, 0, 0); }
+  to   { transform: translate3d(-60px, 300px, 0); }
+}
+
+/* Bản đồ vùng đất 3D (canvas nền tối #0a0d1c) + bản nhẹ 2D: tuyết nằm ngay trên nền, dưới
+   nhãn/nút/sheet (các lớp UI đều có z-index >= 4 hoặc stacking riêng). */
+html[data-season="xmas"] .vung1-root:not([hidden])::before,
+html[data-season="xmas"] .vung1-root .v1-lite::before {
+  content: ""; position: fixed; top: -300px; right: -60px; bottom: 0; left: -60px;
+  pointer-events: none; z-index: 1;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, .62) 1.5px, rgba(190, 220, 255, .16) 2.3px, rgba(190, 220, 255, 0) 3px),
+    radial-gradient(circle, rgba(255, 244, 206, .5) 1.05px, rgba(255, 232, 168, .12) 1.7px, rgba(255, 232, 168, 0) 2.3px);
+  background-size: 120px 300px, 60px 300px;
+  background-position: 30px 0, 90px 130px;
+  animation: xmas-snow-fall 46s linear infinite;
+}
+/* Bản nhẹ 2D: tuyết riêng nằm trong .v1-lite (host ::before tắt khi có [data-lite] để không chồng 2 lớp). */
+html[data-season="xmas"] .vung1-root[data-lite]::before { content: none; }
+html[data-season="xmas"] .vung1-root .v1-lite::before { position: fixed; z-index: 0; }
+html[data-season="xmas"] .vung1-root .v1-lite > * { position: relative; z-index: 1; }
+/* 3D: nút/lời nhắc/nhãn nằm trên tuyết (tuyết z-index 1) -> không đè chữ/nút. */
+html[data-season="xmas"] .vung1-root .ui,
+html[data-season="xmas"] .vung1-root .zoomhint { z-index: 3; }
+
+/* Modal mở quà (nền tối gần đặc + blur): tuyết nhẹ phía sau sân khấu/chữ, không đè chữ/nút. */
+html[data-season="xmas"] .reward-modal.is-open::before {
+  content: ""; position: absolute; top: -300px; right: -60px; bottom: 0; left: -60px;
+  pointer-events: none; z-index: 0;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, .66) 1.6px, rgba(190, 220, 255, .18) 2.5px, rgba(190, 220, 255, 0) 3.3px),
+    radial-gradient(circle, rgba(255, 244, 206, .52) 1.1px, rgba(255, 232, 168, .14) 1.8px, rgba(255, 232, 168, 0) 2.5px);
+  background-size: 120px 300px, 60px 300px;
+  background-position: 20px 0, 80px 120px;
+  animation: xmas-snow-fall 44s linear infinite;
+}
+
+/* Modal AI (nền mờ + khay trắng): tuyết rơi nhẹ trên phần nền tối phía sau khay, không đè chữ. */
+html[data-season="xmas"] .ai-modal::before {
+  content: ""; position: absolute; top: -300px; right: -60px; bottom: 0; left: -60px;
+  pointer-events: none; z-index: -1;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, .55) 1.5px, rgba(190, 220, 255, .14) 2.3px, rgba(190, 220, 255, 0) 3px);
+  background-size: 120px 300px;
+  background-position: 30px 0;
+  animation: xmas-snow-fall 46s linear infinite;
+}
+
+/* Hộp xác nhận (dialog top-layer, nằm trên body nên tuyết trang bị backdrop che): tuyết nhẹ
+   trên nền backdrop tối phía sau hộp, dưới hộp trắng -> không che chữ. */
+html[data-season="xmas"] dialog.confirm-modal::backdrop {
+  background-color: rgba(24, 16, 52, .5);
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, .5) 1.5px, transparent 2.4px),
+    radial-gradient(circle, rgba(255, 244, 206, .4) 1.1px, transparent 1.9px);
+  background-size: 120px 300px, 60px 300px;
+  background-repeat: repeat;
+  animation: xmas-backdrop-fall 46s linear infinite;
+}
+@keyframes xmas-backdrop-fall {
+  from { background-position: 0 0, 30px 60px; }
+  to   { background-position: 120px 300px, 150px 360px; }
+}
+
+/* Tôn trọng giảm chuyển động: tắt HẲN mọi animation/transition của theme, giữ dáng tĩnh đẹp.
+   (Rule toàn cục chỉ ép duration .01ms -> animation lặp sẽ giật liên tục, nên phải none !important.) */
+@media (prefers-reduced-motion: reduce) {
+  html[data-season="xmas"] .sx-santa, .sx-santa-bob, .sx-star, .sx-flk, .splash-motes i { animation: none !important; }
+  html[data-season="xmas"] .hero-quest::before,
+  html[data-season="xmas"] .hero-quest::after,
+  html[data-season="xmas"] #screen-home::before,
+  html[data-season="xmas"] body::before,
+  html[data-season="xmas"] body::after,
+  html[data-season="xmas"] .vung1-root:not([hidden])::before,
+  html[data-season="xmas"] .vung1-root[data-lite]::before,
+  html[data-season="xmas"] .vung1-root .v1-lite::before,
+  html[data-season="xmas"] .reward-modal.is-open::before,
+  html[data-season="xmas"] .ai-modal::before,
+  html[data-season="xmas"] dialog.confirm-modal::backdrop,
+  html[data-season="xmas"] .xmas-hero-art .xh-bulb,
+  html[data-season="xmas"] .xmas-hero-art .xh-st,
+  html[data-season="xmas"] .xmas-hero-art .xh-glint,
+  html[data-season="xmas"] .xmas-hero-art .xh-moonglow,
+  html[data-season="xmas"] .xmas-hero-art .xh-moon-pulse,
+  html[data-season="xmas"] .xmas-hero-art .xh-swing,
+  html[data-season="xmas"] .xmas-hero-art .xh-smoke,
+  html[data-season="xmas"] .xmas-hero-art .xh-window,
+  html[data-season="xmas"] .xmas-hero-art .xh-winglow,
+  html[data-season="xmas"] .xmas-hero-art .xh-fly,
+  html[data-season="xmas"] .xmas-hero-art .xh-bob,
+  html[data-season="xmas"] .brand::after,
+  html[data-season="xmas"] .screen,
+  html[data-season="xmas"] .section-head h2,
+  html[data-season="xmas"] .section-head h3,
+  html[data-season="xmas"] .lesson-header h2,
+  html[data-season="xmas"] .card.missions-card::after,
+  html[data-season="xmas"] .mission::after,
+  html[data-season="xmas"] .nav-item span::before,
+  html[data-season="xmas"] .splash-gift { animation: none !important; }
+  html[data-season="xmas"] .btn,
+  html[data-season="xmas"] .subject-tab,
+  html[data-season="xmas"] .choice,
+  html[data-season="xmas"] .icon-btn,
+  html[data-season="xmas"] .step-card { transition: none !important; }
+  html[data-season="xmas"] #screen-home::before { opacity: .7; }
+  html[data-season="xmas"] body::before { opacity: .6; }
+  html[data-season="xmas"] body::after { opacity: .55; }
+  html[data-season="xmas"] body.is-quizzing::before,
+  html[data-season="xmas"] body.is-quizzing::after { opacity: .45; }
+  html[data-season="xmas"] .xmas-hero-art .xh-bulb { opacity: .9; }
+  html[data-season="xmas"] .xmas-hero-art .xh-st { opacity: 1; }
+  html[data-season="xmas"] .xmas-hero-art .xh-glint { opacity: .95; }
+  html[data-season="xmas"] .xmas-hero-art .xh-moonglow { opacity: .28; }
+  html[data-season="xmas"] .xmas-hero-art .xh-smoke { opacity: .7; }
+  html[data-season="xmas"] .xmas-hero-art .xh-window { opacity: 1; }
+  html[data-season="xmas"] .xmas-hero-art .xh-winglow { opacity: .3; }
+  html[data-season="xmas"] .xmas-hero-art .xh-fly { transform: translateX(340px); }
+  html[data-season="xmas"] .brand::after { opacity: .8; }
+  html[data-season="xmas"] .section-head h2,
+  html[data-season="xmas"] .section-head h3,
+  html[data-season="xmas"] .lesson-header h2 { background-position: 0% 50%; -webkit-text-fill-color: #962B2B; color: #962B2B; }
+  html[data-season="xmas"] .card.missions-card::after,
+  html[data-season="xmas"] .mission::after { opacity: .4; }
+  html[data-season="xmas"] .sx-santa { left: auto; right: 18px; top: calc(150px + env(safe-area-inset-top, 0px)); width: 170px; transform: none; }
+  html[data-season="xmas"] .splash-motes { display: none; }
+}
