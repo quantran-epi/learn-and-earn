@@ -30,42 +30,32 @@
   <link rel="stylesheet" href="./css/newyear.css">
   <link rel="stylesheet" href="./css/tet.css">
   <link rel="stylesheet" href="./css/birthday.css">
-  <!-- Theme Giáng Sinh cho splash: đọc cờ server đã cache (localStorage, đồng bộ) + ngày VN.
-       Chưa từng biết cờ / storage lỗi / ngoài 01–26/12 = theme thường (fail-safe, không nháy
-       sai theme). app.js applySeason() ghi lại cache mỗi khi cờ server đổi. -->
+  <!-- Theme cho splash: tính từ NGÀY VN ngay khi mở app (không chờ server/cache), ưu tiên
+       Tết Nguyên đán > Tết Dương lịch > Noel > Happy Birthday (1 theme, khớp js/seasons.js).
+       Cửa sổ: Tết 04–09/02/2027 · New Year 30/12–02/01 · Noel 01–26/12/2026 · Sinh nhật 28/12.
+       Ngoại lệ: cache server cho biết admin đã tắt HẾT theme (xmas '0' + 3 cờ kia 0/missing)
+       thì về theme thường. Cache trống/cũ chỉ Noel = không rõ -> vẫn theo lịch ngày.
+       Bật thử nghiệm: chỉ quantrandev (cache 'theme-preview:v1', server chỉ trả cho đúng user). -->
   <script>
     (function (d) {
       try {
-        if (localStorage.getItem('xmas-theme:v1') !== '1') return;
         // Ngày VN = UTC+7 (cùng công thức với js/xmas.js; WebView cũ không có timeZone).
         var day = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
-        if (day < '2026-12-01' || day > '2026-12-26') return;
-        d.documentElement.setAttribute('data-season', 'xmas');
-        var m = d.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute('content', '#0B1F3C');
-      } catch (e) { /* storage bị khoá: theme thường */ }
-    })(document);
-  </script>
-  <!-- 3 theme mùa mới: đọc cờ server đã cache (localStorage 'theme-flags:v1') + ngày VN.
-       Ưu tiên Tết Nguyên đán > Tết Dương lịch > Noel > Happy Birthday (chỉ 1 theme, khớp js/seasons.js;
-       cache do server giữ 1 cờ, đây chỉ là phòng hờ cache cũ).
-       Thiếu cache / storage lỗi / ngoài cửa sổ ngày = theme thường (fail-safe). -->
-  <script>
-    (function (d) {
-      try {
-        var f = JSON.parse(localStorage.getItem('theme-flags:v1') || '{}') || {};
-        // Ngày VN = UTC+7.
-        var day = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
         var md = day.slice(5);
-        // Cửa sổ ngày phải khớp js/seasons.js (TET_FROM/TET_END, NEWYEAR_FROM/NEWYEAR_END, BIRTHDAY_FROM/BIRTHDAY_END).
         var s = '';
-        // Bật thử nghiệm: CHỈ quantrandev (server chỉ trả themePreview cho đúng user này; splash
-        // chỉ có cache 'theme-preview:v1' khi user đã đăng nhập quantrandev).
         var pv = localStorage.getItem('theme-preview-owner:v1') === 'u:quantrandev' ? localStorage.getItem('theme-preview:v1') : null;
         if (pv === 'tet' || pv === 'newyear' || pv === 'xmas' || pv === 'birthday') s = pv;
-        else if (f.tet === 1 && day >= '2027-02-04' && day <= '2027-02-09') s = 'tet';
-        else if (f.newyear === 1 && (md >= '12-30' || md <= '01-02')) s = 'newyear';
-        else if (f.birthday === 1 && md === '12-28' && !d.documentElement.getAttribute('data-season')) s = 'birthday';
+        else {
+          var xf = localStorage.getItem('xmas-theme:v1');
+          var f = JSON.parse(localStorage.getItem('theme-flags:v1') || '{}') || {};
+          var adminOff = xf === '0' && f.newyear !== 1 && f.tet !== 1 && f.birthday !== 1;
+          if (!adminOff) {
+            if (day >= '2027-02-04' && day <= '2027-02-09') s = 'tet';
+            else if (md >= '12-30' || md <= '01-02') s = 'newyear';
+            else if (day >= '2026-12-01' && day <= '2026-12-26') s = 'xmas';
+            else if (md === '12-28') s = 'birthday';
+          }
+        }
         if (!s) return;
         d.documentElement.setAttribute('data-season', s);
         var m = d.querySelector('meta[name="theme-color"]');

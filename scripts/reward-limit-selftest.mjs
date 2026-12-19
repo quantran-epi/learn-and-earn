@@ -105,8 +105,8 @@ const count = (d, item) => (d.users["u:rltest"].redemptions || []).filter((r) =>
   assert.deepEqual({ limit: cw.limit, bought: cw.bought, soldOut: cw.soldOut }, { limit: 1, bought: 1, soldOut: true }, 'hết lượt -> soldOut');
 }
 
-// Chế độ quà bí mật: mặc định bật (ẩn), admin tắt -> clientRewards trả tên/icon thật,
-// món tierOnly đã mở khoá vẫn lộ như cũ, id/giá/minDays giữ nguyên.
+// Quà bí mật LUÔN ẩn (bỏ công tắc admin): cờ cũ secretRewards:false bị bỏ qua, món tierOnly
+// tự lộ tên thật khi user đủ điều kiện, id/giá/minDays giữ nguyên.
 {
   const { d } = setup();
   const uid = 'u:rltest';
@@ -116,15 +116,29 @@ const count = (d, item) => (d.users["u:rltest"].redemptions || []).filter((r) =>
   const onMasked = on.filter((r) => r.masked);
   assert.ok(onMasked.length >= 6, 'mặc định bật: có món bị ẩn');
   assert.ok(onMasked.every((r) => r.name === 'Quà bí mật' && r.icon === '❓'), 'bật: tên/icon bị thay');
-  d.config.secretRewards = false;
-  const off = clientRewards(d.config, uid, low);
-  const allDefs = new Map(d.config.rewards.map((r) => [r.id, r]));
-  assert.equal(off.filter((r) => r.masked).length, 0, 'tắt: không còn cờ masked');
-  assert.ok(off.every((r) => r.name === (allDefs.get(r.id)?.name || r.name) && r.icon !== '❓'), 'tắt: trả tên/icon thật');
-  assert.equal(off.length, on.length, 'tắt: vẫn đủ danh mục');
-  d.config.secretRewards = true;
-  const again = clientRewards(d.config, uid, low);
-  assert.equal(again.filter((r) => r.masked).length, onMasked.length, 'bật lại: ẩn như cũ');
+  d.config.secretRewards = false;   // cờ cũ trong data.json: phải bị bỏ qua hoàn toàn
+  const legacy = clientRewards(d.config, uid, low);
+  assert.equal(legacy.filter((r) => r.masked).length, onMasked.length, 'cờ cũ secretRewards:false bị bỏ qua: vẫn ẩn như cũ');
+  assert.ok(legacy.filter((r) => r.masked).every((r) => r.name === 'Quà bí mật' && r.icon === '❓'), 'cờ cũ: tên/icon vẫn bị thay');
+  assert.equal(legacy.length, on.length, 'cờ cũ: vẫn đủ danh mục');
+  // User đủ điều kiện (activeDays + streak tier) -> món tierOnly tự lộ tên thật, món ẩn thường vẫn ẩn.
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+  const elig = { activeDays: 999, streakDate: today, streak: 999, rewards: [], redemptions: [] };
+  const hi = clientRewards(d.config, uid, elig);
+  const defs = new Map(d.config.rewards.map((r) => [r.id, r]));
+  const tier = d.config.rewards.filter((r) => r.tierOnly);
+  assert.ok(tier.length > 0, 'có món tierOnly');
+  for (const r of tier) {
+    const got = hi.find((x) => x.id === r.id);
+    assert.equal(got.name, defs.get(r.id).name, 'đủ điều kiện: tierOnly lộ tên thật ' + r.id);
+    assert.notEqual(got.icon, '❓', 'đủ điều kiện: tierOnly lộ icon thật ' + r.id);
+    assert.equal(got.masked, undefined);
+  }
+  const lowTier = on.find((x) => x.id === tier[0].id);
+  assert.equal(lowTier.name, 'Quà bí mật', 'chưa đủ điều kiện: tierOnly vẫn ẩn');
+  // Chưa mở khoá streak tier (activeDays đủ nhưng streak thấp) -> vẫn ẩn.
+  const noStreak = clientRewards(d.config, uid, { activeDays: 999, streakDate: today, streak: 0, rewards: [], redemptions: [] });
+  assert.ok(noStreak.filter((r) => r.masked).length >= tier.length, 'thiếu streak: quà bí mật vẫn ẩn');
 }
 
-console.log('OK — giới hạn quà: mặc định theo bậc 10/5/3/2/1, hộp bí ẩn vô hạn, override thắng, dưới/đúng/vượt, admin sửa & mở khoá, per-user, API trực tiếp bị chặn; quà bí mật bật/tắt');
+console.log('OK — giới hạn quà: mặc định theo bậc 10/5/3/2/1, hộp bí ẩn vô hạn, override thắng, dưới/đúng/vượt, admin sửa & mở khoá, per-user, API trực tiếp bị chặn; quà bí mật luôn ẩn, cờ cũ bỏ qua, đủ điều kiện tự lộ');

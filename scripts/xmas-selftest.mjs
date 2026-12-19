@@ -70,7 +70,7 @@ const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 assert.ok(sw.includes("'./css/xmas.css'") && sw.includes("'./js/xmas.js'"), 'sw.js SHELL khai css/js của theme');
 // --- 5) Splash Giáng Sinh: cache cờ server + script inline đọc cache trước khi gọi mạng, fail-safe ---
 assert.ok(idx.includes('xmas-theme:v1') && idx.includes('splash-xmas'), 'splash đọc cache cờ + có khối trang trí xmas');
-assert.ok(/if \(localStorage\.getItem\('xmas-theme:v1'\) !== '1'\) return;/.test(idx), 'thiếu cache = theme thường (không nháy sai theme)');
+assert.ok(!idx.includes("if (localStorage.getItem('xmas-theme:v1') !== '1') return;"), 'splash không còn chặn theo cache cũ: theme tính theo ngày VN ngay lần mở đầu');
 assert.ok(css.includes('.splash-xmas') && css.includes('html[data-season="xmas"] .sx-santa') && /\.sx-santa,[\s\S]{0,200}animation: none !important/.test(css), 'splash xmas tắt animation khi reduced-motion');
 assert.ok(css.includes('.xmas-hero-art') && css.includes('body::before'), 'hero art + tuyết toàn trang có CSS');
 const store = readFileSync(new URL('../js/store.js', import.meta.url), 'utf8');

@@ -271,7 +271,7 @@ export const isoAddDays = (iso, days) => {
 export { QUOTA, scoredOf, quotaLeft, quotaTake, lessonQuotaOf, lessonQuotaLeft, lessonQuotaTake };
 
 export function newData() {
-  return { config: { rewards: DEFAULT_REWARDS.map((r) => ({ ...r })), rate: 1, promotions: [], cheers: [...DEFAULT_CHEERS], secretRewards: true, xmasTheme: true, themeOn: { newyear: false, tet: false, birthday: false }, themePreview: null, configV: 1, shopV: 1 }, users: {}, logins: {}, sessions: {}, idem: {} };
+  return { config: { rewards: DEFAULT_REWARDS.map((r) => ({ ...r })), rate: 1, promotions: [], cheers: [...DEFAULT_CHEERS], xmasTheme: true, themeOn: { newyear: false, tet: false, birthday: false }, themePreview: null, configV: 1, shopV: 1 }, users: {}, logins: {}, sessions: {}, idem: {} };
 }
 
 // ===== Chương trình khuyến mãi =====
@@ -394,9 +394,8 @@ export function effectiveRewards(config, now = Date.now()) {  const running = ru
 // ngay ở server, không chỉ giấu ở UI. Vẫn giữ id/giá/minDays để app vẽ thẻ ❓ và bấm được.
 export function clientRewards(config, userId = '', state = {}, now = Date.now()) {
   const list = effectiveRewards(config, now);
-  // Admin bật/tắt chế độ quà bí mật (mặc định bật = giữ hiện trạng). Tắt -> trả tên/icon thật.
-  const maskOn = config?.secretRewards !== false;
-  const masked = maskOn ? maskedRewardIds(list, userId) : new Set();
+  // Quà bí mật LUÔN ẩn danh (không còn công tắc admin / cờ config.secretRewards cũ bị bỏ qua).
+  const masked = maskedRewardIds(list, userId);
   const owned = new Set([...(state.rewards || []), ...(state.redemptions || []).map((r) => r && r.rewardId)]);
   const liveStreak = streakForClient(state);
   const days = daysFor(state.activeDays || 0, liveStreak);

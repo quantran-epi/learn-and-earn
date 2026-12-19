@@ -42,7 +42,6 @@ const defaultState = () => ({
   shopSeenV: '',    // bản user đã báo (máy này) — chặn popup lặp
   shopNew: null,    // { version, ids } server trả khi user CHƯA xem bản này
   promoNew: null,   // { id, percent, endsAt } đợt khuyến mãi user chưa xem popup
-  secretRewards: true, // admin bật/tắt chế độ quà bí mật (mặc định bật)
   xmasTheme: false,    // cờ server theme Giáng Sinh; thiếu = theme thường (fail-safe)
   themeOn: {},         // cờ server 3 theme mùa mới { newyear, tet, birthday }; thiếu = tắt (fail-safe)
   themePreview: null,  // bật thử nghiệm theme (chỉ user quantrandev; server chỉ trả cho đúng user này)
@@ -124,7 +123,6 @@ export function applyServer(data) {
     : [];
   state.promoNew = data.promoNew && data.promoNew.endsAt > Date.now() ? data.promoNew : null;
   if (typeof data.rate === 'number') state.rate = data.rate;
-  if (typeof data.secretRewards === 'boolean') state.secretRewards = data.secretRewards;
   if (typeof data.xmasTheme === 'boolean') { state.xmasTheme = data.xmasTheme; cacheXmasFlag(data.xmasTheme); }
   if (data.themeOn && typeof data.themeOn === 'object') { state.themeOn = data.themeOn; cacheThemeFlags(data.themeOn); }
   if (data.themePreview !== undefined) { state.themePreview = state.userId === PREVIEW_USER && data.themePreview ? data.themePreview : null; cachePreview(state.themePreview, state.userId); }

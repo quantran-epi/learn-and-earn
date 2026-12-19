@@ -1947,9 +1947,8 @@ function renderRewards() {
   const s = getState();
   // Danh sách thật (kể cả món bị ẩn) — để tra giá/cấp khi user bấm thẻ ❓.
   const all = s.rewards || [];
-  // Admin tắt chế độ quà bí mật (server trả secretRewards:false) -> không tự ẩn gì thêm.
-  const maskOn = s.secretRewards !== false;
-  const masked = maskOn ? maskedRewardIds(all, s.userId) : new Set();
+  // Quà bí mật LUÔN ẩn danh (không có công tắc admin); món tierOnly tự lộ khi user đủ điều kiện.
+  const masked = maskedRewardIds(all, s.userId);
   const list = [...s.rewards].sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
   const pendingCount = (s.redemptions || []).filter((r) => !r.fulfilled && !r.sold).reduce((m, r) => { m[r.rewardId] = (m[r.rewardId] || 0) + 1; return m; }, {});
   const days = daysFor(s.activeDays || 0, s.streak || 0);
@@ -1991,13 +1990,13 @@ function renderRewards() {
       const needLv = level.lv < gate.level.lv;
       const needDays = gate.minDays > days;
       const needStreak = minStreak > liveStreak;
-      const secret = maskOn && !!r.tierOnly && !r.mystery;
+      const secret = !!r.tierOnly && !r.mystery;
       // Ẩn danh: 3 món đắt nhất + 3–4 món ngẫu nhiên khác cấp. Quà tierOnly lộ khi đủ ngày;
       // món ẩn thường lộ sau khi user đã đổi (lúc đó xem lại đơn là thấy).
       const owned = (s.owned || []).includes(r.id) || (s.redemptions || []).some((x) => x.rewardId === r.id);
       // Server đã xoá tên/icon món ẩn (r.masked); `masked` là bản tính tại chỗ phòng khi
       // danh mục cũ còn trong cache. Món tierOnly lộ khi đủ ngày.
-      const hidden = maskOn && !r.mystery && !owned && (secret ? !unlocked : (!!r.masked || masked.has(r.id)));
+      const hidden = !r.mystery && !owned && (secret ? !unlocked : (!!r.masked || masked.has(r.id)));
       const lvLeft = Math.max(0, gate.level.days - days);
       const label = r.mystery ? 'Mở hộp' : 'Đổi ngay';
       const hot = !r.mystery && cost >= 3000;
@@ -2040,7 +2039,7 @@ function renderRewards() {
     const gate = rewardGate(r || {});
     const ms = gate.minStreak || 0;
     if (ms > 0 && ms > liveStreak && level.lv >= gate.level.lv && gate.minDays <= days) toast(`🔒 Món này cần chuỗi streak tối thiểu ${ms} ngày — bạn đang có ${liveStreak} ngày liên tiếp. Cần thêm ${ms - liveStreak} ngày nữa!`);
-    else if (r?.tierOnly) toast(maskOn ? `🔒 Quà bí mật — chỉ mở sau ${gate.minDays} ngày học chăm (bạn có ${days})${ms > 0 ? ` và streak ${ms} ngày` : ''}. Chăm đều rồi sẽ biết là gì!` : `🔒 Món này chỉ mở sau ${gate.minDays} ngày học chăm (bạn có ${days})${ms > 0 ? ` và streak ${ms} ngày` : ''}. Cố lên!`);
+    else if (r?.tierOnly) toast(`🔒 Quà bí mật — chỉ mở sau ${gate.minDays} ngày học chăm (bạn có ${days})${ms > 0 ? ` và streak ${ms} ngày` : ''}. Chăm đều rồi sẽ biết là gì!`);
     else toast(`🔒 Món này mở ở Cấp ${gate.level.lv} ${gate.level.emoji} — cần ${gate.level.days} ngày học${ms > 0 ? ` và streak ${ms} ngày` : ''}. Cố lên!`);
   }; });
   wireSellButtons(s);
@@ -2051,7 +2050,7 @@ function renderRewards() {
     const id = b.dataset.reward;
     const r = s.rewards.find((x) => x.id === id);
     const cost = Number(r?.cost) || 0;
-    const hidden = maskOn && !r?.mystery && (!!r?.masked || masked.has(id));   // món ẩn: không lộ tên trong xác nhận
+    const hidden = !r?.mystery && (!!r?.masked || masked.has(id));   // món ẩn: không lộ tên trong xác nhận
     let ok = false;
     try {
       ok = await confirmDialog({
@@ -3393,7 +3392,6 @@ async function refreshShop() {
       if (Array.isArray(data.promotions)) getState().promotions = data.promotions;
       if (data.promo !== undefined) getState().promo = data.promo && data.promo.endsAt > Date.now() ? data.promo : null;
       if (data.promoNew) getState().promoNew = data.promoNew;
-      if (typeof data.secretRewards === 'boolean') getState().secretRewards = data.secretRewards;
       if (typeof data.xmasTheme === 'boolean') { getState().xmasTheme = data.xmasTheme; cacheXmasFlag(data.xmasTheme); }
       if (data.themeOn && typeof data.themeOn === 'object') { getState().themeOn = data.themeOn; cacheThemeFlags(data.themeOn); }
       if (data.themePreview !== undefined) { getState().themePreview = getState().userId === PREVIEW_USER && data.themePreview ? data.themePreview : null; cachePreview(getState().themePreview, getState().userId); }
@@ -3435,9 +3433,6 @@ async function pollConn() {
     // Danh mục quà server đã tính sẵn giá sau khuyến mãi. Ping trả kèm `rewards` — phải
     // gán vào state, nếu không popup hiện mà giá vẫn là bản cũ cho tới khi mở lại app.
     let rewardsChanged = false;
-    // Cờ quà bí mật đổi: gán lại danh mục để tên/icon thật (hoặc ẩn) hiện ngay.
-    const secretChanged = typeof ping.secretRewards === 'boolean' && ping.secretRewards !== getState().secretRewards;
-    if (secretChanged) { getState().secretRewards = ping.secretRewards; rewardsChanged = true; }
     const xmasChanged = typeof ping.xmasTheme === 'boolean' && ping.xmasTheme !== getState().xmasTheme;
     if (xmasChanged) { getState().xmasTheme = ping.xmasTheme; cacheXmasFlag(ping.xmasTheme); applySeason(); if (view.name === 'home') render(); }
     const themeChanged = !!(ping.themeOn && typeof ping.themeOn === 'object' && JSON.stringify(ping.themeOn) !== JSON.stringify(getState().themeOn || {}));
@@ -3449,7 +3444,7 @@ async function pollConn() {
     if (Array.isArray(ping.rewards)) {
       const before = JSON.stringify((getState().rewards || []).map((r) => [r.id, r.cost]));
       const after = JSON.stringify(ping.rewards.map((r) => [r.id, r.cost]));
-      if (before !== after || secretChanged) { getState().rewards = ping.rewards; rewardsChanged = true; }
+      if (before !== after) { getState().rewards = ping.rewards; rewardsChanged = true; }
     }
     if (Array.isArray(ping.promotions)) getState().promotions = ping.promotions;
     // Khuyến mãi admin vừa bật: cập nhật trong RAM để nút nổi hiện ngay, rồi bật popup.

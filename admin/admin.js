@@ -790,7 +790,6 @@
   // ---------- Cấu hình ----------
   function renderConfig() {
     $('c-rate').value = state.rate;
-    $('c-secret').checked = state.secretRewards !== false;
     renderThemes();
     var pv = $('c-pv');
     if (pv) pv.value = ['xmas', 'newyear', 'tet', 'birthday'].indexOf(state.themePreview) >= 0 ? state.themePreview : '';
@@ -800,19 +799,6 @@
         + '<button class="btn btn-ghost btn-sm danger" data-cheer-del="' + i + '" aria-label="Xoá câu ' + (i + 1) + '">Xoá</button></li>';
     }).join('') || '<li><p class="muted">Chưa có câu nào.</p></li>';
   }
-
-  $('c-secret').onchange = function () {
-    var box = this;
-    var on = box.checked;
-    box.disabled = true;
-    api('secret-rewards', { on: on }).then(function (res) {
-      box.disabled = false;
-      if (!res.body.ok) { box.checked = !on; return note(res.body.error || 'Chưa lưu được', true); }
-      state.secretRewards = res.body.secretRewards !== false;
-      box.checked = state.secretRewards;
-      note(state.secretRewards ? 'Đã bật quà bí mật' : 'Đã tắt quà bí mật — user sẽ thấy tên thật');
-    });
-  };
 
   var THEME_COPY = {
     xmas: ['theme Giáng Sinh', 'c-theme-xmas'],

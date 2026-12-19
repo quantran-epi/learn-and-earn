@@ -208,6 +208,7 @@ assert.equal(activeSeason(at('2027-06-15T03:00:00Z'), all, xmasOn, 'hacker'), nu
     await start();
     const onDisk = JSON.parse(readFileSync(file, 'utf8'));
     assert.deepEqual(themeFlagsOf(onDisk.config), only('tet'), 'boot: 4 cờ true -> chỉ giữ Tết Nguyên đán, tắt phần còn lại');
+    assert.equal('secretRewards' in onDisk.config, false, 'boot xoá cờ cũ config.secretRewards (quà bí mật luôn ẩn)');
     assert.equal(onDisk.users['u:quantrandev'].xp, 123, 'boot không mất dữ liệu user quantrandev');
     assert.equal(onDisk.users['u:zouk_'].xp, 456, 'boot không mất dữ liệu user zouk_');
     const reg = await fetch(base + '/', { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.20' }, body: JSON.stringify({ type: 'register', username: 'themecheck' }) }).then((r) => r.json());
@@ -340,9 +341,75 @@ for (const [season, cssFile, emoji] of [['newyear', 'newyear', '🎆'], ['tet', 
   assert.ok(rm.includes('.splash-motes { display: none; }'), cssFile + ': reduced-motion ẩn hạt splash');
 }
 assert.ok(sw.includes("'./js/seasons.js'"), 'sw.js SHELL khai js/seasons.js');
-assert.ok(idx.includes('theme-flags:v1') && idx.includes("day >= '2027-02-04' && day <= '2027-02-09'") && idx.includes("md >= '12-30' || md <= '01-02'") && idx.includes("md === '12-28'"), 'splash inline đọc cache cờ + đúng cửa sổ ngày VN');
-// Thứ tự ưu tiên trong inline script: tet trước newyear trước birthday
-assert.ok(idx.indexOf("s = 'tet'") < idx.indexOf("s = 'newyear'") && idx.indexOf("s = 'newyear'") < idx.indexOf("s = 'birthday'") && idx.includes("&& !d.documentElement.getAttribute('data-season')"), 'ưu tiên Tết > New Year > Sinh nhật và không đè Noel đã gắn');
+assert.ok(idx.includes('theme-flags:v1') && idx.includes("day >= '2027-02-04' && day <= '2027-02-09'") && idx.includes("md >= '12-30' || md <= '01-02'") && idx.includes("md === '12-28'") && idx.includes("day >= '2026-12-01' && day <= '2026-12-26'"), 'splash inline đúng cửa sổ ngày VN của 4 theme');
+// Bug splash (sếp 951667337): lần MỞ ĐẦU của ngày kích hoạt phải hiện theme mới NGAY theo lịch ngày VN,
+// không chờ cache/server. Thứ tự ưu tiên trong inline script: Tết > New Year > Noel > Sinh nhật.
+assert.ok(idx.indexOf("s = 'tet'") < idx.indexOf("s = 'newyear'") && idx.indexOf("s = 'newyear'") < idx.indexOf("s = 'xmas'") && idx.indexOf("s = 'xmas'") < idx.indexOf("s = 'birthday'"), 'ưu tiên Tết > New Year > Noel > Sinh nhật');
+// Chạy THẬT script inline của index.html trong vm với ngày giả + localStorage giả.
+{
+  const vm = await import('node:vm');
+  const head = idx.slice(0, idx.indexOf('</head>'));
+  const scripts = [...head.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).filter((js) => js.includes('data-season'));
+  assert.equal(scripts.length, 1, 'đúng 1 script inline theme trong <head>');
+  const runSplash = (iso, cache) => {
+    const store = { ...(cache || {}) };
+    const attrs = {};
+    const meta = { content: '', setAttribute: function (k, v) { if (k === 'content') this.content = v; } };
+    const document = {
+      documentElement: {
+        setAttribute: (k, v) => { attrs[k] = v; },
+        getAttribute: (k) => (k in attrs ? attrs[k] : null),
+      },
+      querySelector: (sel) => (sel === 'meta[name="theme-color"]' ? meta : null),
+    };
+    const localStorage = {
+      getItem: (k) => (k in store ? String(store[k]) : null),
+      setItem: (k, v) => { store[k] = String(v); },
+      removeItem: (k) => { delete store[k]; },
+    };
+    const fixedNow = at(iso);
+    const RealDate = Date;
+    const ctx = vm.createContext({
+      document, localStorage,
+      Date: class extends RealDate { constructor(...a) { super(...(a.length ? a : [fixedNow])); } static now() { return fixedNow; } },
+    });
+    vm.runInContext(scripts[0], ctx);
+    return { season: attrs['data-season'] || null, themeColor: meta.content };
+  };
+  const XON = { 'xmas-theme:v1': '1', 'theme-flags:v1': JSON.stringify({ newyear: 0, tet: 0, birthday: 0 }) };
+  const XOFF = { 'xmas-theme:v1': '0', 'theme-flags:v1': JSON.stringify({ newyear: 0, tet: 0, birthday: 0 }) };
+  // 1) Ngày trước kích hoạt: 29/12, cache Noel hoặc trống -> splash thường.
+  assert.equal(runSplash('2026-12-29T03:00:00Z', XON).season, null, '29/12 cache Noel -> thường');
+  assert.equal(runSplash('2026-12-29T03:00:00Z', {}).season, null, '29/12 cache trống -> thường');
+  // 2) 30/12 lần mở đầu (cache trống) -> New Year ngay.
+  let r = runSplash('2026-12-30T03:00:00Z', {});
+  assert.equal(r.season, 'newyear', '30/12 cache trống -> splash New Year ngay lần mở đầu');
+  assert.equal(r.themeColor, '#140B2E', 'theme-color New Year');
+  assert.equal(runSplash('2026-12-29T17:00:00Z', { 'xmas-theme:v1': '1', 'theme-flags:v1': JSON.stringify({ newyear: 0, tet: 0, birthday: 0 }) }).season, 'newyear', '00:00 30/12 VN -> New Year (giờ VN)');
+  assert.equal(runSplash('2026-12-29T16:59:59Z', XON).season, null, '23:59:59 29/12 VN -> thường');
+  // 3) 28/12: cache Noel cũ từ 26/12 -> splash Birthday (không kẹt Noel).
+  r = runSplash('2026-12-28T03:00:00Z', XON);
+  assert.equal(r.season, 'birthday', '28/12 cache Noel cũ -> splash Birthday');
+  assert.equal(r.themeColor, '#F7E8EE', 'theme-color Birthday');
+  assert.equal(runSplash('2026-12-27T17:00:00Z', {}).season, 'birthday', '00:00 28/12 VN -> Birthday');
+  // 4) 04/02/2027 -> Tết Nguyên đán (kể cả cache trống / cache cũ).
+  r = runSplash('2027-02-04T03:00:00Z', {});
+  assert.equal(r.season, 'tet', '04/02/2027 cache trống -> splash Tết');
+  assert.equal(r.themeColor, '#7A1612', 'theme-color Tết');
+  assert.equal(runSplash('2027-02-03T17:00:00Z', XON).season, 'tet', '00:00 04/02 VN -> Tết');
+  assert.equal(runSplash('2027-02-09T16:59:59Z', XOFF).season, null, 'admin tắt hết vẫn tôn trọng: 09/02 -> thường');
+  assert.equal(runSplash('2027-02-09T17:00:00Z', {}).season, null, '00:00 10/02 VN -> hết Tết');
+  // 5) 27/12 -> theme thường (Noel đã hết ngày 26/12).
+  assert.equal(runSplash('2026-12-27T03:00:00Z', XON).season, null, '27/12 -> theme thường');
+  assert.equal(runSplash('2026-12-26T16:59:59Z', {}).season, 'xmas', '23:59:59 26/12 VN -> Noel (cache trống vẫn theo lịch)');
+  // 6) Admin tắt theme (cache xmas '0' + 3 cờ 0) -> splash về thường.
+  assert.equal(runSplash('2026-12-19T03:00:00Z', XOFF).season, null, 'admin tắt theme -> splash thường (trong cửa sổ Noel)');
+  assert.equal(runSplash('2026-12-30T03:00:00Z', XOFF).season, null, 'admin tắt theme -> splash thường (30/12)');
+  assert.equal(runSplash('2026-12-19T03:00:00Z', {}).season, 'xmas', 'cache trống 19/12 -> Noel theo lịch');
+  // 7) Preview quantrandev giữ nguyên: thắng ngày; user khác không đọc được cache preview.
+  assert.equal(runSplash('2027-06-15T03:00:00Z', { ...XON, 'theme-preview-owner:v1': 'u:quantrandev', 'theme-preview:v1': 'tet' }).season, 'tet', 'quantrandev preview thắng ngày');
+  assert.equal(runSplash('2027-06-15T03:00:00Z', { ...XON, 'theme-preview-owner:v1': 'u:zouk_', 'theme-preview:v1': 'tet' }).season, null, 'user khác không nhận preview');
+}
 assert.ok(store.includes('cacheThemeFlags') && store.includes('cachedThemeFlags'), 'store cache cờ theme mới');
 assert.ok(app.includes("if (season === 'tet') return { eyebrow: '🧧 XUÂN ĐINH MÙI 2027'") && app.includes("title: 'Happy New Year!'") && app.includes("title: 'Chúc Mừng Năm Mới!'") && app.includes("title: 'Chúc mừng sinh nhật!'"), 'copy hero từng theme');
 assert.ok(app.includes('newYearCountdown(Date.now())') && app.includes('id="ny-count"'), 'đồng hồ đếm ngược New Year trên hero');

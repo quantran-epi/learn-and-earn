@@ -161,31 +161,24 @@ data.users['u:ev2'].eventSeen = ['winter12', 'sponza'];
 J(await post('/admin/api/event', { type: 'winter12', userIds: ['u:ev2'], push: true }, auth));
 assert.deepEqual(readState(data, 'u:ev2').eventSeen, ['sponza'], 'chỉ xoá loại vừa push');
 
-// --- Quà bí mật: mặc định bật, tắt/bật qua admin, bump configV, audit log, state admin thấy cờ ---
+// --- Quà bí mật: KHÔNG còn công tắc/API (luôn ẩn, đủ điều kiện tự lộ) ---
 {
   const st0 = J(get('/admin/api/state', { ...XFF, cookie: csrf }));
-  assert.equal(st0.secretRewards, true, 'mặc định bật');
-  assert.equal(data.config.secretRewards, true, 'config mặc định bật');
-  const v0 = data.config.configV;
-  let r = J(await post('/admin/api/secret-rewards', { on: false }, auth));
-  assert.equal(r.ok, true);
-  assert.equal(r.secretRewards, false);
-  assert.equal(data.config.secretRewards, false, 'lưu vào config');
-  assert.ok(data.config.configV > v0, 'bump configV để app nạp lại');
-  assert.equal(J(get('/admin/api/state', { ...XFF, cookie: csrf })).secretRewards, false, 'admin state thấy cờ');
-  const last = data.admin.log[data.admin.log.length - 1];
-  assert.equal(last.action, 'secret-rewards', 'có audit log');
-  assert.deepEqual(last.before, { secretRewards: true });
-  assert.deepEqual(last.after, { secretRewards: false });
-  const v1 = data.config.configV;
-  r = J(await post('/admin/api/secret-rewards', { on: false }, auth));
-  assert.equal(r.ok, true);
-  assert.equal(data.config.configV, v1, 'bấm lại cùng trạng thái: không bump, không ghi log thêm');
-  r = J(await post('/admin/api/secret-rewards', { on: true }, auth));
-  assert.equal(r.secretRewards, true, 'bật lại được');
-  assert.ok(data.config.configV > v1);
-  assert.equal((await post('/admin/api/secret-rewards', { on: false })).o.status, 404, 'chưa đăng nhập bị chặn');
-  assert.equal(data.config.secretRewards, true, 'không đổi khi chưa đăng nhập');
+  assert.equal('secretRewards' in st0, false, 'state admin không còn cờ secretRewards');
+  assert.equal('secretRewards' in data.config, false, 'config mặc định không có secretRewards');
+  const logLen = data.admin.log.length, v0 = data.config.configV;
+  for (const on of [false, true]) {
+    const res = await post('/admin/api/secret-rewards', { on }, auth);
+    assert.equal(res.o.status, 404, 'route secret-rewards đã bị gỡ (on=' + on + ')');
+  }
+  assert.equal(data.admin.log.length, logLen, 'gọi route cũ không ghi audit log');
+  assert.equal(data.config.configV, v0, 'gọi route cũ không bump configV');
+  assert.equal('secretRewards' in data.config, false, 'route cũ không tạo lại cờ');
+  const html = readFileSync(new URL('../admin/index.html', import.meta.url), 'utf8');
+  const ajs = readFileSync(new URL('../admin/admin.js', import.meta.url), 'utf8');
+  assert.ok(!html.includes('c-secret') && !/Bật chế độ quà bí mật/.test(html), 'admin UI không còn checkbox quà bí mật');
+  assert.ok(!ajs.includes('c-secret') && !ajs.includes('secret-rewards'), 'admin.js không còn gọi toggle quà bí mật');
+  assert.ok(data.config.rewards.some((r) => r.tierOnly), 'danh mục vẫn còn quà tierOnly (ẩn tự lộ khi đủ điều kiện)');
 }
 
 // --- Streak gate per-item: sửa minStreak qua admin, log, state admin, reset về mặc định ---
@@ -215,7 +208,7 @@ assert.deepEqual(readState(data, 'u:ev2').eventSeen, ['sponza'], 'chỉ xoá lo�
 const xpBefore = readState(data, 'u:aaa').xp;
 assert.equal(J(await post('/admin/api/reset', {}, auth)).ok, true);
 assert.equal(data.config.rate, 1);
-assert.equal(data.config.secretRewards, true, 'reset -> quà bí mật về mặc định bật');
+assert.equal('secretRewards' in data.config, false, 'reset -> config không có cờ secretRewards');
 assert.equal(readState(data, 'u:aaa').xp, xpBefore, 'reset không đụng điểm user');
 
 // --- version.json: stamp idempotent, cùng hash cho sw.js và version.json ---

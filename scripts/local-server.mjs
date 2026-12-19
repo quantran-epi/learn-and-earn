@@ -51,7 +51,7 @@ catch (err) {
   data = newData();
 }
 data.config ||= newData().config;
-if (typeof data.config.secretRewards !== 'boolean') data.config.secretRewards = true;  // mặc định giữ hiện trạng: bật quà bí mật
+delete data.config.secretRewards;  // bỏ hẳn cờ cũ: quà bí mật luôn ẩn (không còn công tắc admin)
 // Theme theo mùa: LOẠI TRỪ NHAU — tối đa 1 cờ bật (sếp: không bật nhiều theme cùng lúc).
 // Mặc định chỉ Noel bật. Dữ liệu cũ chưa có cờ: thêm Noel; có nhiều cờ true (sửa tay/dữ liệu cũ)
 // thì giữ đúng 1 theo ưu tiên Tết Nguyên đán > Tết Dương lịch > Noel > Happy Birthday, tắt phần còn lại.
@@ -274,7 +274,6 @@ const shopNewsFor = (state, config) => {
 };
 const shopFields = (state, config) => ({ shopV: String(config.shopV || 1), shopNew: shopNewsFor(state, config) });
 // Chế độ quà bí mật: admin bật/tắt. App cần biết để không tự ẩn tên khi server đã tắt.
-const secretFields = (config) => ({ secretRewards: config?.secretRewards !== false });
 // Theme Giáng Sinh: CHỈ bật khi admin bật rõ (=== true). Thiếu cờ = theme thường (fail-safe).
 const xmasFields = (config) => ({ xmasTheme: config?.xmasTheme === true });
 // Theme mùa: chỉ 1 cờ true (loại trừ nhau). Thiếu cờ = tắt (fail-safe); gửi kèm xmasTheme cũ.
@@ -1379,7 +1378,7 @@ createServer(async (req, res) => {
     return sendJson(res, {
       ok: true, userId, username: name, isNew, usernameTaken: !isNew, token,
       rewards: clientRewards(data.config, userId, data.users[userId] || {}), rate: data.config.rate, ...promoFields(data.users[userId] || {}, data.config),
-      ...shopFields(data.users[userId] || {}, data.config), ...secretFields(data.config), ...xmasFields(data.config), ...themeFields(data.config, userId),
+      ...shopFields(data.users[userId] || {}, data.config), ...xmasFields(data.config), ...themeFields(data.config, userId),
     }, 200, origin);
   }
   if (type === 'login') {
@@ -1396,7 +1395,7 @@ createServer(async (req, res) => {
     const token = randomBytes(24).toString('hex');
     data.sessions[token] = { user: entry.user, at: Date.now() };
     save();
-    return sendJson(res, { ok: true, userId: entry.user, token, rewards: clientRewards(data.config, entry.user, data.users[entry.user] || {}), rate: data.config.rate, ...promoFields(data.users[entry.user] || {}, data.config), ...shopFields(data.users[entry.user] || {}, data.config), ...secretFields(data.config), ...xmasFields(data.config), ...themeFields(data.config, entry.user) }, 200, origin);
+    return sendJson(res, { ok: true, userId: entry.user, token, rewards: clientRewards(data.config, entry.user, data.users[entry.user] || {}), rate: data.config.rate, ...promoFields(data.users[entry.user] || {}, data.config), ...shopFields(data.users[entry.user] || {}, data.config), ...xmasFields(data.config), ...themeFields(data.config, entry.user) }, 200, origin);
   }
   const userId = sessionUser();
   if (!userId) return sendJson(res, { ok: false, error: 'Chưa đăng nhập' }, 401, origin);
@@ -1414,13 +1413,13 @@ createServer(async (req, res) => {
       save();
     }
     const gifts = (state.gifts || []).filter((g) => g && !g.seen);
-    return sendJson(res, { ok: true, state: stateForClient(state, userId), dailyVisit: visitGain, gifts, notices: unseenNotices(state), cheers: activeCheers(config), rewards: clientRewards(config, userId, state), rate: config.rate, eventWindows: eventWindowsFor(readState(data, userId), config), ...promoFields(state, config), configV: String(config.configV), ...shopFields(state, config), ...secretFields(config), ...xmasFields(config), ...themeFields(config, userId) }, 200, origin);
+    return sendJson(res, { ok: true, state: stateForClient(state, userId), dailyVisit: visitGain, gifts, notices: unseenNotices(state), cheers: activeCheers(config), rewards: clientRewards(config, userId, state), rate: config.rate, eventWindows: eventWindowsFor(readState(data, userId), config), ...promoFields(state, config), configV: String(config.configV), ...shopFields(state, config), ...xmasFields(config), ...themeFields(config, userId) }, 200, origin);
   }
   if (type === 'ping') {
     if (presence.touch(userId)) notePresence(userId);
     settleWinter12(userId);
     const stPing = readState(data, userId);
-    return sendJson(res, { ok: true, notices: unseenNotices(stPing), cheers: activeCheers(config), rewards: clientRewards(config, userId, stPing), rate: config.rate, eventWindows: eventWindowsFor(stPing, config), ...promoFields(stPing, config), configV: String(config.configV), ...shopFields(stPing, config), ...secretFields(config), ...xmasFields(config), ...themeFields(config, userId) }, 200, origin);
+    return sendJson(res, { ok: true, notices: unseenNotices(stPing), cheers: activeCheers(config), rewards: clientRewards(config, userId, stPing), rate: config.rate, eventWindows: eventWindowsFor(stPing, config), ...promoFields(stPing, config), configV: String(config.configV), ...shopFields(stPing, config), ...xmasFields(config), ...themeFields(config, userId) }, 200, origin);
   }
   if (type === 'action' && body.action?.type === 'theme-preview') {
     // Bật thử nghiệm theme — CHỈ đúng user u:quantrandev (sếp 951667333). Kiểm theo session
@@ -1434,7 +1433,7 @@ createServer(async (req, res) => {
       save();
     }
     const fresh = readState(data, userId);
-    return sendJson(res, { ok: true, themePreview: previewOf(config, userId), rewards: clientRewards(config, userId, fresh), rate: config.rate, eventWindows: eventWindowsFor(fresh, config), ...promoFields(fresh, config), ...shopFields(fresh, config), ...secretFields(config), ...xmasFields(config), ...themeFields(config, userId) }, 200, origin);
+    return sendJson(res, { ok: true, themePreview: previewOf(config, userId), rewards: clientRewards(config, userId, fresh), rate: config.rate, eventWindows: eventWindowsFor(fresh, config), ...promoFields(fresh, config), ...shopFields(fresh, config), ...xmasFields(config), ...themeFields(config, userId) }, 200, origin);
   }
   if (type === 'action') {
     try {
@@ -1454,7 +1453,7 @@ createServer(async (req, res) => {
       }
       const fresh = readState(data, userId);
       const { attempt: _logged, trace: _traced, ...clientOut } = out;   // attempt/trace chỉ cho nhật ký, không trả về app
-      return sendJson(res, { ok: true, ...clientOut, rewards: clientRewards(config, userId, fresh), rate: config.rate, eventWindows: eventWindowsFor(readState(data, userId), config), ...promoFields(fresh, config), ...shopFields(fresh, config), ...secretFields(config), ...xmasFields(config), ...themeFields(config, userId) }, 200, origin);
+      return sendJson(res, { ok: true, ...clientOut, rewards: clientRewards(config, userId, fresh), rate: config.rate, eventWindows: eventWindowsFor(readState(data, userId), config), ...promoFields(fresh, config), ...shopFields(fresh, config), ...xmasFields(config), ...themeFields(config, userId) }, 200, origin);
     } catch (err) {
       // Ghi log khi bị CHẶN vì hết lượt đổi quà (sếp yêu cầu admin thấy được).
       if (err.code === 'REWARD_LIMIT') {
