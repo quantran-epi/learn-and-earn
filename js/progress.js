@@ -198,7 +198,8 @@ export const WEEKLY_POOL = [
 ];
 
 // Nhiệm vụ tháng: mục tiêu lớn, thưởng lớn.
-export const MONTHLY_POOL = [
+// Bộ cũ — giữ NGUYÊN cho tháng 12/2026 đang hiển thị (sếp 951667334: không sửa nhiệm vụ đang hiển thị).
+export const MONTHLY_POOL_V1 = [
   { id: 'mo-lessons30', metric: 'lessons', target: 30, reward: 400, icon: '🏆', text: 'Hoàn thành 30 bài học mới trong tháng' },
   { id: 'mo-correct300', metric: 'correct', target: 300, reward: 420, icon: '💎', text: 'Trả lời đúng 300 câu trong tháng' },
   { id: 'mo-boss6', metric: 'bosses', target: 6, reward: 450, icon: '👑', text: 'Hạ 6 boss chương trong tháng' },
@@ -206,6 +207,22 @@ export const MONTHLY_POOL = [
   { id: 'mo-minutes600', metric: 'minutes', target: 600, reward: 400, icon: '⌛', text: 'Học đủ 600 phút trong tháng' },
   { id: 'mo-exams15', metric: 'exams', target: 15, reward: 400, icon: '📊', text: 'Làm 15 đề thi thử trong tháng' },
 ];
+// Alias tương thích: bộ đang live (tháng 12/2026).
+export const MONTHLY_POOL = MONTHLY_POOL_V1;
+// Bộ mới từ tháng 1/2027: mục tiêu khó hơn + thưởng giảm (sếp 951667336/337).
+export const MONTHLY_ACTIVE_FROM = '2027-01';
+export const MONTHLY_POOL_V2 = [
+  { id: 'mo2-lessons45', metric: 'lessons', target: 45, reward: 240, icon: '🏆', text: 'Hoàn thành 45 bài học mới trong tháng' },
+  { id: 'mo2-correct450', metric: 'correct', target: 450, reward: 260, icon: '💎', text: 'Trả lời đúng 450 câu trong tháng' },
+  { id: 'mo2-boss10', metric: 'bosses', target: 10, reward: 280, icon: '👑', text: 'Hạ 10 boss chương trong tháng' },
+  { id: 'mo2-cards35', metric: 'cards', target: 35, reward: 280, icon: '🎴', text: 'Mở 35 thẻ mới trong tháng' },
+  { id: 'mo2-minutes900', metric: 'minutes', target: 900, reward: 240, icon: '⌛', text: 'Học đủ 900 phút trong tháng' },
+  { id: 'mo2-exams30', metric: 'exams', target: 30, reward: 240, icon: '📊', text: 'Làm 30 đề thi thử trong tháng' },
+];
+// Chọn bộ nhiệm vụ tháng theo tháng VN 'YYYY-MM': trước 2027-01 dùng bộ cũ y hệt, từ 00:00 01/01/2027 VN dùng bộ mới.
+export function monthlyPoolFor(month = monthKey()) {
+  return String(month) >= MONTHLY_ACTIVE_FROM ? MONTHLY_POOL_V2 : MONTHLY_POOL_V1;
+}
 
 // Khoảng thời gian: tuần bắt đầu thứ 2, tháng bắt đầu ngày 1 — theo giờ Việt Nam.
 const VN = { timeZone: 'Asia/Ho_Chi_Minh' };
@@ -252,7 +269,7 @@ export function missionsFor(dateKey = '', userId = '') {
 export function periodMissions(userId = '', now = Date.now()) {
   return [
     { ...pickFor(WEEKLY_POOL, weekKey(now), userId), period: 'week', label: 'Tuần này' },
-    { ...pickFor(MONTHLY_POOL, monthKey(now), userId), period: 'month', label: 'Tháng này' },
+    { ...pickFor(monthlyPoolFor(monthKey(now)), monthKey(now), userId), period: 'month', label: 'Tháng này' },
   ];
 }
 

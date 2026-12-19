@@ -461,7 +461,10 @@ function currentMissions(s) {
 // Nhiệm vụ kỳ (tuần/tháng): lấy từ server, hoặc tự tính nếu chưa có.
 function currentPeriodMissions(s) {
   if (Array.isArray(s.periodMissions) && s.periodMissions.length) return s.periodMissions;
-  return periodMissions(s.userId || 'khach').map((m) => {
+  // Chưa có state server: tính theo kỳ đang lưu trong state (tháng VN), khớp bộ nhiệm vụ tháng đúng kỳ.
+  const mk = s.periods?.monthKey;
+  const now = mk && mk !== monthKey() ? Date.parse(mk + '-15T12:00:00+07:00') : Date.now();
+  return periodMissions(s.userId || 'khach', now).map((m) => {
     const counters = m.period === 'week' ? s.periods?.week : s.periods?.month || {};
     return { ...m, progress: missionProgress(m, counters), claimed: false };
   });

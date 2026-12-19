@@ -443,7 +443,7 @@ export function makeExam(data, userId, subject) {
   return questions;
 }
 
-export function readState(data, userId) {
+export function readState(data, userId, now = Date.now()) {
   const saved = isObj(data.users?.[userId]) ? data.users[userId] : {};
   const base = EMPTY_STATE();
   const state = { ...base, ...saved };
@@ -553,8 +553,8 @@ export function readState(data, userId) {
     .map((n) => ({ id: String(n.id || ''), text: clean(n.text, 300), at: Number(n.at) || 0, seen: n.seen === true }))
     .slice(-20);
   // Kỳ tuần/tháng: sang kỳ mới thì bộ đếm và danh sách đã nhận tự reset.
-  const wk = weekKey();
-  const mo = monthKey();
+  const wk = weekKey(now);
+  const mo = monthKey(now);
   const prev = isObj(state.periods) ? state.periods : {};
   const fresh = (c) => (isObj(c) ? { ...emptyCounters(), ...c } : emptyCounters());
   const rollPeriod = (counters, key, newKey) => {
@@ -831,10 +831,17 @@ export const streakForClient = (state, now = new Date()) => {
   return last === today || last === yesterday ? num(state?.streak) : 0;
 };
 
-export function stateForClient(state, userId) {
+// Mốc thời gian để chọn bộ nhiệm vụ tuần/tháng khớp với kỳ đang ghi trong state (tháng VN).
+export const periodNowOf = (state, now = Date.now()) => {
+  const mk = state?.periods?.monthKey;
+  return mk && mk !== monthKey(now) ? Date.parse(mk + '-15T12:00:00+07:00') : now;
+};
+export function stateForClient(state, userId, now = Date.now()) {
   const daily = dailyForClient(state);
   const missions = missionsFor(daily.date, userId).map((m) => ({ ...m, progress: missionProgress(m, daily.counters), claimed: daily.claimed.includes(m.id) }));
-  const periods = periodMissions(userId).map((m) => {
+  // Kỳ tháng theo tháng của state (giờ VN lúc ghi nhận), không theo đồng hồ mỗi lần gọi — tháng 12/2026 giữ nguyên bộ cũ tới hết tháng.
+  const periodNow = periodNowOf(state, now);
+  const periods = periodMissions(userId, periodNow).map((m) => {
     const counters = m.period === 'week' ? state.periods.week : state.periods.month;
     const claimed = m.period === 'week' ? state.periods.claimedWeek : state.periods.claimedMonth;
     return { ...m, progress: missionProgress(m, counters), claimed: claimed.includes(m.id) };
@@ -897,7 +904,7 @@ const traceOpts = (a) => {
   return { source: src, startedAt: Number.isFinite(startedAt) ? startedAt : null, timesOf };
 };
 
-export function applyAction(data, userId, action, actionId) {
+export function applyAction(data, userId, action, actionId, now = Date.now()) {
   const config = data.config;
   const rate = typeof config.rate === 'number' ? config.rate : 1;
   // Credit đêm 12 (nếu đã tới 21:00 24/12 VN) phải chốt trước khi xử lý hành động, để:
@@ -912,9 +919,9 @@ export function applyAction(data, userId, action, actionId) {
     const prev = data.idem[idemKey];
     // Trả lại correct/total đã lưu để client không hiện 0% khi mạng đứt sau khi ghi thành công.
     // gained = 0: lần này không cộng thêm điểm.
-    return { duplicate: true, gained: 0, limited: !!prev.limited, limitReason: prev.limitReason || '', correct: prev.correct ?? 0, total: prev.total ?? 0, maxStreak: prev.maxStreak ?? 0, combo: prev.combo ?? 1, opened: prev.opened ?? null, boss: prev.boss ?? null, card: prev.card ?? null, lifeBox: prev.lifeBox ?? null, passed: prev.passed ?? null, piece: prev.piece ?? null, bonus: prev.bonus ?? 0, gift: prev.gift ?? null, lixi: prev.lixi ?? null, streakGain: prev.streakGain ?? null, missions: prev.missions, state: stateForClient(readState(data, userId), userId) };
+    return { duplicate: true, gained: 0, limited: !!prev.limited, limitReason: prev.limitReason || '', correct: prev.correct ?? 0, total: prev.total ?? 0, maxStreak: prev.maxStreak ?? 0, combo: prev.combo ?? 1, opened: prev.opened ?? null, boss: prev.boss ?? null, card: prev.card ?? null, lifeBox: prev.lifeBox ?? null, passed: prev.passed ?? null, piece: prev.piece ?? null, bonus: prev.bonus ?? 0, gift: prev.gift ?? null, lixi: prev.lixi ?? null, streakGain: prev.streakGain ?? null, missions: prev.missions, state: stateForClient(readState(data, userId), userId, now) };
   }
-  const state = readState(data, userId);
+  const state = readState(data, userId, now);
   const a = action || {};
 
   // Event chỉ mở khi user được bật VÀ khung ngày của loại đó đang trong hạn.
@@ -1173,7 +1180,7 @@ export function applyAction(data, userId, action, actionId) {
     if (!['day', 'week', 'month'].includes(period)) throw new Error('Nhiệm vụ không hợp lệ');
     const missions = period === 'day'
       ? missionsFor(state.daily.date, userId)
-      : periodMissions(userId).filter((m) => m.period === period);
+      : periodMissions(userId, periodNowOf(state, now)).filter((m) => m.period === period);
     const mission = missions.find((m) => m.id === mid);
     if (!mission) throw new Error('Nhiệm vụ không hợp lệ');
     const claimedList = period === 'day' ? state.daily.claimed : period === 'week' ? state.periods.claimedWeek : state.periods.claimedMonth;
@@ -1715,7 +1722,7 @@ export function applyAction(data, userId, action, actionId) {
   // Sổ thẻ: nhiệm vụ thưởng thẻ ghi ở đây để admin tra (không đụng sổ điểm).
   if (cardGain) logCards(data, userId, cardGain, state.cards, why);
   if (trace) trace.gained = gained;
-  return { duplicate: false, gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, lixi: lixiOut, missions, cardGain, cards: state.cards, streakGain, attempt, trace, state: stateForClient(state, userId) };
+  return { duplicate: false, gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, lixi: lixiOut, missions, cardGain, cards: state.cards, streakGain, attempt, trace, state: stateForClient(state, userId, now) };
 }
 
 // Admin sửa quà qua bot: chỉ đổi tên/giá/icon, giữ nguyên id và lịch sử đơn.
