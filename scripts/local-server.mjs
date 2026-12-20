@@ -7,7 +7,7 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync, openSync, fsyncSync, closeSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, clientRewards, day, DEFAULT_REWARDS, effectiveRewards, expiredPromotions, formatUserReport, giftPoints, logCards, logPoints, makeExam, EMPTY_STATE, newData, promoConflict, promotionsOf, readState, runningPromotions, seedUser, stateForClient, writeState, eventWindowsFor, rewardLimit, pushNotice, unseenNotices, settleWinterCredit, winterCreditDueAt, settleStreakCards } from './local-state.mjs';
+import { MAX_REWARD_COST, activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, clientRewards, day, DEFAULT_REWARDS, effectiveRewards, expiredPromotions, formatUserReport, giftPoints, logCards, logPoints, makeExam, EMPTY_STATE, newData, promoConflict, promotionsOf, readState, runningPromotions, seedUser, stateForClient, writeState, eventWindowsFor, rewardLimit, pushNotice, unseenNotices, settleWinterCredit, winterCreditDueAt, settleStreakCards } from './local-state.mjs';
 import { REWARD_PRESETS } from '../js/rewards.js';
 import { createAdmin } from './admin-api.mjs';
 import { createBackup } from './backup.mjs';
@@ -92,7 +92,8 @@ if (Array.isArray(data.config.rewards)) {
   for (const cur of data.config.rewards) {
     const def = defs.get(cur.id);
     if (!def) {
-      if (cur.id.startsWith('bot-')) kept.push(cur); // quà admin tự thêm
+      // quà admin tự thêm / push từ backlog (backlog-push mới gắn adminAdded; dữ liệu cũ nhận theo tên)
+      if (cur.id.startsWith('bot-') || cur.adminAdded === true) kept.push(cur);
       else changed = true;                           // code đã bỏ món này
       continue;
     }
@@ -532,7 +533,7 @@ async function adminCommand(text) {
   if (cmd === '/addreward') {
     const [costRaw, icon, ...rest] = args;
     const cost = Number(costRaw), name = rest.join(' ').trim();
-    if (!Number.isFinite(cost) || cost <= 0 || !cost || cost > 50000 || !icon || !name) return send('Dùng: /addreward 150 🌿 Theme Bạc hà');
+    if (!Number.isFinite(cost) || cost <= 0 || !cost || cost > MAX_REWARD_COST || !icon || !name) return send('Dùng: /addreward 150 🌿 Theme Bạc hà');
     data.config.rewardBacklog = Array.isArray(data.config.rewardBacklog) ? data.config.rewardBacklog : [];
     const dup = [...(data.config.rewards || []), ...data.config.rewardBacklog].find((r) => r && r.name.toLowerCase() === name.toLowerCase());
     if (dup) return send(`Đã có quà tên "${name}" rồi${dup.cost === Math.round(cost) ? ' (đúng giá này)' : ` — giá đang là ${dup.cost}✦`}.`, kb([[btn('🎁 Xem quà', 'menu:rewards')]]));

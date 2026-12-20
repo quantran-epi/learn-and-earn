@@ -277,6 +277,9 @@ export function newData() {
   return { config: { rewards: DEFAULT_REWARDS.map((r) => ({ ...r })), rewardBacklog: [], rate: 1, promotions: [], cheers: [...DEFAULT_CHEERS], xmasTheme: true, themeOn: { newyear: false, tet: false, birthday: false }, themePreview: null, configV: 1, shopV: 1 }, users: {}, logins: {}, sessions: {}, idem: {} };
 }
 
+// Trần giá quà admin thêm/sửa (đủ cho quà top tương lai).
+export const MAX_REWARD_COST = 90000;
+
 // ===== Backlog quà admin =====
 // Quà thêm mới (admin web hoặc bot /addreward) nằm ở config.rewardBacklog, KHÔNG vào
 // config.rewards -> user không thấy, không vào hộp bí ẩn, không ảnh hưởng gì. Admin bấm
@@ -300,7 +303,9 @@ export function backlogPush(config, ids, now = Date.now()) {
     if (config.rewards.some((r) => r && String(r.name).toLowerCase() === String(item.name).toLowerCase())) {
       throw new Error(`Đã có quà tên "${item.name}" trong danh mục`);
     }
-    const { addedAt, ...live } = item;
+    // adminAdded: đánh dấu quà admin tự thêm — boot sync giữ món này dù code không có id.
+    const { addedAt, ...rest } = item;
+    const live = { ...rest, adminAdded: true };
     config.rewardBacklog.splice(idx, 1);
     config.rewards.push(live);
     moved.push(live);
@@ -336,7 +341,7 @@ export function applyBacklogEdit(config, op, id, field, rawValue) {
     r.name = name;
   } else if (field === 'cost') {
     const cost = Math.round(Number(value));
-    if (!Number.isFinite(cost) || cost < 1 || cost > 50000) throw new Error('Giá phải là số từ 1 đến 50000 ✦');
+    if (!Number.isFinite(cost) || cost < 1 || cost > MAX_REWARD_COST) throw new Error(`Giá phải là số từ 1 đến ${MAX_REWARD_COST} ✦`);
     r.cost = cost;
   } else if (field === 'icon') {
     const seg = Array.from(value)[0];
@@ -1876,7 +1881,7 @@ export function applyRewardEdit(config, id, field, rawValue) {
     r.name = name;
   } else if (field === 'cost') {
     const cost = Math.round(Number(String(value).trim()));
-    if (!Number.isFinite(cost) || cost < 1 || cost > 50000) throw new Error('Giá phải là số từ 1 đến 50000 ✦');
+    if (!Number.isFinite(cost) || cost < 1 || cost > MAX_REWARD_COST) throw new Error(`Giá phải là số từ 1 đến ${MAX_REWARD_COST} ✦`);
     r.cost = cost;
   } else if (field === 'icon') {
     // Lấy nguyên cụm grapheme để không cắt đôi emoji ZWJ (👨‍👩‍👧) hay cờ.

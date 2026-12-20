@@ -2,7 +2,7 @@
 // Chạy: node scripts/streak-level-selftest.mjs (chỉ Node, không cần mạng).
 import assert from 'node:assert/strict';
 import { STEPS } from '../js/content.js';
-import { LEVELS, levelFor, streakRequirement, defaultMinStreak, rewardMinStreak, rewardGate, isRewardUnlocked, STREAK_GATE_MIN_COST } from '../js/levels.js';
+import { LEVELS, levelFor, levelForCost, streakRequirement, defaultMinStreak, rewardMinStreak, rewardGate, isRewardUnlocked, STREAK_GATE_MIN_COST } from '../js/levels.js';
 import { newData, readState, applyAction, makeExam, seedUser, clientRewards, applyRewardEdit, recordValidExam, streakForClient, streakInfoForClient, vnToday } from './local-state.mjs';
 
 const day = (offset = 0) => new Date(Date.now() + offset * 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
@@ -140,7 +140,7 @@ assert.equal(streakRequirement(99), 3, 'vượt bảng -> mức cao nhất');
 
 // 7. Bảng gate streak món ≥5000: mặc định theo tầng + per-item admin thắng.
 assert.equal(STREAK_GATE_MIN_COST, 5000);
-const tierExpect = [[4999, 0], [5000, 7], [5349, 7], [5350, 7], [8349, 7], [8350, 14], [9899, 14], [9900, 21], [16399, 21], [16400, 45], [19099, 45], [19100, 60], [20759, 60], [20760, 70], [30000, 70]];
+const tierExpect = [[4999, 0], [5000, 7], [5349, 7], [5350, 7], [8349, 7], [8350, 14], [9899, 14], [9900, 21], [16399, 21], [16400, 45], [19099, 45], [19100, 60], [20759, 60], [20760, 70], [30000, 70], [49999, 70], [50000, 90], [63000, 90], [90000, 90]];
 for (const [cost, want] of tierExpect) assert.equal(defaultMinStreak(cost), want, `defaultMinStreak(${cost}) = ${want}`);
 assert.equal(rewardMinStreak({ cost: 5000 }), 7);
 assert.equal(rewardMinStreak({ cost: 5000, minStreak: 0 }), 0, 'admin đặt 0 = không cần streak');
@@ -148,6 +148,9 @@ assert.equal(rewardMinStreak({ cost: 5000, minStreak: 9 }), 9, 'per-item admin t
 assert.equal(rewardMinStreak({ cost: 4000, minStreak: 9 }), 0, 'dưới 5000 không áp streak gate');
 assert.equal(rewardMinStreak({ cost: 2500, originalCost: 5000 }), 7, 'khuyến mãi không hạ cổng (dùng giá gốc)');
 assert.equal(rewardGate({ cost: 9900, tierOnly: true, minDays: 90 }).minStreak, 21, 'rewardGate kèm minStreak');
+assert.equal(rewardGate({ cost: 50000, tierOnly: true, minDays: 120, minStreak: 90 }).minStreak, 90, 'quà 50k: gate streak 90 ngày');
+assert.equal(levelForCost(50000).lv, 8, 'quà 50k về cấp cuối'); assert.equal(levelForCost(63000).lv, 8, 'quà 63k về cấp cuối');
+assert.equal(rewardGate({ cost: 63000, tierOnly: true, minDays: 120, minStreak: 90 }).minDays, 120);
 
 // 8. Gate đủ 3 điều kiện (cấp + ngày + streak) khi mua; quà <5000 giữ gate cũ.
 {

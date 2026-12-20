@@ -34,9 +34,9 @@ export function streakRequirement(levelOrLv = 1) {
 // Quà từ mốc này trở lên phải đủ streak tối thiểu (ngoài cấp + minDays).
 export const STREAK_GATE_MIN_COST = 5000;
 // Bảng streak tối thiểu MẶC ĐỊNH theo tầng giá: [từ giá, streak].
-// 5000→7 · 8350→14 · 9900→21 · 16400→45 · 19100→60 · 20760→70.
+// 5000→7 · 8350→14 · 9900→21 · 16400→45 · 19100→60 · 20760→70 · 50000→90.
 export const STREAK_GATE_TIERS = [
-  [5000, 7], [8350, 14], [9900, 21], [16400, 45], [19100, 60], [20760, 70],
+  [5000, 7], [8350, 14], [9900, 21], [16400, 45], [19100, 60], [20760, 70], [50000, 90],
 ];
 export function defaultMinStreak(cost = 0) {
   const c = Number(cost) || 0;
@@ -94,6 +94,9 @@ export function maskedRewardIds(rewards = [], userId = '') {
   const list = (rewards || []).filter((r) => r && !r.mystery);
   const ids = new Set();
   if (!list.length) return ids;
+  // Quà bí mật (tierOnly) LUÔN nằm trong tập ẩn — không phụ thuộc top 3 hay random,
+  // để mọi món bí mật đều bị server xoá tên/icon cho tới khi đủ điều kiện.
+  list.forEach((r) => { if (r.tierOnly) ids.add(r.id); });
   // Giá gốc để mask không đổi khi khuyến mãi bật/tắt.
   [...list].sort((a, b) => baseCost(b) - baseCost(a)).slice(0, 3).forEach((r) => ids.add(r.id));
   const want = 3 + (hashStr(`${userId}|mask`) % 2); // 3 hoặc 4 món thêm

@@ -119,7 +119,7 @@ assert.equal(J(await post('/admin/api/seed', { userId: 'u:seed1x', level: 2, for
   let e = J(await post('/admin/api/backlog-edit', { id: r.reward.id, field: 'name', value: 'Bánh kem sửa' }, auth));
   assert.equal(e.ok, true); assert.equal(e.reward.name, 'Bánh kem sửa');
   assert.equal(J(await post('/admin/api/backlog-edit', { id: r.reward.id, field: 'name', value: 'Vương miện test' }, auth)).ok, false, 'đổi tên trùng món khác trong backlog');
-  assert.equal(J(await post('/admin/api/backlog-edit', { id: r.reward.id, field: 'name', value: 'Máy tính bảng' }, auth)).ok, false, 'đổi tên trùng quà live');
+  assert.equal(J(await post('/admin/api/backlog-edit', { id: r.reward.id, field: 'name', value: 'Vé du lịch Sapa' }, auth)).ok, false, 'đổi tên trùng quà live');
   e = J(await post('/admin/api/backlog-edit', { id: r.reward.id, field: 'cost', value: '150' }, auth));
   assert.equal(e.ok, true); assert.equal(e.reward.cost, 150);
   assert.equal(J(await post('/admin/api/backlog-edit', { id: r.reward.id, field: 'cost', value: '0' }, auth)).ok, false, 'giá rác');
@@ -166,6 +166,19 @@ assert.equal(J(await post('/admin/api/seed', { userId: 'u:seed1x', level: 2, for
   assert.equal(p.ok, true); assert.equal(p.pushed.length, 1); assert.deepEqual(p.skipped, [added.reward.id]);
   assert.equal(data.config.shopV, sv3 + 1, 'push nhiều -> shopV +1');
   assert.ok(data.config.shopNewIds.includes(addedB.reward.id));
+  const sv3b = data.config.shopV;
+  // push quà top non-bot (phone-pro — quà tối thượng Điện thoại Samsung; tablet-pro đã bỏ): giữ nguyên tierOnly/minDays/minStreak/icon/giá, gắn adminAdded.
+  data.config.rewardBacklog.push(
+    { id: 'phone-pro', icon: '📱', name: 'Điện thoại Samsung', cost: 63000, tierOnly: true, minDays: 120, minStreak: 90, addedAt: 5 },
+  );
+  p = J(await post('/admin/api/backlog-push', { ids: ['phone-pro'] }, auth));
+  assert.equal(p.ok, true); assert.equal(p.pushed.length, 1);
+  {
+    const live = data.config.rewards.find((x) => x.id === 'phone-pro');
+    assert.deepEqual({ icon: live.icon, cost: live.cost, tierOnly: live.tierOnly, minDays: live.minDays, minStreak: live.minStreak, adminAdded: live.adminAdded }, { icon: live.icon, cost: 63000, tierOnly: true, minDays: 120, minStreak: 90, adminAdded: true }, 'push giữ field ẩn phone-pro');
+  }
+  const stB = J(get('/admin/api/state', { ...XFF, cookie: csrf })).backlog;
+  assert.ok(Array.isArray(stB), 'state admin có backlog');
   // push tất cả (all) với 2 món mới
   J(await post('/admin/api/reward-add', { icon: '📚', name: 'Sách test', cost: 70 }, auth));
   J(await post('/admin/api/reward-add', { icon: '🖊️', name: 'Bút test', cost: 80 }, auth));
@@ -174,7 +187,9 @@ assert.equal(J(await post('/admin/api/seed', { userId: 'u:seed1x', level: 2, for
   p = J(await post('/admin/api/backlog-push', { all: true }, auth));
   assert.equal(p.ok, true); assert.equal(p.pushed.length, blBefore);
   assert.equal(data.config.rewardBacklog.length, 0, 'push tất cả -> backlog rỗng');
-  assert.equal(data.config.shopV, sv3 + 2, 'push tất cả chỉ 1 lần bump shopV');
+  assert.equal(data.config.shopV, sv3b + 2, 'push tất cả chỉ 1 lần bump shopV');
+  // admin sửa giá quà top 63000 hợp lệ (trần 90000)
+  assert.equal(J(await post('/admin/api/reward', { id: 'phone-pro', field: 'cost', value: '63000' }, auth)).ok, true, 'admin sửa giá 63k được');
   // push all khi backlog rỗng -> lỗi 400, không bump
   const sv4 = data.config.shopV;
   assert.equal(J(await post('/admin/api/backlog-push', { all: true }, auth)).ok, false);
@@ -463,6 +478,18 @@ try {
     const pb4 = (await call({ type: 'ping', token: regB.token })).body;
     assert.equal(pb4.shopNew, null, 'restart không bắn noti lặp');
     assert.equal(pb4.rewards.filter((x) => x.id === item.id).length, 1, 'quà live vẫn đúng 1 món sau restart');
+    // Quà top non-bot push từ backlog (adminAdded) sống qua restart, user chưa đủ điều kiện vẫn ẩn 100%.
+    disk = JSON.parse(readFileSync(file, 'utf8'));
+    disk.config.rewards.push({ id: 'phone-pro', icon: '📱', name: 'Điện thoại Samsung', cost: 63000, tierOnly: true, minDays: 120, minStreak: 90, adminAdded: true });
+    disk.config.rewards.sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
+    writeFileSync(file, JSON.stringify(disk));
+    await stop(); await start();
+    disk = JSON.parse(readFileSync(file, 'utf8'));
+    assert.ok(disk.config.rewards.some((x) => x.id === 'phone-pro' && x.tierOnly === true && x.minDays === 120 && x.minStreak === 90), 'quà push non-bot sống qua restart, giữ field ẩn');
+    const proPing = (await call({ type: 'ping', token: regA.token })).body;
+    const proCard = proPing.rewards.find((x) => x.id === 'phone-pro');
+    assert.ok(proCard && proCard.masked === true && proCard.name === 'Quà bí mật' && proCard.icon === '❓', 'API user chưa đủ điều kiện: quà top ẩn tên/icon');
+    assert.ok(!JSON.stringify(proPing).includes('Điện thoại Samsung'), 'API không lộ tên quà top ẩn');
     // Dữ liệu 2 user chính còn nguyên xp
     disk = JSON.parse(readFileSync(file, 'utf8'));
     assert.equal(disk.users['u:quantrandev'].xp, 123, 'u:quantrandev còn nguyên');

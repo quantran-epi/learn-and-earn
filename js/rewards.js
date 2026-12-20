@@ -98,8 +98,8 @@ const CATALOG = [
   { id: 'mini-projector', icon: '📽️', name: 'Máy chiếu mini', cost: 16400, minDays: 90 },
   { id: 'bluetooth-headset', icon: '🎧', name: 'Tai nghe chụp tai', cost: 2350 },
   { id: 'smartwatch', icon: '⌚', name: 'Đồng hồ thông minh', cost: 6700 },
-  { id: 'tablet', icon: '📲', name: 'Máy tính bảng', cost: 19100, tierOnly: true, minDays: 105 },
-  { id: 'phone', icon: '📱', name: 'Điện thoại Samsung', cost: 20760, tierOnly: true, minDays: 120 },
+  { id: 'tablet', icon: '👟', name: 'Giày thể thao chính hãng', cost: 19100, tierOnly: true, minDays: 105 },
+  { id: 'phone', icon: '🏞️', name: 'Vé du lịch Sapa', cost: 20760, tierOnly: true, minDays: 120 },
   // Quà tầm trung–cao (lấp khoảng giá để hộp lớn không dồn vào một món).
   { id: 'blanket-set', icon: '🛏️', name: 'Bộ chăn gối dễ thương', cost: 1600 },
   { id: 'desk-fan', icon: '🌀', name: 'Quạt mini để bàn', cost: 5000 },
@@ -169,5 +169,5 @@ export const REWARD_PRESETS = [
   ['👑 5000', 5000, '👑', 'Tiền mặt 500.000đ', 'p21'],
   ['👑 16400', 16400, '👑', 'Tiền mặt 1.500.000đ', 'p22'],
   ['⌚ 6700', 6700, '⌚', 'Đồng hồ thông minh', 'p23'],
-  ['📱 20760', 20760, '📱', 'Điện thoại Samsung', 'p24'],
+  ['🏞️ 20760', 20760, '🏞️', 'Vé du lịch Sapa', 'p24'],
 ];

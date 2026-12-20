@@ -4,7 +4,7 @@
 import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyCheerEdit, applyRewardEdit, applyBacklogEdit, backlogPush, pushNotice, activeCheers, eventPhase, eventPhaseFor, eventPhaseOpen, givePoints, logCards, logPoints, newData, promotionsOf, rewardLimit, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState, EVENT_TYPES, isEventType, REGION_PIECES, regionOf, vnDayStart } from './local-state.mjs';
+import { MAX_REWARD_COST, applyCheerEdit, applyRewardEdit, applyBacklogEdit, backlogPush, pushNotice, activeCheers, eventPhase, eventPhaseFor, eventPhaseOpen, givePoints, logCards, logPoints, newData, promotionsOf, rewardLimit, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState, EVENT_TYPES, isEventType, REGION_PIECES, regionOf, vnDayStart } from './local-state.mjs';
 import { summarize } from './lesson-log.mjs';
 import { chainOf, turnsLeft, MINIGAMES, scheduleLabel, scheduleOf as configSchedule } from './word-chain.mjs';
 import { giftCards } from './mini-games.mjs';
@@ -229,7 +229,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       
       const now = Date.now();
       const rewards = (data.config.rewards || []).map((r) => ({ id: r.id, icon: r.icon, name: r.name, cost: r.cost, minDays: r.minDays || 0, tierOnly: !!r.tierOnly, limit: rewardLimit(r), limitRaw: Object.prototype.hasOwnProperty.call(r, 'limitPerUser') ? r.limitPerUser : Object.prototype.hasOwnProperty.call(r, 'stock') ? r.stock : '', minStreak: rewardMinStreak(r), minStreakDefault: defaultMinStreak(Number(r.originalCost ?? r.cost) || 0), minStreakOverride: r.minStreak !== undefined && r.minStreak !== null && r.minStreak !== '', streakGateMinCost: STREAK_GATE_MIN_COST }));
-      const backlog = (data.config.rewardBacklog || []).map((r) => ({ id: r.id, icon: r.icon, name: r.name, cost: r.cost, addedAt: r.addedAt || 0, minStreak: r.minStreak, minStreakDefault: defaultMinStreak(Number(r.cost) || 0), minStreakOverride: r.minStreak !== undefined && r.minStreak !== null && r.minStreak !== '', streakGateMinCost: STREAK_GATE_MIN_COST }));
+      const backlog = (data.config.rewardBacklog || []).map((r) => ({ id: r.id, icon: r.icon, name: r.name, cost: r.cost, addedAt: r.addedAt || 0, minDays: r.minDays || 0, tierOnly: !!r.tierOnly, minStreak: rewardMinStreak(r), minStreakDefault: defaultMinStreak(Number(r.cost) || 0), minStreakOverride: r.minStreak !== undefined && r.minStreak !== null && r.minStreak !== '', streakGateMinCost: STREAK_GATE_MIN_COST }));
       const users = Object.entries(data.users || {}).map(([id, u]) => {
         const st = u && typeof u === 'object' ? u : {};
         const orders = Array.isArray(st.redemptions) ? st.redemptions : [];
@@ -443,7 +443,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
     }
 
     if (route === 'reward-add') {
-      // Thêm quà mới — cùng luật với bot /addreward: không trùng tên, giá 1–50000.
+      // Thêm quà mới — cùng luật với bot /addreward: không trùng tên, giá 1–MAX_REWARD_COST.
       // Từ giờ quà mới nằm ở BACKLOG (config.rewardBacklog), KHÔNG vào danh mục live:
       // chưa bump configV/shopV, user không thấy tới khi admin bấm Push.
       data.config.rewardBacklog = Array.isArray(data.config.rewardBacklog) ? data.config.rewardBacklog : [];
@@ -451,7 +451,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       const name = String(body?.name || '').trim().slice(0, 40);
       const cost = Math.round(Number(body?.cost));
       if (!name) return json(res, { ok: false, error: 'Tên quà không được để trống' }, 400);
-      if (!Number.isFinite(cost) || cost < 1 || cost > 50000) return json(res, { ok: false, error: 'Giá phải từ 1 đến 50000 ✦' }, 400);
+      if (!Number.isFinite(cost) || cost < 1 || cost > MAX_REWARD_COST) return json(res, { ok: false, error: `Giá phải từ 1 đến ${MAX_REWARD_COST} ✦` }, 400);
       const dupOf = [...(data.config.rewards || []), ...data.config.rewardBacklog].find((r) => r && String(r.name).toLowerCase() === name.toLowerCase());
       if (dupOf) return json(res, { ok: false, error: `Đã có quà tên "${name}"${data.config.rewardBacklog.includes(dupOf) ? ' trong backlog' : ''}` }, 400);
       const base = `bot-${Date.now()}`;
@@ -497,7 +497,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       try { after = applyBacklogEdit(data.config, 'edit', id, String(body?.field || ''), body?.value); }
       catch (err) { return json(res, { ok: false, error: err.message }, 400); }
       log('backlog-edit', null, { id, name: after.name, cost: after.cost, icon: after.icon, minStreak: after.minStreak ?? null }, { ip });
-      return json(res, { ok: true, reward: { id, icon: after.icon, name: after.name, cost: after.cost, addedAt: after.addedAt || 0, minStreak: rewardMinStreak(after), minStreakOverride: after.minStreak !== undefined && after.minStreak !== null && after.minStreak !== '' } });
+      return json(res, { ok: true, reward: { id, icon: after.icon, name: after.name, cost: after.cost, addedAt: after.addedAt || 0, minDays: after.minDays || 0, tierOnly: !!after.tierOnly, minStreak: rewardMinStreak(after), minStreakOverride: after.minStreak !== undefined && after.minStreak !== null && after.minStreak !== '' } });
     }
 
     if (route === 'backlog-delete') {

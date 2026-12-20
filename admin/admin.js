@@ -144,6 +144,8 @@
     $('bl-push-all').hidden = !bl.length;
     $('bl-list').innerHTML = bl.map(function (r) {
       var sub = 'thêm ' + fmtTime(r.addedAt);
+      if (r.minDays) sub += ' · khoá ' + r.minDays + ' ngày';
+      if (r.tierOnly) sub += ' · quà cao cấp';
       if (r.minStreakOverride) sub += ' · streak ' + r.minStreak + ' ngày';
       return '<li class="bl-row">'
         + '<button class="item item-static" data-edit="' + esc(r.id) + '">'
