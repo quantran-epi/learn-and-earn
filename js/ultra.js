@@ -1,16 +1,15 @@
-// Quà tối thượng "Điện thoại Samsung" (id phone-pro): bức tranh SVG tự vẽ + 5 mảnh ghép hình jigsaw
-// (mảnh ghép tranh trẻ em — có tai/khuyết khớp nhau). Hàm thuần, không đụng DOM; dùng chung cho app + server.
-// 5 mảnh phủ kín khung 400×400, mở tuần tự 1→2→3→4→5:
-//   1: dải đế dưới (đế + bóng + ánh sáng) · 2: cột nền phải · 3: cột nền trái
-//   4: giữa-trên (đỉnh máy + camera trước, chỉ gợi ý) · 5: giữa-dưới (màn hình chính + chữ SAMSUNG, lộ rõ quà).
-export const ULTRA_ID = 'phone-pro';
-export const ULTRA_NAME = 'Điện thoại Samsung';
-export const ULTRA_ICON = '📱';
+// Khung 5 mảnh ghép quà tối thượng — CHỈ placeholder/khung chung phía client.
+// Không tên quà, không chữ thương hiệu, không hình/art thật, không id/giá/tier thật:
+// server giữ toàn bộ và chỉ trả art từng mảnh đã mở + tên/giá khi đủ 5 mảnh (API có auth).
 export const ULTRA_PIECES = 5;
 
-// Một cạnh ghép jigsaw từ A→B (ngang hoặc dọc), sign = hướng tai nhô ra: ngang +1 = xuống (+y), -1 = lên; dọc +1 = phải (+x), -1 = trái.
-// Biên là ĐƯỜNG DÙNG CHUNG cho 2 mảnh kề (mảnh này tai, mảnh kia khuyết) nên khớp tuyệt đối, không hở/chồng.
-// Trả cả chiều xuôi (A→B) và chiều ngược (B→A) vì mỗi mảnh đi vòng theo hướng khác nhau.
+export function ultraPiecesOf(state) {
+  const n = Math.floor(Number(state && state.ultraPieces) || 0);
+  return Math.max(0, Math.min(ULTRA_PIECES, n));
+}
+
+
+// Khung jigsaw chung 400×400 (5 ô khớp nhau, chỉ là hình khối chung — không chứa hình/tên quà).
 function knobEdge(ax, ay, bx, by, sign) {
   const dx = bx - ax, dy = by - ay;
   const L = Math.hypot(dx, dy);
@@ -31,148 +30,43 @@ function knobEdge(ax, ay, bx, by, sign) {
 }
 const V = (y0, y1, x, sign) => knobEdge(x, y0, x, y1, sign);
 const H = (x0, x1, y, sign) => knobEdge(x0, y, x1, y, sign);
-
-// Biên dùng chung. Chọn hướng tai để mảnh 1–3 chỉ lộ nền/đế (không lộ màn hình/chữ):
-// EA (2|4): x=280 y0–140, tai trái → vào mảnh 4 · EB (2|5): x=280 y140–278, tai PHẢI → vào mảnh 2 (nền)
-// EC (3|4): x=120 y0–140, tai trái → vào mảnh 3 (nền) · ED (3|5): x=120 y140–278, tai trái → vào mảnh 3 (nền)
-// EE (4|5): y=140 x120–280, tai lên → vào mảnh 4 · EF (3|1), EG (5|1), EH (2|1): y=278, tai XUỐNG → vào mảnh 1 (đế/bóng)
-const EA = V(0, 140, 280, -1);
-const EB = V(140, 278, 280, 1);
-const EC = V(0, 140, 120, -1);
-const ED = V(140, 278, 120, -1);
-const EE = H(120, 280, 140, -1);
-const EF = H(0, 120, 278, 1);
-const EG = H(120, 280, 278, 1);
-const EH = H(280, 400, 278, 1);
-const PATHS = {
-  1: `M 0 278 ${EF.fwd} ${EG.fwd} ${EH.fwd} L 400 400 L 0 400 Z`,
-  2: `M 280 0 L 400 0 L 400 278 ${EH.rev} ${EB.rev} ${EA.rev} Z`,
-  3: `M 0 0 L 120 0 ${EC.fwd} ${ED.fwd} ${EF.rev} Z`,
-  4: `M 120 0 L 280 0 ${EA.fwd} ${EE.rev} ${EC.rev} Z`,
-  5: `M 120 140 ${EE.fwd} ${EB.fwd} ${EG.rev} ${ED.rev} Z`,
-};
-export const ULTRA_TILES = [
-  { n: 1, d: PATHS[1], cx: 200, cy: 335, label: 'Đế & bóng' },
-  { n: 2, d: PATHS[2], cx: 340, cy: 120, label: 'Nền góc phải' },
-  { n: 3, d: PATHS[3], cx: 60, cy: 120, label: 'Nền góc trái' },
-  { n: 4, d: PATHS[4], cx: 200, cy: 74, label: 'Đỉnh máy' },
-  { n: 5, d: PATHS[5], cx: 200, cy: 210, label: 'Màn hình chính' },
+const EA = V(0, 140, 280, -1), EB = V(140, 278, 280, 1), EC = V(0, 140, 120, -1), ED = V(140, 278, 120, -1);
+const EE = H(120, 280, 140, -1), EF = H(0, 120, 278, 1), EG = H(120, 280, 278, 1), EH = H(280, 400, 278, 1);
+const FRAME = [
+  { n: 1, d: `M 0 278 ${EF.fwd} ${EG.fwd} ${EH.fwd} L 400 400 L 0 400 Z`, cx: 200, cy: 335 },
+  { n: 2, d: `M 280 0 L 400 0 L 400 278 ${EH.rev} ${EB.rev} ${EA.rev} Z`, cx: 340, cy: 120 },
+  { n: 3, d: `M 0 0 L 120 0 ${EC.fwd} ${ED.fwd} ${EF.rev} Z`, cx: 60, cy: 120 },
+  { n: 4, d: `M 120 0 L 280 0 ${EA.fwd} ${EE.rev} ${EC.rev} Z`, cx: 200, cy: 74 },
+  { n: 5, d: `M 120 140 ${EE.fwd} ${EB.fwd} ${EG.rev} ${ED.rev} Z`, cx: 200, cy: 210 },
 ];
 
-export function ultraPiecesOf(state) {
-  const n = Math.floor(Number(state && state.ultraPieces) || 0);
-  return Math.max(0, Math.min(ULTRA_PIECES, n));
-}
-export function ultraRevealed(state) {
-  return ultraPiecesOf(state) >= ULTRA_PIECES;
-}
-
-// Nội dung SVG bức tranh (toạ độ 400×400). sfx: hậu tố id gradient để nhiều <svg> trong trang không trùng id.
-export function ultraArtInner(sfx) {
-  sfx = sfx || 'a';
-  const id = (s) => `ug-${s}-${sfx}`;
-  const u = (s) => `url(#${id(s)})`;
-  const stars = [
-    [22, 26, 1.5, .8], [52, 88, 1.1, .55], [76, 34, 1.8, .9], [30, 150, 1.2, .5], [66, 214, 1.5, .7], [44, 262, 1.1, .45],
-    [330, 30, 1.6, .85], [364, 74, 1.1, .5], [382, 140, 1.7, .8], [344, 198, 1.2, .55], [372, 250, 1.5, .7], [326, 270, 1, .45],
-    [130, 24, 1.2, .6], [270, 20, 1.3, .7], [154, 100, 1, .5], [250, 86, 1.1, .55], [118, 118, 1.3, .6], [286, 120, 1, .5],
-    [168, 152, 1, .45], [238, 160, 1.1, .5], [142, 276, 1.2, .55], [262, 280, 1, .45], [208, 296, 1.2, .5],
-  ].map((s) => `<circle cx="${s[0]}" cy="${s[1]}" r="${s[2]}" fill="#fff6d8" opacity="${s[3]}"/>`).join('');
-  const plus = (x, y, s, o) => `<path d="M${x} ${y - s}V${y + s}M${x - s} ${y}H${x + s}" stroke="#ffe9a8" stroke-width="1.4" stroke-linecap="round" opacity="${o}"/>`;
-  return `<defs>
-    <radialGradient id="${id('bg')}" cx="50%" cy="42%" r="76%">
-      <stop offset="0" stop-color="#41218a"/><stop offset=".55" stop-color="#170c36"/><stop offset="1" stop-color="#060312"/>
-    </radialGradient>
-    <radialGradient id="${id('halo')}" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#ffd76a" stop-opacity=".55"/><stop offset=".5" stop-color="#b46bff" stop-opacity=".24"/><stop offset="1" stop-color="#6a3cff" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="${id('frame')}" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#fff0bd"/><stop offset=".33" stop-color="#b78cff"/><stop offset=".68" stop-color="#6b4de6"/><stop offset="1" stop-color="#ffe08a"/>
-    </linearGradient>
-    <linearGradient id="${id('screen')}" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7b5cff"/><stop offset=".45" stop-color="#ff6fb5"/><stop offset="1" stop-color="#38d9ff"/>
-    </linearGradient>
-    <linearGradient id="${id('screen2')}" x1="0" y1="1" x2="1" y2="0">
-      <stop offset="0" stop-color="#ffb86b" stop-opacity=".9"/><stop offset=".6" stop-color="#ff5fa2" stop-opacity=".25"/><stop offset="1" stop-color="#38d9ff" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="${id('ped')}" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#6a3cff" stop-opacity="0"/><stop offset=".5" stop-color="#ffd76a"/><stop offset="1" stop-color="#6a3cff" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="${id('beam')}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffd76a" stop-opacity=".38"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/>
-    </linearGradient>
-    <radialGradient id="${id('vig')}" cx="50%" cy="50%" r="72%">
-      <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#050210" stop-opacity=".55"/>
-    </radialGradient>
-  </defs>
-  <rect width="400" height="400" fill="${u('bg')}"/>
-  <ellipse cx="86" cy="72" rx="150" ry="110" fill="#4de0ff" opacity=".11"/>
-  <ellipse cx="332" cy="112" rx="150" ry="122" fill="#b06bff" opacity=".15"/>
-  <ellipse cx="70" cy="252" rx="130" ry="112" fill="#ff6fb5" opacity=".09"/>
-  ${stars}
-  ${plus(58, 54, 5, .75)}${plus(348, 56, 4.5, .7)}${plus(42, 208, 4, .55)}${plus(356, 172, 4, .6)}
-  ${plus(124, 74, 4, .55)}${plus(278, 232, 4.5, .6)}
-  <!-- Bệ đỡ + ánh sáng dưới đáy (mảnh 1: đế, bóng, ánh sáng) -->
-  <ellipse cx="200" cy="318" rx="122" ry="13" fill="${u('ped')}" opacity=".6"/>
-  <ellipse cx="200" cy="313" rx="92" ry="15" fill="#1a0f3d"/>
-  <ellipse cx="200" cy="308" rx="88" ry="12" fill="none" stroke="${u('ped')}" stroke-width="2.2" opacity=".95"/>
-  <ellipse cx="200" cy="306" rx="60" ry="7" fill="#ffd76a" opacity=".2"/>
-  <rect x="188" y="314" width="24" height="80" rx="10" fill="${u('beam')}" opacity=".55"/>
-  <ellipse cx="200" cy="284" rx="50" ry="6" fill="#05020f" opacity=".55"/>
-  <!-- Điện thoại thuần tỉ lệ (scale đều 0.73, không kéo giãn trục): x ~159..241, y ~107..275; tai ghép mảnh 2 bắt đầu x 243.6 nên không lấn -->
-  <g transform="translate(200 191.05) scale(0.73) translate(-200 -160)">
-  <rect x="145" y="46" width="110" height="228" rx="20" fill="#05020f" opacity=".5"/>
-  <rect x="144" y="45" width="112" height="230" rx="20" fill="${u('frame')}"/>
-  <rect x="147" y="48" width="106" height="224" rx="17" fill="#0b0620"/>
-  <rect x="150" y="51" width="100" height="203" rx="14" fill="${u('screen')}"/>
-  <path d="M150 190 Q180 142 250 166 V240 Q250 254 236 254 H164 Q150 254 150 240 Z" fill="${u('screen2')}"/>
-  <ellipse cx="177" cy="94" rx="34" ry="28" fill="#fff" opacity=".17"/>
-  <circle cx="200" cy="62" r="3.2" fill="#0b0620"/>
-  <g fill="#fff" opacity=".85">
-    <rect x="159" y="59" width="10" height="2.2" rx="1"/><rect x="172" y="57.5" width="3" height="3.5" rx=".7"/>
-    <rect x="177" y="56.5" width="3" height="4.5" rx=".7"/><rect x="182" y="56" width="3" height="5" rx="7"/>
-    <rect x="228" y="57" width="11" height="5" rx="1.4"/><rect x="240" y="58.3" width="1.8" height="2.4" rx=".6"/>
-  </g>
-  <text x="200" y="152" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700" fill="#fff">20:26</text>
-  <text x="200" y="165" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="600" fill="#fff" opacity=".88">Thứ Bảy · 20/12</text>
-  <g opacity=".92">
-    <rect x="164" y="212" width="14" height="14" rx="4.2" fill="#fff" opacity=".8"/>
-    <rect x="183" y="212" width="14" height="14" rx="4.2" fill="#ffd76a" opacity=".95"/>
-    <rect x="202" y="212" width="14" height="14" rx="4.2" fill="#fff" opacity=".65"/>
-    <rect x="221" y="212" width="14" height="14" rx="4.2" fill="#fff" opacity=".86"/>
-  </g>
-  <rect x="172" y="232" width="56" height="13" rx="6.5" fill="#fff" opacity=".22"/>
-  <circle cx="184" cy="238.5" r="3" fill="#fff" opacity=".85"/><circle cx="200" cy="238.5" r="3" fill="#ffd76a" opacity=".95"/><circle cx="216" cy="238.5" r="3" fill="#fff" opacity=".85"/>
-  <text x="200" y="268" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="7.5" font-weight="700" letter-spacing="1.4" fill="#e9e4ff" opacity=".92">SAMSUNG</text>
-  </g>
-  <rect width="400" height="400" fill="${u('vig')}"/>`;
-}
-
-// Cả bức tranh vuông 400×400.
-export function ultraSvg(sfx = 'full', cls = 'ug-art') {
-  return `<svg class="${cls}" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">${ultraArtInner(sfx)}</svg>`;
-}
-
-// Một mảnh rời (cắt theo đường jigsaw, nền sáng nhạt để thấy rõ hình khuyên jigsaw) — dùng cho ảnh duyệt + modal.
-export function ultraPieceSvg(n, sfx = `p${n}`, cls = 'ug-art', bg = '#2a1b55') {
-  const t = ULTRA_TILES.find((x) => x.n === Number(n)) || ULTRA_TILES[0];
-  return `<svg class="${cls}" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><defs><clipPath id="ug-clip-${sfx}"><path d="${t.d}"/></clipPath></defs>${bg ? `<rect width="400" height="400" fill="${bg}"/>` : ''}<g clip-path="url(#ug-clip-${sfx})">${ultraArtInner(sfx)}</g><path d="${t.d}" fill="none" stroke="#0a0518" stroke-width="3" stroke-linejoin="round"/></svg>`;
-}
-
-// Mosaic 5 mảnh ghép: mảnh ≤ n mở (hiện tranh), mảnh > n là mảnh jigsaw tối có ổ khoá + số.
-// fresh: số mảnh vừa mở (chạy hiệu ứng pop), 0 = không.
+// Mosaic 5 ô jigsaw chung: ô ≤ n vẽ art server trả (srvPieces: [{n, svg}]), ô > n là ô khoá "🔒 Mảnh N".
+// fresh: số mảnh vừa mở (chạy hiệu ứng pop), 0 = không. Không nhận/không chứa art thật.
 export function ultraMosaic(n, opts = {}) {
   const compact = !!opts.compact, fresh = Number(opts.fresh) || 0, sfx = opts.sfx || `m${n}`;
+  const srv = Array.isArray(opts.pieces) ? opts.pieces : [];
+  const artOf = (k) => { const p = srv.find((x) => x && Number(x.n) === k && typeof x.svg === 'string'); return p ? p.svg : ''; };
   let layers = '';
   let locks = '';
-  ULTRA_TILES.forEach((t) => {
-    if (t.n > n) {
-      layers += `<svg class="ug-layer is-locked" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><defs><linearGradient id="ug-cov-${sfx}-${t.n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2c1d5c"/><stop offset="1" stop-color="#140c2e"/></linearGradient></defs><path d="${t.d}" fill="url(#ug-cov-${sfx}-${t.n})" stroke="#0a0518" stroke-width="3" stroke-linejoin="round"/><path d="${t.d}" fill="none" stroke="rgba(190,175,255,.16)" stroke-width="1.2" stroke-linejoin="round" transform="translate(-1 -1) scale(1.005)" clip-path="none"/></svg>`;
-      locks += `<span class="ug-lock" style="left:${(t.cx / 4).toFixed(1)}%;top:${(t.cy / 4).toFixed(1)}%"><span class="ug-lock-ico">🔒</span><span class="ug-lock-num">Mảnh ${t.n}</span></span>`;
+  for (let k = 1; k <= ULTRA_PIECES; k++) {
+    if (k > n) {
+      const t = FRAME[k - 1];
+      layers += `<svg class="ug-layer is-locked" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><defs><linearGradient id="ug-cov-${sfx}-${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2c1d5c"/><stop offset="1" stop-color="#140c2e"/></linearGradient></defs><path d="${t.d}" fill="url(#ug-cov-${sfx}-${k})" stroke="#0a0518" stroke-width="3" stroke-linejoin="round"/><path d="${t.d}" fill="none" stroke="rgba(190,175,255,.16)" stroke-width="1.2" stroke-linejoin="round" transform="translate(-1 -1) scale(1.005)"/></svg>`;
+      locks += `<span class="ug-lock" style="left:${(t.cx / 4).toFixed(1)}%;top:${(t.cy / 4).toFixed(1)}%"><span class="ug-lock-ico">🔒</span><span class="ug-lock-num">Mảnh ${k}</span></span>`;
     } else {
-      const cls = `ug-layer is-open${t.n === fresh ? ' is-new' : ''}${t.n === 5 ? ' is-final' : ''}`;
-      layers += `<svg class="${cls}" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><defs><clipPath id="ug-clip-${sfx}-${t.n}"><path d="${t.d}"/></clipPath></defs><g clip-path="url(#ug-clip-${sfx}-${t.n})">${ultraArtInner(sfx)}</g><path d="${t.d}" fill="none" stroke="#0a0518" stroke-width="3" stroke-linejoin="round"/></svg>`;
+      const cls = `ug-layer is-open${k === fresh ? ' is-new' : ''}${k === ULTRA_PIECES ? ' is-final' : ''}`;
+      // Mảnh đã mở: trước khi lộ diện (chưa có art thật từ server) vẽ placeholder chung; đủ 5/5 server trả art thật.
+      const art = artOf(k);
+      const real = art && !(Number((srv.find((x) => x && Number(x.n) === k) || {}).n) === k && (srv.find((x) => x && Number(x.n) === k) || {}).placeholder === true);
+      const inner = real ? art : `<div class="ug-ph" data-piece="${k}">${ultraPlaceholderSvg(k, `${sfx}${k}`)}</div>`;
+      layers += `<div class="${cls}" data-piece="${k}">${inner}</div>`;
     }
-  });
+  }
   return `<div class="ug-mosaic${compact ? ' is-compact' : ''}" aria-label="5 mảnh ghép quà tối thượng, đã mở ${n}/5" data-pieces="${n}">${layers}${locks}</div>`;
+}
+
+// Ô khoá placeholder cho mảnh đã mở nhưng chưa lộ diện (server chưa gửi art): nền tím chung + "?".
+// Không chứa hình quà/tên/chữ thật. Mảnh 5 (đủ 5/5) mới dùng art server trả.
+export function ultraPlaceholderSvg(k, sfx = `ph${k}`) {
+  return `<svg class="ug-art" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><defs><radialGradient id="ugp-bg-${sfx}" cx="50%" cy="42%" r="76%"><stop offset="0" stop-color="#24124d"/><stop offset=".6" stop-color="#120a2c"/><stop offset="1" stop-color="#070313"/></radialGradient></defs><rect width="400" height="400" fill="url(#ugp-bg-${sfx})"/><circle cx="200" cy="200" r="118" fill="none" stroke="rgba(255,233,168,.35)" stroke-width="2" stroke-dasharray="8 10"/><text x="200" y="220" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="800" fill="#e9e4ff" opacity=".85">?</text></svg>`;
 }

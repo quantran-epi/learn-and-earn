@@ -35,6 +35,7 @@ const defaultState = () => ({
   gifts: [],
   cheers: [],
   ultraPieces: 0,   // quà tối thượng: số mảnh ghép đã mở (0..5, server giữ)
+  ultraArt: [],     // art các mảnh ĐÃ mở do server trả (chỉ mảnh đã mở; chưa mở = không có art)
   cards: 0,         // thẻ bài: lượt chơi minigame đổi bằng thẻ
   streakCards: 0,   // thẻ giữ streak: rơi từ 1 số nhiệm vụ ngày, tự tiêu 1 thẻ/ngày nghỉ
   cardMissions: [], // nhiệm vụ thưởng thẻ (server tính tiến độ)
@@ -105,6 +106,7 @@ export function applyServer(data) {
   // Thẻ bài: số thẻ + nhiệm vụ thưởng thẻ (màn Nhiệm vụ + badge Minigame đọc từ đây).
   if (typeof server.cards === 'number') state.cards = server.cards;
   if (typeof server.ultraPieces === 'number') state.ultraPieces = Math.max(0, Math.min(5, Math.floor(server.ultraPieces)));
+  if (Array.isArray(server.ultraArt)) state.ultraArt = server.ultraArt.filter((x) => x && typeof x.svg === 'string' && Number(x.n) >= 1 && Number(x.n) <= state.ultraPieces).slice(0, 5);
   if (typeof server.streakCards === 'number') state.streakCards = server.streakCards;
   if (Array.isArray(server.cardMissions)) state.cardMissions = server.cardMissions;
   if (server.cardNotice === null || (server.cardNotice && typeof server.cardNotice === 'object')) state.cardNotice = server.cardNotice;

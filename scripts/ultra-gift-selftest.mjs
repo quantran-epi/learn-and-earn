@@ -4,7 +4,8 @@
 // Chạy: node scripts/ultra-gift-selftest.mjs (chỉ Node, không cần mạng).
 import assert from 'node:assert/strict';
 import { newData, readState, writeState, EMPTY_STATE, applyAction, clientRewards, seedUser } from './local-state.mjs';
-import { ULTRA_ID, ULTRA_NAME, ULTRA_ICON, ULTRA_PIECES, ULTRA_TILES, ultraPiecesOf, ultraRevealed, ultraArtInner, ultraSvg, ultraPieceSvg, ultraMosaic } from '../js/ultra.js';
+import { ULTRA_ID, ULTRA_NAME, ULTRA_ICON, ULTRA_PIECES, ULTRA_TILES, ultraPiecesOf, ultraRevealed, ultraArtInner, ultraSvg, ultraPieceSvg, ultraMosaic as ultraServerMosaic, ultraOpenedPieces } from './ultra-art.mjs';
+import { ultraMosaic, ultraPlaceholderSvg, ultraPiecesOf as clientPiecesOf } from '../js/ultra.js';
 import { weekKey, monthKey } from '../js/progress.js';
 import { levelFor, daysFor, isRewardUnlocked, rewardGate } from '../js/levels.js';
 import { emptyCounters } from '../js/progress.js';
@@ -20,7 +21,7 @@ for (const t of ULTRA_TILES) {
 }
 // Ảnh quà: mọi SVG dùng viewBox 0 0 400 400 + preserveAspectRatio meet (không stretch), scale đồng đều.
 const artSrc = ultraArtInner('t');
-const svgs = { full: ultraSvg('full'), piece: ultraPieceSvg(3, 't3', 'ug-art', null), mosaic: ultraMosaic(5, { sfx: 'm' }), m2: ultraMosaic(2, { compact: true, fresh: 2, sfx: 'm2' }) };
+const svgs = { full: ultraSvg('full'), piece: ultraPieceSvg(3, 't3', 'ug-art', null), mosaic: ultraServerMosaic(5, { sfx: 'm' }), m2: ultraServerMosaic(2, { compact: true, fresh: 2, sfx: 'm2' }) };
 for (const [k, html] of Object.entries(svgs)) {
   const tags = html.match(/<svg[^>]*>/g) || [];
   assert.ok(tags.length >= 1, `${k}: có svg`);
@@ -39,6 +40,20 @@ assert.equal(layers2, 5, 'mosaic 2/5: vẫn 5 layer (2 mở + 3 khoá)');
 assert.equal((svgs.m2.match(/is-locked/g) || []).length, 3, 'mosaic 2/5: 3 mảnh khoá');
 assert.equal((svgs.mosaic.match(/is-locked/g) || []).length, 0, 'mosaic 5/5: không còn khoá');
 assert.ok(svgs.m2.includes('ug-clip-m2-1') && svgs.m2.includes('ug-clip-m2-2') && !svgs.m2.includes('ug-clip-m2-3'), 'chỉ mảnh ≤ n mở clip ảnh');
+// Client chỉ placeholder chung: không tên/chữ/id thật; ô ≤ n có placeholder "?", ô > n khoá "🔒 Mảnh N".
+const clientM = ultraMosaic(2, { sfx: 'cm' });
+assert.ok(!/SAMSUNG|phone-pro|Điện thoại|translate\(200/i.test(clientM), 'mosaic client không chứa tên/chữ/art thật');
+assert.equal((clientM.match(/class="ug-layer is-open/g) || []).length, 2, 'client: 2 ô mở');
+assert.equal((clientM.match(/is-locked/g) || []).length, 3, 'client: 3 ô khoá');
+assert.ok(clientM.includes('🔒') && clientM.includes('Mảnh 3') && clientM.includes('Mảnh 5'), 'ô khoá có 🔒 Mảnh N');
+assert.ok(ultraPlaceholderSvg(1).includes('?') && !/SAMSUNG|Điện thoại/i.test(ultraPlaceholderSvg(1)), 'placeholder chung chỉ có ?');
+// Server art: chỉ mảnh ≤ n; mảnh 1–4 không chữ SAMSUNG/đồng hồ màn hình; mảnh 5 mới có.
+const op1 = ultraOpenedPieces(1), op4 = ultraOpenedPieces(4), op5 = ultraOpenedPieces(5);
+assert.equal(op1.length, 1); assert.equal(op4.length, 4); assert.equal(op5.length, 5);
+assert.ok(!JSON.stringify(op4).includes('SAMSUNG'), 'mảnh 1–4 không có chữ SAMSUNG');
+assert.ok(JSON.stringify(op5).includes('SAMSUNG'), 'đủ 5/5: art thật có chữ SAMSUNG');
+assert.ok(!JSON.stringify(op1).includes('phone-pro') && !JSON.stringify(op1).includes('Điện thoại'), 'art server không kèm tên/id');
+for (const x of [...op1, ...op4, ...op5]) assert.ok(x.svg.includes('viewBox="0 0 400 400"') && x.svg.includes('preserveAspectRatio="xMidYMid meet"'), 'art mảnh vuông, meet');
 // Path mảnh phải khít nhau: tổng diện tích có dấu = 400×400 = 160000.
 const area = (d) => {
   const nums = d.match(/-?\d+(?:\.\d+)?/g).map(Number);
@@ -66,6 +81,7 @@ d.users[uid].ultraPieces = 7; assert.equal(readState(d, uid).ultraPieces, 5, 're
 d.users[uid].ultraPieces = 0;
 assert.equal(ultraRevealed({ ultraPieces: 4 }), false);
 assert.equal(ultraRevealed({ ultraPieces: 5 }), true);
+assert.equal(clientPiecesOf({ ultraPieces: 7 }), 5, 'client clamp');
 
 // 3. Nhiệm vụ tháng mở đúng 1 mảnh / lần; nhiệm vụ ngày/tuần không mở; nhận trùng idem không mở thêm.
 {
@@ -172,14 +188,15 @@ assert.equal(ultraRevealed({ ultraPieces: 5 }), true);
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
   for (const n of [0, 1, 4]) {
     const list = clientRewards(cfg, 'u:ultra3', { activeDays: 200, streakDate: today, streak: 200, ultraPieces: n, rewards: [], redemptions: [] });
-    const got = list.find((x) => x.id === ULTRA_ID);
-    assert.ok(got, 'catalog có phone-pro');
+    const got = list.find((x) => x.ultra);
+    assert.ok(got, 'catalog có placeholder quà tối thượng');
     assert.equal(got.name, 'Quà bí mật', `thiếu mảnh (${n}/5): tên vẫn ẩn`);
     assert.equal(got.icon, '❓', `thiếu mảnh (${n}/5): icon vẫn ẩn`);
     assert.equal(got.masked, true);
-    assert.equal(got.ultra, true);
+    assert.equal(got.id, 'ultimate', 'chưa đủ mảnh: không lộ id thật');
     assert.equal(got.ultraPieces, n);
-    assert.ok(!JSON.stringify(got).includes('Điện thoại') && !JSON.stringify(got).includes('Samsung'), 'không rò rỉ tên qua field khác');
+    assert.equal(got.cost, undefined); assert.equal(got.minDays, undefined); assert.equal(got.minStreak, undefined); assert.equal(got.tierOnly, undefined);
+    assert.ok(!JSON.stringify(list).includes('phone-pro') && !JSON.stringify(list).includes('Điện thoại') && !JSON.stringify(list).includes('Samsung') && !JSON.stringify(list).includes('63000'), 'API không lộ id/giá/tên quà tối thượng');
   }
   const full = clientRewards(cfg, 'u:ultra3', { activeDays: 200, streakDate: today, streak: 200, ultraPieces: 5, rewards: [], redemptions: [] }).find((x) => x.id === ULTRA_ID);
   assert.equal(full.name, ULTRA_NAME, 'đủ 5 mảnh: lộ tên thật');
@@ -197,6 +214,24 @@ assert.equal(ultraRevealed({ ultraPieces: 5 }), true);
   assert.equal(isRewardUnlocked(full, levelFor(120, 90), 120, 90), true, 'đúng ngưỡng mở');
   assert.equal(isRewardUnlocked(full, levelFor(120, 89), 120, 89), false, 'thiếu streak khoá');
   assert.equal(isRewardUnlocked(full, levelFor(119, 90), 119, 90), false, 'thiếu ngày khoá');
+}
+
+// 5b. stateForClient: ultraArt chỉ chứa mảnh đã mở; trước 5/5 không art thật/chữ SAMSUNG/tên.
+{
+  const dArt = newData();
+  seedUser(dArt, 'u:ultraart', 1);
+  const { stateForClient } = await import('./local-state.mjs');
+  for (const n of [0, 1, 4]) {
+    const st = readState(dArt, 'u:ultraart'); st.ultraPieces = n; writeState(dArt, 'u:ultraart', st);
+    const out = stateForClient(readState(dArt, 'u:ultraart'), 'u:ultraart');
+    const j = JSON.stringify(out);
+    assert.equal(out.ultraArt.length, n, `mảnh đã mở ${n}: đúng ${n} art`);
+    assert.ok(!j.includes('SAMSUNG') && !j.includes('phone-pro') && !j.includes('Điện thoại'), `state ${n}/5 không lộ tên/chữ/id`);
+  }
+  const st = readState(dArt, 'u:ultraart'); st.ultraPieces = 5; writeState(dArt, 'u:ultraart', st);
+  const out = stateForClient(readState(dArt, 'u:ultraart'), 'u:ultraart');
+  assert.equal(out.ultraArt.length, 5, 'đủ 5/5: đủ 5 art thật');
+  assert.ok(JSON.stringify(out.ultraArt).includes('SAMSUNG'), 'đủ 5/5: art thật');
 }
 
 // 6. Mua: chưa đủ 5 mảnh -> chặn ở server kể cả đủ cấp/ngày/streak/tiền; đủ 5 mảnh -> mua được 1 lần;

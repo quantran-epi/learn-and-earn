@@ -1,8 +1,10 @@
 // Logic thuần cho server local. Không dùng để hiển thị; dễ test bằng Node.
-import { DEFAULT_REWARDS, DEFAULT_CHEERS, rollMysteryBox } from '../js/rewards.js';
+import { DEFAULT_REWARDS as CLIENT_REWARDS, DEFAULT_CHEERS, rollMysteryBox } from '../js/rewards.js';
+import { ULTRA_ID, ULTRA_NAME, ULTRA_ICON, ULTRA_PIECES, ULTRA_REWARD, ultraPiecesOf, ultraRevealed, ultraOpenedPieces } from './ultra-art.mjs';
+// Danh mục server (gồm quà tối thượng): KHÔNG ship xuống client — client chỉ nhận bản đã lọc qua clientRewards.
+const DEFAULT_REWARDS = [...CLIENT_REWARDS.filter((r) => r.id !== ULTRA_ID), { ...ULTRA_REWARD }].sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
 import { fromBox, DROP_HARD_CAP, DROP_RARE_MIN, DROP_MID_MIN, isTierOnly } from '../js/mystery-box.js';
 import { levelFor, isRewardUnlocked, daysFor, rewardGate, maskedRewardIds, streakRequirement, rewardMinStreak } from '../js/levels.js';
-import { ULTRA_PIECES, ultraPiecesOf, ultraRevealed } from '../js/ultra.js';
 import { claimCardMission, cardMissionsForClient, cardsOf, awardLevelCards, addCards } from './mini-games.mjs';
 import { RECENT_MAX } from './math-algebra.mjs';
 import { STEPS, VISIBLE_STEPS, RETIRED_QUESTIONS } from '../js/content.js';
@@ -496,10 +498,11 @@ export function clientRewards(config, userId = '', state = {}, now = Date.now())
     const limit = rewardLimit(r);
     const minStreak = rewardMinStreak(r);
     const extra = { ...(limit == null ? {} : { limit, bought: bought[r.id] || 0, soldOut: (bought[r.id] || 0) >= limit }), ...(minStreak > 0 ? { minStreak } : {}) };
-    // Quà tối thượng: ẩn tên/icon tuyệt đối phía server cho tới khi mở đủ 5 mảnh ghép (kể cả đủ cấp/ngày/streak).
+    // Quà tối thượng: trước 5/5 mảnh + chưa sở hữu, client CHỈ nhận placeholder chung — không id thật,
+    // không giá/minDays/minStreak/tierOnly/limit, không tên/icon/art. Đủ 5 mảnh mới trả entry thật.
     if (r.ultra) {
       if (owned.has(r.id) || ultraRevealed(state)) return { ...r, ...extra };
-      return { ...r, ...extra, name: 'Quà bí mật', icon: '❓', masked: true, ultra: true, ultraPieces: ultraPiecesOf(state) };
+      return { id: 'ultimate', icon: '❓', name: 'Quà bí mật', masked: true, ultra: true, ultraPieces: ultraPiecesOf(state) };
     }
     if (!masked.has(r.id) || owned.has(r.id)) return { ...r, ...extra };
     if (r.tierOnly && isRewardUnlocked({ ...r, minStreak }, level, state.activeDays || 0, liveStreak)) return { ...r, ...extra };
@@ -990,7 +993,8 @@ export function stateForClient(state, userId, now = Date.now()) {
   });
   const collection = collectionOf(state.cardCopies, state.spentCards);
   const cardMissions = cardMissionsForClient(state, daily.counters);
-  return { ...state, notices: unseenNotices(state), streak: streakForClient(state), streakInfo: streakInfoForClient(state), daily, missions, cardMissions, cards: cardsOf(state), cardNotice: isObj(state.cardNotice) ? { ...state.cardNotice } : null, periodMissions: periods, collection, allSetsReady: allSetsReady(state.cardCopies, state.spentCards), lifeBox: LIFE_BOX, shopV: shopVersionOf(state) };
+  const up = ultraPiecesOf(state);
+  return { ...state, ultraPieces: up, ultraArt: ultraOpenedPieces(up), notices: unseenNotices(state), streak: streakForClient(state), streakInfo: streakInfoForClient(state), daily, missions, cardMissions, cards: cardsOf(state), cardNotice: isObj(state.cardNotice) ? { ...state.cardNotice } : null, periodMissions: periods, collection, allSetsReady: allSetsReady(state.cardCopies, state.spentCards), lifeBox: LIFE_BOX, shopV: shopVersionOf(state) };
 }
 
 // Bản "danh mục quà" user đã được báo gần nhất — dedupe theo từng user.
@@ -1356,7 +1360,7 @@ export function applyAction(data, userId, action, actionId, now = Date.now()) {
     const id = clean(a.rewardId, 80);
     const item = effectiveRewards(config).find((r) => r.id === id);
     if (!item) throw new Error('Quà không tồn tại');
-    if (item.ultra && !ultraRevealed(state)) {
+    if ((item.ultra || id === 'ultimate') && !ultraRevealed(state)) {
       const left = ULTRA_PIECES - ultraPiecesOf(state);
       throw new Error(`Quà tối thượng còn thiếu ${left} mảnh ghép — hoàn thành nhiệm vụ tháng để mở thêm mảnh nhé!`);
     }

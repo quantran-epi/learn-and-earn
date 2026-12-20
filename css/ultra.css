@@ -1,4 +1,5 @@
-/* Quà tối thượng "Điện thoại Samsung" — thẻ riêng hoàn toàn (không dùng .reward-card) + 5 mảnh ghép.
+/* Quà tối thượng — thẻ riêng hoàn toàn (không dùng .reward-card) + 5 mảnh ghép. */
+/*
    Style: nền thiên hà tím–vàng ánh kim, khung viền gradient vàng, mosaic 5 mảnh phủ kín 1:1. */
 .ug-card {
   grid-column: 1 / -1;
@@ -73,6 +74,7 @@
 }
 .ug-mosaic::before { content: ''; display: block; padding-top: 100%; }
 .ug-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.ug-layer .ug-art { width: 100%; height: 100%; display: block; }
 .ug-lock {
   position: absolute;
   transform: translate(-50%, -50%);

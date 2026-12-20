@@ -84,9 +84,9 @@ assert.equal(new Set(REWARD_PRESETS.map((p) => p[4])).size, REWARD_PRESETS.lengt
 assert.ok(REWARD_PRESETS.every((p) => REWARDS.some((r) => r.cost === p[1] && r.name === p[3])), 'reward preset must match catalog');
 // Trần tuyệt đối: mọi quà ≤ 12.600 (120 ngày x 105 đ/ngày cho người chơi vừa phải).
 const DAY_CAP = 120, MED_POINTS = 173;
-// Quà tối thượng (ultra) là đích dài hạn nhiều tháng — miễn trần 120 ngày.
-assert.ok(REWARDS.every((r) => r.ultra || r.cost <= MED_POINTS * DAY_CAP), 'reward must be reachable within 120 days at 105 pts/day');
-for (const r of REWARDS.filter((x) => !x.mystery && !x.ultra)) {
+// Danh mục client (js/rewards.js) không còn quà tối thượng (ultra) — server giữ riêng.
+assert.ok(REWARDS.every((r) => !r.ultra && r.cost <= MED_POINTS * DAY_CAP), 'reward must be reachable within 120 days at 105 pts/day');
+for (const r of REWARDS.filter((x) => !x.mystery)) {
   const days = Math.max(levelForCost(r.cost).days, Number(r.minDays) || 0, r.cost / MED_POINTS);
   assert.ok(days <= DAY_CAP, `${r.id} needs ${days.toFixed(0)} days, over the ${DAY_CAP}-day cap`);
 }

@@ -129,13 +129,16 @@ const count = (d, item) => (d.users["u:rltest"].redemptions || []).filter((r) =>
   const tier = d.config.rewards.filter((r) => r.tierOnly);
   assert.ok(tier.length > 0, 'có món tierOnly');
   for (const r of tier) {
-    const got = hi.find((x) => x.id === r.id);
     if (r.ultra) {
-      // Quà tối thượng: chỉ lộ khi đủ 5 mảnh ghép (kiểm ở dưới), chưa đủ mảnh vẫn ẩn tuyệt đối.
+      // Quà tối thượng: chưa đủ 5 mảnh chỉ có placeholder chung (không id thật/giá/tier).
+      const got = hi.find((x) => x.ultra);
       assert.equal(got.name, 'Quà bí mật', 'chưa đủ mảnh: quà tối thượng vẫn ẩn ' + r.id);
       assert.equal(got.icon, '❓');
+      assert.equal(got.id, 'ultimate');
+      assert.equal(got.cost, undefined);
       continue;
     }
+    const got = hi.find((x) => x.id === r.id);
     assert.equal(got.name, defs.get(r.id).name, 'đủ điều kiện: tierOnly lộ tên thật ' + r.id);
     assert.notEqual(got.icon, '❓', 'đủ điều kiện: tierOnly lộ icon thật ' + r.id);
     assert.equal(got.masked, undefined);
@@ -167,7 +170,10 @@ const count = (d, item) => (d.users["u:rltest"].redemptions || []).filter((r) =>
   assert.ok(!JSON.stringify(proLow).includes('Điện thoại') && !JSON.stringify(proLow).includes('Samsung'), 'API không lộ tên quà tối thượng khi chưa đủ điều kiện');
   {
     const r = proLow.find((x) => x.id === 'phone-pro');
-    assert.ok(r.name === 'Quà bí mật' && r.icon === '❓' && r.masked === true && r.tierOnly === true, 'ẩn 100%: phone-pro');
+    assert.ok(r === undefined, 'không lộ entry phone-pro thật xuống client');
+    const ph = proLow.find((x) => x.ultra);
+    assert.ok(ph && ph.name === 'Quà bí mật' && ph.icon === '❓' && ph.masked === true && ph.id === 'ultimate', 'ẩn 100%: placeholder chung');
+    assert.ok(!JSON.stringify(proLow).includes('phone-pro'), 'API không chứa id phone-pro');
   }
   const proDef = new Map(pro.config.rewards.map((x) => [x.id, x]));
   const proElig = clientRewards(pro.config, uid, { ...elig, ultraPieces: 5 });
@@ -181,7 +187,8 @@ const count = (d, item) => (d.users["u:rltest"].redemptions || []).filter((r) =>
   ];
   for (const [why, st] of cases) {
     const out = clientRewards(pro.config, uid, st);
-    const r = out.find((x) => x.id === 'phone-pro');
+    assert.ok(out.find((x) => x.id === 'phone-pro') === undefined, why + ': không lộ entry thật');
+    const r = out.find((x) => x.ultra);
     assert.ok(r.masked === true && r.name === 'Quà bí mật' && r.icon === '❓', why + ': vẫn ẩn phone-pro');
   }
   // Đúng điều kiện tối thiểu: 120 ngày + streak 90 + cấp 8 + đủ 5 mảnh -> lộ.

@@ -65,8 +65,9 @@ jobs:
       # kẻo cả 9MB binary esbuild bị đẩy lên Pages.
       # admin/ là trang quản trị của server local (đăng nhập OTP qua Telegram), KHÔNG được
       # lên Pages: ở đó không có API, chỉ lộ thêm một form login cho người lạ dò.
+      # scripts/ + worker/ là code server (art quà tối thượng server-only): không phát tĩnh lên Pages.
       - name: Drop build-only files before upload
-        run: rm -rf node_modules admin
+        run: rm -rf node_modules admin scripts worker .github .claude .githooks
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

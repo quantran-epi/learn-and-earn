@@ -9,7 +9,7 @@ import { quotaLeftDaily as quotaLeft, lessonQuotaLeft } from './quota.js';
 import { traceStart, traceShown, traceAnswer, traceTimes, traceReset } from './answer-trace.js';
 import { xmasOn, cacheXmasFlag } from './xmas.js';
 import { activeSeason, cacheThemeFlags, newYearCountdown, newYearYear, PREVIEW_USER, THEME_KEYS, cachePreview, previewOf } from './seasons.js';
-import { ULTRA_ID, ULTRA_NAME, ULTRA_ICON, ULTRA_PIECES, ULTRA_TILES, ultraPiecesOf, ultraMosaic } from './ultra.js';
+import { ULTRA_PIECES, ultraPiecesOf, ultraMosaic } from './ultra.js';
 
 
 // Gợi ý ngắn cho từng mức hộp, hiển thị dưới tên.
@@ -1300,13 +1300,15 @@ function ultraPieceDialog(n) {
   return new Promise((resolve) => {
     const dlg = document.createElement('dialog');
     dlg.className = 'ug-modal';
-    const t = ULTRA_TILES.find((x) => x.n === n) || ULTRA_TILES[0];
+    const s = getState();
     const done = n >= ULTRA_PIECES;
+    const revealed = s.rewards.find((r) => r && r.ultra && r.masked !== true);
+    const title = done ? (revealed ? `Quà tối thượng: ${esc(revealed.name)}` : 'Quà tối thượng đã lộ diện') : 'Quà tối thượng bí ẩn';
     dlg.innerHTML = `
       <div class="ug-eyebrow">✦ MẢNH GHÉP ${n}/5 ✦</div>
-      ${ultraMosaic(n, { compact: true, fresh: n, sfx: `modal${n}` })}
-      <div class="ug-title${done ? '' : ' is-secret'}">${done ? `Quà tối thượng: ${ULTRA_NAME}` : 'Quà tối thượng bí ẩn'}</div>
-      <div class="ug-sub">${done ? 'Đủ 5/5 mảnh! Quà tối thượng đã lộ diện.' : `Đã mở mảnh ${n}: ${t.label.toLowerCase()}. Còn ${ULTRA_PIECES - n} mảnh nữa.`}</div>
+      ${ultraMosaic(n, { compact: true, fresh: n, sfx: `modal${n}`, pieces: s.ultraArt })}
+      <div class="ug-title${done ? '' : ' is-secret'}">${title}</div>
+      <div class="ug-sub">${done ? 'Đủ 5/5 mảnh! Quà tối thượng đã lộ diện.' : `Đã mở mảnh ${n}/5. Còn ${ULTRA_PIECES - n} mảnh nữa để lộ diện quà tối thượng.`}</div>
       <button class="ug-btn" type="button" data-act="ok">${done ? 'Xem quà tối thượng' : `Xem mảnh ${n}/5`}</button>`;
     const finish = (goRewards) => { resolve(goRewards); dlg.close(); dlg.remove(); };
     dlg.addEventListener('click', (e) => {
@@ -1989,44 +1991,55 @@ function ultraCardHtml(s, r, opts) {
   const { level, liveStreak, pending } = opts || {};
   const pieces = ultraPiecesOf(s);
   const complete = pieces >= ULTRA_PIECES;
+  const id = r && r.id ? r.id : '';
   const cost = Number(r?.cost) || 0;
   const gate = rewardGate(r || {});
   const minStreak = gate.minStreak || rewardMinStreak(r || {}) || 0;
   const unlocked = isRewardUnlocked(r || {}, level, s.activeDays || 0, liveStreak);
-  const owned = (s.owned || []).includes(ULTRA_ID) || (s.redemptions || []).some((x) => x.rewardId === ULTRA_ID);
+  const owned = !!id && ((s.owned || []).includes(id) || (s.redemptions || []).some((x) => x.rewardId === id));
+  // Chỉ lộ tên/icon/giá/tier khi server đã trả entry thật (đủ 5 mảnh hoặc đã sở hữu) — trước đó chỉ placeholder chung.
   const revealed = complete || owned || !r?.masked;
-  const name = revealed ? esc(r?.name || ULTRA_NAME) : ULTRA_NAME;
-  const icon = revealed ? esc(r?.icon || ULTRA_ICON) : ULTRA_ICON;
+  const name = revealed ? esc(r?.name || 'Quà bí mật') : 'Quà bí mật';
+  const icon = revealed ? esc(r?.icon || '❓') : '❓';
   const prize = `${icon} ${name}`;
-  const dots = ULTRA_TILES.map((t) => `<span class="ug-dot${t.n <= pieces ? ' is-on' : ''}${t.n === pieces + 1 ? ' is-next' : ''}"></span>`).join('');
+  const dots = Array.from({ length: ULTRA_PIECES }, (_, i) => `<span class="ug-dot${i + 1 <= pieces ? ' is-on' : ''}${i + 1 === pieces + 1 ? ' is-next' : ''}"></span>`).join('');
   const needXp = Math.max(0, cost - (Number(s.xp) || 0));
   let sub, hint = '';
-  if (complete) {
+  if (revealed && complete) {
     sub = `Đủ 5/5 mảnh! Quà tối thượng đã lộ diện.`;
     hint = owned ? '<span class="ug-hint">🎉 Bạn đã đổi quà tối thượng này!</span>'
       : pending ? '<span class="ug-hint">⏳ Đang trên đường tới bạn</span>'
         : (!unlocked ? `<span class="ug-hint">🔒 Cấp ${gate.level.lv} ${gate.level.emoji} · ${gate.minDays} ngày học chăm · streak ${minStreak} ngày</span>`
           : `<span class="ug-hint">${s.xp < cost ? `Còn ${cost - s.xp} ✦ nữa` : 'Đủ điều kiện đổi — chúc mừng bạn!'}</span>`);
   } else {
-    sub = pieces === 0
-      ? 'Chưa có mảnh nào — mỗi nhiệm vụ tháng mở thêm 1 mảnh ghép.'
-      : `Đã mở ${pieces}/5 mảnh · mỗi nhiệm vụ tháng mở thêm 1 mảnh. Còn ${ULTRA_PIECES - pieces} mảnh nữa để lộ diện quà tối thượng.`;
-    hint = `<span class="ug-hint">Hoàn thành <b>nhiệm vụ tháng</b> để mở mảnh kế tiếp.${pieces === 4 ? ' Sắp lộ diện rồi!' : ''}</span>`;
+    // Chưa đủ 5/5: chỉ placeholder chung. Nếu server đã trả entry thật (đủ 5 mảnh nhưng chưa có
+    // field ultra — trường hợp khác) thì vẫn hiện tên thật từ server, không tự bịa.
+    sub = !revealed
+      ? (pieces === 0
+        ? 'Chưa có mảnh nào — mỗi nhiệm vụ tháng mở thêm 1 mảnh ghép.'
+        : `Đã mở ${pieces}/5 mảnh · mỗi nhiệm vụ tháng mở thêm 1 mảnh. Còn ${ULTRA_PIECES - pieces} mảnh nữa để lộ diện quà tối thượng.`)
+      : 'Đủ 5/5 mảnh! Quà tối thượng đã lộ diện.';
+    hint = revealed ? '' : `<span class="ug-hint">Hoàn thành <b>nhiệm vụ tháng</b> để mở mảnh kế tiếp.${pieces === 4 ? ' Sắp lộ diện rồi!' : ''}</span>`;
   }
+  const locked = complete && !unlocked
+    ? `<button class="ug-btn is-locked" type="button" data-locked="${esc(id)}" aria-disabled="true">🔒 Bí ẩn · mở sau ${gate.minDays || 120} ngày học chăm</button>`
+    : '';
   const btn = !revealed || owned ? ''
-    : !unlocked
-      ? `<button class="ug-btn is-locked" type="button" data-locked="${esc(ULTRA_ID)}" aria-disabled="true">🔒 Bí ẩn · mở sau ${gate.minDays || 120} ngày học chăm</button>`
-      : r.soldOut
-        ? '<button class="ug-btn" type="button" disabled>✅ Đã hết lượt đổi</button>'
-        : `<button class="ug-btn" type="button" data-reward="${esc(ULTRA_ID)}" ${s.xp < cost ? 'disabled' : ''}>${s.xp < cost ? `Còn ${needXp} ✦ nữa` : (r.mystery ? 'Mở hộp' : 'Đổi ngay')}</button>`;
-  const title = complete ? `✨ Quà tối thượng đã lộ diện! ✨` : 'Quà tối thượng bí ẩn';
-  return `<div class="ug-card${complete ? ' is-complete' : ''}${pending ? ' is-owned' : ''}" data-reward-id="${esc(ULTRA_ID)}" data-ultra="1" data-pieces="${pieces}">
+    : complete
+      ? (!unlocked ? locked
+        : r.soldOut
+          ? '<button class="ug-btn" type="button" disabled>✅ Đã hết lượt đổi</button>'
+          : `<button class="ug-btn" type="button" data-reward="${esc(id)}" ${s.xp < cost ? 'disabled' : ''}>${s.xp < cost ? `Còn ${needXp} ✦ nữa` : (r.mystery ? 'Mở hộp' : 'Đổi ngay')}</button>`)
+      : `<button class="ug-btn is-locked" type="button" data-locked="${esc(id)}" aria-disabled="true">🔒 Bí ẩn · hoàn thành nhiệm vụ tháng để mở mảnh</button>`;
+  const loaded = revealed && complete;
+  const title = loaded ? `✨ Quà tối thượng đã lộ diện! ✨` : 'Quà tối thượng bí ẩn';
+  return `<div class="ug-card${loaded ? ' is-complete' : ''}${pending ? ' is-owned' : ''}" data-reward-id="${esc(id || 'ultimate')}" data-ultra="1" data-pieces="${pieces}">
     <div class="ug-eyebrow">✦ QUÀ TỐI THƯỢNG ✦</div>
-    <div class="ug-title${complete ? '' : ' is-secret'}">${title}</div>
-    ${ultraMosaic(pieces, { sfx: 'card', fresh: 0 })}
+    <div class="ug-title${loaded ? '' : ' is-secret'}">${title}</div>
+    ${ultraMosaic(pieces, { sfx: 'card', fresh: 0, pieces: s.ultraArt })}
     <span class="ug-dots" aria-hidden="true">${dots}</span>
     <div class="ug-foot">
-      <div class="ug-cost">${complete ? `${prize} · ` : ''}${cost} ✦</div>
+      <div class="ug-cost">${loaded ? `${prize} · ${cost} ✦` : 'Phần thưởng bí ẩn'}</div>
       <div class="ug-sub">${sub}</div>
       ${hint}
       ${btn}
@@ -2041,8 +2054,8 @@ function renderRewards() {
   // Quà bí mật LUÔN ẩn danh (không có công tắc admin); món tierOnly tự lộ khi user đủ điều kiện.
   const masked = maskedRewardIds(all, s.userId);
   const sorted = [...s.rewards].sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
-  const ultraR = sorted.find((r) => r && r.id === ULTRA_ID);
-  const list = sorted.filter((r) => !r || r.id !== ULTRA_ID);
+  const ultraR = sorted.find((r) => r && r.ultra);
+  const list = sorted.filter((r) => !r || !r.ultra);
   const pendingCount = (s.redemptions || []).filter((r) => !r.fulfilled && !r.sold).reduce((m, r) => { m[r.rewardId] = (m[r.rewardId] || 0) + 1; return m; }, {});
   const days = daysFor(s.activeDays || 0, s.streak || 0);
   const level = levelFor(s.activeDays || 0, s.streak || 0);
@@ -2074,7 +2087,7 @@ function renderRewards() {
     })()}
     <div class="card" style="margin-bottom:12px"><small class="muted"><b>Cách kiếm điểm:</b> học xong một bài là có điểm ngay, làm đề thử thách thì mỗi câu đúng cũng có điểm. Mỗi đề luyện được cộng điểm 5 lượt mỗi tháng (mỗi môn tối đa 3 lượt mỗi ngày), đề thử thách 2 đề mỗi môn mỗi ngày, ngày nào cũng học thì điểm cứ tăng đều.<br><b>Chọn quà:</b> ví có bao nhiêu điểm thì đổi được món tương ứng. Món nhỏ chỉ 50 ✦, học vài buổi là chạm tay. Quà càng xịn càng cần chăm chỉ — quà đắt sẽ mở khoá dần khi bạn lên cấp. Phần thưởng xứng đáng cho người kiên trì.</small></div>
     ${promoStrip()}
-    ${(ultraR || list.length) ? `<div class="reward-grid">${ultraR ? ultraCardHtml(s, ultraR, { level, days, liveStreak, pending: pendingCount[ULTRA_ID] || 0 }) : ''}${list.map((r) => {
+    ${(ultraR || list.length) ? `<div class="reward-grid">${ultraR ? ultraCardHtml(s, ultraR, { level, days, liveStreak, pending: pendingCount[ultraR.id] || 0 }) : ''}${list.map((r) => {
       const pending = pendingCount[r.id] || 0;
       const cost = Number(r.cost) || 0;
       const gate = rewardGate(r);
@@ -2129,7 +2142,7 @@ function renderRewards() {
   bindPromoLinks();
   document.querySelectorAll('[data-locked]').forEach((b) => { b.onclick = () => {
     const r = s.rewards.find((x) => x.id === b.dataset.locked);
-    if (b.dataset.locked === ULTRA_ID) {
+    if (r?.ultra || b.dataset.locked === 'ultimate') {
       const gate = rewardGate(r || {});
       const pcs = ultraPiecesOf(s);
       toast(pcs < ULTRA_PIECES ? `🔒 Quà tối thượng còn ${ULTRA_PIECES - pcs} mảnh ghép — hoàn thành nhiệm vụ tháng để mở thêm mảnh nhé!` : `🔒 Quà tối thượng mở sau ${gate.minDays} ngày học chăm (bạn có ${days}) và streak ${gate.minStreak || 90} ngày. Cố lên!`);
@@ -2149,7 +2162,7 @@ function renderRewards() {
     const id = b.dataset.reward;
     const r = s.rewards.find((x) => x.id === id);
     const cost = Number(r?.cost) || 0;
-    const hidden = id !== ULTRA_ID && !r?.mystery && (!!r?.masked || masked.has(id));   // món ẩn: không lộ tên trong xác nhận
+    const hidden = !r?.ultra && !r?.mystery && (!!r?.masked || masked.has(id));   // món ẩn: không lộ tên trong xác nhận
     let ok = false;
     try {
       ok = await confirmDialog({

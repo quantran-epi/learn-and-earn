@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { MAX_REWARD_COST, activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, clientRewards, day, DEFAULT_REWARDS, effectiveRewards, expiredPromotions, formatUserReport, giftPoints, logCards, logPoints, makeExam, EMPTY_STATE, newData, promoConflict, promotionsOf, readState, runningPromotions, seedUser, stateForClient, writeState, eventWindowsFor, rewardLimit, pushNotice, unseenNotices, settleWinterCredit, winterCreditDueAt, settleStreakCards } from './local-state.mjs';
 import { REWARD_PRESETS } from '../js/rewards.js';
+import { ULTRA_ID as ULTRA_REWARD_ID } from './ultra-art.mjs';
 import { createAdmin } from './admin-api.mjs';
 import { createBackup } from './backup.mjs';
 import { createPresence } from './presence.mjs';
@@ -271,9 +272,11 @@ const upsertNewIds = (prev, ids) => [...(Array.isArray(prev) ? prev : []), ...id
 // Thông báo "quà mới" là chuyện của TỪNG user: chỉ trả khi user chưa xem bản shopV hiện tại.
 // Mỗi bản chỉ báo đúng 1 lần/user, mở app nhiều lần cũng không lặp.
 const shopNewsFor = (state, config) => {
+  const isUltraId = (id) => { const ultra = (DEFAULT_REWARDS.find((r) => r.ultra) || {}).id || ULTRA_REWARD_ID; return id === ultra || id === ULTRA_REWARD_ID || id === 'ultimate'; };
   const version = String(config.shopV || 1);
   if (String(state?.rewardNewV || '') === version) return null;
-  return { version, ids: config.shopNewIds || [] };
+  const cur = (config.rewards || []);
+  return { version, ids: (config.shopNewIds || []).filter((id) => id && !isUltraId(id) && cur.some((r) => r && r.id === id && !r.masked)) };
 };
 const shopFields = (state, config) => ({ shopV: String(config.shopV || 1), shopNew: shopNewsFor(state, config) });
 // Chế độ quà bí mật: admin bật/tắt. App cần biết để không tự ẩn tên khi server đã tắt.
@@ -522,7 +525,7 @@ async function adminCommand(text) {
     if (!['name', 'cost', 'icon', 'stock'].includes(field)) return send('Dùng: /editf name|cost|icon|stock <mã quà>', kb([[btn('🎁 Quà', 'menu:rewards')]]));
     pendingEdit = { id, field };
     const hint = {
-      name: `Gửi tên mới cho quà ${r.icon} ${r.name}:\n\nVí dụ: Máy tính bảng Samsung`,
+      name: `Gửi tên mới cho quà ${r.icon} ${r.name}:\n\nVí dụ: Tai nghe bluetooth`,
       cost: `Gửi giá mới (số ✦) cho quà ${r.icon} ${r.name} (đang ${r.cost}✦):\n\nVí dụ: 12000`,
       icon: `Gửi emoji mới cho quà ${r.icon} ${r.name}:\n\nVí dụ: 💻`,
       stock: `Gửi số lần tối đa MỖI NGƯỜI được đổi ${r.icon} ${r.name} (đang ${rewardLimit(r) ?? 'không giới hạn'}${r.limitPerUser != null || r.stock != null ? '' : ' — mặc định theo giá'}).\nGửi 0 để bỏ giới hạn.\n\nVí dụ: 3`,

@@ -100,8 +100,6 @@ const CATALOG = [
   { id: 'smartwatch', icon: '⌚', name: 'Đồng hồ thông minh', cost: 6700 },
   { id: 'tablet', icon: '👟', name: 'Giày thể thao chính hãng', cost: 19100, tierOnly: true, minDays: 105 },
   { id: 'phone', icon: '🏞️', name: 'Vé du lịch Sapa', cost: 20760, tierOnly: true, minDays: 120 },
-  // Quà tối thượng (sếp 2026-12-20): bí ẩn tới khi mở đủ 5 mảnh ghép (mỗi nhiệm vụ tháng 1 mảnh).
-  { id: 'phone-pro', icon: '📱', name: 'Điện thoại Samsung', cost: 63000, tierOnly: true, minDays: 120, minStreak: 90, ultra: true },
   // Quà tầm trung–cao (lấp khoảng giá để hộp lớn không dồn vào một món).
   { id: 'blanket-set', icon: '🛏️', name: 'Bộ chăn gối dễ thương', cost: 1600 },
   { id: 'desk-fan', icon: '🌀', name: 'Quạt mini để bàn', cost: 5000 },
