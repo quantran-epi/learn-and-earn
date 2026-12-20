@@ -35,6 +35,7 @@ const defaultState = () => ({
   gifts: [],
   cheers: [],
   cards: 0,         // thẻ bài: lượt chơi minigame đổi bằng thẻ
+  streakCards: 0,   // thẻ giữ streak: rơi từ 1 số nhiệm vụ ngày, tự tiêu 1 thẻ/ngày nghỉ
   cardMissions: [], // nhiệm vụ thưởng thẻ (server tính tiến độ)
   cardNotice: null, // admin tặng thẻ chưa đọc: { n, at } — server gộp số
   notices: [],      // thông báo hệ thống chưa đọc: [{ id, text, at }] — hàng đợi per-user
@@ -102,6 +103,7 @@ export function applyServer(data) {
   if (Array.isArray(server.periodMissions)) state.periodMissions = server.periodMissions;
   // Thẻ bài: số thẻ + nhiệm vụ thưởng thẻ (màn Nhiệm vụ + badge Minigame đọc từ đây).
   if (typeof server.cards === 'number') state.cards = server.cards;
+  if (typeof server.streakCards === 'number') state.streakCards = server.streakCards;
   if (Array.isArray(server.cardMissions)) state.cardMissions = server.cardMissions;
   if (server.cardNotice === null || (server.cardNotice && typeof server.cardNotice === 'object')) state.cardNotice = server.cardNotice;
   if (server.progress && typeof server.progress === 'object') state.progress = server.progress;

@@ -430,6 +430,43 @@
     }).join('');
   }
 
+  // Gửi thông báo hệ thống tới TẤT CẢ user hiện có (mỗi user 1 lần, server ghi notice + sổ ở config).
+  var noticeBusy = false;
+  $('nt-open').onclick = function () {
+    $('nt-text').value = '';
+    $('nt-text').disabled = false;
+    $('nt-target').textContent = (state.users || []).length + ' user hiện có (mọi người dùng)';
+    $('nt-msg').className = 'msg';
+    $('nt-msg').textContent = '';
+    $('nt-save').disabled = false;
+    $('nt-save').textContent = 'Gửi thông báo';
+    openDlg($('d-notice'));
+  };
+  $('nt-cancel').onclick = function () { closeDlg($('d-notice')); };
+  $('nt-save').onclick = function () {
+    if (noticeBusy) return;
+    var text = ($('nt-text').value || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
+    if (!text) { $('nt-msg').className = 'msg bad'; $('nt-msg').textContent = 'Nhập nội dung thông báo trước đã'; return; }
+    noticeBusy = true;
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = 'Đang gửi…';
+    api('notice-broadcast', { all: true, text: text }).then(function (res) {
+      noticeBusy = false;
+      btn.disabled = false;
+      btn.textContent = 'Gửi thông báo';
+      if (!res.body.ok) { $('nt-msg').className = 'msg bad'; $('nt-msg').textContent = res.body.error || 'Chưa gửi được · thử lại'; return; }
+      closeDlg($('d-notice'));
+      note('Đã gửi thông báo cho ' + res.body.sent + ' user');
+    }, function () {
+      noticeBusy = false;
+      btn.disabled = false;
+      btn.textContent = 'Gửi thông báo';
+      $('nt-msg').className = 'msg bad';
+      $('nt-msg').textContent = 'Mất kết nối · thử lại';
+    });
+  };
+
   // ---------- Event: bảng vùng × user, bật/tắt 1 click ----------
   // Mỗi dòng = 1 vùng. Cột đầu là tên vùng + trạng thái; mỗi ô là 1 user (bấm để bật/tắt).
   // Không còn bước "chọn loại → chọn vùng → tick user → bật": dữ liệu state.events giữ nguyên.

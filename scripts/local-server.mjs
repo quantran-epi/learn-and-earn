@@ -7,7 +7,7 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync, openSync, fsyncSync, closeSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, clientRewards, day, DEFAULT_REWARDS, effectiveRewards, expiredPromotions, formatUserReport, giftPoints, logCards, logPoints, makeExam, EMPTY_STATE, newData, promoConflict, promotionsOf, readState, runningPromotions, seedUser, stateForClient, writeState, eventWindowsFor, rewardLimit, pushNotice, unseenNotices, settleWinterCredit, winterCreditDueAt } from './local-state.mjs';
+import { activeCheers, activePromo, applyAction, applyCheerEdit, applyRewardEdit, claimDailyVisit, clientRewards, day, DEFAULT_REWARDS, effectiveRewards, expiredPromotions, formatUserReport, giftPoints, logCards, logPoints, makeExam, EMPTY_STATE, newData, promoConflict, promotionsOf, readState, runningPromotions, seedUser, stateForClient, writeState, eventWindowsFor, rewardLimit, pushNotice, unseenNotices, settleWinterCredit, winterCreditDueAt, settleStreakCards } from './local-state.mjs';
 import { REWARD_PRESETS } from '../js/rewards.js';
 import { createAdmin } from './admin-api.mjs';
 import { createBackup } from './backup.mjs';
@@ -896,6 +896,14 @@ const settleWinter12 = (userId) => {
     }
   } catch { /* credit lỗi không được làm hỏng request user */ }
 };
+// Thẻ giữ streak: tiêu lazy 1 thẻ/ngày không học (state/ping/action). Idempotent, không đụng ngày đã học.
+const settleCards = (userId) => {
+  try {
+    const st = readState(data, userId);
+    const r = settleStreakCards(st, userId);
+    if (r.changed) { writeState(data, userId, st); save(); }
+  } catch { /* lỗi thẻ không được làm hỏng request user */ }
+};
 const scheduleWinterCredit = (userId, at) => {
   const delay = at - Date.now();
   if (delay <= 0) { settleWinter12(userId); return; }
@@ -1406,6 +1414,7 @@ createServer(async (req, res) => {
   if (type === 'state') {
     if (presence.touch(userId)) notePresence(userId);
     settleWinter12(userId);
+    settleCards(userId);
     const state = readState(data, userId);
     const xpBefore = Number(state.xp) || 0;
     const visitGain = claimDailyVisit(state);   // 5 điểm/lần vào app đầu tiên trong ngày
@@ -1421,6 +1430,7 @@ createServer(async (req, res) => {
   if (type === 'ping') {
     if (presence.touch(userId)) notePresence(userId);
     settleWinter12(userId);
+    settleCards(userId);
     const stPing = readState(data, userId);
     return sendJson(res, { ok: true, notices: unseenNotices(stPing), cheers: activeCheers(config), rewards: clientRewards(config, userId, stPing), rate: config.rate, eventWindows: eventWindowsFor(stPing, config), ...promoFields(stPing, config), configV: String(config.configV), ...shopFields(stPing, config), ...xmasFields(config), ...themeFields(config, userId) }, 200, origin);
   }
@@ -1441,6 +1451,7 @@ createServer(async (req, res) => {
   if (type === 'action') {
     try {
       settleWinter12(userId);
+      settleCards(userId);
       const xpBefore = Number(readState(data, userId).xp) || 0;
       const out = applyAction(data, userId, body.action, clean(body.actionId, 80));
       noteXp(userId, xpBefore, out, body.action);

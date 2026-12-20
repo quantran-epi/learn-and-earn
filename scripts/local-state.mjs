@@ -6,7 +6,7 @@ import { claimCardMission, cardMissionsForClient, cardsOf, awardLevelCards, addC
 import { RECENT_MAX } from './math-algebra.mjs';
 import { STEPS, VISIBLE_STEPS, RETIRED_QUESTIONS } from '../js/content.js';
 import { buildExam } from '../js/exam.js';
-import { chaptersOf, chapterKey, comboFactor, rankOfLevel, rollCard, cardsInRank, missionsFor, missionProgress, emptyCounters, collectionOf, setStatus, themeById, allSetsReady, LIFE_BOX, periodMissions, weekKey, monthKey } from '../js/progress.js';
+import { chaptersOf, chapterKey, comboFactor, rankOfLevel, rollCard, cardsInRank, missionsFor, missionProgress, emptyCounters, dropsStreakCard, streakCardRoll, collectionOf, setStatus, themeById, allSetsReady, LIFE_BOX, periodMissions, weekKey, monthKey } from '../js/progress.js';
 import { VUNG1_POOL, regionSet, passMark, regionOf } from './vung1-pool.mjs';
 import { scoredOf, quotaLeftDaily as quotaLeft, quotaTakeDaily as quotaTake, QUOTA, lessonQuotaOf, lessonQuotaLeft, lessonQuotaTake } from '../js/quota.js';
 import { winterNight, winter12PassMark, sponzaSet, SPONZA_ITEMS, SPONZA_PASS, SPONZA_PIECE, SPONZA_FINAL } from '../js/event-pools.js';
@@ -77,6 +77,9 @@ export const EMPTY_STATE = () => ({
   // streakDate = ngày streak được chốt gần nhất · streakDay/streakValid/streakValidKeys = đang đếm hôm nay.
   streakDate: '', streakDay: '', streakValid: 0, streakValidKeys: [], streakReq: 0, streakAwardedDay: '',
   streakPopupDay: '',   // ngày đã hiện popup điều kiện streak đầu ngày (1 lần/ngày)
+  // Thẻ giữ streak: ví riêng (khác `cards` thẻ bài minigame). Rơi từ 1 số nhiệm vụ ngày;
+  // tự tiêu 1 thẻ cho mỗi ngày không học để giữ streak, tối đa 99.
+  streakCards: 0, streakCardDay: '', streakCardFrom: '',
   // Thông báo hệ thống per-user (hàng đợi): [{id, text, at, seen}]. Hiện popup 1 lần,
   // offline thì lần mở sau vẫn thấy. Tối đa 20 cái/user (cũ nhất bị đẩy ra).
   notices: [],
@@ -539,6 +542,9 @@ export function readState(data, userId, now = Date.now()) {
   state.streakReq = num(state.streakReq);
   state.streakAwardedDay = typeof state.streakAwardedDay === 'string' ? state.streakAwardedDay : '';
   state.streakPopupDay = typeof state.streakPopupDay === 'string' ? state.streakPopupDay : '';
+  state.streakCards = Math.min(99, Math.floor(num(state.streakCards)));
+  state.streakCardDay = typeof state.streakCardDay === 'string' ? state.streakCardDay : '';
+  state.streakCardFrom = typeof state.streakCardFrom === 'string' ? state.streakCardFrom : '';
   state.regions = isObj(state.regions) ? state.regions : {};
   state.regionTry = isObj(state.regionTry) ? state.regionTry : {};
   state.winter12 = isObj(state.winter12) ? state.winter12 : { done: {} };
@@ -751,6 +757,44 @@ export function winterCreditDueAt(state, now = Date.now()) {
   return now < christmasCreditAtMs() ? christmasCreditAtMs() : 0;
 }
 
+// Thẻ giữ streak: mỗi ngày ĐÃ QUA mà user không học (streakDate < hôm qua) thì tự tiêu 1 thẻ
+// để giữ streak thêm 1 ngày, nối streakDate lên ngày kế tiếp; lặp từng ngày nếu có nhiều thẻ.
+// KHÔNG tiêu cho hôm nay (user còn thời gian học) — nếu streakDate === hôm nay hoặc hôm qua thì thôi.
+// KHÔNG tiêu nếu không có thẻ hoặc streak đã đứt từ trước (streakDate cũ hơn hôm qua khi ví rỗng => dừng).
+// Thông báo đúng câu chữ sếp yêu cầu; mỗi thẻ tiêu 1 thông báo. Idempotent theo streakDate.
+export function settleStreakCards(state, userId, now = Date.now()) {
+  const today = new Date(now).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+  const yday = isoAddDays(today, -1);
+  let cards = Math.min(99, Math.floor(num(state.streakCards)));
+  let last = String(state.streakDate || state.lastActiveDay || '');
+  let used = 0;
+  // Dữ liệu cũ chưa có streakDate: coi streak đã chốt ở lastActiveDay.
+  if (!state.streakDate && state.lastActiveDay) { state.streakDate = state.lastActiveDay; last = state.streakDate; }
+  if (!last || cards <= 0 || num(state.streak) <= 0) return { used: 0, changed: false };
+  // Không hồi tố: thiếu mốc streakCardFrom (dữ liệu cũ) -> mốc = ngày sau streakDate (chỉ tiêu từ hôm qua trở đi).
+  const from = /^\d{4}-\d{2}-\d{2}$/.test(String(state.streakCardFrom || '')) ? state.streakCardFrom : today;
+  // Chỉ tiêu cho ngày ĐÃ QUA: từ ngày sau streakDate tới hôm qua.
+  const missedFrom = isoAddDays(last, 1);
+  if (missedFrom > yday) return { used: 0, changed: false };   // đã học hôm nay/hôm qua -> không tiêu
+  if (missedFrom < from) return { used: 0, changed: false };
+  // Thẻ chỉ tiêu cho NGÀY HÔM QUA (1 thẻ = 1 ngày): nếu lỡ ≥2 ngày mà ví không đủ phủ
+  // thì không tiêu oan — streak đứt tự nhiên, giữ thẻ. Ví chỉ có 1 thẻ/ngày rơi nên thực tế
+  // luôn là 1 ngày lỡ; nếu lỡ 2 ngày liên tiếp sẽ không tiêu để tránh đốt thẻ vô ích.
+  let need = 0;
+  for (let x = missedFrom; x <= yday && need <= 400; x = isoAddDays(x, 1)) need++;
+  if (need <= 0 || cards < need) return { used: 0, changed: false };
+  let d = missedFrom;
+  for (let i = 0; i < need; i++) {
+    cards -= 1;
+    used += 1;
+    state.streakDate = d;
+    state.streak = Math.max(1, num(state.streak));
+    pushNotice(state, `🛡️ Đã dùng 1 thẻ giữ streak — streak còn ${state.streak} ngày.`, now);
+    d = isoAddDays(d, 1);
+  }
+  state.streakCards = cards;
+  return { used, changed: true };
+}
 // Mở ngày mới: chỉ cập nhật NGÀY HOẠT ĐỘNG (activeDays, lastActiveDay) + bộ đếm ngày.
 // Streak KHÔNG tăng ở đây nữa — chỉ tăng khi ngày đó đủ "đề hợp lệ" (đúng ≥90%) theo cấp,
 // xem recordValidExam(). Ngày mới chụp luôn mức cần cho hôm nay (streakReq) theo cấp hiện tại.
@@ -996,14 +1040,16 @@ export function applyAction(data, userId, action, actionId, now = Date.now()) {
   // - xpLog ghi đúng thứ tự. Không tác dụng trước 21:00 24/12 (settle trả 0).
   {
     const pre = readState(data, userId);
-    if (settleWinterCredit(data, userId, pre).changed) writeState(data, userId, pre);
+    let preChanged = settleWinterCredit(data, userId, pre).changed;
+    if (settleStreakCards(pre, userId).changed) { preChanged = true; }
+    if (preChanged) writeState(data, userId, pre);
   }
   const idemKey = actionId ? `${userId}:${actionId}` : '';
   if (idemKey && data.idem[idemKey]) {
     const prev = data.idem[idemKey];
     // Trả lại correct/total đã lưu để client không hiện 0% khi mạng đứt sau khi ghi thành công.
     // gained = 0: lần này không cộng thêm điểm.
-    return { duplicate: true, gained: 0, limited: !!prev.limited, limitReason: prev.limitReason || '', correct: prev.correct ?? 0, total: prev.total ?? 0, maxStreak: prev.maxStreak ?? 0, combo: prev.combo ?? 1, opened: prev.opened ?? null, boss: prev.boss ?? null, card: prev.card ?? null, lifeBox: prev.lifeBox ?? null, passed: prev.passed ?? null, piece: prev.piece ?? null, bonus: prev.bonus ?? 0, gift: prev.gift ?? null, lixi: prev.lixi ?? null, streakGain: prev.streakGain ?? null, missions: prev.missions, state: stateForClient(readState(data, userId), userId, now) };
+    return { duplicate: true, gained: 0, limited: !!prev.limited, limitReason: prev.limitReason || '', correct: prev.correct ?? 0, total: prev.total ?? 0, maxStreak: prev.maxStreak ?? 0, combo: prev.combo ?? 1, opened: prev.opened ?? null, boss: prev.boss ?? null, card: prev.card ?? null, lifeBox: prev.lifeBox ?? null, passed: prev.passed ?? null, piece: prev.piece ?? null, bonus: prev.bonus ?? 0, gift: prev.gift ?? null, lixi: prev.lixi ?? null, streakGain: prev.streakGain ?? null, streakCardDrop: prev.streakCardDrop ?? 0, missions: prev.missions, state: stateForClient(readState(data, userId), userId, now) };
   }
   const state = readState(data, userId, now);
   const a = action || {};
@@ -1018,6 +1064,7 @@ export function applyAction(data, userId, action, actionId, now = Date.now()) {
   let extra = 0;      // điểm cộng ngoài `gained` (thưởng boss lần đầu) — chỉ để ghi sổ cái
   let why = '';       // lý do ghi kèm sổ cái điểm (admin đọc)
   let cardGain = 0;   // thẻ bài vừa nhận từ nhiệm vụ (ghi sổ thẻ, không phải điểm)
+  let streakCardDrop = 0; // thẻ giữ streak vừa rơi từ nhiệm vụ ngày (0/1)
   let limitReason = '';  // '' | 'lessonQuota' | 'lessonDaily' | 'examSlots' | 'bossSlots' (hết quota tính điểm)
   let limited = false;
   let correct = 0;
@@ -1277,6 +1324,14 @@ export function applyAction(data, userId, action, actionId, now = Date.now()) {
     gained = mission.reward;
     state.xp = num(state.xp) + gained;
     why = `Nhiệm vụ ${period === 'day' ? 'ngày' : period === 'week' ? 'tuần' : 'tháng'}: ${mission.text}`;
+    // Thẻ giữ streak: chỉ nhiệm vụ ngày có freeze:true, tất định 50% theo user+ngày+nhiệm vụ, tối đa 1 thẻ/ngày.
+    if (period === 'day' && dropsStreakCard(mission) && state.streakCardDay !== state.daily.date && streakCardRoll(state.daily.date, userId, mission.id)) {
+      const had = Math.min(99, Math.floor(num(state.streakCards)));
+      state.streakCards = Math.min(99, had + 1);
+      state.streakCardDay = state.daily.date;
+      if (had <= 0) state.streakCardFrom = state.daily.date;   // ví rỗng -> mốc chống hồi tố từ hôm nay
+      streakCardDrop = 1;
+    }
   } else if (a.type === 'buy') {
     const id = clean(a.rewardId, 80);
     const item = effectiveRewards(config).find((r) => r.id === id);
@@ -1802,11 +1857,11 @@ export function applyAction(data, userId, action, actionId, now = Date.now()) {
   const missions = missionsFor(state.daily.date, userId).map((m) => ({ ...m, progress: missionProgress(m, state.daily.counters), claimed: state.daily.claimed.includes(m.id) }));
   // Lưu cả kết quả phụ trong idem: nếu client gửi lại (mất mạng) thì vẫn hiện đúng
   // boss/card/hộp thay vì "boss thua" oan.
-  if (idemKey) data.idem[idemKey] = { at: Date.now(), gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, lixi: lixiOut, streakGain, missions };
+  if (idemKey) data.idem[idemKey] = { at: Date.now(), gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, lixi: lixiOut, streakGain, streakCardDrop, missions };
   // Sổ thẻ: nhiệm vụ thưởng thẻ ghi ở đây để admin tra (không đụng sổ điểm).
   if (cardGain) logCards(data, userId, cardGain, state.cards, why);
   if (trace) trace.gained = gained;
-  return { duplicate: false, gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, lixi: lixiOut, missions, cardGain, cards: state.cards, streakGain, attempt, trace, state: stateForClient(state, userId, now) };
+  return { duplicate: false, gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, lixi: lixiOut, missions, cardGain, cards: state.cards, streakGain, streakCardDrop, attempt, trace, state: stateForClient(state, userId, now) };
 }
 
 // Admin sửa quà qua bot: chỉ đổi tên/giá/icon, giữ nguyên id và lịch sử đơn.

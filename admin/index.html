@@ -184,6 +184,7 @@
 
     <div id="scr-users" hidden>
       <p id="u-sum" class="muted sm"></p>
+      <button id="nt-open" class="btn btn-block" type="button">📢 Gửi thông báo hệ thống tới user</button>
       <ul id="u-list" class="list"></ul>
     </div>
 
@@ -354,6 +355,23 @@
   <div class="ev-win-actions">
     <button id="mn-cancel" class="btn btn-ghost" type="button">Huỷ</button>
     <button id="mn-save" class="btn" type="button" disabled>Gửi thông báo</button>
+  </div>
+</dialog>
+
+<!-- Gửi thông báo hệ thống tới user (mỗi user 1 lần) -->
+<dialog id="d-notice" class="sheet">
+  <form method="dialog" class="sheet-head">
+    <h3>📢 Gửi thông báo hệ thống</h3>
+    <button class="icon-btn" value="close" aria-label="Đóng">✕</button>
+  </form>
+  <label class="field" for="nt-text">Nội dung (tối đa 300 ký tự)
+    <textarea id="nt-text" class="field-nt" rows="4" maxlength="300" placeholder="Nhập nội dung thông báo hiện trong app của user"></textarea>
+  </label>
+  <p class="mg-line">Gửi tới: <b id="nt-target"></b> · mỗi user thấy đúng 1 lần, bấm “Đã hiểu” là thôi.</p>
+  <p id="nt-msg" class="msg" role="status"></p>
+  <div class="ev-win-actions">
+    <button id="nt-cancel" class="btn btn-ghost" type="button">Huỷ</button>
+    <button id="nt-save" class="btn" type="button">Gửi thông báo</button>
   </div>
 </dialog>
 

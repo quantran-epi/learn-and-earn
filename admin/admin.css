@@ -265,3 +265,6 @@ details.card[open] summary { margin-bottom: var(--sp-3); }
 }
 #scr-events .item { margin-bottom: var(--sp-2); }
 #ev-push:disabled { opacity: .6; }
+
+/* Ô nội dung thông báo hệ thống trong dialog admin. */
+textarea.field-nt { width: 100%; min-height: 96px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font: inherit; font-size: 14px; line-height: 1.45; resize: vertical; }

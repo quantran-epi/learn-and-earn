@@ -4,7 +4,7 @@
 import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyCheerEdit, applyRewardEdit, applyBacklogEdit, backlogPush, activeCheers, eventPhase, eventPhaseFor, eventPhaseOpen, givePoints, logCards, logPoints, newData, promotionsOf, rewardLimit, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState, EVENT_TYPES, isEventType, REGION_PIECES, regionOf, vnDayStart } from './local-state.mjs';
+import { applyCheerEdit, applyRewardEdit, applyBacklogEdit, backlogPush, pushNotice, activeCheers, eventPhase, eventPhaseFor, eventPhaseOpen, givePoints, logCards, logPoints, newData, promotionsOf, rewardLimit, activePromo, promoConflict, readState, runningPromotions, seedUser, writeState, EVENT_TYPES, isEventType, REGION_PIECES, regionOf, vnDayStart } from './local-state.mjs';
 import { summarize } from './lesson-log.mjs';
 import { chainOf, turnsLeft, MINIGAMES, scheduleLabel, scheduleOf as configSchedule } from './word-chain.mjs';
 import { giftCards } from './mini-games.mjs';
@@ -265,7 +265,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
         state: p.endsAt <= now ? 'expired' : 'running',
         rewardNames: p.scope === 'all' ? [] : p.ids.slice(0, 4).map((id) => (data.config.rewards || []).find((r) => r.id === id)?.name || id),
       })).sort((a, b) => b.endsAt - a.endsAt);
-      return json(res, { ok: true, rewards, backlog, users, eventTypes, regions, rate: data.config.rate, cheers: activeCheers(data.config), promo: activePromo(data.config), promotions, xmasTheme: data.config.xmasTheme === true, themeOn: { xmas: data.config.xmasTheme === true, newyear: data.config.themeOn?.newyear === true, tet: data.config.themeOn?.tet === true, birthday: data.config.themeOn?.birthday === true }, themePreview: THEME_KEYS.includes(data.config.themePreview) ? data.config.themePreview : null, configV: data.config.configV, shopV: data.config.shopV, eventWindows: data.config.eventWindows || {}, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null }, minigames: MINIGAMES.map((g) => ({ id: g.id, name: g.name, daily: g.daily, days: configSchedule(data.config, g.id) })), cardLog: (data.cardLog || []).slice(-200).reverse() });
+      return json(res, { ok: true, rewards, backlog, users, noticeLog: (data.config.noticeBroadcasts || []).map((x) => ({ id: String(x.id || ''), text: String(x.text || ''), at: Number(x.at) || 0, sent: Array.isArray(x.sent) ? x.sent.slice() : [] })), eventTypes, regions, rate: data.config.rate, cheers: activeCheers(data.config), promo: activePromo(data.config), promotions, xmasTheme: data.config.xmasTheme === true, themeOn: { xmas: data.config.xmasTheme === true, newyear: data.config.themeOn?.newyear === true, tet: data.config.themeOn?.tet === true, birthday: data.config.themeOn?.birthday === true }, themePreview: THEME_KEYS.includes(data.config.themePreview) ? data.config.themePreview : null, configV: data.config.configV, shopV: data.config.shopV, eventWindows: data.config.eventWindows || {}, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null }, minigames: MINIGAMES.map((g) => ({ id: g.id, name: g.name, daily: g.daily, days: configSchedule(data.config, g.id) })), cardLog: (data.cardLog || []).slice(-200).reverse() });
     }
     return denied(res);
   }
@@ -601,6 +601,45 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       if (data.admin.log.length > LOG_MAX) data.admin.log = data.admin.log.slice(-LOG_MAX);
       save();
       return json(res, { ok: true, id, sent: sent.length, userIds: sent });
+    }
+
+    if (route === 'notice-broadcast') {
+      // Gửi thông báo hệ thống tới nhiều user (hoặc tất cả): mỗi user 1 lần/user.
+      // Sổ người đã nhận nằm ở config.noticeBroadcasts (id → sent[]), KHÔNG thêm field vào user.
+      // Gửi lại cùng id + cùng nội dung = bù cho user chưa nhận, không lặp người đã nhận.
+      // User đăng ký sau đó không nằm trong sent[] nên không bị dội thông báo cũ.
+      const text = String(body?.text ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 300);
+      if (!text) return json(res, { ok: false, error: 'Nội dung thông báo không được để trống' }, 400);
+      const all = body?.all === true;
+      const ids = [...new Set((Array.isArray(body?.userIds) ? body.userIds : []).map(String))];
+      if (!all && !ids.length) return json(res, { ok: false, error: 'Chọn ít nhất một người nhận' }, 400);
+      if (!all && ids.some((uid) => !USER_RE.test(uid))) return json(res, { ok: false, error: 'User không hợp lệ' }, 400);
+      const targets = all ? Object.keys(data.users || {}) : ids.filter((uid) => data.users[uid]);
+      if (!targets.length) return json(res, { ok: false, error: 'Không có người nhận nào' }, 400);
+      if (!Array.isArray(data.config.noticeBroadcasts)) data.config.noticeBroadcasts = [];
+      const stamp = Date.now();
+      let rec = null;
+      if (body?.id) {
+        rec = data.config.noticeBroadcasts.find((x) => x && x.id === String(body.id));
+        if (rec && rec.text !== text) return json(res, { ok: false, error: 'Mã thông báo đã dùng cho nội dung khác' }, 409);
+      }
+      if (!rec) { rec = { id: `nb-${stamp.toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`, text, at: stamp, sent: [] }; data.config.noticeBroadcasts.push(rec); }
+      if (!Array.isArray(rec.sent)) rec.sent = [];
+      const sentNow = [];
+      const skipped = [];
+      for (const uid of targets) {
+        if (rec.sent.includes(uid)) { skipped.push(uid); continue; }
+        const st = readState(data, uid);
+        pushNotice(st, text, stamp);
+        writeState(data, uid, st);
+        rec.sent.push(uid);
+        sentNow.push(uid);
+      }
+      data.config.noticeBroadcasts = data.config.noticeBroadcasts.slice(-30);
+      data.admin.log.push({ at: stamp, action: 'notice-broadcast', id: rec.id, sent: sentNow, skipped, ip });
+      if (data.admin.log.length > LOG_MAX) data.admin.log = data.admin.log.slice(-LOG_MAX);
+      save();
+      return json(res, { ok: true, id: rec.id, text: rec.text, sent: sentNow.length, userIds: sentNow, skipped: skipped.length });
     }
 
     if (route === 'chain-give') {

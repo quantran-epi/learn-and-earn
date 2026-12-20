@@ -2,7 +2,7 @@ import { SUBJECTS, REWARDS } from './content.js';
 import { loadContentCache, syncContent, getSteps, getGrades } from './content-source.js';
 import { getState, loadState, saveState, subscribe, applyServer } from './store.js';
 import { levelFor, nextLevel, isRewardUnlocked, rewardGate, daysFor, LEVELS, maskedRewardIds, streakRequirement, rewardMinStreak, STREAK_GATE_MIN_COST } from './levels.js';
-import { chaptersOf, chapterKey, missionsFor, missionProgress, rankOfLevel, collectionOf, CARD_RANKS, CARD_RANK_ORDER, SET_THEMES, LIFE_BOX, periodMissions, weekKey, monthKey } from './progress.js';
+import { chaptersOf, chapterKey, missionsFor, missionProgress, rankOfLevel, collectionOf, CARD_RANKS, CARD_RANK_ORDER, SET_THEMES, LIFE_BOX, periodMissions, weekKey, monthKey, dropsStreakCard } from './progress.js';
 import { startTour, tourSeen } from './tour.js';
 import { eventCountdown } from './event-countdown.js';
 import { quotaLeftDaily as quotaLeft, lessonQuotaLeft } from './quota.js';
@@ -356,7 +356,7 @@ function streakHelpDialog() {
     title: '🔥 Lửa và 📅 tổng ngày',
     opener: $('#streak-pill'),
     body: `
-    <p class="confirm-body"><b>🔥 Lửa</b> là số ngày bạn học liền nhau. Mỗi ngày cần đủ số <b>đề hợp lệ</b> theo cấp (bài học, đề thử thách hoặc boss đúng từ <b>90%</b> trở lên) thì hôm đó mới được tính. Nghỉ một hôm hoặc chưa đủ đề là mất chuỗi, hôm sau bắt đầu lại từ 1.</p>
+    <p class="confirm-body"><b>🔥 Lửa</b> là số ngày bạn học liền nhau. Mỗi ngày cần đủ số <b>đề hợp lệ</b> theo cấp (bài học, đề thử thách hoặc boss đúng từ <b>90%</b> trở lên) thì hôm đó mới được tính. Nghỉ một hôm hoặc chưa đủ đề là mất chuỗi (trừ khi bạn có thẻ giữ streak), hôm sau bắt đầu lại từ 1.</p>
     <p class="confirm-body">Hôm nay (Cấp ${lv.lv} ${lv.emoji}): cần <b>${si.req} đề hợp lệ</b> — bạn đã làm <b>${si.valid}/${si.req}</b>${si.met ? ' ✓ giữ được lửa hôm nay' : ''}.</p>
     <p class="confirm-body"><b>📅 Tổng ngày</b> là tất cả những ngày bạn đã học. Con số này chỉ tăng, không bao giờ bị trừ.</p>
     <p class="confirm-body">Mốc ngày tính theo con số cao hơn — chuỗi dài hay tổng ngày nhiều đều được tính. Chỉ cần một trong hai đủ mốc là lên cấp.</p>
@@ -364,6 +364,7 @@ function streakHelpDialog() {
       <thead><tr><th scope="col">Cấp</th><th scope="col">Cần</th><th scope="col">Lửa/ngày</th><th scope="col">Quà tới</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
+    <p class="confirm-body">🎟️ <b>Thẻ giữ streak</b>: một số nhiệm vụ ngày có thể rơi 1 thẻ. Nếu một hôm bạn không học, hệ thống tự dùng 1 thẻ để giữ streak thêm 1 ngày — mỗi thẻ giữ đúng 1 ngày.</p>
     <p class="confirm-body streak-help-note">Nghỉ học chỉ mất lửa, không mất cấp hay quà đã mở.</p>`,
   });
 }
@@ -486,7 +487,7 @@ function missionRow(m, s, { button = true } = {}) {
     <span class="mission-main">
       <span class="mission-top"><b>${esc(m.text)}</b><span class="mission-band ${band.cls}">${band.label}</span></span>
       <span class="mission-bar"><span class="fill" style="width:${Math.min(100, (prog / m.target) * 100)}%"></span></span>
-      <small class="muted">${prog}/${m.target} · thưởng +${m.reward} ✦</small>
+      <small class="muted">${prog}/${m.target} · thưởng +${m.reward} ✦${m.period == null && dropsStreakCard(m) ? ' · 🎟️ có thể rơi 1 thẻ giữ streak' : ''}</small>
     </span>
     ${isClaimed ? '<span class="mission-tag">✅ Đã nhận</span>'
       : done ? (button ? `<button class="btn mission-claim" type="button" data-claim="${esc(m.id)}" data-period="${m.period || 'day'}">Nhận +${m.reward}✦</button>` : '<span class="mission-tag is-ready">Sẵn thưởng ✦</span>')
@@ -528,7 +529,12 @@ function wireMissionClaim() {
     try {
       const res = await api('action', { action: { type: 'claimMission', missionId: b.dataset.claim, period: b.dataset.period || 'day' }, actionId: actionId() });
       applyServer(res); stateRevision++; await saveState(); renderStats(); render();
-      toast(`🎁 Nhận nhiệm vụ +${res.gained} ✦!`);
+      // Rơi thẻ giữ streak: bật hiệu ứng mở hộp quà (hộp lắc → bật nắp → thẻ bay ra), thay toast.
+      if (res.streakCardDrop) celebrate({
+        opened: { icon: '🎟️', name: 'Thẻ giữ streak' }, xp: res.state?.xp, forceTier: 'rare',
+        eyebrow: 'PHẦN THƯỞNG THÊM!', sub: `Nhận nhiệm vụ +${res.gained} ✦ · 🎟️ 1 thẻ giữ streak đã vào ví!`,
+      });
+      else toast(`🎁 Nhận nhiệm vụ +${res.gained} ✦!`);
     } catch (err) { toast(`Chưa nhận được: ${err.message}`); render(); }
   }; });
 }
@@ -2191,7 +2197,7 @@ let closeCelebration = null;
 // Mở modal ngay khi bấm (trạng thái chờ), dữ liệu server về thì resolve để bật quà.
 // Nhờ vậy hộp quay/rung tức thì, không treo 1-2 giây chờ mạng.
 // cardDrop: thẻ vừa rơi từ bài học — dùng lại hiệu ứng mở hộp nhưng không hiện giá điểm.
-function celebrate({ opened, item, boxCost, xp, card, cardDrop, pending, mystery, daily, gift, forceTier, pointReward, eyebrow } = {}) {
+function celebrate({ opened, item, boxCost, xp, card, cardDrop, pending, mystery, daily, gift, forceTier, pointReward, eyebrow, sub } = {}) {
   const modal = $('#reward-modal');
   if (!modal) {
     if (!pending) toast(`🎉 ${opened?.icon || item?.icon || '🎁'} ${opened?.name || item?.name || 'Quà'}!`);
@@ -2255,11 +2261,11 @@ function celebrate({ opened, item, boxCost, xp, card, cardDrop, pending, mystery
       lines.push(`ví còn ${walletXp} ✦`);
       subEl.textContent = lines.join(' · ');
     } else {
-      subEl.textContent = pointRewardVal
+      subEl.textContent = sub || (pointRewardVal
         ? `+${pointRewardVal} ✦ đã cộng vào ví · ví còn ${walletXp} ✦`
         : cardDropVal
           ? (cardDropVal.isNew ? 'Thẻ MỚI trong bộ sưu tập của bạn!' : 'Thẻ trùng — vẫn đổi bộ được')
-          : wasOpened ? pick(OPEN_SUBS)(rewardCost, walletXp) : pick(BUY_SUBS)(walletXp);
+          : wasOpened ? pick(OPEN_SUBS)(rewardCost, walletXp) : pick(BUY_SUBS)(walletXp));
     }
     burstIcon.textContent = rewardIcon;
     sparks.innerHTML = '';
@@ -2410,6 +2416,7 @@ function renderProfile() {
       <div class="settings-row"><span>Tài khoản</span><b>${s.token ? '✓ ' + esc(s.username || s.userId.replace(/^u:/, '')) : 'Chưa đăng ký'}</b></div>
       <div class="settings-row"><span>🔥 Chuỗi ngày học</span><b>${s.streak} ngày</b></div>
       <div class="settings-row"><span>🎯 Đề hợp lệ hôm nay (đúng ≥90%)</span><b>${(s.streakInfo?.valid ?? 0)}/${(s.streakInfo?.req ?? streakRequirement(lv))}</b></div>
+      <div class="settings-row"><span>🎟️ Thẻ giữ streak</span><b>${Number(s.streakCards) || 0} thẻ</b></div>
       <div class="settings-row"><span>📅 Tổng ngày có học</span><b>${s.activeDays || 0} ngày</b></div>
       <div class="settings-row"><span>📚 Lượt luyện tính điểm hôm nay</span><b>${['math', 'physics', 'english'].map((k) => `${SUBJECTS[k].name} ${quotaLeft(s.daily, 'lesson', k)}/3`).join(' · ')}</b></div>
       <div class="settings-row"><span>🎯 Lượt đề thi tính điểm hôm nay</span><b>${['math', 'physics', 'english'].map((k) => `${SUBJECTS[k].name} ${quotaLeft(s.daily, 'exam', k)}/2`).join(' · ')}</b></div>

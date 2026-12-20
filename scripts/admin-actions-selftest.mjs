@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createAdmin } from './admin-api.mjs';
-import { activePromo, newData, readState, applyAction, effectiveRewards, clientRewards, REGION_PIECES } from './local-state.mjs';
+import { activePromo, newData, readState, applyAction, effectiveRewards, clientRewards, REGION_PIECES, unseenNotices } from './local-state.mjs';
 import { spawn } from 'node:child_process';
 
 const data = newData();
@@ -338,6 +338,57 @@ try {
   assert.equal(J(await post('/admin/api/minigame-notify', { id: 'khong-co', userIds: ['u:inv1'] }, auth)).ok, false);
   // không chọn ai thì từ chối
   assert.equal(J(await post('/admin/api/minigame-notify', { id: 'chain', userIds: [] }, auth)).ok, false);
+}
+
+// --- Thông báo hệ thống tới nhiều user: mỗi user 1 lần, gửi lại cùng id không lặp, user mới không dội cũ ---
+{
+  data.users['u:nb1'] = { ...readState(data, 'u:aaa'), notices: [] };
+  data.users['u:nb2'] = { ...readState(data, 'u:aaa'), notices: [] };
+  const txt = '🎟️ Tính năng mới: Thẻ giữ streak! Thử nghiệm thông báo.';
+  const before = Object.keys(data.users).length;
+  // Chưa đăng nhập -> 404.
+  assert.equal((await post('/admin/api/notice-broadcast', { all: true, text: txt })).o.status, 404, 'unauth -> 404');
+  // Rỗng -> 400.
+  assert.equal(J(await post('/admin/api/notice-broadcast', { all: true, text: '   ' }, auth)).ok, false, 'nội dung rỗng bị từ chối');
+  // userIds rỗng -> 400.
+  assert.equal(J(await post('/admin/api/notice-broadcast', { userIds: [], text: txt }, auth)).ok, false, 'không chọn ai bị từ chối');
+  // Gửi tất cả: mọi user hiện có nhận đúng 1 notice chưa đọc.
+  const r1 = J(await post('/admin/api/notice-broadcast', { all: true, text: txt }, auth));
+  assert.equal(r1.ok, true, 'broadcast all ok');
+  assert.equal(r1.sent, before, 'gửi đủ mọi user hiện có');
+  assert.match(r1.id, /^nb-/);
+  for (const uid of ['u:nb1', 'u:nb2']) {
+    const ns = unseenNotices(readState(data, uid));
+    assert.equal(ns.length, 1, `${uid} nhận đúng 1 thông báo`);
+    assert.equal(ns[0].text, txt, 'đúng nội dung');
+  }
+  // Gửi lại cùng id + cùng nội dung -> không ai nhận thêm.
+  const r2 = J(await post('/admin/api/notice-broadcast', { all: true, text: txt, id: r1.id }, auth));
+  assert.equal(r2.ok, true); assert.equal(r2.sent, 0, 'gửi lại cùng id không gửi thêm');
+  assert.equal(unseenNotices(readState(data, 'u:nb1')).length, 1, 'user không bị lặp notice');
+  // Cùng id khác nội dung -> 409.
+  assert.equal((await post('/admin/api/notice-broadcast', { all: true, text: 'khác', id: r1.id }, auth)).o.status, 409, 'cùng id khác nội dung bị chặn');
+  // User mới đăng ký SAU broadcast -> không có notice cũ.
+  data.users['u:nbnew'] = { ...readState(data, 'u:aaa'), notices: [] };
+  const r3 = J(await post('/admin/api/notice-broadcast', { all: true, text: txt, id: r1.id }, auth));
+  assert.equal(r3.sent, 1, 'bù đúng 1 user mới chưa nhận');
+  assert.deepEqual(r3.userIds, ['u:nbnew']);
+  // Ack của nb1 -> không còn unseen; gửi lại cùng id không hồi sinh.
+  const ns1 = unseenNotices(readState(data, 'u:nb1'))[0];
+  applyAction(data, 'u:nb1', { type: 'ackNotice', noticeId: ns1.id }, 'nb-ack-1');
+  // applyAction ghi đè user trong data.users bằng state đã sửa — đọc lại xác nhận.
+  assert.equal(unseenNotices(readState(data, 'u:nb1')).length, 0, 'ack xong thì hết hiện');
+  const r4 = J(await post('/admin/api/notice-broadcast', { all: true, text: txt, id: r1.id }, auth));
+  assert.equal(r4.sent, 0, 'ack xong gửi lại cùng id cũng không lặp');
+  // Người nhận chỉ định (userIds) không lan sang người khác.
+  const r5 = J(await post('/admin/api/notice-broadcast', { userIds: ['u:nb2'], text: 'Thông báo riêng nhóm' }, auth));
+  assert.equal(r5.ok, true); assert.equal(r5.sent, 1);
+  assert.equal(unseenNotices(readState(data, 'u:nb2')).at(-1).text, 'Thông báo riêng nhóm');
+  assert.equal(unseenNotices(readState(data, 'u:nb1')).length, 0, 'người không được chọn không nhận thêm');
+  // Log admin có ghi.
+  assert.ok(data.admin.log.some((x) => x.action === 'notice-broadcast'), 'có log admin');
+  // Dọn user test khỏi data (không ảnh hưởng test khác).
+  for (const uid of ['u:nb1', 'u:nb2', 'u:nbnew']) delete data.users[uid];
 }
 
 // --- Backlog quà: server thật (spawn), persist qua restart, user thấy đúng lúc push, noti 1 lần/user ---

@@ -164,27 +164,36 @@ export const MISSION_POOL = [
   { id: 'exam1', band: 'easy', metric: 'exams', target: 1, reward: 15, icon: '📝', text: 'Làm 1 đề thi thử' },
   { id: 'correct8', band: 'easy', metric: 'correct', target: 8, reward: 15, icon: '✅', text: 'Trả lời đúng 8 câu' },
   { id: 'minutes10', band: 'easy', metric: 'minutes', target: 10, reward: 15, icon: '⏱️', text: 'Học đủ 10 phút' },
-  { id: 'lesson1', band: 'easy', metric: 'lessons', target: 1, reward: 15, icon: '📖', text: 'Hoàn thành 1 bài học mới' },
+  { id: 'lesson1', band: 'easy', metric: 'lessons', target: 1, reward: 15, icon: '📖', text: 'Hoàn thành 1 bài học mới', freeze: true },
   { id: 'card1', band: 'easy', metric: 'cards', target: 1, reward: 15, icon: '🎴', text: 'Mở 1 thẻ mới' },
   { id: 'correct3', band: 'easy', metric: 'perfect', target: 1, reward: 15, icon: '🎯', text: 'Làm đúng hết một bài ngắn' },
   // Vừa — cần một buổi học đều tay.
   { id: 'lesson2', band: 'mid', metric: 'lessons', target: 2, reward: 20, icon: '📚', text: 'Hoàn thành 2 bài học mới' },
   { id: 'subject2', band: 'mid', metric: 'subjects', target: 2, reward: 20, icon: '🔀', text: 'Học 2 môn khác nhau' },
   { id: 'examHigh', band: 'mid', metric: 'examHigh', target: 1, reward: 25, icon: '🎯', text: 'Thi thử đạt từ 60%' },
-  { id: 'perfect', band: 'mid', metric: 'perfect', target: 1, reward: 25, icon: '💯', text: 'Làm đúng hết một bài hoặc một đề' },
+  { id: 'perfect', band: 'mid', metric: 'perfect', target: 1, reward: 25, icon: '💯', text: 'Làm đúng hết một bài hoặc một đề', freeze: true },
   { id: 'correct15', band: 'mid', metric: 'correct', target: 15, reward: 25, icon: '✏️', text: 'Trả lời đúng 15 câu' },
   { id: 'minutes25', band: 'mid', metric: 'minutes', target: 25, reward: 25, icon: '🕰️', text: 'Học đủ 25 phút' },
   { id: 'gold1', band: 'mid', metric: 'hardCards', target: 1, reward: 25, icon: '🔥', text: 'Mở 1 thẻ Khó mới (làm đúng hết bài Khó)' },
   // Khó — phải cày thật trong ngày.
   { id: 'streak5', band: 'hard', metric: 'bestStreak', target: 5, reward: 30, icon: '🔥', text: 'Đúng 5 câu liên tiếp trong một lượt' },
   { id: 'subject3', band: 'hard', metric: 'subjects', target: 3, reward: 30, icon: '🌈', text: 'Học đủ cả 3 môn' },
-  { id: 'lesson4', band: 'hard', metric: 'lessons', target: 4, reward: 35, icon: '🏃', text: 'Hoàn thành 4 bài học mới' },
+  { id: 'lesson4', band: 'hard', metric: 'lessons', target: 4, reward: 35, icon: '🏃', text: 'Hoàn thành 4 bài học mới', freeze: true },
   { id: 'correct25', band: 'hard', metric: 'correct', target: 25, reward: 35, icon: '💪', text: 'Trả lời đúng 25 câu' },
   { id: 'boss1', band: 'hard', metric: 'bosses', target: 1, reward: 40, icon: '🐲', text: 'Hạ một boss chương' },
   { id: 'exam2', band: 'hard', metric: 'exams', target: 2, reward: 30, icon: '📄', text: 'Làm 2 đề thi thử' },
   { id: 'perfect2', band: 'hard', metric: 'perfect', target: 2, reward: 40, icon: '🌟', text: 'Làm đúng hết 2 bài hoặc 2 đề' },
   { id: 'card3', band: 'hard', metric: 'cards', target: 3, reward: 40, icon: '🎴', text: 'Mở 3 thẻ mới trong ngày' },
 ];
+
+// Thẻ giữ streak: chỉ nhiệm vụ ngày có `freeze: true` (1 số nhiệm vụ, không phải mọi nhiệm vụ)
+// mới có cơ hội rơi 1 thẻ khi nhận thưởng; tất định theo user+ngày+nhiệm vụ (50%), tối đa 1 thẻ/ngày.
+export function dropsStreakCard(mission) {
+  return !!mission && mission.freeze === true;
+}
+export function streakCardRoll(dateKey, userId, missionId) {
+  return hash(`freeze|${dateKey}|${userId}|${missionId}`) % 2 === 0;
+}
 
 // Nhiệm vụ tuần: tính trên bộ đếm riêng, reset mỗi tuần (thứ 2, giờ VN).
 // Bộ cũ — giữ NGUYÊN cho tuần 14–20/12/2026 đang hiển thị (sếp 951667340: không sửa nhiệm vụ đang hiển thị).
