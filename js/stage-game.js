@@ -14,7 +14,7 @@ export async function bootStageEvent(cfg) {
   const params = new URLSearchParams(location.search);
   let session = null;
   let prog = { done: {}, try: {}, rewardAt: 0, test: false, muted: false };
-  let selectedStage = 1, hud = null, result = null, showRules = false, pulse = 0;
+  let selectedStage = 1, hud = null, result = null, showRules = false, pulse = 0, backConfirm = false;
   let engine = null, trace = traceStart(), quizCur = [], lastQKey = '', busyEnd = false;
   const unlocked = (s) => prog.test || stageIdxUnlocked(s);
 
@@ -53,7 +53,7 @@ export async function bootStageEvent(cfg) {
     engine.startStage(safe, quizCur);
     render();
   }
-  function returnToTitle() { result = null; showRules = false; engine.setModeTitle(); render(); }
+  function returnToTitle() { result = null; showRules = false; backConfirm = false; engine.setModeTitle(); render(); }
 
   async function handleTurnEnd(p) {
     if (busyEnd) return;
@@ -104,7 +104,10 @@ export async function bootStageEvent(cfg) {
     }).join('');
     return `<div class="screen">
       <div class="row between" style="align-items:flex-start">
-        <div class="hint hud-text-shadow pe" style="margin:0;text-align:left;font-size:12.5px;opacity:.95">${metaLine}</div>
+        <div class="row pe" style="min-width:0">
+          <a class="ico back" href="../index.html" aria-label="Về trang chủ app" style="text-decoration:none;color:inherit">${ICON.back}</a>
+          <div class="hint hud-text-shadow" style="margin:0;text-align:left;font-size:12.5px;opacity:.95">${metaLine}</div>
+        </div>
         <div class="row pe">
           <button type="button" class="ico${THEME_KIND === 'huong' ? '' : ''}" data-act="rules" aria-label="Xem thể lệ sự kiện">${ICON.help}</button>
           <button type="button" class="ico" data-act="mute" aria-label="${prog.muted ? 'Bật âm thanh' : 'Tắt âm thanh'}">${ICON.sound(prog.muted)}</button>
@@ -168,6 +171,7 @@ export async function bootStageEvent(cfg) {
       <div style="width:100%;max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:8px">
         <div class="top-clusters">
           <div class="row" style="min-width:0">
+            <button type="button" class="ico back pe" data-act="back" aria-label="Quay lại">${ICON.back}</button>
             <div class="hud-card" style="padding:8px 12px">
               <div class="row tn" style="gap:6px;font-size:11px;font-weight:600;opacity:.9">
                 <span style="white-space:nowrap">${labelMap(st)} · ${esc(st.name)}</span><span aria-hidden="true">·</span>
@@ -209,6 +213,18 @@ export async function bootStageEvent(cfg) {
       </div>
     </div>`;
   }
+  function backConfirmHTML() {
+    return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="back-title">
+      <div class="box" style="max-width:340px;text-align:center">
+        <h2 id="back-title" class="font-display">Thoát ván đang chơi?</h2>
+        <p style="opacity:.85">Ván này chưa được tính điểm nên sẽ không có điểm — tiến trình các chặng đã qua vẫn được giữ.</p>
+        <div class="btns">
+          <button type="button" class="btn primary" data-act="stay">Ở lại chơi</button>
+          <button type="button" class="btn ghost" data-act="confirmBack">Thoát về bản đồ</button>
+        </div>
+      </div>
+    </div>`;
+  }
   function pauseHTML() {
     const st = STAGES.find((s) => s.id === selectedStage) || STAGES[0];
     return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="pause-title">
@@ -217,7 +233,7 @@ export async function bootStageEvent(cfg) {
         <h2 id="pause-title" class="font-display" style="margin-top:8px">Tạm dừng</h2>
         <p style="opacity:.85">${labelMap(st)} · ${esc(st.name)}</p>
         <div class="btns">
-          <button type="button" class="btn primary" data-act="resume">Tiếp tục</button>
+          <button type="button" class="btn primary" data-act="stay">Tiếp tục</button>
           <button type="button" class="btn ghost" data-act="restart">${esc(cfg.restartLabel)}</button>
           <button type="button" class="btn ghost" data-act="title" style="background:transparent;border-color:transparent">${esc(cfg.backMapLabel)}</button>
         </div>
@@ -261,6 +277,7 @@ export async function bootStageEvent(cfg) {
     if (hud.mode === 'paused' && !showRules) html += pauseHTML();
     if (showRules) html += rulesHTML();
     if (result && hud.mode === 'gameover') html += resultHTML();
+    if (backConfirm) html += backConfirmHTML();
     mountUI($ui, html, acts);
   }
   const acts = {
@@ -274,6 +291,9 @@ export async function bootStageEvent(cfg) {
     resume: () => { engine.setPaused(false); render(); },
     restart: () => startStage(selectedStage),
     title: returnToTitle,
+    back: () => { if (hud && (hud.mode === 'playing' || hud.mode === 'paused')) { engine.setPaused(true); backConfirm = true; render(); } else returnToTitle(); },
+    confirmBack: () => { backConfirm = false; result = null; showRules = false; engine.setModeTitle(); render(); },
+    stay: () => { backConfirm = false; render(); },
   };
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;

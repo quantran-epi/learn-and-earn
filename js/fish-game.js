@@ -12,7 +12,7 @@ const RULES_KEY = 'fish-rules-seen:v2';
 let session = null;
 let prog = { done: {}, try: {}, rewardAt: 0, test: false, muted: false };
 let zone = 1, selectedZone = 1;
-let hud = null, result = null, showRules = false, heartPulse = 0;
+let hud = null, result = null, showRules = false, heartPulse = 0, backConfirm = false;
 let engine = null;
 let trace = traceStart();
 let quizCur = [];
@@ -62,7 +62,7 @@ function startZone(z) {
   render();
 }
 function returnToTitle() {
-  result = null; showRules = false;
+  result = null; showRules = false; backConfirm = false;
   engine.setModeTitle();
   render();
 }
@@ -118,7 +118,10 @@ function titleHTML() {
   }).join('');
   return `<div class="screen">
     <div class="row between" style="align-items:flex-start">
-      <div class="tn hint" style="margin:0;text-align:left;font-weight:600">${doneCount}/4 vùng · ${earned}/${TOTAL_POSSIBLE_POINTS} điểm</div>
+      <div class="row pe" style="min-width:0">
+        <a class="ico back" href="../index.html" aria-label="Về trang chủ app" style="text-decoration:none;color:#eaf7ff;background:${biome.surfacePanel};border-color:${biome.surfaceBorder}">${ICON.back}</a>
+        <div class="tn hint" style="margin:0;text-align:left;font-weight:600">${doneCount}/4 vùng · ${earned}/${TOTAL_POSSIBLE_POINTS} điểm</div>
+      </div>
       <div class="row pe">
         <button type="button" class="btn mini ghost" data-act="rules" style="background:${biome.surfacePanel};border-color:${biome.surfaceBorder};color:#eaf7ff">Luật chơi</button>
         <button type="button" class="ico" data-act="mute" aria-label="${prog.muted ? 'Bật âm thanh' : 'Tắt âm thanh'}" style="background:${biome.surfacePanel};border-color:${biome.surfaceBorder};color:#eaf7ff">${ICON.sound(prog.muted)}</button>
@@ -159,6 +162,7 @@ function playHTML() {
     <div style="display:flex;flex-direction:column;gap:8px;width:100%">
       <div class="top-clusters">
         <div class="row" style="min-width:0">
+          <button type="button" class="ico back pe" data-act="back" aria-label="Quay lại" style="background:${biome.surfacePanel};border-color:${biome.surfaceBorder};color:#eaf7ff">${ICON.back}</button>
           <div class="hud-text-shadow" style="min-width:0">
             <div class="font-display" style="font-weight:700;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(cfg.name)}</div>
             <div class="tn" style="font-size:11px;font-weight:600;opacity:.88;white-space:nowrap">${hud.correctCount}/${hud.totalQuestions || 10} đúng${hud.combo >= 2 ? ` · x${hud.combo}` : ''}</div>
@@ -197,6 +201,18 @@ function rulesHTML() {
     </div>
   </div>`;
 }
+function backConfirmHTML() {
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="back-title">
+    <div class="box" style="max-width:340px;text-align:center">
+      <h2 id="back-title" class="font-display">Thoát ván đang chơi?</h2>
+      <p style="opacity:.85">Ván này chưa được tính điểm nên sẽ không có điểm — tiến trình các vùng đã qua vẫn được giữ.</p>
+      <div class="btns">
+        <button type="button" class="btn primary" data-act="stay" style="background:${BIOMES[(fishZone(selectedZone) || FISH_ZONES[0]).biome].accent};color:#062033">Ở lại chơi</button>
+        <button type="button" class="btn ghost" data-act="confirmBack">Thoát về bản đồ</button>
+      </div>
+    </div>
+  </div>`;
+}
 function pauseHTML() {
   const cfg = fishZone(selectedZone) || FISH_ZONES[0];
   const biome = BIOMES[cfg.biome];
@@ -206,7 +222,7 @@ function pauseHTML() {
       <h2 id="pause-title" class="font-display" style="margin-top:8px">Tạm dừng</h2>
       <p style="opacity:.85">Vùng ${cfg.n} · ${esc(cfg.name)}</p>
       <div class="btns">
-        <button type="button" class="btn primary" data-act="resume" style="background:${biome.accent};color:#062033">Tiếp tục</button>
+        <button type="button" class="btn primary" data-act="stay" style="background:${biome.accent};color:#062033">Tiếp tục</button>
         <button type="button" class="btn ghost" data-act="restart">Chơi lại vùng này</button>
         <button type="button" class="btn ghost" data-act="title" style="background:transparent;border-color:transparent">Về bản đồ 4 vùng</button>
       </div>
@@ -249,6 +265,7 @@ function render() {
   if (hud.mode === 'paused' && !showRules) html += pauseHTML();
   if (showRules) html += rulesHTML();
   if (result && hud.mode === 'gameover') html += resultHTML();
+  if (backConfirm) html += backConfirmHTML();
   mountUI($ui, html, acts);
 }
 
@@ -259,9 +276,12 @@ const acts = {
   select: (b) => { const z = parseInt(b.dataset.z, 10) || 1; selectedZone = z; engine.setPreviewZone(z); render(); },
   hover: (b) => { const z = parseInt(b.dataset.z, 10) || 1; if (selectedZone !== z) { selectedZone = z; engine.setPreviewZone(z); render(); } },
   pause: () => { engine?.setPaused(true); },
-  resume: () => { engine?.setPaused(false); render(); },
+  resume: () => { engine?.setPaused(false); backConfirm = false; render(); },
   restart: () => startZone(selectedZone),
   title: returnToTitle,
+  back: () => { if (hud && (hud.mode === 'playing' || hud.mode === 'paused')) { engine.setPaused(true); backConfirm = true; render(); } else returnToTitle(); },
+  confirmBack: () => { backConfirm = false; result = null; showRules = false; engine.setModeTitle(); render(); },
+  stay: () => { backConfirm = false; render(); },
 };
 
 // Phím tắt: Enter/Space bắt đầu (title), P/Esc tạm dừng, M tiếng, R chơi lại vùng.

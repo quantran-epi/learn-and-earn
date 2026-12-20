@@ -2,13 +2,13 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
 body{font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.font-display{font-family:"Baloo 2","Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 body.theme-fish{background:#062135;color:#f0f9ff}
 body.theme-den-hung{background:#231310;color:#fff6df}
 body.theme-chua-huong{background:#d7e6e3;color:#173634}
 #cv{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
 #ui{position:fixed;inset:0;z-index:10;pointer-events:none}
 #ui button{font:inherit;cursor:pointer}
-.font-display{font-family:"Playfair Display",Georgia,"Times New Roman",serif}
 .tn{font-variant-numeric:tabular-nums}
 .pe{pointer-events:auto}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -49,7 +49,11 @@ body.theme-chua-huong{background:#d7e6e3;color:#173634}
 /* HUD chơi */
 .play-hud{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:12px;padding-top:calc(12px + env(safe-area-inset-top,0));padding-bottom:calc(12px + env(safe-area-inset-bottom,0))}
 @media(min-width:640px){.play-hud{padding:16px}}
-.top-clusters{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;width:100%;max-width:900px;margin:0 auto}
+.top-clusters{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;width:100%;max-width:900px;margin:0 auto;flex-wrap:wrap}
+.play-hud .top-clusters>.row.pe{flex-wrap:nowrap}
+.ico.back{width:44px;height:44px;min-width:44px}
+@media(max-width:480px){.top-clusters{gap:6px}.top-clusters .hud-card{padding:6px 8px}.play-hud{padding:8px;padding-top:calc(8px + env(safe-area-inset-top,0));padding-bottom:calc(8px + env(safe-area-inset-bottom,0))}.play-hud .top-clusters>.row.pe .ico{width:44px;height:44px;min-width:44px}.top-clusters .hud-stack{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 auto}}
+@media(max-width:400px){.top-clusters>.row.pe{flex:0 0 auto}.top-clusters .font-display{font-size:14px!important}}
 .hud-card{border-radius:12px;padding:8px 10px;border:1px solid transparent}
 .hearts{display:flex;align-items:center;gap:2px}
 .hearts svg{width:22px;height:22px}
