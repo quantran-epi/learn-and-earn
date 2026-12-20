@@ -2,6 +2,7 @@
 import { MATH_STEPS } from './content-math.js';
 import { PHYSICS_STEPS } from './content-physics.js';
 import { ENGLISH_STEPS } from './content-english.js';
+import { BIOLOGY_STEPS } from './content-biology.js';
 import { MATH_EXTRA_LESSONS } from './content-math-extra.js';
 import { PHYSICS_EXTRA_LESSONS } from './content-physics-extra.js';
 import { ENGLISH_EXTRA_LESSONS } from './content-english-extra.js';
@@ -14,6 +15,7 @@ export const SUBJECTS = {
   math: { name: 'Toán', emoji: '🧮', color: '#6C5CE7' },
   physics: { name: 'Vật lý', emoji: '⚡', color: '#2EC4A6' },
   english: { name: 'Tiếng Anh', emoji: '🔤', color: '#FF7BA9' },
+  biology: { name: 'Sinh học', emoji: '🧬', color: '#3FA34D' },
 };
 
 const LEVEL_ORDER = { 'Dễ': 0, 'Trung bình': 1, 'Khó': 2 };
@@ -23,6 +25,7 @@ export const STEPS = {
   math: path(MATH_STEPS, MATH_EXTRA_LESSONS, EXPANSION_STEPS.math, EXTRA_STEPS.math),
   physics: path(PHYSICS_STEPS, PHYSICS_EXTRA_LESSONS, EXPANSION_STEPS.physics, EXTRA_STEPS.physics),
   english: path(ENGLISH_STEPS, ENGLISH_EXTRA_LESSONS, EXPANSION_STEPS.english, EXTRA_STEPS.english),
+  biology: path(BIOLOGY_STEPS),
 };
 
 // Step NGOÀI CHƯƠNG TRÌNH LỚP 9 đã gỡ khỏi lộ trình (sếp chốt 2026-12-12).
@@ -68,6 +71,7 @@ export const RETIRED_QUESTIONS = {
     { id: 'p7-q4', q: "(Nâng cao) Điều kiện để có phản xạ toàn phần là ánh sáng đi từ?", options: ["n nhỏ sang n lớn", "n lớn sang n nhỏ", "Chân không sang nước", "Khí sang chất rắn"], answer: 1, why: "Cần đi từ môi trường chiết suất lớn sang nhỏ và góc tới đủ lớn." },
   ],
   english: [],
+  biology: [],
 };
 
 export { DEFAULT_REWARDS as REWARDS } from './rewards.js';

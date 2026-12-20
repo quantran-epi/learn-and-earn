@@ -8,6 +8,7 @@ const { STEPS } = await import('../js/content.js');
 const { MATH_STEPS } = await import('../js/content-math.js');
 const { PHYSICS_STEPS } = await import('../js/content-physics.js');
 const { ENGLISH_STEPS } = await import('../js/content-english.js');
+const { BIOLOGY_STEPS } = await import('../js/content-biology.js');
 const { MATH_EXTRA_LESSONS } = await import('../js/content-math-extra.js');
 const { PHYSICS_EXTRA_LESSONS } = await import('../js/content-physics-extra.js');
 const { ENGLISH_EXTRA_LESSONS } = await import('../js/content-english-extra.js');
@@ -19,6 +20,7 @@ const raw = (subject) => {
     math: [MATH_STEPS, MATH_EXTRA_LESSONS, EXPANSION_STEPS.math, EXTRA_STEPS.math],
     physics: [PHYSICS_STEPS, PHYSICS_EXTRA_LESSONS, EXPANSION_STEPS.physics, EXTRA_STEPS.physics],
     english: [ENGLISH_STEPS, ENGLISH_EXTRA_LESSONS, EXPANSION_STEPS.english, EXTRA_STEPS.english],
+    biology: [BIOLOGY_STEPS],
   }[subject];
   const map = new Map();
   for (const list of lists) for (const st of list) for (const q of st.questions) map.set(q.id, q);

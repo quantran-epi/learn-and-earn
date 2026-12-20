@@ -16,6 +16,7 @@ const LEGACY = {
   math: ['m1', 'm2', 'm7', 'm3', 'm8', 'm9', 'm4', 'm5', 'm10', 'm11', 'm6'],
   physics: ['p1', 'p2', 'p6', 'p3', 'p4', 'p7', 'p8', 'p5', 'p9'],
   english: ['e6', 'e1', 'e2', 'e7', 'e3', 'e4', 'e8', 'e5', 'e9'],
+  biology: [],
 };
 const ID_RE = /^[a-z0-9][a-z0-9_-]{1,79}$/;
 const allLessonIds = new Set();

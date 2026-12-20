@@ -7,9 +7,10 @@
 //                                  VÀ tối đa 3 lượt / MÔN / ngày (reset 00:00 giờ VN).
 //                                  Phải thoả CẢ HAI; bỏ hẳn luật cũ 2 lượt / môn / ngày.
 //   thử thách (exam)               2 đề   / môn / ngày (sếp chốt 951667316/317)
+//   trần TỔNG mọi môn / ngày       bài luyện 9 lượt, đề thi 6 đề (sếp chốt khi thêm môn Sinh học)
 //   boss chương                    1 lượt / ngày (TỔNG, mọi môn mọi chương)
 // Vượt quota: vẫn lưu tiến trình, 0 điểm, không cộng bộ đếm nhiệm vụ.
-export const QUOTA = { lesson: 5, lessonDaily: 3, exam: 2, boss: 1 };
+export const QUOTA = { lesson: 5, lessonDaily: 3, lessonTotal: 9, exam: 2, examTotal: 6, boss: 1 };
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = (v) => (Number.isFinite(v) && v >= 0 ? v : 0);
@@ -36,6 +37,15 @@ export function quotaLeftDaily(daily, mode, subject) {
   if (mode === 'boss') return Math.max(0, QUOTA.boss - s.boss);
   if (mode === 'exam') return Math.max(0, QUOTA.exam - num(s.exam[subject]));
   if (mode === 'lesson') return Math.max(0, QUOTA.lessonDaily - num(s.lesson[subject]));
+  return 0;
+}
+
+// Hạn TỔNG mọi môn trong ngày. mode: 'lesson' (trần 9) | 'exam' (trần 6) | 'boss' (như trên).
+export function quotaTotalLeft(daily, mode) {
+  const s = scoredOf(daily);
+  if (mode === 'boss') return Math.max(0, QUOTA.boss - s.boss);
+  if (mode === 'exam') return Math.max(0, QUOTA.examTotal - Object.values(s.exam).reduce((a, n) => a + num(n), 0));
+  if (mode === 'lesson') return Math.max(0, QUOTA.lessonTotal - Object.values(s.lesson).reduce((a, n) => a + num(n), 0));
   return 0;
 }
 

@@ -9,7 +9,7 @@ import { VISIBLE_STEPS } from '../js/content.js';
 
 const HOT = /(luôn|lần lượt|theo luật|quy luật|không lùi|không đổi|luôn đúng|bắt buộc)/iu;
 const registry = readFileSync(new URL('../docs/review/law-registry.md', import.meta.url), 'utf8');
-const listed = [...registry.matchAll(/^\| ((?:math|physics|english)\/[a-z0-9-]+) \|/gm)].map((m) => m[1]);
+const listed = [...registry.matchAll(/^\| ((?:math|physics|english|biology)\/[a-z0-9-]+) \|/gm)].map((m) => m[1]);
 
 const ids = new Set();
 const hot = new Set();

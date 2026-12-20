@@ -38,6 +38,10 @@ const PHYS = ['phản xạ toàn phần', 'góc tới hạn', 'chiết suất tu
 const ENG = ['rút gọn mệnh đề quan hệ', 'mệnh đề quan hệ rút gọn', 'câu điều kiện hỗn hợp',
   'điều kiện hỗn hợp', 'câu chẻ', 'mệnh đề danh ngữ', 'câu giả định'];
 
+// Sinh học lớp 10+. Chỉ từ khoá chắc chắn ngoài chương trình Sinh học 9.
+const BIO = ['hoán vị gen', 'tương tác gen', 'gen đa hiệu', 'thể một nhiễm kép', 'lai xa', 'đột biến dịch khung',
+  'đột biến vô nghĩa', 'phiên mã ngược', 'enzym restrictaza', 'pôlixôm', 'ôperon'];
+
 // Thuật ngữ trùng chữ nhưng ĐÚNG lớp 9 — đã đọc tay từng câu (xem knowledge-review-log.md).
 const ALLOW = new Map([
   ['math/m58', 'giới hạn nghiệm (tiếng Việt thường), không phải giới hạn hàm số'],
@@ -45,7 +49,7 @@ const ALLOW = new Map([
 
 const hits = [];
 for (const [subject, steps] of Object.entries(VISIBLE_STEPS)) {
-  const keys = subject === 'math' ? MATH : subject === 'physics' ? PHYS : ENG;
+  const keys = subject === 'math' ? MATH : subject === 'physics' ? PHYS : subject === 'biology' ? BIO : ENG;
   for (const step of steps) {
     if (ALLOW.has(`${subject}/${step.id}`)) continue;
     // Phần MÔ TẢ của step (idea/facts/formula/title) — đây là chỗ 3 lần liền bị lọt.
@@ -74,7 +78,7 @@ const n = Object.values(VISIBLE_STEPS).reduce((a, s) => a + s.reduce((b, x) => b
 // nhưng không fail (nội dung đã ẩn, không dạy ai).
 const hiddenHits = [];
 for (const [subject, steps] of Object.entries(STEPS)) {
-  const keys = subject === 'math' ? MATH : subject === 'physics' ? PHYS : ENG;
+  const keys = subject === 'math' ? MATH : subject === 'physics' ? PHYS : subject === 'biology' ? BIO : ENG;
   for (const step of steps) {
     if (!step.hidden) continue;
     const meta = [step.title, step.idea, step.formula, ...(step.facts || [])].join(' ').toLowerCase();
@@ -83,12 +87,12 @@ for (const [subject, steps] of Object.entries(STEPS)) {
 }
 if (hiddenHits.length) console.log(`Step ĐANG ẨN còn từ khoá lớp 10+ (không fail, chỉ để dọn dần):\n  ${hiddenHits.join('\n  ')}`);
 
-console.log(`Quét từ khoá ngoài lớp 9: ${n} câu hiển thị · 0 hit (Toán ${MATH.length}, Lý ${PHYS.length}, Anh ${ENG.length} từ khoá) · ${hiddenHits.length} chỗ ở step ẩn — OK`);
+console.log(`Quét từ khoá ngoài lớp 9: ${n} câu hiển thị · 0 hit (Toán ${MATH.length}, Lý ${PHYS.length}, Anh ${ENG.length}, Sinh ${BIO.length} từ khoá) · ${hiddenHits.length} chỗ ở step ẩn — OK`);
 
 // Tự kiểm bộ quét không bị "nuôi câm": nhét câu giả có từ khoá, phải ra hit.
 // Vòng 13 thêm Toán/Lý/Anh vào cùng 1 lượt — không có test này thì 1 lần gõ sai
 // chữ trong mảng là bộ quét im lặng bỏ qua cả 3 môn mà vẫn báo OK.
-for (const [keys, probe] of [[MATH, 'tích vô hướng'], [PHYS, 'rơi tự do'], [ENG, 'câu chẻ']]) {
+for (const [keys, probe] of [[MATH, 'tích vô hướng'], [PHYS, 'rơi tự do'], [ENG, 'câu chẻ'], [BIO, 'hoán vị gen']]) {
   const blob = `câu giả: ${probe}`.toLowerCase();
   assert.ok(keys.some((k) => blob.includes(k)), `bộ quét bỏ sót "${probe}"`);
 }

@@ -18,7 +18,7 @@ const DEFAULT_REWARDS = [
   { id: 'sticker-rocket', icon: '🚀', name: 'Huy hiệu Tên lửa', cost: 100 },
 ];
 const EMPTY_STATE = () => ({ xp: 0, streak: 0, lastActiveDay: '', daily: { date: '', done: 0, goal: 3 }, progress: {}, regions: {}, regionTry: {}, events: {}, rewards: [], redemptions: [], history: [] });
-const SUBJECT_NAMES = { math: 'Toán', physics: 'Vật lý', english: 'Tiếng Anh' };
+const SUBJECT_NAMES = { math: 'Toán', physics: 'Vật lý', english: 'Tiếng Anh', biology: 'Sinh học' };
 // Event vùng đất: id địa danh là nguồn thật để chặn request tự chế.
 // Chỉ để chặn id lạ; worker không có ngân hàng câu hỏi nên chấm story bị từ chối.
 const REGION_PIECES = { sondoong: 8, sapa: 7, thanhho: 6, ghenh: 5, babie: 6, bautrang: 5, v2dongvan: 7, v2mapileng: 6, v2lungcu: 5, v2vuong: 6, v2saphin: 5, v3cuchi: 6, v3quangtri: 5, v3dongloc: 5, v3longbien: 6, v3pacbo: 5, v4culaocham: 6, v4condao: 5, v4lyson: 5, v4phuquoc: 6, v4nhathang: 5, v5hue: 6, v5hoian: 5, v5myson: 5, v5baidinh: 6, v5ponagar: 5, v6wall: 6, v6colosseum: 5, v6machu: 6, v6giza: 5, v6eiffel: 6 };
@@ -370,7 +370,46 @@ function touchDay(state) {
   const yesterday = new Date(Date.now() - 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
   state.streak = state.lastActiveDay === yesterday ? state.streak + 1 : 1;
   state.lastActiveDay = d;
-  if (state.daily.date !== d) state.daily = { date: d, done: 0, goal: 3 };
+  if (state.daily.date !== d) state.daily = { date: d, done: 0, goal: 3, scored: {}, counters: {} };
+}
+
+// Quota tính điểm — bản tối giản của js/quota.js cho Worker độc lập (luật giống hệt:
+// bài luyện 5/đề/tháng, 3/môn/ngày, 9 TỔNG/ngày; đề thi 2/môn/ngày, 6 TỔNG/ngày).
+// `daily.scored` cùng dạng { lesson: {môn: n}, exam: {môn: n}, boss: n }; dạng cũ { math: 2 } = lesson.
+function scoredOf(daily) {
+  const raw = daily && typeof daily.scored === 'object' && daily.scored && !Array.isArray(daily.scored) ? daily.scored : {};
+  const out = { lesson: {}, exam: {}, boss: 0 };
+  for (const [k, v] of Object.entries(raw)) {
+    if (k === 'lesson' || k === 'exam') {
+      if (v && typeof v === 'object' && !Array.isArray(v)) for (const [sub, n] of Object.entries(v)) out[k][sub] = num(n);
+    } else if (k === 'boss') out.boss = num(v);
+    else if (typeof v === 'number') out.lesson[k] = num(v);
+  }
+  return out;
+}
+const QUOTA = { lesson: 5, lessonDaily: 3, lessonTotal: 9, exam: 2, examTotal: 6 };
+const lessonMonth = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).slice(0, 7);
+const usedLessonsOfStep = (state, step, month) => {
+  const q = state.lessonQuota;
+  if (!q || q.month !== month || !q.used || typeof q.used !== 'object') return 0;
+  return Math.floor(num(q.used[step]));
+};
+// Trả true nếu lượt này ĐƯỢC tính điểm và đã trừ quota tương ứng.
+function takeQuota(state, mode, subject, stepKey) {
+  const s = scoredOf(state.daily);
+  const sum = (o) => Object.values(o).reduce((a, n) => a + n, 0);
+  if (mode === 'lesson') {
+    const month = lessonMonth();
+    if (QUOTA.lesson - usedLessonsOfStep(state, stepKey, month) <= 0) return false;
+    if (QUOTA.lessonDaily - num(s.lesson[subject]) <= 0 || QUOTA.lessonTotal - sum(s.lesson) <= 0) return false;
+    state.lessonQuota = { month, used: { ...(state.lessonQuota && state.lessonQuota.month === month ? state.lessonQuota.used : {}), [stepKey]: usedLessonsOfStep(state, stepKey, month) + 1 } };
+    s.lesson[subject] = num(s.lesson[subject]) + 1;
+  } else {
+    if (QUOTA.exam - num(s.exam[subject]) <= 0 || QUOTA.examTotal - sum(s.exam) <= 0) return false;
+    s.exam[subject] = num(s.exam[subject]) + 1;
+  }
+  state.daily.scored = s;
+  return true;
 }
 
 function applyAction(state, action, config) {
@@ -378,29 +417,38 @@ function applyAction(state, action, config) {
   const a = action || {};
   if (a.type === 'complete') {
     touchDay(state);
-    const key = `${clean(a.subject, 20)}:${clean(a.stepId, 60)}`;
+    const subject = clean(a.subject, 20);
+    const stepId = clean(a.stepId, 60);
+    const key = `${subject}:${stepId}`;
     const stars = Math.min(3, Math.max(1, Math.round(num(a.stars, 3))));
     const prev = state.progress[key] || { stars: 0, best: 0 };
     state.progress[key] = { stars: Math.max(prev.stars, stars), best: Math.max(prev.best, stars) };
-    state.daily.date = state.lastActiveDay;
-    state.daily.done = num(state.daily.done) + 1;
-    const gained = Math.round((10 + stars * 5) * rate);
-    state.xp = num(state.xp) + gained;
+    // Vượt quota: vẫn lưu tiến trình, 0 điểm (và không tính vào done).
+    const gained = takeQuota(state, 'lesson', subject, key) ? Math.round((10 + stars * 5) * rate) : 0;
+    if (gained) {
+      state.daily.date = state.lastActiveDay;
+      state.daily.done = num(state.daily.done) + 1;
+      state.xp = num(state.xp) + gained;
+    }
     return gained;
   }
   if (a.type === 'exam') {
     touchDay(state);
+    const subject = clean(a.subject, 20);
     const entry = {
-      subject: clean(a.subject, 20),
+      subject,
       score: Math.min(100, Math.round(num(a.score, 100))),
       correct: num(a.correct, 100), total: num(a.total, 100), at: Date.now(),
     };
     state.history.unshift(entry);
     state.history = state.history.slice(0, 30);
-    state.daily.date = state.lastActiveDay;
-    state.daily.done = num(state.daily.done) + 1;
-    const gained = Math.round(num(a.correct, 100) * 2 * rate);
-    state.xp = num(state.xp) + gained;
+    const correct = num(a.correct, 100);
+    const gained = correct > 0 && takeQuota(state, 'exam', subject, '') ? Math.round(correct * 2 * rate) : 0;
+    if (gained) {
+      state.daily.date = state.lastActiveDay;
+      state.daily.done = num(state.daily.done) + 1;
+      state.xp = num(state.xp) + gained;
+    }
     return gained;
   }
   if (a.type === 'region') {

@@ -9,7 +9,7 @@ import { newData, readState, stateForClient, eventWindowsFor, EVENT_TYPES, event
 const clientOf = (d, uid) => ({ ...stateForClient(readState(d, uid), uid), eventWindows: eventWindowsFor(readState(d, uid), d.config) });
 
 const TYPES = EVENT_TYPES.map((t) => t.id);
-assert.deepEqual(TYPES.slice().sort(), ['fish', 'sponza', 'tet', 'treasure_land', 'winter12'], 'đủ 5 loại event');
+assert.deepEqual(TYPES.slice().sort(), ['chua_huong', 'den_hung', 'fish', 'sponza', 'tet', 'treasure_land', 'winter12'], 'đủ 7 loại event');
 
 // Client mirror của `eventOpen` (js/app.js:85): on + phase mở.
 const clientSees = (clientState, type) => {
@@ -65,4 +65,4 @@ data.users[B].events = { tet: { on: stamp, data: {} } };
 assert.equal(clientSees(clientOf(data, B), 'tet'), true, 'B mở độc lập với khung của A');
 assert.equal(clientSees(clientOf(data, A), 'tet'), false, 'A vẫn bị khung cũ chặn');
 
-console.log('eventgate-selftest: OK — push per-user cho cả 5 loại, mặc định không hiện, gỡ event mất ngay, on=0 và hết hạn đều ẩn, khung ngày không lẫn user');
+console.log('eventgate-selftest: OK — push per-user cho cả 7 loại, mặc định không hiện, gỡ event mất ngay, on=0 và hết hạn đều ẩn, khung ngày không lẫn user');

@@ -15,12 +15,14 @@ const all = [];
 for (const [label, steps] of sets) for (const st of steps) for (const q of st.questions) all.push({ label, ...q });
 
 const norm = (s) => String(s).toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').replace(/[.,;:!?]$/, '').trim();
+// Sinh học: kiểu gen phân biệt hoa/thường (AA ≠ Aa) nên KHÔNG hạ chữ thường; chỉ gom khoảng trắng quanh dấu ×.
+const normGeno = (s) => String(s).replace(/[’']/g, "'").replace(/\s*×\s*/g, ' × ').replace(/\s+/g, ' ').replace(/[.,;:!?]$/, '').trim();
 let bad = 0;
 const fail = (m) => { bad++; console.log('LỖI ' + m); };
 
 // ---- 1) Diễn đạt lại thì phải khác nhau: hai phương án chỉ khác dấu câu/khoảng trắng = trùng ----
 for (const q of all) {
-  const ns = q.options.map(norm);
+  const ns = q.options.map(q.label === 'main/biology' ? normGeno : norm);
   if (new Set(ns).size !== ns.length) fail(`${q.label}/${q.id}: hai phương án trùng nghĩa sau chuẩn hoá`);
   // Phương án rỗng / cụt (distractor vô nghĩa)
   // Phương án số/đơn thức 1 ký tự ("1", "x") là hợp lệ — chỉ chặn rỗng.

@@ -11,12 +11,14 @@ import { STEPS, VISIBLE_STEPS, RETIRED_QUESTIONS } from '../js/content.js';
 import { buildExam } from '../js/exam.js';
 import { chaptersOf, chapterKey, comboFactor, rankOfLevel, rollCard, cardsInRank, missionsFor, missionProgress, emptyCounters, dropsStreakCard, streakCardRoll, collectionOf, setStatus, themeById, allSetsReady, LIFE_BOX, periodMissions, weekKey, monthKey } from '../js/progress.js';
 import { VUNG1_POOL, regionSet, passMark, regionOf } from './vung1-pool.mjs';
-import { scoredOf, quotaLeftDaily as quotaLeft, quotaTakeDaily as quotaTake, QUOTA, lessonQuotaOf, lessonQuotaLeft, lessonQuotaTake } from '../js/quota.js';
+import { scoredOf, quotaLeftDaily as quotaLeft, quotaTotalLeft, quotaTakeDaily as quotaTake, QUOTA, lessonQuotaOf, lessonQuotaLeft, lessonQuotaTake } from '../js/quota.js';
 import { winterNight, winter12PassMark, sponzaSet, SPONZA_ITEMS, SPONZA_PASS, SPONZA_PIECE, SPONZA_FINAL } from '../js/event-pools.js';
 import { FINAL_NIGHT, christmasEveOpen, christmasCreditOpen, christmasCreditAtMs, vnDateOf, creditPending, finalNightClaimed, FINAL_NIGHT_DONE_TEXT, FINAL_NIGHT_REJECT_TEXT, CHRISTMAS_CREDIT_NOTICE, WINTER12_CREDIT_POINTS } from '../js/winter-nights.js';
 import { tetTray, tetNpc, tetSet, tetCoinsFor, tetDish, tetDishInTray, TET_TRAY_TOTAL, TET_MAX_COINS } from '../js/tet-data.js';
 import { tetLixiRoll, tetLixiOffer, tetLixiIndexOk } from '../js/tet-lixi.js';
 import { fishSet, fishZone, FISH_ZONES, FISH_PASS, FISH_PIECE, FISH_FINAL, FISH_QUESTIONS } from '../js/fish-data.js';
+import { denHungSet, denHungStage, DEN_HUNG_META, DEN_HUNG_FINAL, DEN_HUNG_MAX_HEARTS } from '../js/den-hung-data.js';
+import { chuaHuongSet, chuaHuongStage, CHUA_HUONG_META, CHUA_HUONG_FINAL, CHUA_HUONG_MAX_HEARTS } from '../js/chua-huong-data.js';
 
 // Đủ mâm cỗ → +150 điểm game, MỘT lần/sự kiện (độc lập quota ngày). Sếp hạ ~50% 2026-12-17.
 export const TET_TRAY_REWARD = 150;
@@ -34,7 +36,7 @@ for (const [subject, steps] of Object.entries(STEPS)) {
 for (const [subject, list] of Object.entries(RETIRED_QUESTIONS)) {
   for (const q of list) if (!QUESTION_INDEX.has(q.id)) QUESTION_INDEX.set(q.id, { q, subject });
 }
-const SUBJECTS = ['math', 'physics', 'english'];
+const SUBJECTS = ['math', 'physics', 'english', 'biology'];
 
 function gradeAnswers(subject, answers, expectedIds = null) {
   const picked = answers && typeof answers === 'object' && !Array.isArray(answers) ? answers : {};
@@ -93,6 +95,8 @@ export const EMPTY_STATE = () => ({
   regionTry: {},     // số lượt đã chơi mỗi địa danh — quyết định bộ câu (server rút, client không tự chọn)
   winter12: { done: {} },   // 12 Đêm: { done: { <đêm>: {right,total,at} } }
   fish: { done: {}, try: {}, rewardAt: 0 }, // Cá Lớn: { done: {<vùng>}, try: {<vùng>: n}, rewardAt }
+  den_hung: { done: {}, try: {}, rewardAt: 0 }, // Hành Trình Lên Đền Thượng
+  chua_huong: { done: {}, try: {}, rewardAt: 0 }, // Chèo Đò Suối Yến
   sponza: { found: {}, finalAt: 0 }, // Ngôi Đền: { found: { <vật>: {...} }, finalAt }
   // Nối từ tiếng Anh: { day, used, bonus, recent:[], run }. Luật + hạn giờ ở scripts/word-chain.mjs.
   chain: null,
@@ -156,6 +160,18 @@ export const EVENT_TYPES = [
     desc: 'Bốn vùng biển, mỗi vùng mười câu tiếng Anh. Nuốt cá mang đáp án đúng để lớn lên. Đủ bốn vùng thưởng 100 điểm.',
     status: 'new',
   },
+  {
+    id: 'den_hung',
+    name: 'Hành Trình Lên Đền Thượng',
+    desc: 'Giỗ Tổ Hùng Vương: vượt 4 chặng đền (Cổng Đền → Đền Hạ → Đền Trung → Đền Thượng), mỗi chặng 8–10 câu, 3 đèn sen, thưởng 20/20/25/35 + 100. Ngày Chính lễ 16/04/2027 ×2 điểm.',
+    status: 'new',
+  },
+  {
+    id: 'chua_huong',
+    name: 'Chèo Đò Suối Yến — Trẩy Hội Chùa Hương',
+    desc: 'Du xuân tháng Giêng: qua 4 bến Suối Yến (Bến Đục → Cầu Hội → Chùa Thiên Trù → Động Hương Tích), mỗi bến 8–10 câu, 3 hoa gạo, thưởng 20/20/25/35 + 100. Rằm tháng Giêng 20/02/2027 ×2 điểm.',
+    status: 'new',
+  },
 ];
 export const isEventType = (id) => EVENT_TYPES.some((t) => t.id === id);
 // Event vùng đất: 5–8 địa danh mỗi vùng, 30đ câu chuyện + 20đ bức tranh.
@@ -205,7 +221,7 @@ export const REGION_PAINT = 20;
 export const REGION_SPECIAL = 200;
 export const REGION_ALL_SPECIAL = 1000;
 export const REGION_IDS = [...new Set(Object.keys(REGION_PIECES).map((id) => regionOf(id)))].sort();
-const SUBJECT_NAMES = { math: 'Toán', physics: 'Vật lý', english: 'Tiếng Anh' };
+const SUBJECT_NAMES = { math: 'Toán', physics: 'Vật lý', english: 'Tiếng Anh', biology: 'Sinh học' };
 const clean = (s, n = 80) => String(s ?? '').slice(0, n);
 const num = (v, max = 1e7) => Number.isFinite(v) && v >= 0 ? Math.min(v, max) : 0;
 export const day = (ts) => ts ? new Date(ts).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : '—';
@@ -276,7 +292,7 @@ export const isoAddDays = (iso, days) => {
 // ===== Quota tính điểm trong ngày =====
 // Luật nằm ở js/quota.js để client và server dùng CHUNG một nguồn (client vẽ modal
 // "hết lượt" bằng đúng hàm server chấm). Ở đây chỉ re-export cho tiện import.
-export { QUOTA, scoredOf, quotaLeft, quotaTake, lessonQuotaOf, lessonQuotaLeft, lessonQuotaTake };
+export { QUOTA, scoredOf, quotaLeft, quotaTotalLeft, quotaTake, lessonQuotaOf, lessonQuotaLeft, lessonQuotaTake };
 
 export function newData() {
   return { config: { rewards: DEFAULT_REWARDS.map((r) => ({ ...r })), rewardBacklog: [], rate: 1, promotions: [], cheers: [...DEFAULT_CHEERS], xmasTheme: true, themeOn: { newyear: false, tet: false, birthday: false }, themePreview: null, configV: 1, shopV: 1 }, users: {}, logins: {}, sessions: {}, idem: {} };
@@ -575,6 +591,12 @@ export function readState(data, userId, now = Date.now()) {
   if (!isObj(state.fish.try)) state.fish.try = {};
   // rewardAt là MỐC THỜI GIAN (ms) — không dùng num() vì nó cap 1e7, cắt mất timestamp.
   state.fish.rewardAt = Number.isFinite(state.fish.rewardAt) ? Math.max(0, Math.floor(state.fish.rewardAt)) : 0;
+  for (const k of ['den_hung', 'chua_huong']) {
+    state[k] = isObj(state[k]) ? state[k] : { done: {}, try: {}, rewardAt: 0 };
+    if (!isObj(state[k].done)) state[k].done = {};
+    if (!isObj(state[k].try)) state[k].try = {};
+    state[k].rewardAt = Number.isFinite(state[k].rewardAt) ? Math.max(0, Math.floor(state[k].rewardAt)) : 0;
+  }
   state.sponza = isObj(state.sponza) ? state.sponza : { found: {}, finalAt: 0 };
   state.tet = isObj(state.tet) ? state.tet : { coins: 0, tray: '', bought: [], done: {}, rewardAt: 0 };
   state.tet.coins = num(state.tet.coins);
@@ -1083,7 +1105,7 @@ export function applyAction(data, userId, action, actionId, now = Date.now()) {
   let why = '';       // lý do ghi kèm sổ cái điểm (admin đọc)
   let cardGain = 0;   // thẻ bài vừa nhận từ nhiệm vụ (ghi sổ thẻ, không phải điểm)
   let streakCardDrop = 0; // thẻ giữ streak vừa rơi từ nhiệm vụ ngày (0/1)
-  let limitReason = '';  // '' | 'lessonQuota' | 'lessonDaily' | 'examSlots' | 'bossSlots' (hết quota tính điểm)
+  let limitReason = '';  // '' | 'lessonQuota' | 'lessonDaily' | 'lessonTotal' | 'examSlots' | 'examTotal' | 'bossSlots' (hết quota tính điểm)
   let limited = false;
   let correct = 0;
   let total = 0;
@@ -1177,8 +1199,9 @@ export function applyAction(data, userId, action, actionId, now = Date.now()) {
     // ---- Tính điểm TRƯỚC khi ghi tiến trình: quyết định lượt này có "tính" hay không,
     // rồi mới cộng bộ đếm nhiệm vụ cho đúng lượt tính điểm (sếp chốt 2026-12-11, phương án B).
     // Quota (sếp chốt 2026-12-18, Telegram 951667308/309/316/317):
-    //   bài luyện phải thoả CẢ HAI: 5 lượt / ĐỀ / tháng dương lịch VN (reset 00:00 ngày 1)
-    //   VÀ 3 lượt / MÔN / ngày (reset 00:00 VN). Đề thi 2/môn/ngày. Boss 1/ngày TỔNG.
+    //   bài luyện phải thoả CẢ BA: 5 lượt / ĐỀ / tháng dương lịch VN (reset 00:00 ngày 1),
+    //   3 lượt / MÔN / ngày VÀ 9 lượt TỔNG mọi môn / ngày (reset 00:00 VN).
+    //   Đề thi 2/môn/ngày VÀ 6 đề TỔNG mọi môn / ngày. Boss 1/ngày TỔNG.
     // Vượt quota = vẫn lưu tiến trình, 0 điểm, không bơm nhiệm vụ. Lượt 0 điểm (sai hết)
     // không tiêu quota.
     const quotaMode = a.type === 'exam' ? 'exam' : a.type === 'boss' ? 'boss' : 'lesson';
@@ -1198,11 +1221,17 @@ export function applyAction(data, userId, action, actionId, now = Date.now()) {
         } else if (quotaLeft(state.daily, 'lesson', subject) <= 0) {
           limited = true;
           limitReason = 'lessonDaily';
+        } else if (quotaTotalLeft(state.daily, 'lesson') <= 0) {
+          limited = true;
+          limitReason = 'lessonTotal';
         } else {
           state.lessonQuota = lessonQuotaTake(state.lessonQuota, stepKey, mo);
           state.daily.scored = quotaTake(state.daily, 'lesson', subject);
           counted = true;
         }
+      } else if (quotaMode === 'exam' && quotaLeft(state.daily, 'exam', subject) > 0 && quotaTotalLeft(state.daily, 'exam') <= 0) {
+        limited = true;
+        limitReason = 'examTotal';
       } else if (quotaLeft(state.daily, quotaMode, subject) > 0) {
         state.daily.scored = quotaTake(state.daily, quotaMode, subject);
         counted = true;
@@ -1679,6 +1708,74 @@ export function applyAction(data, userId, action, actionId, now = Date.now()) {
       f.try[zone.n] = tries + 1;
     }
     // Qua vùng đã xong trước đó = làm lại: chỉ trả right/total cho UI, 0 điểm.
+  } else if (a.type === 'den_hung' || a.type === 'chua_huong') {
+    // Hai sự kiện 4 chặng (Đền Hùng, Chùa Hương): server rút LẠI đúng bộ câu của lượt
+    // (seed chặng + lần thử, js/*-data.js từ STEPS) rồi chấm. Chặng mở tuần tự, thưởng lần
+    // đầu, đủ 4 chặng +100 một lần; ngày chính lễ (giờ VN, xét theo `now` của server) ×2.
+    const evType = a.type;
+    const meta = evType === 'den_hung' ? DEN_HUNG_META : CHUA_HUONG_META;
+    const finalBonusBase = evType === 'den_hung' ? DEN_HUNG_FINAL : CHUA_HUONG_FINAL;
+    const maxH = evType === 'den_hung' ? DEN_HUNG_MAX_HEARTS : CHUA_HUONG_MAX_HEARTS;
+    const sid = Number(a.stageId);
+    if (!Number.isInteger(sid) || sid < 1 || sid > 4) throw new Error('Chặng không hợp lệ');
+    const stageCfg = evType === 'den_hung' ? denHungStage(sid) : chuaHuongStage(sid);
+    if (!isObj(state.events?.[evType]) || !state.events[evType].on || !eventLive(evType)) throw new Error('Sự kiện chưa mở cho tài khoản này');
+    const ev = isObj(state[evType]) ? state[evType] : (state[evType] = { done: {}, try: {}, rewardAt: 0 });
+    ev.done = isObj(ev.done) ? ev.done : {};
+    ev.try = isObj(ev.try) ? ev.try : {};
+    const test = state.events[evType].data?.test === true;
+    if (!test) {
+      for (let i = 1; i < stageCfg.id; i++) if (!ev.done[i]) throw new Error('Chặng trước chưa xong — làm lần lượt nhé');
+    }
+    const tries = Math.max(0, Math.floor(Number(ev.try[stageCfg.id]) || 0));
+    const picked = isObj(a.answers) ? a.answers : {};
+    const given = Object.keys(picked).sort();
+    const subsetOf = (s) => {
+      const ids = new Set(s.map((q) => q.id));
+      return given.length > 0 && given.length <= s.length && given.every((id) => ids.has(id));
+    };
+    const setFn = evType === 'den_hung' ? denHungSet : chuaHuongSet;
+    const set = [tries, tries + 1, tries - 1].filter((t) => t >= 0).map((t) => setFn(stageCfg.id, t)).find(subsetOf);
+    if (!set) throw new Error('Bộ câu trả lời không khớp lượt chơi này');
+    const eTimes = traceOpts(a);
+    const eItems = [];
+    let eIdx = 0;
+    for (const q of set) {
+      if (!(q.id in picked)) { eIdx++; continue; }
+      const v = picked[q.id];
+      if (!Number.isInteger(v) || v < 0 || v >= q.options.length) throw new Error('Đáp án không hợp lệ');
+      total++;
+      const ok = v === q.answer;
+      if (ok) correct++;
+      const tm = eTimes.timesOf(q.id);
+      eItems.push({ qid: q.id, index: eIdx, shownAt: tm.shownAt, answeredAt: tm.answeredAt, picked: v, answer: q.answer, pickedText: q.options[v], answerText: q.options[q.answer], right: ok });
+      eIdx++;
+    }
+    // Qua = đúng >= ngưỡng VÀ không hết sạch đèn sen/hoa gạo: hết 3 lượt sai là thua dù đủ câu đúng.
+    // (mỗi câu sai = 1 "mạng"; đúng <= tổng - 3? Không: đèn chỉ mất khi sai, hết đèn khi sai lần thứ 3.)
+    const wrongCount = total - correct;
+    passed = correct >= stageCfg.passCount && wrongCount < maxH;
+    trace = buildTrace({ userId, event: evType, setId: 'stage-' + stageCfg.id + ':try' + tries, source: eTimes.source, items: eItems, startedAt: eTimes.startedAt, passed, meta: { stageId: stageCfg.id, stageName: stageCfg.name, tries, answered: eItems.length, questions: set.length, passCount: stageCfg.passCount } });
+    if (passed && !ev.done[stageCfg.id]) {
+      ev.done[stageCfg.id] = { right: correct, total, at: Date.now() };
+      touchDay(state);
+      // Ngày chính lễ ×2 xét theo ngày VN của thời điểm server ghi nhận.
+      const mainDay = new Date(now).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }) === meta.mainDayDate;
+      const mult = mainDay ? 2 : 1;
+      gained = Math.round(stageCfg.rewardPoints * rate * mult);
+      state.xp = num(state.xp) + gained;
+      why = `${meta.shortName} — chặng ${stageCfg.id} ${stageCfg.name}${mult > 1 ? ' (ngày chính lễ ×2)' : ''}`;
+      const all = [1, 2, 3, 4].every((i) => ev.done[i]);
+      if (all && !ev.rewardAt) {
+        ev.rewardAt = Date.now();
+        bonus = Math.round(finalBonusBase * rate * mult);
+        gained += bonus;
+        state.xp = num(state.xp) + bonus;
+        why = `${why} + đủ bốn chặng`;
+      }
+    } else if (!passed) {
+      ev.try[stageCfg.id] = tries + 1;
+    }
   } else if (a.type === 'sponza') {
     // Ngôi Đền Không Tên. Mỗi vật là 1 bài 5 câu (CHỈ Toán + Tiếng Anh, sếp chốt
     // 2026-12-10). Đúng từ SPONZA_PASS câu là mở mảnh; đủ 4 mảnh mở bí mật cuối.

@@ -24,16 +24,18 @@ for (const { sub, q } of all) {
 // ── 2. Phương án chứa giá trị TRÙNG NHAU sau khi rút gọn ────────────────────────
 // Bắt ca m31-q5: "với x ≥ 0" làm "4x" và "4|x|" cùng một giá trị ⇒ hai đáp án đúng.
 // So theo giá trị số đã rút gọn, không so chuỗi (4|x| và 4x khác chuỗi, cùng giá trị).
-const norm = (s) => String(s)
-  .replace(/[−–]/g, '-')
-  .replace(/\s+/g, ' ')
-  .replace(/\s*([+\-*/=<>≤≥^()])\s*/g, '$1')
-  .trim()
-  .toLowerCase();
+const norm = (s, keepCase = false) => {
+  const t = String(s)
+    .replace(/[−–]/g, '-')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([+\-*/=<>≤≥^()×])\s*/g, '$1')
+    .trim();
+  return keepCase ? t : t.toLowerCase();
+};
 for (const { sub, q } of all) {
   const seen = new Map();
   for (const [i, o] of q.options.entries()) {
-    const k = norm(o);
+    const k = norm(o, sub === 'biology'); // kiểu gen phân biệt hoa/thường: AA ≠ Aa
     if (seen.has(k)) fail(`${sub}/${q.id}: phương án ${seen.get(k)} và ${i} giống nhau sau chuẩn hoá ("${o}")`);
     else seen.set(k, i);
   }

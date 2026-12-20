@@ -1,32 +1,27 @@
-// ---- Cá Lớn Nuốt Cá Bé — logic trang chơi (nhúng trong docs/fish-event.html) ----
-import { FISH_ZONES, fishZone, FISH_PASS, fishQuiz } from './fish-data.js';
+// ---- Cá Lớn Nuốt Cá Bé — logic trang chơi (đồ hoạ/engine boss ở js/fish-engine.js) ----
+// Câu hỏi vẫn là js/fish-data.js (cùng bộ server chấm); điểm chỉ tin server.
+import { FISH_ZONES, fishZone, FISH_PASS, FISH_PIECE, FISH_FINAL, FISH_QUESTIONS, fishQuiz } from './fish-data.js';
+import { FishGameEngine, BIOMES, HEARTS, GAME_SECONDS, TOTAL_POSSIBLE_POINTS, isZoneUnlocked, nextZoneToPlay, totalPointsEarned, sound } from './fish-engine.js';
 import { eventSession, eventAction, eventState } from './event-api.js';
 import { traceStart, traceShown, traceAnswer, traceTimes } from './answer-trace.js';
+import { ICON, esc, mountUI, denyHTML } from './event-ui.js';
 
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const RULES_KEY = 'fish-rules-seen:v1';
-const GAME_SECONDS = 75;
-const HEARTS = 3;
+const $ui = document.getElementById('ui');
+const RULES_KEY = 'fish-rules-seen:v2';
 
 let session = null;
-let prog = { done: {}, try: {}, rewardAt: 0, test: false };
-let zone = 1;
+let prog = { done: {}, try: {}, rewardAt: 0, test: false, muted: false };
+let zone = 1, selectedZone = 1;
+let hud = null, result = null, showRules = false, heartPulse = 0;
+let engine = null;
+let trace = traceStart();
+let quizCur = [];
+let qiShown = -1;
+let busyEnd = false;
+let turnSeq = 0;
+const answeredClient = {};
 
-/* ---------- tiến trình (localStorage chỉ là bản tạm; server là nguồn thật) ---------- */
-// Gate giống trang Ngôi Đền (docs/sponza-secret.html `denyGate`): không có session hoặc
-// admin chưa push event cho user này thì KHÔNG chơi được — gõ thẳng URL cũng chặn.
-function denyGate(msg) {
-  running = false; paused = true;
-  $('rules').classList.remove('open');
-  $('result').classList.remove('open');
-  $('qcount').textContent = '';
-  $('qtext').textContent = msg;
-  $('qwhy').innerHTML = '<a href="../index.html" style="color:var(--sea)">← Về app</a>';
-  $('help').style.display = 'none';
-  $('cv').style.display = 'none';
-  const h = $('hold'); h.style.display = 'none';
-}
+const unlocked = (z) => prog.test || isZoneUnlocked(z, prog.done);
 const applyServer = (srv) => {
   const f = srv && srv.fish;
   if (!f) return false;
@@ -36,452 +31,300 @@ const applyServer = (srv) => {
   prog.test = !!(srv.events && srv.events.fish && srv.events.fish.data && srv.events.fish.data.test);
   return true;
 };
-const nextZone = () => { for (const z of FISH_ZONES) if (!prog.done[z.n]) return z.n; return 0; };
-const unlocked = (z) => {
-  if (prog.done[z] || prog.test) return true;
-  for (let i = 1; i < z; i++) if (!prog.done[i]) return false;
-  return true;
-};
 
-/* ---------- trạng thái lượt ---------- */
-let quiz = [];        // câu của lượt (cùng bộ server chấm)
-let qi = 0;           // chỉ số câu hiện tại
-let hearts = HEARTS;
-let timeLeft = GAME_SECONDS;
-let running = false;  // vòng chơi có đang chạy (bắt đầu tính giờ)
-let paused = false;   // modal luật đang mở
-let lastTs = 0;
-let questionLock = false;   // đã trả lời câu hiện tại, đang chuyển câu
-let answers = {};           // {câuId: đáp án} — gửi server chấm
-let trace = traceStart();
-let correctCount = 0;
-let turnEnded = false;   // chặn endTurn chạy 2 lần (hết giờ + hết tim cùng frame)
-let combo = 0;           // chuỗi ăn liên tiếp
-let comboT = 0;          // thời điểm ăn gần nhất (ms) — quá 2s là đứt combo
-let bestCombo = 0;
-let shake = 0;           // 0..1, giảm dần; mỗi frame dịch canvas
-let bossKilled = false;  // cá trùm của câu hiện tại đã bị ăn (chỉ khi đủ combo)
-
-/* ---------- âm thanh (WebAudio oscillator, 0 file; Chrome cũ dùng webkitAudioContext) ---------- */
-let actx = null;
-function audio() {
-  if (actx) return actx;
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return null;
-  try { actx = new AC(); } catch { actx = null; }
-  return actx;
+function toggleMute() {
+  prog.muted = !prog.muted;
+  sound.setMuted(prog.muted);
+  try { localStorage.setItem('fish-muted', prog.muted ? '1' : '0'); } catch { /* private */ }
+  render();
 }
-// Một nốt ngắn: type sóng, tần số, thời lượng. Người gọi quyết định giai điệu.
-function beep(freq, dur, type, gain) {
-  const a = audio();
-  if (!a) return;
-  if (a.state === 'suspended') { try { a.resume(); } catch { } }
-  const o = a.createOscillator(), g = a.createGain();
-  o.type = type || 'sine';
-  o.frequency.value = freq;
-  g.gain.value = 0.0001;
-  o.connect(g); g.connect(a.destination);
-  const t = a.currentTime;
-  g.gain.exponentialRampToValueAtTime(gain == null ? 0.14 : gain, t + 0.01);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.start(t); o.stop(t + dur + 0.02);
+function openRules() {
+  showRules = true;
+  if (hud && hud.mode === 'playing') engine.setPaused(true);
+  render();
 }
-const sfxEat = () => { beep(660, 0.09, 'triangle', 0.12); setTimeout(() => beep(990, 0.1, 'triangle', 0.1), 55); };
-const sfxBad = () => { beep(180, 0.22, 'sawtooth', 0.13); setTimeout(() => beep(120, 0.25, 'sawtooth', 0.11), 90); };
-const sfxBoss = () => { beep(300, 0.12, 'square', 0.12); setTimeout(() => beep(420, 0.12, 'square', 0.1), 80); setTimeout(() => beep(620, 0.18, 'square', 0.1), 160); };
-const sfxWin = () => { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.16, 'triangle', 0.11), i * 110)); };
-
-/* ---------- canvas ---------- */
-const cv = $('cv');
-const ctx = cv.getContext('2d');
-let W = 0, H = 0;
-function resize() {
-  const DPR = Math.min(2, window.devicePixelRatio || 1);
-  W = cv.clientWidth || 320; H = cv.clientHeight || 400;
-  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  if (player) keepInside(player);
-  for (const f of fishes) keepInside(f);
-}
-window.addEventListener('resize', resize);
-
-let fishes = [];
-let player = null;
-let target = null;
-
-function keepInside(f) {
-  if (f.x < f.r) { f.x = f.r; f.vx = Math.abs(f.vx); }
-  if (f.x > W - f.r) { f.x = W - f.r; f.vx = -Math.abs(f.vx); }
-  if (f.y < f.r) { f.y = f.r; f.vy = Math.abs(f.vy); }
-  if (f.y > H - f.r) { f.y = H - f.r; f.vy = -Math.abs(f.vy); }
-}
-
-function spawnTurn(q) {
-  const z = fishZone(zone);
-  fishes = [];
-  const opts = q.options.slice(0, 4);
-  const n = opts.length;
-  opts.forEach((o, i) => {
-    const len = String(o).length;
-    const r = Math.max(34, Math.min(62, 28 + len * 3.0));
-    const x = W * (n === 1 ? 0.5 : (i + 1) / (n + 1));
-    const y = H * (i % 2 ? 0.34 : 0.60);
-    fishes.push({
-      kind: 'opt', idx: i, text: String(o), r,
-      x, y,
-      vx: (Math.random() < .5 ? -1 : 1) * (16 + Math.random() * 12) * z.speed,
-      vy: (Math.random() < .5 ? -1 : 1) * (10 + Math.random() * 10) * z.speed,
-      phase: Math.random() * 6.283,
-    });
-  });
-  for (let s = 0; s < z.sharks; s++) {
-    fishes.push({
-      kind: 'shark', r: 30 + Math.random() * 12,
-      x: W * (0.2 + Math.random() * 0.6), y: H * (0.14 + Math.random() * 0.72),
-      vx: (Math.random() < .5 ? -1 : 1) * (20 + Math.random() * 16) * z.speed,
-      vy: (Math.random() < .5 ? -1 : 1) * (14 + Math.random() * 12) * z.speed,
-      phase: Math.random() * 6.283,
-    });
-  }
-  player = { kind: 'you', r: 16 + Math.min(10, correctCount * 1.2), x: W / 2, y: H * 0.82, vx: 0, vy: 0, phase: 0 };
-  target = null;
-}
-
-function drawFish(f, t) {
-  const wob = Math.sin(t * 0.0025 + f.phase) * 0.12;
-  ctx.save();
-  ctx.translate(f.x, f.y);
-  const flip = f.vx < 0 ? -1 : 1;
-  ctx.scale(flip, 1);
-  ctx.rotate(wob * 0.3);
-  let fill = '#3fb6e0', edge = '#7fe0ff';
-  if (f.kind === 'shark') { fill = '#7b46c4'; edge = '#c9a2ff'; }
-  if (f.kind === 'you') { fill = '#ffd166'; edge = '#fff3c4'; }
-  // đuôi
-  ctx.beginPath();
-  ctx.moveTo(-f.r * 0.85, 0);
-  ctx.lineTo(-f.r * 1.5, -f.r * 0.55);
-  ctx.lineTo(-f.r * 1.5, f.r * 0.55);
-  ctx.closePath();
-  ctx.fillStyle = fill; ctx.fill();
-  // thân
-  ctx.beginPath();
-  ctx.ellipse(0, 0, f.r * 1.15, f.r * 0.78, 0, 0, 6.283);
-  ctx.fillStyle = fill; ctx.fill();
-  ctx.lineWidth = 2; ctx.strokeStyle = edge; ctx.stroke();
-  // mắt
-  ctx.beginPath(); ctx.arc(f.r * 0.55, -f.r * 0.18, Math.max(2, f.r * 0.09), 0, 6.283);
-  ctx.fillStyle = '#04121d'; ctx.fill();
-  // chữ đáp án — không lật ngược
-  if (f.text) {
-    ctx.save();
-    ctx.scale(flip, 1);
-    const fs = f.r > 46 ? 15 : 13;
-    ctx.font = `800 ${fs}px -apple-system,Segoe UI,Roboto,Arial`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const words = f.text.split(' ');
-    if (f.text.length > 8 && words.length > 1) {
-      const lines = []; let line = '';
-      for (const w of words) {
-        if (line && (line + ' ' + w).length > 9) { lines.push(line); line = w; }
-        else line = line ? line + ' ' + w : w;
-      }
-      if (line) lines.push(line);
-      const show = lines.slice(0, 2);
-      show.forEach((ln, i) => {
-        const y = (i - (show.length - 1) / 2) * (fs + 2);
-        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.55)';
-        ctx.strokeText(ln, 0, y);
-        ctx.fillStyle = '#06131c'; ctx.fillText(ln, 0, y);
-      });
-    } else {
-      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.55)';
-      ctx.strokeText(f.text, 0, 0);
-      ctx.fillStyle = '#06131c'; ctx.fillText(f.text, 0, 0);
-    }
-    ctx.restore();
-  }
-  if (f.kind === 'shark') {
-    ctx.font = '900 12px -apple-system,Segoe UI,Roboto,Arial';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#fff';
-    ctx.fillText('🦈', 0, -f.r * 0.6);
-  }
-  ctx.restore();
-}
-
-function draw(t) {
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#0a3550'); g.addColorStop(0.55, '#062338'); g.addColorStop(1, '#03141f');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = 'rgba(120,200,230,.10)';
-  for (let i = 0; i < 10; i++) {
-    const bx = (i * 97 + (t * 0.02) % 400) % W;
-    const by = H - ((t * 0.03 + i * 71) % (H + 80));
-    ctx.beginPath(); ctx.arc(bx, by, 2.5 + (i % 3), 0, 6.283); ctx.fill();
-  }
-  for (const f of fishes) if (!f.dead) drawFish(f, t);
-  if (player && !questionLock) drawFish(player, t);
-}
-
-/* ---------- vòng lặp ---------- */
-function step(dt, t) {
-  if (!running || paused) return;
-  timeLeft = Math.max(0, timeLeft - dt);
-  $('timer').textContent = Math.ceil(timeLeft);
-  if (timeLeft <= 0) { endTurn(false); return; }
-
-  if (target && player) {
-    const dx = target.x - player.x, dy = target.y - player.y;
-    const d = Math.hypot(dx, dy) || 1;
-    const sp = 300;
-    if (d < 8) target = null;          // tới đích thì dừng (tap 1 lần vẫn bơi được)
-    else { player.x += (dx / d) * sp * dt; player.y += (dy / d) * sp * dt; }
-    keepInside(player);
-  }
-
-  for (const f of fishes) {
-    if (f.dead) continue;
-    f.x += f.vx * dt; f.y += f.vy * dt;
-    f.vy += Math.sin(t * 0.001 + f.phase) * 6 * dt;
-    keepInside(f);
-  }
-
-  if (player && !questionLock) {
-    for (const f of fishes) {
-      if (f.dead) continue;
-      const rad = (player.r + f.r) * 0.82;   // chạm rộng hơn hình vẽ
-      const dx = f.x - player.x, dy = f.y - player.y;
-      if (dx * dx + dy * dy > rad * rad) continue;
-      if (f.kind === 'shark') {
-        if (f.r > player.r) { f.dead = true; loseHeart('Cá mập cắn!'); }
-        continue;
-      }
-      const q = quiz[qi];
-      questionLock = true;
-      traceAnswer(trace, q.id);
-      target = null;
-      if (f.idx === q.answer) {
-        f.dead = true;
-        correctCount++;
-        answers[q.id] = f.idx;
-        $('qwhy').innerHTML = `<b>Đúng.</b> ${esc(q.why || '')}`;
-        flash('+1', '#5fe08d');
-        setTimeout(() => { if (running) nextQuestion(); }, 350);
-      } else {
-        f.dead = true;
-        answers[q.id] = f.idx;
-        loseHeart('Sai rồi!');
-        $('qwhy').innerHTML = `<b>Chưa đúng.</b> Đáp án: <b>${esc(q.options[q.answer])}</b>`;
-        if (hearts > 0) setTimeout(() => { if (running) nextQuestion(); }, 1100);
-      }
-      return;
-    }
-  }
-}
-
-let flashTimer = 0;
-function flash(text, color) {
-  const el = $('toast');
-  el.textContent = text; el.style.color = color;
-  el.classList.add('show');
-  clearTimeout(flashTimer);
-  flashTimer = setTimeout(() => el.classList.remove('show'), 520);
-}
-
-function loseHeart(msg) {
-  hearts = Math.max(0, hearts - 1);
-  renderHearts();
-  if (hearts <= 0) { endTurn(false); return; }
-}
-
-function loop(ts) {
-  if (!lastTs) lastTs = ts;
-  let dt = (ts - lastTs) / 1000;
-  lastTs = ts;
-  if (dt > 0.05) dt = 0.05;
-  step(dt, ts);
-  draw(ts);
-  requestAnimationFrame(loop);
-}
-
-/* ---------- luồng câu ---------- */
-function renderHearts() {
-  $('hearts').innerHTML = Array.from({ length: HEARTS }, (_, i) => `<i class="${i < hearts ? 'on' : ''}">❤</i>`).join('');
-}
-
-function drawQuestion() {
-  if (quiz[qi]) traceShown(trace, quiz[qi].id);
-  const q = quiz[qi];
-  $('qcount').textContent = `Câu ${Math.min(qi + 1, quiz.length)} / ${quiz.length}`;
-  $('qtext').textContent = q.q;
-  $('qwhy').innerHTML = '';
-  questionLock = false;
-  spawnTurn(q);
-  running = true;
-}
-
-function nextQuestion() {
-  qi++;
-  if (qi >= quiz.length) { endTurn(true); return; }
-  drawQuestion();
-}
-
-function hold(text) {
-  const h = $('hold');
-  h.querySelector('b').textContent = text;
-  h.style.display = text ? 'flex' : 'none';
-}
-
-function startTurn() {
-  const z = fishZone(zone);
-  quiz = fishQuiz(zone, prog.try[zone] || 0);
-  if (!quiz.length) { $('qtext').textContent = 'Không tải được bộ câu — thử lại sau.'; return; }
-  qi = 0; hearts = HEARTS; timeLeft = GAME_SECONDS; correctCount = 0; answers = {}; questionLock = false; turnEnded = false; trace = traceStart();
-  fishes = []; player = null; target = null;   // xoá cá của lượt trước, tránh lẫn khi đếm ngược
-  $('zoneName').innerHTML = `${esc(z.name)}<small>Đã xong ${Object.keys(prog.done).length}/4 vùng</small>`;
-  $('timer').textContent = Math.ceil(timeLeft);
-  renderHearts();
-  $('result').classList.remove('open');
-  resize();
-  running = false;
-  hold('3');
-  setTimeout(() => hold('2'), 350);
-  setTimeout(() => hold('1'), 700);
-  setTimeout(() => { hold(''); drawQuestion(); }, 1100);
-}
-
-async function endTurn(finished) {
-  if (turnEnded) return;
-  turnEnded = true;
-  running = false;
-  questionLock = true;
-  hold('');
-  const total = Object.keys(answers).length;
-  let passed = finished && total === quiz.length && correctCount >= FISH_PASS;
-  let gained = 0, note = '';
-  // Server trả lỗi → KHÔNG tin kết quả client: không đánh dấu vùng xong, không hiện điểm.
-  // (Lỗi cũ: vẫn set prog.done và hiện điểm dù server từ chối — người chơi tưởng đã qua.)
-  const practice = !session;        // luyện không đăng ký: tiến trình chỉ trên máy này
-  let serverOk = practice;
-  if (session && Object.keys(answers).length) {
-    const res = await eventAction(session, { type: 'fish', zone, answers, times: traceTimes(trace), startedAt: trace.startedAt, source: 'api:fish-game' });
-    if (res.ok) {
-      serverOk = true;
-      passed = res.data.passed === true;
-      gained = res.data.gained || 0;
-      applyServer(res.data.state);
-    } else {
-      passed = false;
-      gained = 0;
-      note = `Chưa lưu được điểm: ${res.error}`;
-    }
-  } else if (!session) {
-    note = 'Chưa đăng ký tài khoản trong app — điểm vùng này không được lưu.';
-  }
-  if (serverOk && passed) { prog.done[zone] = { right: correctCount, total: quiz.length, at: Date.now() }; }
-  // Server đã tăng try và trả về trong state (applyServer) — KHÔNG cộng thêm lần nữa.
-  // (Bản cũ cộng thêm 1 → client lệch dần, tới lần trượt thứ 3 server báo
-  //  "Bộ câu trả lời không khớp lượt chơi này" và người chơi kẹt vĩnh viễn.)
-  else if (practice && !passed) { prog.try[zone] = (prog.try[zone] || 0) + 1; }
-
-  const z = fishZone(zone);
-  const allDone = FISH_ZONES.every((x) => prog.done[x.n]);
-  $('rTitle').textContent = passed ? `Qua ${z.name}` : 'Chưa đạt';
-  $('rPts').textContent = passed ? `+${gained || z.pts}` : `${correctCount}/${quiz.length} câu`;
-  $('rNote').textContent = (passed
-    ? (allDone ? 'Bạn đã qua cả bốn vùng biển. Cá lớn nhất biển.' : 'Vùng tiếp theo đã mở.')
-    : `Chưa đạt ${FISH_PASS}/10 — làm lại nhé.`) + (note ? ' ' + note : '');
-  const nz = nextZone();
-  $('rGo').textContent = passed ? (allDone ? 'Chơi lại' : 'Vùng tiếp') : 'Làm lại';
-  $('rGo').dataset.next = String(passed ? (nz || zone) : zone);
-  $('result').classList.add('open');
-}
-
-/* ---------- chạm / kéo ---------- */
-cv.addEventListener('pointerdown', (e) => {
-  if (!running || paused || questionLock) return;
-  const r = cv.getBoundingClientRect();
-  target = { x: e.clientX - r.left, y: e.clientY - r.top };
-});
-cv.addEventListener('pointermove', (e) => {
-  if (!running || paused || questionLock || !target) return;
-  if (e.pointerType === 'mouse' && !e.buttons) return;
-  const r = cv.getBoundingClientRect();
-  target = { x: e.clientX - r.left, y: e.clientY - r.top };
-});
-// KHÔNG xoá target ở pointerup: chạm 1 lần (không kéo) vẫn phải bơi tới điểm chạm.
-// Target tự xoá khi cá tới đích (step) hoặc khi chạm điểm mới.
-cv.addEventListener('pointercancel', () => { target = null; });
-
-/* ---------- nút ---------- */
-function openRules() { paused = true; $('rules').classList.add('open'); }
-$('help').addEventListener('click', openRules);
-$('rulesOk').addEventListener('click', () => {
+function closeRules() {
+  showRules = false;
   try { localStorage.setItem(RULES_KEY, '1'); } catch { /* private */ }
-  $('rules').classList.remove('open');
-  paused = false;
-});
-$('rGo').addEventListener('click', () => {
-  const nz = parseInt($('rGo').dataset.next, 10) || zone;
-  zone = Math.max(1, Math.min(4, nz));
-  $('result').classList.remove('open');
-  if (!unlocked(zone)) zone = nextZone() || 1;
-  startTurn();
-});
-$('rHome').addEventListener('click', () => { location.href = '../index.html'; });
+  if (hud && hud.mode === 'paused') engine.setPaused(false);
+  render();
+}
+function startZone(z) {
+  const safe = unlocked(z) ? z : (nextZoneToPlay(prog.done) || 1);
+  selectedZone = safe; zone = safe;
+  sound.unlock();
+  result = null; showRules = false; busyEnd = false;
+  answeredClient && Object.keys(answeredClient).forEach((k) => delete answeredClient[k]);
+  trace = traceStart();
+  qiShown = -1;
+  quizCur = fishQuiz(safe, prog.try[safe] || 0);
+  engine.startTurn(safe, quizCur);
+  render();
+}
+function returnToTitle() {
+  result = null; showRules = false;
+  engine.setModeTitle();
+  render();
+}
 
-/* ---------- khởi động ---------- */
-const params = new URLSearchParams(location.search);
-zone = Math.max(1, Math.min(4, parseInt(params.get('z') || '1', 10) || 1));
-
-(async () => {
-  session = await eventSession();
-  if (session) {
+async function handleTurnEnd(payload) {
+  if (busyEnd) return;
+  busyEnd = true;
+  const zId = selectedZone;
+  const cfg = fishZone(zId);
+  const answers = payload.answers || {};
+  let passed = false, gained = 0, bonus = 0, note = '';
+  if (Object.keys(answers).length) {
     try {
-      const res = await eventState(session);
+      const res = await eventAction(session, { type: 'fish', zone: zId, answers, times: traceTimes(trace), startedAt: trace.startedAt, source: 'api:fish-game' });
       if (res.ok) {
-        const ev = res.data && res.data.state ? res.data.state.events : null;
-        // Gate: admin phải push event cho đúng user này (sếp chốt luật chung).
-        if (!ev || !ev.fish || !ev.fish.on) { denyGate('Sự kiện chưa mở cho tài khoản này.'); return; }
+        passed = res.data.passed === true;
+        gained = res.data.gained || 0;
+        bonus = res.data.bonus || 0;
         applyServer(res.data.state);
       } else {
-        denyGate('Không tải được sự kiện — thử lại sau.');
-        return;
+        note = `Chưa lưu được điểm: ${res.error}`;
       }
-    } catch { denyGate('Không kết nối được server — thử lại sau.'); return; }
-  } else {
-    // Chưa đăng ký = không biết được admin đã push hay chưa → chặn, như trang Ngôi Đền.
-    // (Bản cũ cho chơi tự do và đọc tiến trình từ localStorage → sửa localStorage là mở hết vùng.)
-    denyGate('Sự kiện này cần mở từ app. Hãy đăng ký tài khoản trong app rồi quay lại.');
+    } catch { note = 'Không kết nối được server'; }
+  }
+  const allCleared = FISH_ZONES.every((x) => prog.done[x.n]);
+  const nextZ = nextZoneToPlay(prog.done) || zId;
+  if (passed) sound.playWin();
+  result = {
+    zone: zId, name: cfg.name, passed, allCleared,
+    correctCount: payload.correctCount, totalQuestions: payload.totalQuestions || FISH_QUESTIONS,
+    bestCombo: payload.bestCombo, gainedPoints: gained + bonus, bonus, timeLeft: payload.timeLeft,
+    nextZone: nextZ, note,
+  };
+  busyEnd = false;
+  render();
+}
+
+function titleHTML() {
+  const earned = Math.min(TOTAL_POSSIBLE_POINTS, totalPointsEarned(prog.done));
+  const doneCount = FISH_ZONES.filter((z) => prog.done[z.n]).length;
+  const activeCfg = fishZone(selectedZone) || FISH_ZONES[0];
+  const biome = BIOMES[activeCfg.biome];
+  const selUnlocked = unlocked(selectedZone);
+  const playable = selUnlocked ? selectedZone : (nextZoneToPlay(prog.done) || 1);
+  const tabs = FISH_ZONES.map((z) => {
+    const b = BIOMES[z.biome];
+    const un = unlocked(z.n), done = prog.done[z.n], active = selectedZone === z.n;
+    return `<button type="button" class="card-tab${active ? ' on' : ''}" data-act="select" data-z="${z.n}" data-hover="hover" aria-pressed="${active}" style="${active ? `border-color:${b.accent};background:${b.surfacePanel}` : ''}">
+      <span class="t row between" style="width:100%;color:${active ? b.accent : 'inherit'}"><span>Vùng ${z.n}</span>${done ? `<span style="color:#8ee09e;width:14px">${ICON.check}</span>` : !un ? `<span style="width:14px">${ICON.lock}</span>` : z.sharks > 0 ? `<span>🦈 ${z.sharks}</span>` : ''}</span>
+      <b>${esc(z.name)}</b>
+      <span class="s">${done ? `${done.right}/10 câu · Xong` : `+${z.pts} điểm · ${Number(z.speed)}x`}</span>
+    </button>`;
+  }).join('');
+  return `<div class="screen">
+    <div class="row between" style="align-items:flex-start">
+      <div class="tn hint" style="margin:0;text-align:left;font-weight:600">${doneCount}/4 vùng · ${earned}/${TOTAL_POSSIBLE_POINTS} điểm</div>
+      <div class="row pe">
+        <button type="button" class="btn mini ghost" data-act="rules" style="background:${biome.surfacePanel};border-color:${biome.surfaceBorder};color:#eaf7ff">Luật chơi</button>
+        <button type="button" class="ico" data-act="mute" aria-label="${prog.muted ? 'Bật âm thanh' : 'Tắt âm thanh'}" style="background:${biome.surfacePanel};border-color:${biome.surfaceBorder};color:#eaf7ff">${ICON.sound(prog.muted)}</button>
+      </div>
+    </div>
+    <div style="margin:auto 0;max-width:560px;text-align:center;padding:8px 0" class="pe">
+      <div style="font-size:52px;line-height:1;margin-bottom:6px" aria-hidden="true">🐟</div>
+      <h1 class="font-display" style="margin:0;font-size:clamp(2.1rem,6vw,3.6rem);line-height:1.06;font-weight:800;color:#fff">Cá Lớn Nuốt Cá Bé</h1>
+      <p style="margin:10px 0 0;font-size:15px;font-weight:500;opacity:.94">Đuổi bắt cá đáp án tiếng Anh qua bốn tầng biển.</p>
+      <div style="margin-top:20px">
+        <button type="button" class="btn primary font-display" data-act="start" data-z="${playable}" style="background:${biome.accent};color:#062033;border:2px solid rgba(255,252,235,.78);min-height:48px;font-size:16px">Bơi vào ${esc(activeCfg.name)}</button>
+      </div>
+    </div>
+    <div class="pe">
+      <div class="grid4">${tabs}</div>
+      <p class="hint">Chạm hoặc kéo trên biển để bơi · P tạm dừng · M bật/tắt tiếng</p>
+    </div>
+  </div>`;
+}
+
+let lastQKey = '';
+function playHTML() {
+  const cfg = fishZone(hud.zone) || FISH_ZONES[0];
+  const biome = BIOMES[cfg.biome];
+  const sec = Math.ceil(hud.timeLeft);
+  const q = hud.question;
+  const low = sec <= 15;
+  const hearts = Array.from({ length: HEARTS }, (_, i) => ICON.heart(i < hud.hearts)).join('');
+  const fb = hud.feedback;
+  const qKey = q ? q.id + ':' + hud.questionIndex : '';
+  if (qKey && qKey !== lastQKey) { lastQKey = qKey; if (q) traceShown(trace, q.id); }
+  const plaque = q && hud.mode !== 'countdown' ? `<div class="q-card${showRules ? ' away' : ''}" style="${fb ? `border-color:${fb.ok ? 'rgba(110,231,183,.72)' : 'rgba(255,130,148,.72)'}` : ''}">
+      <div class="q-head tn"><span>Câu ${Math.min(hud.questionIndex + 1, hud.totalQuestions)} / ${hud.totalQuestions}</span>${fb ? `<span style="color:${fb.ok ? '#6ee7b7' : '#ffa3b1'}">${fb.ok ? 'Chính xác' : `Đáp án đúng: ${esc(fb.correctOption || '')}`}</span>` : ''}</div>
+      <p class="q-text">${esc(q.q)}</p>
+      ${fb && fb.text ? `<p class="q-why">${esc(fb.text)}</p>` : ''}
+    </div>` : '';
+  return `<div class="play-hud">
+    <div style="display:flex;flex-direction:column;gap:8px;width:100%">
+      <div class="top-clusters">
+        <div class="row" style="min-width:0">
+          <div class="hud-text-shadow" style="min-width:0">
+            <div class="font-display" style="font-weight:700;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(cfg.name)}</div>
+            <div class="tn" style="font-size:11px;font-weight:600;opacity:.88;white-space:nowrap">${hud.correctCount}/${hud.totalQuestions || 10} đúng${hud.combo >= 2 ? ` · x${hud.combo}` : ''}</div>
+          </div>
+          <div class="hearts${heartPulse ? ' beat' : ''}" key="${heartPulse}" aria-label="Mạng còn lại: ${hud.hearts}/${HEARTS}">${hearts}</div>
+        </div>
+        <div class="row pe" style="flex:0 0 auto">
+          <div class="font-display tn hud-text-shadow" style="font-weight:800;font-size:22px;color:${low ? '#ff8fa3' : biome.accent};margin-right:2px" aria-label="Thời gian còn lại: ${sec} giây">${sec}s</div>
+          <button type="button" class="ico" data-act="mute" aria-label="${prog.muted ? 'Bật âm thanh' : 'Tắt âm thanh'}" style="background:${biome.surfacePanel};border-color:${biome.surfaceBorder};color:#eaf7ff">${ICON.sound(prog.muted)}</button>
+          <button type="button" class="ico" data-act="rules" aria-label="Luật chơi" style="background:${biome.surfacePanel};border-color:${biome.surfaceBorder};color:#eaf7ff">${ICON.help}</button>
+          <button type="button" class="ico" data-act="pause" aria-label="Tạm dừng" style="background:${biome.surfacePanel};border-color:${biome.surfaceBorder};color:#eaf7ff">${ICON.pause}</button>
+        </div>
+      </div>
+      ${plaque}
+    </div>
+    ${hud.mode === 'countdown' && hud.countdownText ? `<div class="countdown font-display" key="${hud.countdownText}" style="color:${hud.countdownText === 'BƠI!' ? biome.accent : '#fff'}">${esc(hud.countdownText)}</div>` : ''}
+    <div></div>
+  </div>`;
+}
+
+function rulesHTML() {
+  const cfg = fishZone(selectedZone) || FISH_ZONES[0];
+  const biome = BIOMES[cfg.biome];
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="box" style="background:${biome.surfacePanel};border-color:${biome.surfaceBorder}">
+      <h2 id="rules-title" class="font-display">Luật chơi</h2>
+      <p>Mỗi vùng biển có 10 câu tiếng Anh. Câu hỏi nằm ở trên, đáp án bơi cùng những chú cá bên dưới.</p>
+      <ul>
+        <li>Bơi vào cá mang <strong>đáp án đúng</strong> để nuốt và lớn thêm.</li>
+        <li>Ăn nhầm cá <strong>đáp án sai</strong> sẽ mất 1 tim.</li>
+        <li><strong>Cá mập tím</strong> chạm vào là mất 1 tim. Cá mập to hơn bạn thì nó ăn bạn.</li>
+      </ul>
+      <p class="tn" style="opacity:.8;font-size:12.5px">${HEARTS} tim · ${GAME_SECONDS} giây · Đúng ${FISH_PASS}/10 câu là qua vùng, mở vùng kế. Qua lần đầu +${FISH_PIECE} điểm/vùng, đủ 4 vùng +${FISH_FINAL} điểm.</p>
+      <p style="opacity:.78;font-size:12.5px">Chạm hoặc kéo trên biển để bơi · phím mũi tên/WASD cũng bơi được.</p>
+      <div class="btns"><button type="button" class="btn primary font-display" data-act="rulesOk" style="background:${biome.accent};color:#062033">Đã hiểu</button></div>
+    </div>
+  </div>`;
+}
+function pauseHTML() {
+  const cfg = fishZone(selectedZone) || FISH_ZONES[0];
+  const biome = BIOMES[cfg.biome];
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <div class="box" style="max-width:340px;text-align:center;background:${biome.surfacePanel};border-color:${biome.surfaceBorder}">
+      <div style="width:44px;margin:0 auto">${ICON.crestHung('')}</div>
+      <h2 id="pause-title" class="font-display" style="margin-top:8px">Tạm dừng</h2>
+      <p style="opacity:.85">Vùng ${cfg.n} · ${esc(cfg.name)}</p>
+      <div class="btns">
+        <button type="button" class="btn primary" data-act="resume" style="background:${biome.accent};color:#062033">Tiếp tục</button>
+        <button type="button" class="btn ghost" data-act="restart">Chơi lại vùng này</button>
+        <button type="button" class="btn ghost" data-act="title" style="background:transparent;border-color:transparent">Về bản đồ 4 vùng</button>
+      </div>
+    </div>
+  </div>`;
+}
+function resultHTML() {
+  const r = result;
+  const cfg = fishZone(r.zone) || FISH_ZONES[0];
+  const biome = BIOMES[cfg.biome];
+  const head = r.passed ? (r.allCleared ? 'Chinh phục cả bốn vùng biển' : `Qua ${cfg.name}`) : 'Chưa đạt yêu cầu';
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div class="box" style="text-align:center;background:${biome.surfacePanel};border-color:${r.passed ? biome.accent : 'rgba(255,130,148,.55)'}">
+      <h2 id="result-title" class="font-display">${esc(head)}</h2>
+      <div class="big font-display tn" style="color:${r.passed ? biome.accent : '#ff9aa8'}">${r.passed ? (r.gainedPoints > 0 ? `+${r.gainedPoints} điểm` : `${r.correctCount}/${r.totalQuestions} đúng`) : `${r.correctCount}/${r.totalQuestions} câu`}</div>
+      <p style="opacity:.88">${r.passed ? (r.allCleared ? 'Bạn đã trở thành cá hoàng kim lớn nhất đại dương.' : 'Vùng biển tiếp theo đã sẵn sàng mở ra.') : `Cần đúng tối thiểu ${FISH_PASS}/${r.totalQuestions} câu. Lượt làm lại sẽ đổi sang bộ câu mới.`}</p>
+      ${r.passed && r.gainedPoints === 0 ? '<p style="opacity:.75;font-size:12.5px">Vùng này đã qua trước đó — làm lại không cộng thêm điểm.</p>' : ''}
+      ${r.note ? `<p style="color:#ffb3bd;font-size:12.5px">${esc(r.note)}</p>` : ''}
+      <div class="stats tn">
+        <div><small>Đúng</small><b class="font-display">${r.correctCount}/${r.totalQuestions}</b></div>
+        <div><small>Combo</small><b class="font-display">x${Math.max(1, r.bestCombo)}</b></div>
+        <div><small>Còn lại</small><b class="font-display">${r.timeLeft}s</b></div>
+      </div>
+      <div class="btns">
+        <div class="row">
+          <button type="button" class="btn ghost" data-act="title">Chọn vùng</button>
+          <button type="button" class="btn primary font-display" data-act="start" data-z="${r.passed ? (r.allCleared ? 1 : r.nextZone) : r.zone}" style="background:${biome.accent};color:#062033">${r.passed ? (r.allCleared ? 'Chơi lại' : 'Vùng tiếp') : 'Làm lại'}</button>
+        </div>
+        <a href="../index.html" style="color:inherit;opacity:.7;font-size:12px;text-decoration:none;padding:6px">← Về app</a>
+      </div>
+    </div>
+  </div>`;
+}
+
+function render() {
+  if (!hud) return;
+  let html = '';
+  if (hud.mode === 'title') html = titleHTML();
+  else html = playHTML();
+  if (hud.mode === 'paused' && !showRules) html += pauseHTML();
+  if (showRules) html += rulesHTML();
+  if (result && hud.mode === 'gameover') html += resultHTML();
+  mountUI($ui, html, acts);
+}
+
+const acts = {
+  rules: openRules, mute: toggleMute,
+  rulesOk: closeRules,
+  start: (b) => startZone(parseInt(b.dataset.z, 10) || 1),
+  select: (b) => { const z = parseInt(b.dataset.z, 10) || 1; selectedZone = z; engine.setPreviewZone(z); render(); },
+  hover: (b) => { const z = parseInt(b.dataset.z, 10) || 1; if (selectedZone !== z) { selectedZone = z; engine.setPreviewZone(z); render(); } },
+  pause: () => { engine?.setPaused(true); },
+  resume: () => { engine?.setPaused(false); render(); },
+  restart: () => startZone(selectedZone),
+  title: returnToTitle,
+};
+
+// Phím tắt: Enter/Space bắt đầu (title), P/Esc tạm dừng, M tiếng, R chơi lại vùng.
+window.addEventListener('keydown', (e) => {
+  if (e.repeat) return;
+  const k = e.key.toLowerCase();
+  if (k === 'm') { toggleMute(); return; }
+  if (hud && hud.mode === 'title' && !showRules && (k === 'enter' || k === ' ')) {
+    e.preventDefault();
+    const safe = unlocked(selectedZone) ? selectedZone : (nextZoneToPlay(prog.done) || 1);
+    startZone(safe); return;
+  }
+  if (k === 'escape' || k === 'p') {
+    if (showRules) { closeRules(); return; }
+    if (hud && hud.mode === 'playing') { engine.setPaused(true); render(); }
+    else if (hud && hud.mode === 'paused') { engine.setPaused(false); render(); }
     return;
   }
-  if (!unlocked(zone)) zone = nextZone() || 1;
-  if (!nextZone()) zone = 4;
+  if (k === 'r' && hud && (hud.mode === 'playing' || hud.mode === 'paused')) startZone(selectedZone);
+});
 
-  // ponytail: hook chụp ảnh/test — bỏ khi sếp test bằng tài khoản thật.
-  window.__fish = {
-    start: (z) => { if (z) zone = z; startTurn(); },
-    quiz: () => quiz, answers, prog,
-    // Bơi tới con cá đáp án đúng / sai để test va chạm.
-    eat: (correct = true) => {
-      const q = quiz[qi];
-      const want = correct ? q.answer : (q.answer + 1) % q.options.length;
-      const f = fishes.find((x) => x.kind === 'opt' && x.idx === want);
-      if (f && player) { player.x = f.x; player.y = f.y; }
-    },
-    state: () => ({ zone, qi, hearts, timeLeft, correct: correctCount, running, paused }),
-    finish: () => endTurn(true),
-  };
+// Hook test/chụp ảnh.
+window.__fish = {
+  start: (z) => startZone(z || selectedZone),
+  quiz: () => quizCur, prog,
+  state: () => ({ ...(hud || {}), selectedZone, zone }),
+  finish: () => engine && engine.forceEnd && engine.forceEnd(),
+  engine: () => engine,
+};
 
-  let seenRules = false;
-  try { seenRules = localStorage.getItem(RULES_KEY) === '1'; } catch { /* private */ }
-  resize();
-  requestAnimationFrame(loop);
-  if (seenRules) startTurn();
-  else {
-    // lần đầu: hiện luật; nút Đã hiểu → bắt đầu
-    openRules();
-    $('rulesOk').addEventListener('click', () => startTurn(), { once: true });
+(async () => {
+  const canvas = document.getElementById('cv');
+  const params = new URLSearchParams(location.search);
+  const z0 = Math.max(1, Math.min(4, parseInt(params.get('z') || '1', 10) || 1));
+  selectedZone = z0; zone = z0;
+  try { prog.muted = localStorage.getItem('fish-muted') === '1'; } catch { /* private */ }
+  sound.setMuted(prog.muted);
+
+  session = await eventSession();
+  if (!session) { mountUI($ui, denyHTML('Sự kiện này cần mở từ app. Hãy đăng ký tài khoản trong app rồi quay lại.')); return; }
+  try {
+    const res = await eventState(session);
+    if (!res.ok) { mountUI($ui, denyHTML('Không tải được sự kiện — thử lại sau.')); return; }
+    const ev = res.data && res.data.state ? res.data.state.events : null;
+    if (!ev || !ev.fish || !ev.fish.on) { mountUI($ui, denyHTML('Sự kiện chưa mở cho tài khoản này.')); return; }
+    applyServer(res.data.state);
+  } catch { mountUI($ui, denyHTML('Không kết nối được server — thử lại sau.')); return; }
+
+  const nz = nextZoneToPlay(prog.done) || 4;
+  if (!unlocked(selectedZone)) selectedZone = nz;
+  if (!nextZoneToPlay(prog.done)) selectedZone = 4;
+
+  engine = new FishGameEngine(canvas, {
+    onHud: (snap) => { hud = snap; render(); },
+    onTurnEnd: (payload) => handleTurnEnd(payload),
+    onHeartLost: () => { heartPulse++; },
+  });
+  engine.setModeTitle();
+  engine.setPreviewZone(selectedZone);
+
+  if (params.get('autostart') === '1') {
+    startZone(z0);
+  } else {
+    render();
   }
 })();

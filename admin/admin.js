@@ -1142,7 +1142,7 @@
   // ---------- Bài làm: lịch sử từng lượt + câu đã chọn ----------
   var lessons = null;
   var lessonUser = '';
-  var SUBJECT_LABEL = { math: 'Toán', physics: 'Vật lý', english: 'Tiếng Anh' };
+  var SUBJECT_LABEL = { math: 'Toán', physics: 'Vật lý', english: 'Tiếng Anh', biology: 'Sinh học' };
   var MODE_LABEL = { complete: 'Luyện bài', exam: 'Thử thách', boss: 'Boss chương' };
 
   function renderLessons() {

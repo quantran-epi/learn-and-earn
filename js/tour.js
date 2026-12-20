@@ -26,7 +26,7 @@ const STEPS = [
   {
     sel: '#stat-xp',
     title: 'Điểm để đổi quà thật',
-    body: 'Chữ ✦ là điểm bạn kiếm được. Mỗi đề luyện được cộng điểm 5 lượt mỗi tháng, mỗi môn tối đa 3 lượt mỗi ngày. Đủ điểm là đổi quà.',
+    body: 'Chữ ✦ là điểm bạn kiếm được. Mỗi đề luyện được cộng điểm 5 lượt mỗi tháng, mỗi môn tối đa 3 lượt mỗi ngày, tất cả các môn tối đa 9 lượt mỗi ngày. Đủ điểm là đổi quà.',
   },
   {
     sel: '#hero-cta',

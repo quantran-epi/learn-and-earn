@@ -1,0 +1,1559 @@
+{
+  "grade": "grade9",
+  "subject": "biology",
+  "version": "bbba844679",
+  "steps": [
+    {
+      "id": "b1",
+      "title": "Menđen & quy luật phân li",
+      "emoji": "🌱",
+      "level": "Dễ",
+      "idea": "Menđen dùng đậu Hà Lan làm đối tượng, lai các dòng thuần chủng rồi phân tích riêng từng cặp tính trạng qua các thế hệ.",
+      "facts": [
+        "Đậu Hà Lan tự thụ phấn nghiêm ngặt, có nhiều cặp tính trạng tương phản rõ.",
+        "Lai P thuần chủng khác nhau một cặp tính trạng (trội hoàn toàn): F1 biểu hiện tính trạng trội.",
+        "Quy luật phân li: khi phát sinh giao tử, mỗi nhân tố trong cặp về một giao tử và giữ nguyên bản chất.",
+        "Phương pháp phân tích các thế hệ lai dùng toán thống kê trên từng cặp tính trạng."
+      ],
+      "formula": "P: AA × aa → F1: Aa",
+      "questions": [
+        {
+          "id": "b1-q1",
+          "q": "Đối tượng nghiên cứu chủ yếu giúp Menđen phát hiện ra các quy luật di truyền cơ bản là loài nào sau đây?",
+          "options": [
+            "Cây hoa phấn",
+            "Cây cà chua",
+            "Ruồi giấm",
+            "Cây đậu Hà Lan"
+          ],
+          "answer": 3,
+          "why": "Menđen chọn cây đậu Hà Lan (Pisum sativum) vì có hoa lưỡng tính tự thụ phấn nghiêm ngặt, thời gian sinh trưởng ngắn và có nhiều cặp tính trạng tương phản rõ rệt."
+        },
+        {
+          "id": "b1-q2",
+          "q": "Cặp tính trạng tương phản là gì?",
+          "options": [
+            "Hai trạng thái biểu hiện trái ngược nhau của cùng một loại tính trạng",
+            "Các tính trạng chỉ xuất hiện ở thế hệ con lai F1",
+            "Hai tính trạng luôn di truyền đồng thời cùng với nhau",
+            "Hai tính trạng khác nhau ở hai loài sinh vật khác nhau"
+          ],
+          "answer": 0,
+          "why": "Theo SGK Sinh học 9 Bài 1, cặp tính trạng tương phản là hai trạng thái biểu hiện trái ngược nhau của cùng một loại tính trạng (ví dụ: hạt trơn và hạt nhăn, thân cao và thân thấp)."
+        },
+        {
+          "id": "b1-q3",
+          "q": "Điểm độc đáo trong phương pháp nghiên cứu di truyền của Menđen (phương pháp phân tích các thế hệ lai) là gì?",
+          "options": [
+            "Quan sát sự biến đổi hình thái của NST dưới kính hiển vi trước khi cho lai",
+            "Chỉ tiến hành phép lai thuận mà không đối chiếu kết quả bằng phép lai nghịch",
+            "Nghiên cứu đồng thời tất cả các cặp tính trạng tương phản trên cùng một cây",
+            "Lai P thuần chủng, theo dõi riêng từng cặp tính trạng và dùng toán thống kê"
+          ],
+          "answer": 3,
+          "why": "Phương pháp phân tích các thế hệ lai của Menđen gồm: tạo dòng thuần chủng, lai các cặp bố mẹ khác nhau về một hoặc một số cặp tính trạng tương phản, theo dõi sự di truyền riêng rẽ từng cặp qua các thế hệ và dùng toán thống kê để rút ra quy luật."
+        },
+        {
+          "id": "b1-q4",
+          "q": "Khi lai hai cơ thể bố mẹ thuần chủng khác nhau về một cặp tính trạng tương phản (trội hoàn toàn), tính trạng được biểu hiện ở thế hệ F1 gọi là gì?",
+          "options": [
+            "Biến dị tổ hợp",
+            "Tính trạng trội",
+            "Tính trạng trung gian",
+            "Tính trạng lặn"
+          ],
+          "answer": 1,
+          "why": "Theo quy ước của Menđen, khi lai hai bố mẹ thuần chủng khác nhau về một cặp tính trạng tương phản, tính trạng biểu hiện ở F1 là tính trạng trội, còn tính trạng đến F2 mới biểu hiện là tính trạng lặn."
+        },
+        {
+          "id": "b1-q5",
+          "q": "Nội dung quy luật phân li của Menđen phát biểu rằng:",
+          "options": [
+            "Khi phát sinh giao tử, mỗi nhân tố trong cặp về một giao tử, giữ nguyên bản chất",
+            "Các nhân tố di truyền hòa trộn vào nhau ở F1 và biến đổi bản chất ở thế hệ F2",
+            "Các cặp nhân tố di truyền khác nhau luôn di truyền liên kết cùng nhau vào giao tử",
+            "Các nhân tố di truyền trội lấn át và tiêu diệt hoàn toàn nhân tố lặn ngay ở F1"
+          ],
+          "answer": 0,
+          "why": "Đây là phát biểu quy luật phân li trong SGK Sinh học 9 Bài 2: mỗi cặp nhân tố di truyền (cặp gen Aa) tách nhau về hai giao tử khác nhau (50% A : 50% a) và không hòa trộn vào nhau nên giữ nguyên bản chất như ở P."
+        }
+      ]
+    },
+    {
+      "id": "b4",
+      "title": "Nhiễm sắc thể & nguyên phân",
+      "emoji": "🧫",
+      "level": "Dễ",
+      "idea": "NST là vật chất di truyền trong nhân, có bộ lưỡng bội 2n đặc trưng cho loài; nguyên phân giữ nguyên bộ NST đó.",
+      "facts": [
+        "NST cấu tạo chủ yếu từ ADN và prôtêin loại histôn.",
+        "Bộ NST 2n: người 46, ruồi giấm 8, đậu Hà Lan 14.",
+        "Cặp NST tương đồng giống hình dạng, kích thước, một chiếc từ bố và một chiếc từ mẹ.",
+        "Kì trung gian: NST nhân đôi thành NST kép; kì giữa: NST kép xếp một hàng ở mặt phẳng xích đạo."
+      ],
+      "formula": "Người 2n = 46 · Ruồi giấm 2n = 8",
+      "questions": [
+        {
+          "id": "b4-q1",
+          "q": "Nhiễm sắc thể ở sinh vật nhân thực được cấu tạo từ hai thành phần hóa học chủ yếu nào?",
+          "options": [
+            "ADN và prôtêin loại histôn",
+            "Prôtêin và chuỗi axit amin",
+            "ARN và các phân tử lipit màng",
+            "ADN và các phân tử đường ribôzơ"
+          ],
+          "answer": 0,
+          "why": "Theo SGK Sinh học 9 (Bài 8 và Bài 18), cấu trúc hiển vi của NST ở kì giữa gồm 2 crômatit đính với nhau ở tâm động; về mặt hóa học, NST gồm ADN và prôtêin loại histôn."
+        },
+        {
+          "id": "b4-q2",
+          "q": "Bộ nhiễm sắc thể lưỡng bội (2n) đặc trưng ở tế bào sinh dưỡng của người và ruồi giấm lần lượt là bao nhiêu?",
+          "options": [
+            "2n = 46 và 2n = 8",
+            "2n = 46 và 2n = 14",
+            "2n = 48 và 2n = 8",
+            "2n = 23 và 2n = 4"
+          ],
+          "answer": 0,
+          "why": "Theo bảng số lượng NST đặc trưng trong SGK Sinh học 9 Bài 8: Người có 2n = 46, ruồi giấm có 2n = 8, đậu Hà Lan 2n = 14, tinh tinh 2n = 48."
+        },
+        {
+          "id": "b4-q3",
+          "q": "Cặp nhiễm sắc thể tương đồng là gì?",
+          "options": [
+            "Hai NST giống hình dạng, kích thước; một chiếc từ bố, một chiếc từ mẹ",
+            "Hai NST đơn chỉ cùng xuất hiện bên trong tế bào giao tử đã trưởng thành",
+            "Hai NST giống hệt nhau về hình dạng và đều có nguồn gốc từ cơ thể mẹ",
+            "Hai crômatit chị em giống nhau, cùng đính với nhau ở vị trí tâm động"
+          ],
+          "answer": 0,
+          "why": "Trong tế bào sinh dưỡng (2n), NST tồn tại thành từng cặp tương đồng gồm 2 chiếc giống nhau về hình thái và kích thước (trừ cặp NST giới tính XY), một chiếc từ bố và một chiếc từ mẹ."
+        },
+        {
+          "id": "b4-q4",
+          "q": "Trong quá trình nguyên phân, các nhiễm sắc thể kép đóng xoắn cực đại và xếp thành một hàng trên mặt phẳng xích đạo của thoi phân bào ở kì nào?",
+          "options": [
+            "Kì đầu",
+            "Kì giữa",
+            "Kì cuối",
+            "Kì sau"
+          ],
+          "answer": 1,
+          "why": "Ở kì giữa của nguyên phân, các NST kép co xoắn cực đại (quan sát hình dạng rõ nhất) và tập trung thành 1 hàng ở mặt phẳng xích đạo của thoi phân bào."
+        },
+        {
+          "id": "b4-q5",
+          "q": "Sự kiện quan trọng nhất diễn ra ở kì trung gian trước khi tế bào bước vào phân bào nguyên phân là gì?",
+          "options": [
+            "NST tự nhân đôi thành NST kép gồm 2 crômatit dính nhau ở tâm động",
+            "Các NST kép đóng xoắn cực đại và xếp thành 1 hàng ở xích đạo",
+            "Màng nhân và nhân con biến mất, thoi phân bào bắt đầu hình thành",
+            "Các NST kép tách nhau ở tâm động thành NST đơn về hai cực tế bào"
+          ],
+          "answer": 0,
+          "why": "Ở kì trung gian, NST ở dạng sợi mảnh dãn xoắn và thực hiện tự nhân đôi (từ trạng thái đơn thành trạng thái kép gồm 2 crômatit gắn ở tâm động)."
+        }
+      ]
+    },
+    {
+      "id": "b7",
+      "title": "ADN & nguyên tắc bổ sung",
+      "emoji": "🧬",
+      "level": "Dễ",
+      "idea": "ADN cấu tạo đa phân từ 4 nuclêôtit, xoắn kép theo nguyên tắc bổ sung và tự nhân đôi bán bảo toàn.",
+      "facts": [
+        "Đơn phân ADN gồm A, T, G, X; tính đa dạng và đặc thù do số lượng, thành phần, trình tự nuclêôtit.",
+        "Mỗi chu kì xoắn có 10 cặp nuclêôtit, dài 34 Å.",
+        "Trong ADN mạch kép: A = T, G = X nên A + G = T + X = 50% tổng N.",
+        "ADN tự nhân đôi ở kì trung gian trong nhân: khuôn mẫu, bổ sung, bán bảo toàn."
+      ],
+      "formula": "A = T, G = X",
+      "questions": [
+        {
+          "id": "b7-q1",
+          "q": "Phân tử ADN được cấu tạo theo nguyên tắc đa phân mà đơn phân là các nuclêôtit thuộc 4 loại nào?",
+          "options": [
+            "A, T, G, X",
+            "A, U, G, X",
+            "A, T, U, G",
+            "Axit amin, đường, phôtphat, bazơ nitơ"
+          ],
+          "answer": 0,
+          "why": "Đơn phân cấu tạo nên ADN là 4 loại nuclêôtit: Ađênin (A), Timin (T), Guanin (G) và Xitôzin (X). Còn Uraxin (U) chỉ có ở ARN."
+        },
+        {
+          "id": "b7-q2",
+          "q": "Tính đa dạng và đặc thù của phân tử ADN được quy định bởi yếu tố nào sau đây?",
+          "options": [
+            "Loại liên kết hóa học giữa đường và nhóm phôtphat trên mạch",
+            "Cấu trúc xoắn kép đều đặn của hai mạch pôlinuclêôtit",
+            "Đường kính vòng xoắn và chiều dài mỗi chu kì xoắn ADN",
+            "Số lượng, thành phần và trình tự sắp xếp các nuclêôtit"
+          ],
+          "answer": 3,
+          "why": "ADN cấu tạo chỉ từ 4 loại nuclêôtit nhưng với số lượng, thành phần và trình tự sắp xếp khác nhau của các nuclêôtit tạo nên vô số phân tử ADN đặc thù và đa dạng."
+        },
+        {
+          "id": "b7-q3",
+          "q": "Theo mô hình cấu trúc không gian của ADN (Oat-sơn và Cric / Watson và Crick), mỗi chu kì xoắn của phân tử ADN gồm bao nhiêu cặp nuclêôtit và có chiều dài bao nhiêu?",
+          "options": [
+            "10 nuclêôtit, dài 3,4 Å",
+            "10 cặp nuclêôtit, dài 34 Å",
+            "10 cặp nuclêôtit, dài 20 Å",
+            "20 cặp nuclêôtit, dài 34 Å"
+          ],
+          "answer": 1,
+          "why": "Mỗi chu kì xoắn của ADN dài 34 Å, gồm 10 cặp nuclêôtit (tức 20 nuclêôtit), đường kính vòng xoắn là 20 Å và chiều dài mỗi cặp nuclêôtit là 3,4 Å."
+        },
+        {
+          "id": "b7-q4",
+          "q": "Theo nguyên tắc bổ sung trong phân tử ADN mạch kép, hệ quả nào sau đây luôn đúng với mọi đoạn ADN mạch kép bình thường?",
+          "options": [
+            "Tỉ lệ (A + T) / (G + X) luôn bằng 1 ở mọi loài",
+            "A = G và T = X nên A + T = G + X trong mạch kép",
+            "A + T = G + X và luôn bằng 50% tổng số nuclêôtit",
+            "A = T, G = X nên A + G = T + X = 50% tổng N"
+          ],
+          "answer": 3,
+          "why": "Trong ADN mạch kép, A liên kết với T (2 liên kết H), G liên kết với X (3 liên kết H) nên luôn có A = T và G = X, suy ra A + G = T + X = N/2 (50%). Còn tỉ lệ (A + T)/(G + X) đặc trưng cho từng loài."
+        },
+        {
+          "id": "b7-q5",
+          "q": "Quá trình tự nhân đôi của phân tử ADN diễn ra ở đâu và tuân theo những nguyên tắc nào?",
+          "options": [
+            "Trong nhân ở kì trung gian; khuôn mẫu, bổ sung, bán bảo toàn",
+            "Ở tế bào chất; theo nguyên tắc bổ sung và nguyên tắc bảo toàn",
+            "Tại ribôxôm; theo nguyên tắc khuôn mẫu và bán bảo toàn",
+            "Ở kì giữa nguyên phân; theo khuôn mẫu trên một mạch ADN mẹ"
+          ],
+          "answer": 0,
+          "why": "Quá trình tự nhân đôi ADN diễn ra trong nhân tế bào ở kì trung gian theo 3 nguyên tắc: khuôn mẫu (dựa trên 2 mạch của ADN mẹ), bổ sung (A-T, G-X) và giữ lại một nửa (mỗi ADN con có 1 mạch cũ của mẹ và 1 mạch mới)."
+        }
+      ]
+    },
+    {
+      "id": "b11",
+      "title": "Đột biến gen & cấu trúc NST",
+      "emoji": "⚡",
+      "level": "Dễ",
+      "idea": "Đột biến gen là biến đổi cấu trúc gen; đột biến cấu trúc NST là biến đổi đoạn NST.",
+      "facts": [
+        "Đột biến gen thường gặp: mất, thêm, thay thế một cặp nuclêôtit tại một điểm.",
+        "Đột biến cấu trúc NST gồm mất đoạn, lặp đoạn, đảo đoạn.",
+        "Hội chứng tiếng mèo kêu do mất một đoạn ở nhánh ngắn NST số 5.",
+        "Đột biến gen thường có hại vì phá vỡ sự hài hòa kiểu gen và rối loạn tổng hợp prôtêin."
+      ],
+      "formula": "Đột biến gen: mất/thêm/thay 1 cặp nuclêôtit",
+      "questions": [
+        {
+          "id": "b11-q1",
+          "q": "Đột biến gen là những biến đổi trong cấu trúc của gen, thường liên quan tới:",
+          "options": [
+            "Một hoặc một số cặp nuclêôtit, xảy ra tại một điểm nào đó của phân tử ADN",
+            "Một hoặc một số cặp nhiễm sắc thể",
+            "Sự thay đổi toàn bộ số lượng nhiễm sắc thể trong tế bào",
+            "Sự biến đổi kiểu hình do môi trường mà không làm thay đổi ADN"
+          ],
+          "answer": 0,
+          "why": "Theo SGK Sinh học 9 Bài 21, đột biến gen là những biến đổi trong cấu trúc của gen liên quan tới một hoặc một số cặp nuclêôtit."
+        },
+        {
+          "id": "b11-q2",
+          "q": "Các dạng đột biến gen thường gặp gồm những dạng nào?",
+          "options": [
+            "Thể dị bội và thể đa bội",
+            "Mất, thêm, thay thế một cặp nuclêôtit",
+            "Mất đoạn, lặp đoạn, đảo đoạn",
+            "Đột biến điểm và đột biến toàn bộ bộ gen"
+          ],
+          "answer": 1,
+          "why": "Ba dạng đột biến gen cơ bản trong chương trình Sinh học 9 là: mất một cặp nuclêôtit, thêm một cặp nuclêôtit và thay thế một cặp nuclêôtit."
+        },
+        {
+          "id": "b11-q3",
+          "q": "Vì sao đột biến gen khi biểu hiện ra kiểu hình thường có hại cho bản thân sinh vật?",
+          "options": [
+            "Vì đột biến gen không thể truyền lại cho đời sau qua sinh sản",
+            "Vì phá vỡ sự hài hòa trong kiểu gen và rối loạn tổng hợp prôtêin",
+            "Vì đột biến gen luôn làm mất cả chiếc NST mang gen đó trong nhân",
+            "Vì đột biến gen chỉ xảy ra ở vi khuẩn, ít gặp ở sinh vật nhân thực"
+          ],
+          "answer": 1,
+          "why": "Đột biến gen làm biến đổi trình tự nuclêôtit trong gen, dẫn đến biến đổi mARN và prôtêin tương ứng, phá vỡ sự cân bằng hài hòa trong kiểu gen nên phần lớn có hại (một số ít có lợi hoặc trung tính)."
+        },
+        {
+          "id": "b11-q4",
+          "q": "Đột biến cấu trúc nhiễm sắc thể bao gồm những dạng cơ bản nào sau đây?",
+          "options": [
+            "Thể ba nhiễm (2n + 1) và thể một nhiễm (2n - 1)",
+            "Mất cặp nuclêôtit, thêm cặp nuclêôtit, thay thế cặp nuclêôtit",
+            "Mất đoạn, lặp đoạn, đảo đoạn",
+            "Thể tam bội (3n) và thể tứ bội (4n)"
+          ],
+          "answer": 2,
+          "why": "Đột biến cấu trúc nhiễm sắc thể là những biến đổi trong cấu trúc của NST, gồm các dạng cơ bản: mất đoạn (làm mất một đoạn NST, thường gây hại), lặp đoạn (một đoạn NST được lặp lại, có thể làm tăng hoặc giảm cường độ biểu hiện tính trạng) và đảo đoạn (một đoạn NST quay ngược 180° làm đổi trật tự sắp xếp gen, thường ít ảnh hưởng đến sức sống). Thể tam bội, thể tứ bội, thể ba nhiễm, thể một nhiễm là đột biến số lượng NST; mất, thêm, thay thế cặp nuclêôtit là đột biến gen."
+        },
+        {
+          "id": "b11-q5",
+          "q": "Hội chứng tiếng mèo kêu ở người là hậu quả của dạng đột biến cấu trúc nhiễm sắc thể nào sau đây?",
+          "options": [
+            "Lặp một đoạn trên nhiễm sắc thể số 5",
+            "Đảo một đoạn trên nhiễm sắc thể giới tính X",
+            "Mất một đoạn ở nhánh ngắn nhiễm sắc thể số 5",
+            "Thừa một chiếc nhiễm sắc thể số 21"
+          ],
+          "answer": 2,
+          "why": "Mất một đoạn ở nhánh ngắn (cánh ngắn, 5p-) của nhiễm sắc thể số 5 gây hội chứng tiếng mèo kêu (Cri-du-chat): trẻ mắc hội chứng này thường có tiếng khóc giống tiếng mèo kêu, chậm phát triển trí tuệ. Lặp đoạn làm tăng bản sao một đoạn NST chứ không gây hội chứng này; thừa một chiếc NST số 21 là đột biến số lượng NST gây bệnh Đao; đảo đoạn trên NST giới tính X không phải nguyên nhân của hội chứng tiếng mèo kêu."
+        }
+      ]
+    },
+    {
+      "id": "b14",
+      "title": "Di truyền người & bệnh di truyền",
+      "emoji": "👨‍👩‍👧",
+      "level": "Dễ",
+      "idea": "Nghiên cứu di truyền người dùng phả hệ và trẻ đồng sinh; nhiều bệnh do đột biến NST hoặc đột biến gen lặn.",
+      "facts": [
+        "Không lai, gây đột biến ở người vì sinh sản muộn, ít con và lí do đạo đức xã hội.",
+        "Trẻ đồng sinh cùng trứng giúp xác định vai trò kiểu gen và môi trường đối với tính trạng.",
+        "Hội chứng Đao: 3 NST số 21 (47 NST); Tơcnơ: cặp NST giới tính OX (45 NST).",
+        "Bạch tạng và câm điếc bẩm sinh do đột biến gen lặn trên NST thường."
+      ],
+      "formula": "Đao: 2n + 1 = 47 · Tơcnơ: 2n − 1 = 45",
+      "questions": [
+        {
+          "id": "b14-q1",
+          "q": "Vì sao trong nghiên cứu di truyền người không thể áp dụng phương pháp lai và gây đột biến như ở động vật và thực vật?",
+          "options": [
+            "Vì người sinh sản muộn, đẻ ít con và vì lí do đạo đức xã hội",
+            "Vì ADN của người không tuân theo nguyên tắc bổ sung",
+            "Vì các quy luật di truyền của Menđen không đúng với loài người",
+            "Vì bộ NST của người quá nhỏ không thể quan sát được"
+          ],
+          "answer": 0,
+          "why": "Nghiên cứu di truyền người gặp khó khăn do người sinh sản muộn, đẻ ít con và không thể áp dụng phương pháp lai hay gây đột biến vì vi phạm đạo đức xã hội."
+        },
+        {
+          "id": "b14-q2",
+          "q": "Ý nghĩa chính của phương pháp nghiên cứu trẻ đồng sinh cùng trứng là gì?",
+          "options": [
+            "Phát hiện sớm đột biến cấu trúc trên NST số 5 của trẻ nhỏ",
+            "Lập sơ đồ phả hệ theo dõi bệnh di truyền qua nhiều thế hệ",
+            "Xác định vai trò kiểu gen và môi trường đối với tính trạng",
+            "Điều chỉnh tỉ lệ giới tính của thai nhi theo ý muốn chủ quan"
+          ],
+          "answer": 2,
+          "why": "Trẻ đồng sinh cùng trứng có cùng một kiểu gen nên cùng giới tính; khi nuôi trong các môi trường khác nhau, những đặc điểm giống nhau là do kiểu gen quyết định, còn khác nhau là do ảnh hưởng của môi trường."
+        },
+        {
+          "id": "b14-q3",
+          "q": "Hội chứng Đao ở người là bệnh di truyền phát sinh do bất thường nào về bộ nhiễm sắc thể?",
+          "options": [
+            "Thiếu một chiếc NST ở cặp NST số 21 (2n - 1 = 45)",
+            "Lặp một đoạn nhỏ trên nhiễm sắc thể số 21",
+            "Đột biến gen lặn nằm trên NST thường",
+            "Có 3 chiếc NST ở cặp NST số 21 (2n + 1 = 47)"
+          ],
+          "answer": 3,
+          "why": "Người mắc bệnh Đao có 3 NST số 21 (tổng số NST trong tế bào là 47), biểu hiện bé, lùn, cổ rụt, má phệ, mắt hơi sâu và một mí (khe mắt xếch), lưỡi dày và hay thè ra, si đần bẩm sinh (chậm phát triển trí tuệ)."
+        },
+        {
+          "id": "b14-q4",
+          "q": "Bệnh Tơcnơ ở nữ giới có đặc điểm bộ nhiễm sắc thể như thế nào?",
+          "options": [
+            "Cặp NST giới tính có dạng XXX (tổng số NST là 47)",
+            "Cặp NST số 21 có 3 chiếc (tổng số NST là 47)",
+            "Cặp NST giới tính có dạng XXY (tổng số NST là 47)",
+            "Cặp NST giới tính có dạng OX (tổng số NST trong tế bào là 45)"
+          ],
+          "answer": 3,
+          "why": "Theo SGK Sinh học 9 Bài 29, người mắc bệnh Tơcnơ là nữ giới có 1 NST X ở cặp NST giới tính (kí hiệu OX), tổng số NST là 2n - 1 = 45."
+        },
+        {
+          "id": "b14-q5",
+          "q": "Bệnh nào sau đây ở người do đột biến gen lặn nằm trên nhiễm sắc thể thường gây ra?",
+          "options": [
+            "Tật xương chi ngắn và bệnh Đao",
+            "Bệnh bạch tạng và bệnh câm điếc bẩm sinh",
+            "Bệnh Đao và bệnh Tơcnơ",
+            "Hội chứng tiếng mèo kêu và bệnh Tơcnơ"
+          ],
+          "answer": 1,
+          "why": "Bệnh bạch tạng do đột biến gen lặn nằm trên NST thường: cơ thể không tổng hợp được sắc tố melanin nên da và tóc màu trắng, mắt màu hồng. Trong SGK Sinh học 9, bệnh câm điếc bẩm sinh cũng được xếp vào nhóm bệnh do đột biến gen lặn (lưu ý thực tế lâm sàng còn có thể do các nguyên nhân di truyền khác hoặc tác nhân môi trường trong thai kì). Bệnh Đao và bệnh Tơcnơ do đột biến số lượng NST; hội chứng tiếng mèo kêu do mất đoạn nhánh ngắn NST số 5; tật xương chi ngắn do đột biến gen trội."
+        }
+      ]
+    },
+    {
+      "id": "b21",
+      "title": "Hệ sinh thái & chuỗi thức ăn",
+      "emoji": "🔁",
+      "level": "Dễ",
+      "idea": "Hệ sinh thái gồm quần xã sinh vật và sinh cảnh; năng lượng truyền qua các bậc dinh dưỡng trong chuỗi thức ăn.",
+      "facts": [
+        "Hệ sinh thái hoàn chỉnh = quần xã sinh vật + khu vực sống (sinh cảnh).",
+        "Sinh vật phân giải (vi khuẩn, nấm hoại sinh) phân giải xác chết thành chất vô cơ.",
+        "Cây cỏ → châu chấu (bậc 1) → ếch đồng (bậc 2) → rắn hổ mang (bậc 3) → diều hâu (bậc 4).",
+        "Sinh vật sản xuất đứng đầu chuỗi thức ăn."
+      ],
+      "formula": "Sản xuất → tiêu thụ → phân giải",
+      "questions": [
+        {
+          "id": "b21-q1",
+          "q": "Loài ưu thế trong một quần xã sinh vật là loài có đặc điểm gì?",
+          "options": [
+            "Có kích thước cơ thể nhỏ nhất nhưng sống ở tầng đất mặt",
+            "Chỉ xuất hiện duy nhất ở một quần xã sinh vật đặc thù",
+            "Đóng vai trò quan trọng nhờ số lượng nhiều, sinh khối lớn",
+            "Đóng vai trò phân giải xác sinh vật trong hệ sinh thái"
+          ],
+          "answer": 2,
+          "why": "Loài ưu thế có số lượng cá thể nhiều, sinh khối lớn hoặc hoạt động mạnh nên đóng vai trò quan trọng trong quần xã; còn loài đặc trưng là loài chỉ có ở một quần xã hoặc có số lượng nhiều hơn hẳn các loài khác."
+        },
+        {
+          "id": "b21-q2",
+          "q": "Một hệ sinh thái hoàn chỉnh bao gồm hai thành phần chủ yếu nào?",
+          "options": [
+            "Sinh vật sản xuất và sinh vật tiêu thụ",
+            "Các loài động vật ăn cỏ và động vật ăn thịt",
+            "Các nhân tố vô sinh như đất, nước, không khí",
+            "Quần xã sinh vật và khu vực sống của quần xã (sinh cảnh)"
+          ],
+          "answer": 3,
+          "why": "Hệ sinh thái bao gồm quần xã sinh vật và môi trường vô sinh (sinh cảnh) của quần xã đó, trong đó các sinh vật luôn tác động qua lại với nhau và với môi trường tạo thành một hệ thống hoàn chỉnh."
+        },
+        {
+          "id": "b21-q3",
+          "q": "Trong một hệ sinh thái, nhóm sinh vật nào đóng vai trò phân giải xác chết và chất thải hữu cơ thành các chất vô cơ trả lại cho môi trường?",
+          "options": [
+            "Sinh vật phân giải (chủ yếu là vi khuẩn và nấm hoại sinh)",
+            "Sinh vật sản xuất (cây xanh)",
+            "Sinh vật tiêu thụ bậc 1 (động vật ăn thực vật)",
+            "Sinh vật tiêu thụ bậc cao (động vật ăn thịt đầu bảng)"
+          ],
+          "answer": 0,
+          "why": "Vi khuẩn và nấm hoại sinh phân giải xác động thực vật và chất thải hữu cơ thành các chất vô cơ, khép kín vòng tuần hoàn vật chất trong hệ sinh thái."
+        },
+        {
+          "id": "b21-q4",
+          "q": "Cho chuỗi thức ăn trên đồng cỏ: Cây cỏ → Châu chấu → Ếch đồng → Rắn hổ mang → Diều hâu. Trong chuỗi thức ăn này, ếch đồng và rắn hổ mang lần lượt là sinh vật tiêu thụ bậc mấy?",
+          "options": [
+            "Bậc 2 và bậc 4",
+            "Bậc 2 và bậc 3",
+            "Bậc 3 và bậc 4",
+            "Bậc 1 và bậc 2"
+          ],
+          "answer": 1,
+          "why": "Cây cỏ là sinh vật sản xuất. Châu chấu (ăn cỏ) là sinh vật tiêu thụ bậc 1; Ếch đồng (ăn châu chấu) là sinh vật tiêu thụ bậc 2; Rắn hổ mang là sinh vật tiêu thụ bậc 3; Diều hâu là sinh vật tiêu thụ bậc 4."
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "title": "Lai một cặp tính trạng",
+      "emoji": "🫛",
+      "level": "Trung bình",
+      "idea": "Từ kết quả lai một cặp tính trạng suy ra kiểu gen, kiểu hình ở đời con và mục đích của phép lai phân tích.",
+      "facts": [
+        "Aa × Aa (trội hoàn toàn): F2 có tỉ lệ kiểu gen 1 AA : 2 Aa : 1 aa, kiểu hình 3 trội : 1 lặn.",
+        "Lai phân tích (cá thể trội × cá thể lặn) để xác định kiểu gen cá thể trội.",
+        "Trội không hoàn toàn: Aa biểu hiện kiểu hình trung gian, F2 tỉ lệ 1 : 2 : 1.",
+        "Aa × aa cho đời con 1 trội : 1 lặn."
+      ],
+      "formula": "Aa × Aa → 3 trội : 1 lặn",
+      "questions": [
+        {
+          "id": "b2-q1",
+          "q": "Trong phép lai một cặp tính trạng trội hoàn toàn của Menđen (P thuần chủng: AA × aa), tỉ lệ kiểu gen ở thế hệ F2 là bao nhiêu?",
+          "options": [
+            "1 AA : 1 Aa : 1 aa",
+            "2 AA : 1 Aa : 1 aa",
+            "1 AA : 2 Aa : 1 aa",
+            "3 AA : 1 aa"
+          ],
+          "answer": 2,
+          "why": "P: AA × aa → F1: 100% Aa. Cho F1 tự thụ phấn (Aa × Aa) tạo F2 có tỉ lệ kiểu gen là 1 AA : 2 Aa : 1 aa và tỉ lệ kiểu hình 3 trội : 1 lặn."
+        },
+        {
+          "id": "b2-q2",
+          "q": "Mục đích của phép lai phân tích là gì?",
+          "options": [
+            "Kiểm tra số lượng và hình dạng bộ NST của cơ thể bố mẹ",
+            "Xác định kiểu gen cá thể trội là đồng hợp tử hay dị hợp tử",
+            "Xác định kiểu gen cá thể lặn là đồng hợp tử hay dị hợp tử",
+            "Tạo ra ưu thế lai biểu hiện cao nhất ngay ở thế hệ con F1"
+          ],
+          "answer": 1,
+          "why": "Lai phân tích là phép lai giữa cá thể mang tính trạng trội cần xác định kiểu gen với cá thể mang tính trạng lặn (aa). Nếu kết quả đồng tính thì cá thể mang tính trạng trội có kiểu gen đồng hợp (AA); nếu phân tính (1:1) thì có kiểu gen dị hợp (Aa)."
+        },
+        {
+          "id": "b2-q3",
+          "q": "Ở cây hoa phấn (trội không hoàn toàn), gen A quy định hoa đỏ, gen a quy định hoa trắng, kiểu gen Aa biểu hiện hoa hồng. Khi cho cây hoa hồng tự thụ phấn (Aa × Aa), tỉ lệ kiểu hình ở F1 thu được là:",
+          "options": [
+            "1 hoa đỏ : 1 hoa trắng",
+            "1 hoa đỏ : 2 hoa hồng : 1 hoa trắng",
+            "100% hoa hồng",
+            "3 hoa đỏ : 1 hoa trắng"
+          ],
+          "answer": 1,
+          "why": "Trong trường hợp trội không hoàn toàn, mỗi kiểu gen tương ứng một kiểu hình. Aa × Aa → 1 AA (đỏ) : 2 Aa (hồng) : 1 aa (trắng)."
+        },
+        {
+          "id": "b2-q4",
+          "q": "Ở đậu Hà Lan, gen A quy định hoa đỏ trội hoàn toàn so với gen a quy định hoa trắng. Phép lai nào sau đây cho đời con có tỉ lệ kiểu hình 1 hoa đỏ : 1 hoa trắng?",
+          "options": [
+            "Aa × Aa",
+            "AA × Aa",
+            "Aa × aa",
+            "AA × aa"
+          ],
+          "answer": 2,
+          "why": "Aa × aa → 1 Aa (hoa đỏ) : 1 aa (hoa trắng). Các phép lai AA × aa và AA × Aa cho 100% hoa đỏ; Aa × Aa cho 3 hoa đỏ : 1 hoa trắng."
+        },
+        {
+          "id": "b2-q5",
+          "q": "Trong thí nghiệm lai hai cặp tính trạng ở đậu Hà Lan của Menđen, khi lai hai giống thuần chủng hạt vàng, vỏ trơn (AABB) với hạt xanh, vỏ nhăn (aabb), tỉ lệ kiểu hình thu được ở thế hệ F2 là bao nhiêu?",
+          "options": [
+            "9 : 3 : 3 : 1",
+            "3 : 1",
+            "1 : 2 : 1",
+            "1 : 1 : 1 : 1"
+          ],
+          "answer": 0,
+          "why": "Theo thí nghiệm lai hai cặp tính trạng của Menđen, F2 có 4 kiểu hình theo tỉ lệ 9 vàng, trơn : 3 vàng, nhăn : 3 xanh, trơn : 1 xanh, nhăn."
+        }
+      ]
+    },
+    {
+      "id": "b8",
+      "title": "ARN & prôtêin",
+      "emoji": "🧵",
+      "level": "Trung bình",
+      "idea": "ARN truyền thông tin từ gen đến ribôxôm để tổng hợp prôtêin, từ đó biểu hiện thành tính trạng.",
+      "facts": [
+        "ARN có đường ribôzơ và bazơ U thay cho T; thường cấu tạo một mạch.",
+        "mARN truyền đạt thông tin quy định cấu trúc prôtêin từ nhân ra tế bào chất.",
+        "Prôtêin đơn phân là hơn 20 loại axit amin; chức năng biểu hiện chủ yếu ở bậc 3 và bậc 4.",
+        "Sơ đồ: Gen (ADN) → mARN → Prôtêin → tính trạng."
+      ],
+      "formula": "Gen → mARN → Prôtêin → tính trạng",
+      "questions": [
+        {
+          "id": "b8-q1",
+          "q": "Điểm khác nhau cơ bản về cấu tạo hóa học giữa đơn phân của ARN và đơn phân của ADN là gì?",
+          "options": [
+            "ARN cấu tạo theo mạch kép còn ADN cấu tạo theo mạch đơn",
+            "ARN không chứa nhóm phôtphat",
+            "ARN cấu tạo từ các axit amin còn ADN cấu tạo từ nuclêôtit",
+            "ARN có đường ribôzơ và bazơ nitơ loại Uraxin (U) thay cho Timin (T)"
+          ],
+          "answer": 3,
+          "why": "ARN có cấu tạo 1 mạch đơn, đơn phân là 4 loại ribônuclêôtit A, U, G, X với đường ribôzơ (C5H10O5), trong khi ADN có đường đêôxiribôzơ (C5H10O4) và Timin (T)."
+        },
+        {
+          "id": "b8-q2",
+          "q": "Loại ARN nào đóng vai trò truyền đạt thông tin quy định cấu trúc của prôtêin cần tổng hợp từ nhân ra tế bào chất?",
+          "options": [
+            "ARN vận chuyển (tARN)",
+            "ARN ribôxôm (rARN)",
+            "Cả tARN và rARN",
+            "ARN thông tin (mARN)"
+          ],
+          "answer": 3,
+          "why": "mARN truyền đạt thông tin di truyền từ gen (trong nhân) đến ribôxôm (tế bào chất); tARN vận chuyển axit amin; rARN là thành phần cấu tạo ribôxôm."
+        },
+        {
+          "id": "b8-q3",
+          "q": "Đơn phân cấu tạo nên phân tử prôtêin là chất nào và có khoảng bao nhiêu loại đơn phân phổ biến?",
+          "options": [
+            "Nuclêôtit, gồm 4 loại",
+            "Glucôzơ, gồm 10 loại",
+            "Axit béo, gồm 20 loại",
+            "Axit amin, gồm hơn 20 loại"
+          ],
+          "answer": 3,
+          "why": "Prôtêin là đại phân tử cấu tạo theo nguyên tắc đa phân mà đơn phân là các axit amin (gồm hơn 20 loại khác nhau)."
+        },
+        {
+          "id": "b8-q4",
+          "q": "Prôtêin biểu hiện chức năng sinh học của nó (như chức năng cấu trúc, xúc tác, điều hòa) chủ yếu ở những bậc cấu trúc không gian nào?",
+          "options": [
+            "Chỉ ở dạng chuỗi axit amin thẳng chưa cuộn xoắn",
+            "Ở cấu trúc bậc 3 và bậc 4",
+            "Khi đã bị phân giải thành các axit amin tự do",
+            "Chỉ ở cấu trúc bậc 1"
+          ],
+          "answer": 1,
+          "why": "Theo SGK Sinh học 9 Bài 18, các phân tử prôtêin chỉ thực hiện được chức năng sinh học khi có cấu trúc không gian bậc 3 hoặc bậc 4 đặc trưng."
+        },
+        {
+          "id": "b8-q5",
+          "q": "Sơ đồ nào dưới đây thể hiện đúng mối quan hệ giữa gen và tính trạng?",
+          "options": [
+            "Prôtêin → mARN → Gen (ADN) → Tính trạng",
+            "mARN → Gen (ADN) → Prôtêin → Tính trạng",
+            "Gen (ADN) → Prôtêin → mARN → Tính trạng",
+            "Gen (ADN) → mARN → Prôtêin → Tính trạng"
+          ],
+          "answer": 3,
+          "why": "Thông tin di truyền trong gen (ADN) được truyền đạt sang mARN (tổng hợp mARN dựa trên mạch khuôn của gen), sau đó mARN làm khuôn tổng hợp chuỗi axit amin (prôtêin), prôtêin tương tác với môi trường để biểu hiện thành tính trạng."
+        }
+      ]
+    },
+    {
+      "id": "b12",
+      "title": "Đột biến số lượng NST",
+      "emoji": "🔢",
+      "level": "Trung bình",
+      "idea": "Thể dị bội có số NST của một hoặc vài cặp thay đổi (2n ± 1); thể đa bội có số NST tăng theo bội số của n.",
+      "facts": [
+        "Thể dị bội: 2n + 1 (thể ba nhiễm), 2n − 1 (thể một nhiễm).",
+        "Dị bội phát sinh khi một cặp NST không phân li trong giảm phân, tạo giao tử n + 1 hoặc n − 1.",
+        "Lặp đoạn ở đại mạch làm tăng hoạt tính enzim amilaza, có lợi cho sản xuất bia.",
+        "Cây đa bội: tế bào lớn, cơ quan sinh dưỡng to, sinh trưởng và chống chịu tốt."
+      ],
+      "formula": "Thể ba: 2n + 1 · Tam bội: 3n",
+      "questions": [
+        {
+          "id": "b12-q1",
+          "q": "Hiện tượng lặp đoạn nhiễm sắc thể ở cây lúa đại mạch mang lại ý nghĩa gì trong thực tiễn sản xuất?",
+          "options": [
+            "Giúp loại bỏ hoàn toàn các gen đột biến lặn có hại trên NST",
+            "Tăng hoạt tính enzim amilaza, có lợi trong sản xuất bia",
+            "Làm tăng số lượng nhiễm sắc thể của cây đại mạch lên gấp đôi (4n)",
+            "Làm hạt đại mạch không tích lũy tinh bột, giúp cây ra hoa nhanh hơn"
+          ],
+          "answer": 1,
+          "why": "Ví dụ kinh điển trong SGK Sinh học 9 Bài 22: Ở đại mạch có đột biến lặp đoạn làm tăng hoạt tính của enzim amilaza, có lợi trong sản xuất bia."
+        },
+        {
+          "id": "b12-q2",
+          "q": "Thể dị bội (lệch bội) là cơ thể mà trong tế bào sinh dưỡng có:",
+          "options": [
+            "Bộ NST giảm đi một nửa so với tế bào sinh dưỡng bình thường",
+            "Số lượng NST tăng lên theo bội số của n (lớn hơn 2n)",
+            "Cấu trúc của một đoạn NST bị đảo ngược 180 độ",
+            "Một hoặc một số cặp NST bị thay đổi về số lượng (như 2n + 1 hoặc 2n - 1)"
+          ],
+          "answer": 3,
+          "why": "Thể dị bội là cơ thể mà trong tế bào sinh dưỡng có một hoặc một số cặp NST bị thay đổi về số lượng, thường gặp các dạng (2n + 1), (2n - 1), (2n - 2)..."
+        },
+        {
+          "id": "b12-q3",
+          "q": "Cơ chế chủ yếu phát sinh các thể dị bội (2n + 1 và 2n - 1) qua sinh sản hữu tính là gì?",
+          "options": [
+            "Một đoạn NST bị đứt ra rồi gắn vào một NST không tương đồng khác",
+            "Hai giao tử bình thường (n) kết hợp tạo hợp tử (2n) bị biến đổi",
+            "Một cặp NST không phân li ở giảm phân, giao tử (n±1) kết hợp (n)",
+            "Toàn bộ các cặp NST không phân li ở giảm phân tạo giao tử (2n)"
+          ],
+          "answer": 2,
+          "why": "Trong giảm phân, một cặp NST không phân li tạo ra giao tử thừa 1 NST (n + 1) và giao tử thiếu 1 NST (n - 1). Khi thụ tinh với giao tử bình thường (n) sẽ tạo hợp tử (2n + 1) và (2n - 1)."
+        },
+        {
+          "id": "b12-q4",
+          "q": "Ở cây cà độc dược có bộ NST lưỡng bội 2n = 24. Số lượng NST trong tế bào sinh dưỡng của thể ba nhiễm (2n + 1) và thể tam bội (3n) lần lượt là:",
+          "options": [
+            "25 và 36",
+            "25 và 48",
+            "23 và 36",
+            "26 và 36"
+          ],
+          "answer": 0,
+          "why": "Với 2n = 24 thì n = 12. Thể ba nhiễm có 2n + 1 = 24 + 1 = 25 NST. Thể tam bội có 3n = 3 × 12 = 36 NST."
+        },
+        {
+          "id": "b12-q5",
+          "q": "Đặc điểm phổ biến của các cây trồng thuộc thể đa bội (như 3n, 4n) so với cây lưỡng bội (2n) cùng loài là gì?",
+          "options": [
+            "Tế bào lớn, cơ quan sinh dưỡng to, sinh trưởng và chống chịu tốt",
+            "Bộ NST giảm đi một nửa nên cây cho nhiều hạt chắc hơn",
+            "Không thể nhân giống bằng giâm, chiết, ghép trong nông nghiệp",
+            "Kích thước tế bào nhỏ, sinh trưởng chậm và dễ nhiễm bệnh"
+          ],
+          "answer": 0,
+          "why": "Ở thể đa bội, lượng ADN tăng gấp bội nên quá trình tổng hợp chất hữu cơ diễn ra mạnh mẽ, dẫn đến kích thước tế bào lớn, cơ quan sinh dưỡng to, sinh trưởng khỏe và chống chịu tốt."
+        }
+      ]
+    },
+    {
+      "id": "b13",
+      "title": "Thường biến & mức phản ứng",
+      "emoji": "🌿",
+      "level": "Trung bình",
+      "idea": "Thường biến là biến đổi kiểu hình do môi trường, không di truyền; mức phản ứng là giới hạn của thường biến theo kiểu gen.",
+      "facts": [
+        "Thường biến không làm thay đổi kiểu gen, biến đổi đồng loạt theo hướng xác định, thường có lợi.",
+        "Mức phản ứng là giới hạn thường biến của một kiểu gen trước các môi trường khác nhau.",
+        "Đa bội lẻ (3n) thường tạo quả to, không hạt (dưa hấu, nho).",
+        "Đột biến khác thường biến: biến đổi vật chất di truyền, riêng lẻ, di truyền được."
+      ],
+      "formula": "Thường biến: kiểu hình đổi, kiểu gen giữ nguyên",
+      "questions": [
+        {
+          "id": "b13-q1",
+          "q": "Trong chọn giống cây ăn quả (như dưa hấu, nho), việc tạo ra giống đa bội lẻ (3n) có ý nghĩa thực tiễn nổi bật nào?",
+          "options": [
+            "Làm cho quả có vị chua hơn để bảo quản lâu",
+            "Tạo ra quả to nhưng có rất nhiều hạt chắc",
+            "Tạo ra các giống quả to và không hạt",
+            "Giúp cây ra hoa kết hạt nhanh gấp đôi bình thường"
+          ],
+          "answer": 2,
+          "why": "Thể đa bội lẻ (3n) gặp trở ngại khi các cặp NST phân li trong giảm phân nên không tạo được giao tử bình thường, vì vậy cho quả không hạt (như dưa hấu không hạt, nho không hạt)."
+        },
+        {
+          "id": "b13-q2",
+          "q": "Thường biến là gì?",
+          "options": [
+            "Biến đổi di truyền được cho thế hệ sau nhờ cơ chế sinh sản hữu tính",
+            "Biến đổi ngẫu nhiên trong vật chất di truyền tại tế bào sinh dục",
+            "Biến đổi kiểu hình do môi trường trực tiếp, không làm đổi kiểu gen",
+            "Sự tăng hoặc giảm số lượng nhiễm sắc thể đặc trưng trong tế bào"
+          ],
+          "answer": 2,
+          "why": "Theo SGK Sinh học 9 Bài 25, thường biến là những biến đổi ở kiểu hình của cùng một kiểu gen phát sinh trong đời cá thể dưới ảnh hưởng trực tiếp của môi trường."
+        },
+        {
+          "id": "b13-q3",
+          "q": "Đặc điểm nào sau đây giúp phân biệt thường biến với đột biến?",
+          "options": [
+            "Thường biến xảy ra ngẫu nhiên, riêng lẻ, di truyền và thường hại",
+            "Thường biến chỉ xuất hiện ở động vật bậc cao khi thay đổi nhiệt độ",
+            "Thường biến đồng loạt, theo hướng xác định, không di truyền, thường có lợi",
+            "Thường biến luôn làm thay đổi trình tự các nuclêôtit trên ADN"
+          ],
+          "answer": 2,
+          "why": "Thường biến biến đổi đồng loạt theo hướng xác định tương ứng với điều kiện môi trường, không di truyền và thường giúp sinh vật thích nghi thụ động với môi trường thay đổi (riêng khi môi trường quá bất lợi như thiếu dinh dưỡng hay hạn hán nặng, biến đổi kiểu hình có thể gây hại)."
+        },
+        {
+          "id": "b13-q4",
+          "q": "Khái niệm 'mức phản ứng' được hiểu đúng là gì?",
+          "options": [
+            "Khả năng biến đổi kiểu gen do tác động của phân bón và chăm sóc",
+            "Giới hạn thường biến của một kiểu gen trước các môi trường khác nhau",
+            "Số lượng đột biến gen trung bình phát sinh trong mỗi thế hệ loài",
+            "Mức độ chịu đựng của sinh vật trước các tác nhân phóng xạ môi trường"
+          ],
+          "answer": 1,
+          "why": "Mức phản ứng là giới hạn thường biến của một kiểu gen trước môi trường khác nhau. Mức phản ứng do kiểu gen quy định (di truyền được), còn bản thân kiểu hình cụ thể là kết quả tương tác giữa kiểu gen và môi trường."
+        }
+      ]
+    },
+    {
+      "id": "b15",
+      "title": "Di truyền học với con người & công nghệ gen",
+      "emoji": "🧪",
+      "level": "Trung bình",
+      "idea": "Di truyền học giúp tư vấn hôn nhân, sinh đẻ; công nghệ tế bào và công nghệ gen tạo giống mới và sản phẩm cho y học.",
+      "facts": [
+        "Cấm kết hôn giữa người có họ hàng gần trong 3 đời vì dễ làm gen lặn có hại gặp nhau.",
+        "Phụ nữ trên 35 tuổi dễ sinh con mắc Đao do trứng lão hóa, rối loạn phân li NST số 21.",
+        "Kĩ thuật gen: tách ADN và thể truyền → tạo ADN tái tổ hợp → chuyển vào tế bào nhận.",
+        "Vi nhân giống tạo nhanh số lượng lớn cây giống đồng nhất kiểu gen, sạch bệnh; insulin người sản xuất nhờ vi khuẩn E. coli."
+      ],
+      "formula": "Kĩ thuật gen: tách → tạo ADN tái tổ hợp → chuyển",
+      "questions": [
+        {
+          "id": "b15-q1",
+          "q": "Vì sao Luật Hôn nhân và Gia đình ở nước ta quy định cấm kết hôn giữa những người có họ hàng gần trong phạm vi 3 đời?",
+          "options": [
+            "Làm giảm đột ngột tỉ lệ sinh con trai và mất cân bằng giới tính",
+            "Làm tăng tần số đột biến số lượng nhiễm sắc thể mới ở hợp tử",
+            "Làm thay đổi trực tiếp mức phản ứng của kiểu gen ở thế hệ con",
+            "Dễ làm gen lặn có hại gặp nhau ở đồng hợp lặn, gây bệnh tật di truyền"
+          ],
+          "answer": 3,
+          "why": "Những người có quan hệ huyết thống gần thường mang các gen lặn có hại giống nhau. Khi kết hôn gần, các gen lặn này dễ tổ hợp thành đồng hợp lặn (aa) gây suy thoái nòi giống, tăng tỉ lệ bệnh tật di truyền."
+        },
+        {
+          "id": "b15-q2",
+          "q": "Phụ nữ trên 35 tuổi khi mang thai và sinh con thường có nguy cơ cao sinh con mắc bệnh Đao hơn vì lí do nào?",
+          "options": [
+            "Cơ thể người mẹ không tổng hợp đủ prôtêin cấu trúc cho thai nhi",
+            "Bố và mẹ lớn tuổi đều mang sẵn cặp gen lặn đột biến gây bệnh Đao",
+            "Quá trình nguyên phân của hợp tử bị gián đoạn ngay sau khi thụ tinh",
+            "Trứng lão hóa, dễ rối loạn phân li cặp NST số 21 khi giảm phân"
+          ],
+          "answer": 3,
+          "why": "Theo thống kê di truyền y học trong SGK Sinh học 9 Bài 30, ở phụ nữ ngoài 35 tuổi, tỉ lệ rối loạn phân li NST (như cặp NST 21) trong quá trình phát sinh giao tử tăng lên rõ rệt, dẫn đến nguy cơ sinh con mắc bệnh Đao cao hơn."
+        },
+        {
+          "id": "b15-q3",
+          "q": "Ưu điểm nổi bật của phương pháp nhân giống vô tính trong ống nghiệm (vi nhân giống) ở cây trồng là gì?",
+          "options": [
+            "Tạo ra trực tiếp các giống cây ăn quả đa bội lẻ (3n) không hạt",
+            "Chuyển trực tiếp đoạn gen quý từ vi khuẩn vào nhân tế bào cây trồng",
+            "Nhân nhanh số lượng lớn cây giống đồng nhất kiểu gen và sạch bệnh",
+            "Tạo ra nhiều biến dị tổ hợp mới khác hẳn so với cây mẹ ban đầu"
+          ],
+          "answer": 2,
+          "why": "Công nghệ tế bào thực vật nuôi cấy mô/tế bào (từ mô phân sinh đỉnh sinh trưởng) dựa trên cơ chế nguyên phân giúp nhân nhanh với số lượng lớn cây giống đồng nhất về kiểu gen và sạch bệnh."
+        },
+        {
+          "id": "b15-q4",
+          "q": "Trình tự đúng các khâu trong kĩ thuật chuyển gen (kĩ thuật gen) là:",
+          "options": [
+            "Nuôi cấy mô tế bào → Xử lí đột biến → Chọn lọc dòng tế bào mang gen mới",
+            "Tách ADN chứa gen cần chuyển và phân tử ADN dùng làm thể truyền → Tạo ADN tái tổ hợp → Chuyển ADN tái tổ hợp vào tế bào nhận",
+            "Tạo ADN tái tổ hợp → Tách ADN chứa gen cần chuyển và thể truyền → Chuyển ADN tái tổ hợp vào tế bào nhận",
+            "Chuyển ADN vào tế bào nhận → Cắt ghép tạo ADN tái tổ hợp → Tách thể truyền"
+          ],
+          "answer": 1,
+          "why": "Theo SGK Sinh học 9 Bài 32, kĩ thuật gen gồm 3 khâu theo đúng trình tự: (1) Tách ADN của tế bào cho và ADN làm thể truyền; (2) Cắt và nối tạo ADN tái tổ hợp; (3) Chuyển ADN tái tổ hợp vào tế bào nhận (thường là vi khuẩn E. coli)."
+        },
+        {
+          "id": "b15-q5",
+          "q": "Trong y học, thành tựu điển hình của công nghệ gen nhằm sản xuất hoocmôn insulin chữa bệnh tiểu đường ở người là gì?",
+          "options": [
+            "Chuyển gen insulin người vào vi khuẩn E. coli để sản xuất lớn",
+            "Lai kinh tế giữa các giống lợn ngoại cao sản với lợn nội Việt Nam",
+            "Nhân bản vô tính cừu Đôly có mang đoạn gen insulin của người",
+            "Gây đột biến đa bội ở cây mía nhằm tăng hàm lượng đường dự trữ"
+          ],
+          "answer": 0,
+          "why": "Bằng kĩ thuật gen, các nhà khoa học đã chuyển gen tổng hợp insulin ở người vào tế bào vi khuẩn E. coli (thông qua thể truyền plasmit) để sản xuất hàng loạt insulin với giá thành rẻ."
+        }
+      ]
+    },
+    {
+      "id": "b16",
+      "title": "Thoái hóa giống & ưu thế lai",
+      "emoji": "🌽",
+      "level": "Trung bình",
+      "idea": "Tự thụ phấn và giao phối gần làm tăng đồng hợp, giảm dị hợp nên gây thoái hóa; ưu thế lai cao nhất ở F1.",
+      "facts": [
+        "Aa tự thụ phấn k thế hệ: tỉ lệ dị hợp = 1/2^k (Aa × Aa qua 3 thế hệ còn 12,5% Aa).",
+        "Thoái hóa do gen lặn có hại biểu hiện ở trạng thái đồng hợp.",
+        "Không dùng F1 có ưu thế lai cao làm giống vì F2, F3 dị hợp giảm, đồng hợp tăng làm giảm ưu thế lai.",
+        "Lai kinh tế: lai các giống khác nhau, nuôi con lai F1 lấy năng suất cao."
+      ],
+      "formula": "Aa tự thụ k thế hệ: Aa = 1/2^k",
+      "questions": [
+        {
+          "id": "b16-q1",
+          "q": "Một cây ngô có kiểu gen dị hợp tử Aa tự thụ phấn bắt buộc liên tiếp qua 3 thế hệ (từ P: Aa cho đến F3). Theo lí thuyết, tỉ lệ cá thể có kiểu gen dị hợp tử (Aa) ở thế hệ F3 còn lại là bao nhiêu?",
+          "options": [
+            "87,5%",
+            "12,5%",
+            "25%",
+            "50%"
+          ],
+          "answer": 1,
+          "why": "Qua mỗi thế hệ tự thụ phấn, tỉ lệ dị hợp Aa giảm đi một nửa: F1 còn 1/2 (50%), F2 còn 1/4 (25%), F3 còn (1/2)^3 = 1/8 = 12,5% (tỉ lệ đồng hợp AA + aa tăng lên thành 87,5%)."
+        },
+        {
+          "id": "b16-q2",
+          "q": "Nguyên nhân gây ra hiện tượng thoái hóa giống khi tự thụ phấn bắt buộc ở cây giao phấn và giao phối gần ở động vật là gì?",
+          "options": [
+            "Tỉ lệ dị hợp giảm, đồng hợp tăng làm gen lặn có hại biểu hiện",
+            "Do tác động kéo dài của các chất hóa học và tia phóng xạ",
+            "Làm mất dần các gen trội có lợi trên cặp NST giới tính",
+            "Tỉ lệ kiểu gen dị hợp tăng dần qua từng thế hệ tự thụ phấn"
+          ],
+          "answer": 0,
+          "why": "Tự thụ phấn hoặc giao phối gần làm giảm tỉ lệ dị hợp và tăng tỉ lệ đồng hợp qua từng thế hệ, khiến các gen lặn có hại vốn bị át ở trạng thái dị hợp nay biểu hiện ra kiểu hình gây thoái hóa."
+        },
+        {
+          "id": "b16-q3",
+          "q": "Vì sao không dùng cơ thể con lai F1 có ưu thế lai cao để làm giống cho các thế hệ tiếp theo?",
+          "options": [
+            "Vì các gen trội có lợi bị mất đi hoàn toàn ngay khi sang F2",
+            "Vì con lai F1 có sức sống và khả năng chống chịu rất kém",
+            "Vì mọi con lai F1 có ưu thế lai đều bất thụ, không sinh sản",
+            "Vì sang F2, F3 dị hợp giảm, đồng hợp tăng làm giảm ưu thế lai"
+          ],
+          "answer": 3,
+          "why": "Ưu thế lai biểu hiện cao nhất ở F1 do tập trung nhiều gen trội có lợi ở trạng thái dị hợp. Nếu dùng F1 làm giống, sang thế hệ sau tỉ lệ dị hợp giảm dần và đồng hợp lặn tăng lên làm ưu thế lai suy giảm."
+        },
+        {
+          "id": "b16-q4",
+          "q": "Trong chăn nuôi ở Việt Nam, phép lai giữa lợn Ỉ (mẹ) với lợn Đại Bạch (bố) để tạo con lai F1 nuôi lấy thịt nhằm mục đích thu năng suất cao được gọi là phương pháp gì?",
+          "options": [
+            "Lai kinh tế",
+            "Lai phân tích",
+            "Cấy truyền phôi",
+            "Giao phối gần"
+          ],
+          "answer": 0,
+          "why": "Ở nước ta, phổ biến dùng con cái giống trong nước (như lợn Ỉ) cho giao phối với con đực giống ngoại cao sản (như lợn Đại Bạch) để tạo con lai F1 nuôi lấy thịt, không dùng làm giống; phương pháp này gọi là lai kinh tế. Lai phân tích dùng cá thể mang tính trạng trội lai với cá thể mang tính trạng lặn để kiểm tra kiểu gen; giao phối gần là cho các cá thể có quan hệ huyết thống gần giao phối với nhau; cấy truyền phôi là kĩ thuật chuyển phôi từ con cái này sang con cái khác."
+        }
+      ]
+    },
+    {
+      "id": "b17",
+      "title": "Môi trường & nhân tố sinh thái",
+      "emoji": "🌍",
+      "level": "Trung bình",
+      "idea": "Sinh vật sống trong 4 loại môi trường chủ yếu; các nhân tố sinh thái vô sinh và hữu sinh tác động quanh giới hạn sinh thái.",
+      "facts": [
+        "4 loại môi trường: đất, nước, không khí (trên cạn), sinh vật.",
+        "Nhân tố vô sinh: ánh sáng, nhiệt độ, độ ẩm, gió, lượng mưa...",
+        "Giới hạn sinh thái: cá rô phi chết dưới 5,6 °C và trên 42 °C, thuận lợi nhất ở 30 °C.",
+        "Cây ưa bóng: lá lớn, xanh sẫm, mô giậu kém phát triển, xếp ngang hứng sáng."
+      ],
+      "formula": "Giới hạn sinh thái: dưới — cực thuận — trên",
+      "questions": [
+        {
+          "id": "b17-q1",
+          "q": "Môi trường sống của sinh vật trên Trái Đất gồm 4 loại môi trường chủ yếu nào?",
+          "options": [
+            "Môi trường đất, môi trường nước, môi trường không khí (trên cạn) và môi trường sinh vật",
+            "Môi trường vô sinh, môi trường hữu sinh, môi trường nhân tạo và môi trường tự nhiên",
+            "Môi trường rừng rậm, đồng cỏ, sa mạc và đại dương",
+            "Môi trường ánh sáng, nhiệt độ, độ ẩm và không khí"
+          ],
+          "answer": 0,
+          "why": "Theo SGK Sinh học 9 Bài 41, có 4 loại môi trường sống chủ yếu của sinh vật: môi trường nước, môi trường trong đất, môi trường trên mặt đất - không khí (trên cạn) và môi trường sinh vật."
+        },
+        {
+          "id": "b17-q2",
+          "q": "Nhóm nhân tố nào sau đây chỉ gồm toàn các nhân tố sinh thái vô sinh?",
+          "options": [
+            "Nhiệt độ, con người, cỏ dại, sâu bọ",
+            "Đất, nước, thực vật, động vật ăn cỏ",
+            "Ánh sáng, nhiệt độ, độ ẩm, vi sinh vật đất",
+            "Ánh sáng, nhiệt độ, độ ẩm, gió, lượng mưa"
+          ],
+          "answer": 3,
+          "why": "Nhân tố sinh thái vô sinh là các yếu tố không sống của tự nhiên (ánh sáng, nhiệt độ, độ ẩm, gió, mưa, đất đá...); thực vật, động vật, vi sinh vật và con người là nhân tố hữu sinh."
+        },
+        {
+          "id": "b17-q3",
+          "q": "Cá rô phi ở Việt Nam chết ở nhiệt độ dưới 5,6 °C và trên 42 °C, phát triển thuận lợi nhất ở 30 °C. Theo khái niệm giới hạn sinh thái, 5,6 °C và 42 °C lần lượt gọi là gì?",
+          "options": [
+            "Khoảng thuận lợi của cá rô phi",
+            "Ngưỡng sinh trưởng tối ưu",
+            "Giới hạn dưới và giới hạn trên (điểm gây chết)",
+            "Điểm cực thuận dưới và điểm cực thuận trên"
+          ],
+          "answer": 2,
+          "why": "Giới hạn sinh thái là giới hạn chịu đựng của cơ thể sinh vật đối với một nhân tố sinh thái nhất định. Với cá rô phi: 5,6 °C là giới hạn dưới, 42 °C là giới hạn trên, và 30 °C là điểm cực thuận."
+        },
+        {
+          "id": "b17-q4",
+          "q": "Đặc điểm hình thái nào sau đây thường gặp ở cây ưa bóng sống dưới tán rừng rậm so với cây ưa sáng sống nơi quang đãng?",
+          "options": [
+            "Lá nhỏ, hẹp, xanh nhạt, mô giậu phát triển nhiều tầng, xếp nghiêng",
+            "Thân phân cành mạnh từ gốc, tán lá rộng hình vòm đón nắng gắt",
+            "Lá lớn, xanh sẫm, mô giậu kém phát triển, xếp ngang hứng sáng",
+            "Lớp cutin rất dày, lá biến thành gai để hạn chế thoát hơi nước"
+          ],
+          "answer": 2,
+          "why": "Cây ưa bóng thích nghi với điều kiện ánh sáng yếu nên có phiến lá lớn, mỏng, màu xanh thẫm (nhiều diệp lục), mô giậu kém phát triển và xếp nằm ngang để tăng diện tích thu nhận ánh sáng."
+        }
+      ]
+    },
+    {
+      "id": "b18",
+      "title": "Ánh sáng, nhiệt độ & cạnh tranh cùng loài",
+      "emoji": "🐻‍❄️",
+      "level": "Trung bình",
+      "idea": "Sinh vật thích nghi với ánh sáng, nhiệt độ; khi mật độ quá cao, các cá thể cùng loài cạnh tranh nhau.",
+      "facts": [
+        "Theo khả năng thích nghi ánh sáng, động vật chia 2 nhóm: ưa sáng và ưa tối.",
+        "Thú vùng lạnh: cơ thể lớn, lông và mỡ dày, tai đuôi nhỏ ngắn để giữ nhiệt.",
+        "Chim và thú là sinh vật hằng nhiệt.",
+        "Tự tỉa thưa ở thực vật, ăn thịt đồng loại khi thiếu thức ăn là cạnh tranh cùng loài."
+      ],
+      "formula": "Hằng nhiệt: chim, thú",
+      "questions": [
+        {
+          "id": "b18-q1",
+          "q": "Dựa vào khả năng thích nghi với các điều kiện chiếu sáng khác nhau, động vật được chia thành hai nhóm nào?",
+          "options": [
+            "Động vật ăn thịt và động vật ăn thực vật",
+            "Động vật ưa ẩm và động vật ưa khô",
+            "Động vật biến nhiệt và động vật hằng nhiệt",
+            "Động vật ưa sáng và động vật ưa tối"
+          ],
+          "answer": 3,
+          "why": "Theo SGK Sinh học 9 Bài 42, động vật được chia thành nhóm ưa sáng (hoạt động ban ngày như trâu, bò, gà, chim chào mào...) và nhóm ưa tối (hoạt động ban đêm hoặc sống trong hang như dơi, cú mèo, giun đất...)."
+        },
+        {
+          "id": "b18-q2",
+          "q": "So với các loài thú sống ở vùng nhiệt đới nóng, các loài thú cùng họ sống ở vùng lạnh (vùng ôn đới, Bắc Cực) thường có đặc điểm thích nghi nào về hình thái?",
+          "options": [
+            "Là động vật biến nhiệt nên tự hạ thân nhiệt theo môi trường",
+            "Cơ thể mảnh, không có lớp mỡ dưới da để di chuyển nhanh hơn",
+            "Cơ thể lớn, lông và mỡ dày, tai đuôi nhỏ ngắn để giữ nhiệt",
+            "Cơ thể nhỏ, lông thưa, tai và đuôi dài giúp tăng cường tản nhiệt"
+          ],
+          "answer": 2,
+          "why": "Động vật hằng nhiệt ở vùng lạnh thường có kích thước cơ thể lớn (giảm tỉ lệ diện tích bề mặt trên thể tích cơ thể S/V), lớp lông và mỡ dày, các bộ phận nhô ra (tai, đuôi) nhỏ ngắn để hạn chế mất nhiệt."
+        },
+        {
+          "id": "b18-q3",
+          "q": "Nhóm sinh vật nào sau đây là sinh vật hằng nhiệt (nhiệt độ cơ thể ổn định, ít phụ thuộc vào nhiệt độ môi trường)?",
+          "options": [
+            "Các loài cá, lưỡng cư và bò sát",
+            "Các loài côn trùng và giun đốt",
+            "Các loài chim và thú (động vật có vú)",
+            "Các loài thực vật bậc cao và nấm"
+          ],
+          "answer": 2,
+          "why": "Sinh vật hằng nhiệt chỉ gồm chim và thú (trong đó có con người); các nhóm sinh vật còn lại (vi sinh vật, thực vật, động vật không xương sống, cá, lưỡng cư, bò sát) đều là sinh vật biến nhiệt."
+        },
+        {
+          "id": "b18-q4",
+          "q": "Hiện tượng tự tỉa thưa ở thực vật khi cây mọc quá dày hoặc hiện tượng một số loài động vật ăn thịt đồng loại khi thiếu thức ăn là biểu hiện của mối quan hệ nào?",
+          "options": [
+            "Quan hệ cạnh tranh cùng loài",
+            "Quan hệ kí sinh - vật chủ",
+            "Quan hệ cộng sinh khác loài",
+            "Quan hệ hỗ trợ cùng loài"
+          ],
+          "answer": 0,
+          "why": "Khi mật độ cá thể quá cao, nguồn sống khan hiếm, các cá thể cùng loài cạnh tranh nhau về ánh sáng, nước, muối khoáng và thức ăn dẫn đến tự tỉa thưa hoặc tách đàn."
+        }
+      ]
+    },
+    {
+      "id": "b19",
+      "title": "Quan hệ giữa các sinh vật",
+      "emoji": "🤝",
+      "level": "Trung bình",
+      "idea": "Các sinh vật khác loài có quan hệ hỗ trợ hoặc đối địch; cùng loài có hỗ trợ hoặc cạnh tranh.",
+      "facts": [
+        "Cộng sinh: hai loài cùng có lợi, ví dụ vi khuẩn nốt sần trong rễ cây họ Đậu.",
+        "Hội sinh: một loài có lợi, loài kia không lợi cũng không hại, ví dụ phong lan bám thân cây gỗ.",
+        "Nửa kí sinh: cây tầm gửi hút nước, muối khoáng từ cây chủ nhưng vẫn tự quang hợp.",
+        "Hỗ trợ cùng loài: cây mọc thành cụm, trâu bò sống thành đàn giúp chống gió bão, kiếm ăn và tự vệ."
+      ],
+      "formula": "Cộng sinh (+ +) · Hội sinh (+ 0) · Kí sinh (+ −)",
+      "questions": [
+        {
+          "id": "b19-q1",
+          "q": "Cặp sinh vật nào sau đây biểu hiện mối quan hệ cộng sinh (hợp tác chặt chẽ, cùng có lợi)?",
+          "options": [
+            "Cây phong lan bám trên thân cây gỗ lớn",
+            "Vi khuẩn nốt sần sống trong rễ cây họ Đậu",
+            "Cá ép bám vào cá lớn để được đưa đi xa",
+            "Dây tơ hồng sống bám trên tán cây xanh"
+          ],
+          "answer": 1,
+          "why": "Vi khuẩn cố định đạm (Rhizobium) cung cấp đạm cho cây họ Đậu và nhận chất hữu cơ từ rễ cây — cả hai cùng có lợi (cộng sinh). Phong lan bám cây gỗ và cá ép bám cá lớn là hội sinh; dây tơ hồng là kí sinh."
+        },
+        {
+          "id": "b19-q2",
+          "q": "Quan hệ hội sinh khác loài có đặc điểm gì?",
+          "options": [
+            "Một loài có lợi trực tiếp, loài kia bị hại rõ rệt",
+            "Cả hai loài cùng tham gia và đều nhận được lợi ích",
+            "Cả hai loài cùng cạnh tranh và kìm hãm lẫn nhau",
+            "Một loài có lợi, loài kia không lợi cũng không hại"
+          ],
+          "answer": 3,
+          "why": "Theo bảng quan hệ khác loài trong SGK Sinh học 9 Bài 44: Cộng sinh (cả hai cùng có lợi), Hội sinh (một bên có lợi, bên kia không lợi không hại), Cạnh tranh / Kí sinh / Sinh vật ăn sinh vật khác là quan hệ đối địch."
+        },
+        {
+          "id": "b19-q3",
+          "q": "Cây tầm gửi sống trên thân cây gỗ lớn (hút nước và muối khoáng từ cây chủ, tự quang hợp được) thuộc loại quan hệ sinh thái nào?",
+          "options": [
+            "Hội sinh",
+            "Cạnh tranh",
+            "Cộng sinh",
+            "Nửa kí sinh"
+          ],
+          "answer": 3,
+          "why": "Cây tầm gửi có lá xanh tự quang hợp tạo chất hữu cơ nhưng rễ đâm vào thân cây chủ để hút nước và muối khoáng, nên đây là quan hệ nửa kí sinh (so với dây tơ hồng là kí sinh hoàn toàn)."
+        },
+        {
+          "id": "b19-q4",
+          "q": "Trong sản xuất nông nghiệp, việc trồng các cây thông thành từng cụm, từng đám hoặc thả trâu bò sống thành đàn đem lại lợi ích chủ yếu gì từ mối quan hệ cùng loài?",
+          "options": [
+            "Tăng hỗ trợ cùng loài giúp chống gió bão, kiếm ăn và tự vệ",
+            "Loại bỏ hoàn toàn nhu cầu nước và ánh sáng của cây trồng",
+            "Giảm tối đa khả năng giao phối giữa các cá thể trong loài",
+            "Tăng cạnh tranh gay gắt nhằm loại bỏ hết cá thể khác loài"
+          ],
+          "answer": 0,
+          "why": "Sống thành nhóm giúp thực vật chống chọi tốt hơn với gió bão, hạn chế mất nước; động vật sống bầy đàn hỗ trợ nhau tìm kiếm thức ăn, phát hiện sớm và tự vệ trước kẻ thù."
+        }
+      ]
+    },
+    {
+      "id": "b20",
+      "title": "Quần thể & quần xã sinh vật",
+      "emoji": "🌳",
+      "level": "Trung bình",
+      "idea": "Quần thể là tập hợp cá thể cùng loài; quần xã gồm nhiều quần thể khác loài cùng sống trong một sinh cảnh.",
+      "facts": [
+        "Quần thể: các cá thể cùng loài, cùng nơi ở, cùng thời điểm (ví dụ rừng thông nhựa).",
+        "Đặc trưng của quần thể: tỉ lệ giới tính, thành phần nhóm tuổi, mật độ.",
+        "Tháp tuổi đáy rộng, đỉnh nhọn: quần thể đang phát triển, xu hướng tăng mạnh.",
+        "Khống chế sinh học: loài này kìm hãm loài khác nhờ quan hệ đối địch; loài ưu thế có số lượng nhiều, sinh khối lớn."
+      ],
+      "formula": "Quần thể = cùng loài · Quần xã = nhiều loài",
+      "questions": [
+        {
+          "id": "b20-q1",
+          "q": "Tập hợp sinh vật nào sau đây là một quần thể sinh vật tự nhiên?",
+          "options": [
+            "Các loài chim sống trong Vườn quốc gia Cúc Phương",
+            "Các cây thông nhựa trong một rừng thông ở vùng núi Đông Bắc",
+            "Các con cá sống trong một cái ao tự nhiên",
+            "Một lồng gà bán ngoài chợ"
+          ],
+          "answer": 1,
+          "why": "Quần thể sinh vật là tập hợp các cá thể cùng loài, cùng sống trong một khoảng không gian và thời gian xác định và có khả năng sinh sản tạo thế hệ mới. Cá trong ao và chim trong rừng gồm nhiều loài khác nhau; gà trong lồng là tập hợp ngẫu nhiên nhân tạo."
+        },
+        {
+          "id": "b20-q2",
+          "q": "Ba đặc trưng cơ bản của một quần thể sinh vật được học trong chương trình Sinh học 9 là gì?",
+          "options": [
+            "Chuỗi thức ăn, lưới thức ăn và sinh cảnh",
+            "Loài đặc trưng, giới hạn sinh thái và cân bằng sinh học",
+            "Độ đa dạng, độ nhiều và loài ưu thế",
+            "Tỉ lệ giới tính, thành phần nhóm tuổi và mật độ quần thể"
+          ],
+          "answer": 3,
+          "why": "Ba đặc trưng cơ bản của quần thể sinh vật gồm: tỉ lệ giới tính, thành phần nhóm tuổi (trước sinh sản, sinh sản, sau sinh sản) và mật độ quần thể."
+        },
+        {
+          "id": "b20-q3",
+          "q": "Một quần thể có tháp tuổi dạng phát triển (đáy rộng, đỉnh nhọn) phản ánh điều gì?",
+          "options": [
+            "Số lượng cá thể ở nhóm tuổi trước sinh sản rất lớn, kích thước quần thể đang có xu hướng tăng mạnh",
+            "Nhóm tuổi sau sinh sản chiếm ưu thế tuyệt đối, quần thể đang suy giảm",
+            "Số lượng cá thể ở nhóm tuổi trước sinh sản bằng nhóm tuổi sinh sản, quần thể ổn định",
+            "Quần thể sắp bị tuyệt chủng trong tự nhiên"
+          ],
+          "answer": 0,
+          "why": "Tháp tuổi dạng phát triển có đáy rộng chứng tỏ tỉ lệ sinh cao, số cá thể nhóm tuổi trước sinh sản lớn hơn nhóm sinh sản nên quần thể sẽ tăng trưởng về số lượng."
+        },
+        {
+          "id": "b20-q4",
+          "q": "Khống chế sinh học trong quần xã sinh vật là hiện tượng gì?",
+          "options": [
+            "Một loài ngoại lai xâm nhập và tiêu diệt toàn bộ loài bản địa",
+            "Dùng thuốc hóa học để tiêu diệt hoàn toàn sâu hại trong quần xã",
+            "Số lượng loài này bị loài khác kìm hãm nhờ quan hệ đối địch",
+            "Các cá thể trong một quần thể tự tăng số lượng không giới hạn"
+          ],
+          "answer": 2,
+          "why": "Khống chế sinh học là hiện tượng số lượng cá thể của một quần thể bị số lượng cá thể của quần thể khác trong quần xã kìm hãm thông qua các mối quan hệ đối địch như cạnh tranh, kí sinh, sinh vật ăn sinh vật khác (ví dụ: mèo khống chế chuột, chim sâu khống chế sâu ăn lá), giúp giữ cân bằng sinh học."
+        }
+      ]
+    },
+    {
+      "id": "b22",
+      "title": "Ô nhiễm & tài nguyên thiên nhiên",
+      "emoji": "♻️",
+      "level": "Trung bình",
+      "idea": "Ô nhiễm môi trường do CO2, thuốc bảo vệ thực vật...; tài nguyên thiên nhiên được chia thành tái sinh, không tái sinh và năng lượng vĩnh cửu.",
+      "facts": [
+        "CO2 tăng quá mức gây hiệu ứng nhà kính làm Trái Đất nóng lên.",
+        "Lạm dụng thuốc bảo vệ thực vật: tồn dư, tích tụ qua chuỗi thức ăn và tiêu diệt thiên địch.",
+        "Tài nguyên tái sinh: đất, nước và sinh vật.",
+        "Lập khu bảo tồn, vườn quốc gia, trồng và khai thác rừng hợp lí giữ đa dạng sinh học."
+      ],
+      "formula": "Tài nguyên tái sinh: đất, nước, sinh vật",
+      "questions": [
+        {
+          "id": "b22-q1",
+          "q": "Khí nào sau đây khi tăng quá mức trong khí quyển là nguyên nhân chủ yếu gây ra hiệu ứng nhà kính làm Trái Đất nóng lên?",
+          "options": [
+            "Khí cacbonic (CO2)",
+            "Khí ôxi (O2)",
+            "Khí nitơ (N2)",
+            "Hơi thủy ngân"
+          ],
+          "answer": 0,
+          "why": "Sự đốt cháy nhiên liệu hóa thạch và chặt phá rừng làm tăng nhanh nồng độ khí CO2 (cùng với CH4...), giữ lại bức xạ nhiệt và gây hiệu ứng nhà kính làm biến đổi khí hậu toàn cầu."
+        },
+        {
+          "id": "b22-q2",
+          "q": "Vì sao việc lạm dụng thuốc bảo vệ thực vật (thuốc trừ sâu, thuốc diệt cỏ) hóa học gây nguy hại lâu dài cho cả hệ sinh thái và sức khỏe con người?",
+          "options": [
+            "Vì thuốc biến đổi ngay toàn bộ cây trồng thành thể đa bội lẻ (3n)",
+            "Vì thuốc làm tăng mạnh nồng độ khí ôxi hòa tan trong nguồn nước",
+            "Vì thuốc chỉ diệt sinh vật sản xuất mà không tác động tới sâu hại",
+            "Vì thuốc tồn dư, tích tụ qua chuỗi thức ăn và tiêu diệt thiên địch"
+          ],
+          "answer": 3,
+          "why": "Thuốc bảo vệ thực vật hóa học khó phân hủy sẽ tích tụ trong đất, nước, cơ thể sinh vật và truyền qua chuỗi thức ăn tới người, đồng thời tiêu diệt thiên địch làm bùng phát dịch hại thứ cấp."
+        },
+        {
+          "id": "b22-q3",
+          "q": "Trong cách phân loại tài nguyên thiên nhiên ở Sinh học 9, nhóm nào sau đây gồm các tài nguyên tái sinh?",
+          "options": [
+            "Năng lượng mặt trời, năng lượng gió, năng lượng thủy triều",
+            "Quặng sắt, quặng bôxit, đá vôi",
+            "Than đá, dầu mỏ, khí đốt tự nhiên",
+            "Tài nguyên đất, tài nguyên nước và tài nguyên sinh vật"
+          ],
+          "answer": 3,
+          "why": "Theo SGK Sinh học 9 Bài 58: Tài nguyên không tái sinh gồm khoáng sản, dầu mỏ, than đá; Tài nguyên tái sinh gồm đất, nước, sinh vật; Tài nguyên năng lượng vĩnh cửu gồm bức xạ mặt trời, gió, sóng, thủy triều."
+        },
+        {
+          "id": "b22-q4",
+          "q": "Biện pháp nào sau đây vừa góp phần bảo vệ đa dạng sinh học các hệ sinh thái rừng, vừa giúp điều hòa khí hậu và chống xói mòn đất hiệu quả nhất?",
+          "options": [
+            "Tăng cường săn bắt các loài động vật ăn thịt đầu bảng trong rừng",
+            "Lập khu bảo tồn, vườn quốc gia, trồng và khai thác rừng hợp lí",
+            "Đốt nương làm rẫy liên tục trên vùng đất dốc để trồng hoa màu",
+            "Khai thác trắng toàn bộ rừng tự nhiên để mở rộng đất công nghiệp"
+          ],
+          "answer": 1,
+          "why": "Thành lập khu bảo tồn thiên nhiên/vườn quốc gia và trồng cây gây rừng, khai thác hợp lí là những biện pháp cốt lõi trong SGK Sinh học 9 Bài 59–60 nhằm giữ cân bằng sinh thái và bảo vệ nguồn gen."
+        }
+      ]
+    },
+    {
+      "id": "b3",
+      "title": "Lai hai cặp tính trạng",
+      "emoji": "🧬",
+      "level": "Khó",
+      "idea": "Các cặp gen nằm trên các cặp NST tương đồng khác nhau thì phân li độc lập, tạo nhiều biến dị tổ hợp.",
+      "facts": [
+        "Biến dị tổ hợp là sự tổ hợp lại tính trạng của bố mẹ tạo kiểu hình khác ở đời con.",
+        "Quy luật phân li độc lập: cặp gen nằm trên các cặp NST tương đồng khác nhau.",
+        "AaBb tạo tối đa 4 loại giao tử; AaBb × AaBb cho A_bb = 3/16, aabb = 1/16.",
+        "AaBb × aabb cho tỉ lệ kiểu hình 1 : 1 : 1 : 1."
+      ],
+      "formula": "AaBb × AaBb → 9 : 3 : 3 : 1",
+      "questions": [
+        {
+          "id": "b3-q1",
+          "q": "Biến dị tổ hợp là gì?",
+          "options": [
+            "Sự biến đổi đột ngột, không định hướng trong cấu trúc hóa học của gen",
+            "Sự thay đổi bất thường về số lượng cặp nhiễm sắc thể trong tế bào con",
+            "Sự tổ hợp lại tính trạng của bố mẹ tạo kiểu hình khác bố mẹ ở đời con",
+            "Sự biến đổi kiểu hình đồng loạt do tác động trực tiếp của môi trường"
+          ],
+          "answer": 2,
+          "why": "Biến dị tổ hợp là sự sắp xếp, tổ hợp lại các gen/tính trạng vốn có ở bố mẹ trong quá trình giảm phân và thụ tinh, tạo ra kiểu hình khác bố mẹ (ví dụ: hạt vàng nhăn và hạt xanh trơn ở F2)."
+        },
+        {
+          "id": "b3-q2",
+          "q": "Cơ sở của quy luật phân li độc lập là các cặp nhân tố di truyền (cặp gen) nằm trên:",
+          "options": [
+            "Các thành phần tế bào chất nằm ngoài nhân",
+            "Vùng không tương đồng trên NST giới tính Y",
+            "Cùng một chiếc nhiễm sắc thể trong cặp tương đồng",
+            "Các cặp nhiễm sắc thể tương đồng khác nhau"
+          ],
+          "answer": 3,
+          "why": "Các cặp gen quy định các tính trạng khác nhau nằm trên các cặp nhiễm sắc thể tương đồng khác nhau sẽ phân li độc lập trong quá trình phát sinh giao tử."
+        },
+        {
+          "id": "b3-q3",
+          "q": "Biết các gen phân li độc lập, trội hoàn toàn. Cơ thể có kiểu gen AaBb giảm phân bình thường tạo ra tối đa bao nhiêu loại giao tử và tỉ lệ kiểu gen đồng hợp lặn (aabb) ở đời con của phép lai AaBb × AaBb là bao nhiêu?",
+          "options": [
+            "4 loại giao tử; tỉ lệ aabb là 3/16",
+            "8 loại giao tử; tỉ lệ aabb là 1/8",
+            "4 loại giao tử; tỉ lệ aabb là 1/16",
+            "2 loại giao tử; tỉ lệ aabb là 1/4"
+          ],
+          "answer": 2,
+          "why": "Kiểu gen AaBb giảm phân tạo 4 loại giao tử với tỉ lệ bằng nhau: AB, Ab, aB, ab (mỗi loại 1/4). Khi lai AaBb × AaBb, tỉ lệ aabb = 1/4 × 1/4 = 1/16."
+        },
+        {
+          "id": "b3-q4",
+          "q": "Ở đậu Hà Lan, gen A: thân cao, a: thân thấp; gen B: hạt vàng, b: hạt xanh (trội hoàn toàn, phân li độc lập). Khi cho cây dị hợp tử hai cặp gen (AaBb) tự thụ phấn, tỉ lệ cây thân cao, hạt xanh (A_bb) thu được ở đời con theo lí thuyết là bao nhiêu?",
+          "options": [
+            "1/16",
+            "3/16",
+            "6/16",
+            "9/16"
+          ],
+          "answer": 1,
+          "why": "Xét riêng từng cặp: Aa × Aa cho 3/4 thân cao (A_); Bb × Bb cho 1/4 hạt xanh (bb). Tỉ lệ cây thân cao, hạt xanh = 3/4 × 1/4 = 3/16."
+        },
+        {
+          "id": "b3-q5",
+          "q": "Cho các gen phân li độc lập và trội hoàn toàn. Phép lai nào sau đây cho đời con có tỉ lệ phân li kiểu hình là 1 : 1 : 1 : 1?",
+          "options": [
+            "AaBb × aabb",
+            "AaBb × AaBb",
+            "AABb × AaBB",
+            "AABB × aabb"
+          ],
+          "answer": 0,
+          "why": "Phép lai phân tích cơ thể dị hợp 2 cặp gen (AaBb × aabb) cho 4 loại giao tử ở AaBb (AB, Ab, aB, ab) kết hợp với 1 loại giao tử ab, tạo 4 kiểu gen (AaBb, Aabb, aaBb, aabb) tương ứng 4 kiểu hình tỉ lệ 1 : 1 : 1 : 1."
+        }
+      ]
+    },
+    {
+      "id": "b5",
+      "title": "Nguyên phân & giảm phân",
+      "emoji": "🔬",
+      "level": "Khó",
+      "idea": "Nguyên phân nhân đôi bộ NST cho tế bào con; giảm phân tạo giao tử đơn bội; thụ tinh khôi phục bộ 2n.",
+      "facts": [
+        "Nguyên phân duy trì ổn định bộ NST 2n qua các thế hệ tế bào và sinh sản vô tính.",
+        "Kì giữa I giảm phân: từng cặp NST kép tương đồng xếp thành 2 hàng trên mặt phẳng xích đạo.",
+        "Sinh sản hữu tính duy trì 2n nhờ phối hợp nguyên phân, giảm phân và thụ tinh.",
+        "Một tế bào 2n nguyên phân k lần tạo 2^k tế bào; ở kì sau, NST kép tách thành NST đơn nên số NST gấp đôi 2n."
+      ],
+      "formula": "Nguyên phân k lần: 2^k tế bào",
+      "questions": [
+        {
+          "id": "b5-q1",
+          "q": "Ý nghĩa cơ bản về mặt di truyền của quá trình nguyên phân là gì?",
+          "options": [
+            "Duy trì ổn định bộ NST 2n qua các thế hệ tế bào và sinh sản vô tính",
+            "Làm giảm một nửa hàm lượng ADN trong nhân tế bào con sau mỗi lần chia",
+            "Tạo ra các giao tử mang bộ NST đơn bội (n) phục vụ quá trình thụ tinh",
+            "Tạo ra nguồn biến dị tổ hợp phong phú giúp sinh vật thích nghi môi trường"
+          ],
+          "answer": 0,
+          "why": "Nguyên phân giúp sao chép nguyên vẹn bộ NST 2n từ tế bào mẹ sang 2 tế bào con, giữ ổn định bộ NST đặc trưng của loài qua các thế hệ tế bào và cơ thể sinh sản vô tính."
+        },
+        {
+          "id": "b5-q2",
+          "q": "Điểm khác biệt đặc trưng trong sắp xếp NST ở kì giữa I của giảm phân so với kì giữa của nguyên phân là gì?",
+          "options": [
+            "Các NST dãn xoắn hoàn toàn thành sợi mảnh trong nhân tế bào",
+            "Các NST kép xếp thành 1 hàng duy nhất ở mặt phẳng xích đạo",
+            "Các NST đơn tách nhau ở tâm động rồi phân li về hai cực",
+            "Từng cặp NST kép tương đồng xếp thành 2 hàng ở mặt phẳng xích đạo"
+          ],
+          "answer": 3,
+          "why": "Ở kì giữa I của giảm phân, từng cặp NST kép tương đồng tập trung và xếp song song thành 2 hàng trên mặt phẳng xích đạo của thoi phân bào."
+        },
+        {
+          "id": "b5-q3",
+          "q": "Vì sao ở các loài sinh sản hữu tính, bộ NST đặc trưng (2n) được duy trì ổn định qua các thế hệ cơ thể?",
+          "options": [
+            "Nhờ sự phối hợp giữa nguyên phân, giảm phân và thụ tinh",
+            "Nhờ chỉ có quá trình nguyên phân diễn ra liên tiếp ở hợp tử",
+            "Nhờ cả giao tử đực và giao tử cái đều mang bộ NST 2n",
+            "Nhờ quá trình giảm phân nhân đôi số lượng NST lên mức 4n"
+          ],
+          "answer": 0,
+          "why": "Giảm phân tạo giao tử mang bộ NST đơn bội (n); thụ tinh kết hợp giao tử đực (n) và giao tử cái (n) khôi phục bộ NST lưỡng bội (2n) ở hợp tử; nguyên phân phát triển hợp tử thành cơ thể trưởng thành."
+        },
+        {
+          "id": "b5-q4",
+          "q": "Một tế bào sinh dưỡng của cây đậu Hà Lan (2n = 14) tiến hành nguyên phân liên tiếp 4 lần. Số tế bào con tạo thành và tổng số NST có trong tất cả các tế bào con là bao nhiêu?",
+          "options": [
+            "16 tế bào con và 224 NST",
+            "16 tế bào con và 112 NST",
+            "8 tế bào con và 112 NST",
+            "32 tế bào con và 448 NST"
+          ],
+          "answer": 0,
+          "why": "Số tế bào con sau 4 lần nguyên phân = 2^4 = 16 tế bào. Mỗi tế bào con đều mang bộ NST 2n = 14, nên tổng số NST = 16 × 14 = 224 NST."
+        },
+        {
+          "id": "b5-q5",
+          "q": "Ở ruồi giấm (2n = 8), một tế bào sinh dưỡng đang ở kì sau của quá trình nguyên phân có số lượng nhiễm sắc thể là bao nhiêu?",
+          "options": [
+            "16 NST kép",
+            "16 NST đơn",
+            "8 NST đơn",
+            "8 NST kép"
+          ],
+          "answer": 1,
+          "why": "Ở kì sau nguyên phân, mỗi NST kép tách nhau ở tâm động thành 2 NST đơn phân li về 2 cực tế bào, nên số lượng NST trong tế bào tăng gấp đôi ở trạng thái đơn: 4n = 16 NST đơn."
+        }
+      ]
+    },
+    {
+      "id": "b6",
+      "title": "Phát sinh giao tử & di truyền giới tính",
+      "emoji": "🐣",
+      "level": "Khó",
+      "idea": "Giảm phân ở tế bào sinh dục tạo giao tử mang bộ NST n; cơ chế xác định giới tính và di truyền liên kết.",
+      "facts": [
+        "1 tế bào sinh tinh → 4 tinh trùng (n); 1 tế bào sinh trứng → 1 trứng + 3 thể cực.",
+        "Môi trường cung cấp NST mới cho 2n nguyên phân k lần: (2^k − 1)·2n.",
+        "Bố XY tạo tinh trùng X, Y tỉ lệ 1 : 1, mẹ XX chỉ tạo trứng X nên nam : nữ xấp xỉ 1 : 1.",
+        "Di truyền liên kết: các gen trên cùng một NST cùng phân li về giao tử."
+      ],
+      "formula": "1 tế bào sinh tinh → 4 tinh trùng (n)",
+      "questions": [
+        {
+          "id": "b6-q1",
+          "q": "Có 5 tế bào sinh tinh của ruồi giấm (2n = 8) giảm phân bình thường tạo tinh trùng. Số tinh trùng được tạo thành và số lượng NST trong mỗi tinh trùng lần lượt là:",
+          "options": [
+            "20 tinh trùng, mỗi tinh trùng có 8 NST",
+            "20 tinh trùng, mỗi tinh trùng có 4 NST",
+            "10 tinh trùng, mỗi tinh trùng có 8 NST",
+            "5 tinh trùng, mỗi tinh trùng có 4 NST"
+          ],
+          "answer": 1,
+          "why": "1 tế bào sinh tinh (2n) giảm phân tạo 4 tinh trùng (n). Vậy 5 tế bào sinh tinh tạo 5 × 4 = 20 tinh trùng, mỗi tinh trùng mang n = 4 NST."
+        },
+        {
+          "id": "b6-q2",
+          "q": "Có 3 tế bào sinh trứng của một loài động vật (2n = 24) giảm phân bình thường. Kết quả thu được bao nhiêu tế bào trứng và bao nhiêu thể cực?",
+          "options": [
+            "12 tế bào trứng (n = 12) và 0 thể cực",
+            "6 tế bào trứng (n = 12) và 6 thể cực",
+            "3 tế bào trứng (2n = 24) và 9 thể cực",
+            "3 tế bào trứng (n = 12) và 9 thể cực"
+          ],
+          "answer": 3,
+          "why": "1 tế bào sinh trứng qua giảm phân tạo 1 tế bào trứng (n) và 3 thể cực (tiêu biến). Với 3 tế bào sinh trứng sẽ tạo 3 trứng (mỗi trứng mang n = 12 NST) và 9 thể cực."
+        },
+        {
+          "id": "b6-q3",
+          "q": "Một tế bào sinh dưỡng có bộ NST 2n = 10 tiến hành nguyên phân liên tiếp 3 lần. Tổng số NST đơn mới tương đương mà môi trường nội bào phải cung cấp cho quá trình này là bao nhiêu?",
+          "options": [
+            "70 NST",
+            "30 NST",
+            "80 NST",
+            "40 NST"
+          ],
+          "answer": 0,
+          "why": "Số NST đơn môi trường cung cấp qua k lần nguyên phân của 1 tế bào = 2n × (2^k - 1) = 10 × (2^3 - 1) = 10 × 7 = 70 NST."
+        },
+        {
+          "id": "b6-q4",
+          "q": "Vì sao trong tự nhiên tỉ lệ con trai và con gái ở người thường xấp xỉ 1 : 1?",
+          "options": [
+            "Do mẹ (XX) tạo hai loại trứng X và Y ngang nhau, còn bố (XY) tạo 1 loại",
+            "Do bố tạo tinh trùng X, Y tỉ lệ 1:1 còn mẹ chỉ tạo trứng X; thụ tinh ngẫu nhiên",
+            "Do tinh trùng X luôn khỏe hơn nhưng tinh trùng Y bơi nhanh hơn khi thụ tinh",
+            "Do số lượng cặp NST thường quyết định trực tiếp tỉ lệ giới tính ở hợp tử"
+          ],
+          "answer": 1,
+          "why": "Ở người, nam giới dị giao tử (XY) tạo 50% tinh trùng X và 50% tinh trùng Y; nữ giới đồng giao tử (XX) tạo 100% trứng X. Thụ tinh ngẫu nhiên tạo 50% XX (gái) và 50% XY (trai)."
+        },
+        {
+          "id": "b6-q5",
+          "q": "Trong thí nghiệm phát hiện ra di truyền liên kết ở ruồi giấm (2n = 8), Moocgan đã thu được kết quả gì khi cho ruồi đực F1 (thân xám, cánh dài, thu được từ P thuần chủng: thân xám, cánh dài × thân đen, cánh cụt) lai phân tích với ruồi cái thân đen, cánh cụt?",
+          "options": [
+            "Đời con đồng nhất có 100% kiểu hình ruồi thân xám, cánh dài",
+            "Đời con có 4 kiểu hình theo tỉ lệ 9 : 3 : 3 : 1 giống thí nghiệm Menđen",
+            "Đời con chỉ có 2 kiểu hình tỉ lệ 1 xám, dài : 1 đen, cụt",
+            "Đời con có 4 kiểu hình theo tỉ lệ 1 : 1 : 1 : 1 giống phân li độc lập"
+          ],
+          "answer": 2,
+          "why": "Các gen quy định màu sắc thân và hình dạng cánh cùng nằm trên 1 NST nên di truyền cùng nhau (liên kết gen). Ruồi đực F1 chỉ tạo 2 loại giao tử BV và bv, khi lai phân tích (bv) tạo 1 thân xám, cánh dài : 1 thân đen, cánh cụt."
+        }
+      ]
+    },
+    {
+      "id": "b9",
+      "title": "Bài tập ADN & tự nhân đôi",
+      "emoji": "🧮",
+      "level": "Khó",
+      "idea": "Vận dụng công thức chiều dài, số nuclêôtit, liên kết hiđrô và số nuclêôtit môi trường cung cấp khi ADN nhân đôi.",
+      "facts": [
+        "Tổng nuclêôtit N = 2·L/3,4; số chu kì xoắn C = N/20.",
+        "A = T, G = X và A + G = N/2.",
+        "Số liên kết hiđrô H = 2A + 3G.",
+        "ADN nhân đôi k lần cần môi trường cung cấp N·(2^k − 1) nuclêôtit."
+      ],
+      "formula": "N = 2·L/3,4; H = 2A + 3G",
+      "questions": [
+        {
+          "id": "b9-q1",
+          "q": "Một đoạn phân tử ADN có chiều dài L = 5100 Å. Tổng số nuclêôtit (N) và số chu kì xoắn (C) của đoạn ADN đó lần lượt là bao nhiêu?",
+          "options": [
+            "N = 3000 nuclêôtit và C = 150 chu kì xoắn",
+            "N = 1500 nuclêôtit và C = 75 chu kì xoắn",
+            "N = 3000 nuclêôtit và C = 300 chu kì xoắn",
+            "N = 6000 nuclêôtit và C = 300 chu kì xoắn"
+          ],
+          "answer": 0,
+          "why": "Áp dụng công thức: N = (L / 3,4) × 2 = (5100 / 3,4) × 2 = 3000 nuclêôtit. Số chu kì xoắn C = N / 20 = 3000 / 20 = 150 chu kì xoắn."
+        },
+        {
+          "id": "b9-q2",
+          "q": "Một gen có tổng số 2400 nuclêôtit, trong đó số nuclêôtit loại Ađênin (A) chiếm 20% tổng số nuclêôtit của gen. Số liên kết hiđrô (H) của gen đó là bao nhiêu?",
+          "options": [
+            "3120 liên kết",
+            "3000 liên kết",
+            "2880 liên kết",
+            "3600 liên kết"
+          ],
+          "answer": 0,
+          "why": "Ta có A = T = 20% × 2400 = 480 nu; G = X = 30% × 2400 = 720 nu. Số liên kết hiđrô H = 2A + 3G = 2 × 480 + 3 × 720 = 960 + 2160 = 3120 liên kết."
+        },
+        {
+          "id": "b9-q3",
+          "q": "Một gen có số nuclêôtit loại A là 400 và loại G là 600. Tổng số nuclêôtit và số liên kết hiđrô của gen đó lần lượt là:",
+          "options": [
+            "2000 nuclêôtit và 2200 liên kết hiđrô",
+            "2000 nuclêôtit và 2600 liên kết hiđrô",
+            "1000 nuclêôtit và 2600 liên kết hiđrô",
+            "2000 nuclêôtit và 2400 liên kết hiđrô"
+          ],
+          "answer": 1,
+          "why": "Tổng số nuclêôtit N = 2(A + G) = 2(400 + 600) = 2000 nuclêôtit. Số liên kết hiđrô H = 2A + 3G = 2(400) + 3(600) = 800 + 1800 = 2600 liên kết."
+        },
+        {
+          "id": "b9-q4",
+          "q": "Một phân tử ADN có 3000 nuclêôtit tiến hành tự nhân đôi liên tiếp 3 lần. Tổng số nuclêôtit tự do môi trường nội bào cần cung cấp cho quá trình trên là bao nhiêu?",
+          "options": [
+            "12000 nuclêôtit",
+            "9000 nuclêôtit",
+            "21000 nuclêôtit",
+            "24000 nuclêôtit"
+          ],
+          "answer": 2,
+          "why": "Số nuclêôtit tự do môi trường cung cấp khi 1 ADN nhân đôi k lần = N × (2^k - 1) = 3000 × (2^3 - 1) = 3000 × 7 = 21000 nuclêôtit."
+        }
+      ]
+    },
+    {
+      "id": "b10",
+      "title": "Phiên mã & dịch mã",
+      "emoji": "📜",
+      "level": "Khó",
+      "idea": "Mạch khuôn của gen làm khuôn tổng hợp mARN theo nguyên tắc bổ sung; mARN quy định trình tự axit amin của prôtêin.",
+      "facts": [
+        "Một gen dài L tổng hợp mARN có rN = N/2 = L/3,4 ribônuclêôtit.",
+        "Phiên mã theo bổ sung: A của mạch khuôn liên kết với U của mARN.",
+        "Prôtêin hoàn chỉnh có số axit amin = rN/3 − 2 (trừ mã kết thúc và axit amin mở đầu).",
+        "Gen dài 3060 Å tương ứng 900 cặp nuclêôtit."
+      ],
+      "formula": "rN = N/2; số axit amin = rN/3 − 2",
+      "questions": [
+        {
+          "id": "b10-q1",
+          "q": "Một đoạn mạch khuôn của gen có trình tự các nuclêôtit là: -A-T-G-X-X-T-A-G-. Trình tự các ribônuclêôtit của đoạn phân tử mARN được tổng hợp từ mạch khuôn đó là:",
+          "options": [
+            "-A-U-G-X-X-U-A-G-",
+            "-U-T-X-G-G-U-A-X-",
+            "-T-A-X-G-G-A-T-X-",
+            "-U-A-X-G-G-A-U-X-"
+          ],
+          "answer": 3,
+          "why": "Theo nguyên tắc bổ sung giữa mạch khuôn ADN và mARN: A(ADN) → U(ARN), T(ADN) → A(ARN), G(ADN) → X(ARN), X(ADN) → G(ARN). Do đó mạch mARN là -U-A-X-G-G-A-U-X-."
+        },
+        {
+          "id": "b10-q2",
+          "q": "Một gen có chiều dài 4080 Å thực hiện tổng hợp một phân tử mARN. Tổng số ribônuclêôtit của phân tử mARN đó là bao nhiêu?",
+          "options": [
+            "600 ribônuclêôtit",
+            "2400 ribônuclêôtit",
+            "1200 ribônuclêôtit",
+            "800 ribônuclêôtit"
+          ],
+          "answer": 2,
+          "why": "Tổng số nuclêôtit của gen N = (4080 / 3,4) × 2 = 2400 nuclêôtit. Vì mARN tổng hợp trên 1 mạch của gen nên số ribônuclêôtit rN = N / 2 = 2400 / 2 = 1200 ribônuclêôtit."
+        },
+        {
+          "id": "b10-q3",
+          "q": "Một phân tử mARN (gồm cả 1 bộ ba kết thúc) có 1200 ribônuclêôtit tham gia tổng hợp một phân tử prôtêin hoàn chỉnh (đã cắt bỏ axit amin mở đầu). Số lượng axit amin có trong phân tử prôtêin hoàn chỉnh đó là:",
+          "options": [
+            "298 axit amin",
+            "399 axit amin",
+            "398 axit amin",
+            "400 axit amin"
+          ],
+          "answer": 2,
+          "why": "Số bộ ba trên mARN = 1200 / 3 = 400. Trừ 1 bộ ba kết thúc không mã hóa và 1 axit amin mở đầu bị cắt bỏ khi tạo prôtêin hoàn chỉnh: số axit amin = 1200/3 - 2 = 398 axit amin."
+        },
+        {
+          "id": "b10-q4",
+          "q": "Một phân tử prôtêin hoàn chỉnh (đã cắt bỏ axit amin mở đầu) gồm 298 axit amin được tổng hợp từ một gen (mARN tương ứng có chứa 1 bộ ba kết thúc). Chiều dài của gen đã tổng hợp nên phân tử prôtêin đó là bao nhiêu?",
+          "options": [
+            "3039,6 Å",
+            "3060 Å",
+            "1530 Å",
+            "6120 Å"
+          ],
+          "answer": 1,
+          "why": "Số bộ ba trên mARN = 298 + 2 = 300 bộ ba. Suy ra số ribônuclêôtit của mARN rN = 300 × 3 = 900, nên tổng số nuclêôtit của gen N = 900 × 2 = 1800 nuclêôtit. Chiều dài gen L = (1800 / 2) × 3,4 = 3060 Å."
+        }
+      ]
+    }
+  ]
+}

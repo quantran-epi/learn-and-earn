@@ -54,3 +54,12 @@ Cột "Luật đúng là" là câu tự phát biểu, KHÔNG chép từ WHY. L�
 | english/e72-q1 | "wish" ước trái HIỆN TẠI ⇒ mệnh đề sau wish dùng quá khứ đơn; với to be dùng WERE cho mọi ngôi. |
 | english/e72-q2 | "wish" ước trái hiện tại ⇒ quá khứ đơn của động từ thường (know → knew). |
 | english/e72-q5 | wish + quá khứ đơn (had) = ước trái HIỆN TẠI; wish + had + V3 (had had) = ước trái QUÁ KHỨ. |
+
+## Sinh học (4)
+
+| id | Luật đúng là |
+|---|---|
+| biology/b1-q3 | Phương pháp phân tích các thế hệ lai: tạo dòng thuần, lai P khác nhau về một/vài cặp tính trạng tương phản, theo dõi riêng từng cặp qua các thế hệ rồi dùng toán thống kê tìm ra quy luật. |
+| biology/b1-q5 | Quy luật phân li: khi phát sinh giao tử, mỗi nhân tố di truyền trong cặp phân li về một giao tử (50% A : 50% a), không hoà trộn nên giữ nguyên bản chất như ở P. |
+| biology/b7-q4 | ADN mạch kép: A liên kết T bằng 2 liên kết hiđrô, G liên kết X bằng 3, nên A = T, G = X và A + G = T + X = N/2 (50%). Tỉ lệ (A + T)/(G + X) mang tính đặc trưng cho từng loài. |
+| biology/b21-q2 | Hệ sinh thái = quần xã sinh vật + sinh cảnh (môi trường vô sinh); các sinh vật tác động qua lại với nhau và với môi trường tạo thành một hệ thống hoàn chỉnh. |
