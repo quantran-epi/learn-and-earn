@@ -168,7 +168,7 @@ export async function bootStageEvent(cfg) {
       ${fb && !fb.isCorrect ? `<p class="q-why"><strong>Chưa đúng rồi — đã mất 1 ${heartsName}.</strong>${fb.explain ? ' ' + esc(fb.explain) : ''}</p>` : ''}
     </div>` : '';
     return `<div class="play-hud">
-      <div style="width:100%;max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:8px">
+      <div style="width:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:8px">
         <div class="top-clusters">
           <div class="row" style="min-width:0">
             <button type="button" class="ico back pe" data-act="back" aria-label="Quay lại">${ICON.back}</button>
@@ -182,7 +182,7 @@ export async function bootStageEvent(cfg) {
             </div>
           </div>
           <div class="row pe" style="flex:0 0 auto">
-            <div class="hud-card row" style="gap:10px;padding:6px 12px;align-items:center">
+            <div class="hud-card row" style="gap:10px;padding:6px 10px;align-items:center">
               <div style="text-align:center"><div style="font-size:10px;font-weight:600;opacity:.7;text-transform:uppercase">Giờ</div><div class="font-display tn" style="font-size:20px;font-weight:700;line-height:1;color:${urgent ? '#ff8a7a' : THEME_KIND === 'huong' ? '#153633' : '#fff6df'}">${fmtTimer(hud.timeLeft)}</div></div>
               <div style="width:1px;height:24px;opacity:.25;background:currentColor"></div>
               <div style="text-align:center"><div style="font-size:10px;font-weight:600;opacity:.7;text-transform:uppercase">${hud.combo >= 2 ? `Chuỗi ×${Math.min(4, hud.combo)}` : 'Điểm'}</div><div class="font-display tn" style="font-size:20px;font-weight:700;line-height:1;color:${THEME_KIND === 'huong' ? '#1c635c' : '#ffe082'}">${hud.runScore}</div></div>
@@ -274,7 +274,7 @@ export async function bootStageEvent(cfg) {
   function render() {
     if (!hud) return;
     let html = hud.mode === 'title' ? titleHTML() : playHTML();
-    if (hud.mode === 'paused' && !showRules) html += pauseHTML();
+    if (hud.mode === 'paused' && !showRules && !backConfirm) html += pauseHTML();
     if (showRules) html += rulesHTML();
     if (result && hud.mode === 'gameover') html += resultHTML();
     if (backConfirm) html += backConfirmHTML();
@@ -293,7 +293,7 @@ export async function bootStageEvent(cfg) {
     title: returnToTitle,
     back: () => { if (hud && (hud.mode === 'playing' || hud.mode === 'paused')) { engine.setPaused(true); backConfirm = true; render(); } else returnToTitle(); },
     confirmBack: () => { backConfirm = false; result = null; showRules = false; engine.setModeTitle(); render(); },
-    stay: () => { backConfirm = false; render(); },
+    stay: () => { backConfirm = false; if (hud && hud.mode === 'paused' && !showRules) engine.setPaused(false); render(); },
   };
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
@@ -312,6 +312,7 @@ export async function bootStageEvent(cfg) {
     }
     if (k === 'escape' || k === 'p') {
       if (showRules) { closeRules(); return; }
+      if (backConfirm) { if (k === 'escape') acts.stay(); return; }
       if (hud && hud.mode === 'playing') { engine.setPaused(true); render(); }
       else if (hud && hud.mode === 'paused') { engine.setPaused(false); render(); }
       return;

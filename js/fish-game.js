@@ -163,14 +163,16 @@ function playHTML() {
       <div class="top-clusters">
         <div class="row" style="min-width:0">
           <button type="button" class="ico back pe" data-act="back" aria-label="Quay lại" style="background:${biome.surfacePanel};border-color:${biome.surfaceBorder};color:#eaf7ff">${ICON.back}</button>
-          <div class="hud-text-shadow" style="min-width:0">
-            <div class="font-display" style="font-weight:700;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(cfg.name)}</div>
-            <div class="tn" style="font-size:11px;font-weight:600;opacity:.88;white-space:nowrap">${hud.correctCount}/${hud.totalQuestions || 10} đúng${hud.combo >= 2 ? ` · x${hud.combo}` : ''}</div>
+          <div class="hud-card" style="padding:6px 10px;background:${biome.surfacePanel};border-color:${biome.surfaceBorder};color:#eaf7ff">
+            <div class="font-display" style="font-weight:700;font-size:14px;line-height:1.2">${esc(cfg.name)}</div>
+            <div class="hearts${heartPulse ? ' beat' : ''}" aria-label="Mạng còn lại: ${hud.hearts}/${HEARTS}">${hearts}</div>
+            <div class="tn" style="font-size:11px;font-weight:600;opacity:.85;white-space:nowrap">${hud.correctCount}/${hud.totalQuestions || 10} đúng${hud.combo >= 2 ? ` · x${hud.combo}` : ''}</div>
           </div>
-          <div class="hearts${heartPulse ? ' beat' : ''}" key="${heartPulse}" aria-label="Mạng còn lại: ${hud.hearts}/${HEARTS}">${hearts}</div>
         </div>
         <div class="row pe" style="flex:0 0 auto">
-          <div class="font-display tn hud-text-shadow" style="font-weight:800;font-size:22px;color:${low ? '#ff8fa3' : biome.accent};margin-right:2px" aria-label="Thời gian còn lại: ${sec} giây">${sec}s</div>
+          <div class="hud-card row" style="gap:10px;padding:6px 10px;align-items:center;background:${biome.surfacePanel};border-color:${biome.surfaceBorder};color:#eaf7ff">
+            <div style="text-align:center"><div style="font-size:10px;font-weight:600;opacity:.7;text-transform:uppercase">Giờ</div><div class="font-display tn" style="font-size:20px;font-weight:700;line-height:1;color:${low ? '#ff8fa3' : biome.accent}" aria-label="Thời gian còn lại: ${sec} giây">${sec}s</div></div>
+          </div>
           <button type="button" class="ico" data-act="mute" aria-label="${prog.muted ? 'Bật âm thanh' : 'Tắt âm thanh'}" style="background:${biome.surfacePanel};border-color:${biome.surfaceBorder};color:#eaf7ff">${ICON.sound(prog.muted)}</button>
           <button type="button" class="ico" data-act="rules" aria-label="Luật chơi" style="background:${biome.surfacePanel};border-color:${biome.surfaceBorder};color:#eaf7ff">${ICON.help}</button>
           <button type="button" class="ico" data-act="pause" aria-label="Tạm dừng" style="background:${biome.surfacePanel};border-color:${biome.surfaceBorder};color:#eaf7ff">${ICON.pause}</button>
@@ -262,7 +264,7 @@ function render() {
   let html = '';
   if (hud.mode === 'title') html = titleHTML();
   else html = playHTML();
-  if (hud.mode === 'paused' && !showRules) html += pauseHTML();
+  if (hud.mode === 'paused' && !showRules && !backConfirm) html += pauseHTML();
   if (showRules) html += rulesHTML();
   if (result && hud.mode === 'gameover') html += resultHTML();
   if (backConfirm) html += backConfirmHTML();
@@ -281,7 +283,7 @@ const acts = {
   title: returnToTitle,
   back: () => { if (hud && (hud.mode === 'playing' || hud.mode === 'paused')) { engine.setPaused(true); backConfirm = true; render(); } else returnToTitle(); },
   confirmBack: () => { backConfirm = false; result = null; showRules = false; engine.setModeTitle(); render(); },
-  stay: () => { backConfirm = false; render(); },
+  stay: () => { backConfirm = false; if (hud && hud.mode === 'paused' && !showRules) engine.setPaused(false); render(); },
 };
 
 // Phím tắt: Enter/Space bắt đầu (title), P/Esc tạm dừng, M tiếng, R chơi lại vùng.
@@ -296,6 +298,7 @@ window.addEventListener('keydown', (e) => {
   }
   if (k === 'escape' || k === 'p') {
     if (showRules) { closeRules(); return; }
+    if (backConfirm) { if (k === 'escape') acts.stay(); return; }
     if (hud && hud.mode === 'playing') { engine.setPaused(true); render(); }
     else if (hud && hud.mode === 'paused') { engine.setPaused(false); render(); }
     return;
