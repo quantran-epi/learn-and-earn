@@ -97,6 +97,7 @@ export function maskedRewardIds(rewards = [], userId = '') {
   // Quà bí mật (tierOnly) LUÔN nằm trong tập ẩn — không phụ thuộc top 3 hay random,
   // để mọi món bí mật đều bị server xoá tên/icon cho tới khi đủ điều kiện.
   list.forEach((r) => { if (r.tierOnly) ids.add(r.id); });
+  // Quà tối thượng ẩn tới khi mở đủ 5 mảnh ghép (clientRewards tự xét riêng, đây là đánh dấu).
   // Giá gốc để mask không đổi khi khuyến mãi bật/tắt.
   [...list].sort((a, b) => baseCost(b) - baseCost(a)).slice(0, 3).forEach((r) => ids.add(r.id));
   const want = 3 + (hashStr(`${userId}|mask`) % 2); // 3 hoặc 4 món thêm

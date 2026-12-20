@@ -77,15 +77,16 @@ assert.ok(REWARDS.some((r) => /tai nghe|máy tính bảng/i.test(r.name)), 'miss
 assert.ok(REWARDS.length >= 25, `too few rewards: ${REWARDS.length}`);
 assert.ok(!REWARDS.some((r) => /huy hiệu|theme|vương miện/i.test(r.name)), 'badge/theme rewards must be removed');
 assert.equal(Math.min(...REWARDS.map((r) => r.cost)), 50, 'lowest reward cost must be 50');
-assert.ok(REWARDS.every((r) => r.cost >= 50 && r.cost <= 20760), 'reward cost outside 50-20760 range');
+assert.ok(REWARDS.every((r) => r.cost >= 50 && r.cost <= 63000), 'reward cost outside 50-63000 range');
 const cashTiers = REWARDS.filter((r) => r.name.includes('Tiền mặt'));
 assert.deepEqual(cashTiers.map((r) => r.cost), [...cashTiers.map((r) => r.cost)].sort((a, b) => a - b), 'cash costs must increase with denomination');
 assert.equal(new Set(REWARD_PRESETS.map((p) => p[4])).size, REWARD_PRESETS.length, 'duplicate reward preset callback keys');
 assert.ok(REWARD_PRESETS.every((p) => REWARDS.some((r) => r.cost === p[1] && r.name === p[3])), 'reward preset must match catalog');
 // Trần tuyệt đối: mọi quà ≤ 12.600 (120 ngày x 105 đ/ngày cho người chơi vừa phải).
 const DAY_CAP = 120, MED_POINTS = 173;
-assert.ok(REWARDS.every((r) => r.cost <= MED_POINTS * DAY_CAP), 'reward must be reachable within 120 days at 105 pts/day');
-for (const r of REWARDS.filter((x) => !x.mystery)) {
+// Quà tối thượng (ultra) là đích dài hạn nhiều tháng — miễn trần 120 ngày.
+assert.ok(REWARDS.every((r) => r.ultra || r.cost <= MED_POINTS * DAY_CAP), 'reward must be reachable within 120 days at 105 pts/day');
+for (const r of REWARDS.filter((x) => !x.mystery && !x.ultra)) {
   const days = Math.max(levelForCost(r.cost).days, Number(r.minDays) || 0, r.cost / MED_POINTS);
   assert.ok(days <= DAY_CAP, `${r.id} needs ${days.toFixed(0)} days, over the ${DAY_CAP}-day cap`);
 }
@@ -131,7 +132,7 @@ const maskA = maskedRewardIds(REWARDS, 'u:an');
 const maskB = maskedRewardIds(REWARDS, 'u:an');
 const top3 = [...REWARDS].filter((r) => !r.mystery).sort((a, b) => b.cost - a.cost).slice(0, 3);
 assert.ok(top3.every((r) => maskA.has(r.id)), '3 most valuable rewards are always masked');
-assert.ok(maskA.size >= 7 && maskA.size <= 8, `mask size should be 7-8, got ${maskA.size}`);
+assert.ok(maskA.size >= 6 && maskA.size <= 9, `mask size should be 6-9 (5 tierOnly + random), got ${maskA.size}`);
 assert.ok(REWARDS.filter((r) => r.tierOnly).every((r) => maskA.has(r.id)), 'all tierOnly rewards are always masked');
 assert.deepEqual([...maskA].sort(), [...maskB].sort(), 'mask is stable per user');
 assert.ok(![...maskA].some((id) => REWARDS.find((r) => r.id === id)?.mystery), 'mystery boxes are not masked');

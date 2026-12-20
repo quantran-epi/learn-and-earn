@@ -2,6 +2,7 @@
 import { DEFAULT_REWARDS, DEFAULT_CHEERS, rollMysteryBox } from '../js/rewards.js';
 import { fromBox, DROP_HARD_CAP, DROP_RARE_MIN, DROP_MID_MIN, isTierOnly } from '../js/mystery-box.js';
 import { levelFor, isRewardUnlocked, daysFor, rewardGate, maskedRewardIds, streakRequirement, rewardMinStreak } from '../js/levels.js';
+import { ULTRA_PIECES, ultraPiecesOf, ultraRevealed } from '../js/ultra.js';
 import { claimCardMission, cardMissionsForClient, cardsOf, awardLevelCards, addCards } from './mini-games.mjs';
 import { RECENT_MAX } from './math-algebra.mjs';
 import { STEPS, VISIBLE_STEPS, RETIRED_QUESTIONS } from '../js/content.js';
@@ -110,6 +111,8 @@ export const EMPTY_STATE = () => ({
   cardNotice: null,
   cardDay: null,     // { day, claims:[nhiệm vụ đã nhận], awarded: thẻ nhiệm vụ hôm nay }
 
+  // Quà tối thượng: số mảnh ghép đã mở (0..5, không reset theo tháng/kỳ). Mở tuần tự mỗi lần nhận nhiệm vụ tháng.
+  ultraPieces: 0,
   rewards: [], redemptions: [], history: [],
   // Bộ đếm nhiệm vụ tuần/tháng: KHÔNG reset theo ngày, reset khi sang kỳ mới.
   periods: { weekKey: '', monthKey: '', week: emptyCounters(), month: emptyCounters(), claimedWeek: [], claimedMonth: [] },
@@ -493,6 +496,11 @@ export function clientRewards(config, userId = '', state = {}, now = Date.now())
     const limit = rewardLimit(r);
     const minStreak = rewardMinStreak(r);
     const extra = { ...(limit == null ? {} : { limit, bought: bought[r.id] || 0, soldOut: (bought[r.id] || 0) >= limit }), ...(minStreak > 0 ? { minStreak } : {}) };
+    // Quà tối thượng: ẩn tên/icon tuyệt đối phía server cho tới khi mở đủ 5 mảnh ghép (kể cả đủ cấp/ngày/streak).
+    if (r.ultra) {
+      if (owned.has(r.id) || ultraRevealed(state)) return { ...r, ...extra };
+      return { ...r, ...extra, name: 'Quà bí mật', icon: '❓', masked: true, ultra: true, ultraPieces: ultraPiecesOf(state) };
+    }
     if (!masked.has(r.id) || owned.has(r.id)) return { ...r, ...extra };
     if (r.tierOnly && isRewardUnlocked({ ...r, minStreak }, level, state.activeDays || 0, liveStreak)) return { ...r, ...extra };
     return { ...r, ...extra, name: 'Quà bí mật', icon: '❓', masked: true };
@@ -548,6 +556,7 @@ export function readState(data, userId, now = Date.now()) {
   state.streakAwardedDay = typeof state.streakAwardedDay === 'string' ? state.streakAwardedDay : '';
   state.streakPopupDay = typeof state.streakPopupDay === 'string' ? state.streakPopupDay : '';
   state.streakCards = Math.min(99, Math.floor(num(state.streakCards)));
+  state.ultraPieces = ultraPiecesOf(state);
   state.streakCardDay = typeof state.streakCardDay === 'string' ? state.streakCardDay : '';
   state.streakCardFrom = typeof state.streakCardFrom === 'string' ? state.streakCardFrom : '';
   state.regions = isObj(state.regions) ? state.regions : {};
@@ -1054,7 +1063,7 @@ export function applyAction(data, userId, action, actionId, now = Date.now()) {
     const prev = data.idem[idemKey];
     // Trả lại correct/total đã lưu để client không hiện 0% khi mạng đứt sau khi ghi thành công.
     // gained = 0: lần này không cộng thêm điểm.
-    return { duplicate: true, gained: 0, limited: !!prev.limited, limitReason: prev.limitReason || '', correct: prev.correct ?? 0, total: prev.total ?? 0, maxStreak: prev.maxStreak ?? 0, combo: prev.combo ?? 1, opened: prev.opened ?? null, boss: prev.boss ?? null, card: prev.card ?? null, lifeBox: prev.lifeBox ?? null, passed: prev.passed ?? null, piece: prev.piece ?? null, bonus: prev.bonus ?? 0, gift: prev.gift ?? null, lixi: prev.lixi ?? null, streakGain: prev.streakGain ?? null, streakCardDrop: prev.streakCardDrop ?? 0, missions: prev.missions, state: stateForClient(readState(data, userId), userId, now) };
+    return { duplicate: true, gained: 0, limited: !!prev.limited, limitReason: prev.limitReason || '', correct: prev.correct ?? 0, total: prev.total ?? 0, maxStreak: prev.maxStreak ?? 0, combo: prev.combo ?? 1, opened: prev.opened ?? null, boss: prev.boss ?? null, card: prev.card ?? null, lifeBox: prev.lifeBox ?? null, passed: prev.passed ?? null, piece: prev.piece ?? null, bonus: prev.bonus ?? 0, gift: prev.gift ?? null, lixi: prev.lixi ?? null, streakGain: prev.streakGain ?? null, streakCardDrop: prev.streakCardDrop ?? 0, ultraPiece: prev.ultraPiece ?? 0, missions: prev.missions, state: stateForClient(readState(data, userId), userId, now) };
   }
   const state = readState(data, userId, now);
   const a = action || {};
@@ -1084,6 +1093,7 @@ export function applyAction(data, userId, action, actionId, now = Date.now()) {
   let passed = null; // event vùng đất: lượt chơi này có đạt ngưỡng không (null = không phải lượt đố)
   let streakGain = null; // streak theo cấp: { valid, req, awarded } nếu lượt này là đề hợp lệ
   let piece = null;  // event vùng đất: mảnh ghép vừa rơi + đã mở chuyện vùng / đủ 6 vùng chưa
+  let ultraPiece = 0; // quà tối thượng: số mảnh ghép vừa mở khi nhận nhiệm vụ tháng (0 = không mở)
   let bonus = 0;     // điểm chuyện đặc biệt (+200 / +1000) để client biết mở hiệu ứng
   let gift = null;   // event vùng đất: quà thật của địa danh vừa mở bức tranh
   let lixiOut = null; // Tết: kết quả mở bao lì xì (null = không phải lượt mở bao)
@@ -1329,6 +1339,11 @@ export function applyAction(data, userId, action, actionId, now = Date.now()) {
     gained = mission.reward;
     state.xp = num(state.xp) + gained;
     why = `Nhiệm vụ ${period === 'day' ? 'ngày' : period === 'week' ? 'tuần' : 'tháng'}: ${mission.text}`;
+    // Quà tối thượng: mỗi nhiệm vụ tháng nhận thành công mở thêm đúng 1 mảnh ghép kế tiếp (1→5). Đã đủ 5 thì thôi.
+    if (period === 'month') {
+      const had = ultraPiecesOf(state);
+      if (had < ULTRA_PIECES) { state.ultraPieces = had + 1; ultraPiece = state.ultraPieces; }
+    }
     // Thẻ giữ streak: chỉ nhiệm vụ ngày có freeze:true, tất định 50% theo user+ngày+nhiệm vụ, tối đa 1 thẻ/ngày.
     if (period === 'day' && dropsStreakCard(mission) && state.streakCardDay !== state.daily.date && streakCardRoll(state.daily.date, userId, mission.id)) {
       const had = Math.min(99, Math.floor(num(state.streakCards)));
@@ -1341,6 +1356,10 @@ export function applyAction(data, userId, action, actionId, now = Date.now()) {
     const id = clean(a.rewardId, 80);
     const item = effectiveRewards(config).find((r) => r.id === id);
     if (!item) throw new Error('Quà không tồn tại');
+    if (item.ultra && !ultraRevealed(state)) {
+      const left = ULTRA_PIECES - ultraPiecesOf(state);
+      throw new Error(`Quà tối thượng còn thiếu ${left} mảnh ghép — hoàn thành nhiệm vụ tháng để mở thêm mảnh nhé!`);
+    }
     // Khoá theo cấp chăm chỉ + mốc ngày của quà top: server tự tính, không tin app.
     // Giá tính theo giá đang bán nên khuyến mãi không vô tình mở khoá món cao.
     const liveStreak = streakForClient(state);
@@ -1862,11 +1881,11 @@ export function applyAction(data, userId, action, actionId, now = Date.now()) {
   const missions = missionsFor(state.daily.date, userId).map((m) => ({ ...m, progress: missionProgress(m, state.daily.counters), claimed: state.daily.claimed.includes(m.id) }));
   // Lưu cả kết quả phụ trong idem: nếu client gửi lại (mất mạng) thì vẫn hiện đúng
   // boss/card/hộp thay vì "boss thua" oan.
-  if (idemKey) data.idem[idemKey] = { at: Date.now(), gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, lixi: lixiOut, streakGain, streakCardDrop, missions };
+  if (idemKey) data.idem[idemKey] = { at: Date.now(), gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, lixi: lixiOut, streakGain, streakCardDrop, ultraPiece, missions };
   // Sổ thẻ: nhiệm vụ thưởng thẻ ghi ở đây để admin tra (không đụng sổ điểm).
   if (cardGain) logCards(data, userId, cardGain, state.cards, why);
   if (trace) trace.gained = gained;
-  return { duplicate: false, gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, lixi: lixiOut, missions, cardGain, cards: state.cards, streakGain, streakCardDrop, attempt, trace, state: stateForClient(state, userId, now) };
+  return { duplicate: false, gained, limited, limitReason, correct, total, maxStreak, combo, opened, boss, card, lifeBox, passed, piece, bonus, gift, lixi: lixiOut, missions, cardGain, cards: state.cards, streakGain, streakCardDrop, ultraPiece, attempt, trace, state: stateForClient(state, userId, now) };
 }
 
 // Admin sửa quà qua bot: chỉ đổi tên/giá/icon, giữ nguyên id và lịch sử đơn.

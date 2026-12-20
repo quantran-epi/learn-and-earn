@@ -130,11 +130,17 @@ const count = (d, item) => (d.users["u:rltest"].redemptions || []).filter((r) =>
   assert.ok(tier.length > 0, 'có món tierOnly');
   for (const r of tier) {
     const got = hi.find((x) => x.id === r.id);
+    if (r.ultra) {
+      // Quà tối thượng: chỉ lộ khi đủ 5 mảnh ghép (kiểm ở dưới), chưa đủ mảnh vẫn ẩn tuyệt đối.
+      assert.equal(got.name, 'Quà bí mật', 'chưa đủ mảnh: quà tối thượng vẫn ẩn ' + r.id);
+      assert.equal(got.icon, '❓');
+      continue;
+    }
     assert.equal(got.name, defs.get(r.id).name, 'đủ điều kiện: tierOnly lộ tên thật ' + r.id);
     assert.notEqual(got.icon, '❓', 'đủ điều kiện: tierOnly lộ icon thật ' + r.id);
     assert.equal(got.masked, undefined);
   }
-  const lowTier = on.find((x) => x.id === tier[0].id);
+  const lowTier = on.find((x) => x.id === tier.find((r) => !r.ultra).id);
   assert.equal(lowTier.name, 'Quà bí mật', 'chưa đủ điều kiện: tierOnly vẫn ẩn');
   // Chưa mở khoá streak tier (activeDays đủ nhưng streak thấp) -> vẫn ẩn.
   const noStreak = clientRewards(d.config, uid, { activeDays: 999, streakDate: today, streak: 0, rewards: [], redemptions: [] });
@@ -151,13 +157,11 @@ const count = (d, item) => (d.users["u:rltest"].redemptions || []).filter((r) =>
   }
   const pro = newData();
   seedUser(pro, uid);
-  pro.config.rewardBacklog.push(
-    { id: 'phone-pro', icon: '📱', name: 'Điện thoại Samsung', cost: 63000, tierOnly: true, minDays: 120, minStreak: 90, addedAt: 1 },
-  );
-  backlogPush(pro.config, ['phone-pro']);
+  // phone-pro (quà tối thượng Điện thoại Samsung) nay nằm sẵn trong DEFAULT_REWARDS (code).
   {
     const r = pro.config.rewards.find((x) => x.id === 'phone-pro');
-    assert.deepEqual([r.tierOnly, r.minDays, r.minStreak, !!r.adminAdded], [true, 120, 90, true], 'push giữ field ẩn: phone-pro');
+    assert.ok(r && r.ultra === true, 'phone-pro có trong danh mục mặc định, cờ ultra');
+    assert.deepEqual([r.tierOnly, r.minDays, r.minStreak, r.cost, r.icon, r.name], [true, 120, 90, 63000, '📱', 'Điện thoại Samsung'], 'field quà tối thượng');
   }
   const proLow = clientRewards(pro.config, uid, low);
   assert.ok(!JSON.stringify(proLow).includes('Điện thoại') && !JSON.stringify(proLow).includes('Samsung'), 'API không lộ tên quà tối thượng khi chưa đủ điều kiện');
@@ -166,7 +170,7 @@ const count = (d, item) => (d.users["u:rltest"].redemptions || []).filter((r) =>
     assert.ok(r.name === 'Quà bí mật' && r.icon === '❓' && r.masked === true && r.tierOnly === true, 'ẩn 100%: phone-pro');
   }
   const proDef = new Map(pro.config.rewards.map((x) => [x.id, x]));
-  const proElig = clientRewards(pro.config, uid, elig);
+  const proElig = clientRewards(pro.config, uid, { ...elig, ultraPieces: 5 });
   assert.equal(proElig.find((x) => x.id === 'phone-pro').name, proDef.get('phone-pro').name, 'đủ điều kiện lộ tên thật: phone-pro');
   assert.equal(proElig.find((x) => x.id === 'phone-pro').masked, undefined);
   // Thiếu 1 điều kiện -> vẫn ẩn: thiếu ngày (100), thiếu streak (89), thiếu cấp (75 ngày, cấp 6).
@@ -180,16 +184,18 @@ const count = (d, item) => (d.users["u:rltest"].redemptions || []).filter((r) =>
     const r = out.find((x) => x.id === 'phone-pro');
     assert.ok(r.masked === true && r.name === 'Quà bí mật' && r.icon === '❓', why + ': vẫn ẩn phone-pro');
   }
-  // Đúng điều kiện tối thiểu: 120 ngày + streak 90 + cấp 8 -> lộ.
-  const edge = clientRewards(pro.config, uid, { activeDays: 120, streakDate: today, streak: 90, rewards: [], redemptions: [] });
+  // Đúng điều kiện tối thiểu: 120 ngày + streak 90 + cấp 8 + đủ 5 mảnh -> lộ.
+  const edge = clientRewards(pro.config, uid, { activeDays: 120, streakDate: today, streak: 90, ultraPieces: 5, rewards: [], redemptions: [] });
   assert.equal(edge.find((x) => x.id === 'phone-pro').name, proDef.get('phone-pro').name, 'đủ đúng ngưỡng: lộ phone-pro');
   // Mua khi chưa đủ điều kiện -> server chặn.
   const buySt = pro.users[uid];
-  buySt.xp = 100000; buySt.activeDays = 120; buySt.streak = 89; buySt.streakDate = today;
+  buySt.xp = 100000; buySt.activeDays = 120; buySt.streak = 89; buySt.streakDate = today; buySt.ultraPieces = 5;
   assert.throws(() => applyAction(pro, uid, { type: 'buy', rewardId: 'phone-pro' }, 1), /streak/i, 'mua thiếu streak 90 -> chặn');
   buySt.streak = 90; buySt.activeDays = 119;
   assert.throws(() => applyAction(pro, uid, { type: 'buy', rewardId: 'phone-pro' }, 1), /ngày/i, 'mua thiếu ngày 120 -> chặn');
-  buySt.activeDays = 120; buySt.streak = 90;
+  buySt.activeDays = 120; buySt.streak = 90; buySt.ultraPieces = 0;
+  assert.throws(() => applyAction(pro, uid, { type: 'buy', rewardId: 'phone-pro' }, 2), /mảnh ghép/i, 'đủ cấp/ngày/streak nhưng thiếu mảnh ghép -> chặn');
+  buySt.ultraPieces = 5;
   applyAction(pro, uid, { type: 'buy', rewardId: 'phone-pro' }, 2);
   assert.equal((pro.users[uid].redemptions || []).filter((r) => r.rewardId === 'phone-pro').length, 1, 'đủ điều kiện mua được phone-pro');
   assert.ok(!pro.config.rewards.some((x) => x.id === 'tablet-pro') && !pro.config.rewardBacklog.some((x) => x.id === 'tablet-pro'), 'tablet-pro đã bỏ hẳn');
