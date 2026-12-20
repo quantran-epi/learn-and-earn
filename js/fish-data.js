@@ -13,10 +13,10 @@ export const FISH_FINAL = 100;       // đủ 4 vùng, một lần
 
 // Thứ tự mảng là thứ tự vùng và cũng là chỉ số xoay câu — đừng đổi thứ tự.
 export const FISH_ZONES = [
-  { n: 1, name: 'Đầm Nông', sharks: 0, speed: 1.0, pts: FISH_PIECE },
-  { n: 2, name: 'Vịnh Cạn', sharks: 1, speed: 1.25, pts: FISH_PIECE },
-  { n: 3, name: 'Eo Xoáy', sharks: 2, speed: 1.5, pts: FISH_PIECE },
-  { n: 4, name: 'Đáy Vực', sharks: 3, speed: 1.8, pts: FISH_PIECE },
+  { n: 1, name: 'Đầm Nông', biome: 'lagoon', sharks: 0, speed: 1.0, pts: FISH_PIECE },
+  { n: 2, name: 'Vịnh Cạn', biome: 'bay', sharks: 1, speed: 1.25, pts: FISH_PIECE },
+  { n: 3, name: 'Eo Xoáy', biome: 'strait', sharks: 2, speed: 1.5, pts: FISH_PIECE },
+  { n: 4, name: 'Đáy Vực', biome: 'trench', sharks: 3, speed: 1.8, pts: FISH_PIECE },
 ];
 export const fishZone = (n) => FISH_ZONES[(Number(n) || 0) - 1] || null;
 
