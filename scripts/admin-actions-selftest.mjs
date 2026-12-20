@@ -406,6 +406,37 @@ try {
   for (const uid of ['u:nb1', 'u:nb2', 'u:nbnew']) delete data.users[uid];
 }
 
+// --- Thông báo gắn sự kiện (body.event): CHỈ gửi cho user đã được push event đó ---
+{
+  const d = newData();
+  const U1 = 'u:evnb1', U2 = 'u:evnb2';
+  for (const u of [U1, U2]) d.users[u] = readState(d, u);
+  d.users[U1].events = { den_hung: { on: Date.now(), data: {} } };
+  const sent2 = [];
+  const ad2 = createAdmin({ data: d, save: () => {}, send: async (t) => { sent2.push(t); }, readState, activePromo: () => null, adminDir: new URL('../admin', import.meta.url).pathname, backup: null, presence: null, lessonLog: null });
+  const mk2 = () => { const o = { status: 0, headers: {}, body: '' }; return { o, writeHead(s, h) { o.status = s; Object.assign(o.headers, h || {}); return this; }, end(c) { o.body = c == null ? '' : String(c); } }; };
+  const X2 = { 'x-forwarded-for': '203.0.113.14', 'x-forwarded-proto': 'https' };
+  const p2 = async (url, body, headers = X2) => { const res = mk2(); await ad2.post({ method: 'POST', url, headers, socket: {}, on() {}, destroy() {} }, res, new URL(url, 'http://x'), body); return res; };
+  const J2 = (r) => JSON.parse(r.o.body);
+  await p2('/admin/api/otp', {});
+  const c2 = sent2[0].match(/(\d{6})/)[1];
+  const l2 = await p2('/admin/api/login', { code: c2 });
+  const a2 = { ...X2, cookie: l2.o.headers['Set-Cookie'].split(';')[0], 'x-admin-token': J2(l2).csrf };
+  const txt = 'Sự kiện Đền Hùng đang mở!';
+  const r1 = J2(await p2('/admin/api/notice-broadcast', { all: true, event: 'den_hung', text: txt }, a2));
+  assert.equal(r1.ok, true);
+  assert.deepEqual(r1.userIds, [U1], 'all:true + event: chỉ gửi user đã push den_hung');
+  assert.equal(unseenNotices(readState(d, U1)).length, 1, 'U1 nhận thông báo');
+  assert.equal(unseenNotices(readState(d, U2)).length, 0, 'U2 chưa push KHÔNG nhận thông báo');
+  // Không ai được push → từ chối, không tạo notice.
+  const r2 = J2(await p2('/admin/api/notice-broadcast', { all: true, event: 'chua_huong', text: 'Chùa Hương mở' }, a2));
+  assert.equal(r2.ok, false, 'chưa ai push chua_huong → không gửi');
+  assert.equal(unseenNotices(readState(d, U1)).length, 1, 'không gửi thêm');
+  // Loại event lạ → 400.
+  const r3 = await p2('/admin/api/notice-broadcast', { all: true, event: 'khong_co', text: txt }, a2);
+  assert.equal(r3.o.status, 400);
+}
+
 // --- Backlog quà: server thật (spawn), persist qua restart, user thấy đúng lúc push, noti 1 lần/user ---
 {
   const dir = mkdtempSync(join(tmpdir(), 'backlog-selftest-'));

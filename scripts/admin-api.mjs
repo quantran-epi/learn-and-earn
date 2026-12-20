@@ -603,6 +603,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       return json(res, { ok: true, id, sent: sent.length, userIds: sent });
     }
 
+    // Nhận diện nội dung thông báo nhắc tới tên sự kiện → chỉ gửi cho user đã được push event đó.
     if (route === 'notice-broadcast') {
       // Gửi thông báo hệ thống tới nhiều user (hoặc tất cả): mỗi user 1 lần/user.
       // Sổ người đã nhận nằm ở config.noticeBroadcasts (id → sent[]), KHÔNG thêm field vào user.
@@ -614,8 +615,17 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       const ids = [...new Set((Array.isArray(body?.userIds) ? body.userIds : []).map(String))];
       if (!all && !ids.length) return json(res, { ok: false, error: 'Chọn ít nhất một người nhận' }, 400);
       if (!all && ids.some((uid) => !USER_RE.test(uid))) return json(res, { ok: false, error: 'User không hợp lệ' }, 400);
-      const targets = all ? Object.keys(data.users || {}) : ids.filter((uid) => data.users[uid]);
-      if (!targets.length) return json(res, { ok: false, error: 'Không có người nhận nào' }, 400);
+      // Thông báo gắn sự kiện (body.event = loại event): CHỈ gửi tới user ĐÃ được admin push và
+      // event đang mở (fail-closed). Chặn tái diễn gửi thông báo event tới user chưa push.
+      const evType = body?.event == null ? '' : String(body.event);
+      if (evType && !isEventType(evType)) return json(res, { ok: false, error: 'Loại event không hợp lệ' }, 400);
+      let rawTargets = all ? Object.keys(data.users || {}) : ids.filter((uid) => data.users[uid]);
+      if (evType) rawTargets = rawTargets.filter((uid) => {
+        const st = readState(data, uid);
+        return !!(st.events && st.events[evType] && st.events[evType].on) && eventPhaseOpen(eventPhaseFor(st, data.config, evType));
+      });
+      const targets = rawTargets;
+      if (!targets.length) return json(res, { ok: false, error: evType ? 'Chưa có user nào được push sự kiện này' : 'Không có người nhận nào' }, 400);
       if (!Array.isArray(data.config.noticeBroadcasts)) data.config.noticeBroadcasts = [];
       const stamp = Date.now();
       let rec = null;
