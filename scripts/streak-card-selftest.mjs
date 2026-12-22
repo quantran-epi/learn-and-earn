@@ -95,8 +95,9 @@ try {
     const st = readState(d3, u);
     st.daily = { date: today3, done: 0, goal: 3, scored: {}, counters: { ...st.daily.counters }, claimed: [] };
     // Nếu hôm nay có nhiệm vụ freeze thì nhận hết trước -> vẫn không vượt 1 thẻ/ngày; nhiệm vụ không freeze luôn 0.
-    for (const m of daily3) st.daily.counters[m.metric] = Math.max(st.daily.counters[m.metric] || 0, m.target);
-    if (Array.isArray(st.daily.counters.subjects)) st.daily.counters.subjects = ['math', 'physics', 'english'];
+    for (const m of daily3) if (m.metric !== 'subjects') st.daily.counters[m.metric] = Math.max(st.daily.counters[m.metric] || 0, m.target);
+    // subjects là MẢNG tên môn, không phải số — gán số vào sẽ thành 2 và subject2 không bao giờ đủ.
+    st.daily.counters.subjects = ['math', 'physics', 'english'];
     writeState(d3, u, st);
     let drops = 0;
     for (const m of daily3) {

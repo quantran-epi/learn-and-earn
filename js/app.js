@@ -232,24 +232,6 @@ function questionText(item, answered) {
   return lines.join('\n');
 }
 
-async function copyQuestion(item, answered) {
-  const text = questionText(item, answered);
-  try {
-    await navigator.clipboard.writeText(text);
-    toast('Đã copy câu hỏi ✓');
-  } catch {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    const ok = document.execCommand('copy');
-    ta.remove();
-    toast(ok ? 'Đã copy câu hỏi ✓' : 'Không copy được — chọn thủ công nhé');
-  }
-}
-
 let connOk = null;
 function setConn(ok) {
   if (connOk === ok) return;
@@ -957,7 +939,7 @@ function renderQuiz() {
     <div class="quiz-bar"><span class="tiny">Câu ${q.index + 1}/${q.questions.length}</span><div class="track"><div class="fill" style="width:${((q.index + (q.answered ? 1 : 0)) / q.questions.length) * 100}%"></div></div>${q.combo >= 2 ? `<span class="combo-badge" title="Chuỗi đúng liên tiếp">🔥 ${q.combo} liền</span>` : `<span class="tiny">✓ ${q.correct}</span>`}</div>
     ${q.saveError ? '<div class="conn-warn" role="alert">⚠ Chưa lưu được điểm. Kết nối lại rồi bấm “Lưu lại điểm”.</div>' : offlineNow() ? '<div class="conn-warn" role="status">⚠ Mất kết nối server — kết quả sẽ không được lưu.</div>' : ''}
     <article class="card">
-      <p class="question-card">${esc(item.q)}</p><div class="question-actions"><button class="copy-btn" id="copy-question" type="button" aria-label="Copy câu hỏi">⧉ Copy câu</button>${q.answered ? '<button class="copy-btn" id="ask-ai" type="button" aria-label="Hỏi AI giải thích câu này">🤖 Hỏi AI</button>' : ''}</div>
+      <p class="question-card">${esc(item.q)}</p>${q.answered ? '<div class="question-actions"><button class="copy-btn" id="ask-ai" type="button" aria-label="Hỏi AI giải thích câu này">🤖 Hỏi AI</button></div>' : ''}
       <div class="choices">${item.options.map((o, i) => {
         let cls = '';
         if (q.answered) {
@@ -970,7 +952,6 @@ function renderQuiz() {
     </article>`;
   const exitTo = q.mode === 'exam' ? 'exam' : q.mode === 'boss' ? 'home' : 'practice';
   $('#quiz-exit').onclick = () => { view.quiz = null; show(exitTo); };
-  $('#copy-question').onclick = () => copyQuestion(item, q.answered);
   if ($('#ask-ai')) $('#ask-ai').onclick = () => askAI(item);
   document.querySelectorAll('[data-choice]').forEach((b) => { b.onclick = () => { q.picked = Number(b.dataset.choice); render(); }; });
   if ($('#check-answer')) $('#check-answer').onclick = () => {

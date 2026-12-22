@@ -1,0 +1,5 @@
+/* Chặn bôi đen / kéo ảnh / long-press copy trên mobile (trang event + minigame).
+   Ô nhập vẫn chọn/copy được để user còn nhập liệu. */
+html, body, body * { -webkit-user-select: none; -moz-user-select: none; user-select: none; -webkit-touch-callout: none; }
+img, a, svg { -webkit-user-drag: none; user-drag: none; }
+input, textarea, [contenteditable="true"] { -webkit-user-select: text; -moz-user-select: text; user-select: text; -webkit-touch-callout: default; }
