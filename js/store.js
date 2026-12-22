@@ -43,7 +43,8 @@ const defaultState = () => ({
   notices: [],      // thông báo hệ thống chưa đọc: [{ id, text, at }] — hàng đợi per-user
   shopV: '',        // bản danh mục quà trên server
   shopSeenV: '',    // bản user đã báo (máy này) — chặn popup lặp
-  shopNew: null,    // { version, ids } server trả khi user CHƯA xem bản này
+  shopNew: null,    // { version, ids } server trả khi user CHƯA xem bản quà mới này
+  shopNewV: '',     // bản thông báo "quà mới" (chỉ tăng khi push quà mới từ backlog)
   promoNew: null,   // { id, percent, endsAt } đợt khuyến mãi user chưa xem popup
   xmasTheme: false,    // cờ server theme Giáng Sinh; thiếu = theme thường (fail-safe)
   themeOn: {},         // cờ server 3 theme mùa mới { newyear, tet, birthday }; thiếu = tắt (fail-safe)
@@ -136,4 +137,5 @@ export function applyServer(data) {
   // Thông báo quà mới: server tự dedupe theo user, chỉ trả `shopNew` khi user chưa xem.
   if (typeof data.shopV === 'string' && data.shopV) state.shopV = data.shopV;
   state.shopNew = data.shopNew && data.shopNew.version ? data.shopNew : null;
+  if (state.shopNew) state.shopNewV = String(state.shopNew.version);
 }

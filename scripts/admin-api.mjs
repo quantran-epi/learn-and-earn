@@ -343,8 +343,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
         return json(res, { ok: false, error: err.message }, 400);
       }
       data.config.configV = (Number(data.config.configV) || 0) + 1;
-      data.config.shopV = (Number(data.config.shopV) || 1) + 1;
-      data.config.shopNewIds = [...(data.config.shopNewIds || []), id].slice(-40);
+      data.config.shopV = (Number(data.config.shopV) || 1) + 1;   // nạp lại danh mục; KHÔNG báo "quà mới"
       data.config.rewards.sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
       const after = (data.config.rewards || []).find((x) => x.id === id);
       log('reward-edit', snap, { name: after.name, cost: after.cost, icon: after.icon, minStreak: rewardMinStreak(after) }, { id, ip });
@@ -471,7 +470,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
     }
 
     if (route === 'backlog-push') {
-      // Push quà từ backlog -> danh mục live + bump shopV/shopNewIds (noti "quà mới" cũ).
+      // Push quà từ backlog -> danh mục live + bump shopV + CHỈ đây mới bump shopNewV/shopNewIds (báo "quà mới").
       // Idempotent: push lại id đã live -> skipped, không bump shopV, không bắn noti lần 2.
       // all:true = push toàn bộ backlog hiện có.
       const backlogIds = (data.config.rewardBacklog || []).map((r) => r && r.id).filter(Boolean);
@@ -916,7 +915,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
       // Làm mới danh mục quà cho mọi user: bump shopV + configV như bot /refreshshop.
       data.config.configV = (Number(data.config.configV) || 0) + 1;
       data.config.shopV = (Number(data.config.shopV) || 1) + 1;
-      data.config.shopNewIds = [];
+      // Làm mới danh mục KHÔNG phải push quà mới: không đụng shopNewV/shopNewIds, không báo user.
       log('shop-refresh', null, { shopV: data.config.shopV }, { ip });
       return json(res, { ok: true, shopV: data.config.shopV });
     }

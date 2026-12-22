@@ -41,6 +41,8 @@ shots/
 scripts/lessons.jsonl
 scripts/lessons.jsonl.1
 scripts/traces/
+scripts/asks/
+scripts/ui-events/
 
 # Ảnh chụp tạm khi test UI — không commit
 .tmp-shots/

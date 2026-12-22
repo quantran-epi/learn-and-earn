@@ -6,7 +6,7 @@ import { chaptersOf, chapterKey, missionsFor, missionProgress, rankOfLevel, coll
 import { startTour, tourSeen } from './tour.js';
 import { eventCountdown } from './event-countdown.js';
 import { quotaLeftDaily as quotaLeft, quotaTotalLeft, lessonQuotaLeft } from './quota.js';
-import { traceStart, traceShown, traceAnswer, traceTimes, traceReset } from './answer-trace.js';
+import { traceStart, traceShown, tracePick, traceAnswer, traceTimes, traceReset } from './answer-trace.js';
 import { xmasOn, cacheXmasFlag } from './xmas.js';
 import { activeSeason, cacheThemeFlags, newYearCountdown, newYearYear, PREVIEW_USER, THEME_KEYS, cachePreview, previewOf } from './seasons.js';
 import { ULTRA_PIECES, ultraPiecesOf, ultraMosaic } from './ultra.js';
@@ -230,6 +230,26 @@ function questionText(item, answered) {
   const lines = [item.q, ...item.options.map((o, i) => `${'ABCD'[i]}. ${o}`)];
   if (answered) lines.push(`Đáp án: ${'ABCD'[item.answer]}. ${item.options[item.answer]}`, `Giải thích: ${item.why}`);
   return lines.join('\n');
+}
+
+// Nút "⧉ Copy câu" chỉ hiện sau khi đã trả lời (cùng hàng với "🤖 Hỏi AI"); guard chung
+// chặn copy tài liệu nhưng nút này chép chủ động qua clipboard API / ô nhập tạm.
+async function copyQuestion(item, answered) {
+  const text = questionText(item, answered);
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Đã copy câu hỏi ✓');
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    toast(ok ? 'Đã copy câu hỏi ✓' : 'Không copy được — chọn thủ công nhé');
+  }
 }
 
 let connOk = null;
@@ -915,9 +935,29 @@ function quotaModal(key, subject) {
   return confirmDialog({ icon: '⏳', title: cfg.title, body: cfg.body, confirm: 'Vẫn ôn tập', cancel: cfg.cancel });
 }
 
+// Ghi sự kiện UI/phiên (visibility, focus/blur, pagehide, quiz-exit, resubmit) lên server.
+// Chỉ ghi thêm: bọc try/catch, không toast, không chờ, không ảnh hưởng luồng chơi.
+function quizSnap() {
+  const q = view.quiz;
+  if (!q) return null;
+  return {
+    mode: q.mode, stepId: q.stepId, index: q.index, total: q.total,
+    answered: q.answered ? 1 : 0, picked: q.picked == null ? null : q.picked, correct: q.correct,
+    elapsedMs: q.trace && Number.isFinite(q.trace.startedAt) ? Math.max(0, Date.now() - q.trace.startedAt) : null,
+    resubmits: q.resubmits || 0,
+  };
+}
+function logUiEvent(event) {
+  try {
+    const s = getState();
+    if (!s.endpoint || !s.token) return;
+    const body = JSON.stringify({ type: 'ui-events', token: s.token, events: [{ event, quiz: quizSnap() }] });
+    fetch(s.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+  } catch { /* log lỗi không được làm hỏng app */ }
+}
 function launchQuiz(questions, mode, stepId, title, chapterIdx) {
   if (offlineNow()) toast('⚠ Mất kết nối server — làm xong sẽ không lưu được điểm');
-  view.quiz = { questions, mode, stepId, title, chapterIdx, randomExam: mode === 'exam' && title === 'Thử thách ngẫu nhiên', actionId: actionId(), index: 0, picked: null, answers: {}, correct: 0, combo: 0, total: questions.length, answered: false, done: false, gaining: false, saveError: false, trace: traceStart() };
+  view.quiz = { questions, mode, stepId, title, chapterIdx, randomExam: mode === 'exam' && title === 'Thử thách ngẫu nhiên', actionId: actionId(), index: 0, picked: null, answers: {}, correct: 0, combo: 0, total: questions.length, answered: false, done: false, gaining: false, saveError: false, resubmits: 0, trace: traceStart() };
   show(mode === 'exam' ? 'exam' : 'practice');
 }
 
@@ -939,7 +979,7 @@ function renderQuiz() {
     <div class="quiz-bar"><span class="tiny">Câu ${q.index + 1}/${q.questions.length}</span><div class="track"><div class="fill" style="width:${((q.index + (q.answered ? 1 : 0)) / q.questions.length) * 100}%"></div></div>${q.combo >= 2 ? `<span class="combo-badge" title="Chuỗi đúng liên tiếp">🔥 ${q.combo} liền</span>` : `<span class="tiny">✓ ${q.correct}</span>`}</div>
     ${q.saveError ? '<div class="conn-warn" role="alert">⚠ Chưa lưu được điểm. Kết nối lại rồi bấm “Lưu lại điểm”.</div>' : offlineNow() ? '<div class="conn-warn" role="status">⚠ Mất kết nối server — kết quả sẽ không được lưu.</div>' : ''}
     <article class="card">
-      <p class="question-card">${esc(item.q)}</p>${q.answered ? '<div class="question-actions"><button class="copy-btn" id="ask-ai" type="button" aria-label="Hỏi AI giải thích câu này">🤖 Hỏi AI</button></div>' : ''}
+      <p class="question-card">${esc(item.q)}</p>${q.answered ? '<div class="question-actions"><button class="copy-btn" id="copy-question" type="button" aria-label="Copy câu hỏi">⧉ Copy câu</button><button class="copy-btn" id="ask-ai" type="button" aria-label="Hỏi AI giải thích câu này">🤖 Hỏi AI</button></div>' : ''}
       <div class="choices">${item.options.map((o, i) => {
         let cls = '';
         if (q.answered) {
@@ -951,9 +991,10 @@ function renderQuiz() {
       ${q.answered ? `<div class="feedback ${q.picked === item.answer ? 'good' : 'bad'}"><b>${q.picked === item.answer ? 'Đúng rồi! ✨' : 'Chưa đúng — đọc lại nhé'}</b><span>${esc(item.why)}</span></div><button class="btn btn-block" id="next-q" type="button" style="margin-top:12px" ${q.gaining ? 'disabled' : ''}>${q.gaining ? 'Đang lưu điểm...' : q.index === q.questions.length - 1 ? (q.mode === 'boss' ? 'Tính kết quả boss →' : 'Xem kết quả →') : 'Câu tiếp →'}</button>` : `<button class="btn btn-block" id="check-answer" type="button" style="margin-top:14px" ${q.picked === null ? 'disabled' : ''}>Kiểm tra</button>`}
     </article>`;
   const exitTo = q.mode === 'exam' ? 'exam' : q.mode === 'boss' ? 'home' : 'practice';
-  $('#quiz-exit').onclick = () => { view.quiz = null; show(exitTo); };
+  $('#quiz-exit').onclick = () => { logUiEvent('quiz-exit'); view.quiz = null; show(exitTo); };
+  if ($('#copy-question')) $('#copy-question').onclick = () => copyQuestion(item, q.answered);
   if ($('#ask-ai')) $('#ask-ai').onclick = () => askAI(item);
-  document.querySelectorAll('[data-choice]').forEach((b) => { b.onclick = () => { q.picked = Number(b.dataset.choice); render(); }; });
+  document.querySelectorAll('[data-choice]').forEach((b) => { b.onclick = () => { q.picked = Number(b.dataset.choice); if (q.trace) tracePick(q.trace, item.id, q.picked); render(); }; });
   if ($('#check-answer')) $('#check-answer').onclick = () => {
     q.answered = true;
     if (q.trace) traceAnswer(q.trace, item.id);
@@ -1121,7 +1162,7 @@ function renderResult(target) {
       ${q.saveError ? '<button class="btn btn-block" id="retry-save" type="button">Lưu lại điểm</button>' : q.randomExam ? '' : '<button class="btn btn-block" id="redo" type="button">Làm lại lần nữa</button>'}
       <button class="btn btn-ghost btn-block" id="back" type="button">${q.mode === 'exam' ? 'Về trang thử thách' : q.mode === 'boss' ? 'Về lộ trình' : 'Về trang luyện tập'}</button>
     </div>`;
-  if ($('#retry-save')) $('#retry-save').onclick = () => submitQuiz(q);
+  if ($('#retry-save')) $('#retry-save').onclick = () => { q.resubmits = (q.resubmits || 0) + 1; logUiEvent('quiz-resubmit'); submitQuiz(q); };
   if ($('#redo') && !q.randomExam) $('#redo').onclick = () => startQuiz(q.questions, q.mode, q.stepId, q.title, q.chapterIdx);
   $('#back').onclick = () => { view.quiz = null; show(q.mode === 'exam' ? 'exam' : q.mode === 'boss' ? 'home' : 'practice'); };
   // Hiệu ứng chúc mừng chỉ chạy một lần cho mỗi lượt chấm (render lại do scroll/resize không bắn lại).
@@ -1381,7 +1422,8 @@ function scheduleRegisterPrompt() {
 async function checkShopNews() {
   const s = getState();
   const news = s.shopNew;
-  if (!news || !news.version || s.shopV === s.shopSeenV) return;
+  // Chỉ báo khi server trả shopNew (push quà mới từ backlog) và bản này chưa báo.
+  if (!news || !news.version || s.shopNewV === s.shopSeenV) return;
   // Đánh dấu ngay để lần hydrate sau không bật lại khi mạng đứt.
   s.shopSeenV = news.version;
   s.shopNew = null;
@@ -2896,7 +2938,7 @@ async function askAI(item, subjectOf) {
     const res = await fetch(`${getState().endpoint || ''}/ask`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt, token: getState().token }),
+      body: JSON.stringify({ prompt, token: getState().token, qid: item && item.id ? item.id : '' }),
     }).then((r) => r.json().catch(() => ({ ok: false, error: `HTTP ${r.status}` })));
     if (seq !== aiSeq) return;
     stopAiLoading();
@@ -2980,7 +3022,7 @@ async function hydrate() {
     // Admin tắt sự kiện giữa chừng: đẩy user đang xem bản đồ về trang chủ ngay.
     if (view.name === 'map' && !eventOpen(EVENT_TREASURE)) { leaveVung1(); show('home'); return; }
     getState().lastSync = Date.now();
-    getState().shopHash = `${getState().shopV}|${getState().shopSeenV}`;
+    getState().shopHash = `${getState().shopV}|${getState().shopNewV}|${getState().shopSeenV}`;
     await saveState();
     renderStats();
     if (['rewards', 'gifts', 'profile', 'home', 'missions', 'collection', 'exam'].includes(view.name)) render();
@@ -3544,10 +3586,10 @@ async function pollConn() {
       if (ping.notices.length) checkSystemNotice().catch(() => {});
     }
     // shopV đổi (admin sửa/thêm/xoá quà, hoặc sửa code rồi restart server) -> nạp lại
-    // danh mục quà + bật thông báo "quà mới". Không đụng configV: chỉ thay đổi SỐ ĐIỂM mới
-    // cần nạp lại ngay, còn sửa quà thì hydrate chạy sau mỗi 5 phút là đủ, đỡ giật UI.
+    // danh mục quà (KHÔNG báo "quà mới" — chỉ push quà mới từ backlog mới báo).
     const seenV = getState().shopVSeen;
-    // shopNew = user này chưa xem bản quà hiện tại -> nạp lại để bật popup đúng 1 lần.
+    // shopV đổi (sửa/xoá/làm mới quà) -> nạp lại danh mục, KHÔNG bật popup "quà mới".
+    // Chỉ push quà mới từ backlog (ping.shopNew có version) mới bật thông báo đó.
     if (ping.shopNew) { getState().shopVSeen = ping.shopV || seenV; hydrate().catch(() => {}); }
     else if (seenV && ping.shopV && ping.shopV !== seenV) hydrate().catch(() => {});
     getState().shopVSeen = ping.shopV || seenV;
@@ -3629,7 +3671,13 @@ async function checkAppVersion() {
 }
 window.addEventListener('load', () => { checkAppVersion(); });
 // Quay lại app (PWA hay tab cũ) cũng kiểm tra — bản deploy mới lên là thấy ngay.
-document.addEventListener('visibilitychange', () => { if (!document.hidden) checkAppVersion(); });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) checkAppVersion();
+  logUiEvent(document.hidden ? 'visibility-hidden' : 'visibility-visible');
+});
+window.addEventListener('focus', () => logUiEvent('focus'));
+window.addEventListener('blur', () => logUiEvent('blur'));
+window.addEventListener('pagehide', () => logUiEvent('pagehide'));
 
 // Self-check: every question has a valid answer index and four options.
 (function selfCheck() {

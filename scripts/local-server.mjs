@@ -88,7 +88,6 @@ if (Array.isArray(data.config.rewards)) {
   const src = (data.config.rewardSrc ||= {});
   const defs = new Map(DEFAULT_REWARDS.map((r) => [r.id, r]));
   let changed = false;
-  const newIds = [];
   const kept = [];
   for (const cur of data.config.rewards) {
     const def = defs.get(cur.id);
@@ -107,11 +106,11 @@ if (Array.isArray(data.config.rewards)) {
     } else {
       // Giữ minStreak admin đặt riêng (nếu có) khi đồng bộ lại định nghĩa từ code.
       kept.push(cur.minStreak !== undefined ? { ...def, minStreak: cur.minStreak } : { ...def });
-      if (cur.name !== def.name || cur.cost !== def.cost || cur.icon !== def.icon) { changed = true; newIds.push(def.id); }
+      if (cur.name !== def.name || cur.cost !== def.cost || cur.icon !== def.icon) { changed = true;  }
     }
   }
   const have = new Set(kept.map((r) => r.id));
-  for (const def of DEFAULT_REWARDS) if (!have.has(def.id)) { kept.push({ ...def }); changed = true; newIds.push(def.id); }
+  for (const def of DEFAULT_REWARDS) if (!have.has(def.id)) { kept.push({ ...def }); changed = true;  }
   data.config.rewards = kept.sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
   data.config.rewardSrc = Object.fromEntries(DEFAULT_REWARDS.map((r) => [r.id, { name: r.name, cost: r.cost, icon: r.icon }]));
   // configV tăng -> app thấy danh mục mới ngay lần ping kế tiếp.
@@ -119,20 +118,26 @@ if (Array.isArray(data.config.rewards)) {
   if (changed) {
     data.config.configV = (Number(data.config.configV) || 0) + 1;
     data.config.shopV = (Number(data.config.shopV) || 0) + 1;
-    data.config.shopNewIds = newIds;
+    // Sửa danh mục lúc khởi động KHÔNG phải push quà mới -> không báo "quà mới".
   }
   data.config.shopV = Number(data.config.shopV) || 1;
   if (!Array.isArray(data.config.shopNewIds)) data.config.shopNewIds = [];
 }
+// Phiên bản thông báo "quà mới": CHỈ backlog-push quà mới tăng. Dữ liệu cũ chưa có
+// shopNewV -> lấy bằng shopV hiện tại để user cũ (rewardNewV = shopV cũ) không bị báo oan.
+if (data.config.shopNewV === undefined || data.config.shopNewV === null || !Number.isFinite(Number(data.config.shopNewV))) {
+  data.config.shopNewV = Number(data.config.shopV) || 1;
+}
+if (!Array.isArray(data.config.shopNewIds)) data.config.shopNewIds = [];
 // Backlog quà admin: dữ liệu cũ chưa có mảng -> khởi tạo rỗng, KHÔNG đụng danh mục/điểm user.
 if (!Array.isArray(data.config.rewardBacklog)) data.config.rewardBacklog = [];
-// shopSeenV của mỗi user là chuỗi; lần đầu thấy shopV số cũ -> coi như đã xem bản hiện tại,
-// để user cũ không bị popup "quà mới" oan.
+// shopSeenV: không còn dùng cho thông báo quà mới (giữ lại để tương thích dữ liệu cũ).
+// rewardNewV: bản thông báo "quà mới" (shopNewV) user đã được báo. Chưa có -> gán bản
+// hiện tại để user cũ không bị popup "quà mới" oan.
 for (const u of Object.values(data.users || {})) {
   if (!u || typeof u !== 'object') continue;
   if (u.shopSeenV === undefined) u.shopSeenV = String(data.config.shopV || 1);
-  // Dedupe thông báo quà mới theo từng user. User cũ: coi như đã báo bản hiện tại.
-  if (typeof u.rewardNewV !== 'string') u.rewardNewV = String(u.shopSeenV || data.config.shopV || 1);
+  if (typeof u.rewardNewV !== 'string') u.rewardNewV = String(data.config.shopNewV || 1);
 }
 // Migrate state.event (một loại ẩn) -> state.events (theo loại) và GHI XUỐNG ĐĨA: admin đọc
 // thẳng file nên chỉ migrate trong bộ nhớ là chưa đủ. readState đã lo phần chuyển đổi.
@@ -267,16 +272,16 @@ const editMenu = (id) => {
   };
 };
 
-const upsertNewIds = (prev, ids) => [...(Array.isArray(prev) ? prev : []), ...ids].slice(-40);
-
 // Thông báo "quà mới" là chuyện của TỪNG user: chỉ trả khi user chưa xem bản shopV hiện tại.
 // Mỗi bản chỉ báo đúng 1 lần/user, mở app nhiều lần cũng không lặp.
 const shopNewsFor = (state, config) => {
   const isUltraId = (id) => { const ultra = (DEFAULT_REWARDS.find((r) => r.ultra) || {}).id || ULTRA_REWARD_ID; return id === ultra || id === ULTRA_REWARD_ID || id === 'ultimate'; };
-  const version = String(config.shopV || 1);
+  const version = String(config.shopNewV ?? 1);
   if (String(state?.rewardNewV || '') === version) return null;
   const cur = (config.rewards || []);
-  return { version, ids: (config.shopNewIds || []).filter((id) => id && !isUltraId(id) && cur.some((r) => r && r.id === id && !r.masked)) };
+  const ids = (config.shopNewIds || []).filter((id) => id && !isUltraId(id) && cur.some((r) => r && r.id === id && !r.masked));
+  if (!ids.length) return null;   // không có quà mới thật -> không báo
+  return { version, ids };
 };
 const shopFields = (state, config) => ({ shopV: String(config.shopV || 1), shopNew: shopNewsFor(state, config) });
 // Chế độ quà bí mật: admin bật/tắt. App cần biết để không tự ẩn tên khi server đã tắt.
@@ -302,24 +307,23 @@ async function applyEdit({ id, field }, raw) {
   if (cur) data.config.rewardSrc[id] = { name: cur.name, cost: cur.cost, icon: cur.icon };
   const r = applyRewardEdit(data.config, id, field, raw);
   data.config.configV++;
-  data.config.shopV = (Number(data.config.shopV) || 1) + 1;
-  data.config.shopNewIds = upsertNewIds(data.config.shopNewIds, [r.id]);
+  data.config.shopV = (Number(data.config.shopV) || 1) + 1;   // nạp lại danh mục; KHÔNG báo "quà mới"
   save();
   await send(`✅ Đã sửa: ${r.icon} ${r.name} — ${r.cost}✦\nApp tự cập nhật khi mở lại.`, kb([[btn('✏️ Sửa tiếp', `edit:${r.id}`)], [btn('🎁 Danh sách quà', 'menu:rewards')]]));
 }
 
 // Báo "danh mục quà vừa cập nhật" cho mọi user: tăng shopV + configV, client thấy khi ping.
-function bumpShop(newIds = []) {
+function bumpShop() {
   data.config.configV = (Number(data.config.configV) || 0) + 1;
   data.config.shopV = (Number(data.config.shopV) || 1) + 1;
-  data.config.shopNewIds = newIds.length ? upsertNewIds(data.config.shopNewIds, newIds) : [];
+  // Làm mới danh mục KHÔNG phải push quà mới -> không đụng shopNewIds/shopNewV, không báo user.
   save();
 }
 async function refreshShopForAll() {
   bumpShop();
   const users = Object.keys(data.users || {}).length;
   return send(
-    `🎁 Đã làm mới danh mục quà cho toàn bộ ${users} user.\nApp sẽ hiện thông báo "quà mới" (không kèm chi tiết quà) ngay khi user mở app (hoặc trong vòng ~15s nếu đang mở).\nShop phiên bản: ${data.config.shopV}`,
+    `🎁 Đã làm mới danh mục quà cho toàn bộ ${users} user.\nApp tự nạp lại danh mục (KHÔNG gửi thông báo "quà mới" — chỉ push quà mới từ backlog mới báo).\nShop phiên bản: ${data.config.shopV}`,
     kb([[btn('🎁 Xem quà', 'menu:rewards')], [btn('🚀 Làm mới lần nữa', 'shoprefresh')]]),
   );
 }
@@ -940,6 +944,9 @@ const lessonLog = createLessonLog(process.env.LESSON_LOG || join(here, 'lessons.
 // Trace chi tiết thời gian từng câu/từng đêm (JSONL theo ngày VN, ngoài data.json).
 // Ghi lỗi không bao giờ làm fail luồng chơi (try/catch + add() tự nuốt).
 const traceLog = createTraceLog(process.env.TRACE_LOG_DIR || join(here, 'traces'));
+// Nhật ký /ask (mỗi lần gọi AI, kể cả lỗi/chặn tần suất) + sự kiện UI (visibility/focus/blur/pagehide/quiz-exit/resubmit).
+const askLog = createTraceLog(process.env.ASK_LOG_DIR || join(here, 'asks'));
+const uiLog = createTraceLog(process.env.UI_LOG_DIR || join(here, 'ui-events'));
 // Trang quản trị dùng chung send/readState/activePromo. Mã OTP gửi qua chính bot này.
 const admin = createAdmin({ data, save, send, readState, activePromo, adminDir: join(here, '..', 'admin'), backup, presence, lessonLog });
 
@@ -1046,10 +1053,14 @@ createServer(async (req, res) => {
     const askUser = sessionUser();
     if (!askUser) return sendJson(res, { ok: false, error: 'Chưa đăng nhập' }, 401, origin);
     const now = Date.now();
+    const prompt = typeof body.prompt === 'string' ? body.prompt : '';
+    const qid = clean(body.qid, 80);
+    const logAsk = (ok, extra = {}) => { try { askLog.add({ type: 'ask', at: now, ms: Date.now() - now, userId: askUser, qid, ok, promptLen: prompt.length, prompt: prompt.slice(0, 600), ...extra }); } catch { /* log lỗi không ảnh hưởng trả lời */ } };
     const hits = (data.askHits[askUser] || []).filter((t) => now - t < 60_000);
-    if (hits.length >= 5) return sendJson(res, { ok: false, error: 'Hỏi AI quá nhanh, chờ chút nhé' }, 429, origin);
+    if (hits.length >= 5) { logAsk(false, { error: 'rate-limit' }); return sendJson(res, { ok: false, error: 'Hỏi AI quá nhanh, chờ chút nhé' }, 429, origin); }
     data.askHits[askUser] = [...hits, now];
-    try { return sendJson(res, { ok: true, answer: await askAi(body.prompt) }, 200, origin); } catch (err) { return sendJson(res, { ok: false, error: err.message }, 400, origin); }
+    try { const answer = await askAi(prompt); logAsk(true); return sendJson(res, { ok: true, answer }, 200, origin); }
+    catch (err) { logAsk(false, { error: String(err.message || err).slice(0, 200) }); return sendJson(res, { ok: false, error: err.message }, 400, origin); }
   }
 
   if (url.pathname === '/minigames') {
@@ -1384,7 +1395,7 @@ createServer(async (req, res) => {
     else {
       // User mới: coi như đã biết danh mục hiện tại, không dội popup "quà mới" ngay lần đầu.
       data.users[userId] = EMPTY_STATE();
-      data.users[userId].rewardNewV = String(data.config.shopV || 1);
+      data.users[userId].rewardNewV = String(data.config.shopNewV ?? data.config.shopV ?? 1);
     }
     delete data.loginFails[ip];
     const token = randomBytes(24).toString('hex');
@@ -1414,6 +1425,28 @@ createServer(async (req, res) => {
   }
   const userId = sessionUser();
   if (!userId) return sendJson(res, { ok: false, error: 'Chưa đăng nhập' }, 401, origin);
+  if (type === 'ui-events') {
+    // Ghi log hành vi UI (không đọc/ghi state, không đổi phản hồi chơi). Lọc field an toàn.
+    const list = Array.isArray(body.events) ? body.events.slice(0, 20) : [];
+    const str = (v, n = 60) => (typeof v === 'string' ? v.slice(0, n) : '');
+    for (const ev of list) {
+      if (!ev || typeof ev !== 'object') continue;
+      const name = str(ev.event, 40);
+      if (!['visibility-hidden', 'visibility-visible', 'focus', 'blur', 'pagehide', 'quiz-exit', 'quiz-resubmit'].includes(name)) continue;
+      const qz = ev.quiz && typeof ev.quiz === 'object' ? ev.quiz : null;
+      const quiz = qz ? {
+        mode: str(qz.mode, 12), stepId: str(qz.stepId, 40), index: Number.isFinite(Number(qz.index)) ? Number(qz.index) : null,
+        total: Number.isFinite(Number(qz.total)) ? Number(qz.total) : null,
+        answered: Number.isFinite(Number(qz.answered)) ? Number(qz.answered) : null,
+        picked: qz.picked === null || qz.picked === undefined ? null : (Number.isFinite(Number(qz.picked)) ? Number(qz.picked) : null),
+        correct: Number.isFinite(Number(qz.correct)) ? Number(qz.correct) : null,
+        elapsedMs: Number.isFinite(Number(qz.elapsedMs)) ? Math.max(0, Number(qz.elapsedMs)) : null,
+        resubmits: Number.isFinite(Number(qz.resubmits)) ? Number(qz.resubmits) : 0,
+      } : null;
+      uiLog.add({ type: 'ui', at: Date.now(), userId, event: name, quiz });
+    }
+    return sendJson(res, { ok: true }, 200, origin);
+  }
   const config = data.config;
   if (type === 'state') {
     if (presence.touch(userId)) notePresence(userId);

@@ -75,11 +75,17 @@ assert.equal(J(await post('/admin/api/rate', { rate: 2.5 }, auth)).ok, true);
 assert.equal(data.config.rate, 2.5);
 assert.equal(J(await post('/admin/api/rate', { rate: 0.05 }, auth)).ok, false);
 
-// --- Làm mới shop: tăng shopV + configV ---
-const sv = data.config.shopV, cv = data.config.configV;
+// --- Làm mới shop: tăng shopV + configV, KHÔNG đụng shopNewV (không báo "quà mới") ---
+const sv = data.config.shopV, cv = data.config.configV, snvRefresh = data.config.shopNewV;
 r = J(await post('/admin/api/shop-refresh', {}, auth));
 assert.equal(r.shopV, sv + 1);
 assert.equal(data.config.configV, cv + 1);
+assert.equal(data.config.shopNewV, snvRefresh, 'shop-refresh KHÔNG bump shopNewV');
+// Sửa giá/ẩn quà live: KHÔNG bump shopNewV
+const snvEdit = data.config.shopNewV, snidsEdit = JSON.stringify(data.config.shopNewIds);
+assert.equal(J(await post('/admin/api/reward', { id: 'phone', field: 'cost', value: '20760' }, auth)).ok, true);
+assert.equal(data.config.shopNewV, snvEdit, 'reward edit KHÔNG bump shopNewV');
+assert.equal(JSON.stringify(data.config.shopNewIds), snidsEdit, 'reward edit KHÔNG đổi shopNewIds');
 
 // --- Seed: mức 2 tạo dữ liệu, chặn ghi đè khi chưa force ---
 r = J(await post('/admin/api/seed', { userId: 'u:seed1x', level: 2 }, auth));
@@ -90,7 +96,7 @@ assert.equal(J(await post('/admin/api/seed', { userId: 'u:seed1x', level: 2, for
 
 // --- Thêm quà: vào BACKLOG (chưa live), không bump shopV, user không thấy ---
 {
-  const sv0 = data.config.shopV, cv0 = data.config.configV, news0 = [...(data.config.shopNewIds || [])];
+  const sv0 = data.config.shopV, cv0 = data.config.configV, news0 = [...(data.config.shopNewIds || [])], snv0 = data.config.shopNewV;
   r = J(await post('/admin/api/reward-add', { icon: '🍰', name: 'Bánh kem test', cost: 120 }, auth));
   assert.equal(r.ok, true);
   assert.equal(r.backlog, true, 'reward-add -> backlog');
@@ -99,6 +105,7 @@ assert.equal(J(await post('/admin/api/seed', { userId: 'u:seed1x', level: 2, for
   assert.equal(data.config.shopV, sv0, 'chưa bump shopV -> chưa bắn noti');
   assert.equal(data.config.configV, cv0, 'chưa bump configV');
   assert.deepEqual(data.config.shopNewIds, news0, 'shopNewIds không đổi');
+  assert.equal(data.config.shopNewV, snv0, 'shopNewV không đổi');
   assert.equal(data.admin.log.at(-1).action, 'reward-add'); assert.equal(data.admin.log.at(-1).backlog, true);
   // state admin thấy backlog (tên, giá, ngày thêm) + không lẫn vào rewards
   const stA = J(get('/admin/api/state', { ...XFF, cookie: csrf }));
@@ -128,20 +135,22 @@ assert.equal(J(await post('/admin/api/seed', { userId: 'u:seed1x', level: 2, for
   assert.equal(J(await post('/admin/api/backlog-edit', { id: 'khong-co', field: 'cost', value: '5' }, auth)).ok, false, 'id lạ');
   assert.equal(J(await post('/admin/api/backlog-edit', { id: 'sticker-star', field: 'name', value: 'X' }, auth)).ok, false, 'món live không sửa qua backlog');
   assert.ok(!data.config.rewards.some((x) => x.id === r.reward.id), 'sửa backlog không đụng live');
-  // xoá backlog: chỉ rời backlog, không đụng live/shopV
-  const svd = data.config.shopV;
+  // xoá backlog: chỉ rời backlog, không đụng live/shopV/shopNewV
+  const svd = data.config.shopV, snvd = data.config.shopNewV;
   assert.equal(J(await post('/admin/api/backlog-delete', { id: r2.reward.id }, auth)).ok, true);
   assert.ok(!data.config.rewardBacklog.some((x) => x.id === r2.reward.id), 'đã xoá khỏi backlog');
   assert.ok(!data.config.rewards.some((x) => x.id === r2.reward.id), 'không vào live');
   assert.equal(data.config.shopV, svd, 'xoá backlog không bump shopV');
+  assert.equal(data.config.shopNewV, snvd, 'xoá backlog không bump shopNewV');
   assert.equal(J(await post('/admin/api/backlog-delete', { id: r2.reward.id }, auth)).ok, false, 'xoá lại -> không thấy');
-  // Push 1 quà: vào live (đúng sort giá), bump shopV/configV/shopNewIds -> user thấy shopNew 1 lần
-  const sv1 = data.config.shopV, cv1 = data.config.configV;
+  // Push 1 quà: vào live (đúng sort giá), bump shopV/configV + CHỈ đây mới bump shopNewV/shopNewIds
+  const sv1 = data.config.shopV, cv1 = data.config.configV, snv1 = data.config.shopNewV;
   const added = J(await post('/admin/api/reward-add', { icon: '🎫', name: 'Vé test A', cost: 90 }, auth));
   const addedB = J(await post('/admin/api/reward-add', { icon: '🎟️', name: 'Vé test B', cost: 110 }, auth));
   let p = J(await post('/admin/api/backlog-push', { id: added.reward.id }, auth));
   assert.equal(p.ok, true); assert.equal(p.pushed.length, 1); assert.equal(p.skipped.length, 0);
   assert.equal(data.config.shopV, sv1 + 1, 'push 1 quà -> shopV +1');
+  assert.equal(data.config.shopNewV, snv1 + 1, 'push 1 quà -> shopNewV +1 (báo quà mới)');
   assert.equal(data.config.configV, cv1 + 1, 'push -> configV +1');
   assert.ok(data.config.shopNewIds.includes(added.reward.id), 'id mới vào shopNewIds');
   assert.ok(data.config.rewards.some((x) => x.id === added.reward.id && x.addedAt === undefined), 'vào live, sạch addedAt');
@@ -150,12 +159,13 @@ assert.equal(J(await post('/admin/api/seed', { userId: 'u:seed1x', level: 2, for
   assert.equal(data.admin.log.at(-1).action, 'backlog-push');
   assert.deepEqual(data.config.rewards.map((x) => x.cost), [...data.config.rewards.map((x) => x.cost)].sort((a, b) => a - b), 'live sort theo giá');
   // push lại đúng id đó -> idempotent: không bump shopV, không thêm lần 2, không có trong shopNewIds lần nữa
-  const sv2 = data.config.shopV, cv2 = data.config.configV, n2 = data.config.shopNewIds.length;
+  const sv2 = data.config.shopV, cv2 = data.config.configV, n2 = data.config.shopNewIds.length, snv2 = data.config.shopNewV;
   p = J(await post('/admin/api/backlog-push', { id: added.reward.id }, auth));
   assert.equal(p.ok, true); assert.equal(p.already, true); assert.deepEqual(p.skipped, [added.reward.id]); assert.equal(p.pushed.length, 0);
   assert.equal(data.config.shopV, sv2, 'push trùng KHÔNG bump shopV (không bắn noti 2 lần)');
   assert.equal(data.config.configV, cv2);
   assert.equal(data.config.shopNewIds.length, n2);
+  assert.equal(data.config.shopNewV, snv2, 'push trùng KHÔNG bump shopNewV');
   assert.equal(data.config.rewards.filter((x) => x.id === added.reward.id).length, 1, 'không nhân đôi quà');
   // push id lạ -> lỗi; push rỗng -> lỗi
   assert.equal(J(await post('/admin/api/backlog-push', { id: 'khong-co' }, auth)).ok, false, 'id lạ');
@@ -165,6 +175,7 @@ assert.equal(J(await post('/admin/api/seed', { userId: 'u:seed1x', level: 2, for
   p = J(await post('/admin/api/backlog-push', { ids: [addedB.reward.id, added.reward.id] }, auth));
   assert.equal(p.ok, true); assert.equal(p.pushed.length, 1); assert.deepEqual(p.skipped, [added.reward.id]);
   assert.equal(data.config.shopV, sv3 + 1, 'push nhiều -> shopV +1');
+  assert.deepEqual(data.config.shopNewIds, [addedB.reward.id], 'shopNewIds chỉ chứa đúng đợt push mới');
   assert.ok(data.config.shopNewIds.includes(addedB.reward.id));
   const sv3b = data.config.shopV;
   // push quà top non-bot (id test riêng — phone-pro nay là quà tối thượng trong DEFAULT_REWARDS): giữ nguyên tierOnly/minDays/minStreak/icon/giá, gắn adminAdded.
@@ -438,6 +449,8 @@ try {
 }
 
 // --- Backlog quà: server thật (spawn), persist qua restart, user thấy đúng lúc push, noti 1 lần/user ---
+// (phần rule thông báo dùng state admin chính ở trên)
+const snvRule = data.config.shopNewV, snidsRule = JSON.stringify(data.config.shopNewIds);
 {
   const dir = mkdtempSync(join(tmpdir(), 'backlog-selftest-'));
   const file = join(dir, 'data.json');
@@ -487,14 +500,16 @@ try {
     delete item.addedAt;
     disk.config.rewards.push(item);
     disk.config.rewards.sort((a, b) => a.cost - b.cost);
-    disk.config.configV++; disk.config.shopV++; disk.config.shopNewIds = [...(disk.config.shopNewIds || []), item.id];
+    disk.config.configV++; disk.config.shopV++;
+    disk.config.shopNewV = (disk.config.shopNewV == null ? Number(disk.config.shopV) - 1 : Number(disk.config.shopNewV)) + 1;
+    disk.config.shopNewIds = [item.id];
     writeFileSync(file, JSON.stringify(disk));
     await stop(); await start();
     // Tạo user C đăng ký SAU push -> user mới không bị dội noti.
     const regC = (await call({ type: 'register', username: 'hocsinh_c' })).body;
     assert.equal(regC.shopNew, null, 'user mới đăng ký sau push không nhận noti');
     const pb = (await call({ type: 'ping', token: regB.token })).body;
-    assert.equal(pb.shopNew.version, String(disk.config.shopV), 'user cũ nhận shopNew bản mới');
+    assert.equal(pb.shopNew.version, String(disk.config.shopNewV), 'user cũ nhận shopNew bản mới (theo shopNewV)');
     assert.ok(pb.shopNew.ids.includes(item.id), 'shopNewIds chứa đúng quà vừa push');
     const pbAfter = (await call({ type: 'action', token: regB.token, actionId: 'ack-bl-1', action: { type: 'ackShop', version: pb.shopNew.version } })).body;
     assert.equal(pbAfter.ok, true);
@@ -521,6 +536,49 @@ try {
     const proCard = proPing.rewards.find((x) => x.id === 'ultra-test-restart');
     assert.ok(proCard && proCard.masked === true && proCard.name === 'Quà bí mật' && proCard.icon === '❓', 'API user chưa đủ điều kiện: quà top ẩn tên/icon');
     assert.ok(!JSON.stringify(proPing).includes('Điện thoại Samsung'), 'API không lộ tên quà top ẩn');
+    // --- Rule 951667398: sửa/xoá/làm mới KHÔNG báo; CHỈ push quà mới mới báo ---
+    // Mô phỏng admin sửa giá + xoá quà + shop-refresh trên đĩa rồi restart: user đã ack KHÔNG nhận shopNew.
+    disk = JSON.parse(readFileSync(file, 'utf8'));
+    const liveItem = disk.config.rewards.find((x) => x.id === item.id);
+    liveItem.cost += 5; disk.config.configV++; disk.config.shopV++;
+    const snvKeep = disk.config.shopNewV, snidsKeep = JSON.stringify(disk.config.shopNewIds);
+    writeFileSync(file, JSON.stringify(disk));
+    await stop(); await start();
+    const pEdit = (await call({ type: 'ping', token: regB.token })).body;
+    assert.equal(pEdit.shopNew, null, 'sửa giá/restart KHÔNG báo quà mới');
+    assert.equal(pEdit.shopV, String(disk.config.shopV), 'shopV vẫn nạp danh mục mới');
+    // edit/refresh/backlog-edit/backlog-delete: KHÔNG đụng shopNewV/shopNewIds (test trực tiếp state admin)
+    assert.equal(J(await post('/admin/api/shop-refresh', {}, auth)).ok, true);
+    assert.equal(data.config.shopNewV, snvRule, 'shop-refresh không bump shopNewV');
+    assert.equal(JSON.stringify(data.config.shopNewIds), snidsRule, 'shop-refresh không đổi shopNewIds');
+    assert.equal(J(await post('/admin/api/reward', { id: 'phone', field: 'cost', value: '20860' }, auth)).ok, true);
+    assert.equal(data.config.shopNewV, snvRule, 'sửa giá không bump shopNewV');
+    const addTest = J(await post('/admin/api/reward-add', { icon: '🧪', name: 'Quà test rule', cost: 130 }, auth));
+    assert.equal(addTest.ok, true); assert.equal(addTest.backlog, true);
+    assert.equal(data.config.shopNewV, snvRule, 'reward-add backlog không bump shopNewV');
+    assert.equal(J(await post('/admin/api/backlog-edit', { id: addTest.reward.id, field: 'cost', value: '140' }, auth)).ok, true);
+    assert.equal(data.config.shopNewV, snvRule, 'backlog-edit không bump shopNewV');
+    assert.equal(J(await post('/admin/api/backlog-delete', { id: addTest.reward.id }, auth)).ok, true);
+    assert.equal(data.config.shopNewV, snvRule, 'backlog-delete không bump shopNewV');
+    // xoá quà live không bump shopNewV
+    const freeRule = data.config.rewards.find((x) => x.id === 'badminton');
+    if (freeRule) {
+      assert.equal(J(await post('/admin/api/delete', { id: 'badminton' }, auth)).ok, true);
+      assert.equal(data.config.shopNewV, snvRule, 'xoá quà không bump shopNewV');
+    }
+    // push 1 quà khác: CHỈ push mới bump shopNewV, shopNewIds chỉ chứa đợt này
+    const add2 = J(await post('/admin/api/reward-add', { icon: '🎈', name: 'Quà push 2', cost: 150 }, auth));
+    assert.equal(add2.ok, true);
+    assert.equal(J(await post('/admin/api/backlog-push', { id: add2.reward.id }, auth)).ok, true);
+    assert.equal(data.config.shopNewV, snvRule + 1, 'CHỈ push mới bump shopNewV');
+    assert.deepEqual(data.config.shopNewIds, [add2.reward.id], 'shopNewIds đúng đợt push');
+    // đĩa server spawn không bị đụng bởi admin state test
+    disk = JSON.parse(readFileSync(file, 'utf8'));
+    assert.equal(disk.config.shopNewV, snvKeep, 'đĩa server spawn giữ shopNewV');
+    assert.equal(JSON.stringify(disk.config.shopNewIds), snidsKeep);
+    // ping user đã ack: sau sửa/refresh/restart vẫn không báo lại
+    const pAfterRule = (await call({ type: 'ping', token: regB.token })).body;
+    assert.equal(pAfterRule.shopNew, null, 'không báo lại sau sửa/refresh/restart');
     // Dữ liệu 2 user chính còn nguyên xp
     disk = JSON.parse(readFileSync(file, 'utf8'));
     assert.equal(disk.users['u:quantrandev'].xp, 123, 'u:quantrandev còn nguyên');

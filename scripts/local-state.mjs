@@ -295,7 +295,7 @@ export const isoAddDays = (iso, days) => {
 export { QUOTA, scoredOf, quotaLeft, quotaTotalLeft, quotaTake, lessonQuotaOf, lessonQuotaLeft, lessonQuotaTake };
 
 export function newData() {
-  return { config: { rewards: DEFAULT_REWARDS.map((r) => ({ ...r })), rewardBacklog: [], rate: 1, promotions: [], cheers: [...DEFAULT_CHEERS], xmasTheme: true, themeOn: { newyear: false, tet: false, birthday: false }, themePreview: null, configV: 1, shopV: 1 }, users: {}, logins: {}, sessions: {}, idem: {} };
+  return { config: { rewards: DEFAULT_REWARDS.map((r) => ({ ...r })), rewardBacklog: [], rate: 1, promotions: [], cheers: [...DEFAULT_CHEERS], xmasTheme: true, themeOn: { newyear: false, tet: false, birthday: false }, themePreview: null, configV: 1, shopV: 1, shopNewV: 1, shopNewIds: [] }, users: {}, logins: {}, sessions: {}, idem: {} };
 }
 
 // Trần giá quà admin thêm/sửa (đủ cho quà top tương lai).
@@ -304,7 +304,7 @@ export const MAX_REWARD_COST = 90000;
 // ===== Backlog quà admin =====
 // Quà thêm mới (admin web hoặc bot /addreward) nằm ở config.rewardBacklog, KHÔNG vào
 // config.rewards -> user không thấy, không vào hộp bí ẩn, không ảnh hưởng gì. Admin bấm
-// "Push" mới chuyển sang config.rewards + bump shopV/shopNewIds (noti "quà mới" cũ).
+// "Push" mới chuyển sang config.rewards + bump shopV + shopNewV/shopNewIds (chỉ đây mới báo "quà mới").
 // Idempotent theo id: push lần 2 không thêm lại, không bump shopV, không bắn noti 2 lần.
 export function backlogPush(config, ids, now = Date.now()) {
   const want = [...new Set((Array.isArray(ids) ? ids : [ids]).map(String).filter(Boolean))];
@@ -335,7 +335,11 @@ export function backlogPush(config, ids, now = Date.now()) {
     config.rewards.sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
     config.configV = (Number(config.configV) || 0) + 1;
     config.shopV = (Number(config.shopV) || 1) + 1;
-    config.shopNewIds = [...(Array.isArray(config.shopNewIds) ? config.shopNewIds : []), ...moved.map((r) => r.id)].slice(-40);
+    // CHỈ push quà MỚI từ backlog mới tăng phiên bản thông báo "quà mới".
+    // Mọi sửa/xoá/làm mới danh mục khác chỉ tăng shopV (nạp lại), không đụng shopNewV.
+    const base = config.shopNewV === undefined || config.shopNewV === null ? Number(config.shopV) - 1 : Number(config.shopNewV);
+    config.shopNewV = (Number.isFinite(base) && base >= 0 ? base : 0) + 1;
+    config.shopNewIds = moved.map((r) => r.id).slice(-40);
     config.lastPushAt = now;
   }
   return { moved, skipped };
@@ -1036,7 +1040,13 @@ function buildTrace({ userId, event, setId, source, items, startedAt, meta = {},
     let dur = shown != null && ans != null ? ans - shown : null;
     if (dur != null) dur = Math.max(0, Math.min(TRACE_MAX_MS, dur));
     if (srvStart == null && shown != null && shown <= now) srvStart = shown;
+    const picks = (Array.isArray(it.picks) ? it.picks : []).slice(0, 20).map((p) => {
+      const at = Number(p && p.at), picked = Number(p && p.picked);
+      if (!Number.isFinite(at) || at <= 0 || at > now || !Number.isInteger(picked) || picked < 0 || picked > 9) return null;
+      return { at, picked };
+    }).filter(Boolean);
     return {
+      picks,
       qid: it.qid, index: it.index,
       shownAt: shown, shownAtIso: shown != null ? new Date(shown).toISOString() : null, shownAtVn: shown != null ? traceVn(shown) : null,
       answeredAt: ans, answeredAtIso: ans != null ? new Date(ans).toISOString() : null, answeredAtVn: ans != null ? traceVn(ans) : null,
@@ -1067,7 +1077,7 @@ const traceOpts = (a) => {
   const startedAt = Number(a && a.startedAt);
   const timesOf = (qid) => {
     const x = isObj(tm[qid]) ? tm[qid] : {};
-    return { shownAt: Number(x.shownAt), answeredAt: Number(x.answeredAt) };
+    return { shownAt: Number(x.shownAt), answeredAt: Number(x.answeredAt), picks: Array.isArray(x.picks) ? x.picks : [] };
   };
   return { source: src, startedAt: Number.isFinite(startedAt) ? startedAt : null, timesOf };
 };
@@ -1309,7 +1319,7 @@ export function applyAction(data, userId, action, actionId, now = Date.now()) {
       const qTimes = traceOpts(a);
       const aItems = items.map((it, idx) => {
         const tm = qTimes.timesOf(it.id);
-        return { qid: it.id, index: idx, shownAt: tm.shownAt, answeredAt: tm.answeredAt, picked: it.picked, answer: it.answer, pickedText: it.pickedText, answerText: it.answerText, right: it.ok };
+        return { qid: it.id, index: idx, shownAt: tm.shownAt, answeredAt: tm.answeredAt, picks: tm.picks, picked: it.picked, answer: it.answer, pickedText: it.pickedText, answerText: it.answerText, right: it.ok };
       });
       trace = buildTrace({ userId, event: a.type, setId: a.type === 'complete' ? clean(a.stepId, 60) : (a.type === 'boss' ? 'boss-' + clean(a.chapterIdx, 6) : subject), source: qTimes.source, items: aItems, startedAt: qTimes.startedAt, passed: null, meta: { subject, mode: a.type, stepTitle: attempt.stepTitle, maxStreak } });
     } catch { trace = null; }

@@ -165,7 +165,7 @@
       api('backlog-push', { id: id }).then(function (res) {
         push.disabled = false;
         if (!res.body.ok) { note(res.body.error || 'Chưa push được', true); return; }
-        note('Đã push ' + res.body.pushed.length + ' quà — đã báo "quà mới" cho user');
+        note('Đã push ' + res.body.pushed.length + ' quà — đã báo "quà mới" cho user hiện hữu');
         load();
       });
       return;
@@ -184,7 +184,7 @@
     api('backlog-push', { all: true }).then(function (res) {
       btn.disabled = false;
       if (!res.body.ok) { note(res.body.error || 'Chưa push được', true); return; }
-      note('Đã push ' + res.body.pushed.length + ' quà — đã báo "quà mới" cho user');
+      note('Đã push ' + res.body.pushed.length + ' quà — đã báo "quà mới" cho user hiện hữu');
       load();
     });
   };
@@ -1054,7 +1054,7 @@
 
   $('c-shop').onclick = function () {
     var btn = this;
-    if (!window.confirm('Làm mới danh mục quà? Mọi user sẽ thấy thông báo "quà mới".')) return;
+    if (!window.confirm('Làm mới danh mục quà? User chỉ tải lại danh mục — KHÔNG có thông báo "quà mới".')) return;
     btn.disabled = true;
     api('shop-refresh', {}).then(function (res) {
       btn.disabled = false;

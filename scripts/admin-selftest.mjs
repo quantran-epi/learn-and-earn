@@ -95,13 +95,16 @@ assert.equal(get('/admin/api/me', auth).out.status, 200);
 assert.equal((await post('/admin/api/reward', { id: 'phone', field: 'cost', value: 1 }, auth)).out.status, 404);
 assert.equal((await post('/admin/api/reward', { id: 'phone', field: 'cost', value: 1 }, { ...auth, 'x-admin-token': 'sai' })).out.status, 404);
 
-// --- Sửa giá: đổi giá + tăng configV + ghi log before/after ---
+// --- Sửa giá: đổi giá + tăng configV + ghi log before/after; KHÔNG bump shopNewV/shopNewIds ---
 const before = data.config.rewards.find((r) => r.id === 'phone').cost;
 const cv = data.config.configV;
+const snvBefore = data.config.shopNewV, snidsBefore = JSON.stringify(data.config.shopNewIds);
 const edit = (await post('/admin/api/reward', { id: 'phone', field: 'cost', value: before + 100 }, { ...auth, 'x-admin-token': csrf }));
 assert.equal(edit.out.status, 200);
 assert.equal(data.config.rewards.find((r) => r.id === 'phone').cost, before + 100);
 assert.equal(data.config.configV, cv + 1);
+assert.equal(data.config.shopNewV, snvBefore, 'sửa quà KHÔNG bump shopNewV (không báo quà mới)');
+assert.equal(JSON.stringify(data.config.shopNewIds), snidsBefore, 'sửa quà KHÔNG đổi shopNewIds');
 const logEntry = data.admin.log.filter((e) => e.action === 'reward-edit').at(-1);
 assert.deepEqual(logEntry.before.cost, before);
 assert.deepEqual(logEntry.after.cost, before + 100);
@@ -201,12 +204,13 @@ assert.ok(data.config.rewards.some((r) => r.id === 'comic-set-5'), 'món có ng�
 // Món chưa ai đổi: xoá được, bump configV + shopV, ghi log {at, action:'delete', id, name, cost}.
 const freeId = 'badminton';
 const freeCost = data.config.rewards.find((r) => r.id === freeId).cost;
-const cv2 = data.config.configV, sv2 = data.config.shopV;
+const cv2 = data.config.configV, sv2 = data.config.shopV, snv2 = data.config.shopNewV;
 const del = await post('/admin/api/delete', { id: freeId }, { ...auth, 'x-admin-token': csrf });
 assert.equal(del.out.status, 200);
 assert.ok(!data.config.rewards.some((r) => r.id === freeId), 'đã xoá khỏi danh mục');
 assert.equal(data.config.configV, cv2 + 1);
 assert.equal(data.config.shopV, sv2 + 1);
+assert.equal(data.config.shopNewV, snv2, 'xoá quà KHÔNG bump shopNewV (không báo quà mới)');
 assert.equal(data.config.rewardSrc[freeId], undefined, 'xoá cả baseline');
 const delLog = data.admin.log.filter((e) => e.action === 'delete').at(-1);
 assert.equal(delLog.id, freeId);

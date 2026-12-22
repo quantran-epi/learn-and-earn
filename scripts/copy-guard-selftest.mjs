@@ -39,17 +39,25 @@ assert.ok(/-webkit-touch-callout:\s*none/.test(css), 'style.css chặn long-pres
 assert.ok(/-webkit-user-drag:\s*none/.test(css), 'style.css chặn kéo ảnh');
 assert.ok(/input,\s*textarea[^{]*\{[^}]*user-select:\s*text/.test(css), 'ô nhập vẫn chọn/copy được');
 
-// Nút "⧉ Copy câu" đã bỏ khỏi app; nút "🤖 Hỏi AI" giữ nguyên.
+// Nút "⧉ Copy câu" KHÔI PHỤC (sếp 951667397) nhưng CHỈ hiện sau khi user đã trả lời,
+// cùng hàng với "🤖 Hỏi AI" — trước khi trả lời cả hai đều không có trong DOM.
 const app = read('js/app.js');
-assert.ok(!app.includes('id="copy-question"'), 'app: bỏ nút Copy câu');
-assert.ok(!app.includes('Copy câu hỏi'), 'app: bỏ chữ Copy câu hỏi');
-assert.ok(app.includes('id="ask-ai"') && app.includes('function askAI'), 'app: giữ nút Hỏi AI');
-// Nút Copy đã bỏ: không còn handler gọi copyQuestion từ renderQuiz.
-assert.ok(!app.includes("$('#copy-question').onclick"), 'app: không còn nối nút copy');
+assert.ok(app.includes('id="copy-question"') && app.includes('⧉ Copy câu'), 'app: có nút Copy câu');
+assert.ok(app.includes('Copy câu hỏi'), 'app: có aria-label Copy câu hỏi');
+assert.ok(app.includes('function copyQuestion(item, answered)'), 'app: khôi phục copyQuestion');
+assert.ok(app.includes("$('#copy-question').onclick = () => copyQuestion(item, q.answered)"), 'app: nối nút Copy');
 assert.ok(app.includes("$('#ask-ai').onclick"), 'app: nút Hỏi AI vẫn được nối');
+assert.equal((app.match(/class="question-actions"/g) || []).length, 1, 'app: chỉ một khối question-actions');
+const actionLine = app.split('\n').find((l) => l.includes('class="question-actions"')) || '';
+assert.ok(/\$\{q\.answered \? '<div class="question-actions">/.test(actionLine), 'app: question-actions chỉ render khi q.answered');
+assert.ok(actionLine.indexOf('id="copy-question"') > 0 && actionLine.indexOf('id="copy-question"') < actionLine.indexOf('id="ask-ai"'), 'app: Copy câu đứng trước Hỏi AI, cùng khối');
+assert.ok(/question-actions"><button[^>]*id="copy-question"[^>]*>⧉ Copy câu<\/button><button[^>]*id="ask-ai"[^>]*>🤖 Hỏi AI<\/button><\/div>' : ''/.test(actionLine), 'app: cả 2 nút nằm trong nhánh q.answered');
+// Nút Copy chép chủ động: clipboard API hoặc textarea tạm (ô nhập -> guard cho phép copy).
+assert.ok(/navigator\.clipboard\.writeText\(text\)/.test(app) && /document\.execCommand\('copy'\)/.test(app), 'copyQuestion ghi clipboard qua API hoặc textarea tạm');
+assert.ok(app.indexOf('navigator.clipboard.writeText(text)', app.indexOf('function copyQuestion')) < app.indexOf('function copyQuestion') + 900, 'copyQuestion dùng questionText');
 
 // sw.js khai guard để cache đổi khi sửa.
 const sw = read('sw.js');
 assert.ok(sw.includes("'./js/copy-guard.js'"), 'sw.js SHELL khai js/copy-guard.js');
 
-console.log('OK — copy-guard: chặn copy/select/F12/Ctrl+Shift+C·I·J/Ctrl+U/S/P im lặng, giữ ô nhập + nút Hỏi AI');
+console.log('OK — copy-guard: chặn copy/select/F12/Ctrl+Shift+C·I·J/Ctrl+U/S/P im lặng, giữ ô nhập + nút Copy câu/Hỏi AI (chỉ hiện sau khi trả lời)');
