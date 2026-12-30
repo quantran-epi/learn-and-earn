@@ -144,7 +144,7 @@ assert.equal((await push()).ok, true);
   const st = readState(d, W);
   assert.ok(st.events.winter12, 'vỏ có khung riêng phải được giữ, không bị xoá vì on=0');
   assert.deepEqual(userEventWindow(st, d.config, 'winter12'), { startAt: '2026-12-11', endAt: '2026-12-25' }, 'khung riêng thắng khung chung');
-  assert.equal(eventPhaseFor(st, d.config, 'winter12'), 'active', 'ngày 25/12 vẫn trong khung riêng');
+  assert.equal(eventPhaseFor(st, d.config, 'winter12', '2026-12-25'), 'active', 'ngày 25/12 vẫn trong khung riêng');
 
   // Khung riêng ĐÃ HẾT hạn trong khi khung chung còn hạn: vẫn theo khung riêng.
   const d2 = {

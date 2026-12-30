@@ -57,11 +57,16 @@ export function previewOf(config, userId) {
 export const THEME_PRIORITY = ['tet', 'newyear', 'xmas', 'birthday'];
 export const THEME_KEYS = ['xmas', 'newyear', 'tet', 'birthday'];
 
-// Cờ theme trong config server: xmas nằm ở config.xmasTheme (tương thích cũ), 3 theme kia ở
-// config.themeOn. Thiếu / sai kiểu = tắt (fail-safe).
+// Theme TỰ BẬT THEO NGÀY (sếp 2026-12-30): cửa sổ ngày quyết định, admin chỉ có 1 công tắc
+// tổng (config.themeAuto, thiếu = bật). Tắt tổng -> không theme nào. Vẫn ghi 4 cờ cũ
+// (config.themeOn + config.xmasTheme) khớp trạng thái để bản cài cũ đọc đúng.
+export function themeAutoOn(config) {
+  return !(config && config.themeAuto === false);
+}
+// Cờ theme: tự động = cả 4 true (cửa sổ ngày lo việc chọn), tắt tổng = cả 4 false.
 export function themeFlagsOf(config) {
-  const c = config || {}, t = c.themeOn || {};
-  return { xmas: c.xmasTheme === true, newyear: t.newyear === true, tet: t.tet === true, birthday: t.birthday === true };
+  const on = themeAutoOn(config);
+  return { xmas: on, newyear: on, tet: on, birthday: on };
 }
 // Chọn đúng 1 theme thắng khi cờ dữ liệu có nhiều hơn 1 true (hoặc null = tắt hết).
 export function soleTheme(flags) {
@@ -69,12 +74,14 @@ export function soleTheme(flags) {
   for (const k of THEME_PRIORITY) if (f[k] === true) return k;
   return null;
 }
-// Ghi cờ loại trừ nhau vào config: key (hoặc null = tắt hết) là theme duy nhất bật.
+// key: bất kỳ theme key nào (hoặc 'auto') = tự bật theo ngày; null = tắt tổng.
 export function setThemeKey(config, key) {
-  const win = key || null;
-  config.xmasTheme = win === 'xmas';
+  const win = key ? 'auto' : null;
+  config.themeAuto = win === 'auto';
+  const on = themeAutoOn(config);
+  config.xmasTheme = on;
   const t = config.themeOn && typeof config.themeOn === 'object' ? config.themeOn : (config.themeOn = {});
-  for (const k of ['newyear', 'tet', 'birthday']) t[k] = win === k;
+  for (const k of ['newyear', 'tet', 'birthday']) t[k] = on;
   return win;
 }
 

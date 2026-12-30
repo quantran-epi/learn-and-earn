@@ -2,7 +2,7 @@
 // Chạy: node scripts/local-server.mjs
 // .env: BOT_TOKEN, ADMIN_CHAT_ID, LOCAL_AI_URL, LOCAL_AI_MODEL, LOCAL_AI_KEY, PORT=8787
 import { createServer } from 'node:http';
-import { setThemeKey, soleTheme, themeFlagsOf, previewOf, THEME_KEYS, PREVIEW_USER } from '../js/seasons.js';
+import { setThemeKey, themeFlagsOf, previewOf, THEME_KEYS, PREVIEW_USER } from '../js/seasons.js';
 import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync, openSync, fsyncSync, closeSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -53,16 +53,10 @@ catch (err) {
 }
 data.config ||= newData().config;
 delete data.config.secretRewards;  // bỏ hẳn cờ cũ: quà bí mật luôn ẩn (không còn công tắc admin)
-// Theme theo mùa: LOẠI TRỪ NHAU — tối đa 1 cờ bật (sếp: không bật nhiều theme cùng lúc).
-// Mặc định chỉ Noel bật. Dữ liệu cũ chưa có cờ: thêm Noel; có nhiều cờ true (sửa tay/dữ liệu cũ)
-// thì giữ đúng 1 theo ưu tiên Tết Nguyên đán > Tết Dương lịch > Noel > Happy Birthday, tắt phần còn lại.
-{
-  const raw = themeFlagsOf(data.config);
-  const known = data.config.themeOn && typeof data.config.themeOn === 'object';
-  const had = typeof data.config.xmasTheme === 'boolean' || (known && ['newyear', 'tet', 'birthday'].some((k) => typeof data.config.themeOn[k] === 'boolean'));
-  // Chưa từng có cờ nào (dữ liệu cũ) -> mặc định Noel; đã có cờ thì giữ nguyên lựa chọn (0 cờ = tắt hết).
-  setThemeKey(data.config, had ? soleTheme(raw) : 'xmas');
-}
+// Theme TỰ BẬT THEO NGÀY (sếp 2026-12-30): công tắc tổng config.themeAuto (thiếu = bật).
+// Mọi dữ liệu cũ/thiếu cờ -> tự động theo ngày; chỉ "Tắt hẳn" trong admin (themeAuto:false)
+// mới tắt. Đồng bộ 4 cờ cũ (themeOn + xmasTheme) để bản cài cũ đọc đúng.
+setThemeKey(data.config, data.config.themeAuto === false ? null : 'auto');
 // Migration 1 lần: config.promo (1 object) -> config.promotions (danh sách chương trình).
 // Chỉ chuyển khi còn hạn; hết hạn rồi thì bỏ, không mang rác sang mô hình mới.
 if (!Array.isArray(data.config.promotions)) {

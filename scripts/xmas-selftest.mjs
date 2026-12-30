@@ -44,18 +44,19 @@ const v0 = data.config.configV;
 let r = J(await post('/admin/api/xmas-theme', { on: false }, auth));
 assert.equal(r.ok, true); assert.equal(r.xmasTheme, false);
 assert.equal(data.config.xmasTheme, false, 'lưu vào config');
+assert.equal(data.config.themeAuto, false, 'route xmas-theme quy về công tắc tổng: tắt hẳn theme');
 assert.ok(data.config.configV > v0, 'bump configV để app nạp lại');
 assert.equal(J(get('/admin/api/state', { ...XFF, cookie: csrf })).xmasTheme, false);
 const last = data.admin.log[data.admin.log.length - 1];
-assert.equal(last.action, 'xmas-theme'); assert.deepEqual(last.before, { xmasTheme: true }); assert.deepEqual(last.after, { xmasTheme: false });
+assert.equal(last.action, 'xmas-theme'); assert.deepEqual(last.before, { themeAuto: true }); assert.deepEqual(last.after, { themeAuto: false });
 const v1 = data.config.configV;
 r = J(await post('/admin/api/xmas-theme', { on: false }, auth));
 assert.equal(r.unchanged, true); assert.equal(data.config.configV, v1, 'bấm lại cùng trạng thái: không bump');
 r = J(await post('/admin/api/xmas-theme', { on: true }, auth));
 assert.equal(r.xmasTheme, true); assert.ok(data.config.configV > v1);
 assert.equal((await post('/admin/api/xmas-theme', { on: false })).o.status, 404, 'chưa đăng nhập bị chặn'); assert.equal(data.config.xmasTheme, true);
-// Xoá cờ (dữ liệu cũ) = theme thường phía app (fail-safe), và admin state báo false.
-delete data.config.xmasTheme;
+// Tắt hẳn (themeAuto false, dữ liệu cũ không có cờ) = theme thường phía app (fail-safe); admin state báo false.
+data.config.themeAuto = false; delete data.config.xmasTheme;
 assert.equal(J(get('/admin/api/state', { ...XFF, cookie: csrf })).xmasTheme, false);
 // --- 4) Chống hồi quy: mọi response cần cờ + CSS có tôn trọng reduced-motion ---
 const srv = readFileSync(new URL('./local-server.mjs', import.meta.url), 'utf8');

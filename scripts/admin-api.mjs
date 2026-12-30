@@ -8,7 +8,7 @@ import { MAX_REWARD_COST, applyCheerEdit, applyRewardEdit, applyBacklogEdit, bac
 import { summarize } from './lesson-log.mjs';
 import { chainOf, turnsLeft, MINIGAMES, scheduleLabel, scheduleOf as configSchedule } from './word-chain.mjs';
 import { giftCards } from './mini-games.mjs';
-import { setThemeKey, PREVIEW_USER, THEME_KEYS } from '../js/seasons.js';
+import { setThemeKey, themeFlagsOf, PREVIEW_USER, THEME_KEYS } from '../js/seasons.js';
 import { levelFor, defaultMinStreak, rewardMinStreak, STREAK_GATE_MIN_COST } from '../js/levels.js';
 
 // Cùng quy ước id user với app: số Telegram hoặc "u:<tên>".
@@ -265,7 +265,7 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
         state: p.endsAt <= now ? 'expired' : 'running',
         rewardNames: p.scope === 'all' ? [] : p.ids.slice(0, 4).map((id) => (data.config.rewards || []).find((r) => r.id === id)?.name || id),
       })).sort((a, b) => b.endsAt - a.endsAt);
-      return json(res, { ok: true, rewards, backlog, users, noticeLog: (data.config.noticeBroadcasts || []).map((x) => ({ id: String(x.id || ''), text: String(x.text || ''), at: Number(x.at) || 0, sent: Array.isArray(x.sent) ? x.sent.slice() : [] })), eventTypes, regions, rate: data.config.rate, cheers: activeCheers(data.config), promo: activePromo(data.config), promotions, xmasTheme: data.config.xmasTheme === true, themeOn: { xmas: data.config.xmasTheme === true, newyear: data.config.themeOn?.newyear === true, tet: data.config.themeOn?.tet === true, birthday: data.config.themeOn?.birthday === true }, themePreview: THEME_KEYS.includes(data.config.themePreview) ? data.config.themePreview : null, configV: data.config.configV, shopV: data.config.shopV, eventWindows: data.config.eventWindows || {}, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null }, minigames: MINIGAMES.map((g) => ({ id: g.id, name: g.name, daily: g.daily, days: configSchedule(data.config, g.id) })), cardLog: (data.cardLog || []).slice(-200).reverse() });
+      return json(res, { ok: true, rewards, backlog, users, noticeLog: (data.config.noticeBroadcasts || []).map((x) => ({ id: String(x.id || ''), text: String(x.text || ''), at: Number(x.at) || 0, sent: Array.isArray(x.sent) ? x.sent.slice() : [] })), eventTypes, regions, rate: data.config.rate, cheers: activeCheers(data.config), promo: activePromo(data.config), promotions, xmasTheme: data.config.xmasTheme === true, themeAuto: data.config.themeAuto !== false, themeOn: themeFlagsOf(data.config), themePreview: THEME_KEYS.includes(data.config.themePreview) ? data.config.themePreview : null, configV: data.config.configV, shopV: data.config.shopV, eventWindows: data.config.eventWindows || {}, backup: { everyMin: backup ? backup.everyMin() : 60, every: BACKUP_EVERY, last: data.config.lastBackup || null }, minigames: MINIGAMES.map((g) => ({ id: g.id, name: g.name, daily: g.daily, days: configSchedule(data.config, g.id) })), cardLog: (data.cardLog || []).slice(-200).reverse() });
     }
     return denied(res);
   }
@@ -858,34 +858,26 @@ export function createAdmin({ data, save, send, readState, activePromo, adminDir
     }
 
     if (route === 'xmas-theme') {
-      // Tương thích cũ: bật Noel = tắt 3 theme kia; tắt Noel = không đụng theme khác đang bật.
+      // Tương thích cũ: giờ quy về công tắc tổng tự-động-theo-ngày (on = bật tự động).
       const on = body?.on === true || body?.on === 'true' || body?.on === 1 || body?.on === '1';
-      const before = data.config.xmasTheme === true;
-      if (on === before) return json(res, { ok: true, xmasTheme: on, unchanged: true });
-      if (on) setThemeKey(data.config, 'xmas'); else data.config.xmasTheme = false;
+      const before = data.config.themeAuto !== false;
+      if (on === before) return json(res, { ok: true, xmasTheme: data.config.xmasTheme === true, themeAuto: before, unchanged: true });
+      setThemeKey(data.config, on ? 'auto' : null);
       data.config.configV = (Number(data.config.configV) || 0) + 1;
-      log('xmas-theme', { xmasTheme: before }, { xmasTheme: on }, { ip });
-      return json(res, { ok: true, xmasTheme: on });
+      log('xmas-theme', { themeAuto: before }, { themeAuto: on }, { ip });
+      return json(res, { ok: true, xmasTheme: data.config.xmasTheme === true, themeAuto: on, themeOn: themeFlagsOf(data.config) });
     }
 
     if (route === 'theme-on') {
-      // Bật/tắt theme mùa — LOẠI TRỪ NHAU: chỉ đúng 1 theme bật tại một thời điểm.
-      // key = xmas | newyear | tet | birthday; bật key -> tắt 3 theme còn lại; tắt key ->
-      // không theme nào bật (theme thường). key: null = "Tắt theme" (tắt hết).
-      // xmas ghi config.xmasTheme (tương thích cũ); còn lại ghi config.themeOn[key].
-      const THEME_KEYS = ['xmas', 'newyear', 'tet', 'birthday'];
-      const key = body?.key == null ? null : String(body.key);
-      if (key !== null && !THEME_KEYS.includes(key)) return json(res, { ok: false, error: 'Theme không hợp lệ' }, 400);
-      if (typeof data.config.themeOn !== 'object' || !data.config.themeOn) data.config.themeOn = {};
-      const on = body?.on === true || body?.on === 'true' || body?.on === 1 || body?.on === '1';
-      const flagsBefore = { xmas: data.config.xmasTheme === true, newyear: data.config.themeOn.newyear === true, tet: data.config.themeOn.tet === true, birthday: data.config.themeOn.birthday === true };
-      const win = key === null || !on ? null : key;
-      const changed = THEME_KEYS.some((k) => flagsBefore[k] !== (k === win));
-      if (!changed) return json(res, { ok: true, themeOn: flagsBefore, xmasTheme: flagsBefore.xmas, unchanged: true });
-      setThemeKey(data.config, win);
+      // Theme TỰ BẬT THEO NGÀY (sếp 2026-12-30): 1 công tắc tổng, không chọn theme tay nữa.
+      // body: { on: true } = bật tự động (theme hiện đúng cửa sổ ngày); { on: false } / key: null = tắt hẳn.
+      const on = body?.auto === true || body?.on === true || body?.on === 'true' || body?.on === 1 || body?.on === '1';
+      const before = { auto: data.config.themeAuto !== false };
+      if (before.auto === on) return json(res, { ok: true, themeAuto: before.auto, themeOn: themeFlagsOf(data.config), xmasTheme: data.config.xmasTheme === true, unchanged: true });
+      setThemeKey(data.config, on ? 'auto' : null);
       data.config.configV = (Number(data.config.configV) || 0) + 1;
-      log('theme-on', flagsBefore, { xmas: win === 'xmas', newyear: win === 'newyear', tet: win === 'tet', birthday: win === 'birthday' }, { ip, key, on });
-      return json(res, { ok: true, xmasTheme: data.config.xmasTheme === true, themeOn: { xmas: data.config.xmasTheme === true, newyear: data.config.themeOn.newyear === true, tet: data.config.themeOn.tet === true, birthday: data.config.themeOn.birthday === true } });
+      log('theme-on', before, { themeAuto: on }, { ip, on });
+      return json(res, { ok: true, themeAuto: on, xmasTheme: data.config.xmasTheme === true, themeOn: themeFlagsOf(data.config) });
     }
 
     if (route === 'theme-preview') {

@@ -958,43 +958,27 @@
     newyear: ['theme Tết Dương lịch', 'c-theme-newyear'],
     birthday: ['theme Happy Birthday', 'c-theme-birthday'],
   };
-  // Theme loại trừ nhau: radio chỉ để hiện theme đang bật (bấm 1 cái là bật theme đó, server tự tắt
-  // các theme khác); nút "Tắt theme" tắt hết. Bấm lại radio đang chọn thì giữ nguyên (không tắt).
-  function themeOnOf(body) {
-    var th = (body && body.themeOn) || {};
-    if (body && typeof body.xmasTheme === 'boolean') th = Object.assign({}, th, { xmas: body.xmasTheme });
-    return { xmas: th.xmas === true, tet: th.tet === true, newyear: th.newyear === true, birthday: th.birthday === true };
-  }
-  function applyThemes(th) {
-    state.themeOn = th;
-    state.xmasTheme = th.xmas === true;
+  // Theme TỰ BẬT THEO NGÀY (sếp 2026-12-30): không chọn theme tay nữa, chỉ 1 công tắc tổng.
+  function applyThemeAuto(auto) {
+    state.themeAuto = auto === true;
     renderThemes();
   }
   function renderThemes() {
-    var th = themeOnOf({ themeOn: state.themeOn, xmasTheme: state.xmasTheme });
-    Object.keys(THEME_COPY).forEach(function (key) { var el = $(THEME_COPY[key][1]); if (el) el.checked = th[key] === true; });
-    var on = Object.keys(THEME_COPY).filter(function (k) { return th[k] === true; });
+    var auto = state.themeAuto !== false;
     var cur = $('c-theme-cur');
-    if (cur) cur.textContent = on.length === 1 ? 'Đang bật: ' + THEME_COPY[on[0]][0] + '.' : 'Chưa bật theme nào (theme thường).';
-    var offBtn = $('c-theme-off');
-    if (offBtn) offBtn.disabled = on.length === 0;
+    if (cur) cur.textContent = auto ? 'Đang bật tự động theo ngày.' : 'Đang TẮT hẳn (theme thường, không theme theo ngày).';
+    if ($('c-theme-off')) $('c-theme-off').disabled = !auto;
+    if ($('c-theme-on')) $('c-theme-on').disabled = auto;
   }
-  function saveTheme(key) {
-    api('theme-on', { key: key, on: key !== null }).then(function (res) {
+  function saveTheme(on) {
+    api('theme-on', { auto: on }).then(function (res) {
       if (!res.body.ok) { renderThemes(); return note(res.body.error || 'Chưa lưu được', true); }
-      applyThemes(themeOnOf(res.body));
-      note(key === null ? 'Đã tắt theme — về theme thường' : 'Đã bật ' + THEME_COPY[key][0] + ' (các theme khác tự tắt)');
+      applyThemeAuto(res.body.themeAuto === true);
+      note(on ? 'Đã bật tự động theo ngày' : 'Đã tắt hẳn theme — về theme thường');
     }, function () { renderThemes(); note('Mất kết nối', true); });
   }
-  Object.keys(THEME_COPY).forEach(function (key) {
-    var el = $(THEME_COPY[key][1]);
-    if (!el) return;
-    el.onchange = function () {
-      if (!this.checked) { renderThemes(); return; }   // bấm lại radio đang chọn: không tắt
-      saveTheme(key);
-    };
-  });
-  if ($('c-theme-off')) $('c-theme-off').onclick = function () { saveTheme(null); };
+  if ($('c-theme-off')) $('c-theme-off').onclick = function () { saveTheme(false); };
+  if ($('c-theme-on')) $('c-theme-on').onclick = function () { saveTheme(true); };
   if ($('c-pv')) $('c-pv').onchange = function () {
     var sel = this, key = sel.value || null;
     sel.disabled = true;
